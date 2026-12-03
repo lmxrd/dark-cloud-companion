@@ -88,9 +88,14 @@ test("earliestChapter follows enemy kill requirements", async () => {
 });
 
 describe("optimal start search", () => {
-  test("startOptions lists roots as free and ancestors by their cheapest acquisition", () => {
+  test("startOptions lists every start by its cheapest acquisition, starting equipment too", () => {
     const opts = startOptions("smash-wrench", 4);
-    expect(opts).toContainEqual({ weaponId: "battle-wrench", acquire: { kind: "have" } });
+    // Max's starting wrench is never assumed owned: it is bought like any other start.
+    expect(opts).toContainEqual({
+      weaponId: "battle-wrench",
+      acquire: { kind: "shop", shop: "Milane's Weapon Shop", price: 200, chapter: 1 },
+    });
+    expect(opts.every((o) => o.acquire.kind !== "have")).toBe(true);
     expect(opts).toContainEqual({
       weaponId: "drill-wrench",
       acquire: { kind: "shop", shop: "Milane's Weapon Shop", price: 350, chapter: 2 },
@@ -148,7 +153,12 @@ describe("optimal start search", () => {
     expect(opt.simulation!.errors).toEqual([]);
     // Early weapons level up for far less ABS than late ones and every build-up carries the
     // stats forward, so the whole line from the Battle Wrench is genuinely the cheapest start.
-    expect(opt.acquire).toEqual({ kind: "have" });
+    expect(opt.acquire).toEqual({
+      kind: "shop",
+      shop: "Milane's Weapon Shop",
+      price: 200,
+      chapter: 1,
+    });
     expect(opt.plan!.stages[0].weaponId).toBe("battle-wrench");
     expect(opt.simulation!.cost.abs).toBeLessThanOrEqual(root.simulation!.cost.abs);
   }, 240000);

@@ -17,7 +17,7 @@ import {
   type SolveResult,
   type Template,
 } from "./solve";
-import { ancestorsOf, rootWeaponIds } from "./graph";
+import { ancestorsOf } from "./graph";
 import {
   acquisitionOptions,
   coinChapter,
@@ -289,7 +289,7 @@ export interface PlanResult {
   simulation?: SimulationResult & { state: WeaponState };
   alternatives: ChainOutcome[];
   message?: string;
-  /** How the winning start weapon was obtained; roots are "have". Its price is in the plan's cost. */
+  /** How the winning start weapon was obtained ("have" only for an explicit start). Its price is in the plan's cost. */
   acquire?: Acquire;
   /** Requested abilities that could not be provided (coin not yet available, or SP ran out). */
   abilitiesMissing?: AbilityId[];
@@ -299,11 +299,11 @@ export interface PlanResult {
 
 const enemyChapter = new Map(weaponData.killEnemies.map((e) => [e.name, e.chapter ?? 8]));
 
-/** Gilda needed to obtain a weapon through an acquire (roots cost nothing). */
+/** Gilda needed to obtain a weapon through an acquire (an explicit start costs nothing). */
 const acquireGilda = (a: Acquire) =>
   a.kind === "shop" ? a.price : a.kind === "invent" ? a.gilda : 0;
 
-/** Player actions needed before the weapon can be worked on (roots are already owned). */
+/** Player actions needed before the weapon can be worked on (an explicit start is already owned). */
 const acquireSteps = (a: Acquire) => (a.kind === "have" ? 0 : 1);
 
 /** Acquisition cost added to an LP bound or simulated cost, in `SolveResult.value` units. */
@@ -316,23 +316,20 @@ function acquireOffset(a: Acquire, objective: Objective): number {
 
 export interface StartOption {
   weaponId: string;
-  /** How the weapon is obtained: roots are assumed owned, others are bought or invented. */
+  /** How the weapon is obtained: bought or invented. */
   acquire: Acquire;
 }
 
 /**
- * Every weapon the optimal-start search may begin from: the target's build-up roots (assumed already
- * owned, like Max's starting wrench) plus every ancestor that can be bought or invented by
- * `maxChapter`, each with its cheapest available acquisition. The target itself counts when it is
- * acquirable, so buying it outright can win.
+ * Every weapon the optimal-start search may begin from: every weapon in the target's build-up line
+ * that can be bought or invented by `maxChapter`, each with its cheapest available acquisition.
+ * Starting equipment and one-off rewards are never assumed owned (the starting weapon may be long
+ * gone, sold or built up); a plan that should begin from one gives it as its explicit start. The
+ * target itself counts when it is acquirable, so buying it outright can win.
  */
 export function startOptions(targetId: string, maxChapter: number): StartOption[] {
   const out: StartOption[] = [];
   for (const id of ancestorsOf(targetId)) {
-    if (rootWeaponIds.has(id)) {
-      out.push({ weaponId: id, acquire: { kind: "have" } });
-      continue;
-    }
     const best = acquisitionOptions(id)
       .filter((a) => a.kind !== "have" && a.chapter <= maxChapter)
       .reduce<Acquire | undefined>(
