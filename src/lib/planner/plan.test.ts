@@ -277,10 +277,12 @@ describe("ability goals", () => {
 });
 
 describe("item pools", () => {
-  test("cheap is the everyday +2 items (Conda's Goods and Antidote Drink); crystals adds the crystals", () => {
+  test("cheap is the everyday +2 items (Conda's Goods, Antidote Drink, Knight Boots for Attack); crystals adds the crystals", () => {
     const cheap = itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) => i.name);
     expect(cheap).toEqual(expect.arrayContaining(["Scrap of Metal", "Antidote Drink"]));
-    expect(cheap).not.toContain("Knight Boots");
+    // Attack has no cheaper item: without Knight Boots it could only come from more side weapons.
+    expect(cheap).toContain("Knight Boots");
+    expect(cheap).toHaveLength(9);
     expect(cheap.some((n) => n.endsWith("Crystal"))).toBe(false);
     const crystals = itemCandidates({ maxChapter: 8, pool: "crystals" }).map((i) => i.name);
     expect(crystals).toContain("Flame Crystal");
@@ -315,6 +317,9 @@ describe("following the story", () => {
     const cheap = new Set(itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) => i.name));
     for (const s of r.plan!.stages)
       for (const u of s.synths) if (u.kind === "item") expect(cheap.has(u.name)).toBe(true);
+    // Items for Attack alone (Knight Boots) only go on the last weapon.
+    for (const s of r.plan!.stages.filter((s) => s.weaponId !== r.plan!.stages.at(-1)!.weaponId))
+      expect(s.synths.some((u) => u.kind === "item" && u.name === "Knight Boots")).toBe(false);
   }, 120000);
 
   test("a saved solution starts the next solve: a plan from the start, never a worse one", async () => {

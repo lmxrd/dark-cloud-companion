@@ -410,7 +410,13 @@ export function buildModel(input: SolveInput) {
     items.forEach((it, i) => {
       const v = `vX${j}_${i}`;
       model.integers.push(v);
-      upper.set(v, Math.floor(spCap[j]));
+      // Story plans: an item for Attack alone goes on the last weapon only. Attack is what is left
+      // to add there once the other stats are full; on the weapons before, it would be one more
+      // choice at every stage for the solver to weigh.
+      const attackOnly =
+        (it.gains.at ?? 0) > 0 && STAT_KEYS.every((k) => k === "at" || !itemGain(it, k));
+      const lastWeapon = hasFinal && chain[j] === chain[chain.length - 1];
+      upper.set(v, input.progression && attackOnly && !lastWeapon ? 0 : Math.floor(spCap[j]));
       cost(v, 0, it.price ?? 0, 0.01);
       if (gildaRow) coef("cBudget", v, it.price ?? 0);
       spend[j].push({ v, amount: 1 });
@@ -695,7 +701,14 @@ export function buildModel(input: SolveInput) {
  */
 function stableName(name: string, items: SynthSource[], templates: Template[]): string {
   const item = (i: string) => `item:${items[Number(i)]?.name ?? `#${i}`}`;
-  const tpl = (t: string) => `sphere:${templates[Number(t)]?.id ?? `#${t}`}`;
+  // A side weapon can have several recipes under one id (a cheaper one once an item it uses goes
+  // on sale): those are told apart by chapter and cost, or one's values would land on the other.
+  const tpl = (t: string) => {
+    const own = templates[Number(t)];
+    if (!own) return `sphere:#${t}`;
+    const shared = templates.some((o) => o !== own && o.id === own.id);
+    return `sphere:${own.id}${shared ? `@${own.chapter}:${own.abs}:${own.gilda}` : ""}`;
+  };
   let m: RegExpMatchArray | null;
   if ((m = name.match(/^vX(\d+)_(\d+)$/))) return `vX${m[1]}|${item(m[2])}`;
   if ((m = name.match(/^vY(\d+)_(\d+)$/))) return `vY${m[1]}|${tpl(m[2])}`;

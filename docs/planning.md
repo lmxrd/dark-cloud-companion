@@ -62,7 +62,8 @@ plan you can follow while playing:
   from clearing each floor and fight once, plus a grind allowance (30%). No ally-dependent work
   before chapter 2, when the allies can be recruited.
 - **Items.** Everyday +2 items by default (Conda's Goods, and Antidote Drink for Scale, as the
-  weapon guide's recipes use); "crystals" adds the +3 crystals and Knight Boots for Attack.
+  weapon guide's recipes use, plus Knight Boots for Attack: no cheaper item gives Attack, and
+  without one it can only come from more side weapons); "crystals" adds the +3 crystals.
 - **Spheres are shells.** The model chooses what goes into each side weapon (to its SP), with an
   exact bound on the 60% transfer, so spheres carry what the main weapon needs.
 - **Levels.** Weapons on the way are capped at +10, the last at +15.

@@ -12,8 +12,8 @@
 //              (delayCost: ABS a chapter's delay per stage is worth). story = optimise the whole
 //              build first, then wait for the story's ABS; earliest = finish in the earliest chapter
 //              possible, grinding what's missing.
-//   itemPool   cheap = the everyday +2 items (default: Conda's Goods and Antidote Drink), crystals = plus
-//              the crystals, all = anything sold.
+//   itemPool   cheap = the everyday +2 items (default: Conda's Goods, Antidote Drink and, for Attack,
+//              Knight Boots), crystals = plus the crystals, all = anything sold.
 //   route      a fixed build-up route (first weapon … target) instead of the cheapest found.
 //   goal       max = maxed stats, reach = just get the weapon.
 //   abilities  carried by the finished weapon, added where the chain doesn't provide them; set to

@@ -3,12 +3,18 @@ import { synthSources, type SynthSource } from "./sources";
 
 /**
  * Which bought items may be synthed: `cheap` = the everyday items worth +2 to a stat (as the weapon
- * guide's recipes use), `crystals` = those plus the crystals (+3) and, for Attack, Knight Boots,
+ * guide's recipes use) and Knight Boots for Attack, `crystals` = those plus the crystals (+3),
  * `all` = anything sold, gems included.
  */
 export type ItemPool = "cheap" | "crystals" | "all";
 /** The everyday +2 items: Conda's Goods (Scrap of Metal, the 20-gilda goods) and Antidote Drink for Scale, as in the weapon guide. */
 const CHEAP_PRICE = 40;
+/**
+ * The one everyday item for Attack (+2, 200 gilda). No cheaper item gives Attack, and without one a
+ * plan's Attack can only come from more side weapons, levelled for the quarter of their Attack a
+ * sphere passes on (Island King: about eight more, most with nothing else left to carry).
+ */
+const ATTACK_ITEM = "Knight Boots";
 
 export interface ItemFilter {
   /** Only items sold by this chapter (shop-sold items only unless `allowFound`). */
@@ -24,7 +30,8 @@ const hasStatGain = (s: SynthSource) => statGains(s).some((g) => g > 0);
 const inPool = (s: SynthSource, pool: ItemPool) =>
   pool === "all" ||
   (Math.max(...statGains(s)) <= 2 && (s.price ?? 0) <= CHEAP_PRICE) ||
-  (pool === "crystals" && (s.name.endsWith("Crystal") || s.name === "Knight Boots"));
+  s.name === ATTACK_ITEM ||
+  (pool === "crystals" && s.name.endsWith("Crystal"));
 
 /** Items that can be synthed at this point, with dominated ones removed (never worse in any stat, never cheaper). */
 export function itemCandidates(filter: ItemFilter): SynthSource[] {
