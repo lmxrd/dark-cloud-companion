@@ -107,6 +107,12 @@ export interface SolveInput {
    * `fromStage` or later (a build-up into a weapon with the opposite ability would cancel earlier ones).
    */
   sphereAbilities?: { ability: AbilityId; fromStage: number; count: number }[];
+  /**
+   * A part of a plan solved in parts: a wanted ability may be left for a later part. With
+   * `earlyAbilityCosts` that costs as if it came a chapter after the earliest this part can end:
+   * a fixed charge, so ending the part sooner doesn't make waiting cheaper.
+   */
+  deferAbilities?: boolean;
   /** Places every stage in a chapter of the story; see the model notes at the top. */
   progression?: Progression;
   /** Extra points required on every build-up and final stat (absorbs rounding the model can't see). */
@@ -198,6 +204,37 @@ export interface Progression {
    */
   mainItemCost?: number;
   mainItemCostLast?: number;
+  /**
+   * Cost (in objective units) of every sphere synthed onto the main weapon, on top of its ABS: the
+   * work of getting, levelling and filling one more side weapon. Makes few full spheres beat many
+   * part-filled ones.
+   */
+  sphereCost?: number;
+  /**
+   * At most this many spheres in a stage on a weapon on the way, so a step stays a few side
+   * weapons' work. The last weapon has no cap: it is where Attack and the last points go in, and a
+   * cap there pushes them onto loose items.
+   */
+  maxSpheresPerStage?: number;
+  /**
+   * Cost (in objective units) of a gilda spent in each chapter (index 1…8): a stage's gilda (its
+   * items, its side weapons and what goes into them) counts by what a gilda is worth where it is
+   * spent. A few hundred matter in chapter 2, a few thousand in chapter 7 do not.
+   */
+  gildaWeights?: number[];
+  /** ABS already spent before the first stage (a plan solved in parts: the earlier parts'). */
+  spentAbs?: number;
+  /**
+   * A plan solved in parts: where this part sits in the whole route, so the terms that go by
+   * position (the rising stat floor, the main-weapon item cost, the delay spread over the stages)
+   * count as they would in the whole plan.
+   */
+  window?: {
+    weaponsBefore: number;
+    weaponsTotal: number;
+    stagesBefore: number;
+    stagesTotal: number;
+  };
 }
 
 export interface SolveResult {
@@ -472,6 +509,12 @@ export function buildModel(input: SolveInput) {
   for (const { ability, fromStage, count } of input.sphereAbilities ?? []) {
     const c = `cAbility_${ability.replace(/\W/g, "_")}`;
     row(c, { min: count });
+    if (input.deferAbilities) {
+      const later = `vD_${ability.replace(/\W/g, "_")}`;
+      model.integers.push(later);
+      upper.set(later, 1);
+      coef(c, later, count);
+    }
     for (let j = fromStage; j < nStages; j++)
       templates.forEach((t, ti) => {
         if (t.abilities?.includes(ability)) coef(c, `vY${j}_${ti}`, 1);
@@ -484,8 +527,8 @@ export function buildModel(input: SolveInput) {
       items.forEach((_, i) => {
         const v = `vX${j}_${i}`;
         const each = mainItemCostAt(
-          j,
-          nStages,
+          j + (p.window?.stagesBefore ?? 0),
+          p.window?.stagesTotal ?? nStages,
           p.mainItemCost!,
           p.mainItemCostLast ?? p.mainItemCost!,
         );
@@ -498,7 +541,11 @@ export function buildModel(input: SolveInput) {
       if (j < nStages - 1 && chain[j + 1] === chain[j]) continue;
       const max = getWeapon(chain[j]).maxStats;
       const at = weapons.lastIndexOf(chain[j]);
-      const share = floorShares(p, at, weapons.length);
+      const share = floorShares(
+        p,
+        at + (p.window?.weaponsBefore ?? 0),
+        p.window?.weaponsTotal ?? weapons.length,
+      );
       for (const k of STAT_KEYS) {
         const want = Math.min(Math.round(share.target * max[k]), input.finalStats?.[k] ?? max[k]);
         if (want <= 0) continue;
@@ -549,7 +596,8 @@ export function buildModel(input: SolveInput) {
         // Averaged over the stages, so a chain isn't cheaper just for having fewer of them.
         model.objective.set(
           z(c),
-          (model.objective.get(z(c)) ?? 0) + (SCALE * p.delayCost * c) / nStages,
+          (model.objective.get(z(c)) ?? 0) +
+            (SCALE * p.delayCost * c) / (p.window?.stagesTotal ?? nStages),
         );
       }
       // Never earlier than the stage before.
@@ -584,7 +632,7 @@ export function buildModel(input: SolveInput) {
       // ABS and gilda spent so far within what the story (plus grinding) has paid by then.
       const absRow = `cStoryAbs${j}`;
       const gildaRow = `cStoryGilda${j}`;
-      row(absRow, { max: 0 });
+      row(absRow, { max: -(p.spentAbs ?? 0) });
       row(gildaRow, { max: -p.spentGilda });
       for (const c of open) {
         coef(absRow, z(c), -(p.storyAbs[c] + p.grindAbs[c]));
@@ -672,6 +720,31 @@ export function buildModel(input: SolveInput) {
       }
     }
 
+    // Gilda by what it is worth where it is spent: H[j][c] carries stage j's gilda when the stage is
+    // placed in chapter c (and is 0 otherwise).
+    if (p.gildaWeights && objective === "abs")
+      for (let j = 0; j < nStages; j++) {
+        const open = chapters.filter(
+          (c) => c >= (p.stageUnlock[j] ?? 1) && c <= (p.stageUnlock[j] ?? 1) + windowOf(j),
+        );
+        const g = `cGildaAt${j}`;
+        row(g, { min: 0, max: 0 });
+        items.forEach((it, i) => coef(g, `vX${j}_${i}`, -(it.price ?? 0)));
+        templates.forEach((t, ti) => {
+          coef(g, `vY${j}_${ti}`, -t.gilda);
+          if (t.shell)
+            for (const { it, i } of shellItems) coef(g, `vQ${j}_${ti}_${i}`, -(it.price ?? 0));
+        });
+        for (const c of open) {
+          const h = `vH${j}_${c}`;
+          coef(g, h, 1);
+          model.objective.set(h, SCALE * p.gildaWeights[c]);
+          row(`cGildaZ${j}_${c}`, { max: 0 });
+          coef(`cGildaZ${j}_${c}`, h, 1);
+          coef(`cGildaZ${j}_${c}`, `vZ${j}_${c}`, -gildaCap(c));
+        }
+      }
+
     // Early abilities: F[a][j] picks the stage of the first sphere that brings ability a (it must
     // have one), and C[a] ≥ that stage's chapter costs the ability's early cost per chapter.
     for (const { ability, fromStage } of input.sphereAbilities ?? []) {
@@ -689,6 +762,13 @@ export function buildModel(input: SolveInput) {
       );
       row(`cFirstLo_${a}`, { min: 0 });
       coef(`cFirstLo_${a}`, when, 1);
+      if (input.deferAbilities) {
+        // Left for a later part: no first sphere here, and the chapter after the earliest this
+        // part can end is charged (or the ability's own earliest chapter, when that is later).
+        const charged = Math.max((p.stageUnlock[nStages - 1] ?? 1) + 1, Math.min(earliest, 8));
+        coef(`cFirst_${a}`, `vD_${a}`, 1);
+        coef(`cFirstLo_${a}`, `vD_${a}`, -charged);
+      }
       for (let j = fromStage; j < nStages; j++) {
         const first = `vF_${a}_${j}`;
         model.integers.push(first);
@@ -713,6 +793,19 @@ export function buildModel(input: SolveInput) {
       }
     }
   }
+
+  if (p?.maxSpheresPerStage)
+    for (let j = 0; j < nStages; j++) {
+      if (hasFinal && chain[j] === chain[chain.length - 1]) continue;
+      row(`cMaxSph${j}`, { max: p.maxSpheresPerStage });
+      templates.forEach((_, ti) => coef(`cMaxSph${j}`, `vY${j}_${ti}`, 1));
+    }
+  if (p?.sphereCost)
+    for (let j = 0; j < nStages; j++)
+      templates.forEach((_, ti) => {
+        const v = `vY${j}_${ti}`;
+        model.objective.set(v, (model.objective.get(v) ?? 0) + SCALE * p.sphereCost!);
+      });
 
   return { model, nStages, hasFinal };
 }
