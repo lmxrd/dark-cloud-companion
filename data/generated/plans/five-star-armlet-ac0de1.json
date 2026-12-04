@@ -394,13 +394,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flour",
-                        "count": 10
+                        "name": "Scrap of Metal",
+                        "count": 20
                       },
                       {
                         "kind": "item",
@@ -427,13 +422,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 20
+                        "name": "Flour",
+                        "count": 15
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 5
+                        "name": "Antidote Drink",
+                        "count": 10
                       }
                     ]
                   }

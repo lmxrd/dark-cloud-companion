@@ -616,7 +616,7 @@
                       {
                         "kind": "item",
                         "name": "Flour",
-                        "count": 20
+                        "count": 23
                       },
                       {
                         "kind": "item",
@@ -646,11 +646,6 @@
                         "kind": "item",
                         "name": "Rolling Log",
                         "count": 15
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flour",
-                        "count": 3
                       }
                     ]
                   }
@@ -711,13 +706,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 25
+                        "name": "Rolling Log",
+                        "count": 15
                       },
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 1
+                        "name": "Scrap of Metal",
+                        "count": 12
                       }
                     ]
                   }
@@ -740,18 +735,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 14
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 7
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 1
+                        "name": "Bundle of Hay",
+                        "count": 22
                       }
                     ]
                   }
@@ -773,22 +758,12 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 21
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
                         "name": "Sturdy Cloth",
-                        "count": 4
+                        "count": 29
                       },
                       {
                         "kind": "item",
-                        "name": "Rolling Log",
+                        "name": "Glass Material",
                         "count": 1
                       }
                     ]
@@ -841,13 +816,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 16
+                        "name": "Gunpowder",
+                        "count": 24
                       },
                       {
                         "kind": "item",
-                        "name": "Glass Material",
-                        "count": 11
+                        "name": "Scrap of Metal",
+                        "count": 2
                       }
                     ]
                   }
@@ -870,7 +845,7 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
+                        "name": "Bundle of Hay",
                         "count": 16
                       },
                       {
@@ -880,7 +855,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
+                        "name": "Rolling Log",
                         "count": 2
                       }
                     ]
@@ -904,18 +879,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 8
-                      },
-                      {
-                        "kind": "item",
                         "name": "Glass Material",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 2
+                        "count": 14
                       }
                     ]
                   }

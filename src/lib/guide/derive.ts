@@ -71,10 +71,13 @@ export function deriveBuild(guide: Guide): DerivedBuild {
   }
 
   // The simulator takes the work stages; a build-up happens between two stages on different
-  // weapons. An explicit build-up step must lead to the next work step's weapon; at the end of the
-  // guide it gets an empty stage on its target, so the build-up still happens.
+  // weapons. An explicit build-up step must lead to the next work step's weapon. Where no work
+  // follows it (the guide ends, or the weapon is built up again at once) it gets an empty stage
+  // on its target, so the build-up still happens.
   const stages: Stage[] = [];
   const stageOf = new Map<string, number>();
+  /** The empty stage a build-up step got, where no work on its target follows. */
+  const passedOf = new Map<string, number>();
   const ownErrors = new Map<string, string[]>();
   buildSteps.forEach((s, i) => {
     if (s.build) {
@@ -83,12 +86,16 @@ export function deriveBuild(guide: Guide): DerivedBuild {
       return;
     }
     const target = s.buildUp!.weaponId;
-    const nextWork = buildSteps.slice(i + 1).find((x) => x.build);
-    if (nextWork && nextWork.build!.weaponId !== target)
-      ownErrors.set(s.id, [
-        `Builds up to ${getWeapon(target).name}, but the next step works on ${getWeapon(nextWork.build!.weaponId).name}.`,
-      ]);
-    if (!nextWork) stages.push({ weaponId: target, levelTo: 0, synths: [] });
+    const next = buildSteps[i + 1];
+    if (next?.build) {
+      if (next.build.weaponId !== target)
+        ownErrors.set(s.id, [
+          `Builds up to ${getWeapon(target).name}, but the next step works on ${getWeapon(next.build.weaponId).name}.`,
+        ]);
+      return;
+    }
+    stages.push({ weaponId: target, levelTo: 0, synths: [] });
+    passedOf.set(s.id, stages.length - 1);
   });
   const sim = simulatePlan(startToState(guide.build), { stages }, { spBonus: guide.build.spBonus });
   const snapshots = sim.log.filter((l) => l.type === "state" && l.depth === 0);
@@ -164,6 +171,8 @@ export function deriveBuild(guide: Guide): DerivedBuild {
         ...(lastStage >= 0 ? (sim.stages?.[lastStage]?.errors ?? []).filter(isBuildUpError) : []),
       ],
     });
+    // The weapon it built up into is what a build-up right after it starts from.
+    lastStage = passedOf.get(s.id) ?? lastStage;
   });
   // Prepare steps: side weapons made ahead of time for spheres a later work step synths (marked
   // `prepared`, so the simulator didn't count them there). Each prepared sphere needs one.

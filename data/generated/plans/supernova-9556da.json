@@ -263,13 +263,18 @@
                     "synths": [
                       {
                         "kind": "item",
+                        "name": "Antidote Drink",
+                        "count": 10
+                      },
+                      {
+                        "kind": "item",
                         "name": "Scrap of Metal",
                         "count": 10
                       },
                       {
                         "kind": "item",
                         "name": "Flour",
-                        "count": 5
+                        "count": 6
                       }
                     ]
                   }
@@ -288,18 +293,7 @@
                   {
                     "weaponId": "cubic-hammer",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flour",
-                        "count": 1
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -398,8 +392,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Glass Material",
-                        "count": 5
+                        "name": "Scrap of Metal",
+                        "count": 23
                       }
                     ]
                   }
@@ -439,13 +433,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 23
-                      },
-                      {
-                        "kind": "item",
                         "name": "Glass Material",
-                        "count": 1
+                        "count": 6
                       }
                     ]
                   }
@@ -545,7 +534,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
+                        "name": "Rolling Log",
                         "count": 1
                       }
                     ]
@@ -574,17 +563,12 @@
                       {
                         "kind": "item",
                         "name": "Bundle of Hay",
-                        "count": 6
+                        "count": 7
                       },
                       {
                         "kind": "item",
                         "name": "Sturdy Cloth",
                         "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 1
                       }
                     ]
                   }
@@ -657,7 +641,17 @@
                       {
                         "kind": "item",
                         "name": "Gunpowder",
-                        "count": 25
+                        "count": 22
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Antidote Drink",
+                        "count": 4
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
+                        "count": 1
                       }
                     ]
                   }
@@ -680,12 +674,7 @@
                       {
                         "kind": "item",
                         "name": "Bundle of Hay",
-                        "count": 25
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 10
+                        "count": 37
                       }
                     ]
                   }
@@ -708,27 +697,7 @@
                       {
                         "kind": "item",
                         "name": "Gunpowder",
-                        "count": 14
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 1
+                        "count": 27
                       }
                     ]
                   }
@@ -755,12 +724,12 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 10
+                        "name": "Rolling Log",
+                        "count": 1
                       },
                       {
                         "kind": "item",
-                        "name": "Rolling Log",
+                        "name": "Scrap of Metal",
                         "count": 1
                       }
                     ]
@@ -785,7 +754,12 @@
                       {
                         "kind": "item",
                         "name": "Bundle of Hay",
-                        "count": 20
+                        "count": 12
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Flour",
+                        "count": 10
                       }
                     ]
                   }

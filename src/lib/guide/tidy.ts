@@ -2,7 +2,13 @@
 // of one side weapon share their items again (one material as far as a copy takes it, the leftovers
 // in one copy; see planner/fills.ts), however they came to be in that step: one batch of the
 // solver's, two of its stages on one weapon, or a sphere moved in from a later step.
-import { packFills, type FillItem } from "@/lib/planner/fills";
+import {
+  ACROSS_ORDERS,
+  packAcross,
+  packFills,
+  type AcrossOrder,
+  type FillItem,
+} from "@/lib/planner/fills";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
@@ -101,14 +107,102 @@ function asStrong(now: DerivedBuild, before: DerivedBuild): boolean {
   return true;
 }
 
+/** A side weapon in a step that carries items: where it is, what it takes and what it holds. */
+interface Filled {
+  at: number;
+  sphere: Sphere;
+  sp: number;
+  room: Stats;
+  items: Map<string, number>;
+}
+
+/** The step's side weapons with items in their last stage (not ones made ahead in another step). */
+function filledIn(synths: SynthUse[], spBonus: number): Filled[] {
+  const out: Filled[] = [];
+  synths.forEach((s, at) => {
+    if (s.kind !== "sphere" || s.prepared) return;
+    const last = s.recipe.stages[s.recipe.stages.length - 1];
+    const items = new Map<string, number>();
+    for (const x of last.synths)
+      if (x.kind === "item") items.set(x.name, (items.get(x.name) ?? 0) + x.count);
+    if (!items.size) return;
+    const stages = [
+      ...s.recipe.stages.slice(0, -1),
+      { ...last, synths: last.synths.filter((x) => x.kind !== "item") },
+    ];
+    const sim = simulateRecipe({ acquire: s.recipe.acquire, stages }, { spBonus });
+    const max = getWeapon(sim.state.weaponId).maxStats;
+    out.push({
+      at,
+      sphere: s,
+      sp: sim.state.sp,
+      room: Object.fromEntries(
+        STAT_KEYS.map((k) => [k, Math.max(0, max[k] - sim.state.stats[k])]),
+      ) as Stats,
+      items,
+    });
+  });
+  return out;
+}
+
+const kinds = (ms: Map<string, number>[]) => ms.reduce((n, m) => n + m.size, 0);
+
+/**
+ * The step's synths with the items of all its filled side weapons pooled and shared out so that
+ * each holds as few materials as it can (`packAcross`, in the given order), and how many
+ * materials the side weapons then hold in all; undefined when that is no fewer than now.
+ */
+function unmix(
+  synths: SynthUse[],
+  filled: Filled[],
+  order: AcrossOrder,
+): { synths: SynthUse[]; kinds: number } | undefined {
+  if (filled.length < 2) return undefined;
+  const pool = new Map<string, number>();
+  for (const f of filled)
+    for (const [name, n] of f.items) pool.set(name, (pool.get(name) ?? 0) + n);
+  const items: FillItem[] = [];
+  for (const [name, count] of pool) {
+    const source = synthSourceByName.get(name);
+    if (!source) return undefined;
+    items.push({ name, count, gains: source.gains });
+  }
+  const fills = packAcross(filled, items, order);
+  if (!fills || kinds(fills) >= kinds(filled.map((f) => f.items))) return undefined;
+  const out = [...synths];
+  filled.forEach((f, n) => {
+    const stages = structuredClone(f.sphere.recipe.stages);
+    const last = stages[stages.length - 1];
+    last.synths = last.synths.filter((x) => x.kind !== "item");
+    for (const [name, count] of [...fills[n]].sort(
+      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+    ))
+      last.synths.push({ kind: "item", name, count });
+    out[f.at] = { ...f.sphere, recipe: { ...f.sphere.recipe, stages } };
+  });
+  return { synths: out, kinds: kinds(fills) };
+}
+
 /**
  * Shares the items of every step's copies of one side weapon out again, the tidy way. Pooling
  * copies that were not one batch can lose a stat point to rounding (each batch's 60% is rounded on
  * its own), so a step's group is only re-split when the simulator then shows the build at least as
- * strong at every step; otherwise it stays as it was. Costs nothing: the same items, the same side
- * weapons.
+ * strong at every step; otherwise it stays as it was. After that the items of a step's different
+ * side weapons are pooled and shared out so that each holds as few materials as it can, under the
+ * same check. Costs nothing: the same items, the same side weapons.
  */
 export function tidySpheres(guide: Guide): Guide {
+  // Until nothing changes: sharing out across side weapons can make copies alike that weren't.
+  let now = guide;
+  for (let pass = 0; pass < 4; pass++) {
+    const next = tidyOnce(now);
+    if (next === now) break;
+    now = next;
+  }
+  return now;
+}
+
+function tidyOnce(guide: Guide): Guide {
   if (!guide.build) return guide;
   const spBonus = guide.build.spBonus;
   const before = deriveBuild(guide);
@@ -117,11 +211,32 @@ export function tidySpheres(guide: Guide): Guide {
     if (!step.build) return;
     for (const group of copiesIn(step.build.synths as SynthUse[], spBonus)) {
       const synths = resplit(best.steps[si].build!.synths as SynthUse[], group);
-      if (!synths) continue;
+      if (!synths || JSON.stringify(synths) === JSON.stringify(best.steps[si].build!.synths))
+        continue;
       const steps = [...best.steps];
       steps[si] = { ...steps[si], build: { ...steps[si].build!, synths } };
       const next = { ...best, steps };
       if (asStrong(deriveBuild(next), before)) best = next;
+    }
+  });
+  // Then across a step's different side weapons: each holding a few materials, not a little of
+  // every one. The same items; of the ways of sharing them out, the one with the fewest materials
+  // per side weapon that leaves the build as strong at every step.
+  best.steps.forEach((step, si) => {
+    if (!step.build) return;
+    const here = best.steps[si].build!.synths as SynthUse[];
+    const filled = filledIn(here, spBonus);
+    const ways = ACROSS_ORDERS.flatMap((order) => unmix(here, filled, order) ?? []).sort(
+      (a, b) => a.kinds - b.kinds,
+    );
+    for (const way of ways) {
+      const steps = [...best.steps];
+      steps[si] = { ...steps[si], build: { ...steps[si].build!, synths: way.synths } };
+      const next = { ...best, steps };
+      if (asStrong(deriveBuild(next), before)) {
+        best = next;
+        break;
+      }
     }
   });
   return best;

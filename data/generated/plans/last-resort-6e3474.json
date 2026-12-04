@@ -70,7 +70,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Glass Material",
+                        "name": "Scrap of Metal",
                         "count": 9
                       },
                       {
@@ -80,8 +80,13 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 4
+                        "name": "Flour",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
+                        "count": 2
                       },
                       {
                         "kind": "item",
@@ -124,8 +129,8 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Glass Material",
-                        "count": 5
+                        "name": "Scrap of Metal",
+                        "count": 8
                       },
                       {
                         "kind": "item",
@@ -134,18 +139,8 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
                         "name": "Bundle of Hay",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 1
+                        "count": 4
                       }
                     ]
                   }
@@ -184,23 +179,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Flour",
+                        "name": "Antidote Drink",
                         "count": 17
                       },
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 11
-                      },
-                      {
-                        "kind": "item",
                         "name": "Glass Material",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 1
+                        "count": 15
                       }
                     ]
                   }
@@ -234,18 +219,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 15
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 2
+                        "name": "Flour",
+                        "count": 19
                       }
                     ]
                   }
@@ -465,7 +440,7 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
+                        "name": "Scrap of Metal",
                         "count": 9
                       },
                       {
@@ -475,18 +450,13 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
+                        "name": "Gunpowder",
                         "count": 7
                       },
                       {
                         "kind": "item",
                         "name": "Sturdy Cloth",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 4
+                        "count": 7
                       }
                     ]
                   }
@@ -525,32 +495,22 @@
                     "synths": [
                       {
                         "kind": "item",
+                        "name": "Antidote Drink",
+                        "count": 10
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Flour",
+                        "count": 10
+                      },
+                      {
+                        "kind": "item",
                         "name": "Glass Material",
                         "count": 10
                       },
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flour",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
                         "count": 1
                       }
                     ]
@@ -825,7 +785,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
+                        "name": "Sturdy Cloth",
                         "count": 3
                       }
                     ]
@@ -911,7 +871,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
+                        "name": "Antidote Drink",
                         "count": 3
                       }
                     ]
