@@ -253,6 +253,13 @@ export const UNLIMITED_GRIND = 1000;
 export const RISING_FLOOR = { from: 0.3, to: 0.8, gap: 0.1 };
 /** The Earliest plans' delay cost: a chapter's delay outweighs any plan's whole ABS. */
 export const EARLIEST_DELAY_COST = 1_000_000;
+/**
+ * The Earliest plans' cost per sphere. With no limit on ABS and no cap on spheres, the cost is all
+ * that weighs a side weapon against a handful of items: at the story's 500, ABS late in the game
+ * (cheap by effort) turned into piles of small spheres (Island King's last step: 17 side weapons
+ * instead of 3 and 57 Knight Boots, 13,000 more ABS for the same effort).
+ */
+export const EARLIEST_SPHERE_COST = 1500;
 
 /** The story rules with a plan's choices. */
 export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
@@ -261,8 +268,8 @@ export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
     buildUpLevel: c.buildUpLevel ?? 4,
     ...(c.risingFloor && !c.earliestSteps ? { risingFloor: RISING_FLOOR } : {}),
     // Earliest: every weapon at its maximum before the next build-up, except what the build-up
-    // would cut, whatever the grinding, and as many spheres in a step as it takes. The one floor
-    // is the rule, so no second, lower one.
+    // would cut, whatever the grinding, and as many spheres in a step as it takes (each costing
+    // more instead). The one floor is the rule, so no second, lower one.
     ...(c.earliestSteps
       ? {
           absGrindShare: UNLIMITED_GRIND,
@@ -272,6 +279,7 @@ export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
           floorWithinNext: true,
           minStatFloor: 0,
           maxSpheresPerStage: 0,
+          sphereCost: EARLIEST_SPHERE_COST,
         }
       : {}),
   };

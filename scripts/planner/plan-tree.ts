@@ -3,11 +3,13 @@
 //   pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts island-king/balanced [more keys…]
 //   … plan-tree.ts --all            every committed plan
 //   … plan-tree.ts --summary        one line per committed plan instead of the tree
+//   … plan-tree.ts --file <path>    a plan file from anywhere (a run kept aside), not a committed one
+import { readFileSync } from "node:fs";
 import { deriveBuild } from "../../src/lib/guide/derive.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
 import { getWeapon } from "../../src/lib/planner/sources.ts";
 import type { Recipe, SynthUse } from "../../src/lib/planner/types.ts";
-import { readPlanFiles } from "./plan-files.ts";
+import { readPlanFiles, type PlanFile } from "./plan-files.ts";
 
 type Sphere = Extract<SynthUse, { kind: "sphere" }>;
 const isSphere = (s: SynthUse): s is Sphere => s.kind === "sphere";
@@ -86,10 +88,15 @@ function summary(guide: Guide): string {
 }
 
 const args = process.argv.slice(2);
-const files = readPlanFiles();
-const keys = args.filter((a) => !a.startsWith("--"));
+const given = args.flatMap((a, i) => (args[i - 1] === "--file" ? [a] : []));
+const keys = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--file");
+const files = given.length
+  ? given.map((path) => JSON.parse(readFileSync(path, "utf8")) as PlanFile)
+  : readPlanFiles();
 const chosen =
-  args.includes("--all") || !keys.length ? files : files.filter((f) => keys.includes(f.spec ?? ""));
+  given.length || args.includes("--all") || !keys.length
+    ? files
+    : files.filter((f) => keys.includes(f.spec ?? ""));
 for (const f of chosen) {
   console.log(`${f.spec ?? f.guide.id}: ${f.guide.title} — ${summary(f.guide)}`);
   if (!args.includes("--summary")) console.log(`${tree(f.guide)}\n`);

@@ -24,7 +24,8 @@ describe("the built-in plans' configuration", () => {
       expect([p.absGrindShare, p.gildaGrindShare], id).toEqual([UNLIMITED_GRIND, UNLIMITED_GRIND]);
       // Every weapon at its maximum before the next build-up, as far as the next one holds it.
       expect([p.statFloor, p.floorWithinNext, p.risingFloor], id).toEqual([1, true, undefined]);
-      expect(p.maxSpheresPerStage, id).toBe(0);
+      // No cap on spheres in a step; each costs more instead.
+      expect([p.maxSpheresPerStage, p.sphereCost], id).toEqual([0, 1500]);
       expect(p.finishBy, id).toBe(balanced.progression.finishBy);
     }
   });
