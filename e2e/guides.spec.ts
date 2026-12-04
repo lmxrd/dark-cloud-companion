@@ -406,11 +406,21 @@ test.describe("several weapon plans together", () => {
     expect(saved.steps.length).toBeGreaterThanOrEqual(love.steps.length);
 
     // One switch puts the whole collection on the dashboard.
-    await collection.getByRole("switch", { name: "Show on dashboard: My two weapons" }).click();
+    await expect(collection).toContainText("Combined plan · 2 plans");
+    await collection.getByRole("switch", { name: "Show all on dashboard: My two weapons" }).click();
     p = await activeProfile(page);
     expect(p.activeGuides).toHaveLength(3);
+    // On the dashboard list each plan is marked as part of a combined plan.
     const onDashboard = page.getByRole("region", { name: "On the dashboard" });
     await expect(onDashboard.getByRole("link", { name: new RegExp(love.title) })).toBeVisible();
+    await expect(onDashboard.getByText("Combined", { exact: true })).toHaveCount(2);
+    // Each plan also has its own switch: one off leaves the other on, and the whole is no longer on.
+    await collection.getByRole("switch", { name: `Show on dashboard: ${love.title}` }).click();
+    expect((await activeProfile(page)).activeGuides).toHaveLength(2);
+    await expect(
+      collection.getByRole("switch", { name: "Show all on dashboard: My two weapons" }),
+    ).not.toBeChecked();
+    await collection.getByRole("switch", { name: `Show on dashboard: ${love.title}` }).click();
     // A plan of the collection opens on its own, as a guide of the user's.
     await collection.getByRole("link", { name: new RegExp(love.title) }).click();
     await expect(page.getByRole("heading", { name: love.title, level: 1 })).toBeVisible();

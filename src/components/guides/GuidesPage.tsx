@@ -1,7 +1,7 @@
 import { useChecks, useProfile } from "@/lib/useAppStore";
 import { cn } from "cn";
 import { useMemo } from "react";
-import { BookOpenIcon, MoreHorizontalIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { BookOpenIcon, LayersIcon, MoreHorizontalIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { withBase } from "@/lib/base";
 import { useContentTransfer } from "@/components/ContentTransfer";
 import { PageHeader } from "@/components/PageHeader";
@@ -71,8 +71,9 @@ function buildSummary(g: Guide) {
 }
 
 /**
- * A calm list row: title (opens the guide), a small bar and the dashboard switch at the right
- * (none for a guide in a collection, which is switched as a whole).
+ * A calm list row: title (opens the guide), a small bar and the dashboard switch at the right.
+ * A plan of a combined plan is marked as one: by its place under the collection (`inCollection`),
+ * or by a badge where it is listed on its own.
  */
 function GuideRow({
   guide,
@@ -89,12 +90,21 @@ function GuideRow({
   const p = guideProgress(guide, checks);
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
   return (
-    <li className="flex items-center gap-3 px-3 py-2.5">
+    <li className={cn("flex items-center gap-3 py-2.5 pr-3", inCollection ? "pl-4" : "pl-3")}>
       {icon}
       <a href={viewHref(guide)} className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className="flex min-w-0 items-baseline gap-2">
             <span className="truncate text-sm font-semibold hover:underline">{guide.title}</span>
+            {guide.collection && !inCollection && (
+              <span
+                title={guide.collection.name}
+                className="bg-accent/30 flex shrink-0 items-center gap-1 self-center rounded-full border px-1.5 text-[10px] font-semibold whitespace-nowrap"
+              >
+                <LayersIcon className="size-3" aria-hidden />
+                {t("combined.badge")}
+              </span>
+            )}
             {newerPlan(guide) && (
               <span className="text-muted-foreground shrink-0 rounded-full border px-1.5 text-[10px] font-semibold whitespace-nowrap">
                 {t("guides.newerBadge")}
@@ -109,20 +119,19 @@ function GuideRow({
           <span className="bg-primary block h-full" style={{ width: `${pct}%` }} />
         </span>
       </a>
-      {!inCollection && (
-        <Switch
-          checked={activeGuides.includes(guide.id)}
-          onCheckedChange={(v) => toggleGuide(guide.id, v)}
-          aria-label={`${t("guides.active")}: ${guide.title}`}
-        />
-      )}
+      <Switch
+        checked={activeGuides.includes(guide.id)}
+        onCheckedChange={(v) => toggleGuide(guide.id, v)}
+        aria-label={`${t("guides.active")}: ${guide.title}`}
+      />
     </li>
   );
 }
 
 /**
- * A collection under My guides (the plans of a combined plan): its name, one switch that puts all
- * of its plans on the dashboard or takes them off, and the plans, each opening on its own.
+ * A collection under My guides (the plans of a combined plan), set apart as one block: its name
+ * with a "Combined" mark, one switch that puts all of its plans on the dashboard or takes them
+ * off, and the plans under a coloured rail, each opening on its own and with its own switch.
  */
 function CollectionBlock({ name, guides }: { name: string; guides: Guide[] }) {
   const t = useTranslations();
@@ -131,8 +140,14 @@ function CollectionBlock({ name, guides }: { name: string; guides: Guide[] }) {
   return (
     <li>
       <section aria-label={name} className="flex flex-col">
-        <div className="bg-muted/40 flex items-center gap-3 border-b px-3 py-2">
-          <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{name}</span>
+        <div className="bg-accent/20 flex items-center gap-3 border-b-2 px-3 py-2">
+          <LayersIcon className="size-4 shrink-0" aria-hidden />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-sm font-extrabold">{name}</span>
+            <span className="text-muted-foreground text-xs">
+              {t("combined.count", { n: guides.length })}
+            </span>
+          </span>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={<Button variant="outline" size="icon-sm" />}
@@ -157,7 +172,7 @@ function CollectionBlock({ name, guides }: { name: string; guides: Guide[] }) {
             aria-label={t("combined.switch", { name })}
           />
         </div>
-        <ul className="divide-y">
+        <ul className="border-accent ml-3 divide-y border-l-4">
           {guides.map((g) => (
             <GuideRow key={g.id} guide={g} inCollection />
           ))}
