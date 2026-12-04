@@ -473,11 +473,12 @@ Fragile) and Turkey (invented or bought from chapter 4) and the plan starts when
 had. The club given at the Spheda introduction in chapter 3 is not taken as owned. The route is
 searched, so these two are solved as whole chains (they are short), and they finish by chapter 5.
 
-**Earliest, measured.** On Island King, Grade Zero, LEGEND and Love the plans are valid and finish
-in chapter 7, four weapons deep in chapter 2 with 17,000–22,500 ABS of work there, where the story
-pays 2,666 (80–100 floors of chapter 2). That is taken literally: the plan states the grinding.
-The weapon before the last gets side weapons that carry little or nothing: with every stat at its
-maximum, a side weapon taken for Attack or an ability has nothing else to carry.
+**Earliest, measured.** All ten weapons' plans are valid and finish in chapter 7. They are four or
+five weapons deep in chapter 2 with 12,500–25,200 ABS of work there, where the story pays 2,666,
+then do little in chapters 3–6 and the rest in chapter 7; in all 39,700–70,600 ABS against
+Balanced's 30,300–50,900. That is taken literally: the plan states the grinding. The weapon before
+the last gets side weapons that carry no items: with every stat at its maximum, a side weapon taken
+for an ability or its own stats has nothing else to carry.
 
 A sphere costs 1,500 in an Earliest plan (`EARLIEST_SPHERE_COST`), not 500. With no limit on ABS
 and no cap on spheres the cost is all that weighs a side weapon against a handful of items, and
@@ -497,11 +498,11 @@ one material) for the same effort. Grade Zero comes out the same at 500 and 1,50
 spheres). A level cap of +10 on the way saves about 5% effort on Island King (the first weapon
 wants +9 for its SP and Attack); the cap stays +7 as for Balanced until more weapons are measured.
 
-**Gilda max, measured** on Island King, LEGEND and Grade Zero (solved to the end in seconds): with
-chapter 8's shops the gems take over: 14,000–16,300 ABS instead of 33,000–45,400 and 6–7 spheres
-instead of 19–22, for 920,000–1,400,000 gilda (Island King: 35 Diamonds, 20 Amethysts, 9
-Peridots), where the whole story pays 189,037. Its high levels on first weapons (LEGEND: Battle
-Wrench +20 for 3,664 ABS) are right for a player in chapter 8, where that is under one floor.
+**Gilda max, measured** (every plan solved to the end in seconds): with chapter 8's shops the gems
+take over: 14,000–18,700 ABS instead of 33,000–58,900 and 6–8 spheres instead of 16–22, for
+920,000–1,700,000 gilda (Island King: 35 Diamonds, 20 Amethysts, 9 Peridots; Flamingo 17,056 ABS
+and 353,480 gilda), where the whole story pays 189,037. Its high levels on first weapons (LEGEND: Battle Wrench +11 for 1,072 ABS) are right for a player in chapter 8, where that is a fraction of a floor. The steps still carry the chapter their items are first sold in (5, 7, 8), which means nothing for this plan. A weapon passed on the way can get nothing at all (build up, build up again): the guide
+shows it as a step without work.
 
 Each is committed as `data/generated/plans/<guide id>.json`
 (`{ name, spec, guide, solution }`, the solution being the next generation's warm start); the
