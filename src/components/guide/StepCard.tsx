@@ -173,7 +173,12 @@ export function StepCard({
           </Badge>
         )}
         {carriedFrom !== undefined && (
-          <Badge variant="secondary">{t("step.carried", { n: carriedFrom })}</Badge>
+          // A weapon build's chapter is from when the step can be done, not a deadline it missed.
+          <Badge variant="secondary">
+            {t(step.build || step.buildUp || step.prepare ? "step.since" : "step.carried", {
+              n: carriedFrom,
+            })}
+          </Badge>
         )}
         {headerSection && (
           <Badge variant="outline" className="ml-auto">

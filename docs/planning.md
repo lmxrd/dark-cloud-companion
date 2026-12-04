@@ -424,6 +424,14 @@ weapon guide's recipes have the same shape (Island King: +6, +5, +3, +2, +2, +2,
 - **A cost for unused sphere SP**: the solver fills side weapons with Scrap of Metal, the cheapest
   item, far past what Lightning needs.
 - **Side weapons at +5 or +10 only**: no gain, slower.
+- **No plain Battle Wrench as a side weapon** (a True Battle Wrench passes 45 stat points for 368
+  ABS against 28 for 256, and Balanced plans use twelve plain ones, nine in chapter 2): re-solved
+  without it, Island King, Love and Dark Cloud cost 270–760 ABS more in all and the weapon is
+  weaker through chapters 2–4 (Island King's stats 153 against 210 after chapter 2, Love's 172
+  against 217). The solver does not put a fuller True Battle Wrench in its place: gilda is what
+  runs out in chapter 2, so it takes another cheap side weapon or an unfilled one. The plain
+  Battle Wrench is the cheapest way to the stats the first build-up needs, not a True Battle
+  Wrench stopped short.
 - **Look-ahead** (each part of a route solved together with the next, only its own stages kept):
   the doubled parts don't finish, 1.2% more ABS, Love broken, three times slower. It also showed
   that with the calmer pacing a solver that sees far enough keeps the first weapon until
@@ -515,6 +523,57 @@ from); ticks, the dashboard and shopping goals belong to the copy. Re-solving a 
 never changes what anyone is following: the copy shows that a newer version exists, and the user
 can start that one too and follow both. A plan's id stays the same for good (it is its URL); its
 version is a hash of its content.
+
+**A step's chapter is a recommendation.** It says from when the step can be done if the weapon is
+built while playing, not when it must be. On the dashboard a weapon build's steps never hold a
+chapter open (`firstIncompleteChapter`): a player who starts a plan in chapter 5 stays in chapter 5
+and sees the steps recommended for chapters 2–4 there, marked "Can be done since chapter N". Only
+when nothing but weapon builds is switched on do their chapters decide where the dashboard is.
+
+**Several plans together.** Each plan is made as if it had the story's ABS and gilda to itself. The
+dashboard's overview shows what the plans switched on cost together by the end of each chapter,
+next to what the story has paid by then (`plansLoad` in `src/lib/guide/load.ts`, `storyTotals` in
+`src/lib/planner/story.ts`). Five Balanced plans (a sword, an armband, a wrench, a gun and the
+club) come to 385% of the story's ABS and 451% of its gilda by chapter 2, 126–163% in chapters
+3–6 and 112% and 144% by chapter 7.
+
+**Combining plans** (the Planner's Combine tab, `/tools/planner/combine`; `combinePlans` in
+`src/lib/guide/combined.ts`) fits two or more weapon plans together, the user's own or built-in
+ones (picked into a list; the same plan may be in it more than once). It is a quick calculation
+over the plans as they are, not a solve. Chapter by chapter, what the story has paid plus the
+grinding the player accepts (a percentage, 30 by default as in a Balanced plan, kept in the URL)
+is handed out a small part at a time: the plan that has had the least of what it costs places the
+next part of its next step, then the plan that is now furthest behind, and so on until nothing
+more fits. A part is the step's first side weapon with just the levels its SP needs, or one level
+alone, split off and checked by the simulator to be the same build at the same cost. So the
+weapons are equally far through their plans however large their steps, and a weapon still gets
+somewhere in a chapter that can't pay for a whole step. A step is only placed once it can be done.
+Parts that land in the same chapter are merged into one step again. What doesn't fit waits for a
+later chapter; the last chapter any plan has a step in takes everything left, and what the story
+doesn't pay by then is the grinding. Steps already done stay in their own chapter, and nothing
+still to do is placed in a chapter the player has left.
+
+Saving makes a copy of each plan with its steps (split ones too) in those chapters, all in one
+collection (`collection` on a guide): My guides lists a collection as one group with one switch.
+A copy of one of the user's own plans takes over its step ticks. The result is a snapshot: to fit
+the plans again, they are combined again.
+
+Two coarser ways of sharing were tried first. Whole steps by turns, the plan furthest behind
+first, starved plans with large steps: of eight Balanced plans, Last Resort was at 29% of its ABS
+by chapter 6 while Grade Zero was at 46%. A share per plan in proportion to its cost, with the
+leftovers handed out as whole steps, evened that out (33–46%) but gave the leftovers of a chapter
+to one plan: of five plans, Five-Star Armlet got about 2,000 ABS in chapter 2 and the others
+200–600. With small parts the same five get one side weapon's worth each there (608–1,280 ABS)
+and are all 17–18% through their plans by chapter 4. Making a side weapon in a step of its own,
+ahead of the step that synths it, was tried as a still finer part and dropped: with a side weapon
+and its levels tried first it was never the better move in these cases.
+
+Five Balanced plans on 30%: four weapons make progress in chapter 2 (the club starts in chapter 4), and chapter 7 takes about 18,900 ABS and 52,000
+gilda of grinding whatever the percentage, which only decides how early the grinding happens. A
+fourth plan kind solved on a fifth of the story was tried first and dropped: on Grade Zero it ran
+one weapon behind Balanced to chapter 6 and cost 30% more ABS in all (39,624 against 30,256), and
+it meant eleven more plans to keep and a fourth thing to choose between. Its trial also showed
+that a plan on a share of the story cannot pay for its first weapon's build-up in chapter 2.
 
 The first release followed plans in place, under the built-in id. Profiles saved by it get a copy
 of each plan they were using the first time they load a later version, made from the 33 plans as
@@ -610,16 +669,17 @@ it belongs to and leaves this one. The experiments behind the numbers are on the
 Built so far: the Balanced rules (start weapon bought, Knight Boots, cost per sphere, three
 spheres per step, ABS and gilda by chapter, the calmer pacing, level cap +7, finishing by
 chapter 7, tidy items), solving in parts in the generator, Earliest by its new meaning, Gilda max
-with chapter 8's shops, and the club's start in any chapter.
+with chapter 8's shops, the club's start in any chapter, every built-in plan re-solved, a step's
+chapter as a recommendation and the combined load of the plans followed.
 
 ### Decided
 
-| Decision                                                               | Status               |
-| ---------------------------------------------------------------------- | -------------------- |
-| A step's chapter is a recommendation in the guide                      | not built            |
-| The solver weighs ability coins against carrier weapons by cost        | after the main build |
-| Plans for starting in a later chapter are solved on request, not kept  | later                |
-| A party plan: five weapons, equal in strength, grinding from chapter 7 | later                |
+| Decision                                                              | Status               |
+| --------------------------------------------------------------------- | -------------------- |
+| A step's chapter is a recommendation in the guide                     | built                |
+| The solver weighs ability coins against carrier weapons by cost       | after the main build |
+| Plans for starting in a later chapter are solved on request, not kept | later                |
+| Several weapons together: a combined plan from the existing plans     | built                |
 
 ### Ability coins
 
@@ -631,38 +691,11 @@ nothing; Griffon Fork's Cubic Hammer 5 items). What a coin can do is bring the a
 or two earlier. With gilda priced by chapter the solver is to weigh coin against carrier itself
 (today a coin is only a fallback). Not measured yet.
 
-### The guide
-
-- **A step's chapter is a recommendation**: when the step fits if you build as you play. A player
-  who starts a plan in chapter 5 sees the steps for chapters 2–5 as things to do now, in order. The
-  order of steps and what is unlocked stay real. Such a player gets a plan shaped for starting in
-  chapter 2 (cheap side weapons early); a plan made for starting in chapter N is a planner-page
-  feature for later.
-- **Combined load**: with several plans switched on, what they ask for per chapter against what
-  the story pays.
-
-### A party plan
-
-One weapon per type, all five equal in strength, for playing casually with heavy grinding from
-chapter 7. Each weapon gets an equal share of every chapter's ABS and gilda up to chapter 6, then
-the plan states how much grinding chapter 7 takes.
-
-Five committed Balanced plans together (a sword, an armband, a wrench, a gun and a club) against
-what the story pays:
-
-| By the end of chapter | 2    | 3    | 4    | 5    | 6    | 7    | 8   |
-| --------------------- | ---- | ---- | ---- | ---- | ---- | ---- | --- |
-| ABS needed            | 519% | 192% | 149% | 177% | 132% | 128% | 55% |
-| Gilda needed          | 521% | 216% | 149% | 192% | 129% | 152% | 95% |
-
-In chapter 7 that is about 46,000 ABS (13 floors) and 62,000 gilda (29 floors' worth) more than the
-story pays, so gilda is the resource a party plan has to be built around.
-
 ### Steps
 
 1. Done: solving in parts and the settled rules in the generator, for the three variants and the
    club, with tests.
-2. Re-solve every built-in plan and review them.
-3. The guide: the chapter as a recommendation, and the combined load.
-4. The party plan.
+2. Done: every built-in plan re-solved and reviewed.
+3. Done: the guide, with the chapter as a recommendation and the combined load.
+4. Done: combining plans in the Planner, saved as a collection (no new plan kind).
 5. Coins against carriers; a plan from chapter N on the planner page.

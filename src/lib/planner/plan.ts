@@ -10,6 +10,7 @@ import {
 } from "@/lib/weapons/mechanics";
 import { itemCandidates, type ItemPool } from "./candidates";
 import { simulatePlan, type SimOptions } from "./simulate";
+import { storyTotals } from "./story";
 import {
   solveChain,
   type Objective,
@@ -338,19 +339,6 @@ export function earlyAbilityCosts(
 
 /** The story settings the planner page and the built-in plans use by default. */
 export const STORY_DEFAULTS: ProgressionOptions = storyOptions();
-
-/** ABS and gilda paid out by clearing every section once, by the end of each chapter (index 1…8). */
-const storyTotals = (() => {
-  const abs = Array<number>(9).fill(0);
-  const gilda = Array<number>(9).fill(0);
-  for (const s of core.sections) {
-    for (let c = s.chapterNumber; c <= 8; c++) {
-      abs[c] += s.abs ?? 0;
-      gilda[c] += s.gilda ?? 0;
-    }
-  }
-  return { abs, gilda };
-})();
 
 /**
  * Where a plan's abilities come from. `spheres`: +5 spheres of side weapons that carry them, as the

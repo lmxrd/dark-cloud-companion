@@ -1,0 +1,238 @@
+import { describe, expect, test } from "vitest";
+import { storyTotals } from "@/lib/planner/story";
+import { newerPlan, planVariant, planVersion, weaponGuides } from "./builtin";
+import { combinedCopies, combinedPlans, combinePlans, type CombinedPlan } from "./combined";
+import { deriveBuild } from "./derive";
+import { isStoryPlan, plansLoad } from "./load";
+import { mainWalkthrough } from "./main";
+import { startedCopy } from "./ops";
+import { guide as guideSchema, type Guide } from "./types";
+
+const plan = (target: string) =>
+  weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === "balanced")!;
+const five = ["island-king", "love", "grade-zero", "supernova", "flamingo"].map(plan);
+
+/** A plan's steps in the order the combined plan places them. */
+const order = (c: CombinedPlan, g: Guide) =>
+  c.chapters.flatMap((ch) => ch.steps.filter((s) => s.guide === g).map((s) => s.step.id));
+const fitted = (c: CombinedPlan, g: Guide) => c.plans.find((p) => p.source === g)!.guide;
+/** How many chapters later than their own plan has them the steps are placed, in all. */
+const lateness = (c: CombinedPlan) =>
+  c.chapters.reduce((n, ch) => n + ch.steps.reduce((m, s) => m + (ch.chapter - s.from), 0), 0);
+
+describe("a combined plan", () => {
+  const strict = combinePlans(five, { buffer: 0 });
+  const loose = combinePlans(five, { buffer: 0.3 });
+
+  test("places every step of every plan once, in order, never before it can be done", () => {
+    for (const c of [strict, loose]) {
+      expect(c.chapters.map((ch) => ch.chapter)).toEqual([2, 3, 4, 5, 6, 7]);
+      for (const g of five)
+        expect(order(c, g), g.title).toEqual(fitted(c, g).steps.map((s) => s.id));
+      for (const ch of c.chapters)
+        for (const s of ch.steps) expect(s.from).toBeLessThanOrEqual(ch.chapter);
+    }
+  });
+
+  test("stays within the story and the buffer until the last chapter, which takes the rest", () => {
+    for (const [c, buffer] of [
+      [strict, 0],
+      [loose, 0.3],
+    ] as const) {
+      for (const ch of c.chapters.slice(0, -1)) {
+        const limit = (total: number[]) => total[ch.chapter] * (1 + buffer) + 1;
+        expect(ch.spentAbs, `chapter ${ch.chapter}`).toBeLessThanOrEqual(limit(storyTotals.abs));
+        expect(ch.spentGilda, `chapter ${ch.chapter}`).toBeLessThanOrEqual(
+          limit(storyTotals.gilda),
+        );
+      }
+      // Five plans cost more than the story pays by chapter 7: the difference is the grinding.
+      const last = c.chapters.at(-1)!;
+      const total = five.map((g) => deriveBuild(g).total);
+      expect(last.spentGilda).toBe(total.reduce((n, t) => n + t.gilda, 0));
+      expect(last.grindAbs).toBe(last.spentAbs - storyTotals.abs[7]);
+      expect(last.grindGilda).toBe(last.spentGilda - storyTotals.gilda[7]);
+      expect(last.grindGilda).toBeGreaterThan(0);
+    }
+    for (const ch of strict.chapters.slice(0, -1))
+      expect([ch.grindAbs, ch.grindGilda]).toEqual([0, 0]);
+  });
+
+  test("a step that doesn't fit is split, so more weapons get somewhere early", () => {
+    // Three weapons make progress in chapter 2 on 30% grinding; whole steps would let two.
+    const inChapter2 = new Set(loose.chapters[0].steps.map((s) => s.guide));
+    expect(inChapter2.size).toBeGreaterThanOrEqual(3);
+    const split = loose.plans.filter((p) => p.guide.steps.length > p.source.steps.length);
+    expect(split.length).toBeGreaterThan(0);
+    for (const { source, guide } of loose.plans) {
+      // The same build, part by part: valid, as strong, and no dearer.
+      const before = deriveBuild(source);
+      const after = deriveBuild(guide);
+      expect([...after.errors, ...[...after.steps.values()].flatMap((s) => s.errors)]).toEqual([]);
+      expect(after.final).toEqual(before.final);
+      expect([after.total.abs, after.total.gilda]).toEqual([before.total.abs, before.total.gilda]);
+      // Every side weapon and item of the plan is still there, in the same order.
+      const synths = (g: Guide) => g.steps.flatMap((s) => s.build?.synths ?? []);
+      expect(synths(guide)).toEqual(synths(source));
+    }
+  });
+
+  test("a grinding buffer brings steps forward", () => {
+    // (The plans take turns, so a single step can land a chapter later; on the whole they come earlier.)
+    expect(lateness(loose)).toBeLessThan(lateness(strict));
+    // With room for everything, every step is where its own plan has it, and none is split.
+    const free = combinePlans(five, { buffer: 100 });
+    for (const ch of free.chapters) for (const s of ch.steps) expect(s.from).toBe(ch.chapter);
+    for (const p of free.plans) expect(p.guide.steps).toEqual(p.source.steps);
+  });
+
+  test("the weapons keep pace: none is left waiting while another runs ahead", () => {
+    // By the end of chapter 5 every weapon has had some of its steps.
+    const by5 = strict.chapters.filter((c) => c.chapter <= 5).flatMap((c) => c.steps);
+    for (const g of five)
+      expect(by5.filter((s) => s.guide === g).length, g.title).toBeGreaterThan(0);
+  });
+
+  test("many weapons share a chapter evenly: each is as far through its plan as the others", () => {
+    const eight = [
+      "grade-zero",
+      "legend",
+      "last-resort",
+      "sigma-bazooka",
+      "supernova",
+      "flamingo",
+      "island-king",
+      "five-star-armlet",
+    ].map(plan);
+    const c = combinePlans(eight, { buffer: 0.3 });
+    const total = new Map(eight.map((g) => [g, deriveBuild(g).total.abs]));
+    const had = new Map(eight.map((g) => [g, 0]));
+    for (const ch of c.chapters.slice(0, -1)) {
+      for (const s of ch.steps) had.set(s.guide, had.get(s.guide)! + s.abs);
+      const shares = eight.map((g) => had.get(g)! / total.get(g)!);
+      // Every weapon that can be had by then has got somewhere (the club starts in chapter 4).
+      const started = eight.filter((g) => Number(g.steps[0].chapterId) <= ch.chapter);
+      for (const g of started)
+        expect(had.get(g)!, `${g.title}, chapter ${ch.chapter}`).toBeGreaterThan(0);
+      // From chapter 4, when all have started, none is more than a fifth of its plan ahead.
+      if (ch.chapter >= 4)
+        expect(Math.max(...shares) - Math.min(...shares), `chapter ${ch.chapter}`).toBeLessThan(
+          0.2,
+        );
+    }
+  });
+
+  test("a chapter's ABS is not handed to one weapon while the others get scraps", () => {
+    // LEGEND, Supernova, Flamingo, Island King and Five-Star Armlet on 30%: in chapter 2 the four
+    // that can start each get one side weapon's worth, none several times another's.
+    const c = combinePlans(
+      ["legend", "supernova", "flamingo", "island-king", "five-star-armlet"].map(plan),
+      { buffer: 0.3 },
+    );
+    const got = new Map<Guide, number>();
+    for (const s of c.chapters[0].steps) got.set(s.guide, (got.get(s.guide) ?? 0) + s.abs);
+    const abs = [...got.values()];
+    expect(abs).toHaveLength(4);
+    expect(Math.max(...abs)).toBeLessThan(2.5 * Math.min(...abs));
+  });
+
+  test("one plan alone is where it was made to be", () => {
+    const g = plan("island-king");
+    const alone = combinePlans([g], { buffer: 0.3 });
+    for (const c of alone.chapters)
+      for (const s of c.steps) expect(s.from, s.step.id).toBe(c.chapter);
+    expect(alone.plans).toEqual([{ source: g, guide: g }]);
+  });
+
+  test("steps still to do are not placed in chapters the player has left; done ones stay", () => {
+    const g = plan("island-king");
+    const done = new Set(g.steps.slice(0, 2).map((s) => s.id));
+    const c = combinePlans(five, {
+      buffer: 0,
+      current: 5,
+      isDone: (guide, step) => guide === g && done.has(step.id),
+    });
+    for (const ch of c.chapters)
+      for (const s of ch.steps) {
+        if (s.done) expect(ch.chapter).toBe(s.from);
+        else expect(ch.chapter, `${s.guide.title} ${s.step.id}`).toBeGreaterThanOrEqual(5);
+      }
+    expect(c.chapters.find((ch) => ch.chapter === 2)!.steps.map((s) => s.step.id)).toEqual([
+      ...done,
+    ]);
+  });
+
+  test("is made of weapon plans placed on the story only", () => {
+    expect(combinedPlans([mainWalkthrough, ...five])).toEqual(five);
+    expect(combinePlans([mainWalkthrough], { buffer: 0 })).toEqual({ chapters: [], plans: [] });
+  });
+});
+
+describe("saving a combined plan", () => {
+  const combined = combinePlans(five, { buffer: 0.3 });
+  const ids = ["c", "a", "b", "d", "e", "f"];
+  const copies = combinedCopies(combined, {
+    name: "Combined: five weapons",
+    taken: [five[0].title],
+    versionOf: (g) => planVersion(g.id),
+    newId: () => ids.shift()!,
+  });
+
+  test("makes one plan of the user's own per weapon, all in one collection", () => {
+    expect(copies.map((c) => c.source)).toEqual(five);
+    for (const { guide, source } of copies) {
+      expect(guide.kind).toBe("custom");
+      expect(guide.collection).toEqual({ id: "c", name: "Combined: five weapons" });
+      // A built-in plan's copy remembers the plan it came from, as a started plan does.
+      expect(guide.from).toEqual({ id: source.id, version: planVersion(source.id) });
+      expect(newerPlan(guide)).toBeUndefined();
+      expect(guideSchema.safeParse(guide).success, guide.title).toBe(true);
+    }
+    expect(new Set(copies.map((c) => c.guide.id)).size).toBe(5);
+    // A title already among the user's guides gets a number.
+    expect(copies[0].guide.title).toBe(`${five[0].title} (2)`);
+  });
+
+  test("puts every step, split ones too, in the chapter the combined plan gave it", () => {
+    for (const { guide, source } of copies) {
+      const plan = combined.plans.find((p) => p.source === source)!.guide;
+      expect(guide.steps.map((s) => s.id)).toEqual(plan.steps.map((s) => s.id));
+      guide.steps.forEach((step, i) => {
+        const at = combined.chapters.find((c) =>
+          c.steps.some((s) => s.guide === source && s.step.id === step.id),
+        )!;
+        expect(step.chapterId, `${guide.title} ${step.id}`).toBe(String(at.chapter));
+        // A step that moved is no longer tied to a section of its old chapter.
+        const before = plan.steps[i];
+        if (before.chapterId === step.chapterId) expect(step.sectionId).toBe(before.sectionId);
+        else expect(step.sectionId).toBeUndefined();
+        expect(step.notes).not.toMatch(/more than the story/);
+      });
+      // Still the same build: valid, at the same cost.
+      const d = deriveBuild(guide);
+      expect([...d.errors, ...[...d.steps.values()].flatMap((s) => s.errors)]).toEqual([]);
+      const whole = deriveBuild(source).total;
+      expect([d.total.abs, d.total.gilda]).toEqual([whole.abs, whole.gilda]);
+      expect(isStoryPlan(guide)).toBe(true);
+    }
+  });
+
+  test("together the saved plans stay within the story and the buffer until the last chapter", () => {
+    const load = plansLoad(copies.map((c) => c.guide));
+    // (Chapter 7 is the plans' last: it takes what is left, with the grinding.)
+    for (const row of load.filter((r) => r.chapter < 7)) {
+      expect(row.abs, `chapter ${row.chapter}`).toBeLessThanOrEqual(row.storyAbs * 1.3 + 1);
+      expect(row.gilda, `chapter ${row.chapter}`).toBeLessThanOrEqual(row.storyGilda * 1.3 + 1);
+    }
+  });
+
+  test("a plan of the user's own keeps its origin, and plans without a version get none", () => {
+    const mine = startedCopy(five[1], "an-older-version", []);
+    const own = combinedCopies(combinePlans([mine, five[0]], { buffer: 0 }), {
+      name: "Two",
+      taken: [],
+    });
+    expect(own.find((c) => c.source === mine)!.guide.from).toEqual(mine.from);
+    expect(own.find((c) => c.source === five[0])!.guide.from).toBeUndefined();
+  });
+});

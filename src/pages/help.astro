@@ -95,7 +95,13 @@ const more = "font-semibold underline";
       </ol>
       <Shot light={planLight} dark={planDark} caption={t("help.plans.shotStart")} />
       <p>{t("help.plans.p2")}</p>
-      <p><a href={withBase("/guides")} class={more}>{t("help.plans.link")} →</a></p>
+      <p>{t("help.plans.p3")}</p>
+      <p>
+        <a href={withBase("/guides")} class={more}>{t("help.plans.link")} →</a>
+        <a href={withBase("/tools/planner/combine")} class={`${more} ml-4`}>
+          {t("help.plans.combinedLink")} →
+        </a>
+      </p>
     </section>
 
     <section aria-labelledby="own" class={section}>

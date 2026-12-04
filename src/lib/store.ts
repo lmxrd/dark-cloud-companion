@@ -268,6 +268,33 @@ export async function startPlan(planId: string): Promise<string | undefined> {
   return copy.id;
 }
 
+/**
+ * Saves the plans of a combined plan (see `combinedCopies`) as guides of the user's own. A plan
+ * made from one of the user's own guides takes over its step ticks, so progress isn't lost. The
+ * collection is not switched on: that is done under My guides, like any guide.
+ */
+export function saveCollection(copies: { guide: Guide; source: Guide }[]) {
+  updateProfile((p) => {
+    const checks = { ...p.checks };
+    for (const { guide, source } of copies) {
+      const prefix = `g:${source.id}:`;
+      for (const k of Object.keys(p.checks))
+        if (k.startsWith(prefix)) checks[`g:${guide.id}:${k.slice(prefix.length)}`] = true;
+    }
+    return { ...p, guides: [...p.guides, ...copies.map((c) => c.guide)], checks };
+  });
+}
+
+/** Switches several guides on or off together (a collection). */
+export function toggleGuides(ids: string[], on: boolean) {
+  updateProfile((p) => ({
+    ...p,
+    activeGuides: on
+      ? [...new Set([...p.activeGuides, ...ids])]
+      : p.activeGuides.filter((g) => !ids.includes(g)),
+  }));
+}
+
 /** Creates or replaces one of the user's own guides. */
 export function saveGuide(g: Guide, opts: { activate?: boolean } = {}) {
   updateProfile((p) => {
@@ -287,13 +314,18 @@ export function saveGuide(g: Guide, opts: { activate?: boolean } = {}) {
 }
 
 export function deleteGuide(id: string) {
+  deleteGuides([id]);
+}
+
+/** Deletes several of the user's guides (a collection) with their progress. */
+export function deleteGuides(ids: string[]) {
   updateProfile((p) => ({
     ...p,
-    guides: p.guides.filter((g) => g.id !== id),
-    activeGuides: p.activeGuides.filter((g) => g !== id),
-    // Drop this guide's own ticks so stale progress doesn't linger (shared data-item ticks stay).
+    guides: p.guides.filter((g) => !ids.includes(g.id)),
+    activeGuides: p.activeGuides.filter((g) => !ids.includes(g)),
+    // Drop the guides' own ticks so stale progress doesn't linger (shared data-item ticks stay).
     checks: Object.fromEntries(
-      Object.entries(p.checks).filter(([k]) => !k.startsWith(`g:${id}:`)),
+      Object.entries(p.checks).filter(([k]) => !ids.some((id) => k.startsWith(`g:${id}:`))),
     ) as typeof p.checks,
   }));
 }

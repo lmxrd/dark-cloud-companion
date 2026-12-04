@@ -314,6 +314,7 @@ export const en = {
 
   "planner.tab.generate": "Generate a build",
   "planner.tab.create": "Create or edit",
+  "planner.tab.combine": "Combine plans",
   "planner.startSection": "Start point",
   "planner.startPoint": "Choose the start point",
   "planner.startPoint.optimal": "Optimal start point",
@@ -622,6 +623,58 @@ export const en = {
   "dash.hide": "Hide",
   "step.progress": "{done} / {total}",
   "step.carried": "Carried over from chapter {n}",
+  "step.since": "Can be done since chapter {n}",
+  "combined.intro":
+    "Following several weapons at once? Each plan is made as if it had the story's ABS and gilda to itself. Pick the plans to follow together and how much grinding you accept, and see what the story pays for chapter by chapter. Saving makes a copy of each plan with its steps in those chapters.",
+  "combined.pick": "Plans to combine",
+  "combined.search": "Search weapons and plans",
+  "combined.noMatch": "No weapon or plan matches.",
+  "combined.picked": "Picked ({n})",
+  "combined.pickedNone": "Click a plan above to add it. Click it here to take it out again.",
+  "combined.add": "Add {title}",
+  "combined.remove": "Remove {title}",
+  "combined.yours": "Yours: {title}",
+  "combined.empty": "Pick two or more weapon plans to see how they fit together.",
+  "combined.buffer": "Grinding I accept per chapter",
+  "combined.bufferHint":
+    "How much more than the story pays by a chapter you are willing to grind there. A step that doesn't fit waits, or is split so the weapon still gets somewhere; the last chapter takes whatever is left.",
+  "combined.result": "The combined plan",
+  "combined.fromChapter":
+    "Planned from chapter {n}, where your dashboard is: nothing still to do is put in an earlier chapter.",
+  "combined.chapter": "Chapter {n}",
+  "combined.spent": "Uses {abs} of {storyAbs} ABS and {gilda} of {storyGilda} gilda paid so far",
+  "combined.work": "{weapon} to +{level}",
+  "combined.workWith": "{work} with {what}",
+  "combined.items": "{n} items",
+  "combined.stepCost": "{abs} ABS · {gilda} gilda",
+  "combined.movedFrom": "from chapter {n}",
+  "combined.nothing": "Nothing fits here yet. Carry on with the story.",
+  "combined.grind":
+    "That is about {what} more than the story has paid by the end of this chapter: grind it here.",
+  "combined.grindAbs": "{n} ABS",
+  "combined.grindGilda": "{n} gilda",
+  "combined.and": "{a} and {b}",
+  "combined.moveOn": "After these, move on to chapter {n}.",
+  "combined.name": "Combined: {weapons}",
+  "combined.nameLabel": "Name of the collection",
+  "combined.saveHint":
+    "Saving adds these plans to My guides as one collection. Switch it on there to follow it on the dashboard. To change it later, combine again.",
+  "combined.save": "Save as a collection",
+  "combined.open": "Fit these plans together",
+  "combined.badge": "Combined",
+  "combined.count": "Combined plan · {n} plans",
+  "combined.switch": "Show all on dashboard: {name}",
+  "combined.delete": "Delete the collection",
+  "combined.deleteConfirm": "Delete the {n} plans of this collection and their progress?",
+  "load.title": "Weapon plans against the story",
+  "load.intro":
+    "What the {n} weapon plans on your dashboard cost together by the end of each chapter, next to what the story pays for clearing every section once. Each plan is made as if it had the story to itself, so more than 100% means grinding, or leaving a plan for later.",
+  "load.introOne":
+    "What the weapon plan on your dashboard costs by the end of each chapter, next to what the story pays for clearing every section once. More than 100% means grinding.",
+  "load.chapter": "By the end of chapter",
+  "load.abs": "ABS",
+  "load.gilda": "Gilda",
+  "load.of": "{need} of {story}",
   "step.problems": "Problems with this step",
   "step.markDone": "Mark step as done",
   "section.boss": "Boss: {name}",
@@ -643,7 +696,8 @@ export const en = {
   "help.track.viewsIntro": "It has three views:",
   "help.track.view.chapter":
     "the chapter you are in. It moves on as you tick things off. Use Set as current chapter on another chapter to stay there, and Follow my progress to go back.",
-  "help.track.view.overview": "every chapter, and how far along each one is.",
+  "help.track.view.overview":
+    "every chapter, and how far along each one is. With weapon plans on, it also shows what they cost together against what the story pays.",
   "help.track.view.byGuide": "one guide at a time, step by step.",
   "help.track.p2":
     "The dashboard shows the guides that are switched on. The main walkthrough is on from the start; switch others on or off on the Guides page.",
@@ -679,6 +733,9 @@ export const en = {
   "help.plans.shotStart": "A plan's page, with the Start this plan button above its steps.",
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
+  "help.plans.p3":
+    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides.",
+  "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",
   "help.own.plannerLabel": "The Planner",

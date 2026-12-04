@@ -5,25 +5,39 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { clearPlannerInputs } from "@/lib/store";
 import { stripBase, withBase } from "@/lib/base";
 import { navigate, useHref } from "@/lib/url";
+import { CombineSection } from "./CombineSection";
 import { EditorSection } from "./EditorSection";
 import { GeneratorSection } from "./GeneratorSection";
 
-type Tab = "generate" | "create";
+type Tab = "generate" | "create" | "combine";
 
-const PATHS: Record<Tab, string> = { generate: "/tools/planner", create: "/tools/planner/editor" };
+const PATHS: Record<Tab, string> = {
+  generate: "/tools/planner",
+  create: "/tools/planner/editor",
+  combine: "/tools/planner/combine",
+};
 
-/** Planner tab: one section generates a weapon build, the other hand-crafts guides (generated builds prefill it). */
+/**
+ * Planner tab: one section generates a weapon build, one hand-crafts guides (generated builds
+ * prefill it), and one fits several weapon plans together into a collection.
+ */
 export function PlannerPage() {
   const t = useTranslations();
-  // The tab is the path: /planner generates, /planner/editor edits guides.
+  // The tab is the path: /planner generates, /planner/editor edits guides, /planner/combine combines.
   const href = useHref();
-  const tab: Tab = stripBase(href.split("?")[0]).startsWith(PATHS.create) ? "create" : "generate";
+  const path = stripBase(href.split("?")[0]);
+  const tab: Tab = path.startsWith(PATHS.create)
+    ? "create"
+    : path.startsWith(PATHS.combine)
+      ? "combine"
+      : "generate";
   const setTab = (next: Tab) => navigate(withBase(PATHS[next]));
   const draft = useStore($draft);
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "generate", label: t("planner.tab.generate") },
     { id: "create", label: `${t("planner.tab.create")}${draft ? " •" : ""}` },
+    { id: "combine", label: t("planner.tab.combine") },
   ];
   return (
     <div className="flex flex-col gap-5">
@@ -54,6 +68,11 @@ export function PlannerPage() {
           <EditorSection />
         </ErrorBoundary>
       </div>
+      {tab === "combine" && (
+        <ErrorBoundary label={t("error.planner")}>
+          <CombineSection />
+        </ErrorBoundary>
+      )}
     </div>
   );
 }
