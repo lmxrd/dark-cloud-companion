@@ -28,20 +28,24 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { chapterById } from "@/lib/data";
-import { findGuide } from "@/lib/guide/builtin";
+import { findGuide, isCataloguePlan, newerPlan } from "@/lib/guide/builtin";
 import { duplicateGuide, groupByChapter } from "@/lib/guide/ops";
 import { isStepDone, stepsProgress } from "@/lib/guide/progress";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { stepTickId, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
-import { deleteGuide, saveGuide, toggleGuide } from "@/lib/store";
+import { deleteGuide, saveGuide, startPlan, toggleGuide } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 
 const pctOf = (p: { done: number; total: number }) =>
   p.total ? Math.round((p.done / p.total) * 100) : 0;
 const stepAnchor = (id: string) => `step-${id}`;
+const viewHref = (id: string) => withBase(`/guides/view?id=${encodeURIComponent(id)}`);
 
-/** The guide's actions: duplicate for everyone, edit / export / delete for own guides. */
+/**
+ * The guide's actions: edit / duplicate / export / delete for own guides, duplicate for the
+ * walkthrough. (A built-in plan has none: it is started instead.)
+ */
 function GuideMenu({ guide }: { guide: Guide }) {
   const t = useTranslations();
   const mine = guide.kind === "custom";
@@ -111,6 +115,9 @@ export function GuideViewPage() {
   const groups = useMemo(() => (guide ? [...groupByChapter(guide.steps)] : []), [guide]);
   if (!guide) return <p className="text-sm">{t("guides.notFound")}</p>;
 
+  // A built-in plan is a catalogue entry: read here, followed and ticked in the copy Start makes.
+  const catalogue = isCataloguePlan(guide);
+  const newer = newerPlan(guide);
   const derived = derivedFor(guide);
   const p = stepsProgress(guide, guide.steps, checks);
   const pct = pctOf(p);
@@ -125,7 +132,7 @@ export function GuideViewPage() {
   // A weapon build reads as a timeline of work and build-up steps.
   const isBuild =
     guide.steps.length > 0 && guide.steps.every((s) => s.build || s.buildUp || s.prepare);
-  const nextIndex = guide.steps.findIndex((s) => !isStepDone(guide, s, checks));
+  const nextIndex = catalogue ? -1 : guide.steps.findIndex((s) => !isStepDone(guide, s, checks));
   const next = nextIndex >= 0 ? guide.steps[nextIndex] : undefined;
   const groupKey = (chapterId: string | undefined) => chapterId ?? "anytime";
 
@@ -167,7 +174,7 @@ export function GuideViewPage() {
           })
         : t("guides.resumeStep", { title: next.title });
   // Build steps with items that aren't ticked yet: "add remaining steps" to the shopping list.
-  const remaining = guide.steps
+  const remaining = (catalogue ? [] : guide.steps)
     .filter((s) => stepNeedsItems(s))
     .filter((s) => !checks[stepTickId(guide.id, s.id)])
     .map((s) => s.id);
@@ -182,37 +189,65 @@ export function GuideViewPage() {
         className="mb-0"
         title={guide.title}
         description={guide.description}
-        actions={<GuideMenu guide={guide} />}
+        actions={catalogue ? undefined : <GuideMenu guide={guide} />}
       />
 
-      {/* Stays in view while scrolling through long guides. */}
-      <div className="bg-background/95 sticky top-0 z-20 -mx-4 border-b-2 px-4 py-2 backdrop-blur">
-        <div className="flex items-center gap-3">
-          <div
-            className="bg-muted h-2.5 min-w-0 flex-1 overflow-hidden rounded-full border-2"
-            role="progressbar"
-            aria-label={guide.title}
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
+      {catalogue && (
+        <div className="bg-card flex flex-wrap items-center gap-3 rounded-lg border-2 p-3">
+          <Button
+            onClick={async () => {
+              const copy = await startPlan(guide.id);
+              if (copy) location.href = viewHref(copy);
+            }}
           >
-            <div className="bg-primary h-full" style={{ width: `${pct}%` }} />
-          </div>
-          <span className="text-sm font-semibold tabular-nums">
-            {isBuild
-              ? t("guides.stages", { done: p.done, total: p.total })
-              : t("step.progress", { done: p.done, total: p.total })}
-          </span>
-          <label className="flex items-center gap-2 text-xs font-medium">
-            <span className="hidden sm:inline">{t("guides.active")}</span>
-            <Switch
-              checked={active}
-              onCheckedChange={(v) => toggleGuide(guide.id, v)}
-              aria-label={t("guides.active")}
-            />
-          </label>
+            <PlayIcon />
+            {t("guides.start")}
+          </Button>
+          <p className="text-muted-foreground min-w-0 flex-1 basis-64 text-sm">
+            {t("guides.startHint")}
+          </p>
         </div>
-      </div>
+      )}
+
+      {newer && (
+        <p className="bg-muted/60 rounded-lg border-2 px-3 py-2 text-sm">
+          {t("guides.newer")}{" "}
+          <a href={viewHref(newer.id)} className="font-semibold underline">
+            {t("guides.newerOpen")}
+          </a>
+        </p>
+      )}
+
+      {/* Stays in view while scrolling through long guides. */}
+      {!catalogue && (
+        <div className="bg-background/95 sticky top-0 z-20 -mx-4 border-b-2 px-4 py-2 backdrop-blur">
+          <div className="flex items-center gap-3">
+            <div
+              className="bg-muted h-2.5 min-w-0 flex-1 overflow-hidden rounded-full border-2"
+              role="progressbar"
+              aria-label={guide.title}
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div className="bg-primary h-full" style={{ width: `${pct}%` }} />
+            </div>
+            <span className="text-sm font-semibold tabular-nums">
+              {isBuild
+                ? t("guides.stages", { done: p.done, total: p.total })
+                : t("step.progress", { done: p.done, total: p.total })}
+            </span>
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <span className="hidden sm:inline">{t("guides.active")}</span>
+              <Switch
+                checked={active}
+                onCheckedChange={(v) => toggleGuide(guide.id, v)}
+                aria-label={t("guides.active")}
+              />
+            </label>
+          </div>
+        </div>
+      )}
 
       {(guide.build || remaining.length > 0) && (
         <div className="flex flex-wrap items-center gap-3">
@@ -282,7 +317,7 @@ export function GuideViewPage() {
                   aria-hidden
                   className={cn(
                     "absolute top-3 -left-7 size-5 rounded-full border-2",
-                    done ? "bg-primary border-border" : "bg-background border-border",
+                    done && !catalogue ? "bg-primary border-border" : "bg-background border-border",
                     index === nextIndex && "ring-secondary ring-3",
                   )}
                 />
@@ -293,7 +328,8 @@ export function GuideViewPage() {
                   derived={derived.steps.get(step.id)}
                   filters={filters}
                   showWhere={false}
-                  collapseDone
+                  collapseDone={!catalogue}
+                  readOnly={catalogue}
                 />
               </li>
             );

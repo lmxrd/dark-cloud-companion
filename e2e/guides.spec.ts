@@ -67,13 +67,41 @@ test.describe("guides, planner and editor", () => {
     ).toBe(true);
   });
 
-  test("a built-in guide can be duplicated into an editable copy", async ({ page }) => {
+  test("a built-in plan is read-only and starting it makes a guide of your own", async ({
+    page,
+  }) => {
     await go(page, "/guides");
     await page.getByRole("link", { name: islandKing.title, exact: true }).click();
-    await page.getByRole("button", { name: "More actions" }).click();
-    await page.getByRole("menuitem", { name: "Duplicate to edit" }).click();
-    await expect(page.getByLabel("Guide title")).toHaveValue(`${islandKing.title} (copy)`);
-    await expect(page.getByText("Weapon build", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: islandKing.title, level: 1 })).toBeVisible();
+    // The plan itself can't be ticked, switched on or duplicated.
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
+    await expect(page.getByRole("switch")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "More actions" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Start this plan" }).click();
+
+    // The copy: its own id, on the dashboard, remembering the plan it came from.
+    await expect(page.getByText(/^0 \/ \d+ stages$/)).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+    const copyId = new URL(page.url()).searchParams.get("id")!;
+    expect(copyId).not.toBe(islandKing.id);
+    let p = await activeProfile(page);
+    expect(p.guides.map((g: { id: string }) => g.id)).toEqual([copyId]);
+    expect(p.guides[0].from.id).toBe(islandKing.id);
+    expect(p.activeGuides).toContain(copyId);
+    // Ticks belong to the copy.
+    await page.getByRole("checkbox", { name: islandKing.steps[0].title, exact: true }).click();
+    p = await activeProfile(page);
+    expect(Object.keys(p.checks)).toEqual([`g:${copyId}:${islandKing.steps[0].id}`]);
+    // It is a copy of today's plan: nothing newer to point at.
+    await expect(page.getByText("A newer version of this plan is available.")).toHaveCount(0);
+
+    // Starting the plan again makes a second, numbered copy.
+    await go(page, `/guides/view?id=${islandKing.id}`);
+    await page.getByRole("button", { name: "Start this plan" }).click();
+    await expect(
+      page.getByRole("heading", { name: `${islandKing.title} (2)`, level: 1 }),
+    ).toBeVisible();
+    expect((await activeProfile(page)).guides).toHaveLength(2);
   });
 
   test("export and import round-trips; importing the same file again changes nothing", async ({
@@ -277,7 +305,6 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(row.getByRole("link", { name: /Earliest/ })).toBeVisible();
     await row.getByRole("link", { name: /Balanced/ }).click();
     await expect(page.getByRole("heading", { name: islandKing.title, level: 1 })).toBeVisible();
-    await expect(page.getByText(/^0 \/ \d+ stages$/)).toBeVisible();
     // Each stage says when to do it, and a build-up lists the enemies it needs defeated first.
     await expect(page.getByText(/^Do this after .+ \(chapter \d\)$/).first()).toBeVisible();
     const { weapon, enemies } = firstKills("island-king/balanced");
@@ -286,9 +313,11 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(
       page.getByRole("list", { name: kills }).getByText(enemies[0], { exact: true }),
     ).toBeVisible();
+    // Started, it is a guide of the user's own, on the dashboard, that resumes at its next stage.
+    await page.getByRole("button", { name: "Start this plan" }).click();
+    await expect(page.getByText(/^0 \/ \d+ stages$/)).toBeVisible();
     await page.getByRole("button", { name: /Continue at stage 1/ }).click();
-    // Switching it on from the progress strip shows it under "On the dashboard".
-    await page.getByRole("switch", { name: "Show on dashboard" }).click();
+    await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
     await go(page, "/guides");
     await expect(
       page.getByRole("region", { name: "On the dashboard" }).getByRole("link", {

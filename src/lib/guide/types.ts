@@ -108,6 +108,12 @@ export const guide = z.object({
   description: z.string().max(2000).optional(),
   /** Built-in guides are generated and read-only; custom guides are the user's. */
   kind: z.enum(["builtin", "custom"]),
+  /**
+   * A started built-in plan (the user's copy of it): the plan it was copied from and that plan's
+   * version at the time. The copy never changes with the app; a different version of the plan
+   * today means a newer one is available.
+   */
+  from: z.object({ id: z.string().min(1), version: z.string().min(1) }).optional(),
   /** Context for build steps (absent for guides without any). */
   build: buildStart.optional(),
   steps: z.array(step).max(1000),

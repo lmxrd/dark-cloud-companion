@@ -32,6 +32,20 @@ export function builtinPlan(spec: string) {
   return file.guide;
 }
 
+/**
+ * The plan as the first release shipped it (data/generated/released-plans.json), which profiles
+ * saved by that release followed in place; it has the same id as today's plan.
+ */
+export function releasedPlan(spec: string) {
+  const id = builtinPlan(spec).id;
+  const released = readJson(join(root, "data/generated/released-plans.json")) as {
+    guides: PlanFile["guide"][];
+  };
+  const guide = released.guides.find((g) => g.id === id);
+  if (!guide) throw new Error(`${spec} was not part of the first release`);
+  return guide;
+}
+
 let weapons: { id: string; name: string; killRequirements: string[] }[] | undefined;
 let enemies: { id: string; name: string }[] | undefined;
 const gamedata = () => {

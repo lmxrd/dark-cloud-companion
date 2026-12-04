@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { go } from "./helpers";
+import { activeProfile, go } from "./helpers";
+import { builtinPlan, releasedPlan } from "./plans";
 
 const KEY = "dcc:state";
 
@@ -88,5 +89,73 @@ test.describe("stored data problems", () => {
     await go(page, "/settings");
     await expect(page.getByRole("button", { name: "Switch to Kept" })).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+});
+
+test.describe("a profile saved by the first release", () => {
+  // That release followed built-in plans in place: the switch, the step ticks and the shopping
+  // goals pointed at the built-in plan's id.
+  const released = releasedPlan("island-king/balanced");
+  const done = released.steps.slice(0, 2);
+  const saved = JSON.stringify({
+    version: 3,
+    activeProfile: "p1",
+    profiles: {
+      p1: {
+        id: "p1",
+        name: "Playthrough 1",
+        createdAt: 1,
+        checks: Object.fromEntries(done.map((s) => [`g:${released.id}:${s.id}`, true])),
+        view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
+        activeGuides: ["main", released.id],
+        guides: [],
+        dashboard: { view: "chapter", currentChapter: null },
+        shopping: {
+          goals: [
+            { id: "g1", kind: "build", guideId: released.id, stepIds: [released.steps[2].id] },
+          ],
+          have: {},
+          invent: [],
+          group: "stops",
+        },
+      },
+    },
+  });
+
+  test("keeps the plan it followed as a guide of its own, with a pointer to the new version", async ({
+    page,
+  }) => {
+    await seed(page, saved);
+    await go(page, "/guides");
+    // The plan is now the profile's own guide, still on the dashboard, marked as having a newer version.
+    const mine = page.getByRole("region", { name: "My guides" });
+    await expect(mine.getByRole("link", { name: new RegExp(released.title) })).toBeVisible();
+    await expect(mine.getByText("Newer version available")).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "On the dashboard" }).getByRole("link", {
+        name: new RegExp(released.title),
+      }),
+    ).toBeVisible();
+
+    const p = await activeProfile(page);
+    expect(p.guides).toHaveLength(1);
+    const copy = p.guides[0];
+    expect(copy.from.id).toBe(released.id);
+    expect(copy.steps.map((s: { id: string }) => s.id)).toEqual(released.steps.map((s) => s.id));
+    expect(p.activeGuides).toEqual(["main", copy.id]);
+    expect(Object.keys(p.checks).sort()).toEqual(done.map((s) => `g:${copy.id}:${s.id}`).sort());
+    expect(p.shopping.goals[0].guideId).toBe(copy.id);
+
+    // Its steps are ticked as they were, and it says a newer version exists.
+    await mine.getByRole("link", { name: new RegExp(released.title) }).click();
+    await expect(page.getByText(/^2 \/ \d+ stages$/)).toBeVisible();
+    await expect(page.getByText("A newer version of this plan is available.")).toBeVisible();
+    // The new version is the built-in plan, to start alongside.
+    await page.getByRole("link", { name: "See the new version" }).click();
+    await expect(page.getByRole("button", { name: "Start this plan" })).toBeVisible();
+    expect(new URL(page.url()).searchParams.get("id")).toBe(builtinPlan("island-king/balanced").id);
+    // Loading again copies nothing more.
+    await go(page, "/guides");
+    expect((await activeProfile(page)).guides).toHaveLength(1);
   });
 });

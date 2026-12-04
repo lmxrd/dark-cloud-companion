@@ -713,9 +713,16 @@ export const en = {
   "planner.step.cost": "This step costs {abs} ABS and {gilda} gilda",
   "guides.title": "Guides",
   "guides.intro":
-    "Switch guides on to see their steps on the dashboard. The main walkthrough is on by default; weapon guides and your own guides can be added alongside it.",
+    "Switch guides on to see their steps on the dashboard. The main walkthrough is on by default; start a weapon build to get your own copy of it, alongside the guides you make yourself.",
   "guides.custom": "My guides",
-  "guides.customEmpty": "Build a weapon in the Planner, or duplicate a built-in guide to edit it.",
+  "guides.customEmpty": "Start one of the weapon builds below, or build a weapon in the Planner.",
+  "guides.start": "Start this plan",
+  "guides.startHint":
+    "Starting makes your own copy to follow and tick off. Your copy stays as it is when the plans in the app are updated.",
+  "guides.newer":
+    "A newer version of this plan is available. Yours stays as it is, and you can follow both.",
+  "guides.newerOpen": "See the new version",
+  "guides.newerBadge": "Newer version available",
   "guides.active": "Show on dashboard",
   "guides.edit": "Edit",
   "guides.duplicate": "Duplicate to edit",
