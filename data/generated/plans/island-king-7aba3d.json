@@ -4,7 +4,7 @@
   "guide": {
     "id": "island-king-7aba3d",
     "title": "Island King — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Baselard) · done after Wandering Knight's Soul (chapter 7) · no ABS grinding",
+    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Baselard) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 1,211,903 gilda to farm",
     "kind": "builtin",
     "build": {
       "weaponId": "baselard",
@@ -26,49 +26,28 @@
       "abilities": [],
       "spBonus": 1,
       "acquire": {
-        "kind": "have"
+        "kind": "shop",
+        "shop": "Milane's Weapon Shop",
+        "price": 250,
+        "chapter": 1
       }
     },
     "steps": [
       {
-        "id": "baselard+13",
+        "id": "baselard+7",
         "title": "Baselard",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "chapterId": "7",
+        "sectionId": "missing-gem-dealer",
         "entries": [],
         "build": {
           "weaponId": "baselard",
-          "levelTo": 13,
+          "levelTo": 7,
           "synths": [
             {
               "kind": "item",
-              "name": "Holy Crystal",
+              "name": "Diamond",
               "count": 3
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "choora",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
             }
           ]
         }
@@ -77,719 +56,257 @@
         "id": "to-broad-sword",
         "title": "Baselard → Broad Sword",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "chapterId": "7",
+        "sectionId": "missing-gem-dealer",
         "entries": [],
         "buildUp": {
           "weaponId": "broad-sword"
         }
       },
       {
-        "id": "broad-sword+7",
+        "id": "broad-sword+3",
         "title": "Broad Sword",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "chapterId": "8",
+        "sectionId": "anxiety",
         "entries": [],
         "build": {
           "weaponId": "broad-sword",
-          "levelTo": 7,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-sax",
-        "title": "Broad Sword → Sax",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "sax"
-        }
-      },
-      {
-        "id": "sax+6",
-        "title": "Sax",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
-        "entries": [],
-        "build": {
-          "weaponId": "sax",
-          "levelTo": 6,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Holy Crystal",
-              "count": 6
-            },
-            {
-              "kind": "item",
-              "name": "Hunter Crystal",
-              "count": 6
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "wild-cat",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-brave-ark",
-        "title": "Sax → Brave Ark",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "brave-ark"
-        }
-      },
-      {
-        "id": "brave-ark+4",
-        "title": "Brave Ark",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
-        "entries": [],
-        "build": {
-          "weaponId": "brave-ark",
-          "levelTo": 4,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Holy Crystal",
-              "count": 3
-            },
-            {
-              "kind": "item",
-              "name": "Hunter Crystal",
-              "count": 9
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "wild-cat",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-rulers-sword",
-        "title": "Brave Ark → Ruler's Sword",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "rulers-sword"
-        }
-      },
-      {
-        "id": "rulers-sword+3",
-        "title": "Ruler's Sword",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "secret-of-fire-mountain",
-        "entries": [],
-        "build": {
-          "weaponId": "rulers-sword",
           "levelTo": 3,
           "synths": [
             {
               "kind": "item",
-              "name": "Sea Dragon Crystal",
+              "name": "Diamond",
               "count": 3
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
             }
           ]
         }
       },
       {
-        "id": "to-cross-heinder",
-        "title": "Ruler's Sword → Cross Heinder",
+        "id": "to-kitchen-knife",
+        "title": "Broad Sword → Kitchen Knife",
         "notes": "",
-        "chapterId": "6",
-        "sectionId": "brave-warriors-in-the-valley",
+        "chapterId": "8",
+        "sectionId": "anxiety",
         "entries": [],
         "buildUp": {
-          "weaponId": "cross-heinder"
+          "weaponId": "kitchen-knife"
         }
       },
       {
-        "id": "cross-heinder+4",
-        "title": "Cross Heinder",
-        "notes": "",
-        "chapterId": "6",
-        "sectionId": "brave-warriors-in-the-valley",
+        "id": "kitchen-knife+3",
+        "title": "Kitchen Knife",
+        "notes": "Farm about 111,213 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "cross-heinder",
-          "levelTo": 4,
+          "weaponId": "kitchen-knife",
+          "levelTo": 3,
           "synths": [
             {
               "kind": "item",
-              "name": "Holy Crystal",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Sea Dragon Crystal",
-              "count": 1
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "choora",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
+              "name": "Diamond",
+              "count": 4
             }
           ]
         }
       },
       {
-        "id": "to-sword-of-zeus",
-        "title": "Cross Heinder → Sword of Zeus",
+        "id": "to-serpent-slicer",
+        "title": "Kitchen Knife → Serpent Slicer",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "raging-spirits",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
-          "weaponId": "sword-of-zeus"
+          "weaponId": "serpent-slicer"
         }
       },
       {
-        "id": "sword-of-zeus+4",
-        "title": "Sword of Zeus",
-        "notes": "",
-        "chapterId": "7",
-        "sectionId": "raging-spirits",
+        "id": "serpent-slicer+2",
+        "title": "Serpent Slicer",
+        "notes": "Farm about 140,000 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "sword-of-zeus",
-          "levelTo": 4,
+          "weaponId": "serpent-slicer",
+          "levelTo": 2,
           "synths": [
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "wild-cat",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Diamond",
+              "count": 4
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "heavy-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 13
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 18
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Topaz",
+              "count": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-sargatanas",
+        "title": "Serpent Slicer → Sargatanas",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "sargatanas"
+        }
+      },
+      {
+        "id": "sargatanas+2",
+        "title": "Sargatanas",
+        "notes": "Farm about 60,000 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "sargatanas",
+          "levelTo": 2,
+          "synths": [
+            {
+              "kind": "item",
+              "name": "Peridot",
+              "count": 5
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 700
-                },
-                "stages": [
-                  {
-                    "weaponId": "poison-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 25
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Topaz",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-dark-excalibur",
+        "title": "Sargatanas → Dark Excalibur",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "dark-excalibur"
+        }
+      },
+      {
+        "id": "dark-excalibur+2",
+        "title": "Dark Excalibur",
+        "notes": "Farm about 80,000 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "dark-excalibur",
+          "levelTo": 2,
+          "synths": [
+            {
+              "kind": "item",
+              "name": "Diamond",
+              "count": 2
+            },
+            {
+              "kind": "item",
+              "name": "Sapphire",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Topaz",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-griffon-fork",
+        "title": "Dark Excalibur → Griffon Fork",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "griffon-fork"
+        }
+      },
+      {
+        "id": "griffon-fork+2",
+        "title": "Griffon Fork",
+        "notes": "Farm about 250,000 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "griffon-fork",
+          "levelTo": 2,
+          "synths": [
+            {
+              "kind": "item",
+              "name": "Diamond",
+              "count": 7
+            },
+            {
+              "kind": "item",
+              "name": "Peridot",
+              "count": 4
             }
           ]
         }
       },
       {
         "id": "to-island-king",
-        "title": "Sword of Zeus → Island King",
+        "title": "Griffon Fork → Island King",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "wandering-knights-soul",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "island-king"
         }
       },
       {
-        "id": "island-king+4",
+        "id": "island-king+0",
         "title": "Island King",
-        "notes": "",
-        "chapterId": "7",
-        "sectionId": "wandering-knights-soul",
+        "notes": "Farm about 570,690 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "island-king",
-          "levelTo": 4,
+          "levelTo": 0,
           "synths": [
             {
               "kind": "item",
-              "name": "Knight Boots",
-              "count": 88
+              "name": "Amethyst",
+              "count": 20
+            },
+            {
+              "kind": "item",
+              "name": "Diamond",
+              "count": 12
             },
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
+                  "shop": "Jurak Arms",
+                  "price": 500,
+                  "chapter": 2
                 },
                 "stages": [
                   {
-                    "weaponId": "wild-cat",
+                    "weaponId": "bone-rapier",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 27
+                        "name": "Scrap of Metal",
+                        "count": 21
                       }
                     ]
                   }
@@ -812,7 +329,7 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Chill Crystal",
+                        "name": "Scrap of Metal",
                         "count": 27
                       }
                     ]
@@ -824,14 +341,13 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 4400
                 },
                 "stages": [
                   {
-                    "weaponId": "choora",
+                    "weaponId": "rulers-sword",
                     "levelTo": 5,
                     "synths": [
                       {
@@ -901,13 +417,14 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 1890
+                  "kind": "shop",
+                  "shop": "G-Weapons",
+                  "price": 950,
+                  "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "soul-breaker",
+                    "weaponId": "cubic-hammer",
                     "levelTo": 5,
                     "synths": [
                       {
@@ -949,5 +466,121 @@
     ],
     "createdAt": 0,
     "updatedAt": 0
+  },
+  "solution": {
+    "chain": [
+      "baselard",
+      "broad-sword",
+      "kitchen-knife",
+      "serpent-slicer",
+      "sargatanas",
+      "dark-excalibur",
+      "griffon-fork",
+      "island-king"
+    ],
+    "values": {
+      "vA0": 928,
+      "vX0|item:Diamond": 3,
+      "vA1": 448,
+      "vX1|item:Diamond": 3,
+      "vA2": 560,
+      "vX2|item:Diamond": 4,
+      "vA3": 448,
+      "vX3|item:Diamond": 4,
+      "vX3|item:Topaz": 2,
+      "vA4": 576,
+      "vX4|item:Peridot": 5,
+      "vX4|item:Topaz": 1,
+      "vA5": 704,
+      "vX5|item:Diamond": 2,
+      "vX5|item:Sapphire": 1,
+      "vX5|item:Topaz": 1,
+      "vA6": 832,
+      "vX6|item:Diamond": 7,
+      "vX6|item:Peridot": 4,
+      "vX7|item:Amethyst": 20,
+      "vX7|item:Diamond": 12,
+      "vL0": 7,
+      "vE0_at": 35,
+      "vE0_fl": 15,
+      "vE0_ch": 15,
+      "vE0_li": 15,
+      "vE0_cy": 25,
+      "vE0_sm": 30,
+      "vE0_ex": 25,
+      "vE0_be": 15,
+      "vE0_sc": 15,
+      "vL1": 3,
+      "vG1": 6,
+      "vE1_at": 45,
+      "vE1_fl": 30,
+      "vE1_ch": 30,
+      "vE1_li": 30,
+      "vE1_cy": 42,
+      "vE1_sm": 45,
+      "vE1_ex": 42,
+      "vE1_be": 30,
+      "vE1_sc": 30,
+      "vL2": 3,
+      "vG2": 6,
+      "vE2_at": 61,
+      "vE2_fl": 50,
+      "vE2_ch": 50,
+      "vE2_li": 51,
+      "vE2_cy": 60,
+      "vE2_sm": 60,
+      "vE2_ex": 60,
+      "vE2_be": 50,
+      "vE2_sc": 53,
+      "vL3": 2,
+      "vG3": 4,
+      "vE3_at": 86,
+      "vE3_fl": 68,
+      "vE3_ch": 89,
+      "vE3_cy": 100,
+      "vE3_sm": 99,
+      "vE3_ex": 80,
+      "vE3_be": 68,
+      "vE3_sc": 95,
+      "vL4": 2,
+      "vG4": 4,
+      "vE4_at": 124,
+      "vE4_fl": 108,
+      "vE4_ch": 108,
+      "vE4_cy": 110,
+      "vE4_sm": 108,
+      "vE4_ex": 120,
+      "vE4_be": 108,
+      "vE4_sc": 113,
+      "vL5": 2,
+      "vG5": 6,
+      "vE5_at": 150,
+      "vE5_fl": 123,
+      "vE5_ch": 140,
+      "vE5_cy": 140,
+      "vE5_sm": 135,
+      "vE5_ex": 135,
+      "vE5_be": 113,
+      "vE5_sc": 145,
+      "vL6": 2,
+      "vG6": 6,
+      "vE6_at": 225,
+      "vE6_fl": 190,
+      "vE6_ch": 190,
+      "vE6_cy": 190,
+      "vE6_sm": 180,
+      "vE6_ex": 180,
+      "vE6_be": 180,
+      "vE6_sc": 180,
+      "vE7_at": 500,
+      "vE7_fl": 250,
+      "vE7_ch": 250,
+      "vE7_li": 250,
+      "vE7_cy": 250,
+      "vE7_sm": 250,
+      "vE7_ex": 250,
+      "vE7_be": 250,
+      "vE7_sc": 250
+    }
   }
 }
