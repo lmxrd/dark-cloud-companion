@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
-import { SearchIcon } from "lucide-react";
+import { PlusIcon, SearchIcon, UserIcon, XIcon } from "lucide-react";
 import { cn } from "cn";
 import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
-import { selectClass } from "@/components/planner/WeaponSelect";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +19,7 @@ import {
 import { firstIncompleteChapter } from "@/lib/guide/dashboard";
 import { isStoryPlan } from "@/lib/guide/load";
 import { isStepDone } from "@/lib/guide/progress";
-import type { Guide, Step } from "@/lib/guide/types";
+import { titleWith, type Guide, type Step } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { getWeapon } from "@/lib/planner/sources";
 import { saveCollection } from "@/lib/store";
@@ -90,8 +89,9 @@ function ChapterBlock({ chapter, isLast }: { chapter: CombinedChapter; isLast: b
         <p className="text-muted-foreground px-3 py-2 text-sm">{t("combined.nothing")}</p>
       ) : (
         <div className="flex flex-col divide-y">
-          {[...byPlan].map(([guide, steps]) => (
-            <div key={guide.id} className="flex flex-col gap-1 px-3 py-2">
+          {[...byPlan].map(([guide, steps], i) => (
+            // (The same plan can be in twice: the position tells them apart.)
+            <div key={i} className="flex flex-col gap-1 px-3 py-2">
               <span className="text-sm font-semibold">{guide.title}</span>
               <ul className="flex flex-col gap-1">
                 {steps.map((s) => (
@@ -156,18 +156,29 @@ export function CombineSection() {
     () => weaponGuides.filter(isStoryPlan).sort((a, b) => a.title.localeCompare(b.title)),
     [],
   );
+  // The picked plans, in the order they were added. The same plan can be added more than once:
+  // each further one is a plan of its own here, told apart by a number in its title.
   const picked = useMemo(() => {
-    const ids = rawPlans.split(",").filter(Boolean);
     const byId = new Map([...own, ...builtin].map((g) => [g.id, g]));
-    return ids.flatMap((id) => byId.get(id) ?? []);
+    const seen = new Map<string, number>();
+    return rawPlans
+      .split(",")
+      .filter(Boolean)
+      .flatMap((id) => {
+        const g = byId.get(id);
+        if (!g) return [];
+        const n = (seen.get(id) ?? 0) + 1;
+        seen.set(id, n);
+        return [n === 1 ? g : { ...g, title: titleWith(g.title, ` (${n})`) }];
+      });
   }, [rawPlans, own, builtin]);
-  /** One plan per weapon: picking a plan for a weapon replaces the one it had ("" takes it out). */
-  const choose = (weaponId: string, planId: string) =>
+  const add = (g: Guide) => setRawPlans([...picked.map((x) => x.id), g.id].join(","));
+  const removeAt = (index: number) =>
     setRawPlans(
-      [
-        ...picked.filter((g) => (targetOf(g) ?? g.id) !== weaponId).map((g) => g.id),
-        ...(planId ? [planId] : []),
-      ].join(","),
+      picked
+        .filter((_, i) => i !== index)
+        .map((x) => x.id)
+        .join(","),
     );
 
   // Nothing still to do is planned for a chapter the dashboard has left behind.
@@ -251,60 +262,78 @@ export function CombineSection() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-        {picked.length > 0 && (
-          <p className="text-muted-foreground text-xs">
-            {t("combined.picked", { n: picked.length })}: {picked.map((g) => g.title).join(" · ")}
-          </p>
-        )}
         <ul className="bg-card divide-border/30 max-h-96 divide-y overflow-y-auto rounded-lg border-2">
           {shown.length === 0 && (
             <li className="text-muted-foreground px-3 py-2 text-sm">{t("combined.noMatch")}</li>
           )}
           {shown.map(({ weapon, own: mine, builtin: kinds }) => {
             const Icon = TYPE_ICON[weapon.type];
-            const chosen = picked.find((g) => (targetOf(g) ?? g.id) === weapon.id);
             return (
               <li
                 key={weapon.id}
-                className={cn("flex items-center gap-x-3 px-3 py-1.5", chosen && "bg-accent/15")}
+                role="group"
+                aria-label={weapon.name}
+                className="flex flex-col gap-1.5 px-3 py-2"
               >
-                <span className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="flex items-center gap-2">
                   {Icon && <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />}
                   <span className="truncate text-sm font-semibold">{weapon.name}</span>
                 </span>
-                <select
-                  aria-label={t("combined.planFor", { weapon: weapon.name })}
-                  className={cn(selectClass, "w-44 max-w-[55%] shrink-0 sm:w-64")}
-                  value={chosen?.id ?? ""}
-                  onChange={(e) => choose(weapon.id, e.target.value)}
-                >
-                  <option value="">{t("combined.notIncluded")}</option>
-                  {mine.length > 0 && (
-                    <optgroup label={t("guides.custom")}>
-                      {mine.map((g) => (
-                        <option key={g.id} value={g.id}>
-                          {g.title}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                  {kinds.length > 0 && (
-                    <optgroup label={t("combined.builtin")}>
-                      {kinds.map((g) => {
-                        const kind = KIND_KEY[planVariant(g.id) as keyof typeof KIND_KEY];
-                        return (
-                          <option key={g.id} value={g.id}>
-                            {kind ? t(`guides.kind.${kind}` as const) : g.title}
-                          </option>
-                        );
-                      })}
-                    </optgroup>
-                  )}
-                </select>
+                {/* The weapon's plans as pills under its name: the user's own first, then the built-in kinds. */}
+                <span className="flex flex-wrap gap-1.5 pl-6">
+                  {[...mine, ...kinds].map((g) => {
+                    const kind = KIND_KEY[planVariant(g.id) as keyof typeof KIND_KEY];
+                    const yours = g.kind === "custom";
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        aria-label={t("combined.add", { title: g.title })}
+                        title={yours ? t("combined.yours", { title: g.title }) : g.title}
+                        onClick={() => add(g)}
+                        className="border-border/40 text-muted-foreground hover:border-border hover:text-foreground flex max-w-full items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-xs font-semibold"
+                      >
+                        {yours ? (
+                          <UserIcon className="size-3 shrink-0" aria-hidden />
+                        ) : (
+                          <PlusIcon className="size-3 shrink-0" aria-hidden />
+                        )}
+                        <span className="truncate">
+                          {!yours && kind ? t(`guides.kind.${kind}` as const) : g.title}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </span>
               </li>
             );
           })}
         </ul>
+      </section>
+
+      <section aria-labelledby="combine-picked" className="flex flex-col gap-2">
+        <h3 id="combine-picked" className={heading}>
+          {t("combined.picked", { n: picked.length })}
+        </h3>
+        {picked.length === 0 ? (
+          <p className="text-muted-foreground text-sm">{t("combined.pickedNone")}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-1.5">
+            {picked.map((g, i) => (
+              <li key={`${g.id}-${i}`}>
+                <button
+                  type="button"
+                  aria-label={t("combined.remove", { title: g.title })}
+                  onClick={() => removeAt(i)}
+                  className="bg-accent text-accent-foreground shadow-sticker-sm flex max-w-full items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-xs font-semibold"
+                >
+                  <span className="truncate">{g.title}</span>
+                  <XIcon className="size-3 shrink-0" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <label className="bg-card flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border-2 px-3 py-2 text-sm">

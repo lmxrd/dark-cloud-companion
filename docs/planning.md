@@ -531,7 +531,7 @@ club) come to 385% of the story's ABS and 451% of its gilda by chapter 2, 126–
 
 **Combining plans** (the Planner's Combine tab, `/tools/planner/combine`; `combinePlans` in
 `src/lib/guide/combined.ts`) fits two or more weapon plans together, the user's own or built-in
-ones, one per weapon. It is a quick calculation over the plans as they are, not a solve. Chapter by
+ones (picked into a list; the same plan may be in it more than once). It is a quick calculation over the plans as they are, not a solve. Chapter by
 chapter, the plans take turns placing their next step (the one that has had the smallest share of
 its ABS goes first, so the weapons keep pace) as long as the step can be done by then and
 everything placed stays within what the story has paid plus the grinding the player accepts (a

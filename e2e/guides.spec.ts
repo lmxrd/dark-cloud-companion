@@ -339,28 +339,31 @@ test.describe("several weapon plans together", () => {
     await expect(page).toHaveURL(/\/tools\/planner\/combine$/);
     await expect(page.getByText("Pick two or more weapon plans")).toBeVisible();
 
-    // One row per final weapon, each with a list of its plans; the search narrows the weapons down.
+    // One row per final weapon with its plans as pills under the name; the search narrows the
+    // weapons down.
     const pick = page.getByRole("region", { name: "Plans to combine" });
-    const planFor = (weapon: string) => pick.getByRole("combobox", { name: `Plan for ${weapon}` });
-    await expect(planFor("Island King").getByRole("option")).toHaveText([
-      "Not included",
-      "Balanced",
-      "Earliest",
-      "Gilda max",
-    ]);
+    await expect(
+      pick.getByRole("group", { name: "Island King", exact: true }).getByRole("button"),
+    ).toHaveText(["Balanced", "Earliest", "Gilda max"]);
     await pick.getByRole("searchbox", { name: "Search weapons and plans" }).fill("love");
-    await expect(pick.getByRole("combobox")).toHaveCount(1);
+    await expect(pick.getByRole("group")).toHaveCount(1);
     await pick.getByRole("searchbox", { name: "Search weapons and plans" }).fill("");
 
-    // Pick a plan for two weapons: the choice is kept in the URL.
-    await planFor("Island King").selectOption({ label: "Balanced" });
-    await planFor("Love").selectOption({ label: "Balanced" });
-    await expect(pick.getByText("2 picked")).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`plans=${islandKing.id}(,|%2C)${love.id}`));
-    // A weapon has one plan: choosing another replaces it.
-    await planFor("Love").selectOption({ label: "Earliest" });
-    await expect(pick.getByText("2 picked")).toBeVisible();
-    await planFor("Love").selectOption({ label: "Balanced" });
+    // A click on a pill adds the plan to the picked list (kept in the URL); the same plan can be
+    // added again, and a click in the picked list takes one out.
+    const picked = page.getByRole("region", { name: /^Picked/ });
+    const add = (title: string) => pick.getByRole("button", { name: `Add ${title}`, exact: true });
+    await add(islandKing.title).click();
+    await add(love.title).click();
+    await add(love.title).click();
+    await expect(picked.getByRole("button")).toHaveText([
+      islandKing.title,
+      love.title,
+      `${love.title} (2)`,
+    ]);
+    await picked.getByRole("button", { name: `Remove ${love.title} (2)` }).click();
+    await expect(picked.getByRole("heading")).toHaveText("Picked (2)");
+    await expect(page).toHaveURL(new RegExp(`plans=${islandKing.id}(,|%2C)${love.id}$`));
 
     // 30% grinding is the start. Without any, the two don't both fit in chapter 2: the second
     // plan's first step is split, so that weapon still gets some levels there, and the rest waits.
