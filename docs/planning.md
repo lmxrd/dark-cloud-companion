@@ -424,6 +424,14 @@ weapon guide's recipes have the same shape (Island King: +6, +5, +3, +2, +2, +2,
 - **A cost for unused sphere SP**: the solver fills side weapons with Scrap of Metal, the cheapest
   item, far past what Lightning needs.
 - **Side weapons at +5 or +10 only**: no gain, slower.
+- **No plain Battle Wrench as a side weapon** (a True Battle Wrench passes 45 stat points for 368
+  ABS against 28 for 256, and Balanced plans use twelve plain ones, nine in chapter 2): re-solved
+  without it, Island King, Love and Dark Cloud cost 270–760 ABS more in all and the weapon is
+  weaker through chapters 2–4 (Island King's stats 153 against 210 after chapter 2, Love's 172
+  against 217). The solver does not put a fuller True Battle Wrench in its place: gilda is what
+  runs out in chapter 2, so it takes another cheap side weapon or an unfilled one. The plain
+  Battle Wrench is the cheapest way to the stats the first build-up needs, not a True Battle
+  Wrench stopped short.
 - **Look-ahead** (each part of a route solved together with the next, only its own stages kept):
   the doubled parts don't finish, 1.2% more ABS, Love broken, three times slower. It also showed
   that with the calmer pacing a solver that sees far enough keeps the first weapon until
