@@ -37,8 +37,7 @@
         "id": "magic-brassard+8",
         "title": "Magic Brassard",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "card-warriors-gather",
+        "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "magic-brassard",
@@ -66,8 +65,7 @@
         "id": "to-bandit-brassard",
         "title": "Magic Brassard → Bandit Brassard",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "card-warriors-gather",
+        "chapterId": "8",
         "entries": [],
         "buildUp": {
           "weaponId": "bandit-brassard"
@@ -77,8 +75,7 @@
         "id": "bandit-brassard+4",
         "title": "Bandit Brassard",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "missing-gem-dealer",
+        "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "bandit-brassard",
@@ -96,8 +93,7 @@
         "id": "to-thorn-armlet",
         "title": "Bandit Brassard → Thorn Armlet",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "missing-gem-dealer",
+        "chapterId": "8",
         "entries": [],
         "buildUp": {
           "weaponId": "thorn-armlet"
@@ -108,7 +104,6 @@
         "title": "Thorn Armlet",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "the-zelmite-mine",
         "entries": [],
         "build": {
           "weaponId": "thorn-armlet",
@@ -132,7 +127,6 @@
         "title": "Thorn Armlet → Pocklekul",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "the-zelmite-mine",
         "entries": [],
         "buildUp": {
           "weaponId": "pocklekul"
@@ -141,9 +135,8 @@
       {
         "id": "pocklekul+2",
         "title": "Pocklekul",
-        "notes": "Farm about 1,163 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "pocklekul",
@@ -162,7 +155,6 @@
         "title": "Pocklekul → Athena's Armlet",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "athenas-armlet"
@@ -171,9 +163,8 @@
       {
         "id": "athenas-armlet+2",
         "title": "Athena's Armlet",
-        "notes": "Farm about 60,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "athenas-armlet",
@@ -192,7 +183,6 @@
         "title": "Athena's Armlet → Sun Armlet",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "sun-armlet"
@@ -201,9 +191,8 @@
       {
         "id": "sun-armlet+2",
         "title": "Sun Armlet",
-        "notes": "Farm about 60,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "sun-armlet",
@@ -237,7 +226,6 @@
         "title": "Sun Armlet → Angel Shooter",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "angel-shooter"
@@ -246,9 +234,8 @@
       {
         "id": "angel-shooter+2",
         "title": "Angel Shooter",
-        "notes": "Farm about 330,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "angel-shooter",
@@ -272,7 +259,6 @@
         "title": "Angel Shooter → Love",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "love"
@@ -281,9 +267,8 @@
       {
         "id": "love+2",
         "title": "Love",
-        "notes": "Farm about 477,430 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "love",

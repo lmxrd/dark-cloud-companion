@@ -37,8 +37,7 @@
         "id": "magic-brassard+8",
         "title": "Magic Brassard",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "the-moon-flower-palace",
+        "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "magic-brassard",
@@ -61,8 +60,7 @@
         "id": "to-bandit-brassard",
         "title": "Magic Brassard → Bandit Brassard",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "the-moon-flower-palace",
+        "chapterId": "8",
         "entries": [],
         "buildUp": {
           "weaponId": "bandit-brassard"
@@ -72,8 +70,7 @@
         "id": "bandit-brassard+5",
         "title": "Bandit Brassard",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "missing-gem-dealer",
+        "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "bandit-brassard",
@@ -96,8 +93,7 @@
         "id": "to-thorn-armlet",
         "title": "Bandit Brassard → Thorn Armlet",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "missing-gem-dealer",
+        "chapterId": "8",
         "entries": [],
         "buildUp": {
           "weaponId": "thorn-armlet"
@@ -106,9 +102,8 @@
       {
         "id": "thorn-armlet+4",
         "title": "Thorn Armlet",
-        "notes": "Farm about 21,163 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "thorn-armlet",
@@ -127,7 +122,6 @@
         "title": "Thorn Armlet → Pocklekul",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "pocklekul"
@@ -136,9 +130,8 @@
       {
         "id": "pocklekul+3",
         "title": "Pocklekul",
-        "notes": "Farm about 240,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "pocklekul",
@@ -157,7 +150,6 @@
         "title": "Pocklekul → Moon Armlet",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "moon-armlet"
@@ -166,9 +158,8 @@
       {
         "id": "moon-armlet+3",
         "title": "Moon Armlet",
-        "notes": "Farm about 30,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "moon-armlet",
@@ -187,7 +178,6 @@
         "title": "Moon Armlet → Star Armlet",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "star-armlet"
@@ -196,9 +186,8 @@
       {
         "id": "star-armlet+3",
         "title": "Star Armlet",
-        "notes": "Farm about 170,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "star-armlet",
@@ -227,7 +216,6 @@
         "title": "Star Armlet → Five-Star Armlet",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "five-star-armlet"
@@ -236,9 +224,8 @@
       {
         "id": "five-star-armlet+2",
         "title": "Five-Star Armlet",
-        "notes": "Farm about 967,430 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "five-star-armlet",
