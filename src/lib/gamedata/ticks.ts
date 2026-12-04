@@ -19,3 +19,26 @@ export const tick = {
   /** Owning a weapon (the Spheda clubs). */
   weapon: (id: string) => `weapon:${id}`,
 } as const;
+
+/**
+ * Tick ids that have changed since they were released: old id → new id. A user's ticks are stored
+ * under these ids, so an id that is renamed in the game data must be listed here; stored ticks are
+ * moved to the new id when they are read (`renamedTicks`). ticks.test.ts fails when a released id
+ * disappears without being listed here or in `TICK_RETIRED`.
+ */
+export const TICK_RENAMES: Record<string, string> = {};
+
+/** Released tick ids that no longer exist on purpose (the thing was removed from the data). */
+export const TICK_RETIRED: readonly string[] = [];
+
+/** Stored ticks with renamed ids moved to their new ids (the same object when none is renamed). */
+export function renamedTicks(checks: Record<string, true>): Record<string, true> {
+  const old = Object.keys(checks).filter((id) => id in TICK_RENAMES);
+  if (!old.length) return checks;
+  const next = { ...checks };
+  for (const id of old) {
+    delete next[id];
+    next[TICK_RENAMES[id]] = true;
+  }
+  return next;
+}

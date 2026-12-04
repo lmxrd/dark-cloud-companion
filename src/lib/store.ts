@@ -270,18 +270,38 @@ export async function startPlan(planId: string): Promise<string | undefined> {
 
 /**
  * Saves the plans of a combined plan (see `combinedCopies`) as guides of the user's own. A plan
- * made from one of the user's own guides takes over its step ticks, so progress isn't lost. The
- * collection is not switched on: that is done under My guides, like any guide.
+ * made from one of the user's own guides takes over its step ticks and its place on the dashboard
+ * (the guide it was made from is switched off), so progress isn't lost and nothing shows twice.
+ * Plans made from built-in ones are not switched on: that is done under My guides, like any guide.
+ * `replace` names a collection the new one takes the place of (fitting its plans again): its
+ * guides are removed.
  */
-export function saveCollection(copies: { guide: Guide; source: Guide }[]) {
+export function saveCollection(
+  copies: { guide: Guide; source: Guide }[],
+  opts: { replace?: string } = {},
+) {
   updateProfile((p) => {
     const checks = { ...p.checks };
+    let active = [...p.activeGuides];
     for (const { guide, source } of copies) {
       const prefix = `g:${source.id}:`;
       for (const k of Object.keys(p.checks))
         if (k.startsWith(prefix)) checks[`g:${guide.id}:${k.slice(prefix.length)}`] = true;
+      // The same plan combined twice: only the first copy takes its place.
+      if (active.includes(source.id))
+        active = active.map((id) => (id === source.id ? guide.id : id));
     }
-    return { ...p, guides: [...p.guides, ...copies.map((c) => c.guide)], checks };
+    const gone = opts.replace
+      ? p.guides.filter((g) => g.collection?.id === opts.replace).map((g) => g.id)
+      : [];
+    for (const k of Object.keys(checks))
+      if (gone.some((id) => k.startsWith(`g:${id}:`))) delete checks[k];
+    return {
+      ...p,
+      guides: [...p.guides.filter((g) => !gone.includes(g.id)), ...copies.map((c) => c.guide)],
+      activeGuides: active.filter((id) => !gone.includes(id)),
+      checks,
+    };
   });
 }
 

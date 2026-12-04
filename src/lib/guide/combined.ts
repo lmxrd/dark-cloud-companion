@@ -102,7 +102,8 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
   const derive = opts.derive ?? deriveBuild;
   const current = opts.current ?? 1;
   const isDone = (w: Working, s: Step) => opts.isDone?.(w.source, s) ?? false;
-  const chapterOf = (s: Step) => Math.min(8, Math.max(1, Number(s.chapterId)));
+  // (A plan combined before keeps the chapter each step can be done from in `sinceChapterId`.)
+  const chapterOf = (s: Step) => Math.min(8, Math.max(1, Number(s.sinceChapterId ?? s.chapterId)));
   const plans = combinedPlans(guides).map((source): Working => {
     const derived = derive(source);
     const a = source.build!.acquire;
@@ -151,6 +152,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
         title: getWeapon(weaponId).name,
         notes: "",
         ...(s.chapterId ? { chapterId: s.chapterId } : {}),
+        ...(s.sinceChapterId ? { sinceChapterId: s.sinceChapterId } : {}),
         entries: [],
         build: { weaponId, levelTo: level, synths: synths.slice(0, k) },
       };
@@ -348,10 +350,15 @@ export function combinedCopies(
       steps: copy.steps.map((step) => {
         const chapter = chapterOf.get(step.id);
         const moved = chapter !== undefined && String(chapter) !== step.chapterId;
-        const { sectionId: _section, ...rest } = step;
+        // The chapter the step can be done from stays known, for fitting the plans again.
+        const since = step.sinceChapterId ?? step.chapterId;
+        const { sectionId: _section, sinceChapterId: _since, ...rest } = step;
         return {
-          ...(moved ? rest : step),
+          ...(moved ? rest : { ...rest, ...(step.sectionId ? { sectionId: step.sectionId } : {}) }),
           ...(chapter !== undefined ? { chapterId: String(chapter) } : {}),
+          ...(chapter !== undefined && since && since !== String(chapter)
+            ? { sinceChapterId: since }
+            : {}),
           notes: step.notes.replace(OWN_GRINDING, "").trim(),
         };
       }),

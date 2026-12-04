@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { buildStart, guide, MAIN_GUIDE_ID } from "./guide/types";
 import { abilityId, stats } from "@/lib/schemas";
+import { renamedTicks } from "@/lib/gamedata/ticks";
 
 export const STORAGE_KEY = "dcc:state";
 export const STATE_VERSION = 3;
@@ -79,8 +80,11 @@ export const profile = z.object({
   id: z.string(),
   name: z.string().min(1),
   createdAt: z.number(),
-  /** Ticks: data item ids, medal ids, and `g:<guide>:<step>[:<entry>]` for steps and text entries. */
-  checks: z.record(z.string(), z.literal(true)),
+  /**
+   * Ticks: data item ids, medal ids, and `g:<guide>:<step>[:<entry>]` for steps and text entries.
+   * Ids renamed in the game data since they were stored are moved to their new ids when read.
+   */
+  checks: z.record(z.string(), z.literal(true)).transform(renamedTicks),
   view: viewSettings,
   /** Guides switched on (built-in ids and the ids of the user's own guides). */
   activeGuides: z.array(z.string()),

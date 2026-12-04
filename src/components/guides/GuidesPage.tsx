@@ -157,6 +157,17 @@ function CollectionBlock({ name, guides }: { name: string; guides: Guide[] }) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
               <DropdownMenuItem
+                render={
+                  <a
+                    href={withBase(
+                      `/tools/planner/combine?plans=${ids.join(",")}&replace=${encodeURIComponent(guides[0].collection!.id)}`,
+                    )}
+                  />
+                }
+              >
+                {t("combined.again")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
                 variant="destructive"
                 onClick={() => {
                   if (confirm(t("combined.deleteConfirm", { n: guides.length }))) deleteGuides(ids);

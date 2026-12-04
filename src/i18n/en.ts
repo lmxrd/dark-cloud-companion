@@ -658,8 +658,12 @@ export const en = {
   "combined.name": "Combined: {weapons}",
   "combined.nameLabel": "Name of the collection",
   "combined.saveHint":
-    "Saving adds these plans to My guides as one collection. Switch it on there to follow it on the dashboard. To change it later, combine again.",
+    "Saving adds these plans to My guides as one collection. A plan of yours that is on the dashboard is replaced there by its copy; switch the rest on under My guides. To fit them again later, choose Combine again on the collection.",
   "combined.save": "Save as a collection",
+  "combined.replace": "Save in its place",
+  "combined.replaceHint":
+    "Saving puts these plans in the place of the collection they came from, with your progress and its place on the dashboard.",
+  "combined.again": "Combine again",
   "combined.open": "Fit these plans together",
   "combined.badge": "Combined",
   "combined.count": "Combined plan · {n} plans",

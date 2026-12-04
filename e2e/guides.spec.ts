@@ -425,5 +425,29 @@ test.describe("several weapon plans together", () => {
     await collection.getByRole("link", { name: new RegExp(love.title) }).click();
     await expect(page.getByRole("heading", { name: love.title, level: 1 })).toBeVisible();
     await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+
+    // Combine again: the collection's plans fitted anew, with a tick made meanwhile, saved in its place.
+    await page.getByRole("checkbox", { name: love.steps[0].title, exact: true }).first().click();
+    await go(page, "/guides");
+    await page.getByRole("button", { name: "More actions: My two weapons" }).click();
+    await page.getByRole("menuitem", { name: "Combine again" }).click();
+    await expect(page).toHaveURL(/replace=/);
+    await expect(page.getByRole("region", { name: /^Picked/ }).getByRole("button")).toHaveText([
+      islandKing.title,
+      love.title,
+    ]);
+    await expect(page.getByLabel("Name of the collection")).toHaveValue("My two weapons");
+    await page.getByLabel("Grinding I accept per chapter").fill("100");
+    await page.getByRole("button", { name: "Save in its place" }).click();
+    await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
+    p = await activeProfile(page);
+    // Still two plans in one collection, on the dashboard, with the same titles and the tick.
+    expect(p.guides.map((g: { title: string }) => g.title)).toEqual([islandKing.title, love.title]);
+    expect(p.activeGuides).toHaveLength(3);
+    const loveAgain = p.guides.find((g: { title: string }) => g.title === love.title);
+    expect(loveAgain.id).not.toBe(saved.id);
+    const ticks = Object.keys(p.checks);
+    expect(ticks).toHaveLength(1);
+    expect(ticks[0].startsWith(`g:${loveAgain.id}:`)).toBe(true);
   });
 });
