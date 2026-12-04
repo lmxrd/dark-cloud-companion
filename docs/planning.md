@@ -531,11 +531,7 @@ club) come to 385% of the story's ABS and 451% of its gilda by chapter 2, 126–
 
 **Combining plans** (the Planner's Combine tab, `/tools/planner/combine`; `combinePlans` in
 `src/lib/guide/combined.ts`) fits two or more weapon plans together, the user's own or built-in
-ones (picked into a list; the same plan may be in it more than once). It is a quick calculation over the plans as they are, not a solve. Chapter by
-chapter, the plans take turns placing their next step (the one that has had the smallest share of
-its ABS goes first, so the weapons keep pace) as long as the step can be done by then and
-everything placed stays within what the story has paid plus the grinding the player accepts (a
-percentage, 30 by default as in a Balanced plan, kept in the URL). When no plan's next step fits
+ones (picked into a list; the same plan may be in it more than once). It is a quick calculation over the plans as they are, not a solve. Chapter by chapter, what the story has paid plus the grinding the player accepts (a percentage, 30 by default as in a Balanced plan, kept in the URL) is shared out. First every plan gets a share in proportion to what it costs, so that every weapon is as far through its plan as the others, and places its next steps while they fit it. Then what is left over goes to the plans in turn, the one that has had the smallest share of its ABS first. A step is only placed once it can be done. When no plan's next step fits
 whole, the first part of one that does fit is split off: its first side weapons with just the
 levels their SP needs, or some of its levels alone, checked by the simulator to be the same build
 at the same cost. So a weapon still gets somewhere in a chapter that can't pay for its whole step.
@@ -548,8 +544,9 @@ collection (`collection` on a guide): My guides lists a collection as one group 
 A copy of one of the user's own plans takes over its step ticks. The result is a snapshot: to fit
 the plans again, they are combined again.
 
-Five Balanced plans on 30%: three weapons make progress in chapter 2 (Island King's and Grade
-Zero's first steps whole, Love's levels alone), and chapter 7 takes about 18,900 ABS and 52,000
+Work on one weapon that lands in the same chapter is merged into one step again. Sharing by turns alone (whole steps, the plan furthest behind first) starved plans with large steps: of eight Balanced plans, Last Resort was at 29% of its ABS by chapter 6 while Grade Zero was at 46%. With the shares, the eight are at 33–46% by chapter 6 and 20–31% by chapter 5, and every weapon that can be had gets somewhere in chapter 2.
+
+Five Balanced plans on 30%: four weapons make progress in chapter 2 (the club starts in chapter 4), and chapter 7 takes about 18,900 ABS and 52,000
 gilda of grinding whatever the percentage, which only decides how early the grinding happens. A
 fourth plan kind solved on a fifth of the story was tried first and dropped: on Grade Zero it ran
 one weapon behind Balanced to chapter 6 and cost 30% more ABS in all (39,624 against 30,256), and

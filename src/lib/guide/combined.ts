@@ -81,19 +81,23 @@ interface Working {
   next: number;
   /** The start weapon's price, paid with the first step placed. */
   acquire: number;
-  /** ABS of the whole plan, and of the steps placed so far. */
+  /** ABS and gilda of the whole plan, and of the steps placed so far. */
   total: number;
+  totalGilda: number;
   placed: number;
+  gilda: number;
 }
 
 /**
- * Fits the plans' steps into the chapters. In each chapter the plans take turns (the one that has
- * had the smallest share of its ABS goes first) placing their next step, as long as it can be done
- * by then and everything placed so far stays within what the story has paid plus the buffer. When
- * no plan's next step fits whole, the first part of one that does fit is split off and placed:
- * its first side weapons with just the levels their SP needs, or some of its levels alone. In the
- * last chapter any plan has a step in, everything left is placed, and what the story doesn't pay is
- * the grinding. Chapters run from the first with a step to that last one.
+ * Fits the plans' steps into the chapters. What the story has paid by a chapter, plus the buffer,
+ * is shared out: first every plan gets a share in proportion to what it costs (so the weapons
+ * are equally far through their plans), and places its next steps while they fit it; then what
+ * is left over goes to the plans in turn, the one that has had the smallest share of its ABS
+ * first. A step can only be placed once it can be done. One that doesn't fit whole is
+ * split, and its first part placed: its first side weapons with just the levels their SP needs, or
+ * some of its levels alone. In the last chapter any plan has a step in, everything left is placed,
+ * and what the story doesn't pay is the grinding. Chapters run from the first with a step to that
+ * last one.
  */
 export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPlan {
   const derive = opts.derive ?? deriveBuild;
@@ -110,7 +114,9 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       next: 0,
       acquire: a?.kind === "shop" ? a.price : a?.kind === "invent" ? a.gilda : 0,
       total: derived.total.abs,
+      totalGilda: derived.total.gilda,
       placed: 0,
+      gilda: 0,
     };
   });
   const all = plans.flatMap((p) => p.guide.steps);
@@ -177,6 +183,8 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
     return false;
   };
 
+  const allAbs = plans.reduce((n, p) => n + p.total, 0) || 1;
+  const allGilda = plans.reduce((n, p) => n + p.totalGilda, 0) || 1;
   const chapters: CombinedChapter[] = [];
   let spentAbs = 0;
   let spentGilda = 0;
@@ -197,6 +205,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       spentAbs += cost.abs;
       spentGilda += cost.gilda;
       p.placed += cost.abs;
+      p.gilda += cost.gilda;
       p.next++;
     };
     /** The plan's next step can be done in this chapter (and is still to do, or is done already). */
@@ -209,7 +218,29 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
     // The plan that has had least of its ABS goes first, so the weapons keep pace.
     const byShare = (x: Working, y: Working) =>
       x.placed / (x.total || 1) - y.placed / (y.total || 1);
-    /** Plans whose step was split in this chapter: once each, so a step isn't cut to crumbs. */
+    const canPlace = c >= current && c < last;
+    // First every plan gets its share of what the story (and the buffer) has paid by now: in
+    // proportion to what the plan costs, so that every weapon is as far through its plan as the
+    // others. Its steps go in while they fit the share (less what it has had), and the one that
+    // doesn't is split to fit it. So no weapon is left out because others' steps came first.
+    if (canPlace)
+      for (const p of [...plans].sort(byShare)) {
+        let cut = false;
+        while (due(p)) {
+          const s = nextOf(p)!;
+          const ownAbs = absLimit * (p.total / allAbs) - p.placed;
+          const ownGilda = gildaLimit * (p.totalGilda / allGilda) - p.gilda;
+          const cost = costOf(p, s);
+          if (cost.abs <= ownAbs && cost.gilda <= ownGilda) place(p);
+          else if (!cut && split(p, ownAbs, ownGilda)) {
+            cut = true;
+            place(p);
+          } else break;
+        }
+      }
+    // Then what is left over (plans with nothing to do yet, shares too small for a step) goes to
+    // the plans in turn, the one furthest behind first.
+    /** Plans whose step was split for the leftovers: once each, so a step isn't cut to crumbs. */
     const wasSplit = new Set<Working>();
     for (;;) {
       const open = plans.filter(due);
@@ -217,7 +248,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
         const s = nextOf(p)!;
         if (isDone(p, s) || c === last) return true;
         // Nothing still to do is placed in a chapter the player has left behind.
-        if (c < current) return false;
+        if (!canPlace) return false;
         const cost = costOf(p, s);
         return spentAbs + cost.abs <= absLimit && spentGilda + cost.gilda <= gildaLimit;
       });
@@ -225,7 +256,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
         place(whole.sort(byShare)[0]);
         continue;
       }
-      if (c < current || c === last) break;
+      if (!canPlace) break;
       // Nothing fits whole: the first part of one plan's step, if a part fits.
       const cut = open
         .filter((p) => !wasSplit.has(p))
@@ -246,7 +277,46 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       grindGilda: Math.max(0, Math.round(spentGilda - storyTotals.gilda[c])),
     });
   }
+  for (const p of plans) tidy(p, chapters, derive);
   return { chapters, plans: plans.map((p) => ({ source: p.source, guide: p.guide })) };
+}
+
+/**
+ * Work on one weapon that ended up in the same chapter is one step again: the parts of a step
+ * that was split twice, or two of the plan's steps that now fall together. Steps already done are
+ * left as they are. Kept only when the simulator still gives the same build.
+ */
+function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => DerivedBuild) {
+  const steps = [...p.guide.steps];
+  const lists = chapters.map((c) => [...c.steps]);
+  let merged = false;
+  for (const list of lists) {
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      if (a.guide !== p.source || a.done || !a.step.build) continue;
+      // The plan's next entry in this chapter.
+      const j = list.findIndex((x, n) => n > i && x.guide === p.source);
+      const b = list[j];
+      if (!b || b.done || b.step.build?.weaponId !== a.step.build.weaponId) continue;
+      // The later step keeps its id (and its place in the story): the earlier one joins it.
+      const step: Step = {
+        ...b.step,
+        build: { ...b.step.build!, synths: [...a.step.build.synths, ...b.step.build!.synths] },
+      };
+      steps.splice(steps.indexOf(a.step), 2, step);
+      list[j] = { ...b, step, abs: a.abs + b.abs, gilda: a.gilda + b.gilda };
+      list.splice(i, 1);
+      merged = true;
+      i--;
+    }
+  }
+  if (!merged) return;
+  const guide: Guide = { ...p.guide, steps };
+  const derived = derive(guide);
+  if (problems(derived) || !asGood(p.derived, derived)) return;
+  p.guide = guide;
+  p.derived = derived;
+  chapters.forEach((c, n) => (c.steps = lists[n]));
 }
 
 /** A plan's own note on grinding ("Grind about 454 ABS more than the story gives by this point."). */

@@ -262,7 +262,7 @@ export function CombineSection() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-        <ul className="bg-card divide-border/30 max-h-96 divide-y overflow-y-auto rounded-lg border-2">
+        <ul className="bg-card divide-border/30 max-h-56 divide-y overflow-y-auto rounded-lg border-2">
           {shown.length === 0 && (
             <li className="text-muted-foreground px-3 py-2 text-sm">{t("combined.noMatch")}</li>
           )}

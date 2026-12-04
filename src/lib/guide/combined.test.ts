@@ -93,6 +93,35 @@ describe("a combined plan", () => {
       expect(by5.filter((s) => s.guide === g).length, g.title).toBeGreaterThan(0);
   });
 
+  test("many weapons share a chapter evenly: each is as far through its plan as the others", () => {
+    const eight = [
+      "grade-zero",
+      "legend",
+      "last-resort",
+      "sigma-bazooka",
+      "supernova",
+      "flamingo",
+      "island-king",
+      "five-star-armlet",
+    ].map(plan);
+    const c = combinePlans(eight, { buffer: 0.3 });
+    const total = new Map(eight.map((g) => [g, deriveBuild(g).total.abs]));
+    const had = new Map(eight.map((g) => [g, 0]));
+    for (const ch of c.chapters.slice(0, -1)) {
+      for (const s of ch.steps) had.set(s.guide, had.get(s.guide)! + s.abs);
+      const shares = eight.map((g) => had.get(g)! / total.get(g)!);
+      // Every weapon that can be had by then has got somewhere (the club starts in chapter 4).
+      const started = eight.filter((g) => Number(g.steps[0].chapterId) <= ch.chapter);
+      for (const g of started)
+        expect(had.get(g)!, `${g.title}, chapter ${ch.chapter}`).toBeGreaterThan(0);
+      // From chapter 5, when all have started, none is more than a fifth of its plan ahead.
+      if (ch.chapter >= 5)
+        expect(Math.max(...shares) - Math.min(...shares), `chapter ${ch.chapter}`).toBeLessThan(
+          0.2,
+        );
+    }
+  });
+
   test("one plan alone is where it was made to be", () => {
     const g = plan("island-king");
     const alone = combinePlans([g], { buffer: 0.3 });
