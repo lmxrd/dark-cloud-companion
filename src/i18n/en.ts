@@ -827,7 +827,6 @@ export const en = {
   "guides.noneOn": "No guides are switched on.",
   "guides.openPlanner": "Open the Planner",
   "guides.weaponBuilds": "Weapon builds",
-  "guides.isOn": "on the dashboard",
   "guides.builtin": "Built-in guides",
   "guides.open": "Open",
   "guides.delete": "Delete",

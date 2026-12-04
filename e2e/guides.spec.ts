@@ -324,6 +324,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
         name: islandKing.title,
       }),
     ).toBeVisible();
-    await expect(row.getByRole("link", { name: /Balanced \(on the dashboard\)/ })).toBeVisible();
+    // The table of built-in plans stays as it is: it doesn't mark the plans that are followed.
+    await expect(row.getByRole("link", { name: islandKing.title, exact: true })).toBeVisible();
   });
 });

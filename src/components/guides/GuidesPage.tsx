@@ -121,10 +121,6 @@ export function GuidesPage() {
   // Built-in plans are never on the dashboard themselves: the copies made by starting them are.
   const all = [mainWalkthrough, ...guides];
   const onDashboard = all.filter((g) => activeGuides.includes(g.id) && match(g));
-  /** Built-in plans with a started copy on the dashboard. */
-  const followed = new Set(
-    guides.flatMap((g) => (g.from && activeGuides.includes(g.id) ? [g.from.id] : [])),
-  );
 
   // Built-in weapon builds: one row per starred weapon, grouped by owner and type, with a column
   // per plan kind (always in the same order).
@@ -293,21 +289,14 @@ export function GuidesPage() {
                             –
                           </span>
                         );
-                      const on = followed.has(g.id);
                       const sum = buildSummary(g);
                       return (
                         <span key={k} role="cell" className="flex flex-col items-center gap-0.5">
                           <a
                             href={viewHref(g)}
-                            aria-label={`${g.title}${on ? ` (${t("guides.isOn")})` : ""}`}
-                            className={cn(
-                              "w-full truncate rounded-full border-2 px-1.5 py-0.5 text-center text-xs font-semibold whitespace-nowrap",
-                              on
-                                ? "bg-accent text-accent-foreground shadow-sticker-sm"
-                                : "border-border/40 text-muted-foreground hover:border-border",
-                            )}
+                            aria-label={g.title}
+                            className="border-border/40 text-muted-foreground hover:border-border w-full truncate rounded-full border-2 px-1.5 py-0.5 text-center text-xs font-semibold whitespace-nowrap"
                           >
-                            {on ? "✓ " : ""}
                             {t(`guides.kind.${k}` as const)}
                           </a>
                           {sum && (
