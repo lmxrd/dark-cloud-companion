@@ -4,6 +4,10 @@ How the weapon planner works, what the built-in "story" plans optimise, how they
 the measurements behind the settings. Code lives in `src/lib/planner/` (model and rules),
 `src/lib/guide/fromPlan.ts` (plans to guides) and `scripts/planner/` (generation).
 
+The document is also where decisions about the planner are kept: each rule with its reason and the
+measurement behind it, ideas that were tried and dropped, and, at the end, the changes that are
+planned but not built.
+
 ## What a plan is
 
 A plan builds a weapon along a **route** of build-ups (Battle Wrench → True Battle Wrench → … →
@@ -67,8 +71,10 @@ plan you can follow while playing:
 - **Spheres are shells.** The model chooses what goes into each side weapon (to its SP), with an
   exact bound on the 60% transfer, so spheres carry what the main weapon needs.
 - **Levels.** Weapons on the way are capped at +10, the last at +15.
-- **Start.** Work on the first weapon starts in the first chapter it can (`firstStageWindow` 0);
-  otherwise effort weighting can leave it unlevelled until chapter 4.
+- **Start.** The first weapon is one that can be bought or invented by chapter 2; the search for
+  the best start never assumes a weapon is already owned, starting equipment included (a start
+  picked by hand on the planner page is taken as owned). Work on it starts in the first chapter it
+  can (`firstStageWindow` 0); otherwise effort weighting can leave it unlevelled until chapter 4.
 - **In-between stages.** When a build-up is locked to a later chapter (enemies not met yet), the
   weapon gets an earlier stage that already meets the next weapon's requirements, so only the
   build-up waits. In the guide it is a separate work step; the build-up is its own step.
@@ -97,7 +103,7 @@ added for a reason measured below. Only a few things are a plan's choice.
 | Grind allowance                  | 30% of what the story pays                                                                                                                                                                | a little grinding, not an insane amount               |
 | Chapter delay (`delayCost`)      | 40,000 over all stages                                                                                                                                                                    | work happens as early as the story allows             |
 | Level caps                       | +10 on the way, +15 last                                                                                                                                                                  | no over-levelling mid-game                            |
-| Start weapon                     | obtainable by chapter 2                                                                                                                                                                   | the weapon is used through the story                  |
+| Start weapon                     | bought, by chapter 2                                                                                                                                                                      | the weapon is used through the story                  |
 | Effort weighting (`effortPower`) | 0.5                                                                                                                                                                                       | ABS counts by how hard it is to earn in its chapter   |
 | Early stats (`earlyStatBonus`)   | 2 per point per chapter held                                                                                                                                                              | stats above the floor come earlier                    |
 | Lost stats (`lostStatCost`)      | 5 per point lost to a cap                                                                                                                                                                 | spheres go where their stats fit                      |
@@ -183,15 +189,10 @@ a build-up waits) may be lower. Each point short costs `statFloorCost` (2,000: p
 but a plan is still found where it can't be met). Balanced also has a minimum at 0.4
 (`minStatFloor`): each point under it costs 20,000 more, more than a chapter's delay, so the plan
 waits rather than leave a weapon that lopsided. Earliest has only the 0.5 target: speed comes first,
-and a stat it leaves low has nothing available yet to raise it. Earlier it counted after every stage at 150 per
-point (0.3 on the first weapon); the measurements below are from then.
+and a stat it leaves low has nothing available yet to raise it.
 
-**Early abilities.** Wanted abilities help the whole game, so the first sphere bringing each should
-come as early as it can. The model picks that sphere's stage and charges its chapter: 20,000 a
-chapter for ABS Up and Wealth (`keyAbilities`: 20% more ABS and 30% more gilda from every kill
-after, so practically a rule), 5,000 for the others (early, but not at any price). The extra ABS and
-gilda they bring is not counted in the story's budget. Abilities a weapon on the route brings need
-no sphere and cost nothing.
+The floor used to count after every stage at 150 per point (0.3 on the first weapon); the
+measurements below are from then.
 
 Lowest stat after each work step (% of that weapon's maximum) and total ABS:
 
@@ -206,6 +207,15 @@ Lowest stat after each work step (% of that weapon's maximum) and total ABS:
 
 Grade Zero and Five-Star Armlet were generated at 60; re-solved at 150 they are within the solver's
 noise, so 150 is the rule for every plan, and for "Follow the story" on the planner page.
+
+### Early abilities
+
+Wanted abilities help the whole game, so the first sphere bringing each should come as early as it
+can. The model picks that sphere's stage and charges its chapter: 20,000 a chapter for ABS Up and
+Wealth (`keyAbilities`: 20% more ABS and 30% more gilda from every kill after, so practically a
+rule), 5,000 for the others (early, but not at any price). The extra ABS and gilda they bring is
+not counted in the story's budget. Abilities a weapon on the route brings need no sphere and cost
+nothing.
 
 ### First weapon and build-up levels
 
@@ -309,11 +319,11 @@ Generating (`scripts/planner/predefined.ts`):
 
 ```sh
 pnpm plans                              # configured plans that have no file yet
-pnpm plans island-king/story            # re-solve one (same id)
+pnpm plans island-king/balanced         # re-solve one (same id)
 pnpm plans --all                        # re-solve every plan
 pnpm plans --all --runs 3               # more runs per plan (default 2)
 pnpm plans --all --replace              # after changing settings: take the best new run
-pnpm plans island-king/story --new      # a new guide next to the old one (new id)
+pnpm plans island-king/balanced --new   # a new guide next to the old one (new id)
 ```
 
 Each plan is solved `--runs` times in parallel worker processes, `--jobs` at once (default 4: a
@@ -338,3 +348,255 @@ that every plan is simulator-valid and reaches its goal.
 Thorough 30 s, Best 60 s, Excellent 120 s per route; twice that when following the story), and
 "Follow the story" (the story rules, at least +4 before each build-up). It starts at chapter 2 or
 later (Conda's Goods).
+
+## Planned changes (December 2026)
+
+The plan for the next round of work. The sections above describe what the code does today; nothing
+here is built unless it says so. When a part is built, its text moves up into the section it
+belongs to and leaves this one. The experiments behind the numbers are on the branch
+`planner/sphere-lab` (`scripts/planner/sphere-*.ts`).
+
+### Goal
+
+The Balanced plans are valid but tiresome to follow. Island King's has 35 synth spheres with 33
+different recipes, steps with 15 side weapons, and sets of side weapons that are each a slightly
+different mix of the same items. A Balanced plan is for building a weapon while playing casually,
+so the aim is:
+
+- few side weapons per step, with recipes that are easy to read;
+- no pointless work: no empty spheres, no sets of near-identical ones;
+- no more ABS, effort or gilda than today, and the same finishing chapter;
+- a generator fast enough to try a rule on every weapon in minutes.
+
+### Decided
+
+| Decision                                                                  | Status                               |
+| ------------------------------------------------------------------------- | ------------------------------------ |
+| The start weapon is bought, never assumed owned                           | built; plans not re-solved yet       |
+| Knight Boots are an everyday item, on the last weapon only                | built; plans not re-solved yet       |
+| A plan finishes in the earliest chapter it can (7 for the final weapons)  | measured as a rule, not built        |
+| Gilda counts by the chapter it is spent in                                | measured, not built                  |
+| Copies of one side weapon share their items one material at a time        | measured, not built                  |
+| At most three spheres per step on the way, none on the last weapon        | measured (flat 3 chosen), not built  |
+| Items are not forced into lots of five; small counts are fine             | dropped after measuring              |
+| Gilda max stays outside the story, takes chapter 8's shops; gilda is free | measured on three weapons, not built |
+| Earliest means "as strong as possible as early as possible", literally    | measured on four weapons, not built  |
+| The rising stat floor stays at 30% → 80%                                  | measured against 90%                 |
+| The level cap on the way is +7 (was +10)                                  | measured, not built                  |
+| A step's chapter is a recommendation in the guide                         | not built                            |
+| The solver weighs ability coins against carrier weapons by cost           | after the main build                 |
+| The club plan (Flamingo) may start in any chapter; its route is searched  | not built                            |
+| Plans for starting in a later chapter are solved on request, not kept     | later                                |
+| A party plan: five weapons, equal in strength, grinding from chapter 7    | later                                |
+
+### The rules proposed for Balanced
+
+| Rule                              | Value                                                        | Why                                                       |
+| --------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------- |
+| Solve in parts                    | a cut every two or three build-ups, best of a few layouts    | each part solves to the end; plans in minutes             |
+| Cost per sphere                   | 500                                                          | a side weapon is work to get, level and fill              |
+| Spheres per step                  | at most 3; no cap on the last weapon                         | a step stays a few side weapons' work                     |
+| Finish                            | the earliest chapter a plan can finish in                    | the weapon is done for the last chapter                   |
+| ABS by chapter (`effortPower`)    | 1 (was 0.5)                                                  | early ABS is the slow kind                                |
+| Gilda by chapter                  | 0.5 per gilda at chapter 4's value                           | a few hundred gilda matter early, a few thousand late not |
+| Chapter delay (`delayCost`)       | 20,000 (was 40,000)                                          | calmer pacing once parts solve to the end                 |
+| Early stats (`earlyStatBonus`)    | 0.5 (was 2)                                                  | the same                                                  |
+| Lost stats (`lostStatCost`)       | 30 (was 5)                                                   | spheres go where their stats fit; fewer empty spheres     |
+| Items of one side weapon's copies | one material as far as a copy takes it, the rest in one copy | no sets of near-identical spheres                         |
+
+The split of items is done on the finished step, for every group of copies of one side weapon
+however they came to be there (one batch of the solver's, two of its stages on one weapon, a sphere
+moved earlier), and is kept only when the simulator shows the build as strong at every step.
+
+### The three variants
+
+| Setting                     | Balanced                           | Earliest                                                          | Gilda max                                     |
+| --------------------------- | ---------------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
+| Idea                        | build as you play, little grinding | as strong as possible as early as possible, whatever the grinding | least ABS for the maxed weapon, any gilda     |
+| Follows the story           | yes                                | yes                                                               | no: everything unlocked, you are in chapter 8 |
+| ABS per chapter             | story + 30%                        | no limit                                                          | n/a                                           |
+| Gilda per chapter           | story + 30%, priced by chapter     | no limit                                                          | no limit                                      |
+| Items                       | everyday, with Knight Boots        | the same                                                          | everything sold by chapter 8, coins and gems  |
+| Stats when leaving a weapon | rising floor, 30% → 80%            | the weapon's maximum, as far as the next weapon can hold them     | no floor                                      |
+| Step timing                 | calm                               | each step when it unlocks                                         | n/a                                           |
+| Route                       | one per weapon                     | the same route                                                    | searched                                      |
+
+- **Earliest** today means "reach each weapon as soon as it unlocks", with the weapon left
+  half-built (a soft 50% floor). It should mean each weapon at its maximum before the next
+  build-up, except for stats the build-up would cut, with no limit on ABS or gilda: the grinding is
+  the point, and the plan says how much.
+- **Gilda max** changes only in taking chapter 8's shops, where the ability coins and the gems
+  are sold. Gilda is free in this variant: it answers "what is the best build when money is no
+  object", not "what is the least grinding". Measured on Island King, LEGEND and Grade Zero (solved
+  to the end in seconds), the gems take over: 14,000–16,300 ABS instead of 33,000–45,400 and 6–7
+  spheres instead of 19–22, for 920,000–1,400,000 gilda (Island King: 35 Diamonds, 20 Amethysts,
+  9 Peridots), where the whole story pays 189,037. Its high levels on first weapons (LEGEND:
+  Battle Wrench +20 for 3,664 ABS) are right for a player in chapter 8, where that is under one
+  floor.
+
+- **Ability coins.** Before chapter 8 only the Dark and Indestructible coins are sold (1,500 gilda
+  each, from chapter 2). In the new plans Dark comes from a Soul Breaker sphere in chapter 5 and
+  Durable from a Cubic Hammer in chapter 4 or 5 in eight of ten, and those side weapons carry 19–27
+  items in most plans, so a coin rarely replaces one (Five-Star Armlet's Soul Breaker carries
+  nothing; Griffon Fork's Cubic Hammer 5 items). What a coin can do is bring the ability a chapter
+  or two earlier. With gilda priced by chapter the solver is to weigh coin against carrier itself
+  (today a coin is only a fallback). Not measured yet.
+
+- **The club is a special case.** Flamingo is the target because it is the best club at Spheda,
+  not the end of its line (it builds up into Falcon and Albatross). Its plan is about the best way
+  from a starter club to a maxed Flamingo with the eight abilities, not about a weapon used through
+  the story, so the rule that the start weapon is had by chapter 2 does not apply to it: the solver
+  compares Swan (invented from chapter 2 for 240 gilda, bought from chapter 3; it carries Fragile)
+  and Turkey (invented or bought from chapter 4) and the plan starts when its club can be had. The
+  club given at the Spheda introduction in chapter 3 is not taken as owned. The committed plan
+  started from a Turkey it assumed owned; from Swan the plan finishes in chapter 5 as before, with
+  five side weapons that carry only an ability (the club's stats fill quickly).
+
+### The guide
+
+- **A step's chapter is a recommendation**: when the step fits if you build as you play. A player
+  who starts a plan in chapter 5 sees the steps for chapters 2–5 as things to do now, in order. The
+  order of steps and what is unlocked stay real. Such a player gets a plan shaped for starting in
+  chapter 2 (cheap side weapons early); a plan made for starting in chapter N is a planner-page
+  feature for later.
+- **Combined load**: with several plans switched on, what they ask for per chapter against what
+  the story pays.
+
+### A party plan
+
+One weapon per type, all five equal in strength, for playing casually with heavy grinding from
+chapter 7. Each weapon gets an equal share of every chapter's ABS and gilda up to chapter 6, then
+the plan states how much grinding chapter 7 takes.
+
+Five committed Balanced plans together (a sword, an armband, a wrench, a gun and a club) against
+what the story pays:
+
+| By the end of chapter | 2    | 3    | 4    | 5    | 6    | 7    | 8   |
+| --------------------- | ---- | ---- | ---- | ---- | ---- | ---- | --- |
+| ABS needed            | 519% | 192% | 149% | 177% | 132% | 128% | 55% |
+| Gilda needed          | 521% | 216% | 149% | 192% | 129% | 152% | 95% |
+
+In chapter 7 that is about 46,000 ABS (13 floors) and 62,000 gilda (29 floors' worth) more than the
+story pays, so gilda is the resource a party plan has to be built around.
+
+### What was measured
+
+On the ten Balanced plans with a route, against the committed plans.
+
+- **The whole-chain model does not finish, and part of that was a weak bound.** The cost of an
+  ability's chapter was written so that the relaxation barely saw it. With a bound it can see (the
+  ability comes no earlier than its first sphere can be made, nor than its stage unlocks) the
+  proven bound more than doubles (Island King 166,658 → 356,379) and every solve is faster. Whole
+  chains still stop short: after ten minutes Island King is 13.6% and LEGEND 10.2% from the bound
+  (25–40% before), and their plans score worse than plans solved in four parts in 86–106 seconds.
+  So the committed 15-minute plans were nearer their best than the solver could show, and solving
+  in parts is still the way.
+- **The stop rule.** A solve stops within 1% of the objective, which is mostly delay and ability
+  terms: for Island King 1% is about 3,400 units, 8% of the plan's ABS. Differences of 1–3% ABS
+  between two settings in this section (cap schedules next to each other, cut layouts, lots of
+  five, the level cap) are inside that and are not real differences; the larger ones are.
+- **Solving in parts.** Each part starts from the weapon the part before ended with, with the ABS
+  and gilda already spent and the chapter reached carried over; a wanted ability may be left for a
+  later part at a fixed cost. A whole plan takes 3–8 minutes with ten running at once, and runs
+  are repeatable to the ABS.
+- **Cut layouts.** None wins for every weapon; the best of four per plan is 1.8% better in ABS than
+  one layout for all. One layout broke Love outright, which the plan score caught.
+- **Cost per sphere.** Without it: 3–9 more spheres a plan, 1,200–6,200 more ABS, more empty
+  spheres.
+- **Cap on spheres per step.** It removes the pile of small spheres in chapter 3 and stops the plan
+  rushing its build-ups. A flat cap of 2 is too tight (about 100 Knight Boots, a chapter 8 finish).
+  A cap on the last weapon pushes Attack onto boots (LEGEND and Supernova: about 120, and
+  chapter 8), so the last weapon has none.
+- **Cap schedules** (by the chapter a step is in: chapter 2 / 3–4 / 5–6 / 7 on; ten plans):
+
+  | Schedule                  | Spheres | By chapter 3 | ABS     | Gilda by chapter 3 | Effort (floors) |
+  | ------------------------- | ------- | ------------ | ------- | ------------------ | --------------- |
+  | Committed plans           | 291     | 53           | 451,916 | 48,650             | 346.3           |
+  | No cap                    | 192     | 58           | 424,450 | 46,030             | 345.5           |
+  | Flat 3 (none on the last) | 181     | 52           | 401,140 | 40,460             | 325.9           |
+  | 3 / 3 / 4 / none          | 184     | 54           | 405,140 | 41,310             | 341.3           |
+  | Flat 4 (none on the last) | 187     | 54           | 408,120 | 41,500             | 335.4           |
+  | 3 / 4 / 5 / none          | 188     | 52           | 410,514 | 42,020             | 329.0           |
+  | 2 / 3 / 4 / none          | 191     | 64           | 411,669 | 51,810             | 350.7           |
+  | 2 / 3 / 3 / none          | 182     | 54           | 415,536 | 44,100             | 348.5           |
+
+  Any cap beats none by 3–6% ABS. Flat 3 has the least ABS and effort; flat 4 and "3 / 3 / 4 /
+  none" score 1% better by the objective for 1–2% more ABS. A cap of 2 in chapter 2 costs the most
+  effort and leaves more spheres and gilda in the first three chapters, not fewer: Poison and Steal
+  each need a carrier there, so the stat sphere moves to chapter 3. Per weapon the best schedule
+  differs (Supernova flat 3 by 3,000 ABS, Five-Star Armlet "3 / 3 / 4 / none" by 2,600).
+
+- **The least level before a build-up is still needed.** Without it (seven weapons): 11.5% more
+  ABS, worse on five (LEGEND and Supernova by 12,000), better only on Dark Cloud (2,150 less).
+  The early levels are a cheap source of SP; with early ABS priced in full the solver skips them
+  and pays for the SP later on costlier weapons.
+- **The rising floor at 90%** instead of 80% (seven weapons): 4.6% more ABS (Island King 19%,
+  Supernova 9%, the others within 3%). It stays at 80%.
+- **A level cap of +7** on the way instead of +10 (six weapons): no measurable difference; no
+  committed Balanced plan goes above +5 there. The cap becomes +7.
+- **Earliest by its new meaning** (Island King, Grade Zero, LEGEND, Love; in parts, about a minute
+  a plan): valid, finishing in chapter 7, four weapons deep in chapter 2 with 18,000–22,500 ABS of
+  work there, where the story pays 2,666 (80–100 floors of chapter 2). 38–57 spheres against
+  27–33; total ABS −10% to +54% on today's Earliest. That is taken literally: the plan states the
+  grinding. The weapon before the last gets empty side weapons (five on Island King's Sword of
+  Zeus): with every stat at its maximum a side weapon taken for Attack or an ability has nothing
+  else to carry, and allowing Knight Boots on every weapon does not change it.
+- **Finishing chapter.** Every route's last build-up unlocks in chapter 7, so nothing waits for
+  chapter 8. Left free, the solver moves 2,300–8,900 ABS of the last step there, where a floor pays
+  6,288 ABS against 3,512.
+- **ABS weighted in full.** Early effort falls on every weapon tried at no ABS cost (Grade Zero
+  33.2 → 26.2 floors).
+- **Gilda by chapter.** A floor pays 267 gilda in chapter 2 and 2,144 in chapter 7. The plans spent
+  2,500–3,900 in chapter 2, where the story has paid 3,024 in all. Priced by chapter, spending in
+  chapters 2–3 roughly halves for 1,000–2,000 more ABS. Nearly all gilda goes on side weapons
+  bought, not on the items in them.
+- **Knight Boots.** Island King: 14% less ABS, 6 spheres on the last two weapons instead of 14.
+  The plans use 0–107 boots on the last weapon (LEGEND and Supernova the most).
+
+All of it together, committed → new over the ten plans:
+
+| Over the ten plans | Committed | New     | With the best cut layout per plan |
+| ------------------ | --------- | ------- | --------------------------------- |
+| Spheres            | 291       | 182     | 177                               |
+| ABS                | 451,916   | 402,631 | 395,463                           |
+| Gilda              | 392,380   | 361,060 | 361,200                           |
+
+Every plan is valid and finishes in chapter 7. Dark Cloud is the one clearly above its committed
+plan (7% more ABS with its best layout); that plan uses four spheres in a step on the way, which the
+cap forbids.
+
+### Tried and dropped
+
+- **Items in lots of five**: the same recipe then repeats through a plan, for 1.8% more ABS on
+  average (Island King 4.7%). Wasteful where it isn't needed.
+- **A cost or a limit on item types per sphere**: fewer small counts for little ABS, but slow
+  (5–11 minutes a plan), and an ability carrier is left empty to save on its first type.
+- **A cost for unused sphere SP**: the solver fills side weapons with Scrap of Metal, the cheapest
+  item, far past what Lightning needs.
+- **Side weapons at +5 or +10**: no gain, slower.
+- **Look-ahead** (each part solved together with the next, only its own stages kept): the doubled
+  parts don't finish, 1.2% more ABS, Love broken, three times slower. It also showed that with the
+  calmer pacing a solver that sees far enough keeps the first weapon until chapter 5: if parts are
+  ever made larger, the pacing weights need another look.
+- **Attack items inside side weapons**: a sphere passes on a quarter of the side weapon's Attack
+  unless it is the stronger weapon. On the way the main weapon is already at its Attack maximum;
+  at the end it is far stronger than any side weapon one can buy (150 Attack at most).
+
+### Open
+
+Nothing that blocks building. To be fixed with it:
+
+- **A stat cap counted over all copies together.** With a cap of 19 and +2 items, two copies of a
+  side weapon are allowed 19 items where they hold 18; the last one's second point is lost. Once
+  in the 177 spheres of the ten new plans (a True Battle Wrench with 10 Sturdy Cloth). The
+  simulator applies the cap properly, so plans stay valid. The cap is to be counted per copy in
+  whole items.
+
+### Steps
+
+1. Build solving in parts and the settled rules into the generator, Balanced first, then Earliest
+   and Gilda max, with tests; move this section's text into the ones above.
+2. Re-solve every built-in plan and review them.
+3. The guide: the chapter as a recommendation, and the combined load.
+4. The party plan.
+5. Coins against carriers; a plan from chapter N on the planner page.
