@@ -90,14 +90,13 @@ interface Working {
 
 /**
  * Fits the plans' steps into the chapters. What the story has paid by a chapter, plus the buffer,
- * is shared out: first every plan gets a share in proportion to what it costs (so the weapons
- * are equally far through their plans), and places its next steps while they fit it; then what
- * is left over goes to the plans in turn, the one that has had the smallest share of its ABS
- * first. A step can only be placed once it can be done. One that doesn't fit whole is
- * split, and its first part placed: its first side weapons with just the levels their SP needs, or
- * some of its levels alone. In the last chapter any plan has a step in, everything left is placed,
- * and what the story doesn't pay is the grinding. Chapters run from the first with a step to that
- * last one.
+ * is handed out a small part at a time: the plan that has had the least of what it costs places
+ * the next part of its next step (its first side weapon with just the levels its SP needs, or one
+ * level), then the plan that is now furthest behind, and so on until nothing more fits. So the
+ * weapons are equally far through their plans, however large their steps. A step can only be
+ * placed once it can be done, and parts of a step that land in the same chapter are one step
+ * again. In the last chapter any plan has a step in, everything left is placed, and what the story
+ * doesn't pay is the grinding. Chapters run from the first with a step to that last one.
  */
 export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPlan {
   const derive = opts.derive ?? deriveBuild;
@@ -132,9 +131,9 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
   };
 
   /**
-   * Splits the plan's next step so that its first part costs no more than what is left: as many of
-   * its side weapons and items as fit, with the least level that pays their SP, or else as many
-   * of its levels as fit. Returns whether it did.
+   * Splits the smallest first part off the plan's next step, if that part costs no more than what
+   * is left: its first side weapon (or item) with the least level that pays its SP, or else one
+   * level alone. Returns whether it did; not when the step can't be made smaller.
    */
   const split = (p: Working, absLeft: number, gildaLeft: number): boolean => {
     const s = nextOf(p);
@@ -165,10 +164,9 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       const cost = { abs: c?.abs ?? 0, gilda: (c?.gilda ?? 0) + (p.next === 0 ? p.acquire : 0) };
       return { guide, derived, fits: cost.abs <= absLeft && cost.gilda <= gildaLeft };
     };
-    for (let k = synths.length; k >= 0; k--) {
-      // With side weapons or items: the least level that pays for them. Levels alone: the most.
-      const levels = Array.from({ length: levelTo - held + 1 }, (_, n) => held + n);
-      for (const level of k > 0 ? levels : levels.reverse()) {
+    // The first side weapon or item at the least level that works, then a level alone.
+    for (const k of synths.length ? [1, 0] : [0])
+      for (let level = k ? held : held + 1; level <= levelTo; level++) {
         const part = tryPart(k, level);
         if (!part) continue;
         if (part.fits) {
@@ -177,14 +175,11 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
           return true;
         }
         // A higher level only costs more.
-        if (k > 0) break;
+        break;
       }
-    }
     return false;
   };
 
-  const allAbs = plans.reduce((n, p) => n + p.total, 0) || 1;
-  const allGilda = plans.reduce((n, p) => n + p.totalGilda, 0) || 1;
   const chapters: CombinedChapter[] = [];
   let spentAbs = 0;
   let spentGilda = 0;
@@ -215,56 +210,36 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
     };
     // A step already done was done by its own chapter at the latest, and is paid for.
     for (const p of plans) while (due(p) && isDone(p, nextOf(p)!)) place(p);
-    // The plan that has had least of its ABS goes first, so the weapons keep pace.
-    const byShare = (x: Working, y: Working) =>
-      x.placed / (x.total || 1) - y.placed / (y.total || 1);
+    // The plan that has had the least of what it costs goes first, so the weapons keep pace.
+    const share = (p: Working) => (p.placed + p.gilda) / (p.total + p.totalGilda || 1);
+    const byShare = (x: Working, y: Working) => share(x) - share(y);
     const canPlace = c >= current && c < last;
-    // First every plan gets its share of what the story (and the buffer) has paid by now: in
-    // proportion to what the plan costs, so that every weapon is as far through its plan as the
-    // others. Its steps go in while they fit the share (less what it has had), and the one that
-    // doesn't is split to fit it. So no weapon is left out because others' steps came first.
-    if (canPlace)
-      for (const p of [...plans].sort(byShare)) {
-        let cut = false;
-        while (due(p)) {
-          const s = nextOf(p)!;
-          const ownAbs = absLimit * (p.total / allAbs) - p.placed;
-          const ownGilda = gildaLimit * (p.totalGilda / allGilda) - p.gilda;
-          const cost = costOf(p, s);
-          if (cost.abs <= ownAbs && cost.gilda <= ownGilda) place(p);
-          else if (!cut && split(p, ownAbs, ownGilda)) {
-            cut = true;
-            place(p);
-          } else break;
-        }
-      }
-    // Then what is left over (plans with nothing to do yet, shares too small for a step) goes to
-    // the plans in turn, the one furthest behind first.
-    /** Plans whose step was split for the leftovers: once each, so a step isn't cut to crumbs. */
-    const wasSplit = new Set<Working>();
+    /** Plans that can take nothing more in this chapter. */
+    const full = new Set<Working>();
     for (;;) {
-      const open = plans.filter(due);
-      const whole = open.filter((p) => {
-        const s = nextOf(p)!;
-        if (isDone(p, s) || c === last) return true;
-        // Nothing still to do is placed in a chapter the player has left behind.
-        if (!canPlace) return false;
-        const cost = costOf(p, s);
-        return spentAbs + cost.abs <= absLimit && spentGilda + cost.gilda <= gildaLimit;
-      });
-      if (whole.length) {
-        place(whole.sort(byShare)[0]);
+      const open = plans.filter((p) => due(p) && !full.has(p));
+      if (!open.length) break;
+      const p = open.sort(byShare)[0];
+      const s = nextOf(p)!;
+      // The last chapter takes everything; a step already done is where it was done.
+      if (c === last || isDone(p, s)) {
+        place(p);
         continue;
       }
-      if (!canPlace) break;
-      // Nothing fits whole: the first part of one plan's step, if a part fits.
-      const cut = open
-        .filter((p) => !wasSplit.has(p))
-        .sort(byShare)
-        .find((p) => split(p, absLimit - spentAbs, gildaLimit - spentGilda));
-      if (!cut) break;
-      wasSplit.add(cut);
-      place(cut);
+      // Nothing still to do is placed in a chapter the player has left behind.
+      if (!canPlace) {
+        full.add(p);
+        continue;
+      }
+      const cost = costOf(p, s);
+      const absLeft = absLimit - spentAbs;
+      const gildaLeft = gildaLimit - spentGilda;
+      // A build-up costs nothing. Anything else goes in a small part at a time, so that what a
+      // chapter pays is shared evenly; whole only when it can't be made smaller.
+      if (cost.abs === 0 && cost.gilda === 0) place(p);
+      else if (split(p, absLeft, gildaLeft)) place(p);
+      else if (cost.abs <= absLeft && cost.gilda <= gildaLeft) place(p);
+      else full.add(p);
     }
     chapters.push({
       chapter: c,

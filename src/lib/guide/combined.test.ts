@@ -83,7 +83,7 @@ describe("a combined plan", () => {
     // With room for everything, every step is where its own plan has it, and none is split.
     const free = combinePlans(five, { buffer: 100 });
     for (const ch of free.chapters) for (const s of ch.steps) expect(s.from).toBe(ch.chapter);
-    for (const p of free.plans) expect(p.guide).toBe(p.source);
+    for (const p of free.plans) expect(p.guide.steps).toEqual(p.source.steps);
   });
 
   test("the weapons keep pace: none is left waiting while another runs ahead", () => {
@@ -114,12 +114,26 @@ describe("a combined plan", () => {
       const started = eight.filter((g) => Number(g.steps[0].chapterId) <= ch.chapter);
       for (const g of started)
         expect(had.get(g)!, `${g.title}, chapter ${ch.chapter}`).toBeGreaterThan(0);
-      // From chapter 5, when all have started, none is more than a fifth of its plan ahead.
-      if (ch.chapter >= 5)
+      // From chapter 4, when all have started, none is more than a fifth of its plan ahead.
+      if (ch.chapter >= 4)
         expect(Math.max(...shares) - Math.min(...shares), `chapter ${ch.chapter}`).toBeLessThan(
           0.2,
         );
     }
+  });
+
+  test("a chapter's ABS is not handed to one weapon while the others get scraps", () => {
+    // LEGEND, Supernova, Flamingo, Island King and Five-Star Armlet on 30%: in chapter 2 the four
+    // that can start each get one side weapon's worth, none several times another's.
+    const c = combinePlans(
+      ["legend", "supernova", "flamingo", "island-king", "five-star-armlet"].map(plan),
+      { buffer: 0.3 },
+    );
+    const got = new Map<Guide, number>();
+    for (const s of c.chapters[0].steps) got.set(s.guide, (got.get(s.guide) ?? 0) + s.abs);
+    const abs = [...got.values()];
+    expect(abs).toHaveLength(4);
+    expect(Math.max(...abs)).toBeLessThan(2.5 * Math.min(...abs));
   });
 
   test("one plan alone is where it was made to be", () => {
