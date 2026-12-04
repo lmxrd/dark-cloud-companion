@@ -36,6 +36,7 @@ Read `README.md` for what the app does, `CONTRIBUTING.md` for setup, commands, c
 - **Navigation state lives in the URL** (`src/lib/url.ts`): tabs are paths (`/overview`, `/chapters/3`, `/tools/planner/editor`), filters and searches are query parameters (`useQueryChoice`, `useQueryText`), tracker jumps are the hash. Islands whose first render depends on the query or on saved data wrap their content in `<Gate>` so the server's defaults never flash on reload. Client-only islands read the URL in `useState` initializers, not effects. Open/closed groups and dialogs stay in component state.
 - Formatting is oxfmt; it rewrites files (including generated Markdown), so run `pnpm fmt` after generating and don't rely on exact source text when scripting edits.
 - Shell: quote Astro dynamic route paths (`'src/pages/db/weapons/[id].astro'`) in zsh.
+- **App updates** (`src/lib/sw.ts`): a new service worker waits until the user accepts the update prompt (`UpdatePrompt`), so open tabs keep the files they were loaded with. Settings → App updates has "Update and reload" (`updateAndReload`, `components/settings/AppUpdate.tsx`): it checks for a new version at once, lets it take over and reloads, and the reloaded page says what it found.
 - `astro preview` keeps a lock file; Playwright's config passes `--ignore-lock` and never reuses a running server so it always tests a fresh build.
 
 ## Gotchas learned the hard way

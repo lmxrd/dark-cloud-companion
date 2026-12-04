@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon, MoreHorizontalIcon, PlusIcon } from "lucide-react";
 import { ViewToggles } from "@/components/dashboard/ViewToggles";
+import { AppUpdate } from "./AppUpdate";
 import { OfflinePages } from "./OfflinePages";
 import { Button } from "@/components/ui/button";
 import {
@@ -313,6 +314,10 @@ export function SettingsPage() {
 
       <Section id="settings-offline" title={t("db.offline.title")}>
         {mounted ? <OfflinePages /> : null}
+      </Section>
+
+      <Section id="settings-update" title={t("update.title")}>
+        <AppUpdate />
       </Section>
 
       <Section id="settings-data" title={t("settings.data")}>

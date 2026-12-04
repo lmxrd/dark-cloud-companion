@@ -196,6 +196,14 @@ export const en = {
   "storage.reload": "Reload",
   "update.available": "A new version of the app is ready.",
   "update.reload": "Reload",
+  "update.title": "App updates",
+  "update.hint":
+    "The app updates itself and tells you when a new version is ready. This fetches the newest version now and reloads the page. Your progress and your guides stay as they are.",
+  "update.now": "Update and reload",
+  "update.checking": "Updating…",
+  "update.outcome.updated": "Updated to the newest version.",
+  "update.outcome.current": "You already have the newest version.",
+  "update.outcome.unreachable": "Couldn't check for a new version. Are you online?",
   "storage.downloadBackup": "Download the backup",
   "storage.export": "Go to export",
   "storage.dismiss": "Dismiss",
@@ -715,7 +723,7 @@ export const en = {
     "the app works without a connection once it has loaded. Database pages are saved as you open them, and Settings can save them all.",
   "help.data.updatesLabel": "Updates",
   "help.data.updates":
-    "when a new version of the app is ready it says so and offers Reload. Your progress and your guides stay as they are.",
+    "when a new version of the app is ready it says so and offers Reload. Update and reload in Settings fetches the newest version at once. Your progress and your guides stay as they are.",
   "help.data.link": "Open Settings",
   "guides.startHelp": "How plans work",
   "about.title": "About & credits",
