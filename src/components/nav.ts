@@ -39,6 +39,7 @@ export function mainNav(t: Translate): NavItem[] {
       children: [
         { title: t("nav.main"), href: `/guides/view?id=${MAIN_GUIDE_ID}` },
         { title: t("guides.custom"), href: "/guides" },
+        { title: t("nav.combined"), href: "/guides/combined" },
       ],
     },
     {
@@ -162,5 +163,7 @@ export function crumbsFor(
       : [{ label, href: "/tools" }];
   if (head === "guides" && sub === "view")
     return [{ label, href: "/guides" }, { label: page ?? t("nav.guide") }];
+  if (head === "guides" && sub === "combined")
+    return [{ label, href: "/guides" }, { label: t("nav.combined") }];
   return [{ label }];
 }

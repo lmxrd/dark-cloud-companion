@@ -1,0 +1,11 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { CombinedPage } from "@/components/guides/CombinedPage";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
+---
+
+<Layout title={`${t("combined.title")} · ${t("app.name")}`}>
+  <CombinedPage client:only="react" />
+</Layout>

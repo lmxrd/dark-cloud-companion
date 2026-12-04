@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
+import { withBase } from "@/lib/base";
 import { isStoryPlan, plansLoad } from "@/lib/guide/load";
 import type { Guide } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
@@ -45,6 +46,13 @@ export function PlansLoad({ guides }: { guides: Guide[] }) {
       <p className="text-muted-foreground text-sm">
         {t(plans.length === 1 ? "load.introOne" : "load.intro", { n: plans.length })}
       </p>
+      {plans.length > 1 && (
+        <p className="text-sm">
+          <a href={withBase("/guides/combined")} className="font-semibold underline">
+            {t("combined.open")} →
+          </a>
+        </p>
+      )}
       <div className="bg-card overflow-x-auto rounded-lg border-2">
         <table className="w-full min-w-[26rem] text-sm">
           <thead className="bg-muted/60 text-muted-foreground text-xs">

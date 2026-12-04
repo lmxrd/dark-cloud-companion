@@ -623,6 +623,31 @@ export const en = {
   "step.progress": "{done} / {total}",
   "step.carried": "Carried over from chapter {n}",
   "step.since": "Can be done since chapter {n}",
+  "nav.combined": "Combined plan",
+  "combined.title": "Combined plan",
+  "combined.intro":
+    "The weapon plans on your dashboard, fitted together. Each plan is made as if it had the story's ABS and gilda to itself; this works out what they can share, chapter by chapter, and what to finish before you move on.",
+  "combined.empty":
+    "Start two or more weapon plans to see how they fit together. A plan shows here while it is on the dashboard.",
+  "combined.weapons": "Weapons",
+  "combined.next": "next: {title}",
+  "combined.buffer": "Grinding I accept per chapter",
+  "combined.bufferHint":
+    "How much more than the story pays by a chapter you are willing to grind there. With 0% a step waits until the story has paid for it; the last chapter takes whatever is left.",
+  "combined.chapter": "Chapter {n}",
+  "combined.youAreHere": "You are here",
+  "combined.spent": "Uses {abs} of {storyAbs} ABS and {gilda} of {storyGilda} gilda paid so far",
+  "combined.stepCost": "{abs} ABS · {gilda} gilda",
+  "combined.movedFrom": "from chapter {n}",
+  "combined.nothing": "Nothing fits here yet. Carry on with the story.",
+  "combined.grind":
+    "That is about {what} more than the story has paid by the end of this chapter: grind it here.",
+  "combined.grindAbs": "{n} ABS",
+  "combined.grindGilda": "{n} gilda",
+  "combined.and": "{a} and {b}",
+  "combined.moveOnAfter": "After these, move on to chapter {n}.",
+  "combined.moveOn": "Move on to chapter {n}.",
+  "combined.open": "See what to do when",
   "load.title": "Weapon plans against the story",
   "load.intro":
     "What the {n} weapon plans on your dashboard cost together by the end of each chapter, next to what the story pays for clearing every section once. Each plan is made as if it had the story to itself, so more than 100% means grinding, or leaving a plan for later.",
@@ -690,6 +715,9 @@ export const en = {
   "help.plans.shotStart": "A plan's page, with the Start this plan button above its steps.",
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
+  "help.plans.p3":
+    "Following several weapons at once? Each plan is made as if it had the story to itself. The Combined plan page fits the ones on your dashboard together: what to do in each chapter before moving on, with as much grinding per chapter as you choose.",
+  "help.plans.combinedLink": "Open the Combined plan",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",
   "help.own.plannerLabel": "The Planner",

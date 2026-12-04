@@ -529,6 +529,23 @@ next to what the story has paid by then (`plansLoad` in `src/lib/guide/load.ts`,
 club) come to 385% of the story's ABS and 451% of its gilda by chapter 2, 126–163% in chapters
 3–6 and 112% and 144% by chapter 7.
 
+**The combined plan** (`/guides/combined`, `combinedSchedule` in `src/lib/guide/combined.ts`) fits
+the plans switched on into the chapters. It is a quick calculation over the plans as they are,
+not a solve: steps stay whole and in their plan's order. Chapter by chapter, the plans take turns
+placing their next step (the one that has had the smallest share of its ABS goes first, so the
+weapons keep pace) as long as the step can be done by then and everything placed stays within
+what the story has paid plus the grinding buffer the player sets (a percentage, 0 by default, in
+the URL). A step that doesn't fit waits for a later chapter; the last chapter any plan has a step
+in takes everything left, and what the story doesn't pay by then is the grinding. Steps already
+done stay in their own chapter, and nothing still to do is placed in a chapter the player has left.
+
+Five Balanced plans with no buffer: Island King's first step is all chapter 2 pays for, the others
+start in chapters 3 and 4, and chapter 7 takes about 18,900 ABS and 52,000 gilda of grinding. A
+fourth plan kind solved on a fifth of the story was tried first and dropped: on Grade Zero it ran
+one weapon behind Balanced to chapter 6 and cost 30% more ABS in all (39,624 against 30,256), and
+it meant eleven more plans to keep and a fourth thing to choose between. Its trial also showed
+that a plan on a share of the story cannot pay for its first weapon's build-up in chapter 2.
+
 The first release followed plans in place, under the built-in id. Profiles saved by it get a copy
 of each plan they were using the first time they load a later version, made from the 33 plans as
 released (`data/generated/released-plans.json`), because that is the content their ticks belong
@@ -628,12 +645,12 @@ chapter as a recommendation and the combined load of the plans followed.
 
 ### Decided
 
-| Decision                                                               | Status               |
-| ---------------------------------------------------------------------- | -------------------- |
-| A step's chapter is a recommendation in the guide                      | built                |
-| The solver weighs ability coins against carrier weapons by cost        | after the main build |
-| Plans for starting in a later chapter are solved on request, not kept  | later                |
-| A party plan: five weapons, equal in strength, grinding from chapter 7 | later                |
+| Decision                                                              | Status               |
+| --------------------------------------------------------------------- | -------------------- |
+| A step's chapter is a recommendation in the guide                     | built                |
+| The solver weighs ability coins against carrier weapons by cost       | after the main build |
+| Plans for starting in a later chapter are solved on request, not kept | later                |
+| Several weapons together: a combined plan from the existing plans     | built                |
 
 ### Ability coins
 
@@ -645,28 +662,11 @@ nothing; Griffon Fork's Cubic Hammer 5 items). What a coin can do is bring the a
 or two earlier. With gilda priced by chapter the solver is to weigh coin against carrier itself
 (today a coin is only a fallback). Not measured yet.
 
-### A party plan
-
-One weapon per type, all five equal in strength, for playing casually with heavy grinding from
-chapter 7. Each weapon gets an equal share of every chapter's ABS and gilda up to chapter 6, then
-the plan states how much grinding chapter 7 takes.
-
-Five committed Balanced plans together (a sword, an armband, a wrench, a gun and a club) against
-what the story pays:
-
-| By the end of chapter | 2    | 3    | 4    | 5    | 6    | 7    | 8   |
-| --------------------- | ---- | ---- | ---- | ---- | ---- | ---- | --- |
-| ABS needed            | 519% | 192% | 149% | 177% | 132% | 128% | 55% |
-| Gilda needed          | 521% | 216% | 149% | 192% | 129% | 152% | 95% |
-
-In chapter 7 that is about 46,000 ABS (13 floors) and 62,000 gilda (29 floors' worth) more than the
-story pays, so gilda is the resource a party plan has to be built around.
-
 ### Steps
 
 1. Done: solving in parts and the settled rules in the generator, for the three variants and the
    club, with tests.
 2. Done: every built-in plan re-solved and reviewed.
 3. Done: the guide, with the chapter as a recommendation and the combined load.
-4. The party plan.
+4. Done: the combined plan, as a page that fits the existing plans together (no new plan kind).
 5. Coins against carriers; a plan from chapter N on the planner page.

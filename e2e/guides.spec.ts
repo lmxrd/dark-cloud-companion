@@ -328,3 +328,59 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(row.getByRole("link", { name: islandKing.title, exact: true })).toBeVisible();
   });
 });
+
+test.describe("several weapon plans together", () => {
+  test("the combined plan fits the weapon plans followed into the chapters", async ({ page }) => {
+    const love = builtinPlan("love/balanced");
+    // Nothing to combine yet.
+    await go(page, "/guides/combined");
+    await expect(page.getByText(/Start two or more weapon plans/)).toBeVisible();
+    for (const plan of [islandKing, love]) {
+      await go(page, `/guides/view?id=${plan.id}`);
+      await page.getByRole("button", { name: "Start this plan" }).click();
+      await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+    }
+
+    // Reached from the Guides menu; lists the weapons and a block per chapter.
+    await page
+      .locator('[data-slot="sidebar"]')
+      .getByRole("link", { name: "Combined plan" })
+      .click();
+    await expect(page.getByRole("heading", { name: "Combined plan", level: 1 })).toBeVisible();
+    const weapons = page.getByRole("region", { name: "Weapons" });
+    await expect(weapons.getByRole("link")).toHaveText([islandKing.title, love.title]);
+    const chapter = (n: number) => page.getByRole("region", { name: `Chapter ${n}`, exact: true });
+    await expect(chapter(2)).toContainText("After these, move on to chapter 3.");
+    await expect(chapter(7)).toBeVisible();
+
+    // With no grinding the two plans don't both fit in chapter 2: one's first step waits.
+    const first = (plan: typeof love) => `${plan.title}: ${plan.steps[0].title}`;
+    await expect(
+      chapter(2).getByRole("checkbox", { name: first(islandKing), exact: true }),
+    ).toBeVisible();
+    await expect(chapter(2).getByRole("checkbox", { name: first(love), exact: true })).toHaveCount(
+      0,
+    );
+    await expect(
+      chapter(3).getByRole("checkbox", { name: first(love), exact: true }),
+    ).toBeVisible();
+    await expect(chapter(3).getByText("from chapter 2").first()).toBeVisible();
+
+    // A grinding buffer of the player's choosing brings it forward, and is kept in the URL.
+    await page.getByLabel("Grinding I accept per chapter").fill("100");
+    await expect(page).toHaveURL(/buffer=100/);
+    await expect(
+      chapter(2).getByRole("checkbox", { name: first(love), exact: true }),
+    ).toBeVisible();
+    await expect(chapter(2)).toContainText("grind it here");
+
+    // Ticking a step here ticks it in the plan.
+    await chapter(2)
+      .getByRole("checkbox", { name: first(islandKing), exact: true })
+      .click();
+    const p = await activeProfile(page);
+    const copy = p.guides.find((g: { title: string }) => g.title === islandKing.title);
+    expect(Object.keys(p.checks)).toEqual([`g:${copy.id}:${islandKing.steps[0].id}`]);
+    await expect(weapons).toContainText(/1 \/ \d+ stages/);
+  });
+});
