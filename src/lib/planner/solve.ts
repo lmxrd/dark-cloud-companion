@@ -187,6 +187,11 @@ export interface Progression {
    */
   risingFloor?: { from: number; to: number; gap: number };
   /**
+   * The floor on a weapon asks for no more of a stat than the next weapon on the route can hold
+   * (its maximum): the build-up would cut the rest. For a floor at the weapon's maximum (Earliest).
+   */
+  floorWithinNext?: boolean;
+  /**
    * Abilities from spheres (`sphereAbilities`) as early as possible: the chapter of the first sphere
    * that brings each costs this much per chapter (high for ABS Up and Wealth, lower for the rest).
    */
@@ -546,8 +551,16 @@ export function buildModel(input: SolveInput) {
         at + (p.window?.weaponsBefore ?? 0),
         p.window?.weaponsTotal ?? weapons.length,
       );
+      // With `floorWithinNext`, never more than the next weapon can hold: a build-up cuts stats
+      // above the new weapon's maximum.
+      const nextId = chain.slice(j + 1).find((id) => id !== chain[j]);
+      const held = p.floorWithinNext && nextId ? getWeapon(nextId).maxStats : undefined;
       for (const k of STAT_KEYS) {
-        const want = Math.min(Math.round(share.target * max[k]), input.finalStats?.[k] ?? max[k]);
+        const want = Math.min(
+          Math.round(share.target * max[k]),
+          input.finalStats?.[k] ?? max[k],
+          held?.[k] ?? Infinity,
+        );
         if (want <= 0) continue;
         const short = `vS${j}_${k}`;
         row(`cFloor${j}_${k}`, { min: want });

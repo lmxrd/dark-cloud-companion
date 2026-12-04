@@ -325,7 +325,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
             tidySpheres: true,
             splitEarly: {
               absGrindShare: STORY_DEFAULTS.absGrindShare ?? STORY_DEFAULTS.grindShare,
-              gildaGrindShare: STORY_DEFAULTS.grindShare,
+              gildaGrindShare: STORY_DEFAULTS.gildaGrindShare ?? STORY_DEFAULTS.grindShare,
             },
           }
         : {}),

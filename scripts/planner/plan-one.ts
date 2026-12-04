@@ -118,7 +118,7 @@ export async function planOne(
             tidySpheres: true,
             splitEarly: {
               absGrindShare: spec.progression.absGrindShare ?? spec.progression.grindShare,
-              gildaGrindShare: spec.progression.grindShare,
+              gildaGrindShare: spec.progression.gildaGrindShare ?? spec.progression.grindShare,
             },
           }
         : {}),

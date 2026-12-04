@@ -36,8 +36,9 @@ const variantSchema = z.object({
   /** Level the side weapons for spheres in earlier chapters ("prepare" steps, docs/planning.md). */
   prepareSpheres: z.boolean().optional(),
   /**
-   * With the `progression` flow: every step in the chapter it unlocks, grinding as much ABS as it
-   * takes (gilda keeps the story's limit). The "Earliest" plans.
+   * With the `progression` flow: every step in the chapter it unlocks and every weapon at its
+   * maximum before the next build-up, grinding as much ABS and gilda as it takes. The "Earliest"
+   * plans.
    */
   earliestSteps: z.boolean().optional(),
   /** With the `progression` flow: a stat floor rising along the chain (30% → 80%) instead of 50%. */
@@ -48,6 +49,11 @@ const variantSchema = z.object({
    * left free the solver puts part of the last step in chapter 8, where ABS is easier to come by.
    */
   finishBy: z.number().optional(),
+  /**
+   * With the `progression` flow: the chapter the first weapon must be had by (default 2, so the
+   * weapon is used through the story). 8 for the club, whose plan is only about the best way up.
+   */
+  startBy: z.number().optional(),
   /** Spend any gilda, not only what the story has paid by the chapter (the fastest plans). */
   anyGilda: z.boolean().optional(),
   /** Routes solved exactly, and seconds per exact solve (story plans are generated once: be thorough). */
@@ -59,6 +65,8 @@ const groupSchema = z.object({
   /** Weapon ids to plan for; the entry "finals" expands to every final-tier weapon and can be mixed with ids. */
   targets: z.array(z.union([z.literal("finals"), z.string().min(1)])).min(1),
   variants: z.array(variantSchema).min(1),
+  /** A fixed build-up route for every variant of the group (a variant's own wins). */
+  route: z.array(z.string()).optional(),
   maxGilda: z.number().optional(),
   maxChapter: z.number().optional(),
   abilities: z.array(abilityId).optional(),
@@ -121,6 +129,7 @@ function storySettings(v: z.infer<typeof variantSchema>): ProgressionOptions {
       ...(v.risingFloor ? { risingFloor: true } : {}),
     }),
     ...(v.finishBy ? { finishBy: v.finishBy } : {}),
+    ...(v.startBy ? { startBy: v.startBy } : {}),
   };
 }
 
@@ -139,6 +148,7 @@ export function expandPlans(config: PlansConfig): PlanSpec[] {
         if (seen.has(id)) throw new Error(`duplicate plan id: ${id}`);
         seen.add(id);
         const maxGilda = v.maxGilda ?? group.maxGilda;
+        const route = v.route ?? group.route;
         out.push({
           id,
           targetId,
@@ -152,7 +162,7 @@ export function expandPlans(config: PlansConfig): PlanSpec[] {
           abilitySource: v.abilitySource ?? "spheres",
           itemPool: v.itemPool ?? "cheap",
           progression: storySettings(v),
-          ...(v.route ? { route: v.route } : {}),
+          ...(route ? { route } : {}),
           ...(v.prepareSpheres ? { prepareSpheres: true } : {}),
           ...(v.anyGilda ? { anyGilda: true } : {}),
           ...(v.flow === "progression"

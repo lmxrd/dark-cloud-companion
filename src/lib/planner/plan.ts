@@ -105,8 +105,10 @@ export interface PlanPart {
 export interface ProgressionOptions {
   /** Grinding allowed on top of what the story pays by a chapter, as a share of it (e.g. 0.2). */
   grindShare: number;
-  /** The ABS grind allowance instead of `grindShare` (gilda keeps `grindShare`). */
+  /** The ABS grind allowance instead of `grindShare`. */
   absGrindShare?: number;
+  /** The gilda farming allowance instead of `grindShare`. */
+  gildaGrindShare?: number;
   /** ABS (in objective units) worth avoiding to have every stage one chapter earlier. */
   delayCost: number;
   levelCap: number;
@@ -144,6 +146,8 @@ export interface ProgressionOptions {
   minStatFloorCost?: number;
   /** See `Progression.risingFloor`. */
   risingFloor?: { from: number; to: number; gap: number };
+  /** See `Progression.floorWithinNext`. */
+  floorWithinNext?: boolean;
   /**
    * Cost per chapter of the first sphere bringing a wanted ability (see
    * `Progression.earlyAbilityCosts`): `keyAbilityCost` for `keyAbilities`, `abilityCost` for the rest.
@@ -234,15 +238,16 @@ export const STORY_RULES = {
 export interface StoryChoices {
   buildUpLevel?: number;
   /**
-   * The Earliest plans: every step in the chapter it unlocks (a delay costs far more than any ABS),
-   * grinding as much ABS as it takes; gilda keeps the grind allowance.
+   * The Earliest plans, as strong as possible as early as possible: every step in the chapter it
+   * unlocks (a delay costs far more than any ABS), every weapon left at its maximum as far as the
+   * next one holds it, grinding as much ABS and farming as much gilda as it takes.
    */
   earliestSteps?: boolean;
   /** A stat floor rising along the chain (30% → 80%, minimum 10 points lower) instead of a flat one. */
   risingFloor?: boolean;
 }
 
-/** "As much as it takes": an ABS grind allowance far beyond any plan's needs. */
+/** "As much as it takes": a grind allowance far beyond any plan's needs. */
 export const UNLIMITED_GRIND = 1000;
 /** The rising stat floor: 30% on the first weapon to 80% on the one before the final, minimum 10 points lower. */
 export const RISING_FLOOR = { from: 0.3, to: 0.8, gap: 0.1 };
@@ -254,13 +259,17 @@ export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
   return {
     ...STORY_RULES,
     buildUpLevel: c.buildUpLevel ?? 4,
-    ...(c.risingFloor ? { risingFloor: RISING_FLOOR } : {}),
-    // Earliest: speed first, so no 40% minimum (only the cheap 50% target), and as many spheres
-    // in a step as it takes.
+    ...(c.risingFloor && !c.earliestSteps ? { risingFloor: RISING_FLOOR } : {}),
+    // Earliest: every weapon at its maximum before the next build-up, except what the build-up
+    // would cut, whatever the grinding, and as many spheres in a step as it takes. The one floor
+    // is the rule, so no second, lower one.
     ...(c.earliestSteps
       ? {
           absGrindShare: UNLIMITED_GRIND,
+          gildaGrindShare: UNLIMITED_GRIND,
           delayCost: EARLIEST_DELAY_COST,
+          statFloor: 1,
+          floorWithinNext: true,
           minStatFloor: 0,
           maxSpheresPerStage: 0,
         }
@@ -921,7 +930,9 @@ export async function planPath(
       storyAbs: storyTotals.abs,
       storyGilda: storyTotals.gilda,
       grindAbs: storyTotals.abs.map((v) => Math.round(v * (prog.absGrindShare ?? prog.grindShare))),
-      grindGilda: storyTotals.gilda.map((v) => Math.round(v * prog.grindShare)),
+      grindGilda: storyTotals.gilda.map((v) =>
+        Math.round(v * (prog.gildaGrindShare ?? prog.grindShare)),
+      ),
       spentGilda: acquireGilda(c.acquire) + (part?.spent.gilda ?? 0),
       delayCost: prog.delayCost,
       itemChapter: items.map((it) => it.fromChapter ?? 1),
@@ -958,6 +969,7 @@ export async function planPath(
         ? { minStatFloor: prog.minStatFloor, minStatFloorCost: prog.minStatFloorCost }
         : {}),
       ...(prog.risingFloor ? { risingFloor: prog.risingFloor } : {}),
+      ...(prog.floorWithinNext ? { floorWithinNext: true } : {}),
       earlyAbilityCosts: earlyAbilityCosts(prog, wanted),
       ...(prog.effortPower ? { absWeights: effortWeights.map((w) => w ** prog.effortPower!) } : {}),
     };

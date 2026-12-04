@@ -215,6 +215,30 @@ describe("spheres as work", () => {
   });
 });
 
+describe("the stat floor", () => {
+  test("with floorWithinNext a weapon is asked for no more than the next one holds", () => {
+    // Sun Armlet holds 170 Cyclone, Mobius Bangle 150: the build-up would cut the 20 between.
+    const armlets = {
+      start: freshState(getWeapon("sun-armlet")),
+      chain: ["sun-armlet", "mobius-bangle"],
+      finalLevel: 0,
+    };
+    const floor = { stageUnlock: [1, 1], statFloor: 1, statFloorCost: 2000 };
+    const own = model(floor, armlets);
+    const within = model({ ...floor, floorWithinNext: true }, armlets);
+    expect(rowOf(own, "cFloor0_cy")!.min).toBe(170);
+    expect(rowOf(within, "cFloor0_cy")!.min).toBe(150);
+    expect(within.objective.get("vS0_cy")).toBe(SCALE * 2000);
+    // Every other stat, and the last weapon, at the weapon's own maximum either way.
+    const sun = getWeapon("sun-armlet").maxStats;
+    const mobius = getWeapon("mobius-bangle").maxStats;
+    for (const k of STAT_KEYS) {
+      if (k !== "cy" && sun[k] > 0) expect(rowOf(within, `cFloor0_${k}`)!.min).toBe(sun[k]);
+      if (mobius[k] > 0) expect(rowOf(within, `cFloor1_${k}`)!.min).toBe(mobius[k]);
+    }
+  });
+});
+
 describe("gilda by chapter (gildaWeights)", () => {
   test("a stage's gilda counts at the weight of the chapter it is placed in", () => {
     const weights = [0, 4, 3, 2, 1, 1, 1, 1, 1];

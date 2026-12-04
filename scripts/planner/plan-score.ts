@@ -99,10 +99,17 @@ export function storyCost(
         cost += prog.lostStatCost * Math.max(0, brought - st.stats[k]);
       }
     }
+    // With `floorWithinNext`, no more than the next weapon on the route holds.
+    const held =
+      prog.floorWithinNext && next && next !== w.id ? getWeapon(next).maxStats : undefined;
     for (const k of STAT_KEYS) {
       if (leaving && prog.statFloor && prog.statFloorCost)
         cost +=
-          prog.statFloorCost * Math.max(0, Math.round(share.target * w.maxStats[k]) - st.stats[k]);
+          prog.statFloorCost *
+          Math.max(
+            0,
+            Math.min(Math.round(share.target * w.maxStats[k]), held?.[k] ?? Infinity) - st.stats[k],
+          );
       if (leaving && share.min && prog.minStatFloorCost)
         cost +=
           prog.minStatFloorCost * Math.max(0, Math.round(share.min * w.maxStats[k]) - st.stats[k]);
