@@ -35,7 +35,9 @@ test.describe("sidebar shell", () => {
       .click();
     await expect(page).toHaveURL(/\/help#plans$/);
     const plans = page.getByRole("region", { name: "Follow a weapon plan" });
-    await expect(plans.getByText(/Start this plan/)).toBeVisible();
+    await expect(plans.getByRole("table")).toContainText("Balanced");
+    await expect(plans.getByRole("listitem").filter({ hasText: "Start this plan" })).toBeVisible();
+    await expect(plans.getByRole("img").first()).toBeVisible();
     await plans.getByRole("link", { name: /See the weapon plans/ }).click();
     await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
   });

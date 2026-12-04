@@ -37,6 +37,7 @@ pnpm db:migrate       # apply new migrations to drizzle/game.db
 pnpm db:check         # broken links and cross-row rules in the game data
 pnpm db:export        # write src/gamedata/ from the database (dev, build, typecheck and test do this themselves)
 pnpm plans            # generate built-in plans (see below)
+pnpm help:shots       # retake the help page's screenshots (src/assets/help/); commit them
 ```
 
 `pnpm e2e` needs a Chromium for Playwright the first time: `pnpm exec playwright install chromium`.
@@ -44,6 +45,7 @@ pnpm plans            # generate built-in plans (see below)
 ## Before you open a pull request
 
 - Run `pnpm check` and `pnpm test`. Also run `pnpm e2e` when you changed UI, routing, stored data, the service worker or the planner.
+- When a change alters what the help page (`/help`) describes or shows, update its text (`help.*` in `src/i18n/en.ts`) and retake its screenshots with `pnpm help:shots`.
 - CI (`.github/workflows/ci.yml`) runs the same checks; the `main` branch deploys to GitHub Pages.
 - Keep a pull request to one change, and say in its description what you could not verify (for example, something not checked in the game).
 - Commit messages: one line saying what changed, in plain words.
