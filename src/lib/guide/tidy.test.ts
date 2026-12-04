@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
+import { STAT_KEYS } from "@/lib/schemas";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild } from "./derive";
 import { stateToBuildStart } from "./fromPlan";
@@ -68,8 +69,8 @@ describe("tidySpheres", () => {
     expect(now.errors).toEqual([]);
     expect([now.total.abs, now.total.gilda]).toEqual([was.total.abs, was.total.gilda]);
     expect(now.total.steps).toBeLessThan(was.total.steps);
-    for (const [k, v] of Object.entries(was.final!.stats))
-      expect(now.final!.stats[k as keyof typeof was.final.stats]).toBeGreaterThanOrEqual(v);
+    for (const k of STAT_KEYS)
+      expect(now.final!.stats[k], k).toBeGreaterThanOrEqual(was.final!.stats[k]);
   });
 
   test("copies are left as they were when gathering their items would pass on less", () => {
