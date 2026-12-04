@@ -8,16 +8,16 @@
 //   pnpm plans <key>… --new           solve them as new guides (new ids) alongside the old ones,
 //                                     which are kept as standalone guides
 //   pnpm plans --all                  re-solve every configured plan
-//   --runs <n>                        solve each plan n times (default 2)
-//   --jobs <n>                        solves at once (default 4): solves sharing the machine get
-//                                     much less done in their time limit (Island King Balanced in
-//                                     15 minutes: gap 8% alone, 35% with 8 at once)
+//   --runs <n>                        at most n runs of a plan (default: every cut layout it has)
+//   --jobs <n>                        solves at once (default 4): a solve sharing the machine gets
+//                                     less done in its time limit
 //   --replace                         keep the ids but don't compare with the committed plans
 //                                     (after a change of settings, to take the new runs' best)
-// Each plan is solved `--runs` times (the solver stops at a time limit, so runs differ a little);
-// the best run and the committed plan are compared (plan-score.ts: valid, then for story plans the
-// least story cost, then earliest finish, least effort, least ABS, earliest pace, least gilda) and
-// the committed file only changes when a run is better.
+// A story plan on a fixed route is solved in parts, once for each way of cutting the route
+// (planner/parts.ts: no layout is best for every weapon); any other plan is solved once. The runs
+// and the committed plan are compared (plan-score.ts: valid, then for story plans the least story
+// cost, then earliest finish, least effort, least ABS, earliest pace, least gilda) and the
+// committed file only changes when a run is better.
 // The runs are spread over parallel worker processes (the script runs itself with --worker).
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -25,14 +25,20 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { assemblePlans, PLANS_DIR, ROOT } from "../../integrations/plans.ts";
 import { plansConfig } from "./plans.config.ts";
-import { expandPlans, parsePlansConfig } from "./plans-config.ts";
+import { expandPlans, parsePlansConfig, type PlanSpec } from "./plans-config.ts";
 import { planOne } from "./plan-one.ts";
 import { newGuideId, planPath, readPlanFiles, type PlanFile } from "./plan-files.ts";
 import { compareScores, scoreAll, scoreText } from "./plan-score.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
+import { cutLayouts } from "../../src/lib/planner/parts.ts";
 import type { SavedSolution } from "../../src/lib/planner/plan.ts";
 
 const specs = expandPlans(parsePlansConfig(plansConfig));
+/** A plan's runs: one for each way of cutting its route into parts, or the one solve. */
+const layoutsOf = (spec: PlanSpec): (number[] | undefined)[] =>
+  spec.flow === "progression" && spec.route ? cutLayouts(spec.route) : [undefined];
+const layoutText = (spec: PlanSpec, cuts: number[] | undefined) =>
+  !cuts ? "" : cuts.length ? ` cut at ${cuts.map((i) => spec.route![i]).join(", ")}` : " uncut";
 const fileFor = (key: string) => readPlanFiles().find((p) => p.spec === key);
 const write = (file: PlanFile) =>
   writeFileSync(planPath(file.guide.id), JSON.stringify(file, null, 2) + "\n");
@@ -48,13 +54,22 @@ async function worker(tasks: string[], out: string) {
     const spec = specs.find((s) => s.id === key)!;
     const t0 = Date.now();
     try {
-      // Start from the committed plan's solver values (a fresh guide with --new has none).
-      const { guide, log, result } = await planOne(spec, undefined, fileFor(key)?.solution);
+      const cuts = layoutsOf(spec)[Number(run)];
+      // One solve starts from the committed plan's solver values (a fresh guide with --new has
+      // none); parts solve to the end too quickly to need a start.
+      const { guide, log, result } = await planOne(
+        spec,
+        undefined,
+        cuts?.length ? undefined : fileFor(key)?.solution,
+        cuts,
+      );
       writeFileSync(
         candidatePath(out, key, Number(run)),
         JSON.stringify({ guide, solution: result.solution }),
       );
-      console.log(`  ${key} run ${run}: ${log} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+      console.log(
+        `  ${key} run ${run}${layoutText(spec, cuts)}: ${log} (${((Date.now() - t0) / 1000).toFixed(1)}s)`,
+      );
     } catch (err) {
       console.log(`  ${key} run ${run}: failed (${String(err)})`);
     }
@@ -89,7 +104,8 @@ async function main(args: string[]) {
   const fresh = args.includes("--new");
   const replace = args.includes("--replace");
   const runsAt = args.indexOf("--runs");
-  const runs = runsAt >= 0 ? Math.max(1, Number(args[runsAt + 1]) || 1) : 2;
+  const maxRuns = runsAt >= 0 ? Math.max(1, Number(args[runsAt + 1]) || 1) : Infinity;
+  const runsOf = (spec: PlanSpec) => Math.min(maxRuns, layoutsOf(spec).length);
   const jobsAt = args.indexOf("--jobs");
   const jobs = jobsAt >= 0 ? Math.max(1, Number(args[jobsAt + 1]) || 1) : 4;
   const keys = args.filter(
@@ -115,12 +131,14 @@ async function main(args: string[]) {
 
   const began = Date.now();
   if (todo.length) {
-    const tasks = Array.from({ length: runs }, (_, run) =>
-      todo.map((s) => `${s.id}@${run}`),
-    ).flat();
+    const tasks = todo.flatMap((s) =>
+      Array.from({ length: runsOf(s) }, (_, run) => `${s.id}@${run}`),
+    );
     // Each worker loads its own solver (~100 MB); leave a core for the rest of the machine.
     const workers = Math.max(1, Math.min(tasks.length, availableParallelism() - 1, jobs));
-    console.log(`predefined plans: ${todo.length} plans × ${runs} runs on ${workers} processes`);
+    console.log(
+      `predefined plans: ${todo.length} plans, ${tasks.length} runs on ${workers} processes`,
+    );
     const out = mkdtempSync(join(tmpdir(), "dcc-plans-"));
     const shares: string[][] = Array.from({ length: workers }, () => []);
     tasks.forEach((task, i) => shares[i % workers].push(task));
@@ -132,11 +150,11 @@ async function main(args: string[]) {
       const candidates: { label: string; guide: Guide; solution?: SavedSolution }[] = [];
       if (current && !replace)
         candidates.push({ label: "committed", guide: current.guide, solution: current.solution });
-      for (let run = 0; run < runs; run++) {
+      for (let run = 0; run < runsOf(spec); run++) {
         const path = candidatePath(out, spec.id, run);
         if (existsSync(path))
           candidates.push({
-            label: `run ${run + 1}`,
+            label: `run ${run + 1}${layoutText(spec, layoutsOf(spec)[run])}`,
             ...(JSON.parse(readFileSync(path, "utf8")) as {
               guide: Guide;
               solution?: SavedSolution;

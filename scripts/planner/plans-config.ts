@@ -42,6 +42,12 @@ const variantSchema = z.object({
   earliestSteps: z.boolean().optional(),
   /** With the `progression` flow: a stat floor rising along the chain (30% → 80%) instead of 50%. */
   risingFloor: z.boolean().optional(),
+  /**
+   * With the `progression` flow: the chapter the plan must be finished by (a rule). 7 for the final
+   * weapons: each one's last build-up unlocks there, so that is the earliest any can be done, and
+   * left free the solver puts part of the last step in chapter 8, where ABS is easier to come by.
+   */
+  finishBy: z.number().optional(),
   /** Spend any gilda, not only what the story has paid by the chapter (the fastest plans). */
   anyGilda: z.boolean().optional(),
   /** Routes solved exactly, and seconds per exact solve (story plans are generated once: be thorough). */
@@ -108,11 +114,14 @@ export interface PlanSpec {
 
 /** A variant's story settings: the fixed rules with its choices. */
 function storySettings(v: z.infer<typeof variantSchema>): ProgressionOptions {
-  return storyOptions({
-    ...(v.buildUpLevel ? { buildUpLevel: v.buildUpLevel } : {}),
-    ...(v.earliestSteps ? { earliestSteps: true } : {}),
-    ...(v.risingFloor ? { risingFloor: true } : {}),
-  });
+  return {
+    ...storyOptions({
+      ...(v.buildUpLevel ? { buildUpLevel: v.buildUpLevel } : {}),
+      ...(v.earliestSteps ? { earliestSteps: true } : {}),
+      ...(v.risingFloor ? { risingFloor: true } : {}),
+    }),
+    ...(v.finishBy ? { finishBy: v.finishBy } : {}),
+  };
 }
 
 export function expandPlans(config: PlansConfig): PlanSpec[] {

@@ -6,6 +6,7 @@ import { buildUpSection, type PlacedStage } from "@/lib/planner/timeline";
 import type { Acquire } from "@/lib/planner/types";
 import type { WeaponState } from "@/lib/weapons/mechanics";
 import { prepareSpheresEarly } from "./prepare";
+import { tidySpheres } from "./tidy";
 import { splitStepsEarly, type SplitBudget } from "./split";
 import { newId, type BuildStart, type Guide, type Step } from "./types";
 
@@ -47,6 +48,8 @@ export function planResultToGuide(args: {
   prepareSpheres?: boolean;
   /** Story plans: do what can be done earlier on a weapon in an earlier step (`splitStepsEarly`). */
   splitEarly?: SplitBudget;
+  /** Share the items of a step's copies of one side weapon out the tidy way (`tidySpheres`). */
+  tidySpheres?: boolean;
 }): Guide {
   const { result } = args;
   if (!result.plan || !result.chain) throw new Error("no plan to convert");
@@ -140,7 +143,9 @@ export function planResultToGuide(args: {
     updatedAt: args.createdAt ?? Date.now(),
   };
   const split = args.splitEarly ? splitStepsEarly(guide, args.splitEarly) : guide;
-  return args.prepareSpheres ? prepareSpheresEarly(split) : split;
+  // After the split, which can bring copies of one side weapon together in a step.
+  const tidied = args.tidySpheres ? tidySpheres(split) : split;
+  return args.prepareSpheres ? prepareSpheresEarly(tidied) : tidied;
 }
 
 /**

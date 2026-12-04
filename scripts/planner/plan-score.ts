@@ -63,7 +63,8 @@ export function storyCost(
   }
   const ids = work.map((s) => s.build!.weaponId);
   const chainWeapons = ids.filter((id, i) => i === 0 || id !== ids[i - 1]);
-  const end = 8;
+  // Early stats count to the end of the story, or to the chapter the plan must be finished by.
+  const end = Math.min(8, prog.finishBy ?? 8);
   let prev: Record<string, number> | undefined;
   work.forEach((s, i) => {
     const st = d.steps.get(s.id);

@@ -322,6 +322,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       ...(result.stageChapters
         ? {
             placement: placeResult(result, "story"),
+            tidySpheres: true,
             splitEarly: {
               absGrindShare: STORY_DEFAULTS.absGrindShare ?? STORY_DEFAULTS.grindShare,
               gildaGrindShare: STORY_DEFAULTS.grindShare,

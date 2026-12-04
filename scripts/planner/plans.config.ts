@@ -27,8 +27,11 @@
 // given when it is first generated and kept when it is re-generated (see plan-files.ts).
 import type { PlansConfigInput } from "./plans-config.ts";
 
-/** Every Balanced plan: a stat floor rising along the chain (30% → 80%), up to 15 minutes a solve. */
-const BALANCED = { risingFloor: true, timeLimitSec: 900 } as const;
+/**
+ * Every Balanced plan: a stat floor rising along the chain (30% → 80%), finished by chapter 7 (where
+ * every final weapon's last build-up unlocks), up to 5 minutes a part (most take under one).
+ */
+const BALANCED = { risingFloor: true, finishBy: 7, timeLimitSec: 300 } as const;
 
 export const plansConfig = {
   defaults: {
@@ -276,7 +279,15 @@ export const plansConfig = {
       // Flamingo, the best Spheda club: no guide recipe, so the route is searched.
       targets: ["flamingo"],
       variants: [
-        { id: "balanced", objective: "abs", flow: "progression", label: "Balanced", ...BALANCED },
+        // No plan finishes Flamingo before chapter 5 (measured: by chapter 4 there is none).
+        {
+          id: "balanced",
+          objective: "abs",
+          flow: "progression",
+          label: "Balanced",
+          ...BALANCED,
+          finishBy: 5,
+        },
         {
           id: "earliest",
           objective: "abs",
