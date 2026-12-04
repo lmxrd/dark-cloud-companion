@@ -49,17 +49,23 @@ function groupSynths(stage: Stage): Group[] {
 /** "At +24 · Fl +12 · …" for the stats a sphere passes on (only those it adds). */
 export function GainsText({
   gains,
+  du = 0,
   abilities = [],
 }: {
   gains: Partial<Record<StatKey, number>>;
-  /** Abilities passed on too, listed after the stats. */
+  /** Durability passed on, listed after the stats. */
+  du?: number;
+  /** Abilities passed on too, listed last. */
   abilities?: string[];
 }) {
   const t = useTranslations();
+  const stat = (k: StatKey) =>
+    (gains[k] ?? 0) > 0 ? [`${t(`stat.short.${k}` as const)} +${gains[k]}`] : [];
+  // Durability goes after Attack, as on the weapon's stats.
   const parts = [
-    ...STAT_KEYS.filter((k) => (gains[k] ?? 0) > 0).map(
-      (k) => `${t(`stat.short.${k}` as const)} +${gains[k]}`,
-    ),
+    ...stat("at"),
+    ...(du > 0 ? [`${t("stat.short.du")} +${du}`] : []),
+    ...STAT_KEYS.filter((k) => k !== "at").flatMap(stat),
     ...abilities.map((a) => t(`ability.${a as AbilityId}` as const)),
   ];
   return <>{parts.length ? parts.join(" · ") : "–"}</>;
@@ -244,7 +250,7 @@ export function BuildStepBody({
               <p className="text-muted-foreground text-xs">
                 {t(g.count > 1 ? "planner.step.passesOnEach" : "planner.step.passesOn")}{" "}
                 <span className="text-foreground tabular-nums">
-                  <GainsText gains={passed.gains} abilities={passed.abilities} />
+                  <GainsText gains={passed.gains} du={passed.du} abilities={passed.abilities} />
                 </span>
               </p>
             )}
@@ -287,30 +293,47 @@ export function BuildStepBody({
               )}
             </p>
             <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-3 lg:grid-cols-4">
-              {STAT_KEYS.map((k) => {
-                const need = derived.requirements?.[k] ?? 0;
-                const max = weapon.maxStats[k] || 1;
+              {STAT_KEYS.flatMap((k) => [
+                {
+                  key: k as string,
+                  label: t(`stat.${k}` as const),
+                  value: derived.stats[k],
+                  of: weapon.maxStats[k],
+                  need: derived.requirements?.[k] ?? 0,
+                },
+                // Durability goes after Attack. No build-up requires it, but it is part of the
+                // weapon all the same.
+                ...(k === "at" && derived.du !== undefined
+                  ? [
+                      {
+                        key: "du",
+                        label: t("stat.du"),
+                        value: derived.du,
+                        of: weapon.maxDu,
+                        need: 0,
+                      },
+                    ]
+                  : []),
+              ]).map(({ key, label, value, of, need }) => {
+                const max = of || 1;
                 const pct = (n: number) => `${Math.min(100, (100 * n) / max)}%`;
                 return (
                   <div
-                    key={k}
-                    className={cn(
-                      "flex flex-col gap-0.5",
-                      need > derived.stats[k] && "text-destructive",
-                    )}
+                    key={key}
+                    className={cn("flex flex-col gap-0.5", need > value && "text-destructive")}
                   >
                     <span className="flex justify-between gap-1">
-                      <span className="truncate">{t(`stat.${k}` as const)}</span>
+                      <span className="truncate">{label}</span>
                       <span className="tabular-nums">
-                        <span className="font-semibold">{derived.stats[k]}</span>
-                        <span className="text-muted-foreground"> / {weapon.maxStats[k]}</span>
+                        <span className="font-semibold">{value}</span>
+                        <span className="text-muted-foreground"> / {of}</span>
                       </span>
                     </span>
                     {/* The bar fills to the stat; a tick marks what the next weapon needs. */}
                     <span aria-hidden className="bg-muted relative h-1 rounded-full">
                       <span
                         className="bg-primary block h-full rounded-full"
-                        style={{ width: pct(derived.stats[k]) }}
+                        style={{ width: pct(value) }}
                       />
                       {need > 0 && (
                         <span
