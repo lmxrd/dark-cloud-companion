@@ -379,6 +379,14 @@ export function rankChains<C extends { state: { weaponId: string } }>(
  * so a sub-1% difference is not player-visible.
  */
 const EXACT_GAP = 0.01;
+/**
+ * The gap accepted when following the story, in objective units (ABS-equivalents). A story plan's
+ * objective is mostly chapter delay and ability terms, so 1% of it is thousands of ABS (Island
+ * King: about 3,400, 8% of the plan's ABS), and two settings a few percent apart could not be told
+ * apart. Measured on Island King and LEGEND solved in parts: within 1% 86–106 s a plan; within
+ * 1,000 units 128–238 s and 600–2,100 ABS less; within 250 units 330–402 s and about the same ABS.
+ */
+const STORY_GAP = 500;
 
 /** All build-up chains start→target whose kill requirements are reachable by `maxChapter`. */
 export function findChains(
@@ -921,7 +929,7 @@ export async function planPath(
         // HiGHS finds a near-optimal incumbent early and spends minutes proving the last 1%:
         // cap the proof instead and keep whatever incumbent it has (still simulator-verified).
         timeLimitSec: req.timeLimitSec ?? 3,
-        mipGap: EXACT_GAP,
+        ...(prog ? { mipAbsGap: STORY_GAP } : { mipGap: EXACT_GAP }),
         // The model starts from an already-acquired weapon, so the incumbent may spend the
         // acquisition price too — allow exactly that much more.
         ...(cutoff !== undefined

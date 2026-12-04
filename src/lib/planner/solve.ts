@@ -112,6 +112,12 @@ export interface SolveInput {
   statMargin?: number;
   /** Relative optimality gap for exact solves (default 0.001). ~0.01 is far faster for high-tier chains. */
   mipGap?: number;
+  /**
+   * Stop within this many objective units of the proven bound instead (the relative gap is then
+   * ignored). For story plans, whose objective is mostly delay and ability terms: 1% of it is
+   * thousands of ABS.
+   */
+  mipAbsGap?: number;
   /** Primal bound in objective units: solutions no better than this are pruned (used to skip chains). */
   objectiveBound?: number;
   /** Solve the continuous relaxation only (fast; used to pick candidate templates). */
@@ -667,10 +673,19 @@ export function buildModel(input: SolveInput) {
       const when = `vC_${a}`;
       model.objective.set(when, SCALE * each);
       row(`cFirst_${a}`, { min: 1, max: 1 });
+      // A bound the relaxation can see (the per-stage rows below are big-M, so there C costs
+      // almost nothing): the ability comes no earlier than its first sphere can be made, nor than
+      // the stage that brings it unlocks. It more than doubles the proven bound of a long chain.
+      const earliest = Math.min(
+        ...templates.filter((t) => t.abilities?.includes(ability)).map((t) => t.chapter),
+      );
+      row(`cFirstLo_${a}`, { min: 0 });
+      coef(`cFirstLo_${a}`, when, 1);
       for (let j = fromStage; j < nStages; j++) {
         const first = `vF_${a}_${j}`;
         model.integers.push(first);
         coef(`cFirst_${a}`, first, 1);
+        coef(`cFirstLo_${a}`, first, -Math.max(p.stageUnlock[j] ?? 1, earliest));
         const has = `cFirstHas_${a}_${j}`;
         row(has, { max: 0 });
         coef(has, first, 1);
@@ -737,7 +752,9 @@ export async function solveChain(input: SolveInput): Promise<SolveResult> {
   }
   const sol = await solveLp(model, {
     timeLimitSec: input.timeLimitSec,
-    mipGap: input.mipGap,
+    ...(input.mipAbsGap !== undefined
+      ? { mipGap: 0, mipAbsGap: input.mipAbsGap * SCALE }
+      : { mipGap: input.mipGap }),
     objectiveBound: input.objectiveBound === undefined ? undefined : input.objectiveBound * SCALE,
     ...(warm ? { start: warm } : {}),
   });

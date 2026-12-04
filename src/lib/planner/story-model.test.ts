@@ -106,3 +106,43 @@ describe("tight bounds", () => {
     expect(bound).toBeLessThan(100000);
   });
 });
+
+describe("early abilities", () => {
+  // Two weapons to work on (stages unlocking in chapters 2 and 4) and a sphere that brings Poison
+  // and can first be made in chapter 3.
+  const poison = {
+    id: "bone-rapier+5:empty",
+    recipe: { acquire: { kind: "have" as const }, stages: [] },
+    weaponId: "bone-rapier",
+    level: 5,
+    gains: {},
+    abs: 500,
+    gilda: 500,
+    chapter: 3,
+    abilities: ["poison" as const],
+  };
+  const m = model(
+    { stageUnlock: [2, 4], earlyAbilityCosts: { poison: 5000 } },
+    {
+      chain: ["battle-wrench", "drill-wrench", "smash-wrench"],
+      templates: [poison],
+      sphereAbilities: [{ ability: "poison", fromStage: 0, count: 1 }],
+    },
+  );
+
+  test("the chapter of an ability's first sphere carries its cost", () => {
+    expect(m.objective.get("vC_poison")).toBe(SCALE * 5000);
+    const one = rowOf(m, "cFirst_poison")!;
+    expect([one.min, one.max]).toEqual([1, 1]);
+    expect([...one.coeffs.keys()].sort()).toEqual(["vF_poison_0", "vF_poison_1"]);
+  });
+
+  test("the relaxation sees that it comes no earlier than its sphere exists or its stage unlocks", () => {
+    // C ≥ 3·F[0] + 4·F[1]: stage 0 unlocks in chapter 2 but the sphere only exists from 3.
+    const lo = rowOf(m, "cFirstLo_poison")!;
+    expect(lo.min).toBe(0);
+    expect(lo.coeffs.get("vC_poison")).toBe(1);
+    expect(lo.coeffs.get("vF_poison_0")).toBe(-3);
+    expect(lo.coeffs.get("vF_poison_1")).toBe(-4);
+  });
+});

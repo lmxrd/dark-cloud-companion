@@ -42,6 +42,14 @@ route twice when the first plan simulates a point short (a second try with a 3-p
 Balanced plan can take several times its limit. The built-in Balanced plans get 15 minutes a solve:
 cold, Island King still improved after 12–15 minutes.
 
+**Stop rule.** A solve also stops once its best plan is close enough to the proven bound: within
+1% of the objective for plans that don't follow the story, where the objective is the ABS itself,
+and within 500 units for story plans. A story plan's objective is mostly chapter delay and ability
+terms, so 1% of it is thousands of ABS (Island King: about 3,400, 8% of the plan's ABS), and two
+settings a few percent apart could not be told apart. Measured on Island King and LEGEND solved in
+four parts: within 1% 86–106 s a plan; within 1,000 units 128–238 s and 600–2,100 ABS less; within
+250 units 330–402 s for about the same ABS.
+
 **Warm starts.** A solve can start from a saved solution: the solver's own nonzero values, saved
 with each built-in plan under stable names (items by name, spheres by template id, not by their
 position in this solve's lists). HiGHS checks them, completes or repairs them, and only has to
@@ -54,7 +62,12 @@ a large constant, so the solver's lower bound means something and the gap closes
 takes at most as many of an item or sphere as its SP pays for (every weapon so far at its level
 cap), a chapter choice allows at most what the story's ABS and gilda (plus grinding) by then pay
 for, and a stage's ABS in a chapter is at most that chapter's ABS and at most its levelling plus all
-its SP in the spheres with the most ABS per SP.
+its SP in the spheres with the most ABS per SP. The chapter an ability first comes in (see "Early
+abilities") is bounded below by the chapter its first sphere can be made in and by the unlock of
+the stage that brings it: the rows that tie it to the stage's actual chapter are switches the
+relaxation barely feels, and without this bound it cost almost nothing there (Island King's proven
+bound 166,658, with it 356,379; a four-weapon chain's reported gap after 25 s 43%, with it 8%, for
+about the same plan).
 
 ## Story plans
 
@@ -483,18 +496,15 @@ story pays, so gilda is the resource a party plan has to be built around.
 
 On the ten Balanced plans with a route, against the committed plans.
 
-- **The whole-chain model does not finish, and part of that was a weak bound.** The cost of an
-  ability's chapter was written so that the relaxation barely saw it. With a bound it can see (the
-  ability comes no earlier than its first sphere can be made, nor than its stage unlocks) the
-  proven bound more than doubles (Island King 166,658 → 356,379) and every solve is faster. Whole
-  chains still stop short: after ten minutes Island King is 13.6% and LEGEND 10.2% from the bound
-  (25–40% before), and their plans score worse than plans solved in four parts in 86–106 seconds.
-  So the committed 15-minute plans were nearer their best than the solver could show, and solving
-  in parts is still the way.
-- **The stop rule.** A solve stops within 1% of the objective, which is mostly delay and ability
-  terms: for Island King 1% is about 3,400 units, 8% of the plan's ABS. Differences of 1–3% ABS
-  between two settings in this section (cap schedules next to each other, cut layouts, lots of
-  five, the level cap) are inside that and are not real differences; the larger ones are.
+- **The whole-chain model does not finish.** Even with the bound on the ability cost (built, see
+  "Tight bounds"), whole chains stop short: after ten minutes Island King is 13.6% and LEGEND 10.2%
+  from the bound (25–40% before it), and their plans score worse than plans solved in four parts in
+  86–106 seconds. So the committed 15-minute plans were nearer their best than the solver could
+  show, and solving in parts is still the way.
+- **Small differences below.** The runs in this section stopped within 1% of the objective (see
+  "Stop rule", since changed). Differences of 1–3% ABS between two settings (cap schedules next to
+  each other, cut layouts, lots of five, the level cap) are inside that and are not real
+  differences; the larger ones are.
 - **Solving in parts.** Each part starts from the weapon the part before ended with, with the ABS
   and gilda already spent and the chapter reached carried over; a wanted ability may be left for a
   later part at a fixed cost. A whole plan takes 3–8 minutes with ten running at once, and runs

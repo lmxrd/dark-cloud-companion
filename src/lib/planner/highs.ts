@@ -94,6 +94,11 @@ export async function solveLp(
   opts: {
     timeLimitSec?: number;
     mipGap?: number;
+    /**
+     * Stop when the best plan is within this much of the proven bound, in the model's own units
+     * (HiGHS stops at whichever of the two gaps is reached first).
+     */
+    mipAbsGap?: number;
     objectiveBound?: number;
     start?: ReadonlyMap<string, number>;
   } = {},
@@ -105,6 +110,7 @@ export async function solveLp(
       output_flag: false,
       time_limit: opts.timeLimitSec ?? 10,
       mip_rel_gap: opts.mipGap ?? 0.001,
+      ...(opts.mipAbsGap !== undefined ? { mip_abs_gap: opts.mipAbsGap } : {}),
       // Primal bound: solutions no better than this are cut off (reported as no solution).
       ...(opts.objectiveBound !== undefined ? { objective_bound: opts.objectiveBound } : {}),
     });
