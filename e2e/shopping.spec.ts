@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { activeProfile, go } from "./helpers";
+import { activeProfile, go, reload } from "./helpers";
 import { builtinPlan } from "./plans";
 
 const making = (page: import("@playwright/test").Page) =>
@@ -24,7 +24,7 @@ test.describe("shopping list", () => {
     await page.getByRole("button", { name: "Add Aquarium" }).click();
     // Conda's Goods opens in chapter 2.
     await atChapter(page, "2");
-    await page.reload();
+    await reload(page);
     await expect(making(page).getByText("Aquarium")).toBeVisible();
     // Aquarium: 5 Rolling Log, 4 Glass Material, 15 Water Element — all at Conda's Goods.
     await expect(page.getByRole("heading", { name: /Conda's Goods/ })).toBeVisible();
@@ -34,7 +34,7 @@ test.describe("shopping list", () => {
     await page.getByRole("checkbox", { name: "Have all Water Element" }).click();
     await expect(page.getByTestId("shopping-1")).toHaveText("2");
     await page.getByRole("button", { name: "More: Have: Rolling Log" }).click();
-    await page.reload();
+    await reload(page);
     await expect(page.getByLabel("Have: Rolling Log", { exact: true })).toHaveValue("1");
     const p = await activeProfile(page);
     expect(p.shopping.have).toEqual({ "Water Element": 15, "Rolling Log": 1 });

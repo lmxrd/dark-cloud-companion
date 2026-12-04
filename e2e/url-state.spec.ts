@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { basePath, go } from "./helpers";
+import { basePath, go, reload } from "./helpers";
 
 /** Views live in the URL: a reload, Back or a shared link lands on the same view. */
 test.describe("navigation state in the URL", () => {
@@ -7,7 +7,7 @@ test.describe("navigation state in the URL", () => {
     await go(page, "/");
     await page.getByRole("tab", { name: "Overview" }).click();
     await expect(page).toHaveURL(/\/overview$/);
-    await page.reload();
+    await reload(page);
     await expect(page.getByRole("tab", { name: "Overview" })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -26,7 +26,7 @@ test.describe("navigation state in the URL", () => {
     await expect(page).toHaveURL(/\/dark-cloud-companion\/?$/);
     await page.getByLabel("Chapter", { exact: true }).selectOption("3");
     await expect(page).toHaveURL(/\/chapters\/3$/);
-    await page.reload();
+    await reload(page);
     await expect(page.getByLabel("Chapter", { exact: true })).toHaveValue("3");
   });
 
@@ -41,7 +41,7 @@ test.describe("navigation state in the URL", () => {
     await page.getByLabel("Search weapons").fill("blade");
     await expect(page).toHaveURL(/q=blade/);
     expect(new URL(page.url()).searchParams.get("type")).toBe("sword");
-    await page.reload();
+    await reload(page);
     await expect(type.getByRole("button", { name: "Swords" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -62,7 +62,7 @@ test.describe("navigation state in the URL", () => {
     await go(page, "/tools/planner");
     await page.getByRole("tab", { name: /Create/ }).click();
     await expect(page).toHaveURL(/\/tools\/planner\/editor$/);
-    await page.reload();
+    await reload(page);
     await expect(page.getByRole("tab", { name: /Create/ })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -84,7 +84,7 @@ test.describe("navigation state in the URL", () => {
     await chip.click();
     const hash = new URL(page.url()).hash;
     expect(hash).not.toBe("");
-    await page.reload();
+    await reload(page);
     const group = page.locator(`[id="group-${decodeURIComponent(hash.slice(1))}"]`);
     await expect(group.getByRole("button").first()).toHaveAttribute("aria-expanded", "true");
   });

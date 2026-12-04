@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { go, readState } from "./helpers";
+import { go, readState, reload } from "./helpers";
 
 test.describe("settings", () => {
   test("create, switch, rename and delete profiles from the cards", async ({ page }) => {
@@ -44,7 +44,7 @@ test.describe("settings", () => {
     await expect(page.locator("html")).not.toHaveClass(/dark/);
     await appearance.getByRole("radio", { name: "System" }).click();
     expect(await page.evaluate(() => localStorage.getItem("theme"))).toBeNull();
-    await page.reload();
+    await reload(page);
     await expect(appearance.getByRole("radio", { name: "System" })).toHaveAttribute(
       "aria-checked",
       "true",

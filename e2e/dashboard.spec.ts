@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { activeProfile, go } from "./helpers";
+import { activeProfile, go, reload } from "./helpers";
 
 test.describe("dashboard and progress", () => {
   test("a tick persists across reloads, and a finished step starts folded", async ({ page }) => {
@@ -11,7 +11,7 @@ test.describe("dashboard and progress", () => {
     expect((await activeProfile(page)).checks["photo:brave-little-linda"]).toBe(true);
     // Ticking the last open item does not fold the step under the user.
     await expect(page.getByRole("button", { name: "Hide step" }).first()).toBeVisible();
-    await page.reload();
+    await reload(page);
     await expect(page.getByRole("checkbox", { name: /Brave Little Linda/ })).toHaveCount(0);
     await page.getByRole("button", { name: "Show step" }).first().click();
     await expect(page.getByRole("checkbox", { name: /Brave Little Linda/ }).first()).toBeChecked();

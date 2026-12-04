@@ -21,9 +21,37 @@ export const activeProfile = async (page: Page) => {
  */
 export async function go(page: Page, url: string) {
   await page.goto(basePath + url);
+  await hydrated(page);
+}
+
+/**
+ * Every Astro island on the page has hydrated and shows the saved state (see `go`). Astro drops an
+ * island's `ssr` attribute as soon as React has been told to hydrate it; React does the work, and
+ * then renders again with what is stored in the browser, in tasks of its own after that. On a busy
+ * machine a click or a choice made in between is undone by that second render, so this also waits
+ * until the page has nothing left to do.
+ */
+async function hydrated(page: Page) {
   await page.waitForFunction(
     () => ![...document.querySelectorAll("astro-island")].some((i) => i.hasAttribute("ssr")),
   );
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const idle = (then: () => void) => requestIdleCallback(then, { timeout: 2000 });
+        idle(() => idle(done));
+      }),
+  );
+}
+
+/**
+ * Reload and wait for the islands, like `go`. A bare `page.reload()` returns while the page is
+ * still the server's markup: a click right after it can land before React listens and be lost
+ * (that made "dashboard tabs and chapters are paths" fail now and then on a busy machine).
+ */
+export async function reload(page: Page) {
+  await page.reload();
+  await hydrated(page);
 }
 
 /** The planner's target-weapon dropdown (the weapons of the active type tab). */
