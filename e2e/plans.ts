@@ -11,6 +11,7 @@ const PLANS_DIR = join(root, "data/generated/plans");
 interface Step {
   id: string;
   title: string;
+  chapterId?: string;
   build?: { weaponId: string };
   buildUp?: { weaponId: string };
 }

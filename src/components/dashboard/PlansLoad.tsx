@@ -48,7 +48,10 @@ export function PlansLoad({ guides }: { guides: Guide[] }) {
       </p>
       {plans.length > 1 && (
         <p className="text-sm">
-          <a href={withBase("/guides/combined")} className="font-semibold underline">
+          <a
+            href={withBase(`/tools/planner/combine?plans=${plans.map((g) => g.id).join(",")}`)}
+            className="font-semibold underline"
+          >
             {t("combined.open")} →
           </a>
         </p>

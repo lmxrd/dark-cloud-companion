@@ -330,57 +330,87 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
 });
 
 test.describe("several weapon plans together", () => {
-  test("the combined plan fits the weapon plans followed into the chapters", async ({ page }) => {
+  test("plans are combined in the Planner and saved as a collection under My guides", async ({
+    page,
+  }) => {
     const love = builtinPlan("love/balanced");
-    // Nothing to combine yet.
-    await go(page, "/guides/combined");
-    await expect(page.getByText(/Start two or more weapon plans/)).toBeVisible();
-    for (const plan of [islandKing, love]) {
-      await go(page, `/guides/view?id=${plan.id}`);
-      await page.getByRole("button", { name: "Start this plan" }).click();
-      await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
-    }
+    await go(page, "/tools/planner");
+    await page.getByRole("tab", { name: "Combine plans" }).click();
+    await expect(page).toHaveURL(/\/tools\/planner\/combine$/);
+    await expect(page.getByText("Pick two or more weapon plans")).toBeVisible();
 
-    // Reached from the Guides menu; lists the weapons and a block per chapter.
-    await page
-      .locator('[data-slot="sidebar"]')
-      .getByRole("link", { name: "Combined plan" })
-      .click();
-    await expect(page.getByRole("heading", { name: "Combined plan", level: 1 })).toBeVisible();
-    const weapons = page.getByRole("region", { name: "Weapons" });
-    await expect(weapons.getByRole("link")).toHaveText([islandKing.title, love.title]);
+    // One row per final weapon, each with a list of its plans; the search narrows the weapons down.
+    const pick = page.getByRole("region", { name: "Plans to combine" });
+    const planFor = (weapon: string) => pick.getByRole("combobox", { name: `Plan for ${weapon}` });
+    await expect(planFor("Island King").getByRole("option")).toHaveText([
+      "Not included",
+      "Balanced",
+      "Earliest",
+      "Gilda max",
+    ]);
+    await pick.getByRole("searchbox", { name: "Search weapons and plans" }).fill("love");
+    await expect(pick.getByRole("combobox")).toHaveCount(1);
+    await pick.getByRole("searchbox", { name: "Search weapons and plans" }).fill("");
+
+    // Pick a plan for two weapons: the choice is kept in the URL.
+    await planFor("Island King").selectOption({ label: "Balanced" });
+    await planFor("Love").selectOption({ label: "Balanced" });
+    await expect(pick.getByText("2 picked")).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`plans=${islandKing.id}(,|%2C)${love.id}`));
+    // A weapon has one plan: choosing another replaces it.
+    await planFor("Love").selectOption({ label: "Earliest" });
+    await expect(pick.getByText("2 picked")).toBeVisible();
+    await planFor("Love").selectOption({ label: "Balanced" });
+
+    // 30% grinding is the start. Without any, the two don't both fit in chapter 2: the second
+    // plan's first step is split, so that weapon still gets some levels there, and the rest waits.
+    const buffer = page.getByLabel("Grinding I accept per chapter");
+    await expect(buffer).toHaveValue("30");
+    await buffer.fill("0");
+    await expect(page).toHaveURL(/buffer=0/);
     const chapter = (n: number) => page.getByRole("region", { name: `Chapter ${n}`, exact: true });
+    await expect(chapter(2)).toContainText(islandKing.title);
     await expect(chapter(2)).toContainText("After these, move on to chapter 3.");
+    await expect(chapter(2)).not.toContainText("grind it here");
+    await expect(chapter(3)).toContainText(love.title);
+    await expect(chapter(3).getByText("from chapter 2").first()).toBeVisible();
     await expect(chapter(7)).toBeVisible();
 
-    // With no grinding the two plans don't both fit in chapter 2: one's first step waits.
-    const first = (plan: typeof love) => `${plan.title}: ${plan.steps[0].title}`;
-    await expect(
-      chapter(2).getByRole("checkbox", { name: first(islandKing), exact: true }),
-    ).toBeVisible();
-    await expect(chapter(2).getByRole("checkbox", { name: first(love), exact: true })).toHaveCount(
-      0,
-    );
-    await expect(
-      chapter(3).getByRole("checkbox", { name: first(love), exact: true }),
-    ).toBeVisible();
-    await expect(chapter(3).getByText("from chapter 2").first()).toBeVisible();
-
-    // A grinding buffer of the player's choosing brings it forward, and is kept in the URL.
-    await page.getByLabel("Grinding I accept per chapter").fill("100");
+    // The grinding the player accepts brings steps forward.
+    await buffer.fill("100");
     await expect(page).toHaveURL(/buffer=100/);
-    await expect(
-      chapter(2).getByRole("checkbox", { name: first(love), exact: true }),
-    ).toBeVisible();
+    await expect(chapter(2)).toContainText(love.title);
     await expect(chapter(2)).toContainText("grind it here");
+    await buffer.fill("0");
 
-    // Ticking a step here ticks it in the plan.
-    await chapter(2)
-      .getByRole("checkbox", { name: first(islandKing), exact: true })
-      .click();
-    const p = await activeProfile(page);
-    const copy = p.guides.find((g: { title: string }) => g.title === islandKing.title);
-    expect(Object.keys(p.checks)).toEqual([`g:${copy.id}:${islandKing.steps[0].id}`]);
-    await expect(weapons).toContainText(/1 \/ \d+ stages/);
+    // Saving makes a collection of the user's own plans, not switched on yet.
+    await page.getByLabel("Name of the collection").fill("My two weapons");
+    await page.getByRole("button", { name: "Save as a collection" }).click();
+    await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
+    const collection = page.getByRole("region", { name: "My two weapons", exact: true });
+    await expect(collection.getByRole("link")).toHaveCount(2);
+    let p = await activeProfile(page);
+    expect(p.guides.map((g: { title: string }) => g.title)).toEqual([islandKing.title, love.title]);
+    expect(new Set(p.guides.map((g: { collection: { id: string } }) => g.collection.id)).size).toBe(
+      1,
+    );
+    expect(p.activeGuides).toEqual(["main"]);
+    // The saved plan has its steps in the combined plan's chapters: some moved to chapter 3.
+    const saved = p.guides.find((g: { title: string }) => g.title === love.title);
+    expect(saved.from.id).toBe(love.id);
+    const chapters = (steps: { chapterId?: string }[]) => steps.map((s) => s.chapterId);
+    expect(chapters(saved.steps)).not.toEqual(chapters(love.steps));
+    expect(saved.steps.length).toBeGreaterThanOrEqual(love.steps.length);
+
+    // One switch puts the whole collection on the dashboard.
+    await collection.getByRole("switch", { name: "Show on dashboard: My two weapons" }).click();
+    p = await activeProfile(page);
+    expect(p.activeGuides).toHaveLength(3);
+    const onDashboard = page.getByRole("region", { name: "On the dashboard" });
+    await expect(onDashboard.getByRole("link", { name: new RegExp(love.title) })).toBeVisible();
+    // A plan of the collection opens on its own, as a guide of the user's.
+    await collection.getByRole("link", { name: new RegExp(love.title) }).click();
+    await expect(page.getByRole("heading", { name: love.title, level: 1 })).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
   });
 });

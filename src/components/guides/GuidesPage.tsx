@@ -23,7 +23,7 @@ import { guideProgress } from "@/lib/guide/progress";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 import { deriveBuild } from "@/lib/guide/derive";
-import { toggleGuide } from "@/lib/store";
+import { deleteGuides, toggleGuide, toggleGuides } from "@/lib/store";
 
 const viewHref = (g: Guide) => withBase(`/guides/view?id=${encodeURIComponent(g.id)}`);
 
@@ -70,8 +70,19 @@ function buildSummary(g: Guide) {
   return summaries.get(g.id);
 }
 
-/** A calm list row: title (opens the guide), a small bar and the dashboard switch at the right. */
-function GuideRow({ guide, icon }: { guide: Guide; icon?: React.ReactNode }) {
+/**
+ * A calm list row: title (opens the guide), a small bar and the dashboard switch at the right
+ * (none for a guide in a collection, which is switched as a whole).
+ */
+function GuideRow({
+  guide,
+  icon,
+  inCollection = false,
+}: {
+  guide: Guide;
+  icon?: React.ReactNode;
+  inCollection?: boolean;
+}) {
   const t = useTranslations();
   const checks = useChecks();
   const { activeGuides } = useProfile();
@@ -98,11 +109,60 @@ function GuideRow({ guide, icon }: { guide: Guide; icon?: React.ReactNode }) {
           <span className="bg-primary block h-full" style={{ width: `${pct}%` }} />
         </span>
       </a>
-      <Switch
-        checked={activeGuides.includes(guide.id)}
-        onCheckedChange={(v) => toggleGuide(guide.id, v)}
-        aria-label={`${t("guides.active")}: ${guide.title}`}
-      />
+      {!inCollection && (
+        <Switch
+          checked={activeGuides.includes(guide.id)}
+          onCheckedChange={(v) => toggleGuide(guide.id, v)}
+          aria-label={`${t("guides.active")}: ${guide.title}`}
+        />
+      )}
+    </li>
+  );
+}
+
+/**
+ * A collection under My guides (the plans of a combined plan): its name, one switch that puts all
+ * of its plans on the dashboard or takes them off, and the plans, each opening on its own.
+ */
+function CollectionBlock({ name, guides }: { name: string; guides: Guide[] }) {
+  const t = useTranslations();
+  const { activeGuides } = useProfile();
+  const ids = guides.map((g) => g.id);
+  return (
+    <li>
+      <section aria-label={name} className="flex flex-col">
+        <div className="bg-muted/40 flex items-center gap-3 border-b px-3 py-2">
+          <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{name}</span>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button variant="outline" size="icon-sm" />}
+              aria-label={`${t("dash.moreActions")}: ${name}`}
+            >
+              <MoreHorizontalIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => {
+                  if (confirm(t("combined.deleteConfirm", { n: guides.length }))) deleteGuides(ids);
+                }}
+              >
+                {t("combined.delete")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Switch
+            checked={ids.every((id) => activeGuides.includes(id))}
+            onCheckedChange={(v) => toggleGuides(ids, v)}
+            aria-label={t("combined.switch", { name })}
+          />
+        </div>
+        <ul className="divide-y">
+          {guides.map((g) => (
+            <GuideRow key={g.id} guide={g} inCollection />
+          ))}
+        </ul>
+      </section>
     </li>
   );
 }
@@ -121,6 +181,21 @@ export function GuidesPage() {
   // Built-in plans are never on the dashboard themselves: the copies made by starting them are.
   const all = [mainWalkthrough, ...guides];
   const onDashboard = all.filter((g) => activeGuides.includes(g.id) && match(g));
+
+  // Guides made together (a combined plan's plans) are listed as one group, first.
+  const collections = useMemo(() => {
+    const byId = new Map<string, { id: string; name: string; guides: Guide[] }>();
+    for (const g of guides) {
+      if (!g.collection) continue;
+      const c = byId.get(g.collection.id) ?? { ...g.collection, guides: [] };
+      c.guides.push(g);
+      byId.set(c.id, c);
+    }
+    const hit = (c: { name: string; guides: Guide[] }) =>
+      !needle || c.name.toLowerCase().includes(needle) || c.guides.some(match);
+    return [...byId.values()].filter(hit);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [guides, needle]);
 
   // Built-in weapon builds: one row per starred weapon, grouped by owner and type, with a column
   // per plan kind (always in the same order).
@@ -226,9 +301,14 @@ export function GuidesPage() {
           </div>
         ) : (
           <ul className={list}>
-            {guides.filter(match).map((g) => (
-              <GuideRow key={g.id} guide={g} />
+            {collections.map((c) => (
+              <CollectionBlock key={c.id} name={c.name} guides={c.guides} />
             ))}
+            {guides
+              .filter((g) => !g.collection && match(g))
+              .map((g) => (
+                <GuideRow key={g.id} guide={g} />
+              ))}
           </ul>
         )}
         <p className="text-muted-foreground text-xs">{t("transfer.hint")}</p>

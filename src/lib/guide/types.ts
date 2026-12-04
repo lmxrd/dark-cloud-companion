@@ -114,6 +114,13 @@ export const guide = z.object({
    * today means a newer one is available.
    */
   from: z.object({ id: z.string().min(1), version: z.string().min(1) }).optional(),
+  /**
+   * The collection the guide belongs to: guides made together to be followed together (the plans
+   * of a combined plan). My guides lists a collection as one group with one switch.
+   */
+  collection: z
+    .object({ id: z.string().min(1), name: z.string().min(1).max(TITLE_MAX) })
+    .optional(),
   /** Context for build steps (absent for guides without any). */
   build: buildStart.optional(),
   steps: z.array(step).max(1000),

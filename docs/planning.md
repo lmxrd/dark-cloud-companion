@@ -529,18 +529,28 @@ next to what the story has paid by then (`plansLoad` in `src/lib/guide/load.ts`,
 club) come to 385% of the story's ABS and 451% of its gilda by chapter 2, 126–163% in chapters
 3–6 and 112% and 144% by chapter 7.
 
-**The combined plan** (`/guides/combined`, `combinedSchedule` in `src/lib/guide/combined.ts`) fits
-the plans switched on into the chapters. It is a quick calculation over the plans as they are,
-not a solve: steps stay whole and in their plan's order. Chapter by chapter, the plans take turns
-placing their next step (the one that has had the smallest share of its ABS goes first, so the
-weapons keep pace) as long as the step can be done by then and everything placed stays within
-what the story has paid plus the grinding buffer the player sets (a percentage, 0 by default, in
-the URL). A step that doesn't fit waits for a later chapter; the last chapter any plan has a step
-in takes everything left, and what the story doesn't pay by then is the grinding. Steps already
-done stay in their own chapter, and nothing still to do is placed in a chapter the player has left.
+**Combining plans** (the Planner's Combine tab, `/tools/planner/combine`; `combinePlans` in
+`src/lib/guide/combined.ts`) fits two or more weapon plans together, the user's own or built-in
+ones, one per weapon. It is a quick calculation over the plans as they are, not a solve. Chapter by
+chapter, the plans take turns placing their next step (the one that has had the smallest share of
+its ABS goes first, so the weapons keep pace) as long as the step can be done by then and
+everything placed stays within what the story has paid plus the grinding the player accepts (a
+percentage, 30 by default as in a Balanced plan, kept in the URL). When no plan's next step fits
+whole, the first part of one that does fit is split off: its first side weapons with just the
+levels their SP needs, or some of its levels alone, checked by the simulator to be the same build
+at the same cost. So a weapon still gets somewhere in a chapter that can't pay for its whole step.
+What doesn't fit waits for a later chapter; the last chapter any plan has a step in takes
+everything left, and what the story doesn't pay by then is the grinding. Steps already done stay
+in their own chapter, and nothing still to do is placed in a chapter the player has left.
 
-Five Balanced plans with no buffer: Island King's first step is all chapter 2 pays for, the others
-start in chapters 3 and 4, and chapter 7 takes about 18,900 ABS and 52,000 gilda of grinding. A
+Saving makes a copy of each plan with its steps (split ones too) in those chapters, all in one
+collection (`collection` on a guide): My guides lists a collection as one group with one switch.
+A copy of one of the user's own plans takes over its step ticks. The result is a snapshot: to fit
+the plans again, they are combined again.
+
+Five Balanced plans on 30%: three weapons make progress in chapter 2 (Island King's and Grade
+Zero's first steps whole, Love's levels alone), and chapter 7 takes about 18,900 ABS and 52,000
+gilda of grinding whatever the percentage, which only decides how early the grinding happens. A
 fourth plan kind solved on a fifth of the story was tried first and dropped: on Grade Zero it ran
 one weapon behind Balanced to chapter 6 and cost 30% more ABS in all (39,624 against 30,256), and
 it meant eleven more plans to keep and a fourth thing to choose between. Its trial also showed
@@ -668,5 +678,5 @@ or two earlier. With gilda priced by chapter the solver is to weigh coin against
    club, with tests.
 2. Done: every built-in plan re-solved and reviewed.
 3. Done: the guide, with the chapter as a recommendation and the combined load.
-4. Done: the combined plan, as a page that fits the existing plans together (no new plan kind).
+4. Done: combining plans in the Planner, saved as a collection (no new plan kind).
 5. Coins against carriers; a plan from chapter N on the planner page.
