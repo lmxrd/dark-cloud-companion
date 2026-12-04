@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { MoonIcon, SunIcon } from "lucide-react";
+import { CircleHelpIcon, MoonIcon, SunIcon } from "lucide-react";
 import { cn } from "cn";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
+import { withBase } from "@/lib/base";
 import { setThemePref } from "@/lib/theme";
 
 export const repoUrl = "https://github.com/lmxrd/dark-cloud-companion";
@@ -30,13 +31,21 @@ function useIsDark() {
   return dark;
 }
 
-/** Icon buttons for the source code and the light/dark switch (sidebar footer and phone header). */
+/** Icon buttons for help, the source code and the light/dark switch (sidebar footer and phone header). */
 export function AppLinks({ className }: { className?: string }) {
   const t = useTranslations();
   const dark = useIsDark();
   const themeLabel = dark ? t("theme.light") : t("theme.dark");
   return (
     <div className={cn("flex items-center gap-2", className)}>
+      <a
+        href={withBase("/help")}
+        aria-label={t("nav.help")}
+        title={t("nav.help")}
+        className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
+      >
+        <CircleHelpIcon className="size-4" />
+      </a>
       <a
         href={repoUrl}
         target="_blank"

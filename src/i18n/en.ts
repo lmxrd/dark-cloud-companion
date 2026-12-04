@@ -15,6 +15,7 @@ export const en = {
   "nav.weapons": "Weapons",
   "nav.settings": "Settings",
   "nav.about": "About & credits",
+  "nav.help": "Help",
   "nav.profile": "Profile",
   "nav.tabs": "Main sections",
   "reference.weapons": "{count} weapons · stats, build-up trees, where to get them",
@@ -624,6 +625,55 @@ export const en = {
   "section.enemyCount": "Enemies: {n}",
   "step.expandNamed": "Show step: {title}",
   "step.collapseNamed": "Hide step: {title}",
+  "help.title": "How to use the app",
+  "help.intro":
+    "A companion for a playthrough of Dark Chronicles: it tracks what you have collected, walks you through weapon builds and answers questions about the game.",
+  "help.contents": "On this page",
+  "help.track.title": "Track a playthrough",
+  "help.track.p1":
+    "The dashboard follows your playthrough chapter by chapter. Each chapter lists what there is to collect and do in it (scoops, photo ideas, inventions, power-ups, Georama, medals), and you tick things off as you get them. Things you can miss are marked Missable.",
+  "help.track.p2":
+    "It has three views: the current chapter, an overview of every chapter, and one guide at a time. The current chapter moves on with your ticks; use Set as current chapter on another chapter to stay there, and Follow my progress to go back.",
+  "help.track.p3":
+    "The dashboard shows the guides that are switched on. The main walkthrough is on from the start; switch others on or off on the Guides page.",
+  "help.track.link": "Open the dashboard",
+  "help.plans.title": "Follow a weapon plan",
+  "help.plans.p1":
+    "The Guides page has three plans for every final weapon. Balanced follows the story with modest grinding. Earliest keeps the weapon as strong as it can be at every point of the story, whatever the grinding. Gilda max is the least work when money is no object and everything is on sale.",
+  "help.plans.p2":
+    "Open a plan to read it, then press Start this plan. That makes your own copy under My guides and puts it on the dashboard; you tick its steps off in your copy. Starting the plan again makes a second copy.",
+  "help.plans.p3":
+    "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both.",
+  "help.plans.p4":
+    "A plan can be read as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
+  "help.plans.link": "See the weapon plans",
+  "help.own.title": "Make your own plan",
+  "help.own.p1":
+    "The Planner finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. With Follow the story, each step is placed in the earliest chapter it can be done. Save as guide puts the result under My guides.",
+  "help.own.p2":
+    "New guide on the Guides page opens the editor, where you write a guide by hand or change one of your own. Guides can be exported and imported as files to share them; an export holds the guide, never your progress.",
+  "help.own.link": "Open the Planner",
+  "help.shopping.title": "Make a shopping list",
+  "help.shopping.p1":
+    "Add what you want to make: an invention, a Georama part, an item, or steps of one of your weapon plans. The list shows what to buy, grouped so you visit as few shops as possible.",
+  "help.shopping.p2":
+    "Mark what you already have. When a thing is made, mark it as made: that uses up its items and ticks it off on the dashboard.",
+  "help.shopping.link": "Open the shopping list",
+  "help.lookup.title": "Look things up",
+  "help.lookup.p1":
+    "The Database has a page for every weapon, item, monster, floor, shop and person, linked together: a weapon's page shows what it is built up from and into, an item's page where to get it.",
+  "help.lookup.p2":
+    "Its Ridepod, Monsters and Spheda pages also keep track of what you have collected. The synth sphere calculator under Tools shows what a side weapon passes on when it is turned into a sphere.",
+  "help.lookup.link": "Open the Database",
+  "help.data.title": "Your data",
+  "help.data.p1":
+    "Everything you track is stored only in this browser. A profile is one playthrough: its ticks, its guides and its shopping list. Add a profile in Settings to track a second playthrough.",
+  "help.data.p2":
+    "Export your profiles in Settings to keep a backup, or to move to another browser or device and import them there. Clearing the browser's site data removes your progress, so export first.",
+  "help.data.p3":
+    "The app works without a connection once it has loaded. Database pages are saved as you open them, and Settings can save them all. When a new version of the app is ready it says so and offers Reload; your progress and your guides stay as they are.",
+  "help.data.link": "Open Settings",
+  "guides.startHelp": "How plans work",
   "about.title": "About & credits",
   "about.intro":
     "Dark Chronicles Companion is an unofficial fan project for Dark Chronicles (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",

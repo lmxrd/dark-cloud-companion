@@ -329,6 +329,10 @@ export function SettingsPage() {
             {t("profiles.import")}
             <ChevronRightIcon className="text-muted-foreground size-4" aria-hidden />
           </button>
+          <a className={rowClass} href={withBase("/help")}>
+            {t("nav.help")}
+            <ChevronRightIcon className="text-muted-foreground size-4" aria-hidden />
+          </a>
           <a className={rowClass} href={withBase("/about")}>
             {t("nav.about")}
             <ChevronRightIcon className="text-muted-foreground size-4" aria-hidden />

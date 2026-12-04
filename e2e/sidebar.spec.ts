@@ -20,6 +20,26 @@ test.describe("sidebar shell", () => {
     await expect(page.getByRole("heading", { name: "Spheda", level: 1 })).toBeVisible();
   });
 
+  test("the help button opens the help page, whose sections lead into the app", async ({
+    page,
+  }) => {
+    await go(page, "/");
+    await page.locator('[data-slot="sidebar"]').getByRole("link", { name: "Help" }).click();
+    await expect(page.getByRole("heading", { name: "How to use the app", level: 1 })).toBeVisible();
+    // A plan's Start button links to its section here.
+    await page
+      .getByRole("navigation", { name: "On this page" })
+      .getByRole("link", {
+        name: "Follow a weapon plan",
+      })
+      .click();
+    await expect(page).toHaveURL(/\/help#plans$/);
+    const plans = page.getByRole("region", { name: "Follow a weapon plan" });
+    await expect(plans.getByText(/Start this plan/)).toBeVisible();
+    await plans.getByRole("link", { name: /See the weapon plans/ }).click();
+    await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
+  });
+
   test("the active sub-item is marked", async ({ page }) => {
     await go(page, "/db/items");
     // Scoped to the sidebar: the breadcrumb names the current page too.

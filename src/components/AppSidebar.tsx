@@ -197,6 +197,7 @@ function ProfileMenuContent({
       <DropdownMenuItem render={<a href={withBase("/settings")} />}>
         {t("nav.settings")}
       </DropdownMenuItem>
+      <DropdownMenuItem render={<a href={withBase("/help")} />}>{t("nav.help")}</DropdownMenuItem>
       <DropdownMenuItem render={<a href={withBase("/about")} />}>{t("nav.about")}</DropdownMenuItem>
     </DropdownMenuContent>
   );

@@ -1,0 +1,57 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { useTranslations } from "@/i18n";
+import { withBase } from "@/lib/base";
+
+const t = useTranslations();
+
+// One section per thing people come to do; each ends with a link to where it is done. The section
+// ids are linked from the app (e.g. /help#plans from a plan's Start button).
+const sections = [
+  { id: "track", href: "/", paragraphs: ["p1", "p2", "p3"] },
+  { id: "plans", href: "/guides", paragraphs: ["p1", "p2", "p3", "p4"] },
+  { id: "own", href: "/tools/planner", paragraphs: ["p1", "p2"] },
+  { id: "shopping", href: "/tools/shopping", paragraphs: ["p1", "p2"] },
+  { id: "lookup", href: "/db", paragraphs: ["p1", "p2"] },
+  { id: "data", href: "/settings", paragraphs: ["p1", "p2", "p3"] },
+] as const;
+type Key = Parameters<typeof t>[0];
+const text = (id: string, part: string) => t(`help.${id}.${part}` as Key);
+---
+
+<Layout title={`${t("help.title")} · ${t("app.name")}`}>
+  <div class="flex max-w-2xl flex-col gap-4 text-sm">
+    <PageHeader className="mb-0" title={t("help.title")} description={t("help.intro")} />
+    <nav aria-label={t("help.contents")}>
+      <ul class="flex flex-wrap gap-x-4 gap-y-1">
+        {
+          sections.map((s) => (
+            <li>
+              <a href={`#${s.id}`} class="font-semibold underline">
+                {text(s.id, "title")}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    {
+      sections.map((s) => (
+        <section aria-labelledby={s.id} class="flex flex-col gap-2">
+          <h2 id={s.id} class="scroll-mt-20 pt-2 text-lg font-semibold">
+            {text(s.id, "title")}
+          </h2>
+          {s.paragraphs.map((p) => (
+            <p>{text(s.id, p)}</p>
+          ))}
+          <p>
+            <a href={withBase(s.href)} class="font-semibold underline">
+              {text(s.id, "link")} →
+            </a>
+          </p>
+        </section>
+      ))
+    }
+  </div>
+</Layout>

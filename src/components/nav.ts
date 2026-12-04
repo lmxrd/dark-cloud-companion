@@ -150,6 +150,7 @@ export function crumbsFor(
       tools: t("nav.tools"),
       settings: t("nav.settings"),
       about: t("nav.about"),
+      help: t("nav.help"),
     }[head] ?? head;
 
   if (head === "tools" && sub)

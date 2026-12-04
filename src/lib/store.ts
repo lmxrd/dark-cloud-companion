@@ -1,6 +1,7 @@
 import { atom, computed } from "nanostores";
 import { mergeGuides, type ContentFile, type MergeSummary } from "./content-file";
 import { adoptPlans, foreignGuideIds } from "./guide/adopt";
+import { startedCopy } from "./guide/ops";
 import type { Guide } from "./guide/types";
 import { addGoal, type GoalInput } from "./shopping-goals";
 import {
@@ -257,10 +258,8 @@ export function toggleGuide(id: string, on: boolean) {
  * copy's id.
  */
 export async function startPlan(planId: string): Promise<string | undefined> {
-  const [{ cataloguePlan }, { startedCopy }] = await Promise.all([
-    import("./guide/builtin"),
-    import("./guide/ops"),
-  ]);
+  // (The built-in guides are large: loaded on demand.)
+  const { cataloguePlan } = await import("./guide/builtin");
   const plan = cataloguePlan(planId);
   if (!plan) return undefined;
   const s = $state.get();

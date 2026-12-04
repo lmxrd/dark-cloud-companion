@@ -204,7 +204,10 @@ export function GuideViewPage() {
             {t("guides.start")}
           </Button>
           <p className="text-muted-foreground min-w-0 flex-1 basis-64 text-sm">
-            {t("guides.startHint")}
+            {t("guides.startHint")}{" "}
+            <a href={withBase("/help#plans")} className="underline">
+              {t("guides.startHelp")}
+            </a>
           </p>
         </div>
       )}
