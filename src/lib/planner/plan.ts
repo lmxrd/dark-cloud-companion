@@ -206,13 +206,16 @@ export const effortWeights: number[] = ABS_PER_FLOOR.map((v, c) =>
  */
 export const STORY_RULES = {
   grindShare: 0.3,
-  delayCost: 40000,
-  levelCap: 10,
+  delayCost: 20000,
+  levelCap: 7,
   finalLevelCap: 15,
   startBy: 2,
-  effortPower: 0.5,
-  earlyStatBonus: 2,
-  lostStatCost: 5,
+  effortPower: 1,
+  earlyStatBonus: 0.5,
+  lostStatCost: 30,
+  sphereCost: 500,
+  maxSpheresPerStage: 3,
+  gildaCost: 0.5,
   mainItemCost: 1000,
   mainItemCostLast: 30,
   statFloor: 0.5,
@@ -252,9 +255,15 @@ export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
     ...STORY_RULES,
     buildUpLevel: c.buildUpLevel ?? 4,
     ...(c.risingFloor ? { risingFloor: RISING_FLOOR } : {}),
-    // Earliest: speed first, so no 40% minimum (only the cheap 50% target).
+    // Earliest: speed first, so no 40% minimum (only the cheap 50% target), and as many spheres
+    // in a step as it takes.
     ...(c.earliestSteps
-      ? { absGrindShare: UNLIMITED_GRIND, delayCost: EARLIEST_DELAY_COST, minStatFloor: 0 }
+      ? {
+          absGrindShare: UNLIMITED_GRIND,
+          delayCost: EARLIEST_DELAY_COST,
+          minStatFloor: 0,
+          maxSpheresPerStage: 0,
+        }
       : {}),
   };
 }

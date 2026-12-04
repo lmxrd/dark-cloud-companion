@@ -108,7 +108,9 @@ test("the story cost of a fresh plan is the solver's own objective, and splittin
   const { guide, result } = await planOne(spec);
   const value = result.solves!.findLast((s) => s.value !== undefined)!.value!;
   const solved = storyCost(unsplit(guide), spec.progression, spec.abilities);
-  // Within rounding: the solver's value also carries small tie-break terms.
-  expect(Math.abs(solved - value) / value).toBeLessThan(1e-4);
+  // Within a thousandth. The solver's value carries a small tie-break term, and it counts what a
+  // sphere passes on by a safe lower bound: the real spheres pass on a point more here and there,
+  // and where the weapon is at its cap the score charges those as lost (six points here, 30 each).
+  expect(Math.abs(solved - value) / value).toBeLessThan(1e-3);
   expect(storyCost(guide, spec.progression, spec.abilities)).toBeLessThanOrEqual(solved);
 }, 120000);
