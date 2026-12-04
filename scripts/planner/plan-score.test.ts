@@ -6,6 +6,10 @@ import type { Guide } from "../../src/lib/guide/types";
 import { compareScores, scoreAll, scorePlan, storyCost, type PlanScore } from "./plan-score";
 import { planOne } from "./plan-one";
 
+// A solve that finds no plan in its time is tried again with four times as long (a busy machine,
+// CI): slow then, but not a failure.
+const SLOW = 300_000;
+
 const specs = expandPlans(parsePlansConfig(plansConfig));
 // Flamingo Balanced, frozen as the solver gave it (see src/lib/guide/split.test.ts).
 const flamingo = flamingoRaw as unknown as Guide;
@@ -102,15 +106,27 @@ function unsplit(guide: Guide): Guide {
   return { ...guide, steps };
 }
 
-test("the story cost of a fresh plan is the solver's own objective, and splitting only lowers it", async () => {
-  // Flamingo Balanced is the quickest story plan to solve (two weapons, done in chapter 5).
-  const spec = { ...flamingoSpec, timeLimitSec: 20 };
-  const { guide, result } = await planOne(spec);
-  const value = result.solves!.findLast((s) => s.value !== undefined)!.value!;
-  const solved = storyCost(unsplit(guide), spec.progression, spec.abilities);
-  // Within a thousandth. The solver's value carries a small tie-break term, and it counts what a
-  // sphere passes on by a safe lower bound: the real spheres pass on a point more here and there,
-  // and where the weapon is at its cap the score charges those as lost (six points here, 30 each).
-  expect(Math.abs(solved - value) / value).toBeLessThan(1e-3);
-  expect(storyCost(guide, spec.progression, spec.abilities)).toBeLessThanOrEqual(solved);
-}, 120000);
+test(
+  "the story cost of a fresh plan is the solver's own objective, and splitting only lowers it",
+  async () => {
+    // Flamingo Balanced is the quickest story plan to solve (two weapons, done in chapter 5).
+    // Without the stat floors here: the solver counts what a sphere passes on by a safe lower bound,
+    // the real spheres pass on a point more here and there, and one such point can lift a stat over
+    // its floor, which the score then doesn't charge (2,000 a point; the floors' rows are checked in
+    // story-model.test.ts).
+    const { risingFloor: _, ...noFloors } = flamingoSpec.progression;
+    const spec = {
+      ...flamingoSpec,
+      timeLimitSec: 20,
+      progression: { ...noFloors, statFloor: 0, minStatFloor: 0 },
+    };
+    const { guide, result } = await planOne(spec);
+    const value = result.solves!.findLast((s) => s.value !== undefined)!.value!;
+    const solved = storyCost(unsplit(guide), spec.progression, spec.abilities);
+    // Within a thousandth. The solver's value carries a small tie-break term, and where the weapon
+    // is at its cap the score charges the extra points real spheres pass on as lost (30 each).
+    expect(Math.abs(solved - value) / value).toBeLessThan(1e-3);
+    expect(storyCost(guide, spec.progression, spec.abilities)).toBeLessThanOrEqual(solved);
+  },
+  SLOW,
+);

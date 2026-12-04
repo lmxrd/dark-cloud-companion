@@ -2,7 +2,7 @@
 // objective coefficients a rule adds (names as in solve.ts) and checks they say what the rule says.
 import { describe, expect, test } from "vitest";
 import { freshState } from "@/lib/weapons/mechanics";
-import { allyBonus, getWeapon, synthSources } from "./sources";
+import { allyBonus, coinFor, getWeapon, synthSources } from "./sources";
 import { buildModel, type Progression, type SolveInput } from "./solve";
 import { STAT_KEYS } from "@/lib/schemas";
 
@@ -144,6 +144,85 @@ describe("early abilities", () => {
     expect(lo.coeffs.get("vC_poison")).toBe(1);
     expect(lo.coeffs.get("vF_poison_0")).toBe(-3);
     expect(lo.coeffs.get("vF_poison_1")).toBe(-4);
+  });
+});
+
+describe("ability coins", () => {
+  // The Dark Coin (sold from chapter 2) next to the two stat items, and a side weapon that
+  // carries Dark and can first be made in chapter 5.
+  const coin = coinFor("dark")!;
+  const withCoin = [...items, coin];
+  const c = withCoin.length - 1;
+  const soulBreaker = {
+    id: "soul-breaker+5:empty",
+    recipe: { acquire: { kind: "have" as const }, stages: [] },
+    weaponId: "soul-breaker",
+    level: 5,
+    gains: {},
+    abs: 800,
+    gilda: 300,
+    chapter: 5,
+    abilities: ["dark" as const],
+  };
+  const chain = ["battle-wrench", "drill-wrench", "smash-wrench"];
+  const coins = (wanted: SolveInput["sphereAbilities"], progression: Partial<Progression> = {}) =>
+    model(
+      {
+        stageUnlock: [2, 4],
+        itemChapter: withCoin.map((it) => it.fromChapter ?? 1),
+        ...progression,
+      },
+      { chain, items: withCoin, templates: [soulBreaker], sphereAbilities: wanted },
+    );
+
+  test("a coin counts like a sphere that carries the ability, one per ability wanted", () => {
+    const m = coins([{ ability: "dark", fromStage: 0, count: 1 }]);
+    const row = rowOf(m, "cAbility_dark")!;
+    expect(row.min).toBe(1);
+    for (const j of [0, 1]) {
+      expect(row.coeffs.get(`vX${j}_${c}`)).toBe(1);
+      expect(row.coeffs.get(`vY${j}_0`)).toBe(1);
+      expect(m.upper!.get(`vX${j}_${c}`)).toBe(1);
+      // It takes one SP and costs its price, and brings no stats.
+      expect(rowOf(m, `cSp${j}`)!.coeffs.get(`vX${j}_${c}`)).toBe(-1);
+      expect(m.objective.get(`vX${j}_${c}`)).toBe(coin.price);
+      for (const k of STAT_KEYS)
+        expect(rowOf(m, `cSt${j}_${k}`)!.coeffs.has(`vX${j}_${c}`)).toBe(false);
+    }
+  });
+
+  test("two where the first only cancels the opposite, and none before a build-up that would cancel it", () => {
+    const m = coins([{ ability: "dark", fromStage: 1, count: 2 }]);
+    expect(rowOf(m, "cAbility_dark")!.min).toBe(2);
+    expect(m.upper!.get(`vX0_${c}`)).toBe(0);
+    expect(m.upper!.get(`vX1_${c}`)).toBe(2);
+    expect(rowOf(m, "cAbility_dark")!.coeffs.has(`vX0_${c}`)).toBe(false);
+  });
+
+  test("a coin of an ability that isn't wanted here is never bought", () => {
+    const m = coins([]);
+    for (const j of [0, 1]) expect(m.upper!.get(`vX${j}_${c}`)).toBe(0);
+  });
+
+  test("it can be the ability's first source, from the chapter it is sold in", () => {
+    const m = coins([{ ability: "dark", fromStage: 0, count: 1 }], {
+      earlyAbilityCosts: { dark: 5000 },
+    });
+    // C ≥ 2·F[0] + 4·F[1]: the coin is sold from chapter 2, the side weapon exists from 5.
+    const lo = rowOf(m, "cFirstLo_dark")!;
+    expect(lo.coeffs.get("vF_dark_0")).toBe(-2);
+    expect(lo.coeffs.get("vF_dark_1")).toBe(-4);
+    for (const j of [0, 1]) {
+      const has = rowOf(m, `cFirstHas_dark_${j}`)!;
+      expect(has.coeffs.get(`vX${j}_${c}`)).toBe(-1);
+      expect(has.coeffs.get(`vY${j}_0`)).toBe(-1);
+    }
+  });
+
+  test("the cost of items straight on the main weapon is for stat items, not for a coin", () => {
+    const m = coins([{ ability: "dark", fromStage: 0, count: 1 }], { mainItemCost: 1000 });
+    expect(m.objective.get(`vX0_${c}`)).toBe(coin.price);
+    expect(m.objective.get("vX0_0")).toBeGreaterThanOrEqual(SCALE * 1000);
   });
 });
 

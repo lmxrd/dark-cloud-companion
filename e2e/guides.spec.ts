@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { activeProfile, go, startPicker, targetPicker, typeTabs } from "./helpers";
+import { activeProfile, go, reload, startPicker, targetPicker, typeTabs } from "./helpers";
 import { builtinPlan, firstKills } from "./plans";
 
 const islandKing = builtinPlan("island-king/balanced");
@@ -29,9 +29,27 @@ test.describe("guides, planner and editor", () => {
     await go(page, "/tools/planner");
     await targetPicker(page).selectOption({ label: "LEGEND" });
     await page.getByLabel("Optimise for").selectOption("gilda");
-    await page.reload();
+    await reload(page);
     await expect(targetPicker(page)).toHaveValue("legend");
     await expect(page.getByLabel("Optimise for")).toHaveValue("gilda");
+  });
+
+  test("a story plan can start in a later chapter, no later than its content", async ({ page }) => {
+    await go(page, "/tools/planner");
+    const startIn = page.getByLabel("Start the plan in");
+    await expect(startIn).toHaveCount(0);
+    await page.getByRole("switch", { name: /Follow the story/ }).click();
+    await expect(startIn).toHaveValue("1");
+    await page.getByLabel("Content available up to").selectOption("7");
+    await startIn.selectOption("5");
+    await expect(page.getByText(/· from chapter 5$/)).toBeVisible();
+    await expect.poll(async () => (await activeProfile(page)).planner.fromChapter).toBe(5);
+    await reload(page);
+    await expect(page.getByLabel("Start the plan in")).toHaveValue("5");
+    // With content up to chapter 3 only, the plan starts there at the latest.
+    await page.getByLabel("Content available up to").selectOption("3");
+    await expect(page.getByLabel("Start the plan in")).toHaveValue("3");
+    await expect(page.getByLabel("Start the plan in").getByRole("option")).toHaveCount(3);
   });
 
   test("create a guide by hand: text step, checklist items and a referenced collectable", async ({

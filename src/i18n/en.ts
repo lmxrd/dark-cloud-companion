@@ -417,6 +417,11 @@ export const en = {
   "planner.story": "Follow the story",
   "planner.storyHint":
     "Like the built-in guides: each step in the earliest chapter it can be done, within the ABS and gilda the story has given by then, with spheres instead of over-levelling.",
+  "planner.fromChapter": "Start the plan in",
+  "planner.fromChapter.start": "The beginning",
+  "planner.fromChapterHint":
+    "For a weapon you start on part-way through the game: nothing is planned before that chapter, and the plan only counts on the ABS and gilda the story gives from then on.",
+  "planner.fromChapterShort": "from chapter {n}",
   "planner.solveTime": "Solve time",
   "planner.solveTime.quick": "Quick ({n} s per route)",
   "planner.solveTime.thorough": "Thorough ({n} s per route)",
@@ -738,14 +743,14 @@ export const en = {
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
-    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides.",
+    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To fit a collection again later (after ticking steps off, or with other grinding), open its menu under My guides and choose Combine again: the result takes the old collection's place.",
   "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",
   "help.own.plannerLabel": "The Planner",
   "help.own.editorLabel": "The editor",
   "help.own.planner":
-    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. With Follow the story, each step is placed in the earliest chapter it can be done. Save as guide puts the result under My guides.",
+    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. With Follow the story, each step is placed in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter the plan starts in, and it counts only on what the story gives from then on. Save as guide puts the result under My guides.",
   "help.own.editor":
     "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it.",
   "help.own.sharing":
@@ -950,6 +955,7 @@ export const en = {
   "stat.short.be": "Be",
   "stat.short.sc": "Sc",
   "stat.short.du": "Du",
+  "stat.du": "Durability",
   "stat.at": "Attack",
   "stat.fl": "Flame",
   "stat.ch": "Chill",

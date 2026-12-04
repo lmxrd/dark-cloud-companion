@@ -11,6 +11,7 @@ import {
   acquireSteps,
   alliesFrom,
   planPath,
+  startByOf,
   startOptions,
   storyStages,
   type PlanProgress,
@@ -62,13 +63,14 @@ export async function planInParts(
 
   // The first weapon's chapter, for the whole plan's stage count (terms that go by position).
   const startOption = req.optimalStart
-    ? startOptions(req.targetId, req.maxChapter, req.progression.startBy).find(
+    ? startOptions(req.targetId, req.maxChapter, startByOf(req.progression)).find(
         (o) => o.weaponId === route[0],
       )
     : undefined;
   const startChapter = Math.max(
     alliesFrom(req.spBonus),
     startOption && startOption.acquire.kind !== "have" ? startOption.acquire.chapter : 1,
+    req.progression.fromChapter ?? 1,
   );
   const stagesTotal = storyStages(route, startChapter).stageUnlock.length;
 

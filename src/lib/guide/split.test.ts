@@ -66,6 +66,19 @@ describe("splitting work steps by chapter", () => {
       if (w !== "trumpet-gun" && w !== "grenade-launcher") expect(after.get(w)).toBe(n);
   });
 
+  test("a plan that starts in a later chapter gets no step before it", () => {
+    // From the beginning both plans get steps in chapters before 5; from chapter 5, none new.
+    for (const g of [flamingo, lastResort]) {
+      const ids = new Set(g.steps.map((s) => s.id));
+      const added = (out: Guide) => out.steps.filter((s) => !ids.has(s.id));
+      expect(added(splitStepsEarly(g, story)).some((s) => chapter(s.chapterId) < 5)).toBe(true);
+      const late = splitStepsEarly(g, { ...story, fromChapter: 5 });
+      for (const s of added(late)) expect(chapter(s.chapterId), s.id).toBeGreaterThanOrEqual(5);
+      const d = deriveBuild(late);
+      expect([...d.errors, ...[...d.steps.values()].flatMap((s) => s.errors)]).toEqual([]);
+    }
+  });
+
   test("leaves a plan alone when no grinding is allowed and nothing fits the story", () => {
     for (const g of [flamingo, lastResort]) {
       const out = splitStepsEarly(g, { absGrindShare: -1, gildaGrindShare: -1 });

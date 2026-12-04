@@ -33,6 +33,8 @@ export const plannerInputs = z.object({
   solveTime: z.enum(["quick", "thorough", "best", "excellent"]),
   /** Plan like the built-in guides: each step in a chapter, within what the story pays by then. */
   story: z.boolean(),
+  /** Following the story, the chapter the plan starts in (not set: from the beginning). */
+  fromChapter: z.number().int().min(1).max(8).optional(),
   /** Where the abilities come from: side weapons' spheres first, or whichever is cheaper (see the planner's AbilitySource). */
   abilitySource: z.enum(["spheres", "cheapest"]),
   /** Whether the start weapon is chosen by the planner (the line's first weapon) or set by hand. */

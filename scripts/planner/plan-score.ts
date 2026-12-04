@@ -4,7 +4,7 @@
 import { floorShares, mainItemCostAt } from "../../src/lib/planner/solve.ts";
 import { deriveBuild } from "../../src/lib/guide/derive.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
-import { getWeapon, synthSourceByName } from "../../src/lib/planner/sources.ts";
+import { coinFor, getWeapon, synthSourceByName } from "../../src/lib/planner/sources.ts";
 import {
   ABS_PER_FLOOR,
   earlyAbilityCosts,
@@ -122,7 +122,10 @@ export function storyCost(
       prog.mainItemCost ?? 0,
       prog.mainItemCostLast ?? prog.mainItemCost ?? 0,
     );
-    for (const x of s.build!.synths ?? []) if (x.kind === "item") cost += each * (x.count ?? 1);
+    // (Not coins: an ability's coin has nowhere else to go, and the solver doesn't charge it.)
+    for (const x of s.build!.synths ?? [])
+      if (x.kind === "item" && !synthSourceByName.get(x.name)?.ability)
+        cost += each * (x.count ?? 1);
   });
   if (stageChapters?.length)
     cost += (prog.delayCost * stageChapters.reduce((n, c) => n + c, 0)) / stageChapters.length;
@@ -145,8 +148,13 @@ export function storyCost(
       )
         from = i;
     });
+    // The first sphere that brings it, or its coin.
+    const coin = coinFor(a)?.name;
     const first = work.findIndex(
-      (s, i) => i >= from && d.steps.get(s.id)?.spheres.some((g) => g.abilities.includes(a)),
+      (s, i) =>
+        i >= from &&
+        (d.steps.get(s.id)?.spheres.some((g) => g.abilities.includes(a)) ||
+          s.build!.synths.some((u) => u.kind === "item" && u.name === coin)),
     );
     if (first >= 0) cost += each * Number(work[first].chapterId ?? 8);
   }
