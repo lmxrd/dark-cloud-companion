@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { deriveBuild } from "../../src/lib/guide/derive.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
+import { names } from "../../src/lib/gamedata/index.ts";
 import { getWeapon } from "../../src/lib/planner/sources.ts";
 import type { Recipe, SynthUse } from "../../src/lib/planner/types.ts";
 import { readPlanFiles, type PlanFile } from "./plan-files.ts";
@@ -25,12 +26,16 @@ function itemsText(synths: SynthUse[]): string {
     .join(", ");
 }
 
-/** A side weapon in one line: "Moon Armlet +5 ← 22 Gunpowder", with the weapons it is built up from. */
-function sphereLine(r: Recipe): string {
+/**
+ * A side weapon in one line: "Moon Armlet +5 ← 22 Gunpowder [Wealth]", with the weapons it is built
+ * up from and the abilities it passes on.
+ */
+function sphereLine(r: Recipe, abilities: string[] = []): string {
   const last = r.stages.at(-1)!;
   const via = r.stages.slice(0, -1).map((st) => `${getWeapon(st.weaponId).name} +${st.levelTo}`);
   const items = itemsText(r.stages.flatMap((st) => st.synths));
-  return `${getWeapon(last.weaponId).name} +${last.levelTo}${via.length ? ` (from ${via.join(" → ")})` : ""} ← ${items || "nothing"}`;
+  const passes = abilities.map((a) => names.abilities[a] ?? a).join(", ");
+  return `${getWeapon(last.weaponId).name} +${last.levelTo}${via.length ? ` (from ${via.join(" → ")})` : ""} ← ${items || "no items"}${passes ? ` [${passes}]` : ""}`;
 }
 
 function tree(guide: Guide): string {
@@ -60,11 +65,11 @@ function tree(guide: Guide): string {
       const b = step.build!;
       out.push(`${pre}${getWeapon(b.weaponId).name} to +${b.levelTo}${cost}`);
       const counts = new Map<string, number>();
-      for (const s of b.synths as SynthUse[])
-        if (isSphere(s)) {
-          const line = `${sphereLine(s.recipe)}${s.prepared ? " (prepared)" : ""}`;
-          counts.set(line, (counts.get(line) ?? 0) + 1);
-        }
+      const passed = d.steps.get(step.id)?.spheres ?? [];
+      (b.synths as SynthUse[]).filter(isSphere).forEach((s, i) => {
+        const line = `${sphereLine(s.recipe, passed[i]?.abilities)}${s.prepared ? " (prepared)" : ""}`;
+        counts.set(line, (counts.get(line) ?? 0) + 1);
+      });
       for (const [t, c] of counts) lines.push(`${c > 1 ? `${c}× ` : ""}${t}`);
       const loose = itemsText(b.synths as SynthUse[]);
       if (loose) lines.push(`loose items: ${loose}`);
