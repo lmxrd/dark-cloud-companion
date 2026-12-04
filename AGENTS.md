@@ -42,7 +42,7 @@ Read `README.md` for what the app does, `CONTRIBUTING.md` for setup, commands, c
 - Servers that send `Vary: Origin` break cache matching for module scripts/fonts in the service worker; `integrations/sw-template.js` matches with `ignoreVary` (covered by the offline e2e).
 - The in-app/desktop browser pane cannot register service workers; use Playwright for offline checks.
 - YALPS was too slow for the planner's MILP; HiGHS (wasm, ~3.4 MB) is loaded lazily and run in a worker. Its LP parser aborts ("Unable to read LP model") on names with `-` (e.g. `abs-up`).
-- Story-plan solves need time: below ~10 s per route solves often end without a plan; the built-in Balanced plans use 360 s (at 120 s Island King came out 9,000 ABS worse and a chapter later), Earliest 120 s, the planner page 15–120 s (twice that for story).
+- Story-plan solves need time: below ~10 s per route solves often end without a plan; the built-in Balanced plans use 900 s (at 120 s Island King came out 9,000 ABS worse and a chapter later), Earliest 120 s, the planner page 15–120 s (twice that for story).
 - After builds or dependency changes a running `astro dev` can answer "504 Outdated Optimize Dep" and pages stop hydrating: restart the dev server.
 - The site is built for the GitHub Pages base path `/dark-cloud-companion` when `PUBLIC_SITE_URL` is set; Playwright's web server sets it, so e2e URLs include the base.
 - Source guides contain typos and conflicting values; the data in `game.db` was cross-checked against several guides when imported, and the disagreements are noted in `.local/import-notes.md`.

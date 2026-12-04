@@ -72,9 +72,7 @@ function runWorker(limit: number, ids: string[]): Promise<Row[]> {
 async function main() {
   const limits = (arg("--limits") ?? "3,5,10,15,20,30,60").split(",").map(Number);
   const workers = Math.max(1, Math.min(specs.length, availableParallelism() - 1, 8));
-  const order = [...specs].sort(
-    (a, b) => Number(b.flow === "earliest") - Number(a.flow === "earliest"),
-  );
+  const order = [...specs];
   const rows: Row[] = [];
   for (const limit of limits) {
     const t0 = Date.now();

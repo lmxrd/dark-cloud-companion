@@ -115,23 +115,19 @@ async function main(args: string[]) {
 
   const began = Date.now();
   if (todo.length) {
-    // Earliest plans take several solves: start them first so they don't end up last on a worker.
-    const order = [...todo].sort(
-      (a, b) => Number(b.flow === "earliest") - Number(a.flow === "earliest"),
-    );
     const tasks = Array.from({ length: runs }, (_, run) =>
-      order.map((s) => `${s.id}@${run}`),
+      todo.map((s) => `${s.id}@${run}`),
     ).flat();
     // Each worker loads its own solver (~100 MB); leave a core for the rest of the machine.
     const workers = Math.max(1, Math.min(tasks.length, availableParallelism() - 1, jobs));
-    console.log(`predefined plans: ${order.length} plans × ${runs} runs on ${workers} processes`);
+    console.log(`predefined plans: ${todo.length} plans × ${runs} runs on ${workers} processes`);
     const out = mkdtempSync(join(tmpdir(), "dcc-plans-"));
     const shares: string[][] = Array.from({ length: workers }, () => []);
     tasks.forEach((task, i) => shares[i % workers].push(task));
     await Promise.all(shares.map((share) => runWorker(share, out)));
 
     // Keep the best of the runs and the committed plan.
-    for (const spec of order) {
+    for (const spec of todo) {
       const current = fresh ? undefined : fileFor(spec.id);
       const candidates: { label: string; guide: Guide; solution?: SavedSolution }[] = [];
       if (current && !replace)

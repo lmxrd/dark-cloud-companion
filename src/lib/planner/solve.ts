@@ -218,8 +218,9 @@ const isContinuation = (chain: string[], j: number) => j > 0 && chain[j] === cha
 /**
  * Objective coefficients are scaled by this so every coefficient stays an integer (all game costs are
  * integers). HiGHS then knows the objective itself is integer-valued and can round its bounds up, which
- * is what makes the exact solves fast. `solveChain` unscales the reported value, so the secondary cost
- * keeps its 1/1000 tie-break weight from outside.
+ * is what makes the exact solves fast. (Not for story plans: their delay per stage and effort weights
+ * are not whole numbers.) `solveChain` unscales the reported value, so the secondary cost keeps its
+ * 1/1000 tie-break weight from outside.
  */
 const SCALE = 1000;
 

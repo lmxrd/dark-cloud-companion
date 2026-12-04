@@ -11,11 +11,12 @@ const variantSchema = z.object({
   id: z.string().min(1),
   objective: z.enum(["abs", "gilda", "steps"]),
   /**
-   * How stages are placed on the story (ABS from clearing each section once, all of it to this
-   * weapon): `story` waits for the story's ABS and grinds only when it runs out; `earliest` finishes
-   * in the earliest chapter possible, doing each stage as soon as it's unlocked and grinding the rest.
+   * `progression`: the plan follows the story (every stage in a chapter, within what the story has
+   * paid by then). `story`: the whole build is optimised first and then placed on the story,
+   * waiting for its ABS and grinding only when it runs out (ABS from clearing each section once,
+   * all of it to this weapon).
    */
-  flow: z.enum(["earliest", "story", "progression"]).default("story"),
+  flow: z.enum(["story", "progression"]).default("story"),
   label: z.string().min(1),
   maxGilda: z.number().optional(),
   maxChapter: z.number().optional(),
@@ -82,7 +83,7 @@ export interface PlanSpec {
   id: string;
   targetId: string;
   objective: "abs" | "gilda" | "steps";
-  flow: "earliest" | "story" | "progression";
+  flow: "story" | "progression";
   label: string;
   goal: "max" | "reach";
   maxChapter: number;

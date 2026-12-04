@@ -75,7 +75,7 @@ about the same plan).
 Story plans (`progression`, the built-in guides and the planner page's "Follow the story") make a
 plan you can follow while playing:
 
-- **Chapters.** Every stage gets a chapter (at most two after the earliest it can be done). It may
+- **Chapters.** Every stage gets a chapter, from the one it unlocks in on. It may
   only use the items, spheres, ABS and gilda available by the end of that chapter: the ABS and gilda
   from clearing each floor and fight once, plus a grind allowance (30%). No ally-dependent work
   before chapter 2, when the allies can be recruited.

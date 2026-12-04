@@ -10,8 +10,7 @@
 //              spheres, ABS and gilda (plus grindShare more) allow it, weapons on the way levelled to
 //              at most levelCap (the last to finalLevelCap), abilities from spheres along the way
 //              (delayCost: ABS a chapter's delay per stage is worth). story = optimise the whole
-//              build first, then wait for the story's ABS; earliest = finish in the earliest chapter
-//              possible, grinding what's missing.
+//              build first, then wait for the story's ABS.
 //   itemPool   cheap = the everyday +2 items (default: Conda's Goods, Antidote Drink and, for Attack,
 //              Knight Boots), crystals = plus the crystals, all = anything sold.
 //   route      a fixed build-up route (first weapon … target) instead of the cheapest found.

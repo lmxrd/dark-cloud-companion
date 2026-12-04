@@ -51,7 +51,10 @@ export interface PlanRequest {
   allowFound?: boolean;
   /** Optional cap on gilda spent on items and sphere weapons. */
   maxGilda?: number;
-  /** Abilities the finished weapon should carry, added at the end where the chain doesn't provide them. */
+  /**
+   * Abilities the finished weapon should carry where the chain doesn't provide them: following the
+   * story the model places their spheres itself, otherwise they are added at the end.
+   */
   abilities?: AbilityId[];
   /** Where those abilities come from (default `spheres`); see {@link AbilitySource}. */
   abilitySource?: AbilitySource;
