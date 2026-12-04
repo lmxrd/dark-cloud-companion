@@ -5,8 +5,8 @@ the measurements behind the settings. Code lives in `src/lib/planner/` (model an
 `src/lib/guide/fromPlan.ts` (plans to guides) and `scripts/planner/` (generation).
 
 The document is also where decisions about the planner are kept: each rule with its reason and the
-measurement behind it, ideas that were tried and dropped, and, at the end, the changes that are
-planned but not built.
+measurement behind it, ideas that were tried and dropped, and, at the end, where the decisions of
+the latest round of work ended up.
 
 ## What a plan is
 
@@ -261,7 +261,43 @@ can. The model picks that sphere's stage and charges its chapter: 20,000 a chapt
 Wealth (`keyAbilities`: 20% more ABS and 30% more gilda from every kill after, so practically a
 rule), 5,000 for the others (early, but not at any price). The extra ABS and gilda they bring is
 not counted in the story's budget. Abilities a weapon on the route brings need no sphere and cost
-nothing.
+nothing; that holds for a part of a route too (a plan solved in parts): an early part does not ask
+for an ability that a weapon later on the route brings.
+
+### Ability coins
+
+A wanted ability's coin is an item the solver may synth, weighed against the side weapons that
+carry the ability (`coins` in `STORY_RULES`). A coin costs its price, by the chapter's worth of
+gilda, and one SP; it brings no stats, counts as the ability's first source for the early cost
+above, and is not charged as an item on the main weapon (it has nowhere else to go). Where the
+weapon holds the opposite ability two are needed: the first only cancels it. Before chapter 8
+only the Dark and Indestructible coins are sold (1,500 gilda each, from chapter 2), so those two
+abilities are what this changes; the others' coins are sold in chapter 8, after a Balanced plan
+is finished. A coin stays the last resort for an ability nothing placed (`addAbilities`).
+
+Measured on Island King, Five-Star Armlet and Griffon Fork Balanced, each cut layout solved cold
+with coins on offer and, for two layouts each, without (the same code, six solves at once, so
+every run is worse than the generator's; story cost, lower is better):
+
+| Run                        | Coins on | Coins off | Committed plan |
+| -------------------------- | -------- | --------- | -------------- |
+| Island King, layout 1      | 355,171  | 356,797   | 349,946        |
+| Island King, layout 3      | 359,183  | 365,072   |                |
+| Five-Star Armlet, layout 1 | 280,368  | 290,138   | 266,170        |
+| Griffon Fork, layout 1     | 410,073  | 476,254   | 408,614        |
+| Griffon Fork, layout 3     | 410,169  | 473,953   |                |
+
+Like for like, coins are better every time (0.5–14%). Of the twelve runs with coins two beat the
+committed plan, which is the best of many earlier runs: Five-Star Armlet's fourth layout (257,082:
+an Indestructible Coin in chapter 2 and a Dark Coin in chapter 4, where the committed plan has
+Durable from chapter 4 and Dark from chapter 5) and Griffon Fork's fourth (404,138: an
+Indestructible Coin in place of the Cubic Hammer that carried five items). What a coin buys is
+mostly time: the ability two or three chapters earlier, at 5,000 a chapter. It does not make a
+plan cheaper in ABS (that Five-Star Armlet run has 59,008 ABS against 50,936), so the generator
+keeps a committed plan unless a run with coins is better by the whole story cost. For the club
+coins change the route: Swan can be invented in chapter 2 but carries Fragile, and two
+Indestructible Coins make it Durable (436,911 on a 20 s solve, against 453,824 from Turkey in
+chapter 4).
 
 ### First weapon and build-up levels
 
@@ -363,7 +399,15 @@ different mix of the same items. A story plan is for building a weapon while pla
   cap, every copy gets the same share. `tidySpheres` does the same on the finished guide for
   every group of copies in a step however they came to be there (one batch, two of the solver's
   stages on one weapon, a sphere moved earlier), and keeps a re-split only when the simulator
-  shows the build as strong at every step (pooling can lose a point to rounding).
+  shows the build as strong at every step (pooling can lose a point to rounding). It then looks
+  across a step's different side weapons (`packAcross`): items are swapped between them so that
+  each holds fewer materials, tried in four orders and kept when valid and as strong. Over the
+  story plans the side weapons hold 3.09 materials on average instead of 3.52, and 225 instead of
+  252 hold four or more. Chapter 2's side weapons with five or six materials stay: there each
+  stat needs two side weapons, so there is nothing to swap.
+- **No empty steps.** A work step that levels nothing and synths nothing (left when the split by
+  chapter moved its work elsewhere, or solved that way) is dropped when the build is the same
+  without it (`dropIdleSteps`). A build-up straight after a build-up needs no work step between.
 - **Knight Boots** for Attack on the last weapon. Island King: 14% less ABS, 6 spheres on the last
   two weapons instead of 14. The plans use 0–107 boots (LEGEND and Supernova the most). Attack
   items inside side weapons were dropped: a sphere passes on a quarter of the side weapon's Attack
@@ -458,7 +502,8 @@ Configured in `scripts/planner/plans.config.ts`, keyed `<target>/<variant>`, thr
   It does not follow the story: everything is unlocked, as in chapter 8, where the ability coins
   and the gems are sold. Any gilda, every item on sale, a free route search, the same abilities,
   the least ABS. It answers "what is the best build if gilda doesn't matter", not "what is the
-  least grinding": the gilda has to be farmed.
+  least grinding": the gilda has to be farmed. Every step of the guide is a chapter 8 step: the
+  chapter an item is first sold in means nothing to a plan made for the end of the game.
 
 | Setting                     | Balanced                           | Earliest                                                          | Gilda max                                     |
 | --------------------------- | ---------------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
@@ -555,8 +600,14 @@ still to do is placed in a chapter the player has left.
 
 Saving makes a copy of each plan with its steps (split ones too) in those chapters, all in one
 collection (`collection` on a guide): My guides lists a collection as one group with one switch.
-A copy of one of the user's own plans takes over its step ticks. The result is a snapshot: to fit
-the plans again, they are combined again.
+A copy of one of the user's own plans takes over its step ticks and its place on the dashboard
+(the plan it was made from is switched off, not deleted). A collection can be fitted again:
+"Combine again" in its menu opens the tab with the collection's plans and saving puts the new
+copies in its place, ticks kept. A step that was moved to a later chapter remembers its own
+(`sinceChapterId`), so the second fit starts from where each step can be done, not from where the
+first fit left it. One thing is deliberately not done: the making of a single side weapon is never
+spread over two chapters (its levels in one, the synthing in the next); the parts above are small
+enough, and it would need a new kind of step.
 
 Two coarser ways of sharing were tried first. Whole steps by turns, the plan furthest behind
 first, starved plans with large steps: of eight Balanced plans, Last Resort was at 29% of its ABS
@@ -605,7 +656,13 @@ the main weapon, stat floor, build-up levels), so a change of settings is judged
 committed plan; then the
 earliest finish chapter, the least earning effort, the least ABS, the earliest pace, the least
 gilda. The committed file only changes when a run is better; `--replace` leaves the committed plan
-out of the comparison.
+out of the comparison. A run that dies or ends without a plan does not stop the others: the
+failed runs are listed at the end, with the plans that got no valid new plan, and the exit code
+is then 1.
+
+`pnpm plans:retouch` applies the clean-up of finished guides (`tidySpheres`, `dropIdleSteps`) to
+the committed plans without solving them again, for when that clean-up changes; `--check` shows
+what would change. A retouched plan is the same build at the same cost.
 
 ### Solving in parts
 
@@ -659,43 +716,27 @@ Thorough 30 s, Best 60 s, Excellent 120 s per route; twice that when following t
 "Follow the story" (the story rules, at least +4 before each build-up). It starts at chapter 2 or
 later (Conda's Goods).
 
-## Planned changes (December 2026)
+**A plan from a later chapter.** With "Follow the story", "Start the plan in" makes a plan for a
+weapon taken up part-way through the game (`ProgressionOptions.fromChapter`). Nothing is placed
+before that chapter, the start weapon may be bought or invented as late as that, and the plan has
+only what the story pays from that chapter on, with the 30% grinding on that: what the story paid
+before is counted as spent (`spentBefore`), on the weapons the player was using. The guide's
+steps are split and placed the same way (`splitStepsEarly` and `placeResult` take the chapter).
+Such plans are solved on request and never kept as built-in plans: there would be seven more for
+every weapon and kind.
 
-The plan for the round of work under way. The sections above describe what the code does today;
-nothing here is built unless it says so. When a part is built, its text moves up into the section
-it belongs to and leaves this one. The experiments behind the numbers are on the branch
-`planner/sphere-lab` (`scripts/planner/sphere-*.ts`).
+## Decisions and what came of them (December 2026)
 
-Built so far: the Balanced rules (start weapon bought, Knight Boots, cost per sphere, three
-spheres per step, ABS and gilda by chapter, the calmer pacing, level cap +7, finishing by
-chapter 7, tidy items), solving in parts in the generator, Earliest by its new meaning, Gilda max
-with chapter 8's shops, the club's start in any chapter, every built-in plan re-solved, a step's
-chapter as a recommendation and the combined load of the plans followed.
+The round of work of December 2026 is built; its rules and measurements are in the sections
+above. The experiments behind the numbers are on the branch `planner/sphere-lab`
+(`scripts/planner/sphere-*.ts`).
 
-### Decided
+| Decision                                                              | Where it is described                     |
+| --------------------------------------------------------------------- | ----------------------------------------- |
+| A step's chapter is a recommendation in the guide                     | "Built-in plans"                          |
+| The solver weighs ability coins against carrier weapons by cost       | "Ability coins"                           |
+| Plans for starting in a later chapter are solved on request, not kept | "The planner page"                        |
+| Several weapons together: a combined plan from the existing plans     | "Combining plans", under "Built-in plans" |
 
-| Decision                                                              | Status               |
-| --------------------------------------------------------------------- | -------------------- |
-| A step's chapter is a recommendation in the guide                     | built                |
-| The solver weighs ability coins against carrier weapons by cost       | after the main build |
-| Plans for starting in a later chapter are solved on request, not kept | later                |
-| Several weapons together: a combined plan from the existing plans     | built                |
-
-### Ability coins
-
-Before chapter 8 only the Dark and Indestructible coins are sold (1,500 gilda
-each, from chapter 2). In the new plans Dark comes from a Soul Breaker sphere in chapter 5 and
-Durable from a Cubic Hammer in chapter 4 or 5 in eight of ten, and those side weapons carry 19–27
-items in most plans, so a coin rarely replaces one (Five-Star Armlet's Soul Breaker carries
-nothing; Griffon Fork's Cubic Hammer 5 items). What a coin can do is bring the ability a chapter
-or two earlier. With gilda priced by chapter the solver is to weigh coin against carrier itself
-(today a coin is only a fallback). Not measured yet.
-
-### Steps
-
-1. Done: solving in parts and the settled rules in the generator, for the three variants and the
-   club, with tests.
-2. Done: every built-in plan re-solved and reviewed.
-3. Done: the guide, with the chapter as a recommendation and the combined load.
-4. Done: combining plans in the Planner, saved as a collection (no new plan kind).
-5. Coins against carriers; a plan from chapter N on the planner page.
+Not built, on purpose: the making of one side weapon spread over two chapters when plans are
+combined (see "Combining plans").

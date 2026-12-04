@@ -37,6 +37,7 @@ pnpm db:migrate       # apply new migrations to drizzle/game.db
 pnpm db:check         # broken links and cross-row rules in the game data
 pnpm db:export        # write src/gamedata/ from the database (dev, build, typecheck and test do this themselves)
 pnpm plans            # generate built-in plans (see below)
+pnpm plans:retouch    # tidy the committed plans' steps without solving them again (--check to preview)
 pnpm help:shots       # retake the help page's screenshots (src/assets/help/); commit them
 ```
 
@@ -46,7 +47,9 @@ pnpm help:shots       # retake the help page's screenshots (src/assets/help/); c
 
 - Run `pnpm check` and `pnpm test`. Also run `pnpm e2e` when you changed UI, routing, stored data, the service worker or the planner.
 - When a change alters what the help page (`/help`) describes or shows, update its text (`help.*` in `src/i18n/en.ts`) and retake its screenshots with `pnpm help:shots`.
-- CI (`.github/workflows/ci.yml`) runs the same checks; the `main` branch deploys to GitHub Pages.
+- CI (`.github/workflows/ci.yml`) runs the same checks as three jobs side by side (format, lint and types; unit tests; end-to-end tests); a newer push to a pull request cancels the run before it. The `main` branch deploys to GitHub Pages.
+- A unit test that runs a story solve takes its time limit: give it a file of its own (as `src/lib/planner/plan-story.test.ts`), since Vitest runs files side by side and the tests in one file one after another.
+- In end-to-end tests open pages with `go()` and reload with `reload()` (`e2e/helpers.ts`): both wait until the page's islands answer clicks.
 - Keep a pull request to one change, and say in its description what you could not verify (for example, something not checked in the game).
 - Commit messages: one line saying what changed, in plain words.
 
@@ -69,7 +72,7 @@ pnpm plans <target>/<variant>      # re-solve one plan (keys are in scripts/plan
 pnpm plans --all                   # re-solve every plan
 ```
 
-A Balanced plan is solved in parts of its route, once for each way of cutting the route (up to four runs), and the best run is kept. Options: `--runs n` (at most n runs per plan), `--jobs n` (solves at once, default 4; more at once leaves each one far less done in its time limit), `--replace` (ignore the committed plan after a change of rules) and `--new` (keep the old guide and add a new one). A plan file only changes when a run beats the committed plan. Solving takes minutes per plan. Review the guides in the app before committing them (or in the terminal: `pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts <target>/<variant>` prints a plan as a tree); what "better" means is in [docs/planning.md](docs/planning.md).
+A Balanced plan is solved in parts of its route, once for each way of cutting the route (up to four runs), and the best run is kept. Options: `--runs n` (at most n runs per plan), `--jobs n` (solves at once, default 4; more at once leaves each one far less done in its time limit), `--replace` (ignore the committed plan after a change of rules) and `--new` (keep the old guide and add a new one). A plan file only changes when a run beats the committed plan. A run that fails does not stop the rest: the failed runs are listed at the end, and the command exits with 1 when a plan got no valid new plan. Solving takes minutes per plan. Review the guides in the app before committing them (or in the terminal: `pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts <target>/<variant>` prints a plan as a tree); what "better" means is in [docs/planning.md](docs/planning.md).
 
 ## Planner benchmarks
 
