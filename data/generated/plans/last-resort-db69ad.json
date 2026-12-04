@@ -4,7 +4,7 @@
   "guide": {
     "id": "last-resort-db69ad",
     "title": "Last Resort — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Classic Gun) · done after Card Warriors Gather (chapter 7) · no ABS grinding",
+    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Classic Gun) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 921,803 gilda to farm",
     "kind": "builtin",
     "build": {
       "weaponId": "classic-gun",
@@ -26,35 +26,33 @@
       "abilities": [],
       "spBonus": 1,
       "acquire": {
-        "kind": "have"
+        "kind": "shop",
+        "shop": "Milane's Weapon Shop",
+        "price": 150,
+        "chapter": 1
       }
     },
     "steps": [
       {
-        "id": "classic-gun+12",
+        "id": "classic-gun+8",
         "title": "Classic Gun",
         "notes": "",
-        "chapterId": "2",
-        "sectionId": "legendary-killer-snake",
+        "chapterId": "7",
+        "sectionId": "card-warriors-gather",
         "entries": [],
         "build": {
           "weaponId": "classic-gun",
-          "levelTo": 12,
+          "levelTo": 8,
           "synths": [
             {
               "kind": "item",
-              "name": "Bundle of Hay",
+              "name": "Diamond",
+              "count": 2
+            },
+            {
+              "kind": "item",
+              "name": "Sapphire",
               "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Holy Crystal",
-              "count": 5
-            },
-            {
-              "kind": "item",
-              "name": "Wind Crystal",
-              "count": 3
             }
           ]
         }
@@ -63,47 +61,33 @@
         "id": "to-trumpet-gun",
         "title": "Classic Gun → Trumpet Gun",
         "notes": "",
-        "chapterId": "2",
-        "sectionId": "legendary-killer-snake",
+        "chapterId": "7",
+        "sectionId": "card-warriors-gather",
         "entries": [],
         "buildUp": {
           "weaponId": "trumpet-gun"
         }
       },
       {
-        "id": "trumpet-gun+6",
+        "id": "trumpet-gun+4",
         "title": "Trumpet Gun",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "chapterId": "8",
+        "sectionId": "a-giant-snake",
         "entries": [],
         "build": {
           "weaponId": "trumpet-gun",
-          "levelTo": 6,
+          "levelTo": 4,
           "synths": [
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "wild-cat",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Diamond",
+              "count": 2
+            },
+            {
+              "kind": "item",
+              "name": "Emerald",
+              "count": 1
             }
           ]
         }
@@ -112,485 +96,133 @@
         "id": "to-bell-trigger",
         "title": "Trumpet Gun → Bell Trigger",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "chapterId": "8",
+        "sectionId": "a-giant-snake",
         "entries": [],
         "buildUp": {
           "weaponId": "bell-trigger"
         }
       },
       {
-        "id": "bell-trigger+4",
+        "id": "bell-trigger+2",
         "title": "Bell Trigger",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "chapterId": "8",
+        "sectionId": "hells-turning-point",
         "entries": [],
         "build": {
           "weaponId": "bell-trigger",
-          "levelTo": 4,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-star-breaker",
-        "title": "Bell Trigger → Star Breaker",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "star-breaker"
-        }
-      },
-      {
-        "id": "star-breaker+3",
-        "title": "Star Breaker",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
-        "entries": [],
-        "build": {
-          "weaponId": "star-breaker",
-          "levelTo": 3,
+          "levelTo": 2,
           "synths": [
             {
               "kind": "item",
-              "name": "Flame Crystal",
+              "name": "Emerald",
               "count": 1
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "choora",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Topaz",
+              "count": 1
             }
           ]
         }
       },
       {
-        "id": "to-wild-cat",
-        "title": "Star Breaker → Wild Cat",
+        "id": "to-magic-gun",
+        "title": "Bell Trigger → Magic Gun",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "chapterId": "8",
+        "sectionId": "hells-turning-point",
         "entries": [],
         "buildUp": {
-          "weaponId": "wild-cat"
+          "weaponId": "magic-gun"
         }
       },
       {
-        "id": "wild-cat+3",
-        "title": "Wild Cat",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "mt-gundor-wind",
+        "id": "magic-gun+2",
+        "title": "Magic Gun",
+        "notes": "Farm about 71,113 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "wild-cat",
-          "levelTo": 3,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "choora",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 1,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Knight Boots",
-                        "count": 2
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Hunter Crystal",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-sexy-panther",
-        "title": "Wild Cat → Sexy Panther",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "mt-gundor-wind",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "sexy-panther"
-        }
-      },
-      {
-        "id": "sexy-panther+3",
-        "title": "Sexy Panther",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "little-dragons-on-the-mountain",
-        "entries": [],
-        "build": {
-          "weaponId": "sexy-panther",
-          "levelTo": 3,
+          "weaponId": "magic-gun",
+          "levelTo": 2,
           "synths": [
             {
               "kind": "item",
-              "name": "Holy Crystal",
-              "count": 16
+              "name": "Diamond",
+              "count": 3
+            },
+            {
+              "kind": "item",
+              "name": "Topaz",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-soul-breaker",
+        "title": "Magic Gun → Soul Breaker",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "soul-breaker"
+        }
+      },
+      {
+        "id": "soul-breaker+0",
+        "title": "Soul Breaker",
+        "notes": "Farm about 310,000 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "soul-breaker",
+          "levelTo": 0,
+          "synths": [
+            {
+              "kind": "item",
+              "name": "Diamond",
+              "count": 10
+            },
+            {
+              "kind": "item",
+              "name": "Garnet",
+              "count": 1
             }
           ]
         }
       },
       {
         "id": "to-desperado",
-        "title": "Sexy Panther → Desperado",
+        "title": "Soul Breaker → Desperado",
         "notes": "",
-        "chapterId": "6",
-        "sectionId": "looking-for-the-fire-gem",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "desperado"
         }
       },
       {
-        "id": "desperado+3",
+        "id": "desperado+2",
         "title": "Desperado",
-        "notes": "",
-        "chapterId": "6",
-        "sectionId": "looking-for-the-fire-gem",
+        "notes": "Farm about 90,000 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "desperado",
-          "levelTo": 3,
+          "levelTo": 2,
           "synths": [
             {
               "kind": "item",
-              "name": "Hunter Crystal",
-              "count": 8
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "wild-cat",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
+              "name": "Diamond",
+              "count": 3
             }
           ]
         }
@@ -599,152 +231,52 @@
         "id": "to-last-resort",
         "title": "Desperado → Last Resort",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "card-warriors-gather",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "last-resort"
         }
       },
       {
-        "id": "last-resort+2",
+        "id": "last-resort+0",
         "title": "Last Resort",
-        "notes": "",
-        "chapterId": "7",
-        "sectionId": "card-warriors-gather",
+        "notes": "Farm about 450,690 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "last-resort",
-          "levelTo": 2,
+          "levelTo": 0,
           "synths": [
             {
               "kind": "item",
-              "name": "Bundle of Hay",
-              "count": 1
+              "name": "Amethyst",
+              "count": 8
             },
             {
               "kind": "item",
-              "name": "Knight Boots",
-              "count": 29
+              "name": "Diamond",
+              "count": 12
             },
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
+                  "shop": "Jurak Arms",
+                  "price": 500,
+                  "chapter": 2
                 },
                 "stages": [
                   {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Holy Crystal",
-                        "count": 6
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "heavy-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 13
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 18
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 700
-                },
-                "stages": [
-                  {
-                    "weaponId": "poison-wrench",
+                    "weaponId": "bone-rapier",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 25
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "choora",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
+                        "count": 21
                       }
                     ]
                   }
@@ -855,29 +387,6 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 1890
-                },
-                "stages": [
-                  {
-                    "weaponId": "soul-breaker",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
                   "kind": "shop",
                   "shop": "G-Weapons",
                   "price": 950,
@@ -927,5 +436,109 @@
     ],
     "createdAt": 0,
     "updatedAt": 0
+  },
+  "solution": {
+    "chain": [
+      "classic-gun",
+      "trumpet-gun",
+      "bell-trigger",
+      "magic-gun",
+      "soul-breaker",
+      "desperado",
+      "last-resort"
+    ],
+    "values": {
+      "vA0": 962,
+      "vX0|item:Diamond": 2,
+      "vX0|item:Sapphire": 1,
+      "vA1": 555.5,
+      "vX1|item:Diamond": 2,
+      "vX1|item:Emerald": 1,
+      "vA2": 330,
+      "vX2|item:Emerald": 1,
+      "vX2|item:Topaz": 1,
+      "vA3": 420,
+      "vX3|item:Diamond": 3,
+      "vX3|item:Topaz": 1,
+      "vX4|item:Diamond": 10,
+      "vX4|item:Garnet": 1,
+      "vA5": 860,
+      "vX5|item:Diamond": 3,
+      "vX6|item:Amethyst": 8,
+      "vX6|item:Diamond": 12,
+      "vL0": 8,
+      "vG0": 13,
+      "vE0_at": 24,
+      "vE0_fl": 15,
+      "vE0_ch": 10,
+      "vE0_li": 10,
+      "vE0_cy": 25,
+      "vE0_sm": 19,
+      "vE0_ex": 15,
+      "vE0_be": 10,
+      "vE0_sc": 10,
+      "vL1": 4,
+      "vG1": 8,
+      "vE1_at": 34,
+      "vE1_fl": 34,
+      "vE1_ch": 20,
+      "vE1_li": 20,
+      "vE1_cy": 34,
+      "vE1_sm": 23,
+      "vE1_ex": 34,
+      "vE1_be": 30,
+      "vE1_sc": 20,
+      "vL2": 2,
+      "vG2": 4,
+      "vE2_at": 40,
+      "vE2_fl": 44,
+      "vE2_ch": 30,
+      "vE2_li": 20,
+      "vE2_cy": 41,
+      "vE2_sm": 23,
+      "vE2_ex": 45,
+      "vE2_be": 40,
+      "vE2_sc": 30,
+      "vL3": 2,
+      "vG3": 4,
+      "vE3_at": 60,
+      "vE3_fl": 59,
+      "vE3_ch": 55,
+      "vE3_li": 35,
+      "vE3_cy": 68,
+      "vE3_sm": 54,
+      "vE3_ex": 60,
+      "vE3_be": 57,
+      "vE3_sc": 57,
+      "vE4_at": 116,
+      "vE4_fl": 109,
+      "vE4_ch": 115,
+      "vE4_li": 85,
+      "vE4_cy": 125,
+      "vE4_sm": 125,
+      "vE4_ex": 120,
+      "vE4_be": 113,
+      "vE4_sc": 121,
+      "vL5": 2,
+      "vG5": 6,
+      "vE5_at": 146,
+      "vE5_fl": 135,
+      "vE5_ch": 130,
+      "vE5_li": 60,
+      "vE5_cy": 150,
+      "vE5_sm": 134,
+      "vE5_ex": 140,
+      "vE5_be": 128,
+      "vE5_sc": 135,
+      "vE6_at": 301,
+      "vE6_fl": 200,
+      "vE6_ch": 200,
+      "vE6_li": 200,
+      "vE6_cy": 200,
+      "vE6_sm": 200,
+      "vE6_ex": 200,
+      "vE6_be": 200,
+      "vE6_sc": 200
+    }
   }
 }

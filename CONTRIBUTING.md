@@ -37,6 +37,7 @@ pnpm db:migrate       # apply new migrations to drizzle/game.db
 pnpm db:check         # broken links and cross-row rules in the game data
 pnpm db:export        # write src/gamedata/ from the database (dev, build, typecheck and test do this themselves)
 pnpm plans            # generate built-in plans (see below)
+pnpm help:shots       # retake the help page's screenshots (src/assets/help/); commit them
 ```
 
 `pnpm e2e` needs a Chromium for Playwright the first time: `pnpm exec playwright install chromium`.
@@ -44,6 +45,7 @@ pnpm plans            # generate built-in plans (see below)
 ## Before you open a pull request
 
 - Run `pnpm check` and `pnpm test`. Also run `pnpm e2e` when you changed UI, routing, stored data, the service worker or the planner.
+- When a change alters what the help page (`/help`) describes or shows, update its text (`help.*` in `src/i18n/en.ts`) and retake its screenshots with `pnpm help:shots`.
 - CI (`.github/workflows/ci.yml`) runs the same checks; the `main` branch deploys to GitHub Pages.
 - Keep a pull request to one change, and say in its description what you could not verify (for example, something not checked in the game).
 - Commit messages: one line saying what changed, in plain words.
@@ -59,7 +61,7 @@ All game data lives in one SQLite database, `drizzle/game.db`, which is committe
 
 ## Built-in plans
 
-The built-in weapon guides are plans made by the planner, committed in `data/generated/plans/`. Builds and tests never re-solve them, so a planner change does not change them by itself.
+The built-in weapon guides are plans made by the planner, committed in `data/generated/plans/`. Builds and tests never re-solve them, so a planner change does not change them by itself. A user follows a plan by starting it, which copies it into their profile; re-solving a plan never changes those copies (they show that a newer version exists), so plans can be regenerated freely.
 
 ```sh
 pnpm plans                         # generate the missing plans
@@ -67,7 +69,7 @@ pnpm plans <target>/<variant>      # re-solve one plan (keys are in scripts/plan
 pnpm plans --all                   # re-solve every plan
 ```
 
-Options: `--runs n` (parallel solves per plan, default 2), `--jobs n` (solves at once, default 4; more at once leaves each one far less done in its time limit), `--replace` (ignore the committed plan after a change of rules) and `--new` (keep the old guide and add a new one). A plan file only changes when a run beats the committed plan. Solving takes minutes per plan. Review the guides in the app before committing them; what "better" means is in [docs/planning.md](docs/planning.md).
+A Balanced plan is solved in parts of its route, once for each way of cutting the route (up to four runs), and the best run is kept. Options: `--runs n` (at most n runs per plan), `--jobs n` (solves at once, default 4; more at once leaves each one far less done in its time limit), `--replace` (ignore the committed plan after a change of rules) and `--new` (keep the old guide and add a new one). A plan file only changes when a run beats the committed plan. Solving takes minutes per plan. Review the guides in the app before committing them (or in the terminal: `pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts <target>/<variant>` prints a plan as a tree); what "better" means is in [docs/planning.md](docs/planning.md).
 
 ## Planner benchmarks
 

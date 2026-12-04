@@ -20,6 +20,7 @@ import {
   SPECTRUMIZE_KEEP,
   type WeaponState,
 } from "@/lib/weapons/mechanics";
+import { packFills } from "./fills";
 import { solveLp, type LpModel, type LpRow, type SolveStats } from "./highs";
 import { allyBonus, getWeapon, type SynthSource } from "./sources";
 import type { Plan, Recipe, Stage, SynthUse } from "./types";
@@ -106,12 +107,24 @@ export interface SolveInput {
    * `fromStage` or later (a build-up into a weapon with the opposite ability would cancel earlier ones).
    */
   sphereAbilities?: { ability: AbilityId; fromStage: number; count: number }[];
+  /**
+   * A part of a plan solved in parts: a wanted ability may be left for a later part. With
+   * `earlyAbilityCosts` that costs as if it came a chapter after the earliest this part can end:
+   * a fixed charge, so ending the part sooner doesn't make waiting cheaper.
+   */
+  deferAbilities?: boolean;
   /** Places every stage in a chapter of the story; see the model notes at the top. */
   progression?: Progression;
   /** Extra points required on every build-up and final stat (absorbs rounding the model can't see). */
   statMargin?: number;
   /** Relative optimality gap for exact solves (default 0.001). ~0.01 is far faster for high-tier chains. */
   mipGap?: number;
+  /**
+   * Stop within this many objective units of the proven bound instead (the relative gap is then
+   * ignored). For story plans, whose objective is mostly delay and ability terms: 1% of it is
+   * thousands of ABS.
+   */
+  mipAbsGap?: number;
   /** Primal bound in objective units: solutions no better than this are pruned (used to skip chains). */
   objectiveBound?: number;
   /** Solve the continuous relaxation only (fast; used to pick candidate templates). */
@@ -174,6 +187,11 @@ export interface Progression {
    */
   risingFloor?: { from: number; to: number; gap: number };
   /**
+   * The floor on a weapon asks for no more of a stat than the next weapon on the route can hold
+   * (its maximum): the build-up would cut the rest. For a floor at the weapon's maximum (Earliest).
+   */
+  floorWithinNext?: boolean;
+  /**
    * Abilities from spheres (`sphereAbilities`) as early as possible: the chapter of the first sphere
    * that brings each costs this much per chapter (high for ABS Up and Wealth, lower for the rest).
    */
@@ -191,6 +209,37 @@ export interface Progression {
    */
   mainItemCost?: number;
   mainItemCostLast?: number;
+  /**
+   * Cost (in objective units) of every sphere synthed onto the main weapon, on top of its ABS: the
+   * work of getting, levelling and filling one more side weapon. Makes few full spheres beat many
+   * part-filled ones.
+   */
+  sphereCost?: number;
+  /**
+   * At most this many spheres in a stage on a weapon on the way, so a step stays a few side
+   * weapons' work. The last weapon has no cap: it is where Attack and the last points go in, and a
+   * cap there pushes them onto loose items.
+   */
+  maxSpheresPerStage?: number;
+  /**
+   * Cost (in objective units) of a gilda spent in each chapter (index 1…8): a stage's gilda (its
+   * items, its side weapons and what goes into them) counts by what a gilda is worth where it is
+   * spent. A few hundred matter in chapter 2, a few thousand in chapter 7 do not.
+   */
+  gildaWeights?: number[];
+  /** ABS already spent before the first stage (a plan solved in parts: the earlier parts'). */
+  spentAbs?: number;
+  /**
+   * A plan solved in parts: where this part sits in the whole route, so the terms that go by
+   * position (the rising stat floor, the main-weapon item cost, the delay spread over the stages)
+   * count as they would in the whole plan.
+   */
+  window?: {
+    weaponsBefore: number;
+    weaponsTotal: number;
+    stagesBefore: number;
+    stagesTotal: number;
+  };
 }
 
 export interface SolveResult {
@@ -212,8 +261,9 @@ const isContinuation = (chain: string[], j: number) => j > 0 && chain[j] === cha
 /**
  * Objective coefficients are scaled by this so every coefficient stays an integer (all game costs are
  * integers). HiGHS then knows the objective itself is integer-valued and can round its bounds up, which
- * is what makes the exact solves fast. `solveChain` unscales the reported value, so the secondary cost
- * keeps its 1/1000 tie-break weight from outside.
+ * is what makes the exact solves fast. (Not for story plans: their delay per stage and effort weights
+ * are not whole numbers.) `solveChain` unscales the reported value, so the secondary cost keeps its
+ * 1/1000 tie-break weight from outside.
  */
 const SCALE = 1000;
 
@@ -263,7 +313,13 @@ export function buildModel(input: SolveInput) {
     coef(spRow, y, -sh.sp);
     for (const k of STAT_KEYS) {
       if (k === "at" || !shellItems.some(({ it }) => itemGain(it, k) > 0)) continue;
-      const room = Math.max(0, sh.maxStats[k] - sh.stats[k]);
+      // What one copy holds: when every item for the stat adds the same amount, whole items only
+      // (room for 19 points and +2 items is 18 points a copy; counted over all copies together,
+      // two copies would be allowed 19 items where they hold 18).
+      const gains = new Set(shellItems.map(({ it }) => itemGain(it, k)).filter((g) => g > 0));
+      const [only] = gains;
+      const free = Math.max(0, sh.maxStats[k] - sh.stats[k]);
+      const room = gains.size === 1 ? free - (free % only) : free;
       const cap = `cShCap${j}_${ti}_${k}`;
       row(cap, { max: 0 });
       coef(cap, y, -room);
@@ -410,7 +466,13 @@ export function buildModel(input: SolveInput) {
     items.forEach((it, i) => {
       const v = `vX${j}_${i}`;
       model.integers.push(v);
-      upper.set(v, Math.floor(spCap[j]));
+      // Story plans: an item for Attack alone goes on the last weapon only. Attack is what is left
+      // to add there once the other stats are full; on the weapons before, it would be one more
+      // choice at every stage for the solver to weigh.
+      const attackOnly =
+        (it.gains.at ?? 0) > 0 && STAT_KEYS.every((k) => k === "at" || !itemGain(it, k));
+      const lastWeapon = hasFinal && chain[j] === chain[chain.length - 1];
+      upper.set(v, input.progression && attackOnly && !lastWeapon ? 0 : Math.floor(spCap[j]));
       cost(v, 0, it.price ?? 0, 0.01);
       if (gildaRow) coef("cBudget", v, it.price ?? 0);
       spend[j].push({ v, amount: 1 });
@@ -452,6 +514,12 @@ export function buildModel(input: SolveInput) {
   for (const { ability, fromStage, count } of input.sphereAbilities ?? []) {
     const c = `cAbility_${ability.replace(/\W/g, "_")}`;
     row(c, { min: count });
+    if (input.deferAbilities) {
+      const later = `vD_${ability.replace(/\W/g, "_")}`;
+      model.integers.push(later);
+      upper.set(later, 1);
+      coef(c, later, count);
+    }
     for (let j = fromStage; j < nStages; j++)
       templates.forEach((t, ti) => {
         if (t.abilities?.includes(ability)) coef(c, `vY${j}_${ti}`, 1);
@@ -464,8 +532,8 @@ export function buildModel(input: SolveInput) {
       items.forEach((_, i) => {
         const v = `vX${j}_${i}`;
         const each = mainItemCostAt(
-          j,
-          nStages,
+          j + (p.window?.stagesBefore ?? 0),
+          p.window?.stagesTotal ?? nStages,
           p.mainItemCost!,
           p.mainItemCostLast ?? p.mainItemCost!,
         );
@@ -478,9 +546,21 @@ export function buildModel(input: SolveInput) {
       if (j < nStages - 1 && chain[j + 1] === chain[j]) continue;
       const max = getWeapon(chain[j]).maxStats;
       const at = weapons.lastIndexOf(chain[j]);
-      const share = floorShares(p, at, weapons.length);
+      const share = floorShares(
+        p,
+        at + (p.window?.weaponsBefore ?? 0),
+        p.window?.weaponsTotal ?? weapons.length,
+      );
+      // With `floorWithinNext`, never more than the next weapon can hold: a build-up cuts stats
+      // above the new weapon's maximum.
+      const nextId = chain.slice(j + 1).find((id) => id !== chain[j]);
+      const held = p.floorWithinNext && nextId ? getWeapon(nextId).maxStats : undefined;
       for (const k of STAT_KEYS) {
-        const want = Math.min(Math.round(share.target * max[k]), input.finalStats?.[k] ?? max[k]);
+        const want = Math.min(
+          Math.round(share.target * max[k]),
+          input.finalStats?.[k] ?? max[k],
+          held?.[k] ?? Infinity,
+        );
         if (want <= 0) continue;
         const short = `vS${j}_${k}`;
         row(`cFloor${j}_${k}`, { min: want });
@@ -529,7 +609,8 @@ export function buildModel(input: SolveInput) {
         // Averaged over the stages, so a chain isn't cheaper just for having fewer of them.
         model.objective.set(
           z(c),
-          (model.objective.get(z(c)) ?? 0) + (SCALE * p.delayCost * c) / nStages,
+          (model.objective.get(z(c)) ?? 0) +
+            (SCALE * p.delayCost * c) / (p.window?.stagesTotal ?? nStages),
         );
       }
       // Never earlier than the stage before.
@@ -564,7 +645,7 @@ export function buildModel(input: SolveInput) {
       // ABS and gilda spent so far within what the story (plus grinding) has paid by then.
       const absRow = `cStoryAbs${j}`;
       const gildaRow = `cStoryGilda${j}`;
-      row(absRow, { max: 0 });
+      row(absRow, { max: p.spentAbs ? -p.spentAbs : 0 });
       row(gildaRow, { max: -p.spentGilda });
       for (const c of open) {
         coef(absRow, z(c), -(p.storyAbs[c] + p.grindAbs[c]));
@@ -652,6 +733,31 @@ export function buildModel(input: SolveInput) {
       }
     }
 
+    // Gilda by what it is worth where it is spent: H[j][c] carries stage j's gilda when the stage is
+    // placed in chapter c (and is 0 otherwise).
+    if (p.gildaWeights && objective === "abs")
+      for (let j = 0; j < nStages; j++) {
+        const open = chapters.filter(
+          (c) => c >= (p.stageUnlock[j] ?? 1) && c <= (p.stageUnlock[j] ?? 1) + windowOf(j),
+        );
+        const g = `cGildaAt${j}`;
+        row(g, { min: 0, max: 0 });
+        items.forEach((it, i) => coef(g, `vX${j}_${i}`, -(it.price ?? 0)));
+        templates.forEach((t, ti) => {
+          coef(g, `vY${j}_${ti}`, -t.gilda);
+          if (t.shell)
+            for (const { it, i } of shellItems) coef(g, `vQ${j}_${ti}_${i}`, -(it.price ?? 0));
+        });
+        for (const c of open) {
+          const h = `vH${j}_${c}`;
+          coef(g, h, 1);
+          model.objective.set(h, SCALE * p.gildaWeights[c]);
+          row(`cGildaZ${j}_${c}`, { max: 0 });
+          coef(`cGildaZ${j}_${c}`, h, 1);
+          coef(`cGildaZ${j}_${c}`, `vZ${j}_${c}`, -gildaCap(c));
+        }
+      }
+
     // Early abilities: F[a][j] picks the stage of the first sphere that brings ability a (it must
     // have one), and C[a] ≥ that stage's chapter costs the ability's early cost per chapter.
     for (const { ability, fromStage } of input.sphereAbilities ?? []) {
@@ -661,10 +767,26 @@ export function buildModel(input: SolveInput) {
       const when = `vC_${a}`;
       model.objective.set(when, SCALE * each);
       row(`cFirst_${a}`, { min: 1, max: 1 });
+      // A bound the relaxation can see (the per-stage rows below are big-M, so there C costs
+      // almost nothing): the ability comes no earlier than its first sphere can be made, nor than
+      // the stage that brings it unlocks. It more than doubles the proven bound of a long chain.
+      const earliest = Math.min(
+        ...templates.filter((t) => t.abilities?.includes(ability)).map((t) => t.chapter),
+      );
+      row(`cFirstLo_${a}`, { min: 0 });
+      coef(`cFirstLo_${a}`, when, 1);
+      if (input.deferAbilities) {
+        // Left for a later part: no first sphere here, and the chapter after the earliest this
+        // part can end is charged (or the ability's own earliest chapter, when that is later).
+        const charged = Math.max((p.stageUnlock[nStages - 1] ?? 1) + 1, Math.min(earliest, 8));
+        coef(`cFirst_${a}`, `vD_${a}`, 1);
+        coef(`cFirstLo_${a}`, `vD_${a}`, -charged);
+      }
       for (let j = fromStage; j < nStages; j++) {
         const first = `vF_${a}_${j}`;
         model.integers.push(first);
         coef(`cFirst_${a}`, first, 1);
+        coef(`cFirstLo_${a}`, first, -Math.max(p.stageUnlock[j] ?? 1, earliest));
         const has = `cFirstHas_${a}_${j}`;
         row(has, { max: 0 });
         coef(has, first, 1);
@@ -685,6 +807,19 @@ export function buildModel(input: SolveInput) {
     }
   }
 
+  if (p?.maxSpheresPerStage)
+    for (let j = 0; j < nStages; j++) {
+      if (hasFinal && chain[j] === chain[chain.length - 1]) continue;
+      row(`cMaxSph${j}`, { max: p.maxSpheresPerStage });
+      templates.forEach((_, ti) => coef(`cMaxSph${j}`, `vY${j}_${ti}`, 1));
+    }
+  if (p?.sphereCost)
+    for (let j = 0; j < nStages; j++)
+      templates.forEach((_, ti) => {
+        const v = `vY${j}_${ti}`;
+        model.objective.set(v, (model.objective.get(v) ?? 0) + SCALE * p.sphereCost!);
+      });
+
   return { model, nStages, hasFinal };
 }
 
@@ -695,7 +830,14 @@ export function buildModel(input: SolveInput) {
  */
 function stableName(name: string, items: SynthSource[], templates: Template[]): string {
   const item = (i: string) => `item:${items[Number(i)]?.name ?? `#${i}`}`;
-  const tpl = (t: string) => `sphere:${templates[Number(t)]?.id ?? `#${t}`}`;
+  // A side weapon can have several recipes under one id (a cheaper one once an item it uses goes
+  // on sale): those are told apart by chapter and cost, or one's values would land on the other.
+  const tpl = (t: string) => {
+    const own = templates[Number(t)];
+    if (!own) return `sphere:#${t}`;
+    const shared = templates.some((o) => o !== own && o.id === own.id);
+    return `sphere:${own.id}${shared ? `@${own.chapter}:${own.abs}:${own.gilda}` : ""}`;
+  };
   let m: RegExpMatchArray | null;
   if ((m = name.match(/^vX(\d+)_(\d+)$/))) return `vX${m[1]}|${item(m[2])}`;
   if ((m = name.match(/^vY(\d+)_(\d+)$/))) return `vY${m[1]}|${tpl(m[2])}`;
@@ -724,7 +866,9 @@ export async function solveChain(input: SolveInput): Promise<SolveResult> {
   }
   const sol = await solveLp(model, {
     timeLimitSec: input.timeLimitSec,
-    mipGap: input.mipGap,
+    ...(input.mipAbsGap !== undefined
+      ? { mipGap: 0, mipAbsGap: input.mipAbsGap * SCALE }
+      : { mipGap: input.mipGap }),
     objectiveBound: input.objectiveBound === undefined ? undefined : input.objectiveBound * SCALE,
     ...(warm ? { start: warm } : {}),
   });
@@ -748,22 +892,26 @@ export async function solveChain(input: SolveInput): Promise<SolveResult> {
         for (let c = 0; c < n; c++) synths.push({ kind: "sphere", recipe: t.recipe });
         return;
       }
-      // Share the chosen items out over the copies, each unit to the copy with the most SP left.
-      const fills = Array.from({ length: n }, () => ({
-        sp: t.shell!.sp,
-        items: new Map<string, number>(),
-      }));
-      items.forEach((it, i) => {
-        for (let u = get(`vQ${j}_${ti}_${i}`); u > 0; u--) {
-          const copy = fills.reduce((a, b) => (b.sp > a.sp ? b : a));
-          copy.sp--;
-          copy.items.set(it.name, (copy.items.get(it.name) ?? 0) + 1);
-        }
-      });
+      // Share the chosen items out over the copies: one material as far as a copy takes it, the
+      // leftovers in one copy (fills.ts). Any split within the copies' SP and caps passes on at
+      // least what the model counted for the batch.
+      const sh = t.shell;
+      const fills = packFills(
+        n,
+        sh.sp,
+        Object.fromEntries(
+          STAT_KEYS.map((k) => [k, Math.max(0, sh.maxStats[k] - sh.stats[k])]),
+        ) as Stats,
+        items.map((it, i) => ({
+          name: it.name,
+          count: get(`vQ${j}_${ti}_${i}`),
+          gains: it.gains,
+        })),
+      );
       for (const fill of fills) {
         const recipe = structuredClone(t.recipe);
         const last = recipe.stages[recipe.stages.length - 1];
-        for (const [name, count] of fill.items) last.synths.push({ kind: "item", name, count });
+        for (const [name, count] of fill) last.synths.push({ kind: "item", name, count });
         synths.push({ kind: "sphere", recipe });
       }
     });

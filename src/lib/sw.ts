@@ -50,3 +50,76 @@ export async function registerServiceWorker(url: string) {
     });
   } catch {}
 }
+
+/** How "Update and reload" ended: a new version took over, there was none, or the check failed. */
+export type UpdateOutcome = "updated" | "current" | "unreachable";
+
+const OUTCOME_KEY = "dcc:update-outcome";
+
+/** Resolves once a worker has installed (true), or has been thrown away because it couldn't (false). */
+function settled(worker: ServiceWorker): Promise<boolean> {
+  return new Promise((resolve) => {
+    const check = () => {
+      if (worker.state === "installing") return;
+      worker.removeEventListener("statechange", check);
+      resolve(worker.state !== "redundant");
+    };
+    worker.addEventListener("statechange", check);
+    check();
+  });
+}
+
+/**
+ * Checks for a new version of the app now, lets it take over at once if there is one, and reloads
+ * the page; the outcome is kept for the reloaded page to show (`takeUpdateOutcome`). When the check
+ * itself fails (no connection, or the new version can't be fetched) nothing is reloaded.
+ */
+export async function updateAndReload(
+  container: ServiceWorkerContainer | undefined = navigator.serviceWorker,
+  reload: () => void = () => location.reload(),
+  remember: (outcome: UpdateOutcome) => void = (outcome) => {
+    try {
+      sessionStorage.setItem(OUTCOME_KEY, outcome);
+    } catch {}
+  },
+): Promise<UpdateOutcome> {
+  const done = (outcome: UpdateOutcome) => {
+    remember(outcome);
+    reload();
+    return outcome;
+  };
+  // Without a service worker (unsupported, or a dev server) the page itself is all there is.
+  const reg = await container?.getRegistration();
+  if (!container || !reg) return done("current");
+  try {
+    await reg.update();
+  } catch {
+    return "unreachable";
+  }
+  const next = reg.installing ?? reg.waiting;
+  if (!next) return done("current");
+  if (!(await settled(next))) return "unreachable";
+  // Nothing in charge yet: the new version takes over by itself.
+  if (!container.controller) return done("updated");
+  // The page reloads when the new version takes over (here, and in `registerServiceWorker`).
+  remember("updated");
+  const taken = new Promise<void>((resolve) => {
+    container.addEventListener("controllerchange", () => resolve(), { once: true });
+    setTimeout(resolve, 10_000);
+  });
+  (reg.waiting ?? next).postMessage({ type: "SKIP_WAITING" });
+  await taken;
+  reload();
+  return "updated";
+}
+
+/** The outcome of the update that reloaded this page, once (see `updateAndReload`). */
+export function takeUpdateOutcome(): UpdateOutcome | null {
+  try {
+    const v = sessionStorage.getItem(OUTCOME_KEY);
+    sessionStorage.removeItem(OUTCOME_KEY);
+    return v === "updated" || v === "current" ? v : null;
+  } catch {
+    return null;
+  }
+}

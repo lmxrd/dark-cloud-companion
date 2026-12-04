@@ -34,6 +34,7 @@ const pages = [
   "/db/people/rufio",
   "/settings",
   "/about",
+  "/help",
 ];
 
 test.describe("phone layout", () => {

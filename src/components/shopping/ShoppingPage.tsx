@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { useTranslations, type Translate } from "@/i18n";
-import { weaponGuides } from "@/lib/guide/builtin";
 import type { Guide } from "@/lib/guide/types";
 import type { ShoppingGoal } from "@/lib/profiles";
 import {
@@ -141,7 +140,8 @@ function buildCatalog(t: Translate, own: Guide[]): CatalogEntry[] {
         .join(" · "),
       goal: { kind: "georama", name: p.name },
     });
-  for (const g of [...weaponGuides, ...own]) {
+  // Built-in plans are started first: a goal follows the profile's own copy.
+  for (const g of own) {
     const steps = g.steps.filter((s) => stepNeedsItems(s));
     if (!steps.length) continue;
     out.push({

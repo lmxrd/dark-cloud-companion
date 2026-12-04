@@ -10,11 +10,11 @@
 //              spheres, ABS and gilda (plus grindShare more) allow it, weapons on the way levelled to
 //              at most levelCap (the last to finalLevelCap), abilities from spheres along the way
 //              (delayCost: ABS a chapter's delay per stage is worth). story = optimise the whole
-//              build first, then wait for the story's ABS; earliest = finish in the earliest chapter
-//              possible, grinding what's missing.
-//   itemPool   cheap = the everyday +2 items (default: Conda's Goods and Antidote Drink), crystals = plus
-//              the crystals, all = anything sold.
-//   route      a fixed build-up route (first weapon … target) instead of the cheapest found.
+//              build first, then wait for the story's ABS.
+//   itemPool   cheap = the everyday +2 items (default: Conda's Goods, Antidote Drink and, for Attack,
+//              Knight Boots), crystals = plus the crystals, all = anything sold.
+//   route      a fixed build-up route (first weapon … target) instead of the cheapest found; on a
+//              group, for all its variants.
 //   goal       max = maxed stats, reach = just get the weapon.
 //   abilities  carried by the finished weapon, added where the chain doesn't provide them; set to
 //              [] for none.
@@ -28,8 +28,26 @@
 // given when it is first generated and kept when it is re-generated (see plan-files.ts).
 import type { PlansConfigInput } from "./plans-config.ts";
 
-/** Every Balanced plan: a stat floor rising along the chain (30% → 80%), up to 15 minutes a solve. */
-const BALANCED = { risingFloor: true, timeLimitSec: 900 } as const;
+/**
+ * Every Balanced plan: a stat floor rising along the chain (30% → 80%), finished by chapter 7 (where
+ * every final weapon's last build-up unlocks), up to 5 minutes a part (most take under one).
+ */
+const BALANCED = { risingFloor: true, finishBy: 7, timeLimitSec: 300 } as const;
+
+/**
+ * Every Earliest plan, as strong as possible as early as possible: on its weapon's route, every
+ * step when it unlocks, every weapon at its maximum before the next build-up (as far as the next
+ * one holds the stats), grinding as much ABS and gilda as it takes.
+ */
+const EARLIEST = {
+  id: "earliest",
+  objective: "abs",
+  flow: "progression",
+  label: "Earliest",
+  earliestSteps: true,
+  finishBy: 7,
+  timeLimitSec: 300,
+} as const;
 
 export const plansConfig = {
   defaults: {
@@ -40,9 +58,21 @@ export const plansConfig = {
   },
   groups: [
     {
-      // One plan per final weapon that follows the story, like the weapon guide's recipes, each on
-      // the guide's route.
+      // Two plans per final weapon that follow the story on one route, like the weapon guide's
+      // recipes: Balanced and Earliest.
       targets: ["island-king"],
+      // A route test beat the weapon guide's "evil sword" route (Bone Rapier → Evilcise → …
+      // → Griffon Fork) by 12% in story cost, at the same ABS: one of the longest chains.
+      route: [
+        "long-sword",
+        "broad-sword",
+        "sax",
+        "brave-ark",
+        "rulers-sword",
+        "cross-heinder",
+        "sword-of-zeus",
+        "island-king",
+      ],
       variants: [
         {
           id: "balanced",
@@ -50,23 +80,23 @@ export const plansConfig = {
           flow: "progression",
           label: "Balanced",
           ...BALANCED,
-          // A route test beat the weapon guide's "evil sword" route (Bone Rapier → Evilcise → …
-          // → Griffon Fork) by 12% in story cost, at the same ABS: one of the longest chains.
-          route: [
-            "long-sword",
-            "broad-sword",
-            "sax",
-            "brave-ark",
-            "rulers-sword",
-            "cross-heinder",
-            "sword-of-zeus",
-            "island-king",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
       targets: ["grade-zero"],
+      // The weapon guide's Grade Zero route (recipe 7.2).
+      route: [
+        "battle-wrench",
+        "true-battle-wrench",
+        "drill-wrench",
+        "smash-wrench",
+        "stinger-wrench",
+        "poison-wrench",
+        "sigma-breaker",
+        "grade-zero",
+      ],
       variants: [
         {
           id: "balanced",
@@ -74,22 +104,23 @@ export const plansConfig = {
           flow: "progression",
           label: "Balanced",
           ...BALANCED,
-          // The weapon guide's Grade Zero route (recipe 7.2).
-          route: [
-            "battle-wrench",
-            "true-battle-wrench",
-            "drill-wrench",
-            "smash-wrench",
-            "stinger-wrench",
-            "poison-wrench",
-            "sigma-breaker",
-            "grade-zero",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
       targets: ["legend"],
+      // The weapon guide's LEGEND route (recipe 7.6): through the hammers.
+      route: [
+        "battle-wrench",
+        "true-battle-wrench",
+        "drill-wrench",
+        "smash-wrench",
+        "cubic-hammer",
+        "digi-hammer",
+        "heavy-hammer",
+        "legend",
+      ],
       variants: [
         {
           id: "balanced",
@@ -99,22 +130,22 @@ export const plansConfig = {
           ...BALANCED,
           // +5 before each build-up: more SP along the way, less ABS farming on the last weapon.
           buildUpLevel: 5,
-          // The weapon guide's LEGEND route (recipe 7.6): through the hammers.
-          route: [
-            "battle-wrench",
-            "true-battle-wrench",
-            "drill-wrench",
-            "smash-wrench",
-            "cubic-hammer",
-            "digi-hammer",
-            "heavy-hammer",
-            "legend",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
       targets: ["supernova"],
+      // The weapon guide's Supernova route (recipe 7.3).
+      route: [
+        "classic-gun",
+        "trumpet-gun",
+        "bell-trigger",
+        "magic-gun",
+        "question-shooter",
+        "steal-gun",
+        "supernova",
+      ],
       variants: [
         {
           id: "balanced",
@@ -124,21 +155,21 @@ export const plansConfig = {
           ...BALANCED,
           // +5 before each build-up: more SP along the way, less ABS farming on the last weapon.
           buildUpLevel: 5,
-          // The weapon guide's Supernova route (recipe 7.3).
-          route: [
-            "classic-gun",
-            "trumpet-gun",
-            "bell-trigger",
-            "magic-gun",
-            "question-shooter",
-            "steal-gun",
-            "supernova",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
       targets: ["griffon-fork"],
+      // The weapon guide's Griffon Fork route (recipe 7.4).
+      route: [
+        "bone-rapier",
+        "evilcise",
+        "drain-seeker",
+        "sargatanas",
+        "dark-excalibur",
+        "griffon-fork",
+      ],
       variants: [
         {
           id: "balanced",
@@ -146,20 +177,22 @@ export const plansConfig = {
           flow: "progression",
           label: "Balanced",
           ...BALANCED,
-          // The weapon guide's Griffon Fork route (recipe 7.4).
-          route: [
-            "bone-rapier",
-            "evilcise",
-            "drain-seeker",
-            "sargatanas",
-            "dark-excalibur",
-            "griffon-fork",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
       targets: ["five-star-armlet"],
+      // The weapon guide's Five-Star Armlet route (recipe 7.5).
+      route: [
+        "magic-brassard",
+        "bandit-brassard",
+        "thorn-armlet",
+        "pocklekul",
+        "moon-armlet",
+        "star-armlet",
+        "five-star-armlet",
+      ],
       variants: [
         {
           id: "balanced",
@@ -171,21 +204,22 @@ export const plansConfig = {
           prepareSpheres: true,
           // +5 before each build-up: more SP along the way, less ABS farming on the last weapon.
           buildUpLevel: 5,
-          // The weapon guide's Five-Star Armlet route (recipe 7.5).
-          route: [
-            "magic-brassard",
-            "bandit-brassard",
-            "thorn-armlet",
-            "pocklekul",
-            "moon-armlet",
-            "star-armlet",
-            "five-star-armlet",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
       targets: ["dark-cloud"],
+      // The weapon guide's Dark Cloud route (recipe 7.8).
+      route: [
+        "baselard",
+        "broad-sword",
+        "kitchen-knife",
+        "serpent-slicer",
+        "tsukikage",
+        "ama-no-murakumo",
+        "dark-cloud",
+      ],
       variants: [
         {
           id: "balanced",
@@ -193,21 +227,24 @@ export const plansConfig = {
           flow: "progression",
           label: "Balanced",
           ...BALANCED,
-          // The weapon guide's Dark Cloud route (recipe 7.8).
-          route: [
-            "baselard",
-            "broad-sword",
-            "kitchen-knife",
-            "serpent-slicer",
-            "tsukikage",
-            "ama-no-murakumo",
-            "dark-cloud",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
       targets: ["love"],
+      // No guide recipe: the best of a route test over every chain (23% under the next best
+      // tried), through Thorn Armlet for ABS Up in chapter 3.
+      route: [
+        "magic-brassard",
+        "bandit-brassard",
+        "thorn-armlet",
+        "pocklekul",
+        "athenas-armlet",
+        "sun-armlet",
+        "mobius-bangle",
+        "love",
+      ],
       variants: [
         {
           id: "balanced",
@@ -215,23 +252,22 @@ export const plansConfig = {
           flow: "progression",
           label: "Balanced",
           ...BALANCED,
-          // No guide recipe: the best of a route test over every chain (23% under the next best
-          // tried), through Thorn Armlet for ABS Up in chapter 3.
-          route: [
-            "magic-brassard",
-            "bandit-brassard",
-            "thorn-armlet",
-            "pocklekul",
-            "athenas-armlet",
-            "sun-armlet",
-            "mobius-bangle",
-            "love",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
       targets: ["last-resort"],
+      // No guide recipe: the cheapest route the planner found (pinned for stable regeneration).
+      route: [
+        "classic-gun",
+        "trumpet-gun",
+        "grenade-launcher",
+        "dark-viper",
+        "soul-breaker",
+        "desperado",
+        "last-resort",
+      ],
       variants: [
         {
           id: "balanced",
@@ -239,21 +275,21 @@ export const plansConfig = {
           flow: "progression",
           label: "Balanced",
           ...BALANCED,
-          // No guide recipe: the cheapest route the planner found (pinned for stable regeneration).
-          route: [
-            "classic-gun",
-            "trumpet-gun",
-            "grenade-launcher",
-            "dark-viper",
-            "soul-breaker",
-            "desperado",
-            "last-resort",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
       targets: ["sigma-bazooka"],
+      // No guide recipe: the cheapest route the planner found (pinned for stable regeneration).
+      route: [
+        "classic-gun",
+        "trumpet-gun",
+        "grenade-launcher",
+        "dark-viper",
+        "twin-buster",
+        "sigma-bazooka",
+      ],
       variants: [
         {
           id: "balanced",
@@ -261,76 +297,43 @@ export const plansConfig = {
           flow: "progression",
           label: "Balanced",
           ...BALANCED,
-          // No guide recipe: the cheapest route the planner found (pinned for stable regeneration).
-          route: [
-            "classic-gun",
-            "trumpet-gun",
-            "grenade-launcher",
-            "dark-viper",
-            "twin-buster",
-            "sigma-bazooka",
-          ],
         },
+        EARLIEST,
       ],
     },
     {
-      // Flamingo, the best Spheda club: no guide recipe, so the route is searched.
+      // Flamingo, the best Spheda club, and a special case: the plan is about the best way from a
+      // starter club to a maxed Flamingo, not about a weapon used through the story. So the start
+      // needn't be had by chapter 2 (Swan can be invented there, Turkey from chapter 4; the club
+      // given in chapter 3 is not taken as owned) and the route is searched.
       targets: ["flamingo"],
       variants: [
-        { id: "balanced", objective: "abs", flow: "progression", label: "Balanced", ...BALANCED },
+        // No plan finishes Flamingo before chapter 5 (measured: by chapter 4 there is none).
         {
-          id: "earliest",
+          id: "balanced",
           objective: "abs",
           flow: "progression",
-          label: "Earliest",
-          earliestSteps: true,
-          // Every step at its unlock makes these slow to solve already (20–80 minutes a run).
-          timeLimitSec: 120,
+          label: "Balanced",
+          ...BALANCED,
+          startBy: 8,
+          finishBy: 5,
         },
+        { ...EARLIEST, startBy: 8, finishBy: 5 },
       ],
     },
     {
-      // Gilda max for each starred weapon: the best path no matter the cost, without the story
-      // rules (any gilda, every item on sale as of chapter 7).
+      // Gilda max for each starred weapon: the best path to the maxed weapon when money is no
+      // object. It does not follow the story: everything is unlocked, as in chapter 8, where the
+      // ability coins and the gems are sold. Any gilda, every item on sale; the least ABS.
       targets: ["finals"],
       variants: [
         {
           id: "gilda-max",
           objective: "abs",
           label: "Gilda max",
-          // The best path no matter the cost: no story rules, any gilda, every item on sale as of
-          // chapter 7 (gems and coins too); the least ABS.
-          maxChapter: 7,
+          maxChapter: 8,
           itemPool: "all",
           anyGilda: true,
-          timeLimitSec: 120,
-        },
-      ],
-    },
-    {
-      // Every step as soon as the story unlocks it, grinding as much ABS as it takes, with the
-      // Story rules otherwise (items and gilda by chapter, no items straight on the weapon early).
-      // The route is searched.
-      targets: [
-        "island-king",
-        "love",
-        "grade-zero",
-        "legend",
-        "supernova",
-        "last-resort",
-        "sigma-bazooka",
-        "dark-cloud",
-        "griffon-fork",
-        "five-star-armlet",
-      ],
-      variants: [
-        {
-          id: "earliest",
-          objective: "abs",
-          flow: "progression",
-          label: "Earliest",
-          earliestSteps: true,
-          // Every step at its unlock makes these slow to solve already (20–80 minutes a run).
           timeLimitSec: 120,
         },
       ],

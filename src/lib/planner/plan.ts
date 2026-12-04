@@ -1,6 +1,6 @@
 // Top-level planner: enumerates build-up chains from the start weapon to the target, ranks them with the
 // LP relaxation, solves the best few exactly, and verifies the winner with the rule-checking simulator.
-import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
+import { STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
 import { core } from "@/lib/gamedata";
 import {
   addAbilities as mergeAbilities,
@@ -17,7 +17,7 @@ import {
   type SolveResult,
   type Template,
 } from "./solve";
-import { ancestorsOf, rootWeaponIds } from "./graph";
+import { ancestorsOf } from "./graph";
 import {
   acquisitionOptions,
   coinChapter,
@@ -51,7 +51,10 @@ export interface PlanRequest {
   allowFound?: boolean;
   /** Optional cap on gilda spent on items and sphere weapons. */
   maxGilda?: number;
-  /** Abilities the finished weapon should carry, added at the end where the chain doesn't provide them. */
+  /**
+   * Abilities the finished weapon should carry where the chain doesn't provide them: following the
+   * story the model places their spheres itself, otherwise they are added at the end.
+   */
   abilities?: AbilityId[];
   /** Where those abilities come from (default `spheres`); see {@link AbilitySource}. */
   abilitySource?: AbilitySource;
@@ -71,6 +74,25 @@ export interface PlanRequest {
   itemPool?: ItemPool;
   /** Follow the story: see {@link ProgressionOptions}. */
   progression?: ProgressionOptions;
+  /** This request is one part of a story plan solved in parts (see `parts.ts`). */
+  part?: PlanPart;
+}
+
+/**
+ * Where a part sits in a plan solved in parts. A part runs from one weapon of the whole route to a
+ * later one (`PlanRequest.route` is that stretch) and starts from the weapon as the parts before
+ * left it; all but the last only reach their end weapon.
+ */
+export interface PlanPart {
+  /** The whole route, and the index in it of this part's first weapon. */
+  route: string[];
+  index: number;
+  /** Stages in the parts before this one and in the whole plan, for the terms that go by position. */
+  stagesBefore: number;
+  stagesTotal: number;
+  /** ABS and gilda the parts before spent, and the chapter they ended in. */
+  spent: { abs: number; gilda: number };
+  chapter: number;
 }
 
 /**
@@ -83,8 +105,10 @@ export interface PlanRequest {
 export interface ProgressionOptions {
   /** Grinding allowed on top of what the story pays by a chapter, as a share of it (e.g. 0.2). */
   grindShare: number;
-  /** The ABS grind allowance instead of `grindShare` (gilda keeps `grindShare`). */
+  /** The ABS grind allowance instead of `grindShare`. */
   absGrindShare?: number;
+  /** The gilda farming allowance instead of `grindShare`. */
+  gildaGrindShare?: number;
   /** ABS (in objective units) worth avoiding to have every stage one chapter earlier. */
   delayCost: number;
   levelCap: number;
@@ -99,6 +123,20 @@ export interface ProgressionOptions {
   mainItemCost?: number;
   /** See `Progression.mainItemCostLast`. */
   mainItemCostLast?: number;
+  /** See `Progression.sphereCost` (0: off). */
+  sphereCost?: number;
+  /** See `Progression.maxSpheresPerStage` (0: off). */
+  maxSpheresPerStage?: number;
+  /**
+   * Cost (in objective units) of a gilda spent in chapter 4; in other chapters it counts by what a
+   * gilda is worth there (`gildaWeights`). 0 or unset: off.
+   */
+  gildaCost?: number;
+  /**
+   * The plan must be finished by this chapter (a rule, not a cost). Nothing a final weapon needs
+   * waits for chapter 8, where ABS and gilda are only cheaper to come by.
+   */
+  finishBy?: number;
   /** See `Progression.statFloor` (0: off). */
   statFloor?: number;
   /** See `Progression.statFloorCost`. */
@@ -108,6 +146,8 @@ export interface ProgressionOptions {
   minStatFloorCost?: number;
   /** See `Progression.risingFloor`. */
   risingFloor?: { from: number; to: number; gap: number };
+  /** See `Progression.floorWithinNext`. */
+  floorWithinNext?: boolean;
   /**
    * Cost per chapter of the first sphere bringing a wanted ability (see
    * `Progression.earlyAbilityCosts`): `keyAbilityCost` for `keyAbilities`, `abilityCost` for the rest.
@@ -138,6 +178,23 @@ export const ABS_PER_FLOOR: number[] = (() => {
   }
   return perSection;
 })();
+/** Gilda a gilda-paying floor or fight pays on average in each chapter (index 1…8). */
+export const GILDA_PER_FLOOR: number[] = (() => {
+  const perSection = Array<number>(9).fill(0);
+  for (let c = 1; c <= 8; c++) {
+    const paying = core.sections.filter((s) => s.chapterNumber === c && (s.gilda ?? 0) > 0);
+    perSection[c] = paying.reduce((n, s) => n + (s.gilda ?? 0), 0) / Math.max(1, paying.length);
+  }
+  return perSection;
+})();
+/**
+ * What a gilda is worth in each chapter (index 1…8), relative to chapter 4: the inverse of what a
+ * gilda-paying floor or fight pays there on average (about 270 in chapter 2, 930 in chapter 4,
+ * 2,100 in chapter 7). A few hundred gilda are a lot early on; a few thousand late are not.
+ */
+export const gildaWeights: number[] = GILDA_PER_FLOOR.map((v, c) =>
+  c === 0 || !v ? 1 : GILDA_PER_FLOOR[4] / v,
+);
 /**
  * How hard an ABS is to earn in each chapter (index 1…8), relative to chapter 4: the inverse of the
  * ABS an ABS-paying floor or fight pays there on average (about 230 in chapter 2, 1,100 in chapter
@@ -153,13 +210,16 @@ export const effortWeights: number[] = ABS_PER_FLOOR.map((v, c) =>
  */
 export const STORY_RULES = {
   grindShare: 0.3,
-  delayCost: 40000,
-  levelCap: 10,
+  delayCost: 20000,
+  levelCap: 7,
   finalLevelCap: 15,
   startBy: 2,
-  effortPower: 0.5,
-  earlyStatBonus: 2,
-  lostStatCost: 5,
+  effortPower: 1,
+  earlyStatBonus: 0.5,
+  lostStatCost: 30,
+  sphereCost: 500,
+  maxSpheresPerStage: 3,
+  gildaCost: 0.5,
   mainItemCost: 1000,
   mainItemCostLast: 30,
   statFloor: 0.5,
@@ -178,32 +238,89 @@ export const STORY_RULES = {
 export interface StoryChoices {
   buildUpLevel?: number;
   /**
-   * The Earliest plans: every step in the chapter it unlocks (a delay costs far more than any ABS),
-   * grinding as much ABS as it takes; gilda keeps the grind allowance.
+   * The Earliest plans, as strong as possible as early as possible: every step in the chapter it
+   * unlocks (a delay costs far more than any ABS), every weapon left at its maximum as far as the
+   * next one holds it, grinding as much ABS and farming as much gilda as it takes.
    */
   earliestSteps?: boolean;
   /** A stat floor rising along the chain (30% → 80%, minimum 10 points lower) instead of a flat one. */
   risingFloor?: boolean;
 }
 
-/** "As much as it takes": an ABS grind allowance far beyond any plan's needs. */
+/** "As much as it takes": a grind allowance far beyond any plan's needs. */
 export const UNLIMITED_GRIND = 1000;
 /** The rising stat floor: 30% on the first weapon to 80% on the one before the final, minimum 10 points lower. */
 export const RISING_FLOOR = { from: 0.3, to: 0.8, gap: 0.1 };
 /** The Earliest plans' delay cost: a chapter's delay outweighs any plan's whole ABS. */
 export const EARLIEST_DELAY_COST = 1_000_000;
+/**
+ * The Earliest plans' cost per sphere. With no limit on ABS and no cap on spheres, the cost is all
+ * that weighs a side weapon against a handful of items: at the story's 500, ABS late in the game
+ * (cheap by effort) turned into piles of small spheres (Island King's last step: 17 side weapons
+ * instead of 3 and 57 Knight Boots, 13,000 more ABS for the same effort).
+ */
+export const EARLIEST_SPHERE_COST = 1500;
 
 /** The story rules with a plan's choices. */
 export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
   return {
     ...STORY_RULES,
     buildUpLevel: c.buildUpLevel ?? 4,
-    ...(c.risingFloor ? { risingFloor: RISING_FLOOR } : {}),
-    // Earliest: speed first, so no 40% minimum (only the cheap 50% target).
+    ...(c.risingFloor && !c.earliestSteps ? { risingFloor: RISING_FLOOR } : {}),
+    // Earliest: every weapon at its maximum before the next build-up, except what the build-up
+    // would cut, whatever the grinding, and as many spheres in a step as it takes (each costing
+    // more instead). The one floor is the rule, so no second, lower one.
     ...(c.earliestSteps
-      ? { absGrindShare: UNLIMITED_GRIND, delayCost: EARLIEST_DELAY_COST, minStatFloor: 0 }
+      ? {
+          absGrindShare: UNLIMITED_GRIND,
+          gildaGrindShare: UNLIMITED_GRIND,
+          delayCost: EARLIEST_DELAY_COST,
+          statFloor: 1,
+          floorWithinNext: true,
+          minStatFloor: 0,
+          maxSpheresPerStage: 0,
+          sphereCost: EARLIEST_SPHERE_COST,
+        }
       : {}),
   };
+}
+
+/** The chapter by which the enemies a weapon's build-up needs have been met. */
+const killChapter = (id: string) =>
+  Math.max(1, ...getWeapon(id).requiresKills.map((e) => enemyChapter.get(e) ?? 8));
+
+/** With the support allies' SP bonus, the chapter they can be recruited in (no work before it). */
+export const alliesFrom = (spBonus: number) =>
+  spBonus ? Math.max(1, ...[...supportAllyByType.values()].map((a) => a.chapter)) : 1;
+
+/**
+ * The stages of a story plan along `route`, with the chapter each unlocks in. A stage ends with the
+ * build-up into the next weapon, so it can't be done before that weapon's kills. When a build-up is
+ * locked until a later chapter than the weapon is had in, the weapon gets an in-between stage first
+ * (a stage on the same weapon, no build-up), so it is strengthened while the story catches up
+ * instead of waiting idle. With `reach` the last weapon is only reached: it gets no stage, and
+ * closes the chain.
+ */
+export function storyStages(
+  route: string[],
+  startChapter: number,
+  reach = false,
+): { chain: string[]; stageUnlock: number[] } {
+  const chain: string[] = [];
+  const stageUnlock: number[] = [];
+  let obtained = startChapter;
+  for (let j = 0; j < (reach ? route.length - 1 : route.length); j++) {
+    const unlock = Math.max(obtained, killChapter(route[Math.min(j + 1, route.length - 1)]));
+    if (unlock - obtained >= 1) {
+      chain.push(route[j]);
+      stageUnlock.push(obtained);
+    }
+    chain.push(route[j]);
+    stageUnlock.push(unlock);
+    obtained = unlock;
+  }
+  if (reach) chain.push(route[route.length - 1]);
+  return { chain, stageUnlock };
 }
 
 /** Each wanted ability's early cost per chapter (see `ProgressionOptions.keyAbilities`). */
@@ -289,22 +406,28 @@ export interface PlanResult {
   simulation?: SimulationResult & { state: WeaponState };
   alternatives: ChainOutcome[];
   message?: string;
-  /** How the winning start weapon was obtained; roots are "have". Its price is in the plan's cost. */
+  /** How the winning start weapon was obtained ("have" only for an explicit start). Its price is in the plan's cost. */
   acquire?: Acquire;
   /** Requested abilities that could not be provided (coin not yet available, or SP ran out). */
   abilitiesMissing?: AbilityId[];
+  /**
+   * Stats the finished weapon is still short of the goal in. The model's estimate of what spheres
+   * pass on can leave it a point or two under even after the retry with a wider margin and the
+   * top-up with items; the plan is still returned, and says so.
+   */
+  statsShort?: StatKey[];
   /** With `progression`: the chapter each stage is done in. */
   stageChapters?: number[];
 }
 
 const enemyChapter = new Map(weaponData.killEnemies.map((e) => [e.name, e.chapter ?? 8]));
 
-/** Gilda needed to obtain a weapon through an acquire (roots cost nothing). */
-const acquireGilda = (a: Acquire) =>
+/** Gilda needed to obtain a weapon through an acquire (an explicit start costs nothing). */
+export const acquireGilda = (a: Acquire) =>
   a.kind === "shop" ? a.price : a.kind === "invent" ? a.gilda : 0;
 
-/** Player actions needed before the weapon can be worked on (roots are already owned). */
-const acquireSteps = (a: Acquire) => (a.kind === "have" ? 0 : 1);
+/** Player actions needed before the weapon can be worked on (an explicit start is already owned). */
+export const acquireSteps = (a: Acquire) => (a.kind === "have" ? 0 : 1);
 
 /** Acquisition cost added to an LP bound or simulated cost, in `SolveResult.value` units. */
 function acquireOffset(a: Acquire, objective: Objective): number {
@@ -316,25 +439,30 @@ function acquireOffset(a: Acquire, objective: Objective): number {
 
 export interface StartOption {
   weaponId: string;
-  /** How the weapon is obtained: roots are assumed owned, others are bought or invented. */
+  /** How the weapon is obtained: bought or invented. */
   acquire: Acquire;
 }
 
 /**
- * Every weapon the optimal-start search may begin from: the target's build-up roots (assumed already
- * owned, like Max's starting wrench) plus every ancestor that can be bought or invented by
- * `maxChapter`, each with its cheapest available acquisition. The target itself counts when it is
- * acquirable, so buying it outright can win.
+ * Every weapon the optimal-start search may begin from: every weapon in the target's build-up line
+ * that can be bought or invented by `maxChapter`, each with its cheapest available acquisition.
+ * Starting equipment and one-off rewards are never assumed owned (the starting weapon may be long
+ * gone, sold or built up); a plan that should begin from one gives it as its explicit start. The
+ * target itself counts when it is acquirable, so buying it outright can win. With `startBy` (story
+ * plans: the weapon must be had early) the cheapest acquisition by that chapter counts, so a weapon
+ * that is cheaper in a later shop but can be invented in time is still a start (Bell Trigger: 400
+ * gilda in a chapter 3 shop, 620 invented in chapter 2).
  */
-export function startOptions(targetId: string, maxChapter: number): StartOption[] {
+export function startOptions(
+  targetId: string,
+  maxChapter: number,
+  startBy = maxChapter,
+): StartOption[] {
   const out: StartOption[] = [];
+  const latest = Math.min(maxChapter, startBy);
   for (const id of ancestorsOf(targetId)) {
-    if (rootWeaponIds.has(id)) {
-      out.push({ weaponId: id, acquire: { kind: "have" } });
-      continue;
-    }
     const best = acquisitionOptions(id)
-      .filter((a) => a.kind !== "have" && a.chapter <= maxChapter)
+      .filter((a) => a.kind !== "have" && a.chapter <= latest)
       .reduce<Acquire | undefined>(
         (best, a) => (!best || acquireGilda(a) < acquireGilda(best) ? a : best),
         undefined,
@@ -382,6 +510,14 @@ export function rankChains<C extends { state: { weaponId: string } }>(
  * so a sub-1% difference is not player-visible.
  */
 const EXACT_GAP = 0.01;
+/**
+ * The gap accepted when following the story, in objective units (ABS-equivalents). A story plan's
+ * objective is mostly chapter delay and ability terms, so 1% of it is thousands of ABS (Island
+ * King: about 3,400, 8% of the plan's ABS), and two settings a few percent apart could not be told
+ * apart. Measured on Island King and LEGEND solved in parts: within 1% 86–106 s a plan; within
+ * 1,000 units 128–238 s and 600–2,100 ABS less; within 250 units 330–402 s and about the same ABS.
+ */
+const STORY_GAP = 500;
 
 /** All build-up chains start→target whose kill requirements are reachable by `maxChapter`. */
 export function findChains(
@@ -405,6 +541,19 @@ export function findChains(
   };
   walk(startId, [startId]);
   return out;
+}
+
+/** Whether `route` is a build-up chain to `targetId` whose kill requirements are met by `maxChapter`. */
+export function isRoute(route: string[], targetId: string, maxChapter: number): boolean {
+  if (route.at(-1) !== targetId) return false;
+  return route.every((id, i) => {
+    if (i === 0) return true;
+    const w = getWeapon(id);
+    return (
+      getWeapon(route[i - 1]).buildsUpTo.includes(id) &&
+      w.requiresKills.every((e) => (enemyChapter.get(e) ?? 8) <= maxChapter)
+    );
+  });
 }
 
 /** Spheres usable for the abilities: available by then and carrying nothing that cancels a wanted one. */
@@ -611,12 +760,14 @@ function topUpFinal(
 /** The top-up may level the finished weapon for SP, up to this level. */
 const TOP_UP_MAX_LEVEL = 5;
 
-/** Whether the finished weapon falls short of the stats the goal asks for. */
-function finalShort(state: WeaponState, goal: Partial<Stats> | undefined): boolean {
-  if (!goal) return false;
+/** The stats in which the finished weapon falls short of what the goal asks for. */
+function shortStats(state: WeaponState, goal: Partial<Stats> | undefined): StatKey[] {
+  if (!goal) return [];
   const weapon = getWeapon(state.weaponId);
-  return STAT_KEYS.some((k) => state.stats[k] < Math.min(goal[k] ?? 0, weapon.maxStats[k]));
+  return STAT_KEYS.filter((k) => state.stats[k] < Math.min(goal[k] ?? 0, weapon.maxStats[k]));
 }
+const finalShort = (state: WeaponState, goal: Partial<Stats> | undefined) =>
+  shortStats(state, goal).length > 0;
 
 /** A sphere recipe and the abilities its sphere passes on (from +5). */
 interface AbilitySphere {
@@ -648,7 +799,7 @@ export async function planPath(
 
   // Candidate starts: the given start, or every acquirable weapon in the target's build-up line.
   let candidates: Candidate[] = req.optimalStart
-    ? startOptions(req.targetId, req.maxChapter).map((o) => ({
+    ? startOptions(req.targetId, req.maxChapter, req.progression?.startBy).map((o) => ({
         state: freshState(getWeapon(o.weaponId)),
         acquire: o.acquire,
       }))
@@ -664,18 +815,23 @@ export async function planPath(
       (c) => c.acquire.kind === "have" || c.acquire.chapter <= startBy,
     );
 
-  const pairs = rankChains(
-    req.optimalStart ? candidates : candidates.slice(0, 1),
-    req.targetId,
-    req.maxChapter,
-    !!req.optimalStart,
-  );
-  if (req.route) {
-    const route = req.route.join(">");
-    const only = pairs.filter((p) => p.chain.join(">") === route);
-    pairs.length = 0;
-    pairs.push(...only);
-  }
+  // A given route is checked on its own: searched for among the chains it could fall outside
+  // their caps (40 found, 12 kept per start) and be dropped without a word.
+  const routeStart = req.route
+    ? (req.optimalStart ? candidates : candidates.slice(0, 1)).find(
+        (c) => c.state.weaponId === req.route![0],
+      )
+    : undefined;
+  const pairs = req.route
+    ? routeStart && isRoute(req.route, req.targetId, req.maxChapter)
+      ? [{ candidate: routeStart, chain: req.route }]
+      : []
+    : rankChains(
+        req.optimalStart ? candidates : candidates.slice(0, 1),
+        req.targetId,
+        req.maxChapter,
+        !!req.optimalStart,
+      );
   if (!pairs.length)
     return {
       status: "no-path",
@@ -736,43 +892,34 @@ export async function planPath(
   });
 
   /** Story constraints and sphere abilities for one chain (see ProgressionOptions). */
+  const part = req.part;
+  const lastPart = !part || part.index + (req.route?.length ?? 0) >= part.route.length;
+  const lastChapter = Math.min(req.maxChapter, prog?.finishBy ?? 8);
   const progressionFor = (c: Candidate, route: string[]) => {
     if (!prog) return {};
     // With the support allies' SP bonus, no work before they can be recruited (chapter 2): the
     // levels counted with +1 SP would otherwise be done without them. ABS from before still counts.
-    const alliesFrom = req.spBonus
-      ? Math.max(1, ...[...supportAllyByType.values()].map((a) => a.chapter))
-      : 1;
-    const startChapter = Math.max(alliesFrom, c.acquire.kind === "have" ? 1 : c.acquire.chapter);
-    // A stage ends with the build-up to the next weapon: it can't be done before its kills.
-    const killChapter = (id: string) =>
-      Math.max(1, ...getWeapon(id).requiresKills.map((e) => enemyChapter.get(e) ?? 8));
-    const routeStages = req.goal.kind === "reach" ? route.length - 1 : route.length;
-    // When a build-up is locked until a later chapter than the weapon is obtained in, the weapon gets
-    // an in-between stage first (a stage on the same weapon, no build-up), so it is strengthened
-    // while the story catches up instead of waiting idle.
-    const chain: string[] = [];
-    const stageUnlock: number[] = [];
-    let obtained = startChapter;
-    for (let j = 0; j < routeStages; j++) {
-      const unlock = Math.max(obtained, killChapter(route[Math.min(j + 1, route.length - 1)]));
-      if (unlock - obtained >= 1) {
-        chain.push(route[j]);
-        stageUnlock.push(obtained);
-      }
-      chain.push(route[j]);
-      stageUnlock.push(unlock);
-      obtained = unlock;
-    }
-    if (req.goal.kind === "reach") chain.push(route[route.length - 1]);
+    // A later part of a plan solved in parts starts where the part before ended.
+    const startChapter = Math.max(
+      alliesFrom(req.spBonus),
+      c.acquire.kind === "have" ? 1 : c.acquire.chapter,
+      part?.chapter ?? 1,
+    );
+    const { chain, stageUnlock } = storyStages(route, startChapter, req.goal.kind === "reach");
     const nStages = stageUnlock.length;
     // Abilities the chain's own weapons bring (build-ups merge them in) need no sphere. A sphere
     // must come on or after the last weapon that brings the opposite (that build-up would cancel
     // it), and if the opposite is still there, a first sphere only cancels it: two are needed.
     let carried = c.state.abilities;
     for (const id of chain.slice(1)) carried = mergeAbilities(carried, getWeapon(id).abilities);
+    // A part doesn't take an ability that a weapon later on the whole route would cancel: it
+    // waits for the part with that weapon.
+    const later = part
+      ? part.route.slice(part.index + route.length).flatMap((id) => getWeapon(id).abilities)
+      : [];
     const sphereAbilities = wanted
       .filter((a) => !carried.includes(a) && templates.some((t) => t.abilities?.includes(a)))
+      .filter((a) => !(OPPOSITES[a] && later.includes(OPPOSITES[a]!)))
       .map((ability) => {
         const opposite = OPPOSITES[ability];
         let fromStage = 0;
@@ -791,12 +938,30 @@ export async function planPath(
       storyAbs: storyTotals.abs,
       storyGilda: storyTotals.gilda,
       grindAbs: storyTotals.abs.map((v) => Math.round(v * (prog.absGrindShare ?? prog.grindShare))),
-      grindGilda: storyTotals.gilda.map((v) => Math.round(v * prog.grindShare)),
-      spentGilda: acquireGilda(c.acquire),
+      grindGilda: storyTotals.gilda.map((v) =>
+        Math.round(v * (prog.gildaGrindShare ?? prog.grindShare)),
+      ),
+      spentGilda: acquireGilda(c.acquire) + (part?.spent.gilda ?? 0),
       delayCost: prog.delayCost,
       itemChapter: items.map((it) => it.fromChapter ?? 1),
-      firstStageWindow: 0,
-      ...(req.maxChapter < 8 ? { lastChapter: req.maxChapter } : {}),
+      // Work on the first weapon starts as soon as it can; a later part continues a weapon, and
+      // its first stage may wait like any other.
+      ...(part?.index ? {} : { firstStageWindow: 0 }),
+      ...(lastChapter < 8 ? { lastChapter } : {}),
+      ...(part
+        ? {
+            spentAbs: part.spent.abs,
+            window: {
+              weaponsBefore: part.index,
+              weaponsTotal: part.route.length,
+              stagesBefore: part.stagesBefore,
+              stagesTotal: part.stagesTotal,
+            },
+          }
+        : {}),
+      ...(prog.sphereCost ? { sphereCost: prog.sphereCost } : {}),
+      ...(prog.maxSpheresPerStage ? { maxSpheresPerStage: prog.maxSpheresPerStage } : {}),
+      ...(prog.gildaCost ? { gildaWeights: gildaWeights.map((w) => w * prog.gildaCost!) } : {}),
       ...(prog.earlyStatBonus ? { earlyStatBonus: prog.earlyStatBonus } : {}),
       ...(prog.lostStatCost ? { lostStatCost: prog.lostStatCost } : {}),
       ...(prog.mainItemCost
@@ -812,6 +977,7 @@ export async function planPath(
         ? { minStatFloor: prog.minStatFloor, minStatFloorCost: prog.minStatFloorCost }
         : {}),
       ...(prog.risingFloor ? { risingFloor: prog.risingFloor } : {}),
+      ...(prog.floorWithinNext ? { floorWithinNext: true } : {}),
       earlyAbilityCosts: earlyAbilityCosts(prog, wanted),
       ...(prog.effortPower ? { absWeights: effortWeights.map((w) => w ** prog.effortPower!) } : {}),
     };
@@ -819,6 +985,8 @@ export async function planPath(
       chain,
       progression,
       sphereAbilities,
+      // Every part but the last may leave a wanted ability for a later one.
+      deferAbilities: !!part && !lastPart,
       stageMaxLevels: Array.from({ length: nStages }, (_, j) =>
         j === nStages - 1 && req.goal.kind !== "reach" ? prog.finalLevelCap : prog.levelCap,
       ),
@@ -857,6 +1025,7 @@ export async function planPath(
         plan: Plan;
         simulation: PlanResult["simulation"];
         missing: AbilityId[];
+        short: StatKey[];
         acquire: Acquire;
         stageChapters?: number[];
         solution?: SavedSolution;
@@ -924,7 +1093,7 @@ export async function planPath(
         // HiGHS finds a near-optimal incumbent early and spends minutes proving the last 1%:
         // cap the proof instead and keep whatever incumbent it has (still simulator-verified).
         timeLimitSec: req.timeLimitSec ?? 3,
-        mipGap: EXACT_GAP,
+        ...(prog ? { mipAbsGap: STORY_GAP } : { mipGap: EXACT_GAP }),
         // The model starts from an already-acquired weapon, so the incumbent may spend the
         // acquisition price too — allow exactly that much more.
         ...(cutoff !== undefined
@@ -961,7 +1130,8 @@ export async function planPath(
       plan = r.plan;
       found = r;
       missing = [];
-      if (wanted.length) {
+      // (A part that isn't the last leaves what it didn't take to the parts after it.)
+      if (wanted.length && lastPart) {
         const withCoins = addAbilities(
           candidate.state,
           r.plan,
@@ -1032,6 +1202,7 @@ export async function planPath(
         plan,
         simulation: sim,
         missing,
+        short: shortStats(sim.state, goalInputs.finalStats),
         acquire: candidate.acquire,
         ...(found?.stageChapters ? { stageChapters: found.stageChapters } : {}),
         ...(found?.solution ? { solution: { chain: exactChain, values: found.solution } } : {}),
@@ -1046,13 +1217,14 @@ export async function planPath(
       solves,
       message: "No valid plan found within the available content.",
     };
-  const { missing, ...rest } = best;
+  const { missing, short, ...rest } = best;
   return {
     status: "ok",
     ...rest,
     alternatives: ranked,
     solves,
     ...(missing.length ? { abilitiesMissing: missing } : {}),
+    ...(short.length ? { statsShort: short } : {}),
   };
 }
 

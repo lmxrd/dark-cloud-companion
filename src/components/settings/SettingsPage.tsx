@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon, MoreHorizontalIcon, PlusIcon } from "lucide-react";
 import { ViewToggles } from "@/components/dashboard/ViewToggles";
+import { AppUpdate } from "./AppUpdate";
 import { OfflinePages } from "./OfflinePages";
 import { Button } from "@/components/ui/button";
 import {
@@ -315,6 +316,10 @@ export function SettingsPage() {
         {mounted ? <OfflinePages /> : null}
       </Section>
 
+      <Section id="settings-update" title={t("update.title")}>
+        <AppUpdate />
+      </Section>
+
       <Section id="settings-data" title={t("settings.data")}>
         <div className="bg-card divide-y-2 overflow-hidden rounded-lg border-2">
           <button
@@ -329,6 +334,10 @@ export function SettingsPage() {
             {t("profiles.import")}
             <ChevronRightIcon className="text-muted-foreground size-4" aria-hidden />
           </button>
+          <a className={rowClass} href={withBase("/help")}>
+            {t("nav.help")}
+            <ChevronRightIcon className="text-muted-foreground size-4" aria-hidden />
+          </a>
           <a className={rowClass} href={withBase("/about")}>
             {t("nav.about")}
             <ChevronRightIcon className="text-muted-foreground size-4" aria-hidden />

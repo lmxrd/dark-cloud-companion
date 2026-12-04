@@ -1,8 +1,9 @@
 // The committed plan files in data/generated/plans/: <guide id>.json with { name, spec, guide,
 // solution } (solution: the solver's values, the next generation's starting point).
 // A guide's id is its target weapon plus a short hash of its content when it was first generated
-// (e.g. island-king-3f9a2c). It never changes afterwards: profiles keep ticks and dashboard switches
-// under it, and it is the guide's URL. `spec` is the plans.config.ts entry the plan is generated
+// (e.g. island-king-3f9a2c). It never changes afterwards: it is the plan's URL, and the copies
+// users have started of it refer to it (with the version they were made from, see `planVersion` in
+// integrations/plans.ts; re-solving a plan changes its version, not its id). `spec` is the plans.config.ts entry the plan is generated
 // from (<target>/<variant>); a file without one is a standalone guide, kept but never re-solved.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";

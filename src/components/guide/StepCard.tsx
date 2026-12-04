@@ -72,6 +72,8 @@ interface Props {
   showWhere?: boolean;
   /** Fold finished steps to one line (tap to open). */
   collapseDone?: boolean;
+  /** A built-in plan not started yet: steps can be read, not ticked or put on the shopping list. */
+  readOnly?: boolean;
 }
 
 export function StepCard({
@@ -83,6 +85,7 @@ export function StepCard({
   carriedFrom,
   showWhere = true,
   collapseDone = false,
+  readOnly = false,
 }: Props) {
   const t = useTranslations();
   const checks = useChecks();
@@ -115,7 +118,7 @@ export function StepCard({
   if (filters.category && entries.length === 0) return null;
 
   const ownTick =
-    step.build || step.buildUp || step.prepare || step.entries.length === 0
+    !readOnly && (step.build || step.buildUp || step.prepare || step.entries.length === 0)
       ? stepTickId(guide.id, step.id)
       : undefined;
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
@@ -197,7 +200,7 @@ export function StepCard({
                 spBonus={guide.build?.spBonus ?? 1}
               />
               {/* Only saved guides: the shopping list follows the guide by id. */}
-              {stepNeedsItems(step) && findGuide(guide.id, profile.guides) && (
+              {!readOnly && stepNeedsItems(step) && findGuide(guide.id, profile.guides) && (
                 <div>
                   <AddToListButton
                     label={t("shopping.addMaterials")}

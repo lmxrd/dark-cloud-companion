@@ -106,3 +106,206 @@ describe("tight bounds", () => {
     expect(bound).toBeLessThan(100000);
   });
 });
+
+describe("early abilities", () => {
+  // Two weapons to work on (stages unlocking in chapters 2 and 4) and a sphere that brings Poison
+  // and can first be made in chapter 3.
+  const poison = {
+    id: "bone-rapier+5:empty",
+    recipe: { acquire: { kind: "have" as const }, stages: [] },
+    weaponId: "bone-rapier",
+    level: 5,
+    gains: {},
+    abs: 500,
+    gilda: 500,
+    chapter: 3,
+    abilities: ["poison" as const],
+  };
+  const m = model(
+    { stageUnlock: [2, 4], earlyAbilityCosts: { poison: 5000 } },
+    {
+      chain: ["battle-wrench", "drill-wrench", "smash-wrench"],
+      templates: [poison],
+      sphereAbilities: [{ ability: "poison", fromStage: 0, count: 1 }],
+    },
+  );
+
+  test("the chapter of an ability's first sphere carries its cost", () => {
+    expect(m.objective.get("vC_poison")).toBe(SCALE * 5000);
+    const one = rowOf(m, "cFirst_poison")!;
+    expect([one.min, one.max]).toEqual([1, 1]);
+    expect([...one.coeffs.keys()].sort()).toEqual(["vF_poison_0", "vF_poison_1"]);
+  });
+
+  test("the relaxation sees that it comes no earlier than its sphere exists or its stage unlocks", () => {
+    // C ≥ 3·F[0] + 4·F[1]: stage 0 unlocks in chapter 2 but the sphere only exists from 3.
+    const lo = rowOf(m, "cFirstLo_poison")!;
+    expect(lo.min).toBe(0);
+    expect(lo.coeffs.get("vC_poison")).toBe(1);
+    expect(lo.coeffs.get("vF_poison_0")).toBe(-3);
+    expect(lo.coeffs.get("vF_poison_1")).toBe(-4);
+  });
+});
+
+describe("shells", () => {
+  const scrap = synthSources.filter((x) => x.name === "Scrap of Metal");
+  const stats = Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) as Record<
+    (typeof STAT_KEYS)[number],
+    number
+  >;
+  const shell = (maxLi: number) => ({
+    id: "wrench+5:empty",
+    recipe: { acquire: { kind: "have" as const }, stages: [] },
+    weaponId: "true-battle-wrench",
+    level: 5,
+    gains: {},
+    abs: 500,
+    gilda: 200,
+    chapter: 1,
+    shell: { sp: 33, stats, maxStats: { ...stats, li: maxLi } },
+  });
+  const capOf = (maxLi: number) =>
+    -rowOf(
+      model({ itemChapter: [1] }, { items: scrap, templates: [shell(maxLi)] }),
+      "cShCap0_0_li",
+    )!.coeffs.get("vY0_0")!;
+
+  test("a copy's room under a stat cap is counted in whole items", () => {
+    // Scrap of Metal adds 2 Lightning: a cap of 19 holds 9 of them (18 points), not 9.5. Counted
+    // over two copies together, 19 points each would allow 19 items where the copies hold 18.
+    expect(capOf(19)).toBe(18);
+    expect(capOf(20)).toBe(20);
+  });
+});
+
+describe("spheres as work", () => {
+  const sphere = {
+    id: "baselard+5",
+    recipe: { acquire: { kind: "have" as const }, stages: [] },
+    weaponId: "baselard",
+    level: 5,
+    gains: { fl: 6 },
+    abs: 500,
+    gilda: 250,
+    chapter: 1,
+  };
+  const three = {
+    chain: ["battle-wrench", "true-battle-wrench", "drill-wrench"],
+    templates: [sphere],
+    finalLevel: 0,
+  };
+
+  test("every sphere costs sphereCost on top of its ABS", () => {
+    const plain = model({ stageUnlock: [1, 1, 1] }, three);
+    const costed = model({ stageUnlock: [1, 1, 1], sphereCost: 500 }, three);
+    for (const j of [0, 1, 2])
+      expect(costed.objective.get(`vY${j}_0`)! - plain.objective.get(`vY${j}_0`)!).toBe(
+        SCALE * 500,
+      );
+  });
+
+  test("a stage on the way takes at most maxSpheresPerStage; the last weapon has no cap", () => {
+    const m = model({ stageUnlock: [1, 1, 1], maxSpheresPerStage: 3 }, three);
+    for (const j of [0, 1]) {
+      const cap = rowOf(m, `cMaxSph${j}`)!;
+      expect(cap.max).toBe(3);
+      expect(cap.coeffs.get(`vY${j}_0`)).toBe(1);
+    }
+    expect(rowOf(m, "cMaxSph2")).toBeUndefined();
+  });
+});
+
+describe("the stat floor", () => {
+  test("with floorWithinNext a weapon is asked for no more than the next one holds", () => {
+    // Sun Armlet holds 170 Cyclone, Mobius Bangle 150: the build-up would cut the 20 between.
+    const armlets = {
+      start: freshState(getWeapon("sun-armlet")),
+      chain: ["sun-armlet", "mobius-bangle"],
+      finalLevel: 0,
+    };
+    const floor = { stageUnlock: [1, 1], statFloor: 1, statFloorCost: 2000 };
+    const own = model(floor, armlets);
+    const within = model({ ...floor, floorWithinNext: true }, armlets);
+    expect(rowOf(own, "cFloor0_cy")!.min).toBe(170);
+    expect(rowOf(within, "cFloor0_cy")!.min).toBe(150);
+    expect(within.objective.get("vS0_cy")).toBe(SCALE * 2000);
+    // Every other stat, and the last weapon, at the weapon's own maximum either way.
+    const sun = getWeapon("sun-armlet").maxStats;
+    const mobius = getWeapon("mobius-bangle").maxStats;
+    for (const k of STAT_KEYS) {
+      if (k !== "cy" && sun[k] > 0) expect(rowOf(within, `cFloor0_${k}`)!.min).toBe(sun[k]);
+      if (mobius[k] > 0) expect(rowOf(within, `cFloor1_${k}`)!.min).toBe(mobius[k]);
+    }
+  });
+});
+
+describe("gilda by chapter (gildaWeights)", () => {
+  test("a stage's gilda counts at the weight of the chapter it is placed in", () => {
+    const weights = [0, 4, 3, 2, 1, 1, 1, 1, 1];
+    const m = model({ stageUnlock: [2], gildaWeights: weights });
+    // H[0][c] carries the stage's gilda in chapter c: Σ H = what its items cost.
+    const sum = rowOf(m, "cGildaAt0")!;
+    expect([sum.min, sum.max]).toEqual([0, 0]);
+    items.forEach((it, i) => expect(sum.coeffs.get(`vX0_${i}`)).toBe(-(it.price ?? 0)));
+    for (const c of [2, 3, 8]) {
+      expect(sum.coeffs.get(`vH0_${c}`)).toBe(1);
+      expect(m.objective.get(`vH0_${c}`)).toBe(SCALE * weights[c]);
+      // … and only in the chapter the stage is in.
+      const gate = rowOf(m, `cGildaZ0_${c}`)!;
+      expect(gate.max).toBe(0);
+      expect(gate.coeffs.get(`vZ0_${c}`)).toBeLessThan(0);
+    }
+    expect(m.objective.has("vH0_1")).toBe(false);
+  });
+});
+
+describe("a part of a plan solved in parts", () => {
+  test("what the parts before spent comes off the story's ABS", () => {
+    expect(rowOf(model(), "cStoryAbs0")!.max).toBe(0);
+    expect(rowOf(model({ spentAbs: 4000 }), "cStoryAbs0")!.max).toBe(-4000);
+  });
+
+  test("the delay is spread over the whole plan's stages, not the part's", () => {
+    const whole = model({ delayCost: 20000 });
+    const part = model({
+      delayCost: 20000,
+      window: { weaponsBefore: 2, weaponsTotal: 8, stagesBefore: 3, stagesTotal: 10 },
+    });
+    // This part has one stage; the whole plan ten.
+    expect(whole.objective.get("vZ0_3")).toBe(SCALE * 20000 * 3);
+    expect(part.objective.get("vZ0_3")).toBe((SCALE * 20000 * 3) / 10);
+  });
+
+  test("an ability may be left for a later part, at a fixed charge", () => {
+    const poison = {
+      id: "bone-rapier+5:empty",
+      recipe: { acquire: { kind: "have" as const }, stages: [] },
+      weaponId: "bone-rapier",
+      level: 5,
+      gains: {},
+      abs: 500,
+      gilda: 500,
+      chapter: 3,
+      abilities: ["poison" as const],
+    };
+    const m = model(
+      { stageUnlock: [2, 4], earlyAbilityCosts: { poison: 5000 } },
+      {
+        chain: ["battle-wrench", "drill-wrench", "smash-wrench"],
+        templates: [poison],
+        sphereAbilities: [{ ability: "poison", fromStage: 0, count: 1 }],
+        deferAbilities: true,
+      },
+    );
+    // Either a first sphere in one of the stages, or left for later…
+    expect([...rowOf(m, "cFirst_poison")!.coeffs.keys()].sort()).toEqual([
+      "vD_poison",
+      "vF_poison_0",
+      "vF_poison_1",
+    ]);
+    expect(rowOf(m, "cAbility_poison")!.coeffs.get("vD_poison")).toBe(1);
+    // … which is charged as the chapter after the earliest the part can end (its last stage
+    // unlocks in 4), whatever chapter it really ends in: ending sooner must not make waiting cheaper.
+    expect(rowOf(m, "cFirstLo_poison")!.coeffs.get("vD_poison")).toBe(-5);
+  });
+});

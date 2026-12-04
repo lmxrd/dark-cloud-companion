@@ -1,0 +1,143 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import Shot from "@/components/help/Shot.astro";
+import { useTranslations } from "@/i18n";
+import { withBase } from "@/lib/base";
+import buildsDark from "@/assets/help/builds-dark.png";
+import buildsLight from "@/assets/help/builds-light.png";
+import dashboardDark from "@/assets/help/dashboard-dark.png";
+import dashboardLight from "@/assets/help/dashboard-light.png";
+import planDark from "@/assets/help/plan-dark.png";
+import planLight from "@/assets/help/plan-light.png";
+
+const t = useTranslations();
+
+// One section per thing people come to do; each ends with a link to where it is done. The section
+// ids are linked from the app (e.g. /help#plans from a plan's Start button).
+const sections = ["track", "plans", "own", "shopping", "lookup", "data"] as const;
+const PLAN_KINDS = ["balanced", "earliest", "gildaMax"] as const;
+
+const section = "flex flex-col gap-2";
+const heading = "scroll-mt-20 pt-2 text-lg font-semibold";
+const bullets = "flex list-disc flex-col gap-1 pl-5";
+const numbered = "flex list-decimal flex-col gap-1 pl-5";
+const more = "font-semibold underline";
+---
+
+<Layout title={`${t("help.title")} · ${t("app.name")}`}>
+  <div class="flex max-w-2xl flex-col gap-4 text-sm">
+    <PageHeader className="mb-0" title={t("help.title")} description={t("help.intro")} />
+    <nav aria-label={t("help.contents")}>
+      <ul class="flex flex-wrap gap-x-4 gap-y-1">
+        {
+          sections.map((id) => (
+            <li>
+              <a href={`#${id}`} class={more}>
+                {t(`help.${id}.title`)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <section aria-labelledby="track" class={section}>
+      <h2 id="track" class={heading}>{t("help.track.title")}</h2>
+      <p>{t("help.track.p1")}</p>
+      <Shot light={dashboardLight} dark={dashboardDark} caption={t("help.track.shot")} />
+      <p>{t("help.track.viewsIntro")}</p>
+      <ul class={bullets}>
+        <li><strong>{t("dash.views.chapter")}</strong>: {t("help.track.view.chapter")}</li>
+        <li><strong>{t("dash.views.overview")}</strong>: {t("help.track.view.overview")}</li>
+        <li><strong>{t("dash.views.byGuide")}</strong>: {t("help.track.view.byGuide")}</li>
+      </ul>
+      <p>{t("help.track.p2")}</p>
+      <p><a href={withBase("/")} class={more}>{t("help.track.link")} →</a></p>
+    </section>
+
+    <section aria-labelledby="plans" class={section}>
+      <h2 id="plans" class={heading}>{t("help.plans.title")}</h2>
+      <p>{t("help.plans.p1")}</p>
+      <div class="overflow-x-auto rounded-lg border-2">
+        <table class="w-full min-w-[30rem] text-left">
+          <thead class="bg-muted/60 text-muted-foreground text-xs">
+            <tr>
+              <th scope="col" class="px-3 py-2">{t("help.plans.col.plan")}</th>
+              <th scope="col" class="px-3 py-2">{t("help.plans.col.for")}</th>
+              <th scope="col" class="px-3 py-2">{t("help.plans.col.grinding")}</th>
+              <th scope="col" class="px-3 py-2">{t("help.plans.col.gilda")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              PLAN_KINDS.map((k) => (
+                <tr class="border-t align-top">
+                  <th scope="row" class="px-3 py-2 font-semibold whitespace-nowrap">
+                    {t(`guides.kind.${k}`)}
+                  </th>
+                  <td class="px-3 py-2">{t(`help.plans.${k}.for`)}</td>
+                  <td class="px-3 py-2">{t(`help.plans.${k}.grinding`)}</td>
+                  <td class="px-3 py-2">{t(`help.plans.${k}.gilda`)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <Shot light={buildsLight} dark={buildsDark} caption={t("help.plans.shotTable")} />
+      <p>{t("help.plans.stepsIntro")}</p>
+      <ol class={numbered}>
+        <li>{t("help.plans.step1")}</li>
+        <li>{t("help.plans.step2")}</li>
+        <li>{t("help.plans.step3")}</li>
+        <li>{t("help.plans.step4")}</li>
+      </ol>
+      <Shot light={planLight} dark={planDark} caption={t("help.plans.shotStart")} />
+      <p>{t("help.plans.p2")}</p>
+      <p><a href={withBase("/guides")} class={more}>{t("help.plans.link")} →</a></p>
+    </section>
+
+    <section aria-labelledby="own" class={section}>
+      <h2 id="own" class={heading}>{t("help.own.title")}</h2>
+      <ul class={bullets}>
+        <li><strong>{t("help.own.plannerLabel")}</strong> {t("help.own.planner")}</li>
+        <li><strong>{t("help.own.editorLabel")}</strong> {t("help.own.editor")}</li>
+        <li><strong>{t("help.own.sharingLabel")}</strong> {t("help.own.sharing")}</li>
+      </ul>
+      <p><a href={withBase("/tools/planner")} class={more}>{t("help.own.link")} →</a></p>
+    </section>
+
+    <section aria-labelledby="shopping" class={section}>
+      <h2 id="shopping" class={heading}>{t("help.shopping.title")}</h2>
+      <ol class={numbered}>
+        <li>{t("help.shopping.step1")}</li>
+        <li>{t("help.shopping.step2")}</li>
+        <li>{t("help.shopping.step3")}</li>
+      </ol>
+      <p><a href={withBase("/tools/shopping")} class={more}>{t("help.shopping.link")} →</a></p>
+    </section>
+
+    <section aria-labelledby="lookup" class={section}>
+      <h2 id="lookup" class={heading}>{t("help.lookup.title")}</h2>
+      <ul class={bullets}>
+        <li><strong>{t("help.lookup.databaseLabel")}</strong> {t("help.lookup.database")}</li>
+        <li><strong>{t("help.lookup.trackersLabel")}</strong>: {t("help.lookup.trackers")}</li>
+        <li><strong>{t("help.lookup.spheresLabel")}</strong> {t("help.lookup.spheres")}</li>
+      </ul>
+      <p><a href={withBase("/db")} class={more}>{t("help.lookup.link")} →</a></p>
+    </section>
+
+    <section aria-labelledby="data" class={section}>
+      <h2 id="data" class={heading}>{t("help.data.title")}</h2>
+      <ul class={bullets}>
+        <li><strong>{t("help.data.storedLabel")}</strong>: {t("help.data.stored")}</li>
+        <li><strong>{t("profiles.title")}</strong>: {t("help.data.profiles")}</li>
+        <li><strong>{t("help.data.backupLabel")}</strong>: {t("help.data.backup")}</li>
+        <li><strong>{t("help.data.offlineLabel")}</strong>: {t("help.data.offline")}</li>
+        <li><strong>{t("help.data.updatesLabel")}</strong>: {t("help.data.updates")}</li>
+      </ul>
+      <p><a href={withBase("/settings")} class={more}>{t("help.data.link")} →</a></p>
+    </section>
+  </div>
+</Layout>

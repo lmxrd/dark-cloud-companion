@@ -15,6 +15,7 @@ export const en = {
   "nav.weapons": "Weapons",
   "nav.settings": "Settings",
   "nav.about": "About & credits",
+  "nav.help": "Help",
   "nav.profile": "Profile",
   "nav.tabs": "Main sections",
   "reference.weapons": "{count} weapons · stats, build-up trees, where to get them",
@@ -195,6 +196,14 @@ export const en = {
   "storage.reload": "Reload",
   "update.available": "A new version of the app is ready.",
   "update.reload": "Reload",
+  "update.title": "App updates",
+  "update.hint":
+    "The app updates itself and tells you when a new version is ready. This fetches the newest version now and reloads the page. Your progress and your guides stay as they are.",
+  "update.now": "Update and reload",
+  "update.checking": "Updating…",
+  "update.outcome.updated": "Updated to the newest version.",
+  "update.outcome.current": "You already have the newest version.",
+  "update.outcome.unreachable": "Couldn't check for a new version. Are you online?",
   "storage.downloadBackup": "Download the backup",
   "storage.export": "Go to export",
   "storage.dismiss": "Dismiss",
@@ -399,6 +408,8 @@ export const en = {
   "planner.abilitySource.cheapest": "Whichever is cheaper (usually coins)",
   "planner.abilitiesMissing":
     "Not added because no side weapon or coin for it is available yet: {list}.",
+  "planner.statsShort":
+    "This plan ends a little short of the target in: {list}. No plan was found that reaches it fully.",
   "planner.budget": "Gilda budget (optional)",
   "planner.budgetPlaceholder": "No limit",
   "planner.found": "Only use items that can be bought",
@@ -411,8 +422,8 @@ export const en = {
   "planner.solveTime.best": "Best ({n} s per route: can take several minutes)",
   "planner.solveTime.excellent": "Excellent ({n} s per route: can take 10+ minutes)",
   "planner.itemPool": "Items to synth",
-  "planner.itemPool.cheap": "Everyday items (+2: Conda's Goods, Antidote Drink)",
-  "planner.itemPool.crystals": "Also crystals (+3) and Knight Boots (Attack +2)",
+  "planner.itemPool.cheap": "Everyday items (+2: Conda's Goods, Antidote Drink, Knight Boots)",
+  "planner.itemPool.crystals": "Also crystals (+3)",
   "planner.specs.reset": "Reset to a fresh weapon",
   "planner.specs.min": "Min",
   "planner.specs.max": "Max",
@@ -622,6 +633,99 @@ export const en = {
   "section.enemyCount": "Enemies: {n}",
   "step.expandNamed": "Show step: {title}",
   "step.collapseNamed": "Hide step: {title}",
+  "help.title": "How to use the app",
+  "help.intro":
+    "A companion for a playthrough of Dark Chronicles: it tracks what you have collected, walks you through weapon builds and answers questions about the game.",
+  "help.contents": "On this page",
+  "help.track.title": "Track a playthrough",
+  "help.track.p1":
+    "The dashboard follows your playthrough chapter by chapter. Each chapter lists what there is to collect and do in it (scoops, photo ideas, inventions, power-ups, Georama, medals), and you tick things off as you get them. Things you can miss are marked Missable.",
+  "help.track.viewsIntro": "It has three views:",
+  "help.track.view.chapter":
+    "the chapter you are in. It moves on as you tick things off. Use Set as current chapter on another chapter to stay there, and Follow my progress to go back.",
+  "help.track.view.overview": "every chapter, and how far along each one is.",
+  "help.track.view.byGuide": "one guide at a time, step by step.",
+  "help.track.p2":
+    "The dashboard shows the guides that are switched on. The main walkthrough is on from the start; switch others on or off on the Guides page.",
+  "help.track.shot":
+    "The dashboard's current chapter, with its checklist and the sections of the chapter.",
+  "help.track.link": "Open the dashboard",
+  "help.plans.title": "Follow a weapon plan",
+  "help.plans.p1":
+    "The Guides page has three plans for every final weapon. All three end in the same maxed weapon with the same abilities; they differ in what they ask of you:",
+  "help.plans.col.plan": "Plan",
+  "help.plans.col.for": "Best for",
+  "help.plans.col.grinding": "Grinding",
+  "help.plans.col.gilda": "Gilda",
+  "help.plans.balanced.for": "Playing through the story with the weapon",
+  "help.plans.balanced.grinding": "Little: about what the story gives, with most of the work late",
+  "help.plans.balanced.gilda": "What the story pays",
+  "help.plans.earliest.for": "The strongest weapon you can have at every point of the story",
+  "help.plans.earliest.grinding": "A lot, and most of it early, in chapter 2",
+  "help.plans.earliest.gilda": "More than the story pays early on",
+  "help.plans.gildaMax.for": "A finished game, when money is no object",
+  "help.plans.gildaMax.grinding": "The least: about a third of Balanced",
+  "help.plans.gildaMax.gilda": "A million or more for most weapons (it buys gems)",
+  "help.plans.shotTable":
+    "The weapon builds on the Guides page: a row per weapon, a column per plan.",
+  "help.plans.stepsIntro": "To follow one:",
+  "help.plans.step1":
+    "On the Guides page, find the weapon under Weapon builds and open one of its plans.",
+  "help.plans.step2":
+    "Read it. A plan can be shown as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
+  "help.plans.step3":
+    "Press Start this plan. That makes your own copy under My guides and puts it on the dashboard.",
+  "help.plans.step4": "Tick the steps off in your copy as you do them.",
+  "help.plans.shotStart": "A plan's page, with the Start this plan button above its steps.",
+  "help.plans.p2":
+    "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
+  "help.plans.link": "See the weapon plans",
+  "help.own.title": "Make your own plan",
+  "help.own.plannerLabel": "The Planner",
+  "help.own.editorLabel": "The editor",
+  "help.own.planner":
+    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. With Follow the story, each step is placed in the earliest chapter it can be done. Save as guide puts the result under My guides.",
+  "help.own.editor":
+    "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it.",
+  "help.own.sharing":
+    "exports your guides as files and imports guides others made. An export holds the guide, never your progress.",
+  "help.own.sharingLabel": "Sharing",
+  "help.own.link": "Open the Planner",
+  "help.shopping.title": "Make a shopping list",
+  "help.shopping.step1":
+    "Add what you want to make: an invention, a Georama part, an item, or steps of one of your weapon plans.",
+  "help.shopping.step2":
+    "The list shows what to buy, grouped so you visit as few shops as possible. Mark what you already have.",
+  "help.shopping.step3":
+    "When a thing is made, mark it as made: that uses up its items and ticks it off on the dashboard.",
+  "help.shopping.link": "Open the shopping list",
+  "help.lookup.title": "Look things up",
+  "help.lookup.databaseLabel": "The Database",
+  "help.lookup.spheresLabel": "The synth sphere calculator",
+  "help.lookup.database":
+    "has a page for every weapon, item, monster, floor, shop and person, linked together: a weapon's page shows what it is built up from and into, an item's page where to get it.",
+  "help.lookup.trackers":
+    "the Ridepod, Monsters and Spheda pages of the Database also keep track of what you have collected.",
+  "help.lookup.trackersLabel": "Trackers",
+  "help.lookup.spheres":
+    "under Tools shows what a side weapon passes on when it is turned into a sphere.",
+  "help.lookup.link": "Open the Database",
+  "help.data.title": "Your data",
+  "help.data.storedLabel": "Where it is kept",
+  "help.data.stored": "everything you track is stored only in this browser.",
+  "help.data.profiles":
+    "a profile is one playthrough: its ticks, its guides and its shopping list. Add a profile in Settings to track a second playthrough.",
+  "help.data.backupLabel": "Backups",
+  "help.data.backup":
+    "export your profiles in Settings to keep a backup, or to move to another browser or device and import them there. Clearing the browser's site data removes your progress, so export first.",
+  "help.data.offlineLabel": "Offline",
+  "help.data.offline":
+    "the app works without a connection once it has loaded. Database pages are saved as you open them, and Settings can save them all.",
+  "help.data.updatesLabel": "Updates",
+  "help.data.updates":
+    "when a new version of the app is ready it says so and offers Reload. Update and reload in Settings fetches the newest version at once. Your progress and your guides stay as they are.",
+  "help.data.link": "Open Settings",
+  "guides.startHelp": "How plans work",
   "about.title": "About & credits",
   "about.intro":
     "Dark Chronicles Companion is an unofficial fan project for Dark Chronicles (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
@@ -711,9 +815,16 @@ export const en = {
   "planner.step.cost": "This step costs {abs} ABS and {gilda} gilda",
   "guides.title": "Guides",
   "guides.intro":
-    "Switch guides on to see their steps on the dashboard. The main walkthrough is on by default; weapon guides and your own guides can be added alongside it.",
+    "Switch guides on to see their steps on the dashboard. The main walkthrough is on by default; start a weapon build to get your own copy of it, alongside the guides you make yourself.",
   "guides.custom": "My guides",
-  "guides.customEmpty": "Build a weapon in the Planner, or duplicate a built-in guide to edit it.",
+  "guides.customEmpty": "Start one of the weapon builds below, or build a weapon in the Planner.",
+  "guides.start": "Start this plan",
+  "guides.startHint":
+    "Starting makes your own copy to follow and tick off. Your copy stays as it is when the plans in the app are updated.",
+  "guides.newer":
+    "A newer version of this plan is available. Yours stays as it is, and you can follow both.",
+  "guides.newerOpen": "See the new version",
+  "guides.newerBadge": "Newer version available",
   "guides.active": "Show on dashboard",
   "guides.edit": "Edit",
   "guides.duplicate": "Duplicate to edit",
@@ -724,7 +835,6 @@ export const en = {
   "guides.noneOn": "No guides are switched on.",
   "guides.openPlanner": "Open the Planner",
   "guides.weaponBuilds": "Weapon builds",
-  "guides.isOn": "on the dashboard",
   "guides.builtin": "Built-in guides",
   "guides.open": "Open",
   "guides.delete": "Delete",

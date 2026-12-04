@@ -1,9 +1,12 @@
 import { useChecks, useProfile } from "@/lib/useAppStore";
 import { useMemo } from "react";
-import { findGuide } from "@/lib/guide/builtin";
+import { findGuide, isCataloguePlan } from "@/lib/guide/builtin";
 import type { Guide } from "@/lib/guide/types";
 
-/** The profile's switched-on guides (missing ids are ignored), plus the profile and ticks. */
+/**
+ * The profile's switched-on guides (missing ids are ignored), plus the profile and ticks. A
+ * built-in plan is never followed itself, only the copy made by starting it.
+ */
 export function useActiveGuides() {
   const profile = useProfile();
   const checks = useChecks();
@@ -11,7 +14,7 @@ export function useActiveGuides() {
     () =>
       profile.activeGuides
         .map((id) => findGuide(id, profile.guides))
-        .filter((g): g is Guide => !!g),
+        .filter((g): g is Guide => !!g && !isCataloguePlan(g)),
     [profile.activeGuides, profile.guides],
   );
   return {

@@ -5,27 +5,17 @@ import { planResultToGuide } from "../../src/lib/guide/fromPlan.ts";
 import { guide as guideSchema, type Guide } from "../../src/lib/guide/types.ts";
 import {
   planPath,
+  type PlanRequest,
   type PlanResult,
   type SavedSolution,
   type SolveLog,
 } from "../../src/lib/planner/plan.ts";
+import { planInParts } from "../../src/lib/planner/parts.ts";
 import { placeResult, storyGilda } from "../../src/lib/planner/timeline.ts";
 import { names } from "../../src/lib/gamedata/index.ts";
-import { getWeapon, weaponData } from "../../src/lib/planner/sources.ts";
+import { getWeapon } from "../../src/lib/planner/sources.ts";
 import { freshState } from "../../src/lib/weapons/mechanics.ts";
 import type { PlanSpec } from "./plans-config.ts";
-
-const killChapter = new Map(weaponData.killEnemies.map((e) => [e.name, e.chapter]));
-
-/**
- * The earliest chapter a plan can possibly finish in: the target's own kill requirements. (Abilities
- * no longer bound it: side weapons that carry them come before coins.) Searching below it would be
- * wasted solves.
- */
-function earliestPossibleChapter(spec: PlanSpec): number {
-  const target = getWeapon(spec.targetId);
-  return Math.max(1, ...target.requiresKills.map((e) => killChapter.get(e) ?? 8));
-}
 
 /** One exact solve in the log: margin, limit, when the first plan came, the gap at the end. */
 const solveText = (s: SolveLog) => {
@@ -43,52 +33,45 @@ const solveText = (s: SolveLog) => {
 /** Solves one configured plan into a guide; `timeLimitSec` bounds each exact solve (wall clock). */
 export async function planOne(
   spec: PlanSpec,
-  // 30 s per exact solve: within about 0.6% of 60 s across all plans (see bench-time-limits.ts).
+  // Used where a plan's config sets no limit of its own (the built-in ones all do).
   timeLimitSec = 30,
   /** The committed plan's solver values: the exact solve starts from them (see `PlanRequest`). */
   warmStart?: SavedSolution,
+  /** Where to cut the route into parts (one of `cutLayouts`); none: one solve. */
+  cuts?: number[],
 ): Promise<{ guide: Guide; log: string; result: PlanResult }> {
   const target = getWeapon(spec.targetId);
-  const solve = (maxChapter: number) =>
-    planPath({
-      // optimalStart picks the cheapest acquirable weapon in the line; the start field is unused.
-      start: freshState(target),
-      optimalStart: true,
-      targetId: spec.targetId,
-      objective: spec.objective,
-      goal: spec.goal === "max" ? { kind: "max" } : { kind: "reach" },
-      maxChapter,
-      spBonus: spec.spBonus,
-      // Never spend more than the story has paid out by the end of the chapter (unless any gilda goes).
-      // (No budget at all rather than an infinite one, which would still add a row to the model.)
-      maxGilda: spec.anyGilda
-        ? spec.maxGilda
-        : Math.min(spec.maxGilda ?? Infinity, storyGilda(maxChapter)),
-      abilities: spec.abilities,
-      abilitySource: spec.abilitySource,
-      itemPool: spec.itemPool,
-      ...(spec.flow === "progression" ? { progression: spec.progression } : {}),
-      // Generation is one-off, so let the exact solves run longer than the interactive default.
-      timeLimitSec: spec.timeLimitSec ?? timeLimitSec,
-      ...(warmStart ? { warmStart } : {}),
-      ...(spec.exactChains !== undefined ? { exactChains: spec.exactChains } : {}),
-      ...(spec.route ? { route: spec.route } : {}),
-    });
-  const complete = (r: PlanResult) => r.status === "ok" && !r.abilitiesMissing?.length;
-  let result = await solve(spec.maxChapter);
-  if (spec.flow === "earliest" && complete(result)) {
-    // The earliest chapter whose content is enough to finish (more chapters never hurt).
-    let lo = Math.min(earliestPossibleChapter(spec), spec.maxChapter);
-    let hi = spec.maxChapter;
-    while (lo < hi) {
-      const mid = Math.floor((lo + hi) / 2);
-      const r = await solve(mid);
-      if (complete(r)) {
-        hi = mid;
-        result = r;
-      } else lo = mid + 1;
-    }
-  }
+  const maxChapter = spec.maxChapter;
+  const request: PlanRequest = {
+    // optimalStart picks the cheapest acquirable weapon in the line; the start field is unused.
+    start: freshState(target),
+    optimalStart: true,
+    targetId: spec.targetId,
+    objective: spec.objective,
+    goal: spec.goal === "max" ? { kind: "max" } : { kind: "reach" },
+    maxChapter,
+    spBonus: spec.spBonus,
+    // Never spend more than the story has paid out by the end of the chapter (unless any gilda goes).
+    // (No budget at all rather than an infinite one, which would still add a row to the model.)
+    maxGilda: spec.anyGilda
+      ? spec.maxGilda
+      : Math.min(spec.maxGilda ?? Infinity, storyGilda(maxChapter)),
+    abilities: spec.abilities,
+    abilitySource: spec.abilitySource,
+    itemPool: spec.itemPool,
+    ...(spec.flow === "progression" ? { progression: spec.progression } : {}),
+    // Generation is one-off, so let the exact solves run longer than the interactive default.
+    timeLimitSec: spec.timeLimitSec ?? timeLimitSec,
+    ...(warmStart ? { warmStart } : {}),
+    ...(spec.exactChains !== undefined ? { exactChains: spec.exactChains } : {}),
+  };
+  // A story plan on a fixed route is solved in the parts `cuts` gives (see planner/parts.ts).
+  const result = spec.route
+    ? await planInParts(
+        { ...request, route: spec.route },
+        spec.flow === "progression" ? (cuts ?? []) : [],
+      )
+    : await planPath(request);
   if (result.status !== "ok")
     throw new Error(
       `${spec.id}: planning failed (${result.status}${result.message ? `: ${result.message}` : ""})`,
@@ -132,9 +115,10 @@ export async function planOne(
       prepareSpheres: !!spec.prepareSpheres,
       ...(spec.flow === "progression"
         ? {
+            tidySpheres: true,
             splitEarly: {
               absGrindShare: spec.progression.absGrindShare ?? spec.progression.grindShare,
-              gildaGrindShare: spec.progression.grindShare,
+              gildaGrindShare: spec.progression.gildaGrindShare ?? spec.progression.grindShare,
             },
           }
         : {}),

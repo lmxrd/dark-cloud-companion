@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { freshState } from "@/lib/weapons/mechanics";
 import { itemCandidates } from "./candidates";
-import { findChains, planPath, startOptions, STORY_DEFAULTS } from "./plan";
+import { findChains, isRoute, planPath, startOptions, STORY_DEFAULTS } from "./plan";
 import { getWeapon } from "./sources";
 
 const start = (id: string) => freshState(getWeapon(id));
@@ -88,9 +88,14 @@ test("earliestChapter follows enemy kill requirements", async () => {
 });
 
 describe("optimal start search", () => {
-  test("startOptions lists roots as free and ancestors by their cheapest acquisition", () => {
+  test("startOptions lists every start by its cheapest acquisition, starting equipment too", () => {
     const opts = startOptions("smash-wrench", 4);
-    expect(opts).toContainEqual({ weaponId: "battle-wrench", acquire: { kind: "have" } });
+    // Max's starting wrench is never assumed owned: it is bought like any other start.
+    expect(opts).toContainEqual({
+      weaponId: "battle-wrench",
+      acquire: { kind: "shop", shop: "Milane's Weapon Shop", price: 200, chapter: 1 },
+    });
+    expect(opts.every((o) => o.acquire.kind !== "have")).toBe(true);
     expect(opts).toContainEqual({
       weaponId: "drill-wrench",
       acquire: { kind: "shop", shop: "Milane's Weapon Shop", price: 350, chapter: 2 },
@@ -103,6 +108,14 @@ describe("optimal start search", () => {
     // Inventions from a later chapter are out of reach.
     expect(opts.map((o) => o.weaponId)).not.toContain("stinger-wrench");
     expect(opts.map((o) => o.weaponId)).not.toContain("true-battle-wrench");
+  });
+
+  test("a start that must be had early is the cheapest way to have it by then", () => {
+    // Bell Trigger is cheapest in a chapter 3 shop (400 gilda) but can be invented in chapter 2.
+    const late = startOptions("supernova", 8).find((o) => o.weaponId === "bell-trigger");
+    expect(late?.acquire).toMatchObject({ kind: "shop", price: 400, chapter: 3 });
+    const early = startOptions("supernova", 8, 2).find((o) => o.weaponId === "bell-trigger");
+    expect(early?.acquire).toMatchObject({ kind: "invent", chapter: 2, gilda: 620 });
   });
 
   test("buys the target outright when that is cheaper than building it", async () => {
@@ -148,7 +161,12 @@ describe("optimal start search", () => {
     expect(opt.simulation!.errors).toEqual([]);
     // Early weapons level up for far less ABS than late ones and every build-up carries the
     // stats forward, so the whole line from the Battle Wrench is genuinely the cheapest start.
-    expect(opt.acquire).toEqual({ kind: "have" });
+    expect(opt.acquire).toEqual({
+      kind: "shop",
+      shop: "Milane's Weapon Shop",
+      price: 200,
+      chapter: 1,
+    });
     expect(opt.plan!.stages[0].weaponId).toBe("battle-wrench");
     expect(opt.simulation!.cost.abs).toBeLessThanOrEqual(root.simulation!.cost.abs);
   }, 240000);
@@ -266,11 +284,42 @@ describe("ability goals", () => {
   }, 90000);
 });
 
+describe("a given route", () => {
+  const love = [
+    "magic-brassard",
+    "bandit-brassard",
+    "thorn-armlet",
+    "pocklekul",
+    "athenas-armlet",
+    "sun-armlet",
+    "mobius-bangle",
+    "love",
+  ];
+
+  test("is checked on its own: each weapon builds up into the next, its kills met in time", () => {
+    expect(isRoute(love, "love", 8)).toBe(true);
+    // The Mobius Bangle's enemies are only met in chapter 7.
+    expect(isRoute(love, "love", 6)).toBe(false);
+    expect(isRoute(love.slice(0, -1), "love", 8)).toBe(false);
+    expect(isRoute(["magic-brassard", "pocklekul", "love"], "love", 8)).toBe(false);
+  });
+
+  test("does not depend on surviving the search's caps", () => {
+    // Love's route is the 9th of the 17 chains the search finds from Magic Brassard and it keeps 12
+    // per start: a little further down and the plan would have been "no path".
+    const found = findChains("magic-brassard", "love", 8);
+    expect(found.some((c) => c.join() === love.join())).toBe(true);
+    expect(found.length).toBeGreaterThan(12);
+  });
+});
+
 describe("item pools", () => {
-  test("cheap is the everyday +2 items (Conda's Goods and Antidote Drink); crystals adds the crystals", () => {
+  test("cheap is the everyday +2 items (Conda's Goods, Antidote Drink, Knight Boots for Attack); crystals adds the crystals", () => {
     const cheap = itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) => i.name);
     expect(cheap).toEqual(expect.arrayContaining(["Scrap of Metal", "Antidote Drink"]));
-    expect(cheap).not.toContain("Knight Boots");
+    // Attack has no cheaper item: without Knight Boots it could only come from more side weapons.
+    expect(cheap).toContain("Knight Boots");
+    expect(cheap).toHaveLength(9);
     expect(cheap.some((n) => n.endsWith("Crystal"))).toBe(false);
     const crystals = itemCandidates({ maxChapter: 8, pool: "crystals" }).map((i) => i.name);
     expect(crystals).toContain("Flame Crystal");
@@ -305,6 +354,9 @@ describe("following the story", () => {
     const cheap = new Set(itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) => i.name));
     for (const s of r.plan!.stages)
       for (const u of s.synths) if (u.kind === "item") expect(cheap.has(u.name)).toBe(true);
+    // Items for Attack alone (Knight Boots) only go on the last weapon.
+    for (const s of r.plan!.stages.filter((s) => s.weaponId !== r.plan!.stages.at(-1)!.weaponId))
+      expect(s.synths.some((u) => u.kind === "item" && u.name === "Knight Boots")).toBe(false);
   }, 120000);
 
   test("a saved solution starts the next solve: a plan from the start, never a worse one", async () => {
@@ -329,8 +381,12 @@ describe("following the story", () => {
     expect(again.status).toBe("ok");
     const solve = again.solves![0];
     expect(solve.stats?.start?.matched).toBeGreaterThan(0);
-    // The start gives a plan right away (how fast depends on the machine, so not timed here).
-    expect(solve.stats?.firstSec).toBeDefined();
+    // A start that is taken is the first plan, there before any search (0.07 s here); a start
+    // HiGHS rejects leaves a cold solve, whose first plan takes seconds and which in a quarter of
+    // the time doesn't reach the first solve's value. Both must hold, or a rejected start that a
+    // lucky cold solve makes up for would pass (as it did while two recipes shared one saved name).
+    expect(solve.stats?.firstSec).toBeLessThan(1);
+    expect(solve.value!).toBeLessThanOrEqual(first.solves!.at(-1)!.value! + 1e-6);
     expect(again.simulation!.cost.abs).toBeLessThanOrEqual(first.simulation!.cost.abs);
   }, 120000);
 });

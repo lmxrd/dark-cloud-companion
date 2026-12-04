@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { useQueryText } from "@/lib/url";
 import { Gate } from "@/components/Gate";
-import { builtinGuides, planVariant, weaponGuides } from "@/lib/guide/builtin";
+import { newerPlan, planVariant, weaponGuides } from "@/lib/guide/builtin";
 import { mainWalkthrough } from "@/lib/guide/main";
 import { guideProgress } from "@/lib/guide/progress";
 import type { Guide } from "@/lib/guide/types";
@@ -82,7 +82,14 @@ function GuideRow({ guide, icon }: { guide: Guide; icon?: React.ReactNode }) {
       {icon}
       <a href={viewHref(guide)} className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-sm font-semibold hover:underline">{guide.title}</span>
+          <span className="flex min-w-0 items-baseline gap-2">
+            <span className="truncate text-sm font-semibold hover:underline">{guide.title}</span>
+            {newerPlan(guide) && (
+              <span className="text-muted-foreground shrink-0 rounded-full border px-1.5 text-[10px] font-semibold whitespace-nowrap">
+                {t("guides.newerBadge")}
+              </span>
+            )}
+          </span>
           <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
             {t("step.progress", { done: p.done, total: p.total })}
           </span>
@@ -111,7 +118,8 @@ export function GuidesPage() {
   const needle = q.trim().toLowerCase();
   const match = (g: Guide) => !needle || g.title.toLowerCase().includes(needle);
 
-  const all = [...builtinGuides, ...guides];
+  // Built-in plans are never on the dashboard themselves: the copies made by starting them are.
+  const all = [mainWalkthrough, ...guides];
   const onDashboard = all.filter((g) => activeGuides.includes(g.id) && match(g));
 
   // Built-in weapon builds: one row per starred weapon, grouped by owner and type, with a column
@@ -281,21 +289,14 @@ export function GuidesPage() {
                             –
                           </span>
                         );
-                      const on = activeGuides.includes(g.id);
                       const sum = buildSummary(g);
                       return (
                         <span key={k} role="cell" className="flex flex-col items-center gap-0.5">
                           <a
                             href={viewHref(g)}
-                            aria-label={`${g.title}${on ? ` (${t("guides.isOn")})` : ""}`}
-                            className={cn(
-                              "w-full truncate rounded-full border-2 px-1.5 py-0.5 text-center text-xs font-semibold whitespace-nowrap",
-                              on
-                                ? "bg-accent text-accent-foreground shadow-sticker-sm"
-                                : "border-border/40 text-muted-foreground hover:border-border",
-                            )}
+                            aria-label={g.title}
+                            className="border-border/40 text-muted-foreground hover:border-border w-full truncate rounded-full border-2 px-1.5 py-0.5 text-center text-xs font-semibold whitespace-nowrap"
                           >
-                            {on ? "✓ " : ""}
                             {t(`guides.kind.${k}` as const)}
                           </a>
                           {sum && (

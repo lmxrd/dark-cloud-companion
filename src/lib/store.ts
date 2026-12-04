@@ -1,5 +1,7 @@
 import { atom, computed } from "nanostores";
 import { mergeGuides, type ContentFile, type MergeSummary } from "./content-file";
+import { adoptPlans, foreignGuideIds } from "./guide/adopt";
+import { startedCopy } from "./guide/ops";
 import type { Guide } from "./guide/types";
 import { addGoal, type GoalInput } from "./shopping-goals";
 import {
@@ -74,6 +76,30 @@ function backUp(raw: string): string | null {
   }
 }
 
+/**
+ * Profiles saved by the first release followed built-in plans in place; each gets its own copy of
+ * the plans it was using (see guide/adopt.ts). The plans are only loaded when a profile refers to a
+ * guide that isn't its own; a state that needs nothing comes back as it is.
+ */
+async function adopted(s: AppState): Promise<AppState> {
+  if (!Object.values(s.profiles).some((p) => foreignGuideIds(p).size)) return s;
+  const [{ cataloguePlan }, { releasedPlan }] = await Promise.all([
+    import("./guide/builtin"),
+    import("./guide/released"),
+  ]);
+  // The released content where there is one: that is what the profile's ticks belong to.
+  const source = (id: string) => releasedPlan(id) ?? cataloguePlan(id);
+  let changed = false;
+  const profiles = Object.fromEntries(
+    Object.entries(s.profiles).map(([id, p]) => {
+      const next = adoptPlans(p, source);
+      changed ||= next !== p;
+      return [id, next];
+    }),
+  );
+  return changed ? { ...s, profiles } : s;
+}
+
 if (typeof window !== "undefined") {
   let raw: string | null = null;
   try {
@@ -92,9 +118,23 @@ if (typeof window !== "undefined") {
       persist(loaded.state);
     } else writable = false;
   }
-  $state.set(loaded.state);
-  $ready.set(true);
-  $state.listen(persist);
+  const begin = (s: AppState) => {
+    $state.set(s);
+    $ready.set(true);
+    $state.listen(persist);
+  };
+  // Nearly always there is nothing to adopt and the app is ready at once. Otherwise it waits for
+  // the copies (the islands show nothing stored until then); if the plans can't be loaded, it goes
+  // on with the state as stored and tries again on the next load.
+  if (Object.values(loaded.state.profiles).some((p) => foreignGuideIds(p).size))
+    adopted(loaded.state).then(
+      (s) => {
+        begin(s);
+        if (s !== loaded.state) persist(s);
+      },
+      () => begin(loaded.state),
+    );
+  else begin(loaded.state);
   // Keep tabs in sync, but only with data this version can read: a cleared key, a newer format or
   // garbage from another tab must not replace (and then overwrite) this tab's state.
   window.addEventListener("storage", (e) => {
@@ -105,7 +145,12 @@ if (typeof window !== "undefined") {
       $storageProblem.set({ kind: "newer" });
       return;
     }
-    if (!next.problem) $state.set(next.state);
+    // (A tab still running the first release may write plans followed in place.)
+    if (!next.problem)
+      adopted(next.state).then(
+        (s) => $state.set(s),
+        () => $state.set(next.state),
+      );
   });
 }
 
@@ -205,6 +250,22 @@ export function toggleGuide(id: string, on: boolean) {
       ? [...new Set([...p.activeGuides, id])]
       : p.activeGuides.filter((g) => g !== id),
   }));
+}
+
+/**
+ * Starts a built-in plan: copies it into the profile's own guides and switches the copy on. The
+ * copy is what is followed and ticked; it keeps the plan's content as it is now. Returns the
+ * copy's id.
+ */
+export async function startPlan(planId: string): Promise<string | undefined> {
+  // (The built-in guides are large: loaded on demand.)
+  const { cataloguePlan } = await import("./guide/builtin");
+  const plan = cataloguePlan(planId);
+  if (!plan) return undefined;
+  const s = $state.get();
+  const copy = startedCopy(plan.guide, plan.version, s.profiles[s.activeProfile].guides);
+  saveGuide(copy, { activate: true });
+  return copy.id;
 }
 
 /** Creates or replaces one of the user's own guides. */
@@ -316,6 +377,13 @@ export async function readProfileImport(json: string): Promise<string | ProfileI
   // A guide with a built-in guide's id gets a fresh one, its ticks and switch moved along.
   const reserved = await builtinIds();
   parsed = { ...parsed, profiles: parsed.profiles.map((p) => renameReserved(p, reserved)) };
+  // An export from the first release: plans followed in place become the profile's own copies.
+  const withCopies = await adopted({
+    version: STATE_VERSION,
+    activeProfile: parsed.profiles[0].id,
+    profiles: Object.fromEntries(parsed.profiles.map((p, i) => [String(i), p])),
+  });
+  parsed = { ...parsed, profiles: parsed.profiles.map((_, i) => withCopies.profiles[String(i)]) };
   // Guides reference weapons, items and chapters: make sure they all exist before accepting.
   const { validateGuide } = await import("./content-validate");
   const errors = parsed.profiles.flatMap((p) =>

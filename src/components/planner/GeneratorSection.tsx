@@ -322,9 +322,10 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       ...(result.stageChapters
         ? {
             placement: placeResult(result, "story"),
+            tidySpheres: true,
             splitEarly: {
               absGrindShare: STORY_DEFAULTS.absGrindShare ?? STORY_DEFAULTS.grindShare,
-              gildaGrindShare: STORY_DEFAULTS.grindShare,
+              gildaGrindShare: STORY_DEFAULTS.gildaGrindShare ?? STORY_DEFAULTS.grindShare,
             },
           }
         : {}),
@@ -619,6 +620,13 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
             <p className="text-sm">
               {t("planner.abilitiesMissing", {
                 list: result.abilitiesMissing.map((a) => t(`ability.${a}` as const)).join(", "),
+              })}
+            </p>
+          )}
+          {result?.statsShort && (
+            <p className="text-sm">
+              {t("planner.statsShort", {
+                list: result.statsShort.map((k) => t(`stat.${k}` as const)).join(", "),
               })}
             </p>
           )}

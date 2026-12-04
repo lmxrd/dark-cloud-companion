@@ -15,6 +15,36 @@ export function duplicateGuide(g: Guide, title = titleWith(g.title, " (copy)")):
   };
 }
 
+/** `title`, or with the first free number ("Title (2)") when one of `taken` already has it. */
+export function freeTitle(title: string, taken: Iterable<string>): string {
+  const used = new Set(taken);
+  if (!used.has(title)) return title;
+  for (let n = 2; ; n++) {
+    const next = titleWith(title, ` (${n})`);
+    if (!used.has(next)) return next;
+  }
+}
+
+/**
+ * The user's own copy of a built-in plan, made when they start it: a guide of theirs under a new
+ * id that remembers the plan and version it came from (`from`) and never changes with the app.
+ */
+export function startedCopy(plan: Guide, version: string, own: Guide[], id = newGuideId()): Guide {
+  const now = Date.now();
+  return {
+    ...structuredClone(plan),
+    id,
+    title: freeTitle(
+      plan.title,
+      own.map((g) => g.title),
+    ),
+    kind: "custom",
+    from: { id: plan.id, version },
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
 export function emptyStep(chapterId?: string): Step {
   return { id: newId(), title: "", notes: "", ...(chapterId ? { chapterId } : {}), entries: [] };
 }

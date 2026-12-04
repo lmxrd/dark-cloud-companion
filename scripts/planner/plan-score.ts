@@ -9,6 +9,7 @@ import {
   ABS_PER_FLOOR,
   earlyAbilityCosts,
   effortWeights,
+  gildaWeights,
   type ProgressionOptions,
   type SavedSolution,
 } from "../../src/lib/planner/plan.ts";
@@ -34,8 +35,9 @@ export interface PlanScore {
 /**
  * The story objective (in ABS units, see docs/planning.md) recomputed from a guide's derived steps,
  * so committed plans and new runs are judged by what the solver trades off: effort-weighted ABS,
- * chapter delay, early stats (points times the chapters they are held), stats lost to caps, items
- * straight on the main weapon, the stat floor and build-up levels.
+ * gilda by its chapter, a cost per sphere, chapter delay, early stats (points times the chapters
+ * they are held), stats lost to caps, items straight on the main weapon, the stat floor and
+ * build-up levels.
  */
 export function storyCost(
   guide: Guide,
@@ -57,10 +59,12 @@ export function storyCost(
     const c = Number(s.chapterId ?? 8);
     const abs = d.steps.get(s.id)?.cost.abs ?? 0;
     cost += abs * (prog.effortPower ? effortWeights[c] ** prog.effortPower : 1);
+    cost += (prog.gildaCost ?? 0) * gildaWeights[c] * (d.steps.get(s.id)?.cost.gilda ?? 0);
   }
   const ids = work.map((s) => s.build!.weaponId);
   const chainWeapons = ids.filter((id, i) => i === 0 || id !== ids[i - 1]);
-  const end = 8;
+  // Early stats count to the end of the story, or to the chapter the plan must be finished by.
+  const end = Math.min(8, prog.finishBy ?? 8);
   let prev: Record<string, number> | undefined;
   work.forEach((s, i) => {
     const st = d.steps.get(s.id);
@@ -70,6 +74,9 @@ export function storyCost(
     const c = Number(s.chapterId ?? 8);
     const w = getWeapon(s.build!.weaponId);
     cost += st.cost.abs * (prog.effortPower ? effortWeights[c] ** prog.effortPower : 1);
+    // Gilda by what it is worth in the step's chapter, and each sphere's own cost.
+    cost += (prog.gildaCost ?? 0) * gildaWeights[c] * st.cost.gilda;
+    cost += (prog.sphereCost ?? 0) * st.spheres.length;
     if (!stageChapters?.length) cost += (prog.delayCost * c) / work.length;
     const next = work[i + 1]?.build?.weaponId;
     // The stat floor counts where the plan leaves the weapon, and on the last step.
@@ -92,10 +99,17 @@ export function storyCost(
         cost += prog.lostStatCost * Math.max(0, brought - st.stats[k]);
       }
     }
+    // With `floorWithinNext`, no more than the next weapon on the route holds.
+    const held =
+      prog.floorWithinNext && next && next !== w.id ? getWeapon(next).maxStats : undefined;
     for (const k of STAT_KEYS) {
       if (leaving && prog.statFloor && prog.statFloorCost)
         cost +=
-          prog.statFloorCost * Math.max(0, Math.round(share.target * w.maxStats[k]) - st.stats[k]);
+          prog.statFloorCost *
+          Math.max(
+            0,
+            Math.min(Math.round(share.target * w.maxStats[k]), held?.[k] ?? Infinity) - st.stats[k],
+          );
       if (leaving && share.min && prog.minStatFloorCost)
         cost +=
           prog.minStatFloorCost * Math.max(0, Math.round(share.min * w.maxStats[k]) - st.stats[k]);

@@ -4,7 +4,7 @@
   "guide": {
     "id": "flamingo-c2a5b8",
     "title": "Flamingo — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Swan) · done after Deathtrap (chapter 5) · no ABS grinding",
+    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Swan) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 164,443 gilda to farm",
     "kind": "builtin",
     "build": {
       "weaponId": "swan",
@@ -28,44 +28,37 @@
       ],
       "spBonus": 1,
       "acquire": {
-        "kind": "have"
+        "kind": "invent",
+        "chapter": 2,
+        "gilda": 240
       }
     },
     "steps": [
       {
-        "id": "swan+9",
+        "id": "swan+8",
         "title": "Swan",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "chapterId": "7",
+        "sectionId": "missing-gem-dealer",
         "entries": [],
         "build": {
           "weaponId": "swan",
-          "levelTo": 9,
+          "levelTo": 8,
           "synths": [
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "choora",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Diamond",
+              "count": 2
+            },
+            {
+              "kind": "item",
+              "name": "Emerald",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Turquoise",
+              "count": 2
             }
           ]
         }
@@ -74,90 +67,28 @@
         "id": "to-flamingo",
         "title": "Swan → Flamingo",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "chapterId": "7",
+        "sectionId": "missing-gem-dealer",
         "entries": [],
         "buildUp": {
           "weaponId": "flamingo"
         }
       },
       {
-        "id": "flamingo+9",
+        "id": "flamingo+7",
         "title": "Flamingo",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "deathtrap",
+        "notes": "Farm about 164,443 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "flamingo",
-          "levelTo": 9,
+          "levelTo": 7,
           "synths": [
             {
               "kind": "item",
-              "name": "Hunter Crystal",
+              "name": "Diamond",
               "count": 8
-            },
-            {
-              "kind": "item",
-              "name": "Sturdy Cloth",
-              "count": 1
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "wild-cat",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "heavy-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Chill Crystal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Destruction Crystal",
-                        "count": 13
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flame Crystal",
-                        "count": 18
-                      }
-                    ]
-                  }
-                ]
-              }
             },
             {
               "kind": "sphere",
@@ -346,5 +277,39 @@
     ],
     "createdAt": 0,
     "updatedAt": 0
+  },
+  "solution": {
+    "chain": [
+      "swan",
+      "flamingo"
+    ],
+    "values": {
+      "vA0": 2368,
+      "vX0|item:Diamond": 2,
+      "vX0|item:Emerald": 1,
+      "vX0|item:Turquoise": 2,
+      "vA1": 2320,
+      "vX1|item:Diamond": 8,
+      "vL0": 8,
+      "vE0_at": 29,
+      "vE0_fl": 20,
+      "vE0_ch": 20,
+      "vE0_li": 20,
+      "vE0_cy": 20,
+      "vE0_sm": 20,
+      "vE0_ex": 20,
+      "vE0_be": 19,
+      "vE0_sc": 20,
+      "vL1": 7,
+      "vE1_at": 61,
+      "vE1_fl": 60,
+      "vE1_ch": 60,
+      "vE1_li": 60,
+      "vE1_cy": 60,
+      "vE1_sm": 60,
+      "vE1_ex": 60,
+      "vE1_be": 60,
+      "vE1_sc": 60
+    }
   }
 }
