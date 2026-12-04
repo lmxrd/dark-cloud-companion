@@ -31,7 +31,8 @@ matter for planning:
 `solve.ts` builds a mixed-integer program per route (HiGHS, run in a worker): per stage the level,
 the items and the spheres from a set of **templates** (`templates.ts`: side weapons, also built up
 from cheaper ones like Battle Wrench +3 → True Battle Wrench +5). `plan.ts` ranks routes by the
-continuous relaxation and solves the best few exactly; wanted abilities come from spheres of side
+continuous relaxation and solves the best few exactly (a route that is given is checked on its own
+and solved, not looked for among the routes the search keeps); wanted abilities come from spheres of side
 weapons that carry them, coins only as a fallback; finally a finished weapon a point short of its
 target stats is topped up with items (levelling it for SP, to at most +5).
 
@@ -82,7 +83,9 @@ plan you can follow while playing:
   weapon guide's recipes use, plus Knight Boots for Attack: no cheaper item gives Attack, and
   without one it can only come from more side weapons); "crystals" adds the +3 crystals.
 - **Spheres are shells.** The model chooses what goes into each side weapon (to its SP), with an
-  exact bound on the 60% transfer, so spheres carry what the main weapon needs.
+  exact bound on the 60% transfer, so spheres carry what the main weapon needs. A copy's room
+  under a stat cap is counted in whole items (room for 19 points and +2 items is 18): counted over
+  all copies together, two copies were allowed 19 items where they hold 18.
 - **Levels.** Weapons on the way are capped at +10, the last at +15.
 - **Start.** The first weapon is one that can be bought or invented by chapter 2; the search for
   the best start never assumes a weapon is already owned, starting equipment included (a start
@@ -594,13 +597,7 @@ cap forbids.
 
 ### Open
 
-Nothing that blocks building. To be fixed with it:
-
-- **A stat cap counted over all copies together.** With a cap of 19 and +2 items, two copies of a
-  side weapon are allowed 19 items where they hold 18; the last one's second point is lost. Once
-  in the 177 spheres of the ten new plans (a True Battle Wrench with 10 Sturdy Cloth). The
-  simulator applies the cap properly, so plans stay valid. The cap is to be counted per copy in
-  whole items.
+Nothing that blocks building.
 
 ### Steps
 

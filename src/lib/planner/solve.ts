@@ -269,7 +269,13 @@ export function buildModel(input: SolveInput) {
     coef(spRow, y, -sh.sp);
     for (const k of STAT_KEYS) {
       if (k === "at" || !shellItems.some(({ it }) => itemGain(it, k) > 0)) continue;
-      const room = Math.max(0, sh.maxStats[k] - sh.stats[k]);
+      // What one copy holds: when every item for the stat adds the same amount, whole items only
+      // (room for 19 points and +2 items is 18 points a copy; counted over all copies together,
+      // two copies would be allowed 19 items where they hold 18).
+      const gains = new Set(shellItems.map(({ it }) => itemGain(it, k)).filter((g) => g > 0));
+      const [only] = gains;
+      const free = Math.max(0, sh.maxStats[k] - sh.stats[k]);
+      const room = gains.size === 1 ? free - (free % only) : free;
       const cap = `cShCap${j}_${ti}_${k}`;
       row(cap, { max: 0 });
       coef(cap, y, -room);

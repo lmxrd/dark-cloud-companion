@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { freshState } from "@/lib/weapons/mechanics";
 import { itemCandidates } from "./candidates";
-import { findChains, planPath, startOptions, STORY_DEFAULTS } from "./plan";
+import { findChains, isRoute, planPath, startOptions, STORY_DEFAULTS } from "./plan";
 import { getWeapon } from "./sources";
 
 const start = (id: string) => freshState(getWeapon(id));
@@ -108,6 +108,14 @@ describe("optimal start search", () => {
     // Inventions from a later chapter are out of reach.
     expect(opts.map((o) => o.weaponId)).not.toContain("stinger-wrench");
     expect(opts.map((o) => o.weaponId)).not.toContain("true-battle-wrench");
+  });
+
+  test("a start that must be had early is the cheapest way to have it by then", () => {
+    // Bell Trigger is cheapest in a chapter 3 shop (400 gilda) but can be invented in chapter 2.
+    const late = startOptions("supernova", 8).find((o) => o.weaponId === "bell-trigger");
+    expect(late?.acquire).toMatchObject({ kind: "shop", price: 400, chapter: 3 });
+    const early = startOptions("supernova", 8, 2).find((o) => o.weaponId === "bell-trigger");
+    expect(early?.acquire).toMatchObject({ kind: "invent", chapter: 2, gilda: 620 });
   });
 
   test("buys the target outright when that is cheaper than building it", async () => {
@@ -274,6 +282,35 @@ describe("ability goals", () => {
     expect(r.status).toBe("ok");
     expect(r.simulation!.state.abilities).toContain("wealth");
   }, 90000);
+});
+
+describe("a given route", () => {
+  const love = [
+    "magic-brassard",
+    "bandit-brassard",
+    "thorn-armlet",
+    "pocklekul",
+    "athenas-armlet",
+    "sun-armlet",
+    "mobius-bangle",
+    "love",
+  ];
+
+  test("is checked on its own: each weapon builds up into the next, its kills met in time", () => {
+    expect(isRoute(love, "love", 8)).toBe(true);
+    // The Mobius Bangle's enemies are only met in chapter 7.
+    expect(isRoute(love, "love", 6)).toBe(false);
+    expect(isRoute(love.slice(0, -1), "love", 8)).toBe(false);
+    expect(isRoute(["magic-brassard", "pocklekul", "love"], "love", 8)).toBe(false);
+  });
+
+  test("does not depend on surviving the search's caps", () => {
+    // Love's route is the 9th of the 17 chains the search finds from Magic Brassard and it keeps 12
+    // per start: a little further down and the plan would have been "no path".
+    const found = findChains("magic-brassard", "love", 8);
+    expect(found.some((c) => c.join() === love.join())).toBe(true);
+    expect(found.length).toBeGreaterThan(12);
+  });
 });
 
 describe("item pools", () => {

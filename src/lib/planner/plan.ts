@@ -325,13 +325,21 @@ export interface StartOption {
  * that can be bought or invented by `maxChapter`, each with its cheapest available acquisition.
  * Starting equipment and one-off rewards are never assumed owned (the starting weapon may be long
  * gone, sold or built up); a plan that should begin from one gives it as its explicit start. The
- * target itself counts when it is acquirable, so buying it outright can win.
+ * target itself counts when it is acquirable, so buying it outright can win. With `startBy` (story
+ * plans: the weapon must be had early) the cheapest acquisition by that chapter counts, so a weapon
+ * that is cheaper in a later shop but can be invented in time is still a start (Bell Trigger: 400
+ * gilda in a chapter 3 shop, 620 invented in chapter 2).
  */
-export function startOptions(targetId: string, maxChapter: number): StartOption[] {
+export function startOptions(
+  targetId: string,
+  maxChapter: number,
+  startBy = maxChapter,
+): StartOption[] {
   const out: StartOption[] = [];
+  const latest = Math.min(maxChapter, startBy);
   for (const id of ancestorsOf(targetId)) {
     const best = acquisitionOptions(id)
-      .filter((a) => a.kind !== "have" && a.chapter <= maxChapter)
+      .filter((a) => a.kind !== "have" && a.chapter <= latest)
       .reduce<Acquire | undefined>(
         (best, a) => (!best || acquireGilda(a) < acquireGilda(best) ? a : best),
         undefined,
@@ -410,6 +418,19 @@ export function findChains(
   };
   walk(startId, [startId]);
   return out;
+}
+
+/** Whether `route` is a build-up chain to `targetId` whose kill requirements are met by `maxChapter`. */
+export function isRoute(route: string[], targetId: string, maxChapter: number): boolean {
+  if (route.at(-1) !== targetId) return false;
+  return route.every((id, i) => {
+    if (i === 0) return true;
+    const w = getWeapon(id);
+    return (
+      getWeapon(route[i - 1]).buildsUpTo.includes(id) &&
+      w.requiresKills.every((e) => (enemyChapter.get(e) ?? 8) <= maxChapter)
+    );
+  });
 }
 
 /** Spheres usable for the abilities: available by then and carrying nothing that cancels a wanted one. */
@@ -653,7 +674,7 @@ export async function planPath(
 
   // Candidate starts: the given start, or every acquirable weapon in the target's build-up line.
   let candidates: Candidate[] = req.optimalStart
-    ? startOptions(req.targetId, req.maxChapter).map((o) => ({
+    ? startOptions(req.targetId, req.maxChapter, req.progression?.startBy).map((o) => ({
         state: freshState(getWeapon(o.weaponId)),
         acquire: o.acquire,
       }))
@@ -669,18 +690,23 @@ export async function planPath(
       (c) => c.acquire.kind === "have" || c.acquire.chapter <= startBy,
     );
 
-  const pairs = rankChains(
-    req.optimalStart ? candidates : candidates.slice(0, 1),
-    req.targetId,
-    req.maxChapter,
-    !!req.optimalStart,
-  );
-  if (req.route) {
-    const route = req.route.join(">");
-    const only = pairs.filter((p) => p.chain.join(">") === route);
-    pairs.length = 0;
-    pairs.push(...only);
-  }
+  // A given route is checked on its own: searched for among the chains it could fall outside
+  // their caps (40 found, 12 kept per start) and be dropped without a word.
+  const routeStart = req.route
+    ? (req.optimalStart ? candidates : candidates.slice(0, 1)).find(
+        (c) => c.state.weaponId === req.route![0],
+      )
+    : undefined;
+  const pairs = req.route
+    ? routeStart && isRoute(req.route, req.targetId, req.maxChapter)
+      ? [{ candidate: routeStart, chain: req.route }]
+      : []
+    : rankChains(
+        req.optimalStart ? candidates : candidates.slice(0, 1),
+        req.targetId,
+        req.maxChapter,
+        !!req.optimalStart,
+      );
   if (!pairs.length)
     return {
       status: "no-path",

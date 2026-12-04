@@ -146,3 +146,34 @@ describe("early abilities", () => {
     expect(lo.coeffs.get("vF_poison_1")).toBe(-4);
   });
 });
+
+describe("shells", () => {
+  const scrap = synthSources.filter((x) => x.name === "Scrap of Metal");
+  const stats = Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) as Record<
+    (typeof STAT_KEYS)[number],
+    number
+  >;
+  const shell = (maxLi: number) => ({
+    id: "wrench+5:empty",
+    recipe: { acquire: { kind: "have" as const }, stages: [] },
+    weaponId: "true-battle-wrench",
+    level: 5,
+    gains: {},
+    abs: 500,
+    gilda: 200,
+    chapter: 1,
+    shell: { sp: 33, stats, maxStats: { ...stats, li: maxLi } },
+  });
+  const capOf = (maxLi: number) =>
+    -rowOf(
+      model({ itemChapter: [1] }, { items: scrap, templates: [shell(maxLi)] }),
+      "cShCap0_0_li",
+    )!.coeffs.get("vY0_0")!;
+
+  test("a copy's room under a stat cap is counted in whole items", () => {
+    // Scrap of Metal adds 2 Lightning: a cap of 19 holds 9 of them (18 points), not 9.5. Counted
+    // over two copies together, 19 points each would allow 19 items where the copies hold 18.
+    expect(capOf(19)).toBe(18);
+    expect(capOf(20)).toBe(20);
+  });
+});
