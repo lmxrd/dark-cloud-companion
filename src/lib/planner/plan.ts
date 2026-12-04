@@ -1,6 +1,6 @@
 // Top-level planner: enumerates build-up chains from the start weapon to the target, ranks them with the
 // LP relaxation, solves the best few exactly, and verifies the winner with the rule-checking simulator.
-import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
+import { STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
 import { core } from "@/lib/gamedata";
 import {
   addAbilities as mergeAbilities,
@@ -293,6 +293,12 @@ export interface PlanResult {
   acquire?: Acquire;
   /** Requested abilities that could not be provided (coin not yet available, or SP ran out). */
   abilitiesMissing?: AbilityId[];
+  /**
+   * Stats the finished weapon is still short of the goal in. The model's estimate of what spheres
+   * pass on can leave it a point or two under even after the retry with a wider margin and the
+   * top-up with items; the plan is still returned, and says so.
+   */
+  statsShort?: StatKey[];
   /** With `progression`: the chapter each stage is done in. */
   stageChapters?: number[];
 }
@@ -637,12 +643,14 @@ function topUpFinal(
 /** The top-up may level the finished weapon for SP, up to this level. */
 const TOP_UP_MAX_LEVEL = 5;
 
-/** Whether the finished weapon falls short of the stats the goal asks for. */
-function finalShort(state: WeaponState, goal: Partial<Stats> | undefined): boolean {
-  if (!goal) return false;
+/** The stats in which the finished weapon falls short of what the goal asks for. */
+function shortStats(state: WeaponState, goal: Partial<Stats> | undefined): StatKey[] {
+  if (!goal) return [];
   const weapon = getWeapon(state.weaponId);
-  return STAT_KEYS.some((k) => state.stats[k] < Math.min(goal[k] ?? 0, weapon.maxStats[k]));
+  return STAT_KEYS.filter((k) => state.stats[k] < Math.min(goal[k] ?? 0, weapon.maxStats[k]));
 }
+const finalShort = (state: WeaponState, goal: Partial<Stats> | undefined) =>
+  shortStats(state, goal).length > 0;
 
 /** A sphere recipe and the abilities its sphere passes on (from +5). */
 interface AbilitySphere {
@@ -888,6 +896,7 @@ export async function planPath(
         plan: Plan;
         simulation: PlanResult["simulation"];
         missing: AbilityId[];
+        short: StatKey[];
         acquire: Acquire;
         stageChapters?: number[];
         solution?: SavedSolution;
@@ -1063,6 +1072,7 @@ export async function planPath(
         plan,
         simulation: sim,
         missing,
+        short: shortStats(sim.state, goalInputs.finalStats),
         acquire: candidate.acquire,
         ...(found?.stageChapters ? { stageChapters: found.stageChapters } : {}),
         ...(found?.solution ? { solution: { chain: exactChain, values: found.solution } } : {}),
@@ -1077,13 +1087,14 @@ export async function planPath(
       solves,
       message: "No valid plan found within the available content.",
     };
-  const { missing, ...rest } = best;
+  const { missing, short, ...rest } = best;
   return {
     status: "ok",
     ...rest,
     alternatives: ranked,
     solves,
     ...(missing.length ? { abilitiesMissing: missing } : {}),
+    ...(short.length ? { statsShort: short } : {}),
   };
 }
 

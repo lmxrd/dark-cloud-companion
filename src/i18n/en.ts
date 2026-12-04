@@ -399,6 +399,8 @@ export const en = {
   "planner.abilitySource.cheapest": "Whichever is cheaper (usually coins)",
   "planner.abilitiesMissing":
     "Not added because no side weapon or coin for it is available yet: {list}.",
+  "planner.statsShort":
+    "This plan ends a little short of the target in: {list}. No plan was found that reaches it fully.",
   "planner.budget": "Gilda budget (optional)",
   "planner.budgetPlaceholder": "No limit",
   "planner.found": "Only use items that can be bought",

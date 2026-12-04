@@ -622,6 +622,13 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
               })}
             </p>
           )}
+          {result?.statsShort && (
+            <p className="text-sm">
+              {t("planner.statsShort", {
+                list: result.statsShort.map((k) => t(`stat.${k}` as const)).join(", "),
+              })}
+            </p>
+          )}
           <PlanPreview guide={draft} />
           <div className="flex flex-wrap items-center gap-2">
             <Button

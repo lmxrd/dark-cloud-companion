@@ -381,8 +381,12 @@ describe("following the story", () => {
     expect(again.status).toBe("ok");
     const solve = again.solves![0];
     expect(solve.stats?.start?.matched).toBeGreaterThan(0);
-    // The start gives a plan right away (how fast depends on the machine, so not timed here).
-    expect(solve.stats?.firstSec).toBeDefined();
+    // A start that is taken is the first plan, there before any search (0.07 s here); a start
+    // HiGHS rejects leaves a cold solve, whose first plan takes seconds and which in a quarter of
+    // the time doesn't reach the first solve's value. Both must hold, or a rejected start that a
+    // lucky cold solve makes up for would pass (as it did while two recipes shared one saved name).
+    expect(solve.stats?.firstSec).toBeLessThan(1);
+    expect(solve.value!).toBeLessThanOrEqual(first.solves!.at(-1)!.value! + 1e-6);
     expect(again.simulation!.cost.abs).toBeLessThanOrEqual(first.simulation!.cost.abs);
   }, 120000);
 });
