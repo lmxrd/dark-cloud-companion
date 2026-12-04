@@ -509,6 +509,19 @@ Each is committed as `data/generated/plans/<guide id>.json`
 guide id is the target plus a hash of its first content and never
 changes. Builds and tests only assemble the files into `src/data/plans.json`; they never re-solve.
 
+**Following a plan.** The built-in plans are a catalogue. A user starts one, which copies it into
+their profile as a guide of their own (a new id, remembering the plan and the version it was made
+from); ticks, the dashboard and shopping goals belong to the copy. Re-solving a plan therefore
+never changes what anyone is following: the copy shows that a newer version exists, and the user
+can start that one too and follow both. A plan's id stays the same for good (it is its URL); its
+version is a hash of its content.
+
+The first release followed plans in place, under the built-in id. Profiles saved by it get a copy
+of each plan they were using the first time they load a later version, made from the 33 plans as
+released (`data/generated/released-plans.json`), because that is the content their ticks belong
+to. That set never grows and is to be removed from June 2027
+([issue 35](https://github.com/lmxrd/dark-cloud-companion/issues/35)).
+
 Generating (`scripts/planner/predefined.ts`):
 
 ```sh

@@ -59,7 +59,7 @@ All game data lives in one SQLite database, `drizzle/game.db`, which is committe
 
 ## Built-in plans
 
-The built-in weapon guides are plans made by the planner, committed in `data/generated/plans/`. Builds and tests never re-solve them, so a planner change does not change them by itself.
+The built-in weapon guides are plans made by the planner, committed in `data/generated/plans/`. Builds and tests never re-solve them, so a planner change does not change them by itself. A user follows a plan by starting it, which copies it into their profile; re-solving a plan never changes those copies (they show that a newer version exists), so plans can be regenerated freely.
 
 ```sh
 pnpm plans                         # generate the missing plans
