@@ -20,6 +20,7 @@ import {
   SPECTRUMIZE_KEEP,
   type WeaponState,
 } from "@/lib/weapons/mechanics";
+import { packFills } from "./fills";
 import { solveLp, type LpModel, type LpRow, type SolveStats } from "./highs";
 import { allyBonus, getWeapon, type SynthSource } from "./sources";
 import type { Plan, Recipe, Stage, SynthUse } from "./types";
@@ -785,22 +786,26 @@ export async function solveChain(input: SolveInput): Promise<SolveResult> {
         for (let c = 0; c < n; c++) synths.push({ kind: "sphere", recipe: t.recipe });
         return;
       }
-      // Share the chosen items out over the copies, each unit to the copy with the most SP left.
-      const fills = Array.from({ length: n }, () => ({
-        sp: t.shell!.sp,
-        items: new Map<string, number>(),
-      }));
-      items.forEach((it, i) => {
-        for (let u = get(`vQ${j}_${ti}_${i}`); u > 0; u--) {
-          const copy = fills.reduce((a, b) => (b.sp > a.sp ? b : a));
-          copy.sp--;
-          copy.items.set(it.name, (copy.items.get(it.name) ?? 0) + 1);
-        }
-      });
+      // Share the chosen items out over the copies: one material as far as a copy takes it, the
+      // leftovers in one copy (fills.ts). Any split within the copies' SP and caps passes on at
+      // least what the model counted for the batch.
+      const sh = t.shell;
+      const fills = packFills(
+        n,
+        sh.sp,
+        Object.fromEntries(
+          STAT_KEYS.map((k) => [k, Math.max(0, sh.maxStats[k] - sh.stats[k])]),
+        ) as Stats,
+        items.map((it, i) => ({
+          name: it.name,
+          count: get(`vQ${j}_${ti}_${i}`),
+          gains: it.gains,
+        })),
+      );
       for (const fill of fills) {
         const recipe = structuredClone(t.recipe);
         const last = recipe.stages[recipe.stages.length - 1];
-        for (const [name, count] of fill.items) last.synths.push({ kind: "item", name, count });
+        for (const [name, count] of fill) last.synths.push({ kind: "item", name, count });
         synths.push({ kind: "sphere", recipe });
       }
     });
