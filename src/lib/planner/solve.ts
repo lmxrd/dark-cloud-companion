@@ -632,7 +632,7 @@ export function buildModel(input: SolveInput) {
       // ABS and gilda spent so far within what the story (plus grinding) has paid by then.
       const absRow = `cStoryAbs${j}`;
       const gildaRow = `cStoryGilda${j}`;
-      row(absRow, { max: -(p.spentAbs ?? 0) });
+      row(absRow, { max: p.spentAbs ? -p.spentAbs : 0 });
       row(gildaRow, { max: -p.spentGilda });
       for (const c of open) {
         coef(absRow, z(c), -(p.storyAbs[c] + p.grindAbs[c]));

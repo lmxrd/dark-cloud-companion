@@ -177,3 +177,111 @@ describe("shells", () => {
     expect(capOf(20)).toBe(20);
   });
 });
+
+describe("spheres as work", () => {
+  const sphere = {
+    id: "baselard+5",
+    recipe: { acquire: { kind: "have" as const }, stages: [] },
+    weaponId: "baselard",
+    level: 5,
+    gains: { fl: 6 },
+    abs: 500,
+    gilda: 250,
+    chapter: 1,
+  };
+  const three = {
+    chain: ["battle-wrench", "true-battle-wrench", "drill-wrench"],
+    templates: [sphere],
+    finalLevel: 0,
+  };
+
+  test("every sphere costs sphereCost on top of its ABS", () => {
+    const plain = model({ stageUnlock: [1, 1, 1] }, three);
+    const costed = model({ stageUnlock: [1, 1, 1], sphereCost: 500 }, three);
+    for (const j of [0, 1, 2])
+      expect(costed.objective.get(`vY${j}_0`)! - plain.objective.get(`vY${j}_0`)!).toBe(
+        SCALE * 500,
+      );
+  });
+
+  test("a stage on the way takes at most maxSpheresPerStage; the last weapon has no cap", () => {
+    const m = model({ stageUnlock: [1, 1, 1], maxSpheresPerStage: 3 }, three);
+    for (const j of [0, 1]) {
+      const cap = rowOf(m, `cMaxSph${j}`)!;
+      expect(cap.max).toBe(3);
+      expect(cap.coeffs.get(`vY${j}_0`)).toBe(1);
+    }
+    expect(rowOf(m, "cMaxSph2")).toBeUndefined();
+  });
+});
+
+describe("gilda by chapter (gildaWeights)", () => {
+  test("a stage's gilda counts at the weight of the chapter it is placed in", () => {
+    const weights = [0, 4, 3, 2, 1, 1, 1, 1, 1];
+    const m = model({ stageUnlock: [2], gildaWeights: weights });
+    // H[0][c] carries the stage's gilda in chapter c: Σ H = what its items cost.
+    const sum = rowOf(m, "cGildaAt0")!;
+    expect([sum.min, sum.max]).toEqual([0, 0]);
+    items.forEach((it, i) => expect(sum.coeffs.get(`vX0_${i}`)).toBe(-(it.price ?? 0)));
+    for (const c of [2, 3, 8]) {
+      expect(sum.coeffs.get(`vH0_${c}`)).toBe(1);
+      expect(m.objective.get(`vH0_${c}`)).toBe(SCALE * weights[c]);
+      // … and only in the chapter the stage is in.
+      const gate = rowOf(m, `cGildaZ0_${c}`)!;
+      expect(gate.max).toBe(0);
+      expect(gate.coeffs.get(`vZ0_${c}`)).toBeLessThan(0);
+    }
+    expect(m.objective.has("vH0_1")).toBe(false);
+  });
+});
+
+describe("a part of a plan solved in parts", () => {
+  test("what the parts before spent comes off the story's ABS", () => {
+    expect(rowOf(model(), "cStoryAbs0")!.max).toBe(0);
+    expect(rowOf(model({ spentAbs: 4000 }), "cStoryAbs0")!.max).toBe(-4000);
+  });
+
+  test("the delay is spread over the whole plan's stages, not the part's", () => {
+    const whole = model({ delayCost: 20000 });
+    const part = model({
+      delayCost: 20000,
+      window: { weaponsBefore: 2, weaponsTotal: 8, stagesBefore: 3, stagesTotal: 10 },
+    });
+    // This part has one stage; the whole plan ten.
+    expect(whole.objective.get("vZ0_3")).toBe(SCALE * 20000 * 3);
+    expect(part.objective.get("vZ0_3")).toBe((SCALE * 20000 * 3) / 10);
+  });
+
+  test("an ability may be left for a later part, at a fixed charge", () => {
+    const poison = {
+      id: "bone-rapier+5:empty",
+      recipe: { acquire: { kind: "have" as const }, stages: [] },
+      weaponId: "bone-rapier",
+      level: 5,
+      gains: {},
+      abs: 500,
+      gilda: 500,
+      chapter: 3,
+      abilities: ["poison" as const],
+    };
+    const m = model(
+      { stageUnlock: [2, 4], earlyAbilityCosts: { poison: 5000 } },
+      {
+        chain: ["battle-wrench", "drill-wrench", "smash-wrench"],
+        templates: [poison],
+        sphereAbilities: [{ ability: "poison", fromStage: 0, count: 1 }],
+        deferAbilities: true,
+      },
+    );
+    // Either a first sphere in one of the stages, or left for later…
+    expect([...rowOf(m, "cFirst_poison")!.coeffs.keys()].sort()).toEqual([
+      "vD_poison",
+      "vF_poison_0",
+      "vF_poison_1",
+    ]);
+    expect(rowOf(m, "cAbility_poison")!.coeffs.get("vD_poison")).toBe(1);
+    // … which is charged as the chapter after the earliest the part can end (its last stage
+    // unlocks in 4), whatever chapter it really ends in: ending sooner must not make waiting cheaper.
+    expect(rowOf(m, "cFirstLo_poison")!.coeffs.get("vD_poison")).toBe(-5);
+  });
+});
