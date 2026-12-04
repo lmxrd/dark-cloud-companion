@@ -622,6 +622,16 @@ export const en = {
   "dash.hide": "Hide",
   "step.progress": "{done} / {total}",
   "step.carried": "Carried over from chapter {n}",
+  "step.since": "Can be done since chapter {n}",
+  "load.title": "Weapon plans against the story",
+  "load.intro":
+    "What the {n} weapon plans on your dashboard cost together by the end of each chapter, next to what the story pays for clearing every section once. Each plan is made as if it had the story to itself, so more than 100% means grinding, or leaving a plan for later.",
+  "load.introOne":
+    "What the weapon plan on your dashboard costs by the end of each chapter, next to what the story pays for clearing every section once. More than 100% means grinding.",
+  "load.chapter": "By the end of chapter",
+  "load.abs": "ABS",
+  "load.gilda": "Gilda",
+  "load.of": "{need} of {story}",
   "step.problems": "Problems with this step",
   "step.markDone": "Mark step as done",
   "section.boss": "Boss: {name}",
@@ -643,7 +653,8 @@ export const en = {
   "help.track.viewsIntro": "It has three views:",
   "help.track.view.chapter":
     "the chapter you are in. It moves on as you tick things off. Use Set as current chapter on another chapter to stay there, and Follow my progress to go back.",
-  "help.track.view.overview": "every chapter, and how far along each one is.",
+  "help.track.view.overview":
+    "every chapter, and how far along each one is. With weapon plans on, it also shows what they cost together against what the story pays.",
   "help.track.view.byGuide": "one guide at a time, step by step.",
   "help.track.p2":
     "The dashboard shows the guides that are switched on. The main walkthrough is on from the start; switch others on or off on the Guides page.",

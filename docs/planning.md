@@ -516,6 +516,19 @@ never changes what anyone is following: the copy shows that a newer version exis
 can start that one too and follow both. A plan's id stays the same for good (it is its URL); its
 version is a hash of its content.
 
+**A step's chapter is a recommendation.** It says from when the step can be done if the weapon is
+built while playing, not when it must be. On the dashboard a weapon build's steps never hold a
+chapter open (`firstIncompleteChapter`): a player who starts a plan in chapter 5 stays in chapter 5
+and sees the steps recommended for chapters 2–4 there, marked "Can be done since chapter N". Only
+when nothing but weapon builds is switched on do their chapters decide where the dashboard is.
+
+**Several plans together.** Each plan is made as if it had the story's ABS and gilda to itself. The
+dashboard's overview shows what the plans switched on cost together by the end of each chapter,
+next to what the story has paid by then (`plansLoad` in `src/lib/guide/load.ts`, `storyTotals` in
+`src/lib/planner/story.ts`). Five Balanced plans (a sword, an armband, a wrench, a gun and the
+club) come to 385% of the story's ABS and 451% of its gilda by chapter 2, 126–163% in chapters
+3–6 and 112% and 144% by chapter 7.
+
 The first release followed plans in place, under the built-in id. Profiles saved by it get a copy
 of each plan they were using the first time they load a later version, made from the 33 plans as
 released (`data/generated/released-plans.json`), because that is the content their ticks belong
@@ -610,13 +623,14 @@ it belongs to and leaves this one. The experiments behind the numbers are on the
 Built so far: the Balanced rules (start weapon bought, Knight Boots, cost per sphere, three
 spheres per step, ABS and gilda by chapter, the calmer pacing, level cap +7, finishing by
 chapter 7, tidy items), solving in parts in the generator, Earliest by its new meaning, Gilda max
-with chapter 8's shops, and the club's start in any chapter.
+with chapter 8's shops, the club's start in any chapter, every built-in plan re-solved, a step's
+chapter as a recommendation and the combined load of the plans followed.
 
 ### Decided
 
 | Decision                                                               | Status               |
 | ---------------------------------------------------------------------- | -------------------- |
-| A step's chapter is a recommendation in the guide                      | not built            |
+| A step's chapter is a recommendation in the guide                      | built                |
 | The solver weighs ability coins against carrier weapons by cost        | after the main build |
 | Plans for starting in a later chapter are solved on request, not kept  | later                |
 | A party plan: five weapons, equal in strength, grinding from chapter 7 | later                |
@@ -630,16 +644,6 @@ items in most plans, so a coin rarely replaces one (Five-Star Armlet's Soul Brea
 nothing; Griffon Fork's Cubic Hammer 5 items). What a coin can do is bring the ability a chapter
 or two earlier. With gilda priced by chapter the solver is to weigh coin against carrier itself
 (today a coin is only a fallback). Not measured yet.
-
-### The guide
-
-- **A step's chapter is a recommendation**: when the step fits if you build as you play. A player
-  who starts a plan in chapter 5 sees the steps for chapters 2–5 as things to do now, in order. The
-  order of steps and what is unlocked stay real. Such a player gets a plan shaped for starting in
-  chapter 2 (cheap side weapons early); a plan made for starting in chapter N is a planner-page
-  feature for later.
-- **Combined load**: with several plans switched on, what they ask for per chapter against what
-  the story pays.
 
 ### A party plan
 
@@ -662,7 +666,7 @@ story pays, so gilda is the resource a party plan has to be built around.
 
 1. Done: solving in parts and the settled rules in the generator, for the three variants and the
    club, with tests.
-2. Re-solve every built-in plan and review them.
-3. The guide: the chapter as a recommendation, and the combined load.
+2. Done: every built-in plan re-solved and reviewed.
+3. Done: the guide, with the chapter as a recommendation and the combined load.
 4. The party plan.
 5. Coins against carriers; a plan from chapter N on the planner page.

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { checklist } from "@/lib/data";
-import { chapterCategoryProgress, chapterProgressOfGuides } from "./dashboard";
+import { planVariant, weaponGuides } from "./builtin";
+import {
+  carriedSteps,
+  chapterCategoryProgress,
+  chapterProgressOfGuides,
+  firstIncompleteChapter,
+} from "./dashboard";
 import { mainWalkthrough } from "./main";
+import { stepTickIds } from "./progress";
 
 describe("chapterCategoryProgress", () => {
   const guides = [mainWalkthrough];
@@ -25,5 +32,38 @@ describe("chapterCategoryProgress", () => {
 
   it("is empty without switched-on guides", () => {
     expect(chapterCategoryProgress([], "1", {})).toEqual([]);
+  });
+});
+
+describe("the chapter the dashboard follows", () => {
+  const plan = weaponGuides.find(
+    (g) => g.id.startsWith("island-king-") && planVariant(g.id) === "balanced",
+  )!;
+  /** Every tick of the walkthrough up to and including a chapter. */
+  const walkedTo = (chapter: number) =>
+    Object.fromEntries(
+      mainWalkthrough.steps
+        .filter((s) => Number(s.chapterId) <= chapter)
+        .flatMap((s) => stepTickIds(mainWalkthrough, s))
+        .map((id) => [id, true as const]),
+    );
+
+  it("is the first chapter with something left in the walkthrough", () => {
+    expect(firstIncompleteChapter([mainWalkthrough], {})).toBe("1");
+    expect(firstIncompleteChapter([mainWalkthrough], walkedTo(4))).toBe("5");
+  });
+
+  it("is not held back by a weapon plan started later", () => {
+    // The plan's first steps are recommended for chapter 2 and none is done.
+    expect(firstIncompleteChapter([mainWalkthrough, plan], walkedTo(4))).toBe("5");
+    // They show in the chapter the player is in instead.
+    const carried = carriedSteps(plan, "5", () => false);
+    expect(carried.length).toBeGreaterThan(0);
+    expect(carried.every((p) => p.from < 5)).toBe(true);
+  });
+
+  it("follows the plan's own chapters when nothing else is on", () => {
+    expect(firstIncompleteChapter([plan], {})).toBe("2");
+    expect(firstIncompleteChapter([], {})).toBe("1");
   });
 });

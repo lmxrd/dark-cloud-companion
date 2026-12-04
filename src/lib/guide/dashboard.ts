@@ -58,10 +58,23 @@ export const chapterProgressOfGuides = (
   checks: Record<string, true>,
 ) => unionProgress(guides, (g) => stepsInChapter(g, chapterId).map((x) => x.step), checks);
 
-/** First main chapter that isn't finished in the switched-on guides (the first chapter when no guide is on). */
+/** A step of a weapon build: its chapter says from when it can be done, not when it must be. */
+export const isBuildStep = (s: Step): boolean => !!(s.build || s.buildUp || s.prepare);
+
+/**
+ * First main chapter that isn't finished in the switched-on guides (the first chapter when no guide
+ * is on). A weapon build's steps don't hold a chapter open: their chapter is a recommendation, and
+ * a plan started late shows its earlier steps in the chapter the player is in. Only when the
+ * guides have nothing but build steps do those decide.
+ */
 export function firstIncompleteChapter(guides: Guide[], checks: Record<string, true>): string {
+  const others = guides.some((g) => g.steps.some((s) => s.chapterId && !isBuildStep(s)));
+  const pick = (chapterId: string) => (g: Guide) =>
+    stepsInChapter(g, chapterId)
+      .map((x) => x.step)
+      .filter((s) => !others || !isBuildStep(s));
   for (const c of MAIN_CHAPTERS) {
-    const p = chapterProgressOfGuides(guides, c.id, checks);
+    const p = unionProgress(guides, pick(c.id), checks);
     if (p.total > 0 && p.done < p.total) return c.id;
   }
   return guides.length ? MAIN_CHAPTERS[MAIN_CHAPTERS.length - 1].id : MAIN_CHAPTERS[0].id;

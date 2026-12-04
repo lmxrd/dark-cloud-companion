@@ -1,3 +1,4 @@
+import { PlansLoad } from "./PlansLoad";
 import { useState } from "react";
 import { cn } from "cn";
 import { withBase } from "@/lib/base";
@@ -101,6 +102,8 @@ export function OverviewView({
           onChapter={onChapter}
         />
       )}
+
+      <PlansLoad guides={guides} />
 
       <section aria-labelledby="overview-guides" className="flex flex-col gap-1">
         <h2 id="overview-guides" className="font-heading text-base font-extrabold tracking-tight">
