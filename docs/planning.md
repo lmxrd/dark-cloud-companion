@@ -232,8 +232,10 @@ final weapon. Earlier stages on the same weapon (the first one in chapter 2, in-
 a build-up waits) may be lower. Each point short costs `statFloorCost` (2,000: practically a rule,
 but a plan is still found where it can't be met). Balanced also has a minimum at 0.4
 (`minStatFloor`): each point under it costs 20,000 more, more than a chapter's delay, so the plan
-waits rather than leave a weapon that lopsided. Earliest has only the 0.5 target: speed comes first,
-and a stat it leaves low has nothing available yet to raise it.
+waits rather than leave a weapon that lopsided. Earliest has one floor, at the weapon's maximum
+(see "Built-in plans"): each weapon is as strong as it can be before the next build-up. With
+`floorWithinNext` it asks for no more of a stat than the next weapon on the route holds, since
+the build-up would cut the rest (Sun Armlet holds 170 Cyclone, Mobius Bangle 150).
 
 The floor used to count after every stage at 150 per point (0.3 on the first weapon); the
 measurements below are from then.
@@ -437,16 +439,69 @@ Configured in `scripts/planner/plans.config.ts`, keyed `<target>/<variant>`, thr
   Routes were tested against the longest chains (15-minute solves, story cost): Island King's and
   Love's winners replaced the guide's and the earlier search's routes (12% and 23% cheaper); the
   others' guide routes won or were within noise.
-- **Earliest** (`<target>/earliest`): every step as soon as the story unlocks it, grinding as much
-  ABS as it takes (`earliestSteps`: the ABS grind allowance is unlimited and a chapter's delay costs
-  1,000,000, more than any plan's ABS), with the story rules otherwise (items and gilda by chapter,
-  the item penalty). The route is searched. Every starred weapon but Flamingo needs chapter 7 kills
-  before its last build-up, so no plan can finish before chapter 7; Earliest gets there with each
-  weapon built up the moment it can be.
-- **Gilda max** (`<target>/gilda-max`): the best path to the maxed weapon no matter the cost, without
-  the story rules: any gilda, every item on sale as of chapter 7 (gems and coins too), a free route
-  search, the same abilities, the least ABS. A coin counts from the chapter it can first be won at
-  Spheda, which is often before any shop sells it.
+- **Earliest** (`<target>/earliest`): as strong as possible as early as possible, whatever the
+  grinding. On the Balanced route and by the story rules (items by chapter, the item penalty, the
+  cost per sphere), but every step in the chapter it unlocks (`earliestSteps`: a chapter's delay
+  costs 1,000,000, more than any plan's ABS), every weapon at its maximum before the next build-up
+  except for stats the build-up would cut (`statFloor` 1 with `floorWithinNext`), no limit on ABS
+  or gilda, and as many spheres in a step as it takes. The guide's steps say how much grinding
+  and farming that is.
+- **Gilda max** (`<target>/gilda-max`): the best path to the maxed weapon when money is no object.
+  It does not follow the story: everything is unlocked, as in chapter 8, where the ability coins
+  and the gems are sold. Any gilda, every item on sale, a free route search, the same abilities,
+  the least ABS. It answers "what is the best build if gilda doesn't matter", not "what is the
+  least grinding": the gilda has to be farmed.
+
+| Setting                     | Balanced                           | Earliest                                                          | Gilda max                                     |
+| --------------------------- | ---------------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
+| Idea                        | build as you play, little grinding | as strong as possible as early as possible, whatever the grinding | least ABS for the maxed weapon, any gilda     |
+| Follows the story           | yes                                | yes                                                               | no: everything unlocked, you are in chapter 8 |
+| ABS per chapter             | story + 30%                        | no limit                                                          | n/a                                           |
+| Gilda per chapter           | story + 30%, priced by chapter     | no limit, priced by chapter                                       | no limit                                      |
+| Items                       | everyday, with Knight Boots        | the same                                                          | everything sold by chapter 8, coins and gems  |
+| Stats when leaving a weapon | rising floor, 30% → 80%            | the weapon's maximum, as far as the next weapon can hold them     | no floor                                      |
+| Spheres per step            | at most 3 on the way               | any number                                                        | any number                                    |
+| Step timing                 | calm                               | each step when it unlocks                                         | n/a                                           |
+| Route                       | one per weapon                     | the same route                                                    | searched                                      |
+
+**The club is a special case.** Flamingo is the target because it is the best club at Spheda, not
+the end of its line (it builds up into Falcon and Albatross). Its plans are about the best way from
+a starter club to a maxed Flamingo with the eight abilities, not about a weapon used through the
+story, so the rule that the start weapon is had by chapter 2 does not apply (`startBy` 8): the
+solver compares Swan (invented from chapter 2 for 240 gilda, bought from chapter 3; it carries
+Fragile) and Turkey (invented or bought from chapter 4) and the plan starts when its club can be
+had. The club given at the Spheda introduction in chapter 3 is not taken as owned. The route is
+searched, so these two are solved as whole chains (they are short), and they finish by chapter 5.
+
+**Earliest, measured.** On Island King, Grade Zero, LEGEND and Love the plans are valid and finish
+in chapter 7, four weapons deep in chapter 2 with 17,000–22,500 ABS of work there, where the story
+pays 2,666 (80–100 floors of chapter 2). That is taken literally: the plan states the grinding.
+The weapon before the last gets side weapons that carry little or nothing: with every stat at its
+maximum, a side weapon taken for Attack or an ability has nothing else to carry.
+
+A sphere costs 1,500 in an Earliest plan (`EARLIEST_SPHERE_COST`), not 500. With no limit on ABS
+and no cap on spheres the cost is all that weighs a side weapon against a handful of items, and
+ABS in chapter 7 counts little by effort (0.31 of chapter 4's). Island King, one cut layout:
+
+| Earliest, Island King               | Spheres | Last step                  | ABS    | Gilda  | Effort (floors) |
+| ----------------------------------- | ------- | -------------------------- | ------ | ------ | --------------- |
+| Sphere cost 500                     | 48      | 17 spheres, no boots       | 71,560 | 45,680 | 95.1            |
+| Sphere cost 1,500                   | 31      | 3 spheres, 57 Knight Boots | 58,392 | 48,530 | 94.4            |
+| Sphere cost 2,500                   | 29      | 3 spheres, 57 Knight Boots | 54,616 | 46,240 | 95.5            |
+| 1,500 and a level cap of +10        | 33      | 3 spheres, 57 Knight Boots | 56,392 | 49,280 | 90.0            |
+| 500, ABS weighted by effort^0.5     | 37      | 8 spheres, 38 Knight Boots | 62,344 | 47,600 | 96.0            |
+| 500, ABS not weighted by effort (0) | 31      | 3 spheres, 57 Knight Boots | 57,256 | 49,460 | 108.8           |
+
+At 500 the last step was 17 side weapons with a few items each (eight Kubera's Hands with five of
+one material) for the same effort. Grade Zero comes out the same at 500 and 1,500 (37,100 ABS, 30
+spheres). A level cap of +10 on the way saves about 5% effort on Island King (the first weapon
+wants +9 for its SP and Attack); the cap stays +7 as for Balanced until more weapons are measured.
+
+**Gilda max, measured** on Island King, LEGEND and Grade Zero (solved to the end in seconds): with
+chapter 8's shops the gems take over: 14,000–16,300 ABS instead of 33,000–45,400 and 6–7 spheres
+instead of 19–22, for 920,000–1,400,000 gilda (Island King: 35 Diamonds, 20 Amethysts, 9
+Peridots), where the whole story pays 189,037. Its high levels on first weapons (LEGEND: Battle
+Wrench +20 for 3,664 ABS) are right for a player in chapter 8, where that is under one floor.
 
 Each is committed as `data/generated/plans/<guide id>.json`
 (`{ name, spec, guide, solution }`, the solution being the next generation's warm start); the
@@ -467,8 +522,8 @@ pnpm plans island-king/balanced --new   # a new guide next to the old one (new i
 A story plan on a pinned route gets one run for each way of cutting its route into parts (up to
 four, see below); any other plan is solved once. The runs are spread over parallel worker
 processes, `--jobs` at once (default 4: a solve sharing the machine gets much less done in its
-limit). Balanced gets up to 300 s per part (most parts stop long before, at the stop rule),
-Earliest and Gilda max 120 s per route. The runs and the committed plan are scored
+limit). Balanced and Earliest get up to 300 s per part (most parts stop long before, at the stop
+rule), Gilda max 120 s per route. The runs and the committed plan are scored
 (`plan-score.ts`) and the best is kept:
 valid first (simulator-clean, maxed, every wanted ability); then, for story plans, the least story
 cost: the solver's objective recomputed from the guide with the plan's current settings
@@ -540,64 +595,27 @@ it belongs to and leaves this one. The experiments behind the numbers are on the
 
 Built so far: the Balanced rules (start weapon bought, Knight Boots, cost per sphere, three
 spheres per step, ABS and gilda by chapter, the calmer pacing, level cap +7, finishing by
-chapter 7, tidy items) and solving in parts in the generator. **The committed plan files are still
-the ones of before**: they are re-solved and reviewed once the other two variants are built.
+chapter 7, tidy items), solving in parts in the generator, Earliest by its new meaning, Gilda max
+with chapter 8's shops, and the club's start in any chapter.
 
 ### Decided
 
-| Decision                                                                  | Status                               |
-| ------------------------------------------------------------------------- | ------------------------------------ |
-| Gilda max stays outside the story, takes chapter 8's shops; gilda is free | measured on three weapons, not built |
-| Earliest means "as strong as possible as early as possible", literally    | measured on four weapons, not built  |
-| The club plan (Flamingo) may start in any chapter; its route is searched  | not built                            |
-| A step's chapter is a recommendation in the guide                         | not built                            |
-| The solver weighs ability coins against carrier weapons by cost           | after the main build                 |
-| Plans for starting in a later chapter are solved on request, not kept     | later                                |
-| A party plan: five weapons, equal in strength, grinding from chapter 7    | later                                |
+| Decision                                                               | Status               |
+| ---------------------------------------------------------------------- | -------------------- |
+| A step's chapter is a recommendation in the guide                      | not built            |
+| The solver weighs ability coins against carrier weapons by cost        | after the main build |
+| Plans for starting in a later chapter are solved on request, not kept  | later                |
+| A party plan: five weapons, equal in strength, grinding from chapter 7 | later                |
 
-### The three variants
+### Ability coins
 
-| Setting                     | Balanced                           | Earliest                                                          | Gilda max                                     |
-| --------------------------- | ---------------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
-| Idea                        | build as you play, little grinding | as strong as possible as early as possible, whatever the grinding | least ABS for the maxed weapon, any gilda     |
-| Follows the story           | yes                                | yes                                                               | no: everything unlocked, you are in chapter 8 |
-| ABS per chapter             | story + 30%                        | no limit                                                          | n/a                                           |
-| Gilda per chapter           | story + 30%, priced by chapter     | no limit                                                          | no limit                                      |
-| Items                       | everyday, with Knight Boots        | the same                                                          | everything sold by chapter 8, coins and gems  |
-| Stats when leaving a weapon | rising floor, 30% → 80%            | the weapon's maximum, as far as the next weapon can hold them     | no floor                                      |
-| Step timing                 | calm                               | each step when it unlocks                                         | n/a                                           |
-| Route                       | one per weapon                     | the same route                                                    | searched                                      |
-
-- **Earliest** today means "reach each weapon as soon as it unlocks", with the weapon left
-  half-built (a soft 50% floor). It should mean each weapon at its maximum before the next
-  build-up, except for stats the build-up would cut, with no limit on ABS or gilda: the grinding is
-  the point, and the plan says how much.
-- **Gilda max** changes only in taking chapter 8's shops, where the ability coins and the gems
-  are sold. Gilda is free in this variant: it answers "what is the best build when money is no
-  object", not "what is the least grinding". Measured on Island King, LEGEND and Grade Zero (solved
-  to the end in seconds), the gems take over: 14,000–16,300 ABS instead of 33,000–45,400 and 6–7
-  spheres instead of 19–22, for 920,000–1,400,000 gilda (Island King: 35 Diamonds, 20 Amethysts,
-  9 Peridots), where the whole story pays 189,037. Its high levels on first weapons (LEGEND:
-  Battle Wrench +20 for 3,664 ABS) are right for a player in chapter 8, where that is under one
-  floor.
-
-- **Ability coins.** Before chapter 8 only the Dark and Indestructible coins are sold (1,500 gilda
-  each, from chapter 2). In the new plans Dark comes from a Soul Breaker sphere in chapter 5 and
-  Durable from a Cubic Hammer in chapter 4 or 5 in eight of ten, and those side weapons carry 19–27
-  items in most plans, so a coin rarely replaces one (Five-Star Armlet's Soul Breaker carries
-  nothing; Griffon Fork's Cubic Hammer 5 items). What a coin can do is bring the ability a chapter
-  or two earlier. With gilda priced by chapter the solver is to weigh coin against carrier itself
-  (today a coin is only a fallback). Not measured yet.
-
-- **The club is a special case.** Flamingo is the target because it is the best club at Spheda,
-  not the end of its line (it builds up into Falcon and Albatross). Its plan is about the best way
-  from a starter club to a maxed Flamingo with the eight abilities, not about a weapon used through
-  the story, so the rule that the start weapon is had by chapter 2 does not apply to it: the solver
-  compares Swan (invented from chapter 2 for 240 gilda, bought from chapter 3; it carries Fragile)
-  and Turkey (invented or bought from chapter 4) and the plan starts when its club can be had. The
-  club given at the Spheda introduction in chapter 3 is not taken as owned. The committed plan
-  started from a Turkey it assumed owned; from Swan the plan finishes in chapter 5 as before, with
-  five side weapons that carry only an ability (the club's stats fill quickly).
+Before chapter 8 only the Dark and Indestructible coins are sold (1,500 gilda
+each, from chapter 2). In the new plans Dark comes from a Soul Breaker sphere in chapter 5 and
+Durable from a Cubic Hammer in chapter 4 or 5 in eight of ten, and those side weapons carry 19–27
+items in most plans, so a coin rarely replaces one (Five-Star Armlet's Soul Breaker carries
+nothing; Griffon Fork's Cubic Hammer 5 items). What a coin can do is bring the ability a chapter
+or two earlier. With gilda priced by chapter the solver is to weigh coin against carrier itself
+(today a coin is only a fallback). Not measured yet.
 
 ### The guide
 
@@ -626,20 +644,10 @@ what the story pays:
 In chapter 7 that is about 46,000 ABS (13 floors) and 62,000 gilda (29 floors' worth) more than the
 story pays, so gilda is the resource a party plan has to be built around.
 
-### What was measured
-
-- **Earliest by its new meaning** (Island King, Grade Zero, LEGEND, Love; in parts, about a minute
-  a plan): valid, finishing in chapter 7, four weapons deep in chapter 2 with 18,000–22,500 ABS of
-  work there, where the story pays 2,666 (80–100 floors of chapter 2). 38–57 spheres against
-  27–33; total ABS −10% to +54% on today's Earliest. That is taken literally: the plan states the
-  grinding. The weapon before the last gets empty side weapons (five on Island King's Sword of
-  Zeus): with every stat at its maximum a side weapon taken for Attack or an ability has nothing
-  else to carry, and allowing Knight Boots on every weapon does not change it.
-
 ### Steps
 
-1. Build solving in parts and the settled rules into the generator, with tests, and move this
-   section's text into the ones above: Balanced is done; Earliest, Gilda max and the club are next.
+1. Done: solving in parts and the settled rules in the generator, for the three variants and the
+   club, with tests.
 2. Re-solve every built-in plan and review them.
 3. The guide: the chapter as a recommendation, and the combined load.
 4. The party plan.
