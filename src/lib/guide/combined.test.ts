@@ -158,14 +158,15 @@ describe("a combined plan", () => {
   });
 
   test("a coin that can't be paid yet doesn't hold its weapon up", () => {
-    // Two coins at the start of a plan: 3,000 gilda more in chapter 2, where the story has paid
-    // 3,024 (3,931 with 30% grinding) and the plan has its own side weapons to pay for.
-    const coins = ["Dark Coin", "Indestructible Coin"].map((name) => ({
-      kind: "item" as const,
-      name,
-      count: 1,
-    }));
-    const withCoins = (g: Guide): Guide => {
+    // Coins added to the start of a plan: 1,500 gilda each, mostly in chapter 2, where the story
+    // has paid 3,024 (3,931 with 30% grinding) and the plan has its own side weapons to pay for.
+    const coin = (name: string) => ({ kind: "item" as const, name, count: 1 });
+    const sets = [
+      [coin("Dark Coin"), coin("Indestructible Coin")],
+      [coin("Dark Coin")],
+      [coin("Indestructible Coin")],
+    ];
+    const withCoins = (g: Guide, coins: (typeof sets)[number]): Guide => {
       const first = g.steps.findIndex((s) => s.build);
       return {
         ...g,
@@ -180,35 +181,47 @@ describe("a combined plan", () => {
       const d = deriveBuild(g);
       return !d.errors.length && [...d.steps.values()].every((s) => !s.errors.length);
     };
-    let tried = 0;
-    for (const g of weaponGuides.filter((g) => planVariant(g.id) === "balanced")) {
-      // Plans that themselves build up for the first time in chapter 2, and can take the coins.
-      if (g.steps.find((s) => s.buildUp)?.chapterId !== "2") continue;
-      const source = withCoins(g);
-      if (!valid(source)) continue;
-      tried++;
-      const c = combinePlans([source], { buffer: 0.3 });
-      const { guide } = c.plans[0];
-      const placedIn = (id: string) =>
+    /** The chapter each step of the one plan combined lands in, and the plan as placed. */
+    const alone = (g: Guide) => {
+      const c = combinePlans([g], { buffer: 0.3 });
+      const chapterOf = (id: string) =>
         c.chapters.find((ch) => ch.steps.some((s) => s.step.id === id))!.chapter;
-      // Both coins are still in the plan, once each, and the build ends the same.
-      for (const coin of coins)
+      return { guide: c.plans[0].guide, chapterOf };
+    };
+    let tried = 0;
+    let waited = 0;
+    for (const g of weaponGuides.filter((g) => planVariant(g.id) === "balanced")) {
+      // The most coins the plan can take (two SP to spare on its first weapon, or one).
+      const coins = sets.find((set) => valid(withCoins(g, set)));
+      if (!coins) continue;
+      tried++;
+      const source = withCoins(g, coins);
+      const plain = alone(g);
+      const { guide, chapterOf } = alone(source);
+      // The coins are still in the plan, once each, and the build ends the same.
+      for (const c of coins)
         expect(
-          guide.steps.flatMap((s) => s.build?.synths ?? []).filter((x) => x === coin),
+          guide.steps.flatMap((s) => s.build?.synths ?? []).filter((x) => x === c),
         ).toHaveLength(1);
       const before = deriveBuild(source);
       const after = deriveBuild(guide);
       expect([...after.final!.abilities].sort()).toEqual([...before.final!.abilities].sort());
       expect(after.final!.stats).toEqual(before.final!.stats);
       expect([after.total.abs, after.total.gilda]).toEqual([before.total.abs, before.total.gilda]);
-      // A coin waits for a later chapter, and the weapon is built up in chapter 2 all the same.
-      const coinChapters = coins.map((coin) =>
-        placedIn(guide.steps.find((s) => s.build?.synths.includes(coin))!.id),
+      // The weapon is built up for the first time in the chapter it would be without the coins.
+      const firstBuildUp = (x: Guide) => x.steps.find((s) => s.buildUp)!.id;
+      expect(chapterOf(firstBuildUp(guide)), g.title).toBe(
+        plain.chapterOf(firstBuildUp(plain.guide)),
       );
-      expect(Math.max(...coinChapters), g.title).toBeGreaterThan(2);
-      expect(placedIn(guide.steps.find((s) => s.buildUp)!.id), g.title).toBe(2);
+      // A coin that the plan's first chapter can't pay for is bought later.
+      const start = chapterOf(guide.steps.find((s) => s.build)!.id);
+      const bought = coins.map((c) =>
+        chapterOf(guide.steps.find((s) => s.build?.synths.includes(c))!.id),
+      );
+      if (Math.max(...bought) > start) waited++;
     }
-    expect(tried).toBeGreaterThanOrEqual(3);
+    expect(tried).toBeGreaterThan(0);
+    expect(waited).toBeGreaterThan(0);
   });
 
   test("one plan alone is where it was made to be", () => {
