@@ -140,12 +140,13 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
    * nothing there, so the weapons get their side weapons first. Returns whether it did; not when the
    * step can't be made smaller.
    */
+  const isCoin = (x: Stage["synths"][number]) =>
+    x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
+
   const split = (p: Working, absLeft: number, gildaLeft: number): boolean => {
     const s = nextOf(p);
     if (!s?.build) return false;
     const { weaponId, levelTo } = s.build;
-    const isCoin = (x: Stage["synths"][number]) =>
-      x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
     const coinsLast = [
       ...s.build.synths.filter((x) => !isCoin(x)),
       ...s.build.synths.filter(isCoin),
@@ -195,6 +196,36 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
           break;
         }
     return false;
+  };
+
+  /**
+   * Moves the ability coins of the plan's next step into its next work step (on the same weapon
+   * or the one after), when the simulator gives as good a build that way: not past a build-up
+   * into a weapon whose own ability would cancel the coin's. A step that was only the coin is
+   * gone then. Returns whether it did.
+   */
+  const deferCoins = (p: Working): boolean => {
+    const s = nextOf(p);
+    if (!s?.build) return false;
+    const coins = s.build.synths.filter(isCoin);
+    const to = p.guide.steps.findIndex((x, n) => n > p.next && !!x.build);
+    if (!coins.length || to < 0) return false;
+    const rest = s.build.synths.filter((x) => !isCoin(x));
+    const held = p.derived.steps.get(s.id)?.start?.level ?? 0;
+    const steps = [...p.guide.steps];
+    const later = steps[to];
+    steps[to] = {
+      ...later,
+      build: { ...later.build!, synths: [...later.build!.synths, ...coins] },
+    };
+    if (!rest.length && s.build.levelTo <= held) steps.splice(p.next, 1);
+    else steps[p.next] = { ...s, build: { ...s.build, synths: rest } };
+    const guide: Guide = { ...p.guide, steps };
+    const derived = derive(guide);
+    if (problems(derived) || !asGood(p.derived, derived)) return false;
+    p.guide = guide;
+    p.derived = derived;
+    return true;
   };
 
   const chapters: CombinedChapter[] = [];
@@ -256,7 +287,24 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       if (cost.abs === 0 && cost.gilda === 0) place(p);
       else if (split(p, absLeft, gildaLeft)) place(p);
       else if (cost.abs <= absLeft && cost.gilda <= gildaLeft) place(p);
-      else full.add(p);
+      else {
+        // A coin that can't be paid yet doesn't hold the weapon up: it goes with the plan's
+        // next work step, and the plan carries on (if what is left of this step fits, or the
+        // coin was all of it).
+        const before = { guide: p.guide, derived: p.derived };
+        const moved = cost.gilda > gildaLeft && deferCoins(p);
+        const now = nextOf(p);
+        const rest = moved && now?.id === s.id ? costOf(p, now) : undefined;
+        if (!moved) full.add(p);
+        else if (!rest) continue;
+        else if (split(p, absLeft, gildaLeft)) place(p);
+        else if (rest.abs <= absLeft && rest.gilda <= gildaLeft) place(p);
+        else {
+          p.guide = before.guide;
+          p.derived = before.derived;
+          full.add(p);
+        }
+      }
     }
     chapters.push({
       chapter: c,

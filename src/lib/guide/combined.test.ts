@@ -77,11 +77,16 @@ describe("a combined plan", () => {
       expect(sorted(after.final)).toEqual(sorted(before.final));
       expect([after.total.abs, after.total.gilda]).toEqual([before.total.abs, before.total.gilda]);
       // Every side weapon and item of the plan is still there, in the same order; only an
-      // ability's coin may come after the side weapons of its step (it is the last part placed).
+      // ability's coin may come later (the last part of its step placed, or with a later step
+      // while it can't be paid).
       const synths = (g: Guide, coins: boolean) =>
         g.steps.flatMap((s) => s.build?.synths ?? []).filter((x) => isCoin(x) === coins);
       expect(synths(guide, false)).toEqual(synths(source, false));
-      expect(synths(guide, true)).toEqual(synths(source, true));
+      const names = (g: Guide) =>
+        synths(g, true)
+          .map((x) => (x.kind === "item" ? `${x.count}× ${x.name}` : ""))
+          .sort();
+      expect(names(guide)).toEqual(names(source));
     }
   });
 
@@ -150,6 +155,60 @@ describe("a combined plan", () => {
     const abs = [...got.values()];
     expect(abs.length).toBeGreaterThanOrEqual(4);
     expect(Math.max(...abs)).toBeLessThan(2.5 * Math.min(...abs));
+  });
+
+  test("a coin that can't be paid yet doesn't hold its weapon up", () => {
+    // A Dark Coin at the start of every plan that can take one: 1,500 gilda each in chapter 2,
+    // where the story has paid 3,024 (3,931 with 30% grinding).
+    const coin = { kind: "item" as const, name: "Dark Coin", count: 1 };
+    const withCoin = (g: Guide): Guide => {
+      const first = g.steps.findIndex((s) => s.build);
+      return {
+        ...g,
+        steps: g.steps.map((s, n) =>
+          n === first ? { ...s, build: { ...s.build!, synths: [coin, ...s.build!.synths] } } : s,
+        ),
+      };
+    };
+    const valid = (g: Guide) => {
+      const d = deriveBuild(g);
+      return !d.errors.length && [...d.steps.values()].every((s) => !s.errors.length);
+    };
+    const plans = [
+      "grade-zero",
+      "legend",
+      "last-resort",
+      "sigma-bazooka",
+      "supernova",
+      "island-king",
+    ]
+      .map(plan)
+      .filter((g) => g.steps.find((s) => s.build)!.chapterId === "2")
+      .map(withCoin)
+      .filter(valid);
+    expect(plans.length).toBeGreaterThanOrEqual(4);
+    const c = combinePlans(plans, { buffer: 0.3 });
+    // Chapter 2 can't pay for all the coins: some wait.
+    const bought = (ch: (typeof c.chapters)[number]) =>
+      ch.steps.filter((s) => s.step.build?.synths.includes(coin)).length;
+    expect(bought(c.chapters[0])).toBeLessThan(plans.length);
+    let carriedOn = 0;
+    for (const { source, guide } of c.plans) {
+      // The coin is still in the plan, once, and the build ends the same.
+      expect(
+        guide.steps.flatMap((s) => s.build?.synths ?? []).filter((x) => x === coin),
+      ).toHaveLength(1);
+      const before = deriveBuild(source);
+      const after = deriveBuild(guide);
+      expect([...after.final!.abilities].sort()).toEqual([...before.final!.abilities].sort());
+      expect(after.final!.stats).toEqual(before.final!.stats);
+      expect([after.total.abs, after.total.gilda]).toEqual([before.total.abs, before.total.gilda]);
+      // Where the coin went with a later weapon, the plan had gone on without it.
+      const at = guide.steps.findIndex((s) => s.build?.synths.includes(coin));
+      const firstBuildUp = guide.steps.findIndex((s) => s.buildUp);
+      if (firstBuildUp >= 0 && at > firstBuildUp) carriedOn++;
+    }
+    expect(carriedOn).toBeGreaterThan(0);
   });
 
   test("one plan alone is where it was made to be", () => {
