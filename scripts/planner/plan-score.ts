@@ -66,6 +66,10 @@ export function storyCost(
   // Early stats count to the end of the story, or to the chapter the plan must be finished by.
   const end = Math.min(8, prog.finishBy ?? 8);
   let prev: Record<string, number> | undefined;
+  // Each work step's run of steps on one weapon (0, 1, …), and how many runs there are.
+  const runOf: number[] = [];
+  ids.forEach((id, i) => runOf.push(i === 0 ? 0 : runOf[i - 1] + (id === ids[i - 1] ? 0 : 1)));
+  const runs = (runOf[runOf.length - 1] ?? 0) + 1;
   work.forEach((s, i) => {
     const st = d.steps.get(s.id);
     if (!st) return;
@@ -116,9 +120,11 @@ export function storyCost(
     }
     if (next && next !== w.id && prog.buildUpLevel)
       cost += (prog.buildUpLevelCost ?? 0) * Math.max(0, prog.buildUpLevel - st.level);
+    // By the weapon's place on the route, as the solver counts it (a stage a weapon): a guide
+    // that was split has several steps on a weapon, and its items cost the same in each.
     const each = mainItemCostAt(
-      i,
-      work.length,
+      runOf[i],
+      runs,
       prog.mainItemCost ?? 0,
       prog.mainItemCostLast ?? prog.mainItemCost ?? 0,
     );

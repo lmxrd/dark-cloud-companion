@@ -174,7 +174,7 @@ The objective adds up (in ABS-equivalent units):
 | Lost stats                  | each point lost to a cap (gains a weapon can't hold, At aside)  | `lostStatCost` 30                                                   |
 | Items on the main weapon    | each costs this (its SP is gone for good)                       | `mainItemCost` 5,000, from halfway falling to `mainItemCostLast` 30 |
 | Stat floor                  | each point a stat is below its floor when leaving a weapon      | `statFloorCost` 2,000                                               |
-| Early abilities             | each chapter of the first sphere bringing a wanted ability      | `keyAbilityCost` 20,000 (ABS Up, Wealth), `abilityCost` 5,000       |
+| Early abilities             | each chapter of the first sphere bringing a wanted ability      | `keyAbilityCost` 20,000 (ABS Up, Wealth), `abilityCost` 500         |
 
 **Effort.** The story pays far more ABS later: an ABS-paying floor or fight pays about 230 ABS in
 chapter 2, 540 in 3, 1,100 in 4, 1,600 in 5, 1,750 in 6, 3,500 in 7. So 1,000 ABS is about four
@@ -256,10 +256,24 @@ noise, so 150 is the rule for every plan, and for "Follow the story" on the plan
 
 ### Early abilities
 
-Wanted abilities help the whole game, so the first sphere bringing each should come as early as it
-can. The model picks that sphere's stage and charges its chapter: 20,000 a chapter for ABS Up and
-Wealth (`keyAbilities`: 20% more ABS and 30% more gilda from every kill after, so practically a
-rule), 5,000 for the others (early, but not at any price). The extra ABS and gilda they bring is
+ABS Up and Wealth pay for themselves (20% more ABS and 30% more gilda from every kill after), so
+the first sphere bringing each comes as early as it can: the model picks that sphere's stage and
+charges its chapter 20,000 (`keyAbilities`, practically a rule). The other abilities come where
+they cost the least ABS and gilda, with a small charge of 500 a chapter (`abilityCost`) so that
+they are not all left to the last step. The charge was 5,000 until coins were on offer: a side
+weapon that carries an ability also brings stats, so early was rarely dear, but a coin has one
+price, and at 5,000 a chapter every plan bought its coin in chapter 2 (2,600 in the score there,
+against 5,000 for waiting a chapter), where 1,500 gilda is half of what the story has paid. At
+500 a coin is cheapest around chapter 4:
+
+| Chapter                      | 2     | 3     | 4     | 5     | 7     |
+| ---------------------------- | ----- | ----- | ----- | ----- | ----- |
+| A 1,500-gilda coin, in score | 2,608 | 1,381 | 750   | 638   | 325   |
+| Charge at 500 a chapter      | 1,000 | 1,500 | 2,000 | 2,500 | 3,500 |
+| Together                     | 3,608 | 2,881 | 2,750 | 3,138 | 3,825 |
+
+The Earliest plans keep 5,000 (`EARLIEST_ABILITY_COST`): they are as strong as early as can be,
+whatever the gilda. The extra ABS and gilda the abilities bring is
 not counted in the story's budget. Abilities a weapon on the route brings need no sphere and cost
 nothing; that holds for a part of a route too (a plan solved in parts): an early part does not ask
 for an ability that a weapon later on the route brings.
@@ -291,8 +305,9 @@ Like for like, coins are better every time (0.5–14%). Of the twelve runs with 
 committed plan, which is the best of many earlier runs: Five-Star Armlet's fourth layout (257,082:
 an Indestructible Coin in chapter 2 and a Dark Coin in chapter 4, where the committed plan has
 Durable from chapter 4 and Dark from chapter 5) and Griffon Fork's fourth (404,138: an
-Indestructible Coin in place of the Cubic Hammer that carried five items). What a coin buys is
-mostly time: the ability two or three chapters earlier, at 5,000 a chapter. It does not make a
+Indestructible Coin in place of the Cubic Hammer that carried five items). What a coin bought
+then was mostly time: the ability two or three chapters earlier, at the 5,000 a chapter of the
+time (now 500, see "Early abilities": a coin is bought when gilda is easier). It does not make a
 plan cheaper in ABS (that Five-Star Armlet run has 59,008 ABS against 50,936), so the generator
 keeps a committed plan unless a run with coins is better by the whole story cost. For the club
 coins change the route: Swan can be invented in chapter 2 but carries Fragile, and two
@@ -590,7 +605,7 @@ grinding the player accepts (a percentage, 30 by default as in a Balanced plan, 
 is handed out a small part at a time: the plan that has had the least of what it costs places the
 next part of its next step, then the plan that is now furthest behind, and so on until nothing
 more fits. A part is the step's first side weapon with just the levels its SP needs, or one level
-alone, split off and checked by the simulator to be the same build at the same cost. An ability's coin is the last part of its step: at 1,500 gilda it is half of what chapter 2 pays, and three plans that open with one (Flamingo, Island King and Five-Star Armlet) left two of five weapons with nothing there. So the
+alone, split off and checked by the simulator to be the same build at the same cost. An ability's coin is the last part of its step: several plans with a coin in the same chapter would leave the other weapons with nothing there (at 1,500 gilda a coin is half of what chapter 2 pays). And a coin that can't be paid when everything else of its step is placed doesn't hold the weapon up: it moves to the plan's next work step, on the same weapon or the next, as long as the simulator gives the same build (not past a build-up into a weapon whose own ability would cancel it), so it is bought in the first chapter with gilda to spare. A plan is solved alone and puts its coin where that is cheapest for it; which chapter suits several plans together is for the combination to say. So the
 weapons are equally far through their plans however large their steps, and a weapon still gets
 somewhere in a chapter that can't pay for a whole step. A step is only placed once it can be done.
 Parts that land in the same chapter are merged into one step again. What doesn't fit waits for a
@@ -647,12 +662,13 @@ A story plan on a pinned route gets one run for each way of cutting its route in
 four, see below); any other plan is solved once. The runs are spread over parallel worker
 processes, `--jobs` at once (default 4: a solve sharing the machine gets much less done in its
 limit). Balanced and Earliest get up to 300 s per part (most parts stop long before, at the stop
-rule), Gilda max 120 s per route. The runs and the committed plan are scored
+rule), Gilda max 120 s per route. The runs of every plan asked for wait in one queue, so no process idles while another has runs left (with a list of runs per process they were busy 85% of the time), and a plan's file is written as soon as its last run ends. The runs and the committed plan are scored
 (`plan-score.ts`) and the best is kept:
 valid first (simulator-clean, maxed, every wanted ability); then, for story plans, the least story
 cost: the solver's objective recomputed from the guide with the plan's current settings
 (`storyCost`: effort-weighted ABS, gilda by chapter, spheres, chapter delay, early stats, items on
-the main weapon, stat floor, build-up levels), so a change of settings is judged fairly against the
+the main weapon by the weapon's place on the route (so splitting a weapon's work over steps
+doesn't change it), stat floor, build-up levels), so a change of settings is judged fairly against the
 committed plan; then the
 earliest finish chapter, the least earning effort, the least ABS, the earliest pace, the least
 gilda. The committed file only changes when a run is better; `--replace` leaves the committed plan

@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { plansConfig } from "./plans.config";
 import { expandPlans, parsePlansConfig } from "./plans-config";
 import flamingoRaw from "../../src/lib/guide/fixtures/story-flamingo.json";
+import { splitStepsEarly } from "../../src/lib/guide/split";
 import type { Guide } from "../../src/lib/guide/types";
 import { compareScores, scoreAll, scorePlan, storyCost, type PlanScore } from "./plan-score";
 import { planOne } from "./plan-one";
@@ -91,23 +92,8 @@ describe("scoring generated plans", () => {
   });
 });
 
-/** Joins each run of work steps on one weapon back into one step, as the solver gave them. */
-function unsplit(guide: Guide): Guide {
-  const steps: Guide["steps"] = [];
-  for (const s of guide.steps) {
-    const prev = steps[steps.length - 1];
-    if (s.build && prev?.build && prev.build.weaponId === s.build.weaponId)
-      steps[steps.length - 1] = {
-        ...s,
-        build: { ...s.build, synths: [...prev.build.synths, ...s.build.synths] },
-      };
-    else steps.push(s);
-  }
-  return { ...guide, steps };
-}
-
 test(
-  "the story cost of a fresh plan is the solver's own objective, and splitting only lowers it",
+  "the story cost of a fresh plan is the solver's own objective, and splitting leaves its items' cost",
   async () => {
     // Flamingo Balanced is the quickest story plan to solve (two weapons, done in chapter 5).
     // Without the stat floors here: the solver counts what a sphere passes on by a safe lower bound,
@@ -120,13 +106,27 @@ test(
       timeLimitSec: 20,
       progression: { ...noFloors, statFloor: 0, minStatFloor: 0 },
     };
-    const { guide, result } = await planOne(spec);
+    // The guide as the solver gave it: a work step a stage.
+    const { guide, result } = await planOne(spec, undefined, undefined, undefined, {
+      split: false,
+    });
     const value = result.solves!.findLast((s) => s.value !== undefined)!.value!;
-    const solved = storyCost(unsplit(guide), spec.progression, spec.abilities);
+    const solved = storyCost(guide, spec.progression, spec.abilities);
     // Within a thousandth. The solver's value carries a small tie-break term, and where the weapon
     // is at its cap the score charges the extra points real spheres pass on as lost (30 each).
     expect(Math.abs(solved - value) / value).toBeLessThan(1e-3);
-    expect(storyCost(guide, spec.progression, spec.abilities)).toBeLessThanOrEqual(solved);
+
+    // Split, a weapon's work is over several steps (and earlier chapters, where ABS and gilda
+    // count for more). What its items straight on the weapon cost stays the same: an item's
+    // place is its weapon's, not its step's.
+    const split = splitStepsEarly(guide, {
+      absGrindShare: spec.progression.absGrindShare ?? spec.progression.grindShare,
+      gildaGrindShare: spec.progression.gildaGrindShare ?? spec.progression.grindShare,
+    });
+    const items = (g: Guide) =>
+      storyCost(g, spec.progression, spec.abilities) -
+      storyCost(g, { ...spec.progression, mainItemCost: 0, mainItemCostLast: 0 }, spec.abilities);
+    expect(items(split)).toBeCloseTo(items(guide), 6);
   },
   SLOW,
 );

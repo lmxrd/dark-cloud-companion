@@ -39,6 +39,8 @@ export async function planOne(
   warmStart?: SavedSolution,
   /** Where to cut the route into parts (one of `cutLayouts`); none: one solve. */
   cuts?: number[],
+  /** `split: false` leaves the guide as the solver gave it: a work step a stage (for tests). */
+  { split = true }: { split?: boolean } = {},
 ): Promise<{ guide: Guide; log: string; result: PlanResult }> {
   const target = getWeapon(spec.targetId);
   const maxChapter = spec.maxChapter;
@@ -119,10 +121,15 @@ export async function planOne(
       ...(spec.flow === "progression"
         ? {
             tidySpheres: true,
-            splitEarly: {
-              absGrindShare: spec.progression.absGrindShare ?? spec.progression.grindShare,
-              gildaGrindShare: spec.progression.gildaGrindShare ?? spec.progression.grindShare,
-            },
+            ...(split
+              ? {
+                  splitEarly: {
+                    absGrindShare: spec.progression.absGrindShare ?? spec.progression.grindShare,
+                    gildaGrindShare:
+                      spec.progression.gildaGrindShare ?? spec.progression.grindShare,
+                  },
+                }
+              : {}),
           }
         : {}),
     }),
