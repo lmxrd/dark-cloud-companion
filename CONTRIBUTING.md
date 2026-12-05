@@ -64,15 +64,16 @@ All game data lives in one SQLite database, `drizzle/game.db`, which is committe
 
 ## Built-in plans
 
-The built-in weapon guides are plans made by the planner, committed in `data/generated/plans/`. Builds and tests never re-solve them, so a planner change does not change them by itself. A user follows a plan by starting it, which copies it into their profile; re-solving a plan never changes those copies (they show that a newer version exists), so plans can be regenerated freely.
+The built-in weapon guides are plans made by the planner, committed in `data/generated/plans/`. Builds and tests never re-solve them, so a planner change does not change them by itself. A user follows a plan by starting it, which copies it into their profile; re-solving a plan never changes those copies (they show that a newer version exists), so re-solving is safe, but each replaced plan shows that notice to the people following it.
 
 ```sh
 pnpm plans                         # generate the missing plans
 pnpm plans <target>/<variant>      # re-solve one plan (keys are in scripts/planner/plans.config.ts)
 pnpm plans --all                   # re-solve every plan
+pnpm plans:compare                 # the changed plans against the last commit: cost, effort, strength by chapter, abilities
 ```
 
-A Balanced plan is solved in parts of its route, once for each way of cutting the route (up to four runs), and the best run is kept. Options: `--runs n` (at most n runs per plan), `--jobs n` (solves at once, default 4; more at once leaves each one far less done in its time limit), `--replace` (ignore the committed plan after a change of rules) and `--new` (keep the old guide and add a new one). A plan file only changes when a run beats the committed plan. A run that fails does not stop the rest: the failed runs are listed at the end, and the command exits with 1 when a plan got no valid new plan. Solving takes minutes per plan. Review the guides in the app before committing them (or in the terminal: `pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts <target>/<variant>` prints a plan as a tree); what "better" means is in [docs/planning.md](docs/planning.md).
+A Balanced plan is solved in parts of its route, once for each way of cutting the route (up to four runs), and the best run is kept. Options: `--runs n` (at most n runs per plan), `--jobs n` (solves at once, default 4; more at once leaves each one far less done in its time limit), `--replace` (ignore the committed plan after a change of rules) and `--new` (keep the old guide and add a new one). A plan file only changes when a run beats the committed plan. A run that fails does not stop the rest: the failed runs are listed at the end, and the command exits with 1 when a plan got no valid new plan. Solving takes minutes per plan. A re-solved plan replaces a released one only for a clear gain: run `pnpm plans:compare` and read "Judging a plan run" in [docs/planning.md](docs/planning.md) before committing any (a plan that wins by a hair on the solver's own score can be weaker to play, and everyone following a copy is told a newer version exists). Review the guides in the app before committing them (or in the terminal: `pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts <target>/<variant>` prints a plan as a tree); what "better" means is in [docs/planning.md](docs/planning.md).
 
 ## Planner benchmarks
 

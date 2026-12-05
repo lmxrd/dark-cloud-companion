@@ -770,6 +770,57 @@ A part that ends without any plan is still solved again with four times the limi
 plans keep 300 s: they are a different model (no limit on ABS or gilda, any number of spheres in a
 step) and were not measured.
 
+### Judging a plan run
+
+The story cost picks the best of a plan's runs, and it is the solver's own measure: a rule change
+moves it by construction, and a run can win it by a fraction of a percent while the plan is weaker
+to play. Whether a re-solved plan should replace a released one is a second question, answered
+with numbers the solver does not optimise (`pnpm plans:compare`, `scripts/planner/plan-measure.ts`):
+ABS, gilda, earning effort, the ABS and gilda beyond what the story pays, the weapon's strength at
+the end of chapters 2–6 (its eight element stats added up) and the chapter each wanted ability
+arrives in.
+
+How to run and judge one:
+
+1. A quiet machine: solves are limited by the clock, and anything else running (a game, a build,
+   benchmarks) gives worse plans without any error. Four solves at once is what the four fast
+   cores take.
+2. `pnpm plans <keys>` without `--replace`, so a file only changes when a run beats the committed
+   plan under the current rules. Each plan is written when its last run ends.
+3. `pnpm plans:compare` shows every changed plan against the last commit. Keep the plans you may
+   not take in a folder outside `data/generated/plans` (`--from <folder>` compares such a folder
+   with the working tree).
+4. Replace a plan only for a clear gain. Everyone following a copy of it is told that a newer
+   version exists, and a plan that is merely different is not worth that. What counted as no
+   gain in December 2026: a story cost within about 2% (different cut layouts of one route
+   differ by more), ABS and gilda traded for each other, strength moved from one chapter to
+   another. What counted: clearly less ABS or effort at the same strength, or abilities
+   chapters earlier at about the same cost.
+5. Look at the steps of the plans that are to change (`plan-tree.ts`, or the plan's page), and
+   run `pnpm test` and `pnpm e2e` before committing them.
+
+Two things the numbers of a run have hidden before. A rule that lowers effort may do it by
+leaving chapters 3 and 4 empty: the strength columns show it, the story cost does not (see "Early
+abilities"). And an item or coin can land where gilda is short: `farm` is the gilda beyond the
+story's, most of it in chapter 2.
+
+**The run of December 2026.** After the rules of this round (ability coins from chapter 4 in
+Balanced plans, 5,000 for an item straight on a weapon on the way, an early part of a route not
+asking for an ability a later weapon brings), every Balanced and Earliest plan was re-solved.
+Ten of eleven Balanced plans beat their committed plan by story cost, by 0.15–3%; measured as
+above they were, together, 1.8% less ABS, 3.5% more gilda (the coins), the same effort and 5–17%
+stronger at the end of chapters 2–4, with Dark a chapter earlier. Only Flamingo was a clear gain
+(26% less ABS), and only it was replaced. Of the Earliest plans, which buy their coins in
+chapter 2, eight were replaced (Dark and Durable in chapter 2 instead of 5–7, five of them
+cheaper as well) and two were not (Griffon Fork and Last Resort: about a fifth more ABS). The
+nine replaced plans together: ABS 438,306 → 421,290, gilda 352,910 → 362,870, effort 728 → 713.
+
+So the committed plans are of two generations. Flamingo Balanced and the Earliest plans of Dark
+Cloud, Five-Star Armlet, Flamingo, Grade Zero, Island King, Love, Sigma Bazooka and Supernova
+are from this run. The other ten Balanced plans, and the Earliest plans of Griffon Fork, Last
+Resort and Legend, are from before it: they have no coins, and two have an item or two straight on a weapon on the way (Supernova Balanced, Last Resort Earliest). Grade Zero Earliest, from this run, has one Rolling Log on Drill Wrench that it does not need (left from its first pass, when such an item cost 1,000). That is not a fault to fix: they were compared with what the current
+rules give and kept. A later run compares against them the same way.
+
 ## The planner page
 
 `/tools/planner` runs the same planner in a worker: target and start, required stats, abilities
@@ -799,6 +850,7 @@ above. The experiments behind the numbers are on the branch `planner/sphere-lab`
 | The solver weighs ability coins against carrier weapons by cost       | "Ability coins"                           |
 | Plans for starting in a later chapter are solved on request, not kept | "The planner page"                        |
 | Several weapons together: a combined plan from the existing plans     | "Combining plans", under "Built-in plans" |
+| A re-solved plan replaces a released one only for a clear gain        | "Judging a plan run"                      |
 
 Not built, on purpose: the making of one side weapon spread over two chapters when plans are
 combined (see "Combining plans").
