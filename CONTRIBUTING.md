@@ -79,10 +79,10 @@ A Balanced plan is solved in parts of its route, once for each way of cutting th
 ```sh
 pnpm exec vite-node --config vitest.config.ts scripts/planner/bench.ts profile
 pnpm exec vite-node --config vitest.config.ts scripts/planner/bench.ts start <weaponId> [root|optimal]
-pnpm exec vite-node --config vitest.config.ts scripts/planner/bench-time-limits.ts [--limits 3,5,10]
+pnpm exec vite-node --config vitest.config.ts scripts/planner/bench-time-limits.ts [--limits 300,150] [--variant balanced] [--out runs.jsonl]
 ```
 
-`profile` times the heaviest realistic requests (every final weapon from its line's root weapon); `bench-time-limits.ts` compares the built-in plans at several solver time limits. Re-run them after touching the solver settings.
+`profile` times the heaviest realistic requests (every final weapon from its line's root weapon); `bench-time-limits.ts` compares the built-in plans at several solver time limits, solved as the generator solves them (every cut layout of a plan, four runs at once) and scored the same way; it takes hours for all plans, and with `--out` it can be stopped and continued. Re-run them after touching the solver settings.
 
 ## What not to commit
 

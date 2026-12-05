@@ -661,8 +661,8 @@ pnpm plans island-king/balanced --new   # a new guide next to the old one (new i
 A story plan on a pinned route gets one run for each way of cutting its route into parts (up to
 four, see below); any other plan is solved once. The runs are spread over parallel worker
 processes, `--jobs` at once (default 4: a solve sharing the machine gets much less done in its
-limit). Balanced and Earliest get up to 300 s per part (most parts stop long before, at the stop
-rule), Gilda max 120 s per route. The runs of every plan asked for wait in one queue, so no process idles while another has runs left (with a list of runs per process they were busy 85% of the time), and a plan's file is written as soon as its last run ends. The runs and the committed plan are scored
+limit). Balanced gets up to 150 s per part and Earliest 300 s (see "The time limit of a part"),
+Gilda max 120 s per route. The runs of every plan asked for wait in one queue, so no process idles while another has runs left (with a list of runs per process they were busy 85% of the time), and a plan's file is written as soon as its last run ends. The runs and the committed plan are scored
 (`plan-score.ts`) and the best is kept:
 valid first (simulator-clean, maxed, every wanted ability); then, for story plans, the least story
 cost: the solver's objective recomputed from the guide with the plan's current settings
@@ -723,6 +723,45 @@ pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts --all
 
 Review regenerated plans in the app before committing them; `src/lib/guide/plans.test.ts` checks
 that every plan is simulator-valid and reaches its goal.
+
+### The time limit of a part
+
+A part that has not reached the stop rule stops at its time limit with the best plan it has. The
+limit was 300 s for every story plan; since December 2026 it is 150 s for the Balanced plans.
+Measured with `scripts/planner/bench-time-limits.ts`: every Balanced plan with a route, each of its
+four cut layouts solved at both limits (80 runs, four at once, a run at each limit side by side),
+all of them valid. Story cost of the best run, which is the plan a generation keeps, and the
+solving time of the four runs:
+
+| Balanced plan    | Kept at 300 s | Kept at 150 s | Difference | Time at 300 s | Time at 150 s |
+| ---------------- | ------------- | ------------- | ---------- | ------------- | ------------- |
+| Island King      | 264,608       | 264,057       | −0.2%      | 2,343 s       | 1,486 s       |
+| Grade Zero       | 347,323       | 346,583       | −0.2%      | 3,122 s       | 1,627 s       |
+| LEGEND           | 359,092       | 356,398       | −0.8%      | 1,786 s       | 1,436 s       |
+| Supernova        | 365,559       | 363,475       | −0.6%      | 2,116 s       | 1,413 s       |
+| Griffon Fork     | 353,987       | 353,987       | 0.0%       | 1,593 s       | 1,075 s       |
+| Five-Star Armlet | 171,649       | 171,730       | +0.0%      | 2,393 s       | 1,367 s       |
+| Dark Cloud       | 359,388       | 361,331       | +0.5%      | 2,236 s       | 1,413 s       |
+| Love             | 164,230       | 161,333       | −1.8%      | 2,102 s       | 1,333 s       |
+| Last Resort      | 348,370       | 351,795       | +1.0%      | 2,062 s       | 1,453 s       |
+| Sigma Bazooka    | 351,166       | 351,856       | +0.2%      | 1,989 s       | 1,222 s       |
+| All ten          | 3,085,372     | 3,082,546     | −0.1%      | 21,742 s      | 13,825 s      |
+
+The kept plans cost the same (five better at 150 s, four worse, one the same; none by more than
+1.8%), for 64% of the time: about 58 minutes instead of 91 for the ten plans at four runs at once.
+The layouts of one plan differ by far more than the limits do: a plan's worst layout is 0.6–5.2%
+above its best at 300 s and 0.7–11.6% at 150 s. Run by run the shorter limit is no better and no
+worse on average (+0.2%, the middle run the same; 12 of the 40 better, 17 worse), but 67 of 124
+parts stop at the limit instead of 44, and a single run can then go wrong: Supernova's third
+layout came out 10% dearer than at 300 s, with 69,925 ABS against 46,877. The best of four absorbs that, so
+the shorter limit leans on solving every layout (`--runs` 1 or 2 is riskier than before). One
+kept plan to look at when reviewing: by story cost Last Resort's best run at 150 s is 0.2% under
+its next, with 38,180 ABS against 30,721; over the other nine plans the ABS is the same (347,759 at
+150 s, 347,802 at 300 s).
+
+A part that ends without any plan is still solved again with four times the limit. The Earliest
+plans keep 300 s: they are a different model (no limit on ABS or gilda, any number of spheres in a
+step) and were not measured.
 
 ## The planner page
 

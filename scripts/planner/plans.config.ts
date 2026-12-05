@@ -30,9 +30,10 @@ import type { PlansConfigInput } from "./plans-config.ts";
 
 /**
  * Every Balanced plan: a stat floor rising along the chain (30% → 80%), finished by chapter 7 (where
- * every final weapon's last build-up unlocks), up to 5 minutes a part (most take under one).
+ * every final weapon's last build-up unlocks), up to 150 s a part: twice that gave no better plans
+ * for half as much time again (docs/planning.md, "The time limit of a part").
  */
-const BALANCED = { risingFloor: true, finishBy: 7, timeLimitSec: 300 } as const;
+const BALANCED = { risingFloor: true, finishBy: 7, timeLimitSec: 150 } as const;
 
 /**
  * Every Earliest plan, as strong as possible as early as possible: on its weapon's route, every
