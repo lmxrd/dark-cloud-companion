@@ -118,10 +118,13 @@ describe("a combined plan", () => {
       "five-star-armlet",
     ].map(plan);
     const c = combinePlans(eight, { buffer: 0.3 });
-    const total = new Map(eight.map((g) => [g, deriveBuild(g).total.abs]));
+    // How far through its plan a weapon is, as the combined plan counts it: what it has had of
+    // the ABS and gilda its plan costs (a plan light on ABS is heavy on gilda, and the other way).
+    const cost = (g: Guide) => deriveBuild(g).total;
+    const total = new Map(eight.map((g) => [g, cost(g).abs + cost(g).gilda]));
     const had = new Map(eight.map((g) => [g, 0]));
     for (const ch of c.chapters.slice(0, -1)) {
-      for (const s of ch.steps) had.set(s.guide, had.get(s.guide)! + s.abs);
+      for (const s of ch.steps) had.set(s.guide, had.get(s.guide)! + s.abs + s.gilda);
       const shares = eight.map((g) => had.get(g)! / total.get(g)!);
       // Every weapon that could be had a chapter ago has got somewhere. One that can first be
       // had now only waits when the chapter's gilda is gone: chapter 2 doesn't pay for eight
