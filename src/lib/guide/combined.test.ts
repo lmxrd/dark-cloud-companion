@@ -158,15 +158,21 @@ describe("a combined plan", () => {
   });
 
   test("a coin that can't be paid yet doesn't hold its weapon up", () => {
-    // A Dark Coin at the start of every plan that can take one: 1,500 gilda each in chapter 2,
-    // where the story has paid 3,024 (3,931 with 30% grinding).
-    const coin = { kind: "item" as const, name: "Dark Coin", count: 1 };
-    const withCoin = (g: Guide): Guide => {
+    // Two coins at the start of a plan: 3,000 gilda more in chapter 2, where the story has paid
+    // 3,024 (3,931 with 30% grinding) and the plan has its own side weapons to pay for.
+    const coins = ["Dark Coin", "Indestructible Coin"].map((name) => ({
+      kind: "item" as const,
+      name,
+      count: 1,
+    }));
+    const withCoins = (g: Guide): Guide => {
       const first = g.steps.findIndex((s) => s.build);
       return {
         ...g,
         steps: g.steps.map((s, n) =>
-          n === first ? { ...s, build: { ...s.build!, synths: [coin, ...s.build!.synths] } } : s,
+          n === first
+            ? { ...s, build: { ...s.build!, synths: [...coins, ...s.build!.synths] } }
+            : s,
         ),
       };
     };
@@ -174,41 +180,35 @@ describe("a combined plan", () => {
       const d = deriveBuild(g);
       return !d.errors.length && [...d.steps.values()].every((s) => !s.errors.length);
     };
-    const plans = [
-      "grade-zero",
-      "legend",
-      "last-resort",
-      "sigma-bazooka",
-      "supernova",
-      "island-king",
-    ]
-      .map(plan)
-      .filter((g) => g.steps.find((s) => s.build)!.chapterId === "2")
-      .map(withCoin)
-      .filter(valid);
-    expect(plans.length).toBeGreaterThanOrEqual(4);
-    const c = combinePlans(plans, { buffer: 0.3 });
-    // Chapter 2 can't pay for all the coins: some wait.
-    const bought = (ch: (typeof c.chapters)[number]) =>
-      ch.steps.filter((s) => s.step.build?.synths.includes(coin)).length;
-    expect(bought(c.chapters[0])).toBeLessThan(plans.length);
-    let carriedOn = 0;
-    for (const { source, guide } of c.plans) {
-      // The coin is still in the plan, once, and the build ends the same.
-      expect(
-        guide.steps.flatMap((s) => s.build?.synths ?? []).filter((x) => x === coin),
-      ).toHaveLength(1);
+    let tried = 0;
+    for (const g of weaponGuides.filter((g) => planVariant(g.id) === "balanced")) {
+      // Plans that themselves build up for the first time in chapter 2, and can take the coins.
+      if (g.steps.find((s) => s.buildUp)?.chapterId !== "2") continue;
+      const source = withCoins(g);
+      if (!valid(source)) continue;
+      tried++;
+      const c = combinePlans([source], { buffer: 0.3 });
+      const { guide } = c.plans[0];
+      const placedIn = (id: string) =>
+        c.chapters.find((ch) => ch.steps.some((s) => s.step.id === id))!.chapter;
+      // Both coins are still in the plan, once each, and the build ends the same.
+      for (const coin of coins)
+        expect(
+          guide.steps.flatMap((s) => s.build?.synths ?? []).filter((x) => x === coin),
+        ).toHaveLength(1);
       const before = deriveBuild(source);
       const after = deriveBuild(guide);
       expect([...after.final!.abilities].sort()).toEqual([...before.final!.abilities].sort());
       expect(after.final!.stats).toEqual(before.final!.stats);
       expect([after.total.abs, after.total.gilda]).toEqual([before.total.abs, before.total.gilda]);
-      // Where the coin went with a later weapon, the plan had gone on without it.
-      const at = guide.steps.findIndex((s) => s.build?.synths.includes(coin));
-      const firstBuildUp = guide.steps.findIndex((s) => s.buildUp);
-      if (firstBuildUp >= 0 && at > firstBuildUp) carriedOn++;
+      // A coin waits for a later chapter, and the weapon is built up in chapter 2 all the same.
+      const coinChapters = coins.map((coin) =>
+        placedIn(guide.steps.find((s) => s.build?.synths.includes(coin))!.id),
+      );
+      expect(Math.max(...coinChapters), g.title).toBeGreaterThan(2);
+      expect(placedIn(guide.steps.find((s) => s.buildUp)!.id), g.title).toBe(2);
     }
-    expect(carriedOn).toBeGreaterThan(0);
+    expect(tried).toBeGreaterThanOrEqual(3);
   });
 
   test("one plan alone is where it was made to be", () => {
