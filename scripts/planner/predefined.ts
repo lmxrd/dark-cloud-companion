@@ -18,7 +18,8 @@
 // and the committed plan are compared (plan-score.ts: valid, then for story plans the least story
 // cost, then earliest finish, least effort, least ABS, earliest pace, least gilda) and the
 // committed file only changes when a run is better.
-// The runs are spread over parallel worker processes (the script runs itself with --worker).
+// The runs wait in one queue and are solved in parallel worker processes (the script runs itself
+// with --worker, a process a run); a plan's file is written as soon as its last run ends.
 // Failed runs are listed again at the end, and the script exits with code 1 when a plan got no
 // valid new plan at all (the plans that could be written still are).
 import { spawn } from "node:child_process";
@@ -84,9 +85,9 @@ async function worker(tasks: string[], out: string) {
 }
 
 /**
- * Runs this script as a worker process for a share of the runs. A worker that dies (out of memory,
- * a crash in the solver) takes its remaining runs with it but not the other workers': it resolves
- * with what went wrong, and the runs without a candidate are reported as failed.
+ * Runs this script as a worker process for the given runs (`main` gives it one at a time). A
+ * worker that dies (out of memory, a crash in the solver) resolves with what went wrong, and its
+ * runs without a candidate are reported as failed.
  */
 function runWorker(tasks: string[], out: string): Promise<string | undefined> {
   return new Promise((resolve) => {
@@ -151,26 +152,12 @@ async function main(args: string[]) {
       `predefined plans: ${todo.length} plans, ${tasks.length} runs on ${workers} processes`,
     );
     const out = mkdtempSync(join(tmpdir(), "dcc-plans-"));
-    const shares: string[][] = Array.from({ length: workers }, () => []);
-    tasks.forEach((task, i) => shares[i % workers].push(task));
-    const died = await Promise.all(shares.map((share) => runWorker(share, out)));
-    // Every run that gave no candidate, with the reason: its own error, or its worker's end.
     const failed: string[] = [];
-    shares.forEach((share, w) => {
-      for (const task of share) {
-        const [key, run] = task.split("@");
-        if (existsSync(candidatePath(out, key, Number(run)))) continue;
-        const own = failurePath(out, key, Number(run));
-        const why = existsSync(own)
-          ? readFileSync(own, "utf8")
-          : `its worker ${died[w] ?? "ended without solving it"}`;
-        failed.push(`${key} run ${Number(run) + 1}: ${why}`);
-      }
-    });
     const without: string[] = [];
 
-    // Keep the best of the runs and the committed plan.
-    for (const spec of todo) {
+    // Keeps the best of a plan's runs and the committed plan. Called as soon as the plan's last
+    // run ends, so a long generation that is cut short has written the plans it finished.
+    const settle = (spec: PlanSpec) => {
       const current = fresh ? undefined : fileFor(spec.id);
       const candidates: { label: string; guide: Guide; solution?: SavedSolution }[] = [];
       if (current && !replace)
@@ -196,11 +183,11 @@ async function main(args: string[]) {
         without.push(spec.id);
       if (!best || best.label === "committed") {
         console.log(`    → ${best ? "keeps the committed plan" : "no plan"}`);
-        continue;
+        return;
       }
       if (best.score.problems.length) {
         console.log("    → no valid plan; nothing written");
-        continue;
+        return;
       }
       const guide = best.guide;
       guide.id = current?.guide.id ?? newGuideId(spec.targetId, guide);
@@ -212,7 +199,31 @@ async function main(args: string[]) {
         ...(best.solution ? { solution: best.solution } : {}),
       });
       console.log(`    → ${best.label} written as ${guide.id}`);
-    }
+    };
+
+    // The runs wait in one queue, a plan after the other, and each process takes the next when it
+    // is free (a process a run: starting one costs a few seconds, a run takes minutes), so none
+    // idles while another still has a list. A run that dies takes nothing else with it.
+    const left = new Map(todo.map((s) => [s.id, runsOf(s)]));
+    let next = 0;
+    const takeRuns = async () => {
+      while (next < tasks.length) {
+        const task = tasks[next++];
+        const [key, run] = task.split("@");
+        const died = await runWorker([task], out);
+        // A run that gave no candidate, with the reason: its own error, or its process's end.
+        if (!existsSync(candidatePath(out, key, Number(run)))) {
+          const own = failurePath(out, key, Number(run));
+          const why = existsSync(own)
+            ? readFileSync(own, "utf8")
+            : `its process ${died ?? "ended without solving it"}`;
+          failed.push(`${key} run ${Number(run) + 1}: ${why}`);
+        }
+        left.set(key, left.get(key)! - 1);
+        if (left.get(key) === 0) settle(todo.find((s) => s.id === key)!);
+      }
+    };
+    await Promise.all(Array.from({ length: workers }, takeRuns));
     rmSync(out, { recursive: true, force: true });
     console.log(`predefined plans: done in ${((Date.now() - began) / 1000).toFixed(1)}s`);
     if (failed.length) {
