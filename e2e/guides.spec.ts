@@ -284,6 +284,16 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(
       page.getByRole("list", { name: "Items to synth" }).getByText("Dark Coin"),
     ).toBeVisible();
+    // What goes straight onto the weapon can be put on the shopping list.
+    await page
+      .getByRole("list", { name: "Items to synth" })
+      .filter({ hasText: "Dark Coin" })
+      .locator("..")
+      .getByRole("button", { name: "Items to list" })
+      .click();
+    await expect
+      .poll(async () => (await activeProfile(page)).shopping.goals)
+      .toContainEqual(expect.objectContaining({ kind: "item", name: "Dark Coin", qty: 1 }));
   });
 
   test("opposing abilities are one three-way switch per pair", async ({ page }) => {

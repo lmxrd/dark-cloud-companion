@@ -310,6 +310,7 @@ export const en = {
   "shopping.addNamed": "Add {name} to shopping list",
   "shopping.addMaterials": "Materials to list",
   "shopping.addRemaining": "Add remaining steps to list",
+  "shopping.addStepItems": "Items to list",
   "shopping.addSphereMaterials": "Sphere materials to list",
   "shopping.addSphereMaterialsAll": "Materials for all of them to list",
   "shopping.saveAndAdd": "Save and add to shopping list",

@@ -228,6 +228,15 @@ export function BuildStepBody({
               );
             })}
           </ul>
+          <div className="mt-1">
+            <AddToListButton
+              label={t("shopping.addStepItems")}
+              onAdd={() => {
+                for (const g of items)
+                  addShoppingGoal({ kind: "item", name: g.name, qty: g.count });
+              }}
+            />
+          </div>
         </div>
       )}
       {spheres.map((g, i) => {
