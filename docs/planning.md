@@ -590,7 +590,7 @@ grinding the player accepts (a percentage, 30 by default as in a Balanced plan, 
 is handed out a small part at a time: the plan that has had the least of what it costs places the
 next part of its next step, then the plan that is now furthest behind, and so on until nothing
 more fits. A part is the step's first side weapon with just the levels its SP needs, or one level
-alone, split off and checked by the simulator to be the same build at the same cost. So the
+alone, split off and checked by the simulator to be the same build at the same cost. An ability's coin is the last part of its step: at 1,500 gilda it is half of what chapter 2 pays, and three plans that open with one (Flamingo, Island King and Five-Star Armlet) left two of five weapons with nothing there. So the
 weapons are equally far through their plans however large their steps, and a weapon still gets
 somewhere in a chapter that can't pay for a whole step. A step is only placed once it can be done.
 Parts that land in the same chapter are merged into one step again. What doesn't fit waits for a

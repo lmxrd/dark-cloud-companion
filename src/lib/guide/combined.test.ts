@@ -7,9 +7,12 @@ import { isStoryPlan, plansLoad } from "./load";
 import { mainWalkthrough } from "./main";
 import { startedCopy } from "./ops";
 import { guide as guideSchema, type Guide } from "./types";
+import { synthSourceByName } from "@/lib/planner/sources";
+import type { SynthUse } from "@/lib/planner/types";
 
 const plan = (target: string) =>
   weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === "balanced")!;
+const isCoin = (x: SynthUse) => x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
 const five = ["island-king", "love", "grade-zero", "supernova", "flamingo"].map(plan);
 
 /** A plan's steps in the order the combined plan places them. */
@@ -69,11 +72,16 @@ describe("a combined plan", () => {
       const before = deriveBuild(source);
       const after = deriveBuild(guide);
       expect([...after.errors, ...[...after.steps.values()].flatMap((s) => s.errors)]).toEqual([]);
-      expect(after.final).toEqual(before.final);
+      // (The abilities in any order: a coin placed later adds its ability later.)
+      const sorted = (f: typeof before.final) => f && { ...f, abilities: [...f.abilities].sort() };
+      expect(sorted(after.final)).toEqual(sorted(before.final));
       expect([after.total.abs, after.total.gilda]).toEqual([before.total.abs, before.total.gilda]);
-      // Every side weapon and item of the plan is still there, in the same order.
-      const synths = (g: Guide) => g.steps.flatMap((s) => s.build?.synths ?? []);
-      expect(synths(guide)).toEqual(synths(source));
+      // Every side weapon and item of the plan is still there, in the same order; only an
+      // ability's coin may come after the side weapons of its step (it is the last part placed).
+      const synths = (g: Guide, coins: boolean) =>
+        g.steps.flatMap((s) => s.build?.synths ?? []).filter((x) => isCoin(x) === coins);
+      expect(synths(guide, false)).toEqual(synths(source, false));
+      expect(synths(guide, true)).toEqual(synths(source, true));
     }
   });
 
@@ -110,10 +118,14 @@ describe("a combined plan", () => {
     for (const ch of c.chapters.slice(0, -1)) {
       for (const s of ch.steps) had.set(s.guide, had.get(s.guide)! + s.abs);
       const shares = eight.map((g) => had.get(g)! / total.get(g)!);
-      // Every weapon that can be had by then has got somewhere (the club starts in chapter 4).
-      const started = eight.filter((g) => Number(g.steps[0].chapterId) <= ch.chapter);
-      for (const g of started)
+      // Every weapon that could be had a chapter ago has got somewhere. Of those that can first
+      // be had now, one may still wait: chapter 2 doesn't pay for eight start weapons and their
+      // first side weapons.
+      const first = (g: Guide) => Number(g.steps[0].chapterId);
+      for (const g of eight.filter((g) => first(g) < ch.chapter))
         expect(had.get(g)!, `${g.title}, chapter ${ch.chapter}`).toBeGreaterThan(0);
+      const waiting = eight.filter((g) => first(g) === ch.chapter && !had.get(g));
+      expect(waiting.length, `waiting in chapter ${ch.chapter}`).toBeLessThanOrEqual(1);
       // From chapter 4, when all have started, none is more than a fifth of its plan ahead.
       if (ch.chapter >= 4)
         expect(Math.max(...shares) - Math.min(...shares), `chapter ${ch.chapter}`).toBeLessThan(
@@ -123,8 +135,9 @@ describe("a combined plan", () => {
   });
 
   test("a chapter's ABS is not handed to one weapon while the others get scraps", () => {
-    // LEGEND, Supernova, Flamingo, Island King and Five-Star Armlet on 30%: in chapter 2 the four
-    // that can start each get one side weapon's worth, none several times another's.
+    // LEGEND, Supernova, Flamingo, Island King and Five-Star Armlet on 30%: chapter 2 pays for a
+    // first side weapon for four of them, none getting several times another's. (A plan that
+    // opens with an ability's coin, 1,500 gilda, gets its side weapon first and the coin later.)
     const c = combinePlans(
       ["legend", "supernova", "flamingo", "island-king", "five-star-armlet"].map(plan),
       { buffer: 0.3 },

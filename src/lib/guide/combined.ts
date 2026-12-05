@@ -5,7 +5,8 @@
 // one that doesn't fit yet waits for a later chapter, and a work step that only fits in part is
 // split, so the weapon still gets somewhere in the chapter.
 import { storyTotals } from "@/lib/planner/story";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
+import type { Stage } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
 import { deriveBuild, type DerivedBuild } from "./derive";
 import { isStoryPlan } from "./load";
@@ -134,15 +135,28 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
   /**
    * Splits the smallest first part off the plan's next step, if that part costs no more than what
    * is left: its first side weapon (or item) with the least level that pays its SP, or else one
-   * level alone. Returns whether it did; not when the step can't be made smaller.
+   * level alone. An ability's coin goes last: it is most of what an early chapter pays in gilda
+   * (1,500 of chapter 2's 3,024), and several plans that open with one would leave the others with
+   * nothing there, so the weapons get their side weapons first. Returns whether it did; not when the
+   * step can't be made smaller.
    */
   const split = (p: Working, absLeft: number, gildaLeft: number): boolean => {
     const s = nextOf(p);
     if (!s?.build) return false;
-    const { weaponId, levelTo, synths } = s.build;
+    const { weaponId, levelTo } = s.build;
+    const isCoin = (x: Stage["synths"][number]) =>
+      x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
+    const coinsLast = [
+      ...s.build.synths.filter((x) => !isCoin(x)),
+      ...s.build.synths.filter(isCoin),
+    ];
+    // In the plan's own order too, should the simulator not take the coins last.
+    const orders = coinsLast.some((x, i) => x !== s.build!.synths[i])
+      ? [coinsLast, s.build.synths]
+      : [s.build.synths];
     const held = p.derived.steps.get(s.id)?.start?.level ?? 0;
     const taken = new Set(p.guide.steps.map((x) => x.id));
-    const tryPart = (k: number, level: number) => {
+    const tryPart = (synths: typeof coinsLast, k: number, level: number) => {
       // The whole step is no part of it, and neither is nothing at all.
       if ((k === synths.length && level === levelTo) || (k === 0 && level === held)) return null;
       let id = `${weaponId}+${level}`;
@@ -167,18 +181,19 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       return { guide, derived, fits: cost.abs <= absLeft && cost.gilda <= gildaLeft };
     };
     // The first side weapon or item at the least level that works, then a level alone.
-    for (const k of synths.length ? [1, 0] : [0])
-      for (let level = k ? held : held + 1; level <= levelTo; level++) {
-        const part = tryPart(k, level);
-        if (!part) continue;
-        if (part.fits) {
-          p.guide = part.guide;
-          p.derived = part.derived;
-          return true;
+    for (const synths of orders)
+      for (const k of synths.length ? [1, 0] : [0])
+        for (let level = k ? held : held + 1; level <= levelTo; level++) {
+          const part = tryPart(synths, k, level);
+          if (!part) continue;
+          if (part.fits) {
+            p.guide = part.guide;
+            p.derived = part.derived;
+            return true;
+          }
+          // A higher level only costs more.
+          break;
         }
-        // A higher level only costs more.
-        break;
-      }
     return false;
   };
 
@@ -276,9 +291,14 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
       const b = list[j];
       if (!b || b.done || b.step.build?.weaponId !== a.step.build.weaponId) continue;
       // The later step keeps its id (and its place in the story): the earlier one joins it.
+      // A step that is whole again has its synths in the plan's own order (its parts may have
+      // been taken in another, see `split`).
+      const parts = [...a.step.build.synths, ...b.step.build!.synths];
+      const own = p.source.steps.find((x) => x.id === b.step.id)?.build?.synths;
+      const whole = own?.length === parts.length && own.every((x) => parts.includes(x));
       const step: Step = {
         ...b.step,
-        build: { ...b.step.build!, synths: [...a.step.build.synths, ...b.step.build!.synths] },
+        build: { ...b.step.build!, synths: whole ? own! : parts },
       };
       steps.splice(steps.indexOf(a.step), 2, step);
       list[j] = { ...b, step, abs: a.abs + b.abs, gilda: a.gilda + b.gilda };
