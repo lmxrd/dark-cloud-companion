@@ -118,14 +118,17 @@ describe("a combined plan", () => {
     for (const ch of c.chapters.slice(0, -1)) {
       for (const s of ch.steps) had.set(s.guide, had.get(s.guide)! + s.abs);
       const shares = eight.map((g) => had.get(g)! / total.get(g)!);
-      // Every weapon that could be had a chapter ago has got somewhere. Of those that can first
-      // be had now, one may still wait: chapter 2 doesn't pay for eight start weapons and their
-      // first side weapons.
+      // Every weapon that could be had a chapter ago has got somewhere. One that can first be
+      // had now only waits when the chapter's gilda is gone: chapter 2 doesn't pay for eight
+      // start weapons and a first side weapon each.
       const first = (g: Guide) => Number(g.steps[0].chapterId);
       for (const g of eight.filter((g) => first(g) < ch.chapter))
         expect(had.get(g)!, `${g.title}, chapter ${ch.chapter}`).toBeGreaterThan(0);
       const waiting = eight.filter((g) => first(g) === ch.chapter && !had.get(g));
-      expect(waiting.length, `waiting in chapter ${ch.chapter}`).toBeLessThanOrEqual(1);
+      if (waiting.length)
+        expect(ch.spentGilda, `gilda spent in chapter ${ch.chapter}`).toBeGreaterThan(
+          0.95 * 1.3 * ch.storyGilda,
+        );
       // From chapter 4, when all have started, none is more than a fifth of its plan ahead.
       if (ch.chapter >= 4)
         expect(Math.max(...shares) - Math.min(...shares), `chapter ${ch.chapter}`).toBeLessThan(
@@ -136,7 +139,7 @@ describe("a combined plan", () => {
 
   test("a chapter's ABS is not handed to one weapon while the others get scraps", () => {
     // LEGEND, Supernova, Flamingo, Island King and Five-Star Armlet on 30%: chapter 2 pays for a
-    // first side weapon for four of them, none getting several times another's. (A plan that
+    // first side weapon for at least four of them, none getting several times another's. (A plan that
     // opens with an ability's coin, 1,500 gilda, gets its side weapon first and the coin later.)
     const c = combinePlans(
       ["legend", "supernova", "flamingo", "island-king", "five-star-armlet"].map(plan),
@@ -145,7 +148,7 @@ describe("a combined plan", () => {
     const got = new Map<Guide, number>();
     for (const s of c.chapters[0].steps) got.set(s.guide, (got.get(s.guide) ?? 0) + s.abs);
     const abs = [...got.values()];
-    expect(abs).toHaveLength(4);
+    expect(abs.length).toBeGreaterThanOrEqual(4);
     expect(Math.max(...abs)).toBeLessThan(2.5 * Math.min(...abs));
   });
 

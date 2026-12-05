@@ -99,7 +99,9 @@ describe("saving a combined plan", () => {
       expect(guide.steps.length).toBeLessThanOrEqual(own[i].steps.length);
       const a = deriveBuild(own[i]);
       const b = deriveBuild(guide);
-      expect(b.final).toEqual(a.final);
+      // (The abilities in any order: a coin placed later adds its ability later.)
+      const sorted = (f: typeof a.final) => f && { ...f, abilities: [...f.abilities].sort() };
+      expect(sorted(b.final)).toEqual(sorted(a.final));
       expect([b.total.abs, b.total.gilda]).toEqual([a.total.abs, a.total.gilda]);
     }
   });
