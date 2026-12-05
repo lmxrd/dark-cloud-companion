@@ -941,6 +941,7 @@ export const en = {
   "planner.step.make": "Make one {weapon} +{level}",
   "planner.step.makeCount": "Make {count}× {weapon} +{level}",
   "planner.step.synths": "Items to synth",
+  "planner.step.items": "Synth straight onto {weapon} ({sp} SP):",
   "planner.step.stats": "Stats after this stage",
   "planner.step.acquire": "Get {weapon}",
   "planner.acquire.shop": "buy at {shop} for {price} gilda",

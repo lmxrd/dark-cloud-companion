@@ -202,25 +202,33 @@ export function BuildStepBody({
         </p>
       )}
       {items.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label={t("planner.step.synths")}>
-          {items.map((g, i) => {
-            const found = itemAvailability(g.name).kind === "found";
-            return (
-              <li
-                key={i}
-                className={cn(
-                  "bg-card rounded-full border-2 px-2.5 py-0.5 text-xs font-medium",
-                  found && "border-dashed",
-                )}
-                title={found ? t("items.foundOnly") : undefined}
-              >
-                {g.count > 1 ? `${g.count}× ` : ""}
-                {g.name}
-                {found && <span className="sr-only"> ({t("items.foundOnly")})</span>}
-              </li>
-            );
-          })}
-        </ul>
+        <div>
+          <p>
+            {t("planner.step.items", {
+              weapon: name(stage.weaponId),
+              sp: items.reduce((n, g) => n + g.count, 0),
+            })}
+          </p>
+          <ul
+            className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
+            aria-label={t("planner.step.synths")}
+          >
+            {items.map((g, i) => {
+              const found = itemAvailability(g.name).kind === "found";
+              return (
+                <li key={i} className="contents">
+                  <span className="text-right font-semibold">{g.count}×</span>
+                  <span>
+                    {g.name}
+                    {found && (
+                      <span className="text-muted-foreground"> · {t("items.foundOnly")}</span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
       {spheres.map((g, i) => {
         const passed = g.kind === "sphere" ? derived?.spheres[g.first] : undefined;
