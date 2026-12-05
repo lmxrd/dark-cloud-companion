@@ -5,11 +5,14 @@ import {
   spentBefore,
   storyChainInput,
   STORY_DEFAULTS,
+  STORY_RULES,
   type Candidate,
   type PlanRequest,
 } from "./plan";
 import type { Template } from "./solve";
 import { coinFor, getWeapon } from "./sources";
+import { itemCandidates } from "./candidates";
+import { STAT_KEYS } from "@/lib/schemas";
 
 // Island King's route: Ruler's Sword brings ABS Up, Cross Heinder brings Durable.
 const route = [
@@ -109,5 +112,20 @@ describe("a story plan from a later chapter", () => {
     expect(late.progression.spentGilda).toBe(spentBefore(from5).gilda);
     expect(whole.progression.spentAbs).toBeUndefined();
     expect(whole.progression.spentGilda).toBe(0);
+  });
+});
+
+describe("items straight on a weapon on the way", () => {
+  test("cost more than the stat-floor points an everyday item brings", () => {
+    // Otherwise a loose item is the cheap way to the floor while a later sphere has room for it:
+    // it is for what nothing else can do (a build-up's requirement, the lower floor).
+    const most = Math.max(
+      ...itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) =>
+        STAT_KEYS.reduce((n, k) => n + (i.gains[k] ?? 0), 0),
+      ),
+    );
+    expect(most).toBe(2);
+    expect(STORY_RULES.mainItemCost).toBeGreaterThan(most * STORY_RULES.statFloorCost);
+    expect(STORY_RULES.mainItemCost).toBeLessThan(STORY_RULES.minStatFloorCost);
   });
 });

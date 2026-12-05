@@ -235,7 +235,8 @@ export const STORY_RULES = {
   sphereCost: 500,
   maxSpheresPerStage: 3,
   gildaCost: 0.5,
-  mainItemCost: 1000,
+  // More than the stat-floor points an everyday (+2) item brings: left for what no sphere can do.
+  mainItemCost: 5000,
   mainItemCostLast: 30,
   statFloor: 0.5,
   statFloorCost: 2000,
