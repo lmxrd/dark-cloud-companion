@@ -60,6 +60,42 @@ test.describe("shopping list", () => {
     expect(p.checks["invention:aquarium"]).toBeUndefined();
   });
 
+  test("Clear list empties the list and every item count, and can be undone", async ({ page }) => {
+    await go(page, "/tools/shopping");
+    const clear = page.getByRole("button", { name: "Clear list" });
+    await expect(clear).toBeDisabled();
+    await page.getByLabel("Search items, inventions, Georama parts, builds…").fill("aquarium");
+    await page.getByRole("button", { name: "Add Aquarium" }).click();
+    await atChapter(page, "2");
+    await reload(page);
+    await page.getByRole("checkbox", { name: "Have all Water Element" }).click();
+    await page.getByRole("button", { name: "More: Have: Rolling Log" }).click();
+    await expect(page.getByTestId("shopping-1")).toHaveText("2");
+
+    await clear.click();
+    await expect(page.getByText("Shopping list cleared.")).toBeVisible();
+    await expect(page.getByText("Your list is empty.")).toBeVisible();
+    await expect(page.getByText("Nothing planned yet.", { exact: false })).toBeVisible();
+    await expect
+      .poll(async () => (await activeProfile(page)).shopping)
+      .toMatchObject({ goals: [], have: {}, invent: [] });
+    await expect(clear).toBeDisabled();
+
+    // Undo puts back what was to be made and what was counted as carried.
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(making(page).getByText("Aquarium")).toBeVisible();
+    await expect(page.getByLabel("Have: Rolling Log", { exact: true })).toHaveValue("1");
+    const p = await activeProfile(page);
+    expect(p.shopping.have).toEqual({ "Water Element": 15, "Rolling Log": 1 });
+
+    // The same item added again after a clear starts from nothing carried.
+    await clear.click();
+    await page.getByLabel("Search items, inventions, Georama parts, builds…").fill("aquarium");
+    await page.getByRole("button", { name: "Add Aquarium" }).click();
+    await expect(page.getByLabel("Have: Rolling Log", { exact: true })).toHaveValue("0");
+    await expect(page.getByTestId("shopping-1")).toHaveText("3");
+  });
+
   test("invent instead replaces a component with its recipe", async ({ page }) => {
     await go(page, "/tools/shopping");
     await page.getByRole("button", { name: "Inventions", exact: true }).click();

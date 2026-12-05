@@ -8,6 +8,7 @@ import {
   STATE_VERSION,
   STORAGE_KEY,
   createProfile,
+  emptyShopping,
   importProfiles,
   importProfilesAsCopies,
   initialState,
@@ -207,6 +208,18 @@ export function clearPlannerInputs() {
 
 export function updateShopping(fn: (s: Shopping) => Shopping) {
   updateProfile((p) => ({ ...p, shopping: fn(p.shopping) }));
+}
+
+/**
+ * Empties the shopping list: nothing left to make, every item's "have" count back to none, and
+ * nothing invented instead of bought (how the list is grouped stays). Returns a function that puts
+ * the list back as it was.
+ */
+export function clearShopping(): () => void {
+  const s0 = $state.get();
+  const before = s0.profiles[s0.activeProfile];
+  updateShopping((s) => ({ ...emptyShopping(), group: s.group }));
+  return () => updateProfile((p) => (p.id === before.id ? { ...p, shopping: before.shopping } : p));
 }
 
 /** Adds something to make to the shopping list (merging with an existing goal for the same thing). */

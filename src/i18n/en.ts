@@ -271,6 +271,8 @@ export const en = {
   "shopping.madeToast": "{name} made.",
   "shopping.madeTicked": "{name} made and ticked on the dashboard.",
   "shopping.undo": "Undo",
+  "shopping.clear": "Clear list",
+  "shopping.cleared": "Shopping list cleared.",
   "shopping.remove": "Remove {name}",
   "shopping.stepsCount": "{n} build steps",
   "shopping.inventionChapter": "Invention · chapter {n}",
@@ -763,7 +765,7 @@ export const en = {
   "help.shopping.step2":
     "The list shows what to buy, grouped so you visit as few shops as possible. Mark what you already have.",
   "help.shopping.step3":
-    "When a thing is made, mark it as made: that uses up its items and ticks it off on the dashboard.",
+    "When a thing is made, mark it as made: that uses up its items and ticks it off on the dashboard. Clear list starts over: it empties the list and sets every item count back to none (Undo brings it back).",
   "help.shopping.link": "Open the shopping list",
   "help.lookup.title": "Look things up",
   "help.lookup.databaseLabel": "The Database",
