@@ -66,6 +66,26 @@ describe("splitting work steps by chapter", () => {
       if (w !== "trumpet-gun" && w !== "grenade-launcher") expect(after.get(w)).toBe(n);
   });
 
+  test("an ability's coin moves no earlier than coins may be bought", () => {
+    // A Dark Coin on the last weapon's only work step (chapter 5): it is sold from chapter 2, so
+    // it would move as far forward as its weapon is held, unless coins wait until chapter 4.
+    const coin = { kind: "item" as const, name: "Dark Coin", count: 1 };
+    const last = flamingo.steps.findLastIndex((s) => s.build);
+    const guide: Guide = {
+      ...flamingo,
+      steps: flamingo.steps.map((s, i) =>
+        i === last ? { ...s, build: { ...s.build!, synths: [...s.build!.synths, coin] } } : s,
+      ),
+    };
+    expect(deriveBuild(guide).errors).toEqual([]);
+    const at = (g: Guide) =>
+      chapter(g.steps.find((s) => s.build?.synths.includes(coin))!.chapterId);
+    const free = at(splitStepsEarly(guide, { absGrindShare: 1, gildaGrindShare: 1 }));
+    const held = at(splitStepsEarly(guide, { absGrindShare: 1, gildaGrindShare: 1, coinsFrom: 5 }));
+    expect(free).toBeLessThan(5);
+    expect(held).toBe(5);
+  });
+
   test("a plan that starts in a later chapter gets no step before it", () => {
     // From the beginning both plans get steps in chapters before 5; from chapter 5, none new.
     for (const g of [flamingo, lastResort]) {

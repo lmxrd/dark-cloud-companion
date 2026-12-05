@@ -6,6 +6,7 @@ import {
   storyChainInput,
   STORY_DEFAULTS,
   STORY_RULES,
+  storyOptions,
   type Candidate,
   type PlanRequest,
 } from "./plan";
@@ -112,6 +113,30 @@ describe("a story plan from a later chapter", () => {
     expect(late.progression.spentGilda).toBe(spentBefore(from5).gilda);
     expect(whole.progression.spentAbs).toBeUndefined();
     expect(whole.progression.spentGilda).toBe(0);
+  });
+});
+
+describe("an ability's coin", () => {
+  const coin = coinFor("dark")!;
+  const scrap = itemCandidates({ maxChapter: 8, pool: "cheap" })[0];
+  const chapters = (progression: PlanRequest["progression"]) =>
+    storyChainInput(
+      request({ progression }),
+      progression!,
+      { wanted: [...wanted], templates: [carrier], items: [scrap, coin], coins: [coin] },
+      candidate(route[0]),
+      route,
+    ).progression.itemChapter;
+
+  test("is not for sale to a Balanced plan before chapter 4, when gilda is no longer short", () => {
+    expect(coin.fromChapter).toBe(2);
+    expect(STORY_RULES.coinsFrom).toBe(4);
+    // (Other items when they are sold.)
+    expect(chapters(STORY_DEFAULTS)).toEqual([scrap.fromChapter ?? 1, 4]);
+  });
+
+  test("is there as soon as it is sold for an Earliest plan", () => {
+    expect(chapters(storyOptions({ earliestSteps: true }))).toEqual([scrap.fromChapter ?? 1, 2]);
   });
 });
 

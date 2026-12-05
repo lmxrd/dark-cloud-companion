@@ -127,6 +127,9 @@ export async function planOne(
                     absGrindShare: spec.progression.absGrindShare ?? spec.progression.grindShare,
                     gildaGrindShare:
                       spec.progression.gildaGrindShare ?? spec.progression.grindShare,
+                    ...(spec.progression.coinsFrom
+                      ? { coinsFrom: spec.progression.coinsFrom }
+                      : {}),
                   },
                 }
               : {}),

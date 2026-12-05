@@ -130,6 +130,11 @@ export interface ProgressionOptions {
    * it a coin is only what is left when no side weapon can bring the ability.
    */
   coins?: boolean;
+  /**
+   * The first chapter a coin may be bought in (with `coins`): before it gilda is too short for
+   * one (1,500 of the 3,024 the story has paid by the end of chapter 2). Unset: when it is sold.
+   */
+  coinsFrom?: number;
   /** See `Progression.earlyStatBonus` (0: off). */
   earlyStatBonus?: number;
   /** See `Progression.lostStatCost` (0: off). */
@@ -243,17 +248,19 @@ export const STORY_RULES = {
   minStatFloor: 0.4,
   minStatFloorCost: 20000,
   buildUpLevelCost: 3000,
-  // ABS Up and Wealth pay off on every kill after: as early as they can be (near-hard). The other
-  // abilities come where they cost the least ABS and gilda, with a small charge for coming late:
-  // enough that a coin isn't left to the very end (about chapter 4), not enough to buy it while
-  // gilda is short (at 5,000 every plan bought a 1,500-gilda coin in chapter 2, half of what the
-  // story has paid by then).
+  // ABS Up and Wealth pay off on every kill after: as early as they can be (near-hard); other
+  // abilities help the fighting, so early too, but not at any price. (The charge also brings side
+  // weapons, and so stats, into the early chapters: at 500 a chapter the plans took a fifth less
+  // effort but left the weapon half as strong at the end of chapter 4.)
   keyAbilities: ["abs-up", "wealth"],
   keyAbilityCost: 20000,
-  abilityCost: 500,
+  abilityCost: 5000,
   // A wanted ability's coin is weighed against the side weapons that carry it (before chapter 8
-  // only the Dark and Indestructible coins are sold).
+  // only the Dark and Indestructible coins are sold), from chapter 4: with the charge above a coin
+  // is otherwise bought at once, in chapter 2, where its 1,500 gilda is half of what the story has
+  // paid.
   coins: true,
+  coinsFrom: 4,
 } as const satisfies Partial<ProgressionOptions>;
 
 /** What a story plan may choose: the least level before each build-up (4 or 5). */
@@ -282,8 +289,6 @@ export const EARLIEST_DELAY_COST = 1_000_000;
  * instead of 3 and 57 Knight Boots, 13,000 more ABS for the same effort).
  */
 export const EARLIEST_SPHERE_COST = 1500;
-/** The Earliest plans' charge per chapter an ability other than ABS Up and Wealth comes later. */
-export const EARLIEST_ABILITY_COST = 5000;
 
 /** The story rules with a plan's choices. */
 export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
@@ -293,8 +298,8 @@ export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
     ...(c.risingFloor && !c.earliestSteps ? { risingFloor: RISING_FLOOR } : {}),
     // Earliest: every weapon at its maximum before the next build-up, except what the build-up
     // would cut, whatever the grinding, and as many spheres in a step as it takes (each costing
-    // more instead). The one floor is the rule, so no second, lower one. Every wanted ability
-    // early too, not only ABS Up and Wealth.
+    // more instead). The one floor is the rule, so no second, lower one. Coins as soon as
+    // they are sold: gilda is no object here.
     ...(c.earliestSteps
       ? {
           absGrindShare: UNLIMITED_GRIND,
@@ -305,7 +310,7 @@ export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
           minStatFloor: 0,
           maxSpheresPerStage: 0,
           sphereCost: EARLIEST_SPHERE_COST,
-          abilityCost: EARLIEST_ABILITY_COST,
+          coinsFrom: 1,
         }
       : {}),
   };
@@ -951,7 +956,9 @@ export function storyChainInput(
     ),
     spentGilda: acquireGilda(c.acquire) + (part?.spent.gilda ?? 0) + before.gilda,
     delayCost: prog.delayCost,
-    itemChapter: items.map((it) => it.fromChapter ?? 1),
+    itemChapter: items.map((it) =>
+      Math.max(it.fromChapter ?? 1, it.ability ? (prog.coinsFrom ?? 1) : 1),
+    ),
     // Work on the first weapon starts as soon as it can; a later part continues a weapon, and
     // its first stage may wait like any other.
     ...(part?.index ? {} : { firstStageWindow: 0 }),

@@ -344,6 +344,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
               absGrindShare: STORY_DEFAULTS.absGrindShare ?? STORY_DEFAULTS.grindShare,
               gildaGrindShare: STORY_DEFAULTS.gildaGrindShare ?? STORY_DEFAULTS.grindShare,
               ...(used.fromChapter > 1 ? { fromChapter: used.fromChapter } : {}),
+              ...(STORY_DEFAULTS.coinsFrom ? { coinsFrom: STORY_DEFAULTS.coinsFrom } : {}),
             },
           }
         : {}),

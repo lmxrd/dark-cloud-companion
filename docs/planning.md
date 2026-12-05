@@ -174,7 +174,7 @@ The objective adds up (in ABS-equivalent units):
 | Lost stats                  | each point lost to a cap (gains a weapon can't hold, At aside)  | `lostStatCost` 30                                                   |
 | Items on the main weapon    | each costs this (its SP is gone for good)                       | `mainItemCost` 5,000, from halfway falling to `mainItemCostLast` 30 |
 | Stat floor                  | each point a stat is below its floor when leaving a weapon      | `statFloorCost` 2,000                                               |
-| Early abilities             | each chapter of the first sphere bringing a wanted ability      | `keyAbilityCost` 20,000 (ABS Up, Wealth), `abilityCost` 500         |
+| Early abilities             | each chapter of the first sphere bringing a wanted ability      | `keyAbilityCost` 20,000 (ABS Up, Wealth), `abilityCost` 5,000       |
 
 **Effort.** The story pays far more ABS later: an ABS-paying floor or fight pays about 230 ABS in
 chapter 2, 540 in 3, 1,100 in 4, 1,600 in 5, 1,750 in 6, 3,500 in 7. So 1,000 ABS is about four
@@ -258,22 +258,29 @@ noise, so 150 is the rule for every plan, and for "Follow the story" on the plan
 
 ABS Up and Wealth pay for themselves (20% more ABS and 30% more gilda from every kill after), so
 the first sphere bringing each comes as early as it can: the model picks that sphere's stage and
-charges its chapter 20,000 (`keyAbilities`, practically a rule). The other abilities come where
-they cost the least ABS and gilda, with a small charge of 500 a chapter (`abilityCost`) so that
-they are not all left to the last step. The charge was 5,000 until coins were on offer: a side
-weapon that carries an ability also brings stats, so early was rarely dear, but a coin has one
-price, and at 5,000 a chapter every plan bought its coin in chapter 2 (2,600 in the score there,
-against 5,000 for waiting a chapter), where 1,500 gilda is half of what the story has paid. At
-500 a coin is cheapest around chapter 4:
+charges its chapter 20,000 (`keyAbilities`, practically a rule). The other abilities are charged
+5,000 a chapter (`abilityCost`: early, but not at any price).
 
-| Chapter                      | 2     | 3     | 4     | 5     | 7     |
-| ---------------------------- | ----- | ----- | ----- | ----- | ----- |
-| A 1,500-gilda coin, in score | 2,608 | 1,381 | 750   | 638   | 325   |
-| Charge at 500 a chapter      | 1,000 | 1,500 | 2,000 | 2,500 | 3,500 |
-| Together                     | 3,608 | 2,881 | 2,750 | 3,138 | 3,825 |
+That charge does more than its name says: a side weapon that carries an ability also brings stats,
+so it pulls work into the early chapters. Measured on Grade Zero, Legend and Island King Balanced
+(December 2026; strength is the eight element stats of the weapon held, summed over the three):
 
-The Earliest plans keep 5,000 (`EARLIEST_ABILITY_COST`): they are as strong as early as can be,
-whatever the gilda. The extra ABS and gilda the abilities bring is
+| Rule                                  | ABS     | Gilda   | Effort (floors) | Strength, end of ch. 3 | ch. 4 | Abilities, average chapter |
+| ------------------------------------- | ------- | ------- | --------------- | ---------------------- | ----- | -------------------------- |
+| 5,000, no coins (the plans of before) | 110,728 | 121,090 | 91.7            | 607                    | 1,130 | 4.25                       |
+| 500, coins                            | 107,368 | 117,300 | 71.4            | 441                    | 608   | 5.25                       |
+| 5,000, coins from chapter 4           | 110,992 | 124,390 | 90.9            | 701                    | 1,148 | 4.25                       |
+
+At 500 the plans take a fifth less effort because they leave chapters 3 and 4 nearly empty (Grade
+Zero holds an unlevelled Smash Wrench through chapter 4) and catch up in chapter 5, and Poison
+comes in chapter 5 instead of 2. Over all eleven Balanced plans that was 14% less effort, 4.5%
+less ABS, and a weapon a fifth weaker at the end of chapter 4. So the charge stays at 5,000.
+
+With coins on offer the charge has a side effect of its own: a coin has one price, so every plan
+bought it at once, in chapter 2 (2,600 in the score there, against 5,000 for waiting a chapter),
+where its 1,500 gilda is half of what the story has paid by then. So a Balanced plan may not buy a
+coin before chapter 4 (`coinsFrom`; the step splitter keeps to it too). The Earliest plans buy
+them when they are sold: gilda is no object there. The extra ABS and gilda the abilities bring is
 not counted in the story's budget. Abilities a weapon on the route brings need no sphere and cost
 nothing; that holds for a part of a route too (a plan solved in parts): an early part does not ask
 for an ability that a weapon later on the route brings.
@@ -307,7 +314,7 @@ an Indestructible Coin in chapter 2 and a Dark Coin in chapter 4, where the comm
 Durable from chapter 4 and Dark from chapter 5) and Griffon Fork's fourth (404,138: an
 Indestructible Coin in place of the Cubic Hammer that carried five items). What a coin bought
 then was mostly time: the ability two or three chapters earlier, at the 5,000 a chapter of the
-time (now 500, see "Early abilities": a coin is bought when gilda is easier). It does not make a
+time (a Balanced plan now buys no coin before chapter 4, see "Early abilities"). It does not make a
 plan cheaper in ABS (that Five-Star Armlet run has 59,008 ABS against 50,936), so the generator
 keeps a committed plan unless a run with coins is better by the whole story cost. For the club
 coins change the route: Swan can be invented in chapter 2 but carries Fragile, and two
