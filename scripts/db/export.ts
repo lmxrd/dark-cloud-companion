@@ -50,13 +50,16 @@ type Out = Record<string, unknown>;
 /** Rows as exported: camelCase keys, booleans as booleans, JSON parsed, empty values left out. */
 /**
  * Where each Georama goal's requirement is found, by goal id: the dungeon floor whose Geostone
- * gives the part it asks for, the point in the story where the resident it asks for is recruited,
- * or the later of the two. A goal with no requirement of its own (culture points, an arrangement)
+ * reveals it, the floor whose Geostone gives the part it asks for, the point in the story where
+ * the resident it asks for is recruited, or the latest of these. A goal with no requirement of its own (culture points, an arrangement)
  * goes with the last of the others of its task. What is already there when building the town
  * starts (a part from an earlier floor, a recruit of an earlier chapter) gives no place: such a
  * goal is listed where building the town starts.
  */
-function georamaGoalSections(db: DatabaseSync): Map<number, string> {
+function georamaGoalSections(db: DatabaseSync): {
+  goals: Map<number, string>;
+  tasks: Map<number, string>;
+} {
   const all = <T>(sql: string) => db.prepare(sql).all() as T[];
   const order = new Map(
     all<{ id: string; chapter: number; position: number }>(
@@ -93,9 +96,11 @@ function georamaGoalSections(db: DatabaseSync): Map<number, string> {
     part: string | null;
     category: string | null;
     npc: string | null;
+    revealed: string | null;
   }>(
     `SELECT g.id, g.task_id AS task, t.town_id AS town, g.type, g.georama_part_id AS part,
-            g.part_category AS category, g.npc_id AS npc
+            g.part_category AS category, g.npc_id AS npc,
+            coalesce(g.revealed_section_id, t.revealed_section_id) AS revealed
        FROM georama_goals g JOIN georama_tasks t ON t.id = g.task_id
       WHERE g.type NOT IN ('task-completed', 'story-event')`,
   );
@@ -116,22 +121,38 @@ function georamaGoalSections(db: DatabaseSync): Map<number, string> {
       g.part ? first((s) => s.part === g.part) : undefined,
       g.category ? first((s) => s.category === g.category) : undefined,
       recruit && order.get(recruit)!.chapter === chapter ? recruit : undefined,
+      // The floor whose Geostone reveals it (the goal itself, or else its task).
+      g.revealed ?? undefined,
     ].filter(
       (id): id is string => !!id && at(id) > at(start) && order.get(id)!.chapter === chapter,
     );
     const where = later(needs);
     if (where) found.set(g.id, where);
   }
-  // A goal with nothing of its own to find goes with the last of the others of its task.
+  // A goal with nothing of its own to find, and no Geostone known to reveal it, goes with the
+  // last of the others of its task. (One revealed before building starts is there from the start.)
   for (const g of rows) {
-    if (found.has(g.id)) continue;
+    if (found.has(g.id) || g.revealed) continue;
     const others = rows
       .filter((o) => o.task === g.task && found.has(o.id))
       .map((o) => found.get(o.id)!);
     const where = later(others);
     if (where) found.set(g.id, where);
   }
-  return found;
+  // A task without goals of its own (the Moon Flower Palace's) is placed by its own Geostone.
+  const tasks = new Map<number, string>();
+  for (const t of all<{ id: number; town: string; revealed: string }>(
+    "SELECT id, town_id AS town, revealed_section_id AS revealed FROM georama_tasks WHERE revealed_section_id IS NOT NULL",
+  )) {
+    const start = towns.get(t.town);
+    if (
+      start &&
+      at(t.revealed) > at(start) &&
+      order.get(t.revealed)!.chapter === order.get(start)!.chapter
+    )
+      tasks.set(t.id, t.revealed);
+  }
+  return { goals: found, tasks };
 }
 
 function rowsOf(db: DatabaseSync, sql: string): Out[] {
@@ -354,8 +375,11 @@ export function buildGameData(db: DatabaseSync) {
     })) as never,
     georamaTasks: rowsOf(db, "SELECT * FROM georama_tasks ORDER BY town_id, position").map((t) => ({
       ...t,
+      ...(goalSections.tasks.has(t.id as number)
+        ? { foundSectionId: goalSections.tasks.get(t.id as number) }
+        : {}),
       goals: (goals.get(t.id) ?? []).map((g) => {
-        const found = goalSections.get(g.id as number);
+        const found = goalSections.goals.get(g.id as number);
         return { ...without(g, "taskId"), ...(found ? { foundSectionId: found } : {}) };
       }),
     })) as never,

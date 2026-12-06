@@ -233,7 +233,13 @@ const georamaItems: ChecklistItem[] = collectables.georamaTasks.flatMap((task) =
   const goals = task.goals.filter((g) => g.type !== "task-completed");
   if (!goals.length)
     return [
-      { ...base, id: tick.georamaTask(task.id), name: task.name, notes: [`${task.percent}%`] },
+      {
+        ...base,
+        ...(task.foundSectionId ? { sectionId: task.foundSectionId } : {}),
+        id: tick.georamaTask(task.id),
+        name: task.name,
+        notes: [`${task.percent}%`],
+      },
     ];
   return goals.map((g) => ({
     ...base,

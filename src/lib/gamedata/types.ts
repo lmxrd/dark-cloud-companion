@@ -89,7 +89,11 @@ export type GeoramaGoal = Omit<Select<typeof db.georamaGoals>, "taskId"> & {
   /** Where its requirement is found: the Geostone's floor or the recruit's point in the story. */
   foundSectionId?: string;
 };
-export type GeoramaTask = Select<typeof db.georamaTasks> & { goals: GeoramaGoal[] };
+export type GeoramaTask = Select<typeof db.georamaTasks> & {
+  goals: GeoramaGoal[];
+  /** For a task without goals of its own: the floor whose Geostone reveals it. */
+  foundSectionId?: string;
+};
 export type MonsterClass = Select<typeof db.monsterClasses>;
 
 export interface Collectables {

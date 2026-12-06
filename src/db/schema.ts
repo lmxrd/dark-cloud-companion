@@ -938,6 +938,8 @@ export const georamaTasks = sqliteTable(
     percent: integer().notNull(),
     /** Order in the town's task list in the game. */
     position: integer().notNull(),
+    /** The dungeon floor whose Geostone reveals the task in the game's list of requirements. */
+    revealedSectionId: text().references(() => sections.id),
   },
   (t) => [inRange("georama_tasks_percent", t.percent, 1, 100)],
 );
@@ -971,6 +973,8 @@ export const georamaGoals = sqliteTable(
       .references(() => georamaTasks.id),
     /** The goal as the game shows it. */
     name: text().notNull(),
+    /** The dungeon floor whose Geostone reveals the goal itself, when one names it. */
+    revealedSectionId: text().references(() => sections.id),
     /** What kind of condition it is; decides which of the columns below are set. */
     type: text({ enum: GEORAMA_GOAL_TYPES }).notNull(),
     /** parts-placed: the part to place; npc-resides / residents: the part they must live in, if any. */
