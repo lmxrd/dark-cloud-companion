@@ -20,7 +20,7 @@ import {
 } from "@/lib/guide/dashboard";
 import { isStepDone } from "@/lib/guide/progress";
 import { derivedFor } from "@/lib/guide/useDerived";
-import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
+import { MAIN_GUIDE_ID, type Guide, type Step } from "@/lib/guide/types";
 import { setCurrentChapter } from "@/lib/store";
 import { setQuery, useQueryParam } from "@/lib/url";
 import type { Profile } from "@/lib/profiles";
@@ -63,6 +63,11 @@ export function ChapterView({
   // Missable items from the switched-on guides that are still open up to and including this chapter.
   const missable = openMissable(guides, checks, chapter.number);
 
+  // "Hide completed" hides finished steps too, not only ticked items: a weapon build step has no
+  // items, only its own tick.
+  const shown = <T extends { step: Step }>(guide: Guide, placed: T[]) =>
+    filters.hideDone ? placed.filter((p) => !isStepDone(guide, p.step, checks)) : placed;
+
   const blocks = guides
     .map((guide) => {
       const here = stepsInChapter(guide, chapterId).map((p) => ({
@@ -75,11 +80,11 @@ export function ChapterView({
         guide.id === MAIN_GUIDE_ID || category
           ? []
           : carriedSteps(guide, chapterId, (s) => isStepDone(guide, s, checks));
-      return { guide, placed: [...carried, ...here] };
+      return { guide, placed: shown(guide, [...carried, ...here]) };
     })
     .filter((b) => b.placed.length > 0);
   const anytime = guides
-    .map((guide) => ({ guide, placed: anytimeSteps(guide) }))
+    .map((guide) => ({ guide, placed: shown(guide, anytimeSteps(guide)) }))
     .filter((b) => b.placed.length > 0);
 
   return (

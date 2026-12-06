@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { activeProfile, go, readState, reload } from "./helpers";
+import { builtinPlan } from "./plans";
 
 test.describe("dashboard and progress", () => {
   test("a tick persists across reloads, and a finished step starts folded", async ({ page }) => {
@@ -15,6 +16,25 @@ test.describe("dashboard and progress", () => {
     await expect(page.getByRole("checkbox", { name: /Brave Little Linda/ })).toHaveCount(0);
     await page.getByRole("button", { name: "Show step" }).first().click();
     await expect(page.getByRole("checkbox", { name: /Brave Little Linda/ }).first()).toBeChecked();
+  });
+
+  test("Hide completed hides a finished weapon build step, not only ticked items", async ({
+    page,
+  }) => {
+    const plan = builtinPlan("island-king/balanced");
+    const first = plan.steps[0];
+    await go(page, `/guides/${plan.id}`);
+    await page.getByRole("button", { name: "Start this plan" }).click();
+    await page.getByRole("checkbox", { name: first.title, exact: true }).click();
+    await go(page, `/chapters/${first.chapterId}`);
+    const step = page.getByRole("checkbox", { name: first.title, exact: true });
+    await expect(step).toHaveCount(1);
+    await page.getByRole("button", { name: "View" }).click();
+    await page.getByRole("switch", { name: "Hide completed" }).click();
+    // The open menu hides the page from the accessibility tree: close it before looking.
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("switch", { name: "Hide completed" })).toHaveCount(0);
+    await expect(step).toHaveCount(0);
   });
 
   test("progress is shown only for switched-on guides", async ({ page }) => {
