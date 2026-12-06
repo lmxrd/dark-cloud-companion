@@ -52,8 +52,9 @@ type Out = Record<string, unknown>;
  * Where each Georama goal's requirement is found, by goal id: the dungeon floor whose Geostone
  * gives the part it asks for, the point in the story where the resident it asks for is recruited,
  * or the later of the two. A goal with no requirement of its own (culture points, an arrangement)
- * goes with the last of the others of its task. Only floors and recruits of the town's own
- * chapter count; a goal that gets no place here is listed where building the town starts.
+ * goes with the last of the others of its task. What is already there when building the town
+ * starts (a part from an earlier floor, a recruit of an earlier chapter) gives no place: such a
+ * goal is listed where building the town starts.
  */
 function georamaGoalSections(db: DatabaseSync): Map<number, string> {
   const all = <T>(sql: string) => db.prepare(sql).all() as T[];
@@ -74,6 +75,11 @@ function georamaGoalSections(db: DatabaseSync): Map<number, string> {
     `SELECT g.section_id AS section, g.georama_part_id AS part, p.category
        FROM section_geostone_parts g JOIN georama_parts p ON p.id = g.georama_part_id`,
   );
+  const buildable = new Map<string, Set<string>>();
+  for (const r of all<{ town: string; part: string }>(
+    "SELECT town_id AS town, georama_part_id AS part FROM georama_town_parts",
+  ))
+    buildable.set(r.town, (buildable.get(r.town) ?? new Set()).add(r.part));
   const recruits = new Map(
     all<{ npc: string; section: string }>(
       "SELECT npc_id AS npc, section_id AS section FROM recruits WHERE section_id IS NOT NULL",
@@ -98,10 +104,11 @@ function georamaGoalSections(db: DatabaseSync): Map<number, string> {
     const start = towns.get(g.town);
     if (!start) continue;
     const chapter = order.get(start)!.chapter;
-    // The first floor of the town's chapter whose Geostone gives a part that will do.
+    // The first floor whose Geostone gives a part that will do and that the town can build. One
+    // found before building starts, in an earlier chapter too, is already there by then.
     const first = (fits: (s: (typeof geostones)[number]) => boolean) =>
       geostones
-        .filter((s) => order.get(s.section)!.chapter === chapter && fits(s))
+        .filter((s) => buildable.get(g.town)?.has(s.part) && fits(s))
         .map((s) => s.section)
         .sort((a, b) => at(a) - at(b))[0] as string | undefined;
     const recruit = g.npc ? recruits.get(g.npc) : undefined;
@@ -109,7 +116,9 @@ function georamaGoalSections(db: DatabaseSync): Map<number, string> {
       g.part ? first((s) => s.part === g.part) : undefined,
       g.category ? first((s) => s.category === g.category) : undefined,
       recruit && order.get(recruit)!.chapter === chapter ? recruit : undefined,
-    ].filter((id): id is string => !!id && at(id) > at(start));
+    ].filter(
+      (id): id is string => !!id && at(id) > at(start) && order.get(id)!.chapter === chapter,
+    );
     const where = later(needs);
     if (where) found.set(g.id, where);
   }
