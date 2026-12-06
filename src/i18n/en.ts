@@ -689,6 +689,7 @@ export const en = {
   "step.problems": "Problems with this step",
   "step.markDone": "Mark step as done",
   "section.boss": "Boss: {name}",
+  "section.bossLabel": "Boss",
   "section.recruits": "Recruit: {names}",
   "section.materials": "Georama materials: {items}",
   "section.starArea": "Star Key area",

@@ -106,6 +106,26 @@ test.describe("dashboard and progress", () => {
     await expect(medals).toContainText(/ 1\//);
   });
 
+  test("enemies and recipe photos link to their pages, and a scoop says how to get it", async ({
+    page,
+  }) => {
+    await go(page, "/chapters/1");
+    // The section facts name each enemy as a link to its bestiary page.
+    await expect(
+      page.getByRole("link", { name: "Halloween", exact: true }).first(),
+    ).toHaveAttribute("href", /\/db\/bestiary\/halloween$/);
+    // The scoop says what to photograph, in the app's own words.
+    await expect(
+      page.getByRole("checkbox", { name: /Photograph the Clown Robo as it fires its missiles\./ }),
+    ).toBeVisible();
+    // An invention's photos are links, and following one does not tick the invention.
+    const parasol = page.getByRole("link", { name: "Parasol", exact: true }).first();
+    await expect(parasol).toHaveAttribute("href", /\/db\/photos\/parasol$/);
+    await parasol.click();
+    await expect(page.getByRole("heading", { level: 1, name: "Parasol" })).toBeVisible();
+    expect(Object.keys((await activeProfile(page)).checks)).toEqual([]);
+  });
+
   test("the next chapter button and set-as-current work from the hero", async ({ page }) => {
     await go(page, "/");
     await page.getByRole("button", { name: "Next chapter" }).click();

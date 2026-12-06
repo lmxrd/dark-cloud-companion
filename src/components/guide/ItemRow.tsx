@@ -1,8 +1,11 @@
+import { Fragment } from "react";
 import { CheckRow } from "@/components/chapter/CheckRow";
+import { Ref } from "@/components/db/kit";
 import { Badge } from "@/components/ui/badge";
 import type { ChecklistItem } from "@/lib/data";
 import { useTranslations } from "@/i18n";
 import { inventionReady, sectionById } from "@/lib/data";
+import { dbHref } from "@/lib/db/routes";
 import { setChecked } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 
@@ -11,22 +14,39 @@ export function ItemRow({ item, checks }: { item: ChecklistItem; checks: Record<
   const t = useTranslations();
   const section = item.sectionId ? sectionById.get(item.sectionId) : undefined;
   const ready = item.category === "invention" && !checks[item.id] && inventionReady(item, checks);
-  const detail = [
-    item.recipe
-      ?.map((r) => (r.scoop ? t("item.scoopIngredient", { name: r.name }) : r.name))
-      .join(" + "),
+  // An invention's photos, each a link to its page ("Clock + Pipe (scoop)").
+  const [beforeScoop, afterScoop] = t("item.scoopIngredient", { name: "\n" }).split("\n");
+  const recipe = item.recipe?.length
+    ? item.recipe.map((r, i) => (
+        <Fragment key={r.id}>
+          {i > 0 && " + "}
+          {r.scoop && beforeScoop}
+          <Ref href={dbHref("photo", r.id)}>{r.name}</Ref>
+          {r.scoop && afterScoop}
+        </Fragment>
+      ))
+    : undefined;
+  const facts = [
     ...(item.notes ?? []),
     section && !item.notes?.includes(section.title) ? section.title : undefined,
   ]
     .filter(Boolean)
     .join(" · ");
+  const detail =
+    recipe || facts ? (
+      <>
+        {recipe}
+        {recipe && facts && " · "}
+        {facts}
+      </>
+    ) : undefined;
   return (
     <CheckRow
       dense
       checked={!!checks[item.id]}
       onChange={(v) => setChecked(item.id, v)}
       label={item.name}
-      detail={detail || undefined}
+      detail={detail}
       badges={
         <>
           <Badge variant="outline">{t(`cat.${item.category}` as const)}</Badge>

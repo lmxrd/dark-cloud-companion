@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "cn";
+import { Ref } from "@/components/db/kit";
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "@/i18n";
+import { dbHref } from "@/lib/db/routes";
 import { collectables, names } from "@/lib/gamedata";
 import { useChapterDetail } from "@/lib/gamedata/useChapterDetail";
 import type { medalItems, Section } from "@/lib/data";
@@ -36,8 +38,15 @@ export function SectionFacts({
   const bosses = enemies.filter((e) => e.type === "boss" || e.type === "sub-boss");
   const totals = detail && detail.totals.abs + detail.totals.gilda > 0 ? detail.totals : undefined;
   const hasFacts = section.kind === "dungeon" || section.kind === "boss" || recruits.length > 0;
-  const enemyText = (list: typeof enemies) =>
-    list.map((e) => `${names.enemies[e.enemyId]}${e.carriesKey ? "*" : ""} ×${e.count}`).join(", ");
+  /** The enemies by name, each a link to its bestiary page ("*": it carries the key). */
+  const enemyList = (list: typeof enemies, counts = true) =>
+    list.map((e, i) => (
+      <Fragment key={e.enemyId}>
+        {i > 0 && ", "}
+        <Ref href={dbHref("enemy", e.enemyId)}>{names.enemies[e.enemyId]}</Ref>
+        {counts && `${e.carriesKey ? "*" : ""} ×${e.count}`}
+      </Fragment>
+    ));
   const summary = detail
     ? [
         totals && t("section.totals", { abs: totals.abs, gilda: totals.gilda }),
@@ -125,9 +134,7 @@ export function SectionFacts({
               {!detail && <p>{t("section.loading")}</p>}
               {bosses.length > 0 && (
                 <p>
-                  {t("section.boss", {
-                    name: bosses.map((b) => names.enemies[b.enemyId]).join(", "),
-                  })}
+                  {t("section.bossLabel")}: {enemyList(bosses, false)}
                 </p>
               )}
               {(totals || section.hasGeostone) && (
@@ -144,12 +151,12 @@ export function SectionFacts({
               )}
               {enemies.some((e) => !e.starArea) && (
                 <p>
-                  {t("section.enemies")}: {enemyText(enemies.filter((e) => !e.starArea))}
+                  {t("section.enemies")}: {enemyList(enemies.filter((e) => !e.starArea))}
                 </p>
               )}
               {enemies.some((e) => e.starArea) && (
                 <p>
-                  {t("section.starArea")}: {enemyText(enemies.filter((e) => e.starArea))}
+                  {t("section.starArea")}: {enemyList(enemies.filter((e) => e.starArea))}
                 </p>
               )}
               {detail && detail.georamaItems.length > 0 && (
