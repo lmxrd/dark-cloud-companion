@@ -809,8 +809,8 @@ export const en = {
     "Dark Chronicles Companion is an unofficial fan project for Dark Chronicles (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
   "about.dataTitle": "Where the data comes from",
   "about.data":
-    "The checklists, section facts, item and Georama tables are structured facts (names, numbers, recipes, locations) gathered from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon, build-up and spectrumize data comes from the Weapon FAQ v3.1 by JungleJim, cross-checked against the walkthrough's own weapon list. Where photos are taken comes from the Photo Ideas FAQ by kursaal and the Photography and Invention Guide by Dark_Ryder and AngelKnight, which Geostone reveals which Georama requirement from the walkthrough by SOng, what recruiting takes from the Character Recruitment FAQ by OTACON120, and monster badges from the Badge and Monster Transformation FAQ by Ket_Shi. None of the guides' prose is reproduced: every note is written in the app's own words, and walkthrough text in the app is written by you.",
-  "about.thanks": "Thank you to these authors for the years of work that made this possible.",
+    "The checklists, section facts, item and Georama tables are structured facts (names, numbers, recipes, locations) gathered from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon, build-up and spectrumize data comes from the Weapon FAQ v3.1 by JungleJim, cross-checked against the walkthrough's own weapon list. None of the guides' prose is reproduced; walkthrough text in the app is written by you.",
+  "about.thanks": "Thank you to both authors for the years of work that made this possible.",
   "about.optimiserTitle": "The weapon planner",
   "about.optimiser":
     "Plans are found by an optimiser that follows the mechanics described in the Weapon FAQ (ABS curve, synth points, spectrumizing, build-up rules) and is checked by a rule-by-rule simulator. Item availability by chapter is approximate; abilities beyond coins are not planned.",
