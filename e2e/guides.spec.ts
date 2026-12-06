@@ -139,7 +139,7 @@ test.describe("guides, planner and editor", () => {
     ]);
     const path = await download.path();
     const file = JSON.parse(readFileSync(path, "utf8"));
-    expect(file).toMatchObject({ app: "dark-chronicles-companion", kind: "content", version: 3 });
+    expect(file).toMatchObject({ app: "dark-chronicle-companion", kind: "content", version: 3 });
     expect(file.guides.map((g: { title: string }) => g.title)).toContain("Round trip");
 
     await page.locator('input[type="file"]').setInputFiles(path);

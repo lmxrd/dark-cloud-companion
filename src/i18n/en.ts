@@ -2,7 +2,7 @@ import { enDb } from "./en-db";
 
 export const en = {
   ...enDb,
-  "app.name": "Dark Chronicles Companion",
+  "app.name": "Dark Chronicle Companion",
   "app.short": "Dark Chronicle",
   "app.tagline": "Companion",
   "nav.dashboard": "Dashboard",
@@ -709,7 +709,7 @@ export const en = {
   "step.collapseNamed": "Hide step: {title}",
   "help.title": "How to use the app",
   "help.intro":
-    "A companion for a playthrough of Dark Chronicles: it tracks what you have collected, walks you through weapon builds and answers questions about the game.",
+    "A companion for a playthrough of Dark Chronicle: it tracks what you have collected, walks you through weapon builds and answers questions about the game.",
   "help.contents": "On this page",
   "help.track.title": "Track a playthrough",
   "help.track.p1":
@@ -806,7 +806,7 @@ export const en = {
   "guides.startHelp": "How plans work",
   "about.title": "About & credits",
   "about.intro":
-    "Dark Chronicles Companion is an unofficial fan project for Dark Chronicles (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
+    "Dark Chronicle Companion is an unofficial fan project for Dark Chronicle (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
   "about.dataTitle": "Where the data comes from",
   "about.data":
     "The game data in this app comes from two fan guides. The checklists, floor details, items and Georama requirements are from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon stats, build-ups and spectrumizing are from the Weapon FAQ v3.1 by JungleJim.",

@@ -1,6 +1,6 @@
-# Agent guide — Dark Chronicles Companion
+# Agent guide — Dark Chronicle Companion
 
-Unofficial companion web app for Dark Chronicles (Dark Cloud 2): chapter/collectable tracking, guides, and an optimal weapon-build planner. Static site (Astro 7 SSG) with React islands, shadcn/ui (base-nova, neutral) and Tailwind v4. Everything user-specific lives in the browser (localStorage).
+Unofficial companion web app for Dark Chronicle (Dark Cloud 2): chapter/collectable tracking, guides, and an optimal weapon-build planner. Static site (Astro 7 SSG) with React islands, shadcn/ui (base-nova, neutral) and Tailwind v4. Everything user-specific lives in the browser (localStorage).
 
 Read `README.md` for what the app does, `CONTRIBUTING.md` for setup, commands, checks and the game-data and built-in-plan workflows, `docs/planning.md` for how the weapon planner and the built-in plans work (and the measurements behind their rules), and `.local/plan.md` for decisions, status and the backlog (`.local/` is git-ignored: it also holds the source guides, never commit those). This file is the code map, the conventions and the pitfalls.
 

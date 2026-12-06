@@ -106,7 +106,7 @@ if (typeof window !== "undefined") {
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
-  } catch {}
+  } catch { }
   const loaded = loadState(raw);
   if (loaded.problem === "newer") {
     writable = false;
@@ -435,7 +435,7 @@ export function deleteProfile(id: string) {
 export function buildExport(ids?: string[]): ExportFile {
   const s = $state.get();
   const profiles = (ids ?? Object.keys(s.profiles)).map((id) => s.profiles[id]).filter(Boolean);
-  return { app: "dark-chronicles-companion", version: STATE_VERSION, profiles };
+  return { app: "dark-chronicle-companion", version: STATE_VERSION, profiles };
 }
 
 /** A checked profile export, and which existing profiles it would replace. */
@@ -457,7 +457,7 @@ export async function readProfileImport(json: string): Promise<string | ProfileI
     return "Not valid JSON";
   }
   let parsed = parseProfileExport(data);
-  if (!parsed) return "Not a Dark Chronicles Companion export";
+  if (!parsed) return "Not a Dark Chronicle Companion export";
   // A guide with a built-in guide's id gets a fresh one, its ticks and switch moved along.
   const reserved = await builtinIds();
   parsed = { ...parsed, profiles: parsed.profiles.map((p) => renameReserved(p, reserved)) };

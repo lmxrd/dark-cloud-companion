@@ -119,7 +119,7 @@ describe("profile import", () => {
     const mine = s.profiles[s.activeProfile];
     const fromFile = { ...mine, name: "Older backup", checks: {} };
     const next = importProfiles(s, {
-      app: "dark-chronicles-companion",
+      app: "dark-chronicle-companion",
       version: 3,
       profiles: [fromFile],
     });
@@ -134,7 +134,7 @@ describe("profile import", () => {
     const fromFile = { ...mine, checks: {} };
     const next = importProfilesAsCopies(
       s,
-      { app: "dark-chronicles-companion", version: 3, profiles: [fromFile] },
+      { app: "dark-chronicle-companion", version: 3, profiles: [fromFile] },
       () => "new-id",
       (n) => `${n} (imported)`,
     );

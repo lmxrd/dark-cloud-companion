@@ -1,7 +1,7 @@
 {
-  "name": "Dark Chronicles Companion",
+  "name": "Dark Chronicle Companion",
   "short_name": "DC Companion",
-  "description": "Chapter checklists and weapon build planner for Dark Chronicles.",
+  "description": "Chapter checklists and weapon build planner for Dark Chronicle.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
