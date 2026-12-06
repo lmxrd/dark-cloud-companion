@@ -48,7 +48,7 @@ pnpm help:shots       # retake the help page's screenshots (src/assets/help/); c
 
 - Run `pnpm check` and `pnpm test`. Also run `pnpm e2e` when you changed UI, routing, stored data, the service worker or the planner.
 - When a change alters what the help page (`/help`) describes or shows, update its text (`help.*` in `src/i18n/en.ts`) and retake its screenshots with `pnpm help:shots`.
-- CI (`.github/workflows/ci.yml`) runs the same checks as three jobs side by side (format, lint and types; unit tests; end-to-end tests); a newer push to a pull request cancels the run before it. The `main` branch deploys to GitHub Pages.
+- CI (`.github/workflows/ci.yml`) runs the same checks as three jobs side by side (format, lint and types; unit tests; end-to-end tests); a newer push to a pull request cancels the run before it. The site is published by Netlify, which builds the `main` branch itself.
 - A unit test that runs a story solve takes its time limit: give it a file of its own (as `src/lib/planner/plan-story.test.ts`), since Vitest runs files side by side and the tests in one file one after another.
 - In end-to-end tests open pages with `go()` and reload with `reload()` (`e2e/helpers.ts`): both wait until the page's islands answer clicks.
 - Keep a pull request to one change, and say in its description what you could not verify (for example, something not checked in the game).

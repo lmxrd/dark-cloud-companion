@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Redeploy main by hand (Actions → CI → Run workflow).
+  # Run the checks by hand (Actions → CI → Run workflow).
   workflow_dispatch:
 
 # A newer push to a pull request replaces the run of the one before; runs on main all finish.
@@ -66,38 +66,3 @@ jobs:
           name: playwright-traces
           path: test-results/
           retention-days: 7
-
-  build-pages:
-    # Build the site for GitHub Pages when the main branch passes all checks.
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [check, unit, e2e]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - uses: actions/configure-pages@v5
-      - name: Build
-        run: pnpm build
-        env:
-          PUBLIC_SITE_URL: https://lmxrd.github.io/dark-cloud-companion
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    # Publish in a job of its own, once the build job (and its artifact upload) has finished: deploying in the
-    # same job right after the upload can find no artifact yet.
-    needs: build-pages
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: true
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
