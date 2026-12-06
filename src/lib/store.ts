@@ -259,12 +259,7 @@ export async function completeShoppingGoal(goalId: string): Promise<() => void> 
 }
 
 export function toggleGuide(id: string, on: boolean) {
-  updateProfile((p) => ({
-    ...p,
-    activeGuides: on
-      ? [...new Set([...p.activeGuides, id])]
-      : p.activeGuides.filter((g) => g !== id),
-  }));
+  toggleGuides([id], on);
 }
 
 /**
@@ -315,11 +310,19 @@ export function saveCollection(
     const at = p.guides.findIndex((g) => gone.includes(g.id));
     const kept = p.guides.filter((g) => !gone.includes(g.id));
     const before = at < 0 ? kept.length : at;
+    // A shopping goal on a plan of the collection replaced follows the plan to its new copy.
+    const copyOf = new Map(copies.map((c) => [c.source.id, c.guide.id]));
+    const goals = p.shopping.goals.flatMap((g) => {
+      if (g.kind !== "build" || !gone.includes(g.guideId)) return [g];
+      const copy = copyOf.get(g.guideId);
+      return copy ? [{ ...g, guideId: copy }] : [];
+    });
     return {
       ...p,
       guides: [...kept.slice(0, before), ...copies.map((c) => c.guide), ...kept.slice(before)],
       activeGuides: active.filter((id) => !gone.includes(id)),
       checks,
+      shopping: { ...p.shopping, goals },
     };
   });
 }
@@ -370,7 +373,7 @@ export function deleteGuide(id: string) {
   deleteGuides([id]);
 }
 
-/** Deletes several of the user's guides (a collection) with their progress. */
+/** Deletes several of the user's guides (a collection) with their progress and their shopping goals. */
 export function deleteGuides(ids: string[]) {
   updateProfile((p) => ({
     ...p,
@@ -380,6 +383,11 @@ export function deleteGuides(ids: string[]) {
     checks: Object.fromEntries(
       Object.entries(p.checks).filter(([k]) => !ids.some((id) => k.startsWith(`g:${id}:`))),
     ) as typeof p.checks,
+    // A goal on a guide that is gone could never be resolved again.
+    shopping: {
+      ...p.shopping,
+      goals: p.shopping.goals.filter((g) => g.kind !== "build" || !ids.includes(g.guideId)),
+    },
   }));
 }
 
@@ -464,7 +472,7 @@ export interface ProfileImport {
 
 /**
  * Reads and validates a profile export without changing anything. Returns an error message, or the
- * import to confirm. Accepts exports of the current and the previous format.
+ * import to confirm.
  */
 export async function readProfileImport(json: string): Promise<string | ProfileImport> {
   let data: unknown;
