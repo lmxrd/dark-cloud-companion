@@ -1,5 +1,5 @@
 import { stepNeedsItems } from "@/lib/guide/buildItems";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useChecks, useProfile, useReady } from "@/lib/useAppStore";
 import { CheckIcon } from "lucide-react";
 import { CheckRow } from "@/components/chapter/CheckRow";
@@ -11,7 +11,7 @@ import { chapterById, sectionById } from "@/lib/data";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { ChapterCategory } from "@/lib/guide/dashboard";
 import { stepProgress } from "@/lib/guide/progress";
-import { ITEM_GROUP_OF } from "@/lib/data";
+import { ITEM_GROUP_OF, type ItemGroup } from "@/lib/data";
 import { resolveEntry } from "@/lib/guide/refs";
 import type { Section } from "@/lib/data";
 import { stepTickId, textTickId, type Entry, type Guide, type Step } from "@/lib/guide/types";
@@ -146,6 +146,7 @@ export function StepCard({
   // floor (the card with its facts), and otherwise the one kind of thing it lists (nothing when
   // it lists several).
   const hasFacts = step.entries.some((e) => e.kind === "section");
+  let shownGroup: ItemGroup | undefined;
   const groups = new Set(
     step.entries.flatMap((e) => {
       if (e.kind !== "item") return [];
@@ -257,15 +258,22 @@ export function StepCard({
               );
             }
             const r = resolveEntry(e);
-            if (r.kind === "item")
+            if (r.kind === "item") {
+              // A card with several kinds of things names each kind where it starts.
+              const group = ITEM_GROUP_OF[r.item.category];
+              const heading = groups.size > 1 && group !== shownGroup;
+              shownGroup = group;
               return (
-                <ItemRow
-                  key={`i${e.ref}`}
-                  item={r.item}
-                  checks={checks}
-                  inSection={headerSection?.id}
-                />
+                <Fragment key={`i${e.ref}`}>
+                  {heading && (
+                    <h4 className="text-muted-foreground px-2 pt-2 text-[11px] font-bold tracking-wider uppercase first:pt-1">
+                      {t(`step.group.${group}` as const)}
+                    </h4>
+                  )}
+                  <ItemRow item={r.item} checks={checks} inSection={headerSection?.id} />
+                </Fragment>
               );
+            }
             if (r.kind === "section")
               return (
                 <SectionFacts
