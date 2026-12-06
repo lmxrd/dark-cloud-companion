@@ -659,8 +659,7 @@ export function editCombinedHref(guides: Guide[]): string {
     `plans=${guides.map((g) => encodeURIComponent(g.id)).join(",")}`,
     `replace=${encodeURIComponent(collection.id)}`,
     ...(percent !== Math.round(DEFAULT_BUFFER * 100) ? [`buffer=${percent}`] : []),
-    ...(fit && !fit.levelAhead ? ["ahead=off"] : []),
-    ...(fit && !fit.makeAhead ? ["make=off"] : []),
+    ...(fit && !fit.ahead ? ["ahead=off"] : []),
   ];
   return `/tools/planner/combine?${query.join("&")}`;
 }

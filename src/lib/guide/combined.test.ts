@@ -611,8 +611,8 @@ describe("saving a combined plan", () => {
   });
 
   test("an edited combined plan stays the collection it was, and remembers how it was fitted", () => {
-    const fit = { buffer: 0.5, levelAhead: false, makeAhead: true };
-    const first = combinedCopies(combinePlans(five.slice(0, 2), { buffer: 0.5, makeAhead: true }), {
+    const fit = { buffer: 0.5, ahead: false };
+    const first = combinedCopies(combinePlans(five.slice(0, 2), { buffer: 0.5 }), {
       name: "Two",
       taken: [],
       fit,

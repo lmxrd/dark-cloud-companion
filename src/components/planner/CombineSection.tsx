@@ -163,10 +163,9 @@ export function CombineSection() {
   const replaced = profile.guides.find((g) => g.collection?.id === replace)?.collection;
   const [name, setName] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  // Levels done as soon as the story has paid for them (`?ahead=off` to keep them with their steps).
+  // What a chapter leaves over goes to work that would come later: levels of the weapons held,
+  // and a side weapon bought and levelled (`?ahead=off` to keep everything with its step).
   const [ahead, setAhead] = useQueryChoice("ahead", ["on", "off"] as const, "on");
-  // Side weapons bought and levelled in a chapter that can't pay for all of them (`?make=off`).
-  const [make, setMake] = useQueryChoice("make", ["on", "off"] as const, "on");
   const percent = Math.min(MAX_BUFFER, Math.max(0, Math.round(Number(bufferText) || 0)));
   const setBuffer = (text: string) => {
     setBufferText(text);
@@ -225,13 +224,13 @@ export function CombineSection() {
         : combinePlans(picked, {
             buffer: percent / 100,
             levelAhead: ahead === "on",
-            makeAhead: make === "on",
+            makeAhead: ahead === "on",
             current,
             // Only the user's own plans have progress; a built-in one starts fresh.
             isDone: (g, s) => g.kind === "custom" && isStepDone(g, s, checks),
             derive: derivedFor,
           }),
-    [picked, percent, ahead, make, current, checks],
+    [picked, percent, ahead, current, checks],
   );
   const chapters = combined.chapters;
   const defaultName =
@@ -279,7 +278,7 @@ export function CombineSection() {
         versionOf: (g) => planVersion(g.id),
         // An edited combined plan stays the collection it was.
         ...(replaced ? { collectionId: replaced.id } : {}),
-        fit: { buffer: percent / 100, levelAhead: ahead === "on", makeAhead: make === "on" },
+        fit: { buffer: percent / 100, ahead: ahead === "on" },
       }),
       replaced ? { replace: replaced.id } : {},
     );
@@ -456,18 +455,6 @@ export function CombineSection() {
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="font-semibold">{t("combined.ahead")}</span>
           <span className="text-muted-foreground text-xs">{t("combined.aheadHint")}</span>
-        </span>
-      </label>
-
-      <label className="bg-card flex items-start gap-3 rounded-lg border-2 px-3 py-2 text-sm">
-        <Switch
-          checked={make === "on"}
-          onCheckedChange={(on) => setMake(on ? "on" : "off")}
-          className="mt-0.5"
-        />
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-semibold">{t("combined.make")}</span>
-          <span className="text-muted-foreground text-xs">{t("combined.makeHint")}</span>
         </span>
       </label>
 

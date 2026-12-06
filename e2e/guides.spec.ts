@@ -464,9 +464,9 @@ test.describe("several weapon plans together", () => {
     await expect(chapter(3).getByText("from chapter 2").first()).toBeVisible();
     await expect(chapter(7)).toBeVisible();
 
-    // Levels are done as soon as the story has paid for them, marked with the chapter the plan
-    // has them in; the switch keeps them with their steps instead (kept in the URL).
-    const ahead = page.getByRole("switch", { name: /Level weapons as soon as the story/ });
+    // What a chapter leaves over is used ahead, behind one switch (kept in the URL). Levels are done
+    // as soon as the story has paid for them, marked with the chapter the plan has them in.
+    const ahead = page.getByRole("switch", { name: /Use what a chapter leaves over/ });
     await expect(ahead).toBeChecked();
     await expect(chapter(3).getByText("ahead of chapter 4").first()).toBeVisible();
     await ahead.click();
@@ -475,16 +475,14 @@ test.describe("several weapon plans together", () => {
     await ahead.click();
     await expect(page).not.toHaveURL(/ahead=/);
     // On 30% chapter 2 can't pay for another whole side weapon, but one is bought and levelled
-    // there; that has a switch too.
+    // there; the same switch keeps it with its step.
     await buffer.fill("30");
     await expect(chapter(2)).toContainText("Bone Rapier +5: buy and level, for");
-    const make = page.getByRole("switch", { name: /Buy and level side weapons ahead/ });
-    await expect(make).toBeChecked();
-    await make.click();
-    await expect(page).toHaveURL(/make=off/);
+    await ahead.click();
+    await expect(page).toHaveURL(/ahead=off/);
     await expect(page.getByText(/buy and level, for/)).toHaveCount(0);
-    await make.click();
-    await expect(page).not.toHaveURL(/make=/);
+    await ahead.click();
+    await expect(page).not.toHaveURL(/ahead=/);
     await buffer.fill("0");
 
     // The grinding the player accepts brings steps forward.
@@ -561,7 +559,7 @@ test.describe("several weapon plans together", () => {
     const loveAgain = p.guides.find((g: { title: string }) => g.title === love.title);
     expect(loveAgain.id).not.toBe(saved.id);
     expect(loveAgain.collection.id).toBe(saved.collection.id);
-    expect(loveAgain.collection.fit).toEqual({ buffer: 1, levelAhead: true, makeAhead: true });
+    expect(loveAgain.collection.fit).toEqual({ buffer: 1, ahead: true });
     const ticks = Object.keys(p.checks);
     expect(ticks).toHaveLength(1);
     expect(ticks[0].startsWith(`g:${loveAgain.id}:`)).toBe(true);

@@ -664,13 +664,10 @@ export const en = {
   "combined.items": "{n} items",
   "combined.stepCost": "{abs} ABS · {gilda} gilda",
   "combined.movedFrom": "from chapter {n}",
-  "combined.ahead": "Level weapons as soon as the story has paid for it",
+  "combined.ahead": "Use what a chapter leaves over",
   "combined.aheadHint":
-    "A weapon can be levelled from the moment you hold it. Where a chapter leaves ABS over, the weapons you hold get the levels of their next step there, ahead of time. Side weapons, items and build-ups stay where they are, and it never adds grinding.",
+    "Where a chapter has ABS or gilda left that no step can use, it goes to work that would come later. The weapons you hold get the levels of their next step, with ABS the story has paid, never by grinding. And a side weapon the chapter can't pay for in full is bought and levelled; its items and the synthing follow with its step. No other step moves.",
   "combined.aheadOf": "ahead of chapter {n}",
-  "combined.make": "Buy and level side weapons ahead",
-  "combined.makeHint":
-    "A side weapon that a chapter can't pay for in full is bought and levelled there when that much fits. Its items and the synthing follow with its step, in a later chapter. Only what no step could use goes to it.",
   "combined.made": "{what}: buy and level, for {weapon}",
   "combined.nothing": "Nothing fits here yet. Carry on with the story.",
   "combined.grind":
@@ -771,7 +768,7 @@ export const en = {
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
-    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To change a collection later (after ticking steps off, with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is.",
+    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To change a collection later (after ticking steps off, with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold and to a side weapon bought and levelled ahead of its step.",
   "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",

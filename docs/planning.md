@@ -621,8 +621,14 @@ doesn't pay by then is the grinding. Steps already done stay in their own chapte
 still to do is placed in a chapter the player has left. A step made of work from two chapters (a
 part that waited and the step after it on the same weapon) is marked with the earlier one.
 
-**Levelling ahead** (`levelAhead`, the tab's "Level weapons as soon as the story has paid for it"
-switch, on unless the URL has `?ahead=off`; an experiment) is a second pass over the fitted plans.
+**Using what a chapter leaves over.** The tab has one switch for it, "Use what a chapter leaves
+over" (on unless the URL has `?ahead=off`; an experiment), which turns on the two things described
+here and further down: levelling ahead (`levelAhead`) with the ABS no step used, and side weapons
+made ahead (`makeAhead`) with what is left when no step fits. They were two switches at first, but
+both answer the same question for the player, so the tab asks it once; `combinePlans` still takes
+them one by one.
+
+**Levelling ahead** (`levelAhead`) is a second pass over the fitted plans.
 A plan has a weapon's levels in the chapter of the step they belong to, but a weapon can be
 levelled from the moment it is held. So where a chapter ends with ABS the story has paid and no
 step has used, the weapons held there get the levels of their next step, taking turns a level at
@@ -644,13 +650,12 @@ A copy of one of the user's own plans takes over its step ticks and its place on
 (the plan it was made from is switched off, not deleted). A saved combined plan can be edited:
 "Edit combined plan" in its menu, or its row under "Your combined plans" on the tab, opens the tab
 with the collection's plans and the fit it was saved with (`collection.fit`: the grinding and the
-two switches below; `editCombinedHref`), plans can be added or taken out, and saving puts the new
+switch; `editCombinedHref`), plans can be added or taken out, and saving puts the new
 copies in its place, in the same collection, ticks kept. A step that was moved to a later chapter
 remembers its own (`sinceChapterId`), so the second fit starts from where each step can be done,
 not from where the first fit left it.
 
-**Side weapons made ahead** (`makeAhead`, the tab's "Buy and level side weapons ahead" switch, on
-unless the URL has `?make=off`; an experiment). The making of a side weapon was at first never
+**Side weapons made ahead** (`makeAhead`, with the same switch). The making of a side weapon was at first never
 spread over two chapters. Now, when no step and no part of one fits a chapter any more, what is
 left goes to the first side weapon of a plan's next step, the plan furthest behind first: it is
 bought and levelled there, in a prepare step that holds it without what its last stage takes
