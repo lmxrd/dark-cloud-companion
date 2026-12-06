@@ -9,8 +9,19 @@ import { dbHref } from "@/lib/db/routes";
 import { setChecked } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 
-/** A collectable (scoop, idea, invention, power-up, …) with its badges and details. */
-export function ItemRow({ item, checks }: { item: ChecklistItem; checks: Record<string, true> }) {
+/**
+ * A collectable (scoop, idea, invention, power-up, …) with its badges and details. `inSection` is
+ * the section whose card the row is listed in: its name is not repeated on its own items.
+ */
+export function ItemRow({
+  item,
+  checks,
+  inSection,
+}: {
+  item: ChecklistItem;
+  checks: Record<string, true>;
+  inSection?: string;
+}) {
   const t = useTranslations();
   const section = item.sectionId ? sectionById.get(item.sectionId) : undefined;
   const ready = item.category === "invention" && !checks[item.id] && inventionReady(item, checks);
@@ -28,7 +39,9 @@ export function ItemRow({ item, checks }: { item: ChecklistItem; checks: Record<
     : undefined;
   const facts = [
     ...(item.notes ?? []),
-    section && !item.notes?.includes(section.title) ? section.title : undefined,
+    section && section.id !== inSection && !item.notes?.includes(section.title)
+      ? section.title
+      : undefined,
   ]
     .filter(Boolean)
     .join(" · ");

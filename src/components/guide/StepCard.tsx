@@ -245,7 +245,14 @@ export function StepCard({
             }
             const r = resolveEntry(e);
             if (r.kind === "item")
-              return <ItemRow key={`i${e.ref}`} item={r.item} checks={checks} />;
+              return (
+                <ItemRow
+                  key={`i${e.ref}`}
+                  item={r.item}
+                  checks={checks}
+                  inSection={headerSection?.id}
+                />
+              );
             if (r.kind === "section")
               return (
                 <SectionFacts
