@@ -375,8 +375,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
  * Levelling floats. A plan has a weapon's levels in the chapter of the step they belong to, but a
  * weapon can be levelled from the moment it is held, and ABS comes in all the time: so where a
  * chapter ends with ABS the story has paid and no step has used, the weapons held there get their
- * next levels ahead of time, one level at a time, the plan that has had the least of what it
- * costs first. Only levels move (side weapons and items stay with their step, build-ups too), only
+ * next levels ahead of time, taking turns a level at a time, so that they come on evenly. Only levels move (side weapons and items stay with their step, build-ups too), only
  * into what the story has paid by every chapter up to the step's own (never the grinding buffer:
  * nobody grinds for a level the next chapter pays for anyway), and never into a chapter the player
  * has left. The levels are a step of their own, marked `ahead`.
@@ -454,11 +453,16 @@ function levelAhead(
   for (let ci = 0; ci < chapters.length - 1; ci++) {
     if (chapters[ci].chapter < current) continue;
     const full = new Set<Working>();
+    // The weapons take turns, a level each: the one with the fewest levels ahead here goes first,
+    // and of those the one that has had the least of what its plan costs.
+    const levels = new Map<Working, number>();
+    const got = (p: Working) => levels.get(p) ?? 0;
     for (;;) {
       const open = plans.filter((p) => !full.has(p));
       if (!open.length) break;
-      const p = open.sort((x, y) => share(x, ci) - share(y, ci))[0];
-      if (!levelOne(p, ci)) full.add(p);
+      const p = open.sort((x, y) => got(x) - got(y) || share(x, ci) - share(y, ci))[0];
+      if (levelOne(p, ci)) levels.set(p, got(p) + 1);
+      else full.add(p);
     }
   }
 }

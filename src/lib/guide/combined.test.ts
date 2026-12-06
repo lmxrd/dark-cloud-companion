@@ -347,6 +347,30 @@ describe("levelling ahead", () => {
     expect(higher).toBeGreaterThan(0);
   });
 
+  test("ABS that doesn't pay for every level is shared a level at a time", () => {
+    // Dark Cloud, Five-Star Armlet and Love on 30%: chapter 4 leaves about 1,500 ABS of what the
+    // story has paid, and each of the three weapons held there has four or five levels to come.
+    const three = ["dark-cloud", "five-star-armlet", "love"].map(plan);
+    const c = combinePlans(three, { buffer: 0.3, levelAhead: true });
+    const ch = c.chapters.find((x) => x.chapter === 4)!;
+    const early = ch.steps.filter((s) => s.ahead);
+    expect(early.map((s) => s.guide)).toHaveLength(3);
+    expect(new Set(early.map((s) => s.guide)).size).toBe(3);
+    // Each gets some of its levels, none all of them, and none more than a level over another.
+    const gained = early.map((s) => {
+      const g = fitted(c, s.guide);
+      const d = deriveBuild(g);
+      const rest = g.steps[g.steps.findIndex((x) => x.id === s.step.id) + 1];
+      expect(rest.build!.weaponId).toBe(s.step.build!.weaponId);
+      expect(rest.build!.levelTo).toBeGreaterThan(s.step.build!.levelTo);
+      return s.step.build!.levelTo - d.steps.get(s.step.id)!.start!.level;
+    });
+    expect(Math.min(...gained)).toBeGreaterThan(0);
+    expect(Math.max(...gained) - Math.min(...gained)).toBeLessThanOrEqual(1);
+    // What is left would not pay for one more level.
+    expect(ch.storyAbs - ch.spentAbs).toBeLessThan(300);
+  });
+
   test("leaves a chapter that is spent alone, and the chapters the player has left", () => {
     // Five plans on no grinding: every chapter but the last is used up by the steps due there.
     const tight = combinePlans(five, { buffer: 0, levelAhead: true });

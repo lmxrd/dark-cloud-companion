@@ -464,6 +464,17 @@ test.describe("several weapon plans together", () => {
     await expect(chapter(3).getByText("from chapter 2").first()).toBeVisible();
     await expect(chapter(7)).toBeVisible();
 
+    // Levels are done as soon as the story has paid for them, marked with the chapter the plan
+    // has them in; the switch keeps them with their steps instead (kept in the URL).
+    const ahead = page.getByRole("switch", { name: /Level weapons as soon as the story/ });
+    await expect(ahead).toBeChecked();
+    await expect(chapter(3).getByText("ahead of chapter 4").first()).toBeVisible();
+    await ahead.click();
+    await expect(page).toHaveURL(/ahead=off/);
+    await expect(page.getByText(/ahead of chapter/)).toHaveCount(0);
+    await ahead.click();
+    await expect(page).not.toHaveURL(/ahead=/);
+
     // The grinding the player accepts brings steps forward.
     await buffer.fill("100");
     await expect(page).toHaveURL(/buffer=100/);

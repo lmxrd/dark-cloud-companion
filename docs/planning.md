@@ -618,7 +618,25 @@ somewhere in a chapter that can't pay for a whole step. A step is only placed on
 Parts that land in the same chapter are merged into one step again. What doesn't fit waits for a
 later chapter; the last chapter any plan has a step in takes everything left, and what the story
 doesn't pay by then is the grinding. Steps already done stay in their own chapter, and nothing
-still to do is placed in a chapter the player has left.
+still to do is placed in a chapter the player has left. A step made of work from two chapters (a
+part that waited and the step after it on the same weapon) is marked with the earlier one.
+
+**Levelling ahead** (`levelAhead`, the tab's "Level weapons as soon as the story has paid for it"
+switch, on unless the URL has `?ahead=off`; an experiment) is a second pass over the fitted plans.
+A plan has a weapon's levels in the chapter of the step they belong to, but a weapon can be
+levelled from the moment it is held. So where a chapter ends with ABS the story has paid and no
+step has used, the weapons held there get the levels of their next step, taking turns a level at
+a time (the one with the fewest levels ahead in the chapter first), as a step of their own marked
+with the chapter the plan has them in ("ahead of chapter 4"). Only levels move: side weapons,
+items and build-ups stay in their chapters, so no other step is placed differently. It uses only
+what the story has paid by every chapter up to the levels' own, never the grinding buffer, and no
+chapter the player has left. Measured on the built-in Balanced plans: one plan alone gets 2 to 5
+such steps (3,000 to 8,900 ABS), two together about 7 and three about 7, which puts the weapon in
+hand some 6 to 10 levels higher over the story's chapter ends per plan; four of the 55 pairs get a
+level in chapter 2 (there the gilda for side weapons runs out, not the ABS), and five plans or
+more get none at all, since every chapter is spent on the steps due in it. The levels give SP
+sooner and attack only where the weapon is not at its maximum already (+3 to +7 attack per plan,
+summed over the chapter ends).
 
 Saving makes a copy of each plan with its steps (split ones too) in those chapters, all in one
 collection (`collection` on a guide): My guides lists a collection as one group with one switch.
