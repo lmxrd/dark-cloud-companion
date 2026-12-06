@@ -37,8 +37,7 @@
         "id": "battle-wrench+8",
         "title": "Battle Wrench",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "magmanoff",
+        "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "battle-wrench",
@@ -56,8 +55,7 @@
         "id": "to-true-battle-wrench",
         "title": "Battle Wrench → True Battle Wrench",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "magmanoff",
+        "chapterId": "8",
         "entries": [],
         "buildUp": {
           "weaponId": "true-battle-wrench"
@@ -67,8 +65,7 @@
         "id": "true-battle-wrench+8",
         "title": "True Battle Wrench",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "the-moon-flower-palace",
+        "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "true-battle-wrench",
@@ -86,8 +83,7 @@
         "id": "to-drill-wrench",
         "title": "True Battle Wrench → Drill Wrench",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "the-moon-flower-palace",
+        "chapterId": "8",
         "entries": [],
         "buildUp": {
           "weaponId": "drill-wrench"
@@ -98,7 +94,6 @@
         "title": "Drill Wrench",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "scary-face",
         "entries": [],
         "build": {
           "weaponId": "drill-wrench",
@@ -117,7 +112,6 @@
         "title": "Drill Wrench → Smash Wrench",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "scary-face",
         "entries": [],
         "buildUp": {
           "weaponId": "smash-wrench"
@@ -126,9 +120,8 @@
       {
         "id": "smash-wrench+0",
         "title": "Smash Wrench",
-        "notes": "Farm about 81,163 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "smash-wrench",
@@ -152,7 +145,6 @@
         "title": "Smash Wrench → Stinger Wrench",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "stinger-wrench"
@@ -161,9 +153,8 @@
       {
         "id": "stinger-wrench+0",
         "title": "Stinger Wrench",
-        "notes": "Farm about 220,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "stinger-wrench",
@@ -187,7 +178,6 @@
         "title": "Stinger Wrench → Poison Wrench",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "poison-wrench"
@@ -196,9 +186,8 @@
       {
         "id": "poison-wrench+0",
         "title": "Poison Wrench",
-        "notes": "Farm about 50,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "poison-wrench",
@@ -227,7 +216,6 @@
         "title": "Poison Wrench → Sigma Breaker",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "sigma-breaker"
@@ -236,9 +224,8 @@
       {
         "id": "sigma-breaker+0",
         "title": "Sigma Breaker",
-        "notes": "Farm about 100,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "sigma-breaker",
@@ -262,7 +249,6 @@
         "title": "Sigma Breaker → Grade Zero",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "grade-zero"
@@ -271,9 +257,8 @@
       {
         "id": "grade-zero+0",
         "title": "Grade Zero",
-        "notes": "Farm about 281,390 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "grade-zero",

@@ -2,14 +2,43 @@
 import type { ReactNode } from "react";
 import type { Sources } from "@/lib/gamedata/types";
 import { useTranslations } from "@/i18n";
-import { byId, chapterOf, collectables, names } from "@/lib/db/data";
-import { dbHref, sectionHref } from "@/lib/db/routes";
+import { byId, chapterOf, collectables, floorBefore, names } from "@/lib/db/data";
+import { dbHref, FLOOR_TYPES, sectionHref } from "@/lib/db/routes";
 import { Detail, Ref, Row } from "./kit";
 
 /** A link to a section: its floor page, or its chapter. */
 export function SectionRef({ id }: { id: string }) {
   const s = byId.section.get(id);
   return s ? <Ref href={sectionHref(s)}>{s.title}</Ref> : <>{id}</>;
+}
+
+/**
+ * When something of a section can first be had, said by the game's own milestones and not by the
+ * walkthrough's section names: on a dungeon floor, after the floor before it, or from the start of
+ * its chapter. `more` are further conditions ("until chapter 5").
+ */
+export function WhenRow({ sectionId, more = [] }: { sectionId: string; more?: string[] }) {
+  const t = useTranslations();
+  const s = byId.section.get(sectionId);
+  if (!s) return null;
+  const chapter = t("dash.chapterNumber", { n: s.chapterNumber });
+  const floor = (FLOOR_TYPES as readonly string[]).includes(s.type);
+  const before = floor ? undefined : floorBefore(s);
+  const title = floor ? (
+    <SectionRef id={s.id} />
+  ) : before ? (
+    <>
+      {t("db.after")} <SectionRef id={before.id} />
+    </>
+  ) : (
+    <Ref href={`/chapters/${s.chapterNumber}`}>{t("db.chapterStart", { n: s.chapterNumber })}</Ref>
+  );
+  const detail = [
+    (floor || before) && chapter,
+    floor && s.dungeonId && names.dungeons[s.dungeonId],
+    ...more,
+  ].filter(Boolean);
+  return <Row title={title}>{detail.length > 0 && <Detail>{detail.join(" · ")}</Detail>}</Row>;
 }
 
 /** Up to `max` links, then "+n more". */

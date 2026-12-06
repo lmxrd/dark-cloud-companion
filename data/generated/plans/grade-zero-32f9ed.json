@@ -222,13 +222,18 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
+                        "name": "Flour",
+                        "count": 9
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Bundle of Hay",
                         "count": 8
                       },
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 6
+                        "name": "Rolling Log",
+                        "count": 2
                       },
                       {
                         "kind": "item",
@@ -237,12 +242,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
+                        "name": "Gunpowder",
                         "count": 1
                       }
                     ]
@@ -271,33 +271,23 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 9
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
+                        "name": "Gunpowder",
                         "count": 8
                       },
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 7
+                        "count": 8
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sturdy Cloth",
+                        "count": 8
                       },
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
                         "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 1
                       }
                     ]
                   }
@@ -336,7 +326,7 @@
         "title": "Smash Wrench",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "build": {
           "weaponId": "smash-wrench",
@@ -357,18 +347,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 10
+                        "count": 21
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 7
+                        "name": "Antidote Drink",
+                        "count": 6
                       }
                     ]
                   }
@@ -391,17 +376,12 @@
                       {
                         "kind": "item",
                         "name": "Flour",
-                        "count": 13
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 11
+                        "count": 20
                       },
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 3
+                        "count": 7
                       }
                     ]
                   }
@@ -416,7 +396,7 @@
         "title": "Smash Wrench → Stinger Wrench",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "buildUp": {
           "weaponId": "stinger-wrench"
@@ -490,7 +470,7 @@
         "title": "Stinger Wrench",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "stinger-wrench",
@@ -561,7 +541,7 @@
         "title": "Stinger Wrench → Poison Wrench",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "buildUp": {
           "weaponId": "poison-wrench"
@@ -572,7 +552,7 @@
         "title": "Poison Wrench",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "poison-wrench",
@@ -600,12 +580,12 @@
                       {
                         "kind": "item",
                         "name": "Sturdy Cloth",
-                        "count": 7
+                        "count": 9
                       },
                       {
                         "kind": "item",
                         "name": "Glass Material",
-                        "count": 4
+                        "count": 1
                       }
                     ]
                   }
@@ -632,13 +612,8 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
                         "name": "Glass Material",
-                        "count": 1
+                        "count": 4
                       }
                     ]
                   }
@@ -816,7 +791,7 @@
                       {
                         "kind": "item",
                         "name": "Bundle of Hay",
-                        "count": 5
+                        "count": 23
                       },
                       {
                         "kind": "item",
@@ -825,17 +800,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
                         "name": "Glass Material",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
                         "count": 1
                       }
                     ]
@@ -858,23 +823,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 16
+                        "name": "Gunpowder",
+                        "count": 30
                       },
                       {
                         "kind": "item",
                         "name": "Flour",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 1
+                        "count": 7
                       }
                     ]
                   }
@@ -896,18 +851,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 23
+                        "name": "Scrap of Metal",
+                        "count": 1
                       },
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flour",
-                        "count": 2
+                        "name": "Sturdy Cloth",
+                        "count": 1
                       }
                     ]
                   }

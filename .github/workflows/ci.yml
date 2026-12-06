@@ -7,27 +7,55 @@ on:
   # Redeploy main by hand (Actions → CI → Run workflow).
   workflow_dispatch:
 
+# A newer push to a pull request replaces the run of the one before; runs on main all finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The three checks run side by side: the wait is the longest of them, not their sum.
 jobs:
   check:
+    name: Format, lint and types
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Format and lint
-        run: pnpm check
+      - uses: ./.github/actions/setup
+      - name: Format
+        run: pnpm fmt:check
+      - name: Lint
+        run: pnpm lint
       - name: Type check
         run: pnpm typecheck
-      - name: Unit tests
-        run: pnpm test
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      # The browser is kept between runs, per Playwright version; its system packages are not.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: browser
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Install browser
+        if: steps.browser.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium
+      - name: Install the browser's system packages
+        if: steps.browser.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
       - name: End-to-end tests (builds the site first)
         run: pnpm e2e
         env:
@@ -42,18 +70,11 @@ jobs:
   build-pages:
     # Build the site for GitHub Pages when the main branch passes all checks.
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: check
+    needs: [check, unit, e2e]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - uses: actions/configure-pages@v5
       - name: Build
         run: pnpm build

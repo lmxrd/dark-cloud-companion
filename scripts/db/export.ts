@@ -48,6 +48,113 @@ const camel = (s: string) => s.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpp
 type Out = Record<string, unknown>;
 
 /** Rows as exported: camelCase keys, booleans as booleans, JSON parsed, empty values left out. */
+/**
+ * Where each Georama goal's requirement is found, by goal id: the dungeon floor whose Geostone
+ * reveals it, the floor whose Geostone gives the part it asks for, the point in the story where
+ * the resident it asks for is recruited, or the latest of these. A goal with no requirement of its own (culture points, an arrangement)
+ * goes with the last of the others of its task. What is already there when building the town
+ * starts (a part from an earlier floor, a recruit of an earlier chapter) gives no place: such a
+ * goal is listed where building the town starts.
+ */
+function georamaGoalSections(db: DatabaseSync): {
+  goals: Map<number, string>;
+  tasks: Map<number, string>;
+} {
+  const all = <T>(sql: string) => db.prepare(sql).all() as T[];
+  const order = new Map(
+    all<{ id: string; chapter: number; position: number }>(
+      "SELECT id, chapter_number AS chapter, position FROM sections",
+    ).map((s) => [s.id, s] as const),
+  );
+  const at = (id: string) => order.get(id)!.chapter * 1000 + order.get(id)!.position;
+  const later = (ids: string[]) => ids.sort((a, b) => at(b) - at(a))[0] as string | undefined;
+  // Each town's chapter and where building it starts.
+  const towns = new Map(
+    all<{ id: string; start: string }>(
+      "SELECT id, georama_section_id AS start FROM towns WHERE georama_section_id IS NOT NULL",
+    ).map((t) => [t.id, t.start] as const),
+  );
+  const geostones = all<{ section: string; part: string; category: string | null }>(
+    `SELECT g.section_id AS section, g.georama_part_id AS part, p.category
+       FROM section_geostone_parts g JOIN georama_parts p ON p.id = g.georama_part_id`,
+  );
+  const buildable = new Map<string, Set<string>>();
+  for (const r of all<{ town: string; part: string }>(
+    "SELECT town_id AS town, georama_part_id AS part FROM georama_town_parts",
+  ))
+    buildable.set(r.town, (buildable.get(r.town) ?? new Set()).add(r.part));
+  const recruits = new Map(
+    all<{ npc: string; section: string }>(
+      "SELECT npc_id AS npc, section_id AS section FROM recruits WHERE section_id IS NOT NULL",
+    ).map((r) => [r.npc, r.section] as const),
+  );
+  const rows = all<{
+    id: number;
+    task: number;
+    town: string;
+    type: string;
+    part: string | null;
+    category: string | null;
+    npc: string | null;
+    revealed: string | null;
+  }>(
+    `SELECT g.id, g.task_id AS task, t.town_id AS town, g.type, g.georama_part_id AS part,
+            g.part_category AS category, g.npc_id AS npc,
+            coalesce(g.revealed_section_id, t.revealed_section_id) AS revealed
+       FROM georama_goals g JOIN georama_tasks t ON t.id = g.task_id
+      WHERE g.type NOT IN ('task-completed', 'story-event')`,
+  );
+  const found = new Map<number, string>();
+  for (const g of rows) {
+    const start = towns.get(g.town);
+    if (!start) continue;
+    const chapter = order.get(start)!.chapter;
+    // The first floor whose Geostone gives a part that will do and that the town can build. One
+    // found before building starts, in an earlier chapter too, is already there by then.
+    const first = (fits: (s: (typeof geostones)[number]) => boolean) =>
+      geostones
+        .filter((s) => buildable.get(g.town)?.has(s.part) && fits(s))
+        .map((s) => s.section)
+        .sort((a, b) => at(a) - at(b))[0] as string | undefined;
+    const recruit = g.npc ? recruits.get(g.npc) : undefined;
+    const needs = [
+      g.part ? first((s) => s.part === g.part) : undefined,
+      g.category ? first((s) => s.category === g.category) : undefined,
+      recruit && order.get(recruit)!.chapter === chapter ? recruit : undefined,
+      // The floor whose Geostone reveals it (the goal itself, or else its task).
+      g.revealed ?? undefined,
+    ].filter(
+      (id): id is string => !!id && at(id) > at(start) && order.get(id)!.chapter === chapter,
+    );
+    const where = later(needs);
+    if (where) found.set(g.id, where);
+  }
+  // A goal with nothing of its own to find, and no Geostone known to reveal it, goes with the
+  // last of the others of its task. (One revealed before building starts is there from the start.)
+  for (const g of rows) {
+    if (found.has(g.id) || g.revealed) continue;
+    const others = rows
+      .filter((o) => o.task === g.task && found.has(o.id))
+      .map((o) => found.get(o.id)!);
+    const where = later(others);
+    if (where) found.set(g.id, where);
+  }
+  // A task without goals of its own (the Moon Flower Palace's) is placed by its own Geostone.
+  const tasks = new Map<number, string>();
+  for (const t of all<{ id: number; town: string; revealed: string }>(
+    "SELECT id, town_id AS town, revealed_section_id AS revealed FROM georama_tasks WHERE revealed_section_id IS NOT NULL",
+  )) {
+    const start = towns.get(t.town);
+    if (
+      start &&
+      at(t.revealed) > at(start) &&
+      order.get(t.revealed)!.chapter === order.get(start)!.chapter
+    )
+      tasks.set(t.id, t.revealed);
+  }
+  return { goals: found, tasks };
+}
+
 function rowsOf(db: DatabaseSync, sql: string): Out[] {
   return (db.prepare(sql).all() as Record<string, unknown>[]).map((row) => {
     const out: Out = {};
@@ -243,8 +350,14 @@ export function buildGameData(db: DatabaseSync) {
     "npcId",
   );
   const goals = groupBy(rowsOf(db, "SELECT * FROM georama_goals ORDER BY id"), "taskId");
+  const goalSections = georamaGoalSections(db);
   const collectables: Collectables = {
-    photos: rowsOf(db, "SELECT * FROM photos ORDER BY chapter_number, id") as never,
+    photos: rowsOf(
+      db,
+      // (With the enemy a scoop is a photo of, if any.)
+      `SELECT photos.*, (SELECT id FROM enemies WHERE photo_id = photos.id) AS enemy_id
+         FROM photos ORDER BY chapter_number, id`,
+    ) as never,
     inventions: rowsOf(db, "SELECT * FROM inventions ORDER BY chapter_number, id").map((inv) => {
       const byRecipe = groupBy(ideas.get(inv.id) ?? [], "recipe");
       return {
@@ -262,7 +375,13 @@ export function buildGameData(db: DatabaseSync) {
     })) as never,
     georamaTasks: rowsOf(db, "SELECT * FROM georama_tasks ORDER BY town_id, position").map((t) => ({
       ...t,
-      goals: (goals.get(t.id) ?? []).map((g) => without(g, "taskId")),
+      ...(goalSections.tasks.has(t.id as number)
+        ? { foundSectionId: goalSections.tasks.get(t.id as number) }
+        : {}),
+      goals: (goals.get(t.id) ?? []).map((g) => {
+        const found = goalSections.goals.get(g.id as number);
+        return { ...without(g, "taskId"), ...(found ? { foundSectionId: found } : {}) };
+      }),
     })) as never,
     monsterClasses: rowsOf(
       db,

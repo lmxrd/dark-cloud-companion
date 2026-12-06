@@ -136,14 +136,19 @@ export function placeStages(
    * earliest, and the story flow stops waiting at its end and grinds the rest.
    */
   deadlines?: number[],
+  /** The chapter the plan starts in: the story's ABS and gilda from before it are not the plan's. */
+  startChapter = 1,
 ): PlacedStage[] {
-  let t = acquire && acquire.kind !== "have" ? fromChapter(acquire.chapter) : 0;
+  let t = Math.max(
+    acquire && acquire.kind !== "have" ? fromChapter(acquire.chapter) : 0,
+    startChapter > 1 ? fromChapter(startChapter) : 0,
+  );
   // ABS from sections cleared after the weapon is obtained (the section it's obtained in counts).
   let absPool = 0;
   let counted = t - 1;
   // Gilda earned minus gilda spent so far (earning starts with the game; grinding makes up shortfalls).
   let gildaGround = 0;
-  let gildaSpent = 0;
+  let gildaSpent = startChapter > 1 && t > 0 ? gildaUpTo[t - 1] : 0;
   const gildaAt = (i: number) => gildaUpTo[i] + gildaGround - gildaSpent;
   return cost.map(({ abs, gilda }, i) => {
     const deadline = deadlines?.[i];
@@ -183,6 +188,8 @@ export function placeResult(
     stageChapters?: number[];
   },
   flow: Flow,
+  /** The chapter the plan starts in (the planner's `fromChapter`). */
+  startChapter = 1,
 ): PlacedStage[] {
   const stages = result.plan?.stages ?? [];
   const a = result.acquire;
@@ -204,5 +211,6 @@ export function placeResult(
     a,
     flow,
     result.stageChapters,
+    startChapter,
   );
 }

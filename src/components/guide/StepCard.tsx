@@ -1,5 +1,5 @@
 import { stepNeedsItems } from "@/lib/guide/buildItems";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useChecks, useProfile, useReady } from "@/lib/useAppStore";
 import { CheckIcon } from "lucide-react";
 import { CheckRow } from "@/components/chapter/CheckRow";
@@ -11,6 +11,9 @@ import { chapterById, sectionById } from "@/lib/data";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { ChapterCategory } from "@/lib/guide/dashboard";
 import { stepProgress } from "@/lib/guide/progress";
+import { Ref } from "@/components/db/kit";
+import { ITEM_GROUP_OF, type ItemGroup } from "@/lib/data";
+import { dbHref } from "@/lib/db/routes";
 import { resolveEntry } from "@/lib/guide/refs";
 import type { Section } from "@/lib/data";
 import { stepTickId, textTickId, type Entry, type Guide, type Step } from "@/lib/guide/types";
@@ -124,6 +127,15 @@ export function StepCard({
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
   const section = step.sectionId ? sectionById.get(step.sectionId) : undefined;
   const showCounter = step.entries.length > 0 && progress.total > 0;
+  // A weapon build step says what kind of work it is, not the kind of the section it is first
+  // possible in.
+  const buildKind = step.build
+    ? "synth"
+    : step.buildUp
+      ? "buildUp"
+      : step.prepare
+        ? "prepare"
+        : undefined;
   // The step header carries the section kind; entries of other sections keep their own badge.
   const headerSection =
     section ??
@@ -132,8 +144,37 @@ export function StepCard({
       const r = resolveEntry(e);
       return r.kind === "section" ? r.section : undefined;
     }, undefined);
+  // The card says what it is: the kind of work of a weapon build step, "Dungeon" or "Boss" for a
+  // floor (the card with its facts), and otherwise the one kind of thing it lists (nothing when
+  // it lists several).
+  const hasFacts = step.entries.some((e) => e.kind === "section");
+  let shownGroup: ItemGroup | undefined;
+  const groups = new Set(
+    step.entries.flatMap((e) => {
+      if (e.kind !== "item") return [];
+      const r = resolveEntry(e);
+      return r.kind === "item" ? [ITEM_GROUP_OF[r.item.category]] : [];
+    }),
+  );
+  const headerLabel = buildKind
+    ? t(`step.kind.${buildKind}` as const)
+    : headerSection && headerSection.kind !== "story" && hasFacts
+      ? t(`section.kind.${headerSection.kind}` as const)
+      : groups.size === 1
+        ? t(`step.group.${[...groups][0]}` as const)
+        : undefined;
   const isFolded = collapseDone && complete && folded;
   const title = <span>{step.title || `${index + 1}`}</span>;
+  // The title as a link: a floor's own card to the floor's page, a weapon build step to the
+  // weapon's. (Not where the title is the button that unfolds a finished step.)
+  const weaponId = step.build?.weaponId ?? step.buildUp?.weaponId ?? step.prepare?.weaponId;
+  const titleHref =
+    hasFacts && headerSection && headerSection.kind !== "story"
+      ? dbHref("floor", headerSection.id)
+      : weaponId && step.title
+        ? dbHref("weapon", weaponId)
+        : undefined;
+  const linkedTitle = titleHref ? <Ref href={titleHref}>{step.title}</Ref> : title;
 
   return (
     <Card size="sm" className="gap-0 py-0 shadow-none">
@@ -161,7 +202,7 @@ export function StepCard({
             {title}
           </button>
         ) : (
-          <span className="text-sm font-medium">{title}</span>
+          <span className="text-sm font-medium">{linkedTitle}</span>
         )}
         {showWhere && chapter && (
           <Badge
@@ -169,7 +210,7 @@ export function StepCard({
             title={`${chapter.phase === "main" ? `${chapter.number}. ` : ""}${chapter.title}`}
           >
             {chapter.phase === "main" ? chapter.number : chapter.title}
-            {section && section.title !== step.title ? ` › ${section.title}` : ""}
+            {section && !step.title.endsWith(section.title) ? ` › ${section.title}` : ""}
           </Badge>
         )}
         {carriedFrom !== undefined && (
@@ -180,14 +221,14 @@ export function StepCard({
             })}
           </Badge>
         )}
-        {headerSection && (
+        {headerLabel && (
           <Badge variant="outline" className="ml-auto">
-            {t(`section.kind.${headerSection.kind}` as const)}
+            {headerLabel}
           </Badge>
         )}
         {showCounter && (
           <span
-            className={`text-muted-foreground text-xs font-normal tabular-nums ${headerSection ? "" : "ml-auto"}`}
+            className={`text-muted-foreground text-xs font-normal tabular-nums ${headerLabel ? "" : "ml-auto"}`}
           >
             {t("step.progress", { done: progress.done, total: progress.total })}
           </span>
@@ -229,8 +270,22 @@ export function StepCard({
               );
             }
             const r = resolveEntry(e);
-            if (r.kind === "item")
-              return <ItemRow key={`i${e.ref}`} item={r.item} checks={checks} />;
+            if (r.kind === "item") {
+              // A card with several kinds of things names each kind where it starts.
+              const group = ITEM_GROUP_OF[r.item.category];
+              const heading = groups.size > 1 && group !== shownGroup;
+              shownGroup = group;
+              return (
+                <Fragment key={`i${e.ref}`}>
+                  {heading && (
+                    <h4 className="text-muted-foreground px-2 pt-2 text-[11px] font-bold tracking-wider uppercase first:pt-1">
+                      {t(`step.group.${group}` as const)}
+                    </h4>
+                  )}
+                  <ItemRow item={r.item} checks={checks} inSection={headerSection?.id} />
+                </Fragment>
+              );
+            }
             if (r.kind === "section")
               return (
                 <SectionFacts

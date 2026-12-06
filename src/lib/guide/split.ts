@@ -8,7 +8,7 @@
 import { core } from "@/lib/gamedata";
 import { chapters } from "@/lib/data";
 import { stageResourceChapter } from "@/lib/planner/timeline";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
 import type { SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
 import { deriveBuild, type DerivedBuild } from "./derive";
@@ -20,6 +20,13 @@ export interface SplitBudget {
   absGrindShare: number;
   /** The same for gilda. */
   gildaGrindShare: number;
+  /**
+   * The chapter the plan starts in (see the planner's `fromChapter`): nothing moves before it, and
+   * only what the story pays from it on counts. Unset: from the beginning.
+   */
+  fromChapter?: number;
+  /** The first chapter an ability's coin may be bought in (the planner's `coinsFrom`). */
+  coinsFrom?: number;
 }
 
 /** ABS and gilda the story pays by the end of each chapter (index 1…8), clearing every section once. */
@@ -39,9 +46,10 @@ const chapterNumber = (id: string | undefined) =>
 const chapterIdOf = (n: number) => chapters.find((c) => c.number === n)?.id ?? String(n);
 
 /** The first chapter a synth can be done in: its item on sale, or its side weapon made. */
-function synthChapter(u: SynthUse): number {
+function synthChapter(u: SynthUse, budget: SplitBudget): number {
   if (u.kind === "sphere") return u.prepared ? 1 : readyChapter(u.recipe);
-  return stageResourceChapter({ weaponId: "", levelTo: 0, synths: [u] });
+  const sold = stageResourceChapter({ weaponId: "", levelTo: 0, synths: [u] });
+  return synthSourceByName.get(u.name)?.ability ? Math.max(sold, budget.coinsFrom ?? 1) : sold;
 }
 
 /** ABS and gilda spent by the end of each chapter (index 1…8) by a guide's steps. */
@@ -79,10 +87,13 @@ function fits(
   to: number,
   budget: SplitBudget,
 ): boolean {
+  const start = Math.max(1, budget.fromChapter ?? 1) - 1;
+  const paid = (by: number[], c: number) => by[c] - by[start];
   for (let c = from; c < to; c++)
     if (
-      after.abs[c] > Math.max(before.abs[c], storyBy.abs[c] * (1 + budget.absGrindShare)) ||
-      after.gilda[c] > Math.max(before.gilda[c], storyBy.gilda[c] * (1 + budget.gildaGrindShare))
+      after.abs[c] > Math.max(before.abs[c], paid(storyBy.abs, c) * (1 + budget.absGrindShare)) ||
+      after.gilda[c] >
+        Math.max(before.gilda[c], paid(storyBy.gilda, c) * (1 + budget.gildaGrindShare))
     )
       return false;
   return true;
@@ -139,12 +150,16 @@ export function splitStepsEarly(guide: Guide, budget: SplitBudget): Guide {
         ? current.build!.acquire.chapter
         : 1;
     // A step before on the same weapon already does its chapter's work.
-    const from = Math.max(2, heldFrom + (prev?.build?.weaponId === step.build.weaponId ? 1 : 0));
+    const from = Math.max(
+      2,
+      budget.fromChapter ?? 1,
+      heldFrom + (prev?.build?.weaponId === step.build.weaponId ? 1 : 0),
+    );
     for (let ch = from; ch < C; ch++) {
       const s = current.steps[i];
-      const early = s.build!.synths.filter((u) => synthChapter(u) <= ch);
+      const early = s.build!.synths.filter((u) => synthChapter(u, budget) <= ch);
       if (!early.length) continue;
-      const late = s.build!.synths.filter((u) => synthChapter(u) > ch);
+      const late = s.build!.synths.filter((u) => synthChapter(u, budget) > ch);
       const before = spentBy(current, derived);
       let accepted: { guide: Guide; derived: DerivedBuild } | undefined;
       // The least level that pays the early parts' SP.
@@ -214,7 +229,7 @@ function sphereEarlier(
   const runs = weaponRuns(guide);
   const srcRun = runs.findIndex((r) => r.steps.includes(si));
   const before = spentBy(guide, derived);
-  for (let ch = Math.max(2, synthChapter(synth)); ch < C; ch++) {
+  for (let ch = Math.max(2, budget.fromChapter ?? 1, synthChapter(synth, budget)); ch < C; ch++) {
     // The weapon held in chapter ch: the latest earlier one whose time includes it.
     const run = runs
       .slice(0, srcRun)

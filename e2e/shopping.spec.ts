@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { activeProfile, go } from "./helpers";
+import { activeProfile, go, reload } from "./helpers";
 import { builtinPlan } from "./plans";
 
 const making = (page: import("@playwright/test").Page) =>
@@ -24,7 +24,7 @@ test.describe("shopping list", () => {
     await page.getByRole("button", { name: "Add Aquarium" }).click();
     // Conda's Goods opens in chapter 2.
     await atChapter(page, "2");
-    await page.reload();
+    await reload(page);
     await expect(making(page).getByText("Aquarium")).toBeVisible();
     // Aquarium: 5 Rolling Log, 4 Glass Material, 15 Water Element — all at Conda's Goods.
     await expect(page.getByRole("heading", { name: /Conda's Goods/ })).toBeVisible();
@@ -34,7 +34,7 @@ test.describe("shopping list", () => {
     await page.getByRole("checkbox", { name: "Have all Water Element" }).click();
     await expect(page.getByTestId("shopping-1")).toHaveText("2");
     await page.getByRole("button", { name: "More: Have: Rolling Log" }).click();
-    await page.reload();
+    await reload(page);
     await expect(page.getByLabel("Have: Rolling Log", { exact: true })).toHaveValue("1");
     const p = await activeProfile(page);
     expect(p.shopping.have).toEqual({ "Water Element": 15, "Rolling Log": 1 });
@@ -58,6 +58,42 @@ test.describe("shopping list", () => {
     p = await activeProfile(page);
     expect(p.shopping.have).toEqual({ "Glass Material": 4 });
     expect(p.checks["invention:aquarium"]).toBeUndefined();
+  });
+
+  test("Clear list empties the list and every item count, and can be undone", async ({ page }) => {
+    await go(page, "/tools/shopping");
+    const clear = page.getByRole("button", { name: "Clear list" });
+    await expect(clear).toBeDisabled();
+    await page.getByLabel("Search items, inventions, Georama parts, builds…").fill("aquarium");
+    await page.getByRole("button", { name: "Add Aquarium" }).click();
+    await atChapter(page, "2");
+    await reload(page);
+    await page.getByRole("checkbox", { name: "Have all Water Element" }).click();
+    await page.getByRole("button", { name: "More: Have: Rolling Log" }).click();
+    await expect(page.getByTestId("shopping-1")).toHaveText("2");
+
+    await clear.click();
+    await expect(page.getByText("Shopping list cleared.")).toBeVisible();
+    await expect(page.getByText("Your list is empty.")).toBeVisible();
+    await expect(page.getByText("Nothing planned yet.", { exact: false })).toBeVisible();
+    await expect
+      .poll(async () => (await activeProfile(page)).shopping)
+      .toMatchObject({ goals: [], have: {}, invent: [] });
+    await expect(clear).toBeDisabled();
+
+    // Undo puts back what was to be made and what was counted as carried.
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(making(page).getByText("Aquarium")).toBeVisible();
+    await expect(page.getByLabel("Have: Rolling Log", { exact: true })).toHaveValue("1");
+    const p = await activeProfile(page);
+    expect(p.shopping.have).toEqual({ "Water Element": 15, "Rolling Log": 1 });
+
+    // The same item added again after a clear starts from nothing carried.
+    await clear.click();
+    await page.getByLabel("Search items, inventions, Georama parts, builds…").fill("aquarium");
+    await page.getByRole("button", { name: "Add Aquarium" }).click();
+    await expect(page.getByLabel("Have: Rolling Log", { exact: true })).toHaveValue("0");
+    await expect(page.getByTestId("shopping-1")).toHaveText("3");
   });
 
   test("invent instead replaces a component with its recipe", async ({ page }) => {

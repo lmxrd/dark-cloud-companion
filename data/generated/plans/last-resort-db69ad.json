@@ -37,8 +37,7 @@
         "id": "classic-gun+8",
         "title": "Classic Gun",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "card-warriors-gather",
+        "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "classic-gun",
@@ -61,8 +60,7 @@
         "id": "to-trumpet-gun",
         "title": "Classic Gun → Trumpet Gun",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "card-warriors-gather",
+        "chapterId": "8",
         "entries": [],
         "buildUp": {
           "weaponId": "trumpet-gun"
@@ -73,7 +71,6 @@
         "title": "Trumpet Gun",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "a-giant-snake",
         "entries": [],
         "build": {
           "weaponId": "trumpet-gun",
@@ -97,7 +94,6 @@
         "title": "Trumpet Gun → Bell Trigger",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "a-giant-snake",
         "entries": [],
         "buildUp": {
           "weaponId": "bell-trigger"
@@ -108,7 +104,6 @@
         "title": "Bell Trigger",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "hells-turning-point",
         "entries": [],
         "build": {
           "weaponId": "bell-trigger",
@@ -132,7 +127,6 @@
         "title": "Bell Trigger → Magic Gun",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "hells-turning-point",
         "entries": [],
         "buildUp": {
           "weaponId": "magic-gun"
@@ -141,9 +135,8 @@
       {
         "id": "magic-gun+2",
         "title": "Magic Gun",
-        "notes": "Farm about 71,113 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "magic-gun",
@@ -167,7 +160,6 @@
         "title": "Magic Gun → Soul Breaker",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "soul-breaker"
@@ -176,9 +168,8 @@
       {
         "id": "soul-breaker+0",
         "title": "Soul Breaker",
-        "notes": "Farm about 310,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "soul-breaker",
@@ -202,7 +193,6 @@
         "title": "Soul Breaker → Desperado",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "desperado"
@@ -211,9 +201,8 @@
       {
         "id": "desperado+2",
         "title": "Desperado",
-        "notes": "Farm about 90,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "desperado",
@@ -232,7 +221,6 @@
         "title": "Desperado → Last Resort",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "last-resort"
@@ -241,9 +229,8 @@
       {
         "id": "last-resort+0",
         "title": "Last Resort",
-        "notes": "Farm about 450,690 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "last-resort",

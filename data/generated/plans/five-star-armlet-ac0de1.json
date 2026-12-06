@@ -38,7 +38,7 @@
         "title": "Magic Brassard",
         "notes": "Grind about 106 ABS more than the story gives by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "magic-brassard",
@@ -179,7 +179,7 @@
         "title": "Magic Brassard → Bandit Brassard",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "bandit-brassard"
@@ -373,7 +373,7 @@
         "title": "Thorn Armlet",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "build": {
           "weaponId": "thorn-armlet",
@@ -394,13 +394,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flour",
-                        "count": 10
+                        "name": "Scrap of Metal",
+                        "count": 20
                       },
                       {
                         "kind": "item",
@@ -427,13 +422,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 20
+                        "name": "Flour",
+                        "count": 15
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 5
+                        "name": "Antidote Drink",
+                        "count": 10
                       }
                     ]
                   }
@@ -448,7 +443,7 @@
         "title": "Thorn Armlet → Pocklekul",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "buildUp": {
           "weaponId": "pocklekul"
@@ -459,7 +454,7 @@
         "title": "Pocklekul",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "pocklekul",
@@ -525,7 +520,7 @@
         "title": "Pocklekul → Moon Armlet",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "buildUp": {
           "weaponId": "moon-armlet"
@@ -536,7 +531,7 @@
         "title": "Moon Armlet",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "moon-armlet",

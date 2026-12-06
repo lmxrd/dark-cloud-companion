@@ -267,9 +267,41 @@ const isContinuation = (chain: string[], j: number) => j > 0 && chain[j] === cha
  */
 const SCALE = 1000;
 
-export function buildModel(input: SolveInput) {
-  const { start, chain, objective, spBonus, items, templates } = input;
-  const maxLevel = input.maxLevel ?? 40;
+/**
+ * A model under construction: the model, the helpers that add to it, and what the parts of
+ * `buildModel` share.
+ */
+interface Build {
+  input: SolveInput;
+  model: LpModel;
+  /** Upper bounds by variable. */
+  upper: Map<string, number>;
+  nStages: number;
+  hasFinal: boolean;
+  /** Adds a row. */
+  row: (name: string, bounds: { min?: number; max?: number }) => LpRow;
+  /** Adds `n` to variable `v`'s coefficient in row `r`. */
+  coef: (r: string, v: string, n: number) => void;
+  /** Sets `v`'s objective: the primary cost, plus a 1/SCALE weight on the others so ties resolve sensibly. */
+  cost: (v: string, abs: number, gilda: number, steps?: number) => void;
+  /** Whether there is a gilda budget (the row `cBudget`). */
+  budget: boolean;
+  /** The items a shell can be filled with (see `addShell`). */
+  shellItems: { it: SynthSource; i: number }[];
+  // Per stage, filled in as the stages are added (`addStage`):
+  lStart: number[];
+  spPerLevel: number[];
+  /** Most SP a stage can have spent by its end (every weapon so far at its level cap). */
+  spCap: number[];
+  /** Most ABS a stage's levelling can cost (its weapon's run levelled to the cap). */
+  levelAbsCap: number[];
+  spend: { v: string; amount: number }[][];
+  /** Index of the first stage of each stage's weapon run. */
+  runStart: number[];
+}
+
+function newBuild(input: SolveInput): Build {
+  const { chain, objective, items } = input;
   const hasFinal = input.finalStats !== undefined || input.finalLevel !== undefined;
   const nStages = hasFinal ? chain.length : chain.length - 1;
 
@@ -287,216 +319,259 @@ export function buildModel(input: SolveInput) {
     const m = rows.get(r)!.coeffs;
     m.set(v, (m.get(v) ?? 0) + n);
   };
-  // Primary objective plus a 1/SCALE weight on the other costs so ties resolve sensibly.
   const cost = (v: string, abs: number, gilda: number, steps = 0) => {
     const primary = objective === "abs" ? abs : objective === "gilda" ? gilda : steps;
     const secondary = objective === "abs" ? gilda : abs;
     model.objective.set(v, SCALE * primary + secondary);
   };
-
-  const gildaRow =
-    input.maxGilda === undefined ? undefined : row("cBudget", { max: input.maxGilda });
-
-  // ----- shells: side weapons whose items the model chooses (see Template.shell) -----
-  // Items go in up to the shell's SP and its weapon's caps; the main weapon gets SPECTRUMIZE_KEEP
-  // of each stat. With r = frac(0.6·b), one sphere adds floor(r + 0.6·x) on top of its `gains`; n
-  // copies add at least n·r + 0.6·X − 0.8·n (stats move in steps of 0.2). The transfer per stat is
-  // an integer t ≤ 0.6·X + (r − 0.8)·n + 0.8: exact for one copy, and for several never more than
-  // that bound rounded up, which is still ≤ the truth. At items stay out (their transfer depends on
-  // the main weapon's At).
+  if (input.maxGilda !== undefined) row("cBudget", { max: input.maxGilda });
   const shellItems = items
     .map((it, i) => ({ it, i }))
     .filter(({ it }) => !(it.gains.at ?? 0) && STAT_KEYS.some((k) => itemGain(it, k) > 0));
-  const addShell = (j: number, ti: number, sh: NonNullable<Template["shell"]>, y: string) => {
-    const spRow = `cShSp${j}_${ti}`;
-    row(spRow, { max: 0 });
-    coef(spRow, y, -sh.sp);
-    for (const k of STAT_KEYS) {
-      if (k === "at" || !shellItems.some(({ it }) => itemGain(it, k) > 0)) continue;
-      // What one copy holds: when every item for the stat adds the same amount, whole items only
-      // (room for 19 points and +2 items is 18 points a copy; counted over all copies together,
-      // two copies would be allowed 19 items where they hold 18).
-      const gains = new Set(shellItems.map(({ it }) => itemGain(it, k)).filter((g) => g > 0));
-      const [only] = gains;
-      const free = Math.max(0, sh.maxStats[k] - sh.stats[k]);
-      const room = gains.size === 1 ? free - (free % only) : free;
-      const cap = `cShCap${j}_${ti}_${k}`;
-      row(cap, { max: 0 });
-      coef(cap, y, -room);
-      const kept = SPECTRUMIZE_KEEP * sh.stats[k];
-      const r = Math.round((kept - Math.floor(kept)) * 5) / 5;
-      const tVar = `vT${j}_${ti}_${k}`;
-      const tRow = `cShT${j}_${ti}_${k}`;
-      model.integers.push(tVar);
-      row(tRow, { max: 0.8 });
-      coef(tRow, tVar, 1);
-      coef(tRow, y, 0.8 - r);
-      coef(`cSt${j}_${k}`, tVar, -1);
-    }
-    for (const { it, i } of shellItems) {
-      const q = `vQ${j}_${ti}_${i}`;
-      model.integers.push(q);
-      cost(q, 0, it.price ?? 0, 0);
-      if (gildaRow) coef("cBudget", q, it.price ?? 0);
-      coef(spRow, q, 1);
-      for (const k of STAT_KEYS) {
-        const g = itemGain(it, k);
-        if (!g || k === "at") continue;
-        coef(`cShCap${j}_${ti}_${k}`, q, g);
-        coef(`cShT${j}_${ti}_${k}`, q, -SPECTRUMIZE_KEEP * g);
-      }
-    }
+  return {
+    input,
+    model,
+    upper,
+    nStages,
+    hasFinal,
+    row,
+    coef,
+    cost,
+    budget: input.maxGilda !== undefined,
+    shellItems,
+    lStart: [],
+    spPerLevel: [],
+    spCap: [],
+    levelAbsCap: [],
+    spend: [],
+    runStart: [],
   };
+}
 
-  const lStart: number[] = [];
-  const spPerLevel: number[] = [];
-  /** Most SP a stage can have spent by its end (every weapon so far at its level cap). */
-  const spCap: number[] = [];
-  /** Most ABS a stage's levelling can cost (its weapon's run levelled to the cap). */
-  const levelAbsCap: number[] = [];
-  const spend: { v: string; amount: number }[][] = [];
-
-  // A stage on the same weapon as the one before continues it (no build-up in between): its level,
-  // ABS and levelling At count from where that weapon started, so vA/vG are cumulative over the run
-  // and only the last stage of a run carries the ABS cost.
-  /** Index of the first stage of each stage's weapon run. */
-  const runStart: number[] = [];
-  for (let j = 0; j < nStages; j++) {
-    const w = getWeapon(chain[j]);
-    const cont = isContinuation(chain, j);
-    runStart.push(cont ? runStart[j - 1] : j);
-    const first = runStart[j];
-    const ls = first === 0 ? start.level : 0;
-    lStart.push(cont ? 0 : ls);
-    spPerLevel.push(w.spPerLevel + allyBonus(w, spBonus));
-    spend.push([]);
-
-    // ----- level variable and its ABS curve -----
-    const L = `vL${j}`;
-    const A = `vA${j}`;
-    model.integers.push(L);
-    cost(A, 1, 0);
-    if (cont) {
-      // Only the run's last stage pays: earlier ones' vA are its cumulative ABS so far.
-      model.objective.delete(`vA${j - 1}`);
-      row(`cRun${j}`, { min: 0 });
-      coef(`cRun${j}`, A, 1);
-      coef(`cRun${j}`, `vA${j - 1}`, -1);
-      row(`cLmin${j}`, { min: 0 });
-      coef(`cLmin${j}`, L, 1);
-      coef(`cLmin${j}`, `vL${j - 1}`, -1);
-    } else {
-      row(`cLmin${j}`, { min: ls });
-      coef(`cLmin${j}`, L, 1);
-    }
-    const levelCap = Math.max(ls, input.stageMaxLevels?.[j] ?? maxLevel);
-    // SP over the run telescopes to spPerLevel · (last level − ls); earlier runs are done.
-    const runSp = spPerLevel[j] * Math.max(0, levelCap - ls);
-    const before = first > 0 ? spCap[first - 1] : start.sp;
-    spCap.push(before + runSp);
-    row(`cLmax${j}`, { max: levelCap });
-    coef(`cLmax${j}`, L, 1);
-    const minLevel = Math.min(input.stageMinLevels?.[j] ?? 0, levelCap);
-    if (minLevel > ls) {
-      row(`cLfloor${j}`, { min: minLevel });
-      coef(`cLfloor${j}`, L, 1);
-      if (input.stageMinLevelCost) {
-        coef(`cLfloor${j}`, `vLs${j}`, 1);
-        model.objective.set(`vLs${j}`, SCALE * input.stageMinLevelCost);
-      }
-    }
-    const stored = first === 0 ? start.abs : 0;
-    const absAt = (m: number) => Math.max(0, absBetween(w.baseAbs, ls, m) - stored);
-    levelAbsCap.push(absAt(levelCap));
-    for (let m = ls; m < levelCap; m++) {
-      const slope = absAt(m + 1) - absAt(m);
-      const c = `cCurve${j}_${m}`;
-      row(c, { min: absAt(m) - slope * m });
-      coef(c, A, 1);
-      coef(c, L, -slope);
-    }
-
-    // ----- At gained from levelling: +r per level for the first five levels, +1 after (concave) -----
-    const r = w.requiresKills.length > 0 ? 3 : 2;
-    const early = Math.max(0, 5 - ls);
-    const a = `vG${j}`;
-    row(`cGa${j}`, { max: -r * ls });
-    coef(`cGa${j}`, a, 1);
-    coef(`cGa${j}`, L, -r);
-    row(`cGb${j}`, { max: -ls + early * (r - 1) });
-    coef(`cGb${j}`, a, 1);
-    coef(`cGb${j}`, L, -1);
-
-    // Stat rows first so item/sphere columns can attach to them.
-    const lostCost = input.progression?.lostStatCost;
+/**
+ * A shell: a side weapon whose items the model chooses (see Template.shell).
+ * Items go in up to the shell's SP and its weapon's caps; the main weapon gets SPECTRUMIZE_KEEP
+ * of each stat. With r = frac(0.6·b), one sphere adds floor(r + 0.6·x) on top of its `gains`; n
+ * copies add at least n·r + 0.6·X − 0.8·n (stats move in steps of 0.2). The transfer per stat is
+ * an integer t ≤ 0.6·X + (r − 0.8)·n + 0.8: exact for one copy, and for several never more than
+ * that bound rounded up, which is still ≤ the truth. At items stay out (their transfer depends on
+ * the main weapon's At).
+ */
+function addShell(
+  build: Build,
+  j: number,
+  ti: number,
+  sh: NonNullable<Template["shell"]>,
+  y: string,
+) {
+  const { model, row, coef, cost, shellItems } = build;
+  const spRow = `cShSp${j}_${ti}`;
+  row(spRow, { max: 0 });
+  coef(spRow, y, -sh.sp);
+  for (const k of STAT_KEYS) {
+    if (k === "at" || !shellItems.some(({ it }) => itemGain(it, k) > 0)) continue;
+    // What one copy holds: when every item for the stat adds the same amount, whole items only
+    // (room for 19 points and +2 items is 18 points a copy; counted over all copies together,
+    // two copies would be allowed 19 items where they hold 18).
+    const gains = new Set(shellItems.map(({ it }) => itemGain(it, k)).filter((g) => g > 0));
+    const [only] = gains;
+    const free = Math.max(0, sh.maxStats[k] - sh.stats[k]);
+    const room = gains.size === 1 ? free - (free % only) : free;
+    const cap = `cShCap${j}_${ti}_${k}`;
+    row(cap, { max: 0 });
+    coef(cap, y, -room);
+    const kept = SPECTRUMIZE_KEEP * sh.stats[k];
+    const r = Math.round((kept - Math.floor(kept)) * 5) / 5;
+    const tVar = `vT${j}_${ti}_${k}`;
+    const tRow = `cShT${j}_${ti}_${k}`;
+    model.integers.push(tVar);
+    row(tRow, { max: 0.8 });
+    coef(tRow, tVar, 1);
+    coef(tRow, y, 0.8 - r);
+    coef(`cSt${j}_${k}`, tVar, -1);
+  }
+  for (const { it, i } of shellItems) {
+    const q = `vQ${j}_${ti}_${i}`;
+    model.integers.push(q);
+    cost(q, 0, it.price ?? 0, 0);
+    if (build.budget) coef("cBudget", q, it.price ?? 0);
+    coef(spRow, q, 1);
     for (const k of STAT_KEYS) {
-      const base = j === 0 ? start.stats[k] : cont ? 0 : buildUpBonus(w.baseStats[k]);
-      // Gains the weapon can't hold are lost: with a cost on them, the row is exact and vW (the
-      // points lost) carries the difference.
-      const lose = lostCost && k !== "at";
-      row(`cSt${j}_${k}`, lose ? { min: base, max: base } : { max: base });
-      coef(`cSt${j}_${k}`, `vE${j}_${k}`, 1);
-      if (lose) {
-        coef(`cSt${j}_${k}`, `vW${j}_${k}`, 1);
-        model.objective.set(`vW${j}_${k}`, SCALE * lostCost);
-      }
-      if (j > 0) coef(`cSt${j}_${k}`, `vE${j - 1}_${k}`, -1);
-      if (k === "at") coef(`cSt${j}_${k}`, a, -1);
-      // Levelling At is cumulative over the run: this stage adds only what came since the last one.
-      if (k === "at" && cont) coef(`cSt${j}_${k}`, `vG${j - 1}`, 1);
-      row(`cCap${j}_${k}`, { max: w.maxStats[k] });
-      coef(`cCap${j}_${k}`, `vE${j}_${k}`, 1);
-      // The build-up's requirements: on the stage before it, and already on an in-between stage
-      // (one followed by a stage on the same weapon), which gets the weapon ready for its next
-      // upgrade so only the build-up itself waits.
-      const next = chain[j + 1];
-      const upgrade = chain.slice(j + 1).find((id) => id !== chain[j]);
-      if (next && upgrade) {
-        const need = buildUpRequirements(getWeapon(upgrade))[k];
-        if (need > 0) {
-          row(`cReq${j}_${k}`, { min: Math.min(need + (input.statMargin ?? 0), w.maxStats[k]) });
-          coef(`cReq${j}_${k}`, `vE${j}_${k}`, 1);
-        }
-      } else if (!next && input.finalStats?.[k]) {
-        row(`cFin${j}_${k}`, { min: Math.min(input.finalStats[k]!, w.maxStats[k]) });
-        coef(`cFin${j}_${k}`, `vE${j}_${k}`, 1);
-      }
+      const g = itemGain(it, k);
+      if (!g || k === "at") continue;
+      coef(`cShCap${j}_${ti}_${k}`, q, g);
+      coef(`cShT${j}_${ti}_${k}`, q, -SPECTRUMIZE_KEEP * g);
     }
+  }
+}
 
-    items.forEach((it, i) => {
-      const v = `vX${j}_${i}`;
-      model.integers.push(v);
-      // Story plans: an item for Attack alone goes on the last weapon only. Attack is what is left
-      // to add there once the other stats are full; on the weapons before, it would be one more
-      // choice at every stage for the solver to weigh.
-      const attackOnly =
-        (it.gains.at ?? 0) > 0 && STAT_KEYS.every((k) => k === "at" || !itemGain(it, k));
-      const lastWeapon = hasFinal && chain[j] === chain[chain.length - 1];
-      upper.set(v, input.progression && attackOnly && !lastWeapon ? 0 : Math.floor(spCap[j]));
-      cost(v, 0, it.price ?? 0, 0.01);
-      if (gildaRow) coef("cBudget", v, it.price ?? 0);
-      spend[j].push({ v, amount: 1 });
-      for (const k of STAT_KEYS) coef(`cSt${j}_${k}`, v, -itemGain(it, k));
-    });
+/**
+ * A stage's variables and rows: its level with the ABS curve, the At gained from levelling, the
+ * stat rows (with the next build-up's requirements, or the final ones) and the items and spheres
+ * it can take.
+ *
+ * A stage on the same weapon as the one before continues it (no build-up in between): its level,
+ * ABS and levelling At count from where that weapon started, so vA/vG are cumulative over the run
+ * and only the last stage of a run carries the ABS cost.
+ */
+function addStage(build: Build, j: number) {
+  const { input, model, row, coef, cost } = build;
+  const { lStart, spPerLevel, spCap, levelAbsCap, spend, runStart } = build;
+  const { start, chain, spBonus } = input;
+  const maxLevel = input.maxLevel ?? 40;
+  const w = getWeapon(chain[j]);
+  const cont = isContinuation(chain, j);
+  runStart.push(cont ? runStart[j - 1] : j);
+  const first = runStart[j];
+  const ls = first === 0 ? start.level : 0;
+  lStart.push(cont ? 0 : ls);
+  spPerLevel.push(w.spPerLevel + allyBonus(w, spBonus));
+  spend.push([]);
 
-    templates.forEach((t, ti) => {
-      const v = `vY${j}_${ti}`;
-      model.integers.push(v);
-      if (t.level > 0) upper.set(v, Math.floor(spCap[j] / t.level));
-      cost(v, t.abs, t.gilda, 1);
-      if (gildaRow) coef("cBudget", v, t.gilda);
-      spend[j].push({ v, amount: t.level });
-      for (const k of STAT_KEYS) coef(`cSt${j}_${k}`, v, -(t.gains[k] ?? 0));
-      if (t.shell) addShell(j, ti, t.shell, v);
-    });
+  // ----- level variable and its ABS curve -----
+  const L = `vL${j}`;
+  const A = `vA${j}`;
+  model.integers.push(L);
+  cost(A, 1, 0);
+  if (cont) {
+    // Only the run's last stage pays: earlier ones' vA are its cumulative ABS so far.
+    model.objective.delete(`vA${j - 1}`);
+    row(`cRun${j}`, { min: 0 });
+    coef(`cRun${j}`, A, 1);
+    coef(`cRun${j}`, `vA${j - 1}`, -1);
+    row(`cLmin${j}`, { min: 0 });
+    coef(`cLmin${j}`, L, 1);
+    coef(`cLmin${j}`, `vL${j - 1}`, -1);
+  } else {
+    row(`cLmin${j}`, { min: ls });
+    coef(`cLmin${j}`, L, 1);
+  }
+  const levelCap = Math.max(ls, input.stageMaxLevels?.[j] ?? maxLevel);
+  // SP over the run telescopes to spPerLevel · (last level − ls); earlier runs are done.
+  const runSp = spPerLevel[j] * Math.max(0, levelCap - ls);
+  const before = first > 0 ? spCap[first - 1] : start.sp;
+  spCap.push(before + runSp);
+  row(`cLmax${j}`, { max: levelCap });
+  coef(`cLmax${j}`, L, 1);
+  const minLevel = Math.min(input.stageMinLevels?.[j] ?? 0, levelCap);
+  if (minLevel > ls) {
+    row(`cLfloor${j}`, { min: minLevel });
+    coef(`cLfloor${j}`, L, 1);
+    if (input.stageMinLevelCost) {
+      coef(`cLfloor${j}`, `vLs${j}`, 1);
+      model.objective.set(`vLs${j}`, SCALE * input.stageMinLevelCost);
+    }
+  }
+  const stored = first === 0 ? start.abs : 0;
+  const absAt = (m: number) => Math.max(0, absBetween(w.baseAbs, ls, m) - stored);
+  levelAbsCap.push(absAt(levelCap));
+  for (let m = ls; m < levelCap; m++) {
+    const slope = absAt(m + 1) - absAt(m);
+    const c = `cCurve${j}_${m}`;
+    row(c, { min: absAt(m) - slope * m });
+    coef(c, A, 1);
+    coef(c, L, -slope);
   }
 
-  if (input.finalLevel !== undefined && nStages > 0) {
-    row("cFinLevel", { min: input.finalLevel });
-    coef("cFinLevel", `vL${nStages - 1}`, 1);
+  // ----- At gained from levelling: +r per level for the first five levels, +1 after (concave) -----
+  const r = w.requiresKills.length > 0 ? 3 : 2;
+  const early = Math.max(0, 5 - ls);
+  const a = `vG${j}`;
+  row(`cGa${j}`, { max: -r * ls });
+  coef(`cGa${j}`, a, 1);
+  coef(`cGa${j}`, L, -r);
+  row(`cGb${j}`, { max: -ls + early * (r - 1) });
+  coef(`cGb${j}`, a, 1);
+  coef(`cGb${j}`, L, -1);
+
+  // Stat rows first so item/sphere columns can attach to them.
+  const lostCost = input.progression?.lostStatCost;
+  for (const k of STAT_KEYS) {
+    const base = j === 0 ? start.stats[k] : cont ? 0 : buildUpBonus(w.baseStats[k]);
+    // Gains the weapon can't hold are lost: with a cost on them, the row is exact and vW (the
+    // points lost) carries the difference.
+    const lose = lostCost && k !== "at";
+    row(`cSt${j}_${k}`, lose ? { min: base, max: base } : { max: base });
+    coef(`cSt${j}_${k}`, `vE${j}_${k}`, 1);
+    if (lose) {
+      coef(`cSt${j}_${k}`, `vW${j}_${k}`, 1);
+      model.objective.set(`vW${j}_${k}`, SCALE * lostCost);
+    }
+    if (j > 0) coef(`cSt${j}_${k}`, `vE${j - 1}_${k}`, -1);
+    if (k === "at") coef(`cSt${j}_${k}`, a, -1);
+    // Levelling At is cumulative over the run: this stage adds only what came since the last one.
+    if (k === "at" && cont) coef(`cSt${j}_${k}`, `vG${j - 1}`, 1);
+    row(`cCap${j}_${k}`, { max: w.maxStats[k] });
+    coef(`cCap${j}_${k}`, `vE${j}_${k}`, 1);
+    // The build-up's requirements: on the stage before it, and already on an in-between stage
+    // (one followed by a stage on the same weapon), which gets the weapon ready for its next
+    // upgrade so only the build-up itself waits.
+    const next = chain[j + 1];
+    const upgrade = chain.slice(j + 1).find((id) => id !== chain[j]);
+    if (next && upgrade) {
+      const need = buildUpRequirements(getWeapon(upgrade))[k];
+      if (need > 0) {
+        row(`cReq${j}_${k}`, { min: Math.min(need + (input.statMargin ?? 0), w.maxStats[k]) });
+        coef(`cReq${j}_${k}`, `vE${j}_${k}`, 1);
+      }
+    } else if (!next && input.finalStats?.[k]) {
+      row(`cFin${j}_${k}`, { min: Math.min(input.finalStats[k]!, w.maxStats[k]) });
+      coef(`cFin${j}_${k}`, `vE${j}_${k}`, 1);
+    }
   }
 
-  // ----- SP budget, cumulative: sp0 + Σ spl_i (L_i - ls_i) - Σ spent >= 0 -----
+  addSynths(build, j);
+}
+
+/** The items and spheres a stage can take: what each costs, the SP it uses and the stats it adds. */
+function addSynths(build: Build, j: number) {
+  const { input, model, upper, coef, cost, hasFinal, spCap, spend } = build;
+  const { chain, items, templates } = input;
+  items.forEach((it, i) => {
+    const v = `vX${j}_${i}`;
+    model.integers.push(v);
+    // Story plans: an item for Attack alone goes on the last weapon only. Attack is what is left
+    // to add there once the other stats are full; on the weapons before, it would be one more
+    // choice at every stage for the solver to weigh.
+    const attackOnly =
+      (it.gains.at ?? 0) > 0 && STAT_KEYS.every((k) => k === "at" || !itemGain(it, k));
+    const lastWeapon = hasFinal && chain[j] === chain[chain.length - 1];
+    // A coin: as many as its ability needs (one, or two where the first only cancels the
+    // opposite), and only where no later build-up would cancel it.
+    const wantedOf = it.ability
+      ? input.sphereAbilities?.find((a) => a.ability === it.ability)
+      : undefined;
+    const coins = wantedOf && j >= wantedOf.fromStage ? wantedOf.count : 0;
+    upper.set(
+      v,
+      it.ability
+        ? coins
+        : input.progression && attackOnly && !lastWeapon
+          ? 0
+          : Math.floor(spCap[j]),
+    );
+    cost(v, 0, it.price ?? 0, 0.01);
+    if (build.budget) coef("cBudget", v, it.price ?? 0);
+    spend[j].push({ v, amount: 1 });
+    for (const k of STAT_KEYS) coef(`cSt${j}_${k}`, v, -itemGain(it, k));
+  });
+
+  templates.forEach((t, ti) => {
+    const v = `vY${j}_${ti}`;
+    model.integers.push(v);
+    if (t.level > 0) upper.set(v, Math.floor(spCap[j] / t.level));
+    cost(v, t.abs, t.gilda, 1);
+    if (build.budget) coef("cBudget", v, t.gilda);
+    spend[j].push({ v, amount: t.level });
+    for (const k of STAT_KEYS) coef(`cSt${j}_${k}`, v, -(t.gains[k] ?? 0));
+    if (t.shell) addShell(build, j, ti, t.shell, v);
+  });
+}
+
+/** The SP budget, cumulative: sp0 + Σ spl_i (L_i - ls_i) - Σ spent >= 0. */
+function addSpBudget(build: Build) {
+  const { input, row, coef, nStages, lStart, spPerLevel, spend } = build;
+  const { start, chain } = input;
   for (let j = 0; j < nStages; j++) {
     let constant = start.sp;
     for (let i = 0; i <= j; i++) constant -= spPerLevel[i] * lStart[i];
@@ -509,8 +584,12 @@ export function buildModel(input: SolveInput) {
       for (const s of spend[i]) coef(c, s.v, -s.amount);
     }
   }
+}
 
-  // ----- abilities from spheres: at least one sphere carrying each, somewhere in the chain -----
+/** Abilities: at least one sphere carrying each (or its coin), somewhere in the chain. */
+function addAbilityRows(build: Build) {
+  const { input, model, upper, row, coef, nStages } = build;
+  const { items, templates } = input;
   for (const { ability, fromStage, count } of input.sphereAbilities ?? []) {
     const c = `cAbility_${ability.replace(/\W/g, "_")}`;
     row(c, { min: count });
@@ -520,306 +599,383 @@ export function buildModel(input: SolveInput) {
       upper.set(later, 1);
       coef(c, later, count);
     }
-    for (let j = fromStage; j < nStages; j++)
+    for (let j = fromStage; j < nStages; j++) {
       templates.forEach((t, ti) => {
         if (t.abilities?.includes(ability)) coef(c, `vY${j}_${ti}`, 1);
       });
-  }
-
-  const p = input.progression;
-  if (p?.mainItemCost)
-    for (let j = 0; j < nStages; j++)
-      items.forEach((_, i) => {
-        const v = `vX${j}_${i}`;
-        const each = mainItemCostAt(
-          j + (p.window?.stagesBefore ?? 0),
-          p.window?.stagesTotal ?? nStages,
-          p.mainItemCost!,
-          p.mainItemCostLast ?? p.mainItemCost!,
-        );
-        model.objective.set(v, (model.objective.get(v) ?? 0) + SCALE * each);
+      // A coin for the ability counts like a sphere that carries it.
+      items.forEach((it, i) => {
+        if (it.ability === ability) coef(c, `vX${j}_${i}`, 1);
       });
-  if (p?.statFloor && p.statFloorCost) {
-    const weapons = chain.filter((id, j) => j === 0 || id !== chain[j - 1]);
-    for (let j = 0; j < nStages; j++) {
-      // Only where the plan leaves the weapon (a build-up follows) and on the final stage.
-      if (j < nStages - 1 && chain[j + 1] === chain[j]) continue;
-      const max = getWeapon(chain[j]).maxStats;
-      const at = weapons.lastIndexOf(chain[j]);
-      const share = floorShares(
-        p,
-        at + (p.window?.weaponsBefore ?? 0),
-        p.window?.weaponsTotal ?? weapons.length,
+    }
+  }
+}
+
+/** The cost of each item synthed straight onto the main weapon (`Progression.mainItemCost`). */
+function addMainItemCost(build: Build, p: Progression) {
+  if (!p.mainItemCost) return;
+  const { input, model, nStages } = build;
+  const { items } = input;
+  for (let j = 0; j < nStages; j++)
+    items.forEach((it, i) => {
+      // (The cost is on stat items, to have them carried by side weapons: not on a coin.)
+      if (it.ability) return;
+      const v = `vX${j}_${i}`;
+      const each = mainItemCostAt(
+        j + (p.window?.stagesBefore ?? 0),
+        p.window?.stagesTotal ?? nStages,
+        p.mainItemCost!,
+        p.mainItemCostLast ?? p.mainItemCost!,
       );
-      // With `floorWithinNext`, never more than the next weapon can hold: a build-up cuts stats
-      // above the new weapon's maximum.
-      const nextId = chain.slice(j + 1).find((id) => id !== chain[j]);
-      const held = p.floorWithinNext && nextId ? getWeapon(nextId).maxStats : undefined;
-      for (const k of STAT_KEYS) {
-        const want = Math.min(
-          Math.round(share.target * max[k]),
-          input.finalStats?.[k] ?? max[k],
-          held?.[k] ?? Infinity,
-        );
-        if (want <= 0) continue;
-        const short = `vS${j}_${k}`;
-        row(`cFloor${j}_${k}`, { min: want });
-        coef(`cFloor${j}_${k}`, `vE${j}_${k}`, 1);
-        coef(`cFloor${j}_${k}`, short, 1);
-        model.objective.set(short, SCALE * p.statFloorCost);
-        if (share.min && p.minStatFloorCost) {
-          const low = Math.min(Math.round(share.min * max[k]), input.finalStats?.[k] ?? max[k]);
-          if (low > 0) {
-            const under = `vT${j}_${k}`;
-            row(`cMinFloor${j}_${k}`, { min: low });
-            coef(`cMinFloor${j}_${k}`, `vE${j}_${k}`, 1);
-            coef(`cMinFloor${j}_${k}`, under, 1);
-            model.objective.set(under, SCALE * p.minStatFloorCost);
-          }
+      model.objective.set(v, (model.objective.get(v) ?? 0) + SCALE * each);
+    });
+}
+
+/** The stat floor where the plan leaves a weapon (`Progression.statFloor`, `minStatFloor`). */
+function addStatFloor(build: Build, p: Progression) {
+  if (!(p.statFloor && p.statFloorCost)) return;
+  const { input, model, row, coef, nStages } = build;
+  const { chain } = input;
+  const weapons = chain.filter((id, j) => j === 0 || id !== chain[j - 1]);
+  for (let j = 0; j < nStages; j++) {
+    // Only where the plan leaves the weapon (a build-up follows) and on the final stage.
+    if (j < nStages - 1 && chain[j + 1] === chain[j]) continue;
+    const max = getWeapon(chain[j]).maxStats;
+    const at = weapons.lastIndexOf(chain[j]);
+    const share = floorShares(
+      p,
+      at + (p.window?.weaponsBefore ?? 0),
+      p.window?.weaponsTotal ?? weapons.length,
+    );
+    // With `floorWithinNext`, never more than the next weapon can hold: a build-up cuts stats
+    // above the new weapon's maximum.
+    const nextId = chain.slice(j + 1).find((id) => id !== chain[j]);
+    const held = p.floorWithinNext && nextId ? getWeapon(nextId).maxStats : undefined;
+    for (const k of STAT_KEYS) {
+      const want = Math.min(
+        Math.round(share.target * max[k]),
+        input.finalStats?.[k] ?? max[k],
+        held?.[k] ?? Infinity,
+      );
+      if (want <= 0) continue;
+      const short = `vS${j}_${k}`;
+      row(`cFloor${j}_${k}`, { min: want });
+      coef(`cFloor${j}_${k}`, `vE${j}_${k}`, 1);
+      coef(`cFloor${j}_${k}`, short, 1);
+      model.objective.set(short, SCALE * p.statFloorCost);
+      if (share.min && p.minStatFloorCost) {
+        const low = Math.min(Math.round(share.min * max[k]), input.finalStats?.[k] ?? max[k]);
+        if (low > 0) {
+          const under = `vT${j}_${k}`;
+          row(`cMinFloor${j}_${k}`, { min: low });
+          coef(`cMinFloor${j}_${k}`, `vE${j}_${k}`, 1);
+          coef(`cMinFloor${j}_${k}`, under, 1);
+          model.objective.set(under, SCALE * p.minStatFloorCost);
         }
       }
     }
   }
-  if (p) {
-    const chapters = [1, 2, 3, 4, 5, 6, 7, 8].filter((c) => c <= (p.lastChapter ?? 8));
-    // There is no story cap: a stage may wait as long as it needs (for kills, items, gilda or the
-    // side weapons that carry its abilities); the delay cost keeps it as early as it can be.
-    const windowOf = (j: number) =>
-      j === 0 && p.firstStageWindow !== undefined ? p.firstStageWindow : (p.chapterWindow ?? 8);
-    // What the story (plus grinding) has paid by the end of each chapter: no stage placed there
-    // spends more, which bounds every count and ABS a chapter choice switches on.
-    const absCap = (c: number) => p.storyAbs[c] + p.grindAbs[c];
-    const gildaCap = (c: number) => Math.max(0, p.storyGilda[c] + p.grindGilda[c] - p.spentGilda);
-    /** Most of one item or sphere a stage placed in chapter c can take (its SP, ABS and gilda). */
-    const most = (v: string, c: number, abs: number, gilda: number) =>
-      Math.min(
-        upper.get(v) ?? Infinity,
-        abs > 0 ? Math.floor(absCap(c) / abs) : Infinity,
-        gilda > 0 ? Math.floor(gildaCap(c) / gilda) : Infinity,
+}
+
+/** The chapters of a story plan: which a stage may be placed in, and what the story has paid by each. */
+function storyChapters(p: Progression) {
+  const chapters = [1, 2, 3, 4, 5, 6, 7, 8].filter((c) => c <= (p.lastChapter ?? 8));
+  // There is no story cap: a stage may wait as long as it needs (for kills, items, gilda or the
+  // side weapons that carry its abilities); the delay cost keeps it as early as it can be.
+  const windowOf = (j: number) =>
+    j === 0 && p.firstStageWindow !== undefined ? p.firstStageWindow : (p.chapterWindow ?? 8);
+  // What the story (plus grinding) has paid by the end of each chapter: no stage placed there
+  // spends more, which bounds every count and ABS a chapter choice switches on.
+  const absCap = (c: number) => p.storyAbs[c] + p.grindAbs[c];
+  const gildaCap = (c: number) => Math.max(0, p.storyGilda[c] + p.grindGilda[c] - p.spentGilda);
+  /** The chapters stage j may be placed in. */
+  const open = (j: number) =>
+    chapters.filter(
+      (c) => c >= (p.stageUnlock[j] ?? 1) && c <= (p.stageUnlock[j] ?? 1) + windowOf(j),
+    );
+  return { open, absCap, gildaCap };
+}
+type StoryChapters = ReturnType<typeof storyChapters>;
+
+/**
+ * Every stage in one chapter, never before the stage before it; items and spheres only once they
+ * are available; and the ABS and gilda spent so far within what the story has paid by then.
+ */
+function addChapters(build: Build, p: Progression, story: StoryChapters) {
+  const { input, model, upper, row, coef, nStages, shellItems } = build;
+  const { chain, items, templates } = input;
+  const { absCap, gildaCap } = story;
+  /** Most of one item or sphere a stage placed in chapter c can take (its SP, ABS and gilda). */
+  const most = (v: string, c: number, abs: number, gilda: number) =>
+    Math.min(
+      upper.get(v) ?? Infinity,
+      abs > 0 ? Math.floor(absCap(c) / abs) : Infinity,
+      gilda > 0 ? Math.floor(gildaCap(c) / gilda) : Infinity,
+    );
+  for (let j = 0; j < nStages; j++) {
+    const open = story.open(j);
+    const z = (c: number) => `vZ${j}_${c}`;
+    row(`cOne${j}`, { min: 1, max: 1 });
+    for (const c of open) {
+      model.integers.push(z(c));
+      coef(`cOne${j}`, z(c), 1);
+      // Averaged over the stages, so a chain isn't cheaper just for having fewer of them.
+      model.objective.set(
+        z(c),
+        (model.objective.get(z(c)) ?? 0) +
+          (SCALE * p.delayCost * c) / (p.window?.stagesTotal ?? nStages),
       );
-    for (let j = 0; j < nStages; j++) {
-      const open = chapters.filter(
-        (c) => c >= (p.stageUnlock[j] ?? 1) && c <= (p.stageUnlock[j] ?? 1) + windowOf(j),
-      );
-      const z = (c: number) => `vZ${j}_${c}`;
-      row(`cOne${j}`, { min: 1, max: 1 });
-      for (const c of open) {
-        model.integers.push(z(c));
-        coef(`cOne${j}`, z(c), 1);
-        // Averaged over the stages, so a chain isn't cheaper just for having fewer of them.
-        model.objective.set(
-          z(c),
-          (model.objective.get(z(c)) ?? 0) +
-            (SCALE * p.delayCost * c) / (p.window?.stagesTotal ?? nStages),
-        );
-      }
-      // Never earlier than the stage before.
-      if (j > 0) {
-        row(`cOrder${j}`, { min: 0 });
-        for (const c of open) coef(`cOrder${j}`, z(c), c);
-        for (const c of chapters.filter(
-          (c) =>
-            c >= (p.stageUnlock[j - 1] ?? 1) && c <= (p.stageUnlock[j - 1] ?? 1) + windowOf(j - 1),
-        ))
-          coef(`cOrder${j}`, `vZ${j - 1}_${c}`, -c);
-      }
-      // Items and spheres only once they are available: x ≤ Σ most(c) · z[c] over chapters ≥ theirs.
-      const gate = (v: string, from: number, abs: number, gilda: number) => {
-        if (from <= Math.min(...open)) return;
-        const c = `cAvail_${v}`;
-        row(c, { max: 0 });
-        coef(c, v, 1);
-        for (const ch of open)
-          if (ch >= from) {
-            const m = most(v, ch, abs, gilda);
-            coef(c, z(ch), -(Number.isFinite(m) ? m : 1000));
-          }
-      };
-      items.forEach((it, i) => gate(`vX${j}_${i}`, p.itemChapter[i] ?? 1, 0, it.price ?? 0));
+    }
+    // Never earlier than the stage before.
+    if (j > 0) {
+      row(`cOrder${j}`, { min: 0 });
+      for (const c of open) coef(`cOrder${j}`, z(c), c);
+      for (const c of story.open(j - 1)) coef(`cOrder${j}`, `vZ${j - 1}_${c}`, -c);
+    }
+    // Items and spheres only once they are available: x ≤ Σ most(c) · z[c] over chapters ≥ theirs.
+    const gate = (v: string, from: number, abs: number, gilda: number) => {
+      if (from <= Math.min(...open)) return;
+      const c = `cAvail_${v}`;
+      row(c, { max: 0 });
+      coef(c, v, 1);
+      for (const ch of open)
+        if (ch >= from) {
+          const m = most(v, ch, abs, gilda);
+          coef(c, z(ch), -(Number.isFinite(m) ? m : 1000));
+        }
+    };
+    items.forEach((it, i) => gate(`vX${j}_${i}`, p.itemChapter[i] ?? 1, 0, it.price ?? 0));
+    templates.forEach((t, ti) => {
+      gate(`vY${j}_${ti}`, t.chapter, t.abs, t.gilda);
+      if (t.shell)
+        for (const { it, i } of shellItems)
+          gate(`vQ${j}_${ti}_${i}`, p.itemChapter[i] ?? 1, 0, it.price ?? 0);
+    });
+    // ABS and gilda spent so far within what the story (plus grinding) has paid by then.
+    const absRow = `cStoryAbs${j}`;
+    const gildaRow = `cStoryGilda${j}`;
+    row(absRow, { max: p.spentAbs ? -p.spentAbs : 0 });
+    row(gildaRow, { max: -p.spentGilda });
+    for (const c of open) {
+      coef(absRow, z(c), -(p.storyAbs[c] + p.grindAbs[c]));
+      coef(gildaRow, z(c), -(p.storyGilda[c] + p.grindGilda[c]));
+    }
+    for (let i = 0; i <= j; i++) {
+      coef(absRow, `vA${i}`, 1);
+      // vA is cumulative over a weapon run, so a continued stage adds only its increase.
+      if (isContinuation(chain, i)) coef(absRow, `vA${i - 1}`, -1);
+      items.forEach((it, ii) => coef(gildaRow, `vX${i}_${ii}`, it.price ?? 0));
       templates.forEach((t, ti) => {
-        gate(`vY${j}_${ti}`, t.chapter, t.abs, t.gilda);
+        coef(absRow, `vY${i}_${ti}`, t.abs);
+        coef(gildaRow, `vY${i}_${ti}`, t.gilda);
         if (t.shell)
-          for (const { it, i } of shellItems)
-            gate(`vQ${j}_${ti}_${i}`, p.itemChapter[i] ?? 1, 0, it.price ?? 0);
+          for (const { it, i: ii } of shellItems)
+            coef(gildaRow, `vQ${i}_${ti}_${ii}`, it.price ?? 0);
       });
-      // ABS and gilda spent so far within what the story (plus grinding) has paid by then.
-      const absRow = `cStoryAbs${j}`;
-      const gildaRow = `cStoryGilda${j}`;
-      row(absRow, { max: p.spentAbs ? -p.spentAbs : 0 });
-      row(gildaRow, { max: -p.spentGilda });
-      for (const c of open) {
-        coef(absRow, z(c), -(p.storyAbs[c] + p.grindAbs[c]));
-        coef(gildaRow, z(c), -(p.storyGilda[c] + p.grindGilda[c]));
-      }
-      for (let i = 0; i <= j; i++) {
-        coef(absRow, `vA${i}`, 1);
-        // vA is cumulative over a weapon run, so a continued stage adds only its increase.
-        if (isContinuation(chain, i)) coef(absRow, `vA${i - 1}`, -1);
-        items.forEach((it, ii) => coef(gildaRow, `vX${i}_${ii}`, it.price ?? 0));
-        templates.forEach((t, ti) => {
-          coef(absRow, `vY${i}_${ti}`, t.abs);
-          coef(gildaRow, `vY${i}_${ti}`, t.gilda);
-          if (t.shell)
-            for (const { it, i: ii } of shellItems)
-              coef(gildaRow, `vQ${i}_${ti}_${ii}`, it.price ?? 0);
-        });
-      }
-    }
-
-    // Early stats: the points a stage adds (S[j], all stats) count once per chapter from the stage's
-    // chapter to the end. U[j][c] carries S[j] when the stage is in chapter c (0 otherwise); N[j]
-    // takes a stage that loses points overall, charged at its latest chapter's full weight.
-    if (p.earlyStatBonus) {
-      const end = p.lastChapter ?? 8;
-      for (let j = 0; j < nStages; j++) {
-        const open = chapters.filter(
-          (c) => c >= (p.stageUnlock[j] ?? 1) && c <= (p.stageUnlock[j] ?? 1) + windowOf(j),
-        );
-        const w = getWeapon(chain[j]);
-        const most = STAT_KEYS.reduce((n, k) => n + w.maxStats[k], 0);
-        const gain = `cGain${j}`;
-        const held = (c: number) => end + 1 - c;
-        row(gain, { max: j === 0 ? -STAT_KEYS.reduce((n, k) => n + start.stats[k], 0) : 0 });
-        for (const k of STAT_KEYS) {
-          coef(gain, `vE${j}_${k}`, -1);
-          if (j > 0) coef(gain, `vE${j - 1}_${k}`, 1);
-        }
-        coef(gain, `vN${j}`, -1);
-        model.objective.set(`vN${j}`, SCALE * p.earlyStatBonus * held(Math.min(...open)));
-        for (const c of open) {
-          const u = `vU${j}_${c}`;
-          coef(gain, u, 1);
-          model.objective.set(u, -SCALE * p.earlyStatBonus * held(c));
-          row(`cGainZ${j}_${c}`, { max: 0 });
-          coef(`cGainZ${j}_${c}`, u, 1);
-          coef(`cGainZ${j}_${c}`, `vZ${j}_${c}`, -most);
-        }
-      }
-    }
-
-    // ABS weighted by the effort of earning it where it is spent: a stage's ABS (its levelling and
-    // its spheres) counts at its chapter's weight. B[j][c] carries stage j's ABS when it is placed in
-    // chapter c (and is 0 otherwise); its ABS no longer counts at weight 1.
-    if (p.absWeights && objective === "abs") {
-      // A stage's ABS is part of what is spent by its chapter, so at most that chapter's cap; and
-      // at most its levelling plus all its SP in the spheres with the most ABS per SP.
-      const absPerSp = Math.max(
-        0,
-        ...templates.map((t) => (t.level > 0 ? t.abs / t.level : t.abs > 0 ? Infinity : 0)),
-      );
-      const stageAbsCap = levelAbsCap.map((a, j) => Math.ceil(a + absPerSp * spCap[j]));
-      for (let j = 0; j < nStages; j++) {
-        const open = chapters.filter(
-          (c) => c >= (p.stageUnlock[j] ?? 1) && c <= (p.stageUnlock[j] ?? 1) + windowOf(j),
-        );
-        model.objective.delete(`vA${j}`);
-        const e = `cEffort${j}`;
-        row(e, { min: 0, max: 0 });
-        coef(e, `vA${j}`, -1);
-        if (isContinuation(chain, j)) coef(e, `vA${j - 1}`, 1);
-        templates.forEach((t, ti) => {
-          const v = `vY${j}_${ti}`;
-          coef(e, v, -t.abs);
-          model.objective.set(v, (model.objective.get(v) ?? 0) - SCALE * t.abs);
-        });
-        for (const c of open) {
-          const b = `vB${j}_${c}`;
-          coef(e, b, 1);
-          model.objective.set(b, SCALE * p.absWeights[c]);
-          row(`cEffZ${j}_${c}`, { max: 0 });
-          coef(`cEffZ${j}_${c}`, b, 1);
-          coef(`cEffZ${j}_${c}`, `vZ${j}_${c}`, -Math.min(absCap(c), stageAbsCap[j]));
-        }
-      }
-    }
-
-    // Gilda by what it is worth where it is spent: H[j][c] carries stage j's gilda when the stage is
-    // placed in chapter c (and is 0 otherwise).
-    if (p.gildaWeights && objective === "abs")
-      for (let j = 0; j < nStages; j++) {
-        const open = chapters.filter(
-          (c) => c >= (p.stageUnlock[j] ?? 1) && c <= (p.stageUnlock[j] ?? 1) + windowOf(j),
-        );
-        const g = `cGildaAt${j}`;
-        row(g, { min: 0, max: 0 });
-        items.forEach((it, i) => coef(g, `vX${j}_${i}`, -(it.price ?? 0)));
-        templates.forEach((t, ti) => {
-          coef(g, `vY${j}_${ti}`, -t.gilda);
-          if (t.shell)
-            for (const { it, i } of shellItems) coef(g, `vQ${j}_${ti}_${i}`, -(it.price ?? 0));
-        });
-        for (const c of open) {
-          const h = `vH${j}_${c}`;
-          coef(g, h, 1);
-          model.objective.set(h, SCALE * p.gildaWeights[c]);
-          row(`cGildaZ${j}_${c}`, { max: 0 });
-          coef(`cGildaZ${j}_${c}`, h, 1);
-          coef(`cGildaZ${j}_${c}`, `vZ${j}_${c}`, -gildaCap(c));
-        }
-      }
-
-    // Early abilities: F[a][j] picks the stage of the first sphere that brings ability a (it must
-    // have one), and C[a] ≥ that stage's chapter costs the ability's early cost per chapter.
-    for (const { ability, fromStage } of input.sphereAbilities ?? []) {
-      const each = p.earlyAbilityCosts?.[ability];
-      if (!each) continue;
-      const a = ability.replace(/\W/g, "_");
-      const when = `vC_${a}`;
-      model.objective.set(when, SCALE * each);
-      row(`cFirst_${a}`, { min: 1, max: 1 });
-      // A bound the relaxation can see (the per-stage rows below are big-M, so there C costs
-      // almost nothing): the ability comes no earlier than its first sphere can be made, nor than
-      // the stage that brings it unlocks. It more than doubles the proven bound of a long chain.
-      const earliest = Math.min(
-        ...templates.filter((t) => t.abilities?.includes(ability)).map((t) => t.chapter),
-      );
-      row(`cFirstLo_${a}`, { min: 0 });
-      coef(`cFirstLo_${a}`, when, 1);
-      if (input.deferAbilities) {
-        // Left for a later part: no first sphere here, and the chapter after the earliest this
-        // part can end is charged (or the ability's own earliest chapter, when that is later).
-        const charged = Math.max((p.stageUnlock[nStages - 1] ?? 1) + 1, Math.min(earliest, 8));
-        coef(`cFirst_${a}`, `vD_${a}`, 1);
-        coef(`cFirstLo_${a}`, `vD_${a}`, -charged);
-      }
-      for (let j = fromStage; j < nStages; j++) {
-        const first = `vF_${a}_${j}`;
-        model.integers.push(first);
-        coef(`cFirst_${a}`, first, 1);
-        coef(`cFirstLo_${a}`, first, -Math.max(p.stageUnlock[j] ?? 1, earliest));
-        const has = `cFirstHas_${a}_${j}`;
-        row(has, { max: 0 });
-        coef(has, first, 1);
-        templates.forEach((t, ti) => {
-          if (t.abilities?.includes(ability)) coef(has, `vY${j}_${ti}`, -1);
-        });
-        // C ≥ chapter(j) − last · (1 − F[j]), last being the latest chapter stage j can be in.
-        const open = chapters.filter(
-          (c) => c >= (p.stageUnlock[j] ?? 1) && c <= (p.stageUnlock[j] ?? 1) + windowOf(j),
-        );
-        const last = Math.max(...open);
-        const at = `cFirstCh_${a}_${j}`;
-        row(at, { min: -last });
-        coef(at, when, 1);
-        coef(at, first, -last);
-        for (const c of open) coef(at, `vZ${j}_${c}`, -c);
-      }
     }
   }
+}
 
-  if (p?.maxSpheresPerStage)
+/**
+ * Early stats: the points a stage adds (S[j], all stats) count once per chapter from the stage's
+ * chapter to the end. U[j][c] carries S[j] when the stage is in chapter c (0 otherwise); N[j]
+ * takes a stage that loses points overall, charged at its latest chapter's full weight.
+ */
+function addEarlyStats(build: Build, p: Progression, story: StoryChapters) {
+  if (!p.earlyStatBonus) return;
+  const { input, model, row, coef, nStages } = build;
+  const { start, chain } = input;
+  const end = p.lastChapter ?? 8;
+  for (let j = 0; j < nStages; j++) {
+    const open = story.open(j);
+    const w = getWeapon(chain[j]);
+    const most = STAT_KEYS.reduce((n, k) => n + w.maxStats[k], 0);
+    const gain = `cGain${j}`;
+    const held = (c: number) => end + 1 - c;
+    row(gain, { max: j === 0 ? -STAT_KEYS.reduce((n, k) => n + start.stats[k], 0) : 0 });
+    for (const k of STAT_KEYS) {
+      coef(gain, `vE${j}_${k}`, -1);
+      if (j > 0) coef(gain, `vE${j - 1}_${k}`, 1);
+    }
+    coef(gain, `vN${j}`, -1);
+    model.objective.set(`vN${j}`, SCALE * p.earlyStatBonus * held(Math.min(...open)));
+    for (const c of open) {
+      const u = `vU${j}_${c}`;
+      coef(gain, u, 1);
+      model.objective.set(u, -SCALE * p.earlyStatBonus * held(c));
+      row(`cGainZ${j}_${c}`, { max: 0 });
+      coef(`cGainZ${j}_${c}`, u, 1);
+      coef(`cGainZ${j}_${c}`, `vZ${j}_${c}`, -most);
+    }
+  }
+}
+
+/**
+ * ABS weighted by the effort of earning it where it is spent: a stage's ABS (its levelling and
+ * its spheres) counts at its chapter's weight. B[j][c] carries stage j's ABS when it is placed in
+ * chapter c (and is 0 otherwise); its ABS no longer counts at weight 1.
+ */
+function addEffort(build: Build, p: Progression, story: StoryChapters) {
+  if (!(p.absWeights && build.input.objective === "abs")) return;
+  const { input, model, row, coef, nStages, levelAbsCap, spCap } = build;
+  const { chain, templates } = input;
+  const { absCap } = story;
+  // A stage's ABS is part of what is spent by its chapter, so at most that chapter's cap; and
+  // at most its levelling plus all its SP in the spheres with the most ABS per SP.
+  const absPerSp = Math.max(
+    0,
+    ...templates.map((t) => (t.level > 0 ? t.abs / t.level : t.abs > 0 ? Infinity : 0)),
+  );
+  const stageAbsCap = levelAbsCap.map((a, j) => Math.ceil(a + absPerSp * spCap[j]));
+  for (let j = 0; j < nStages; j++) {
+    const open = story.open(j);
+    model.objective.delete(`vA${j}`);
+    const e = `cEffort${j}`;
+    row(e, { min: 0, max: 0 });
+    coef(e, `vA${j}`, -1);
+    if (isContinuation(chain, j)) coef(e, `vA${j - 1}`, 1);
+    templates.forEach((t, ti) => {
+      const v = `vY${j}_${ti}`;
+      coef(e, v, -t.abs);
+      model.objective.set(v, (model.objective.get(v) ?? 0) - SCALE * t.abs);
+    });
+    for (const c of open) {
+      const b = `vB${j}_${c}`;
+      coef(e, b, 1);
+      model.objective.set(b, SCALE * p.absWeights[c]);
+      row(`cEffZ${j}_${c}`, { max: 0 });
+      coef(`cEffZ${j}_${c}`, b, 1);
+      coef(`cEffZ${j}_${c}`, `vZ${j}_${c}`, -Math.min(absCap(c), stageAbsCap[j]));
+    }
+  }
+}
+
+/**
+ * Gilda by what it is worth where it is spent: H[j][c] carries stage j's gilda when the stage is
+ * placed in chapter c (and is 0 otherwise).
+ */
+function addGildaWorth(build: Build, p: Progression, story: StoryChapters) {
+  if (!(p.gildaWeights && build.input.objective === "abs")) return;
+  const { input, model, row, coef, nStages, shellItems } = build;
+  const { items, templates } = input;
+  const { gildaCap } = story;
+  for (let j = 0; j < nStages; j++) {
+    const open = story.open(j);
+    const g = `cGildaAt${j}`;
+    row(g, { min: 0, max: 0 });
+    items.forEach((it, i) => coef(g, `vX${j}_${i}`, -(it.price ?? 0)));
+    templates.forEach((t, ti) => {
+      coef(g, `vY${j}_${ti}`, -t.gilda);
+      if (t.shell)
+        for (const { it, i } of shellItems) coef(g, `vQ${j}_${ti}_${i}`, -(it.price ?? 0));
+    });
+    for (const c of open) {
+      const h = `vH${j}_${c}`;
+      coef(g, h, 1);
+      model.objective.set(h, SCALE * p.gildaWeights[c]);
+      row(`cGildaZ${j}_${c}`, { max: 0 });
+      coef(`cGildaZ${j}_${c}`, h, 1);
+      coef(`cGildaZ${j}_${c}`, `vZ${j}_${c}`, -gildaCap(c));
+    }
+  }
+}
+
+/**
+ * Early abilities: F[a][j] picks the stage of the first sphere that brings ability a (it must
+ * have one), and C[a] ≥ that stage's chapter costs the ability's early cost per chapter.
+ */
+function addEarlyAbilities(build: Build, p: Progression, story: StoryChapters) {
+  const { input, model, row, coef, nStages } = build;
+  const { items, templates } = input;
+  for (const { ability, fromStage } of input.sphereAbilities ?? []) {
+    const each = p.earlyAbilityCosts?.[ability];
+    if (!each) continue;
+    const a = ability.replace(/\W/g, "_");
+    const when = `vC_${a}`;
+    model.objective.set(when, SCALE * each);
+    row(`cFirst_${a}`, { min: 1, max: 1 });
+    // A bound the relaxation can see (the per-stage rows below are big-M, so there C costs
+    // almost nothing): the ability comes no earlier than its first sphere can be made, nor than
+    // the stage that brings it unlocks. It more than doubles the proven bound of a long chain.
+    const earliest = Math.min(
+      ...templates.filter((t) => t.abilities?.includes(ability)).map((t) => t.chapter),
+      ...items.flatMap((it, i) => (it.ability === ability ? [p.itemChapter[i] ?? 1] : [])),
+    );
+    row(`cFirstLo_${a}`, { min: 0 });
+    coef(`cFirstLo_${a}`, when, 1);
+    if (input.deferAbilities) {
+      // Left for a later part: no first sphere here, and the chapter after the earliest this
+      // part can end is charged (or the ability's own earliest chapter, when that is later).
+      const charged = Math.max((p.stageUnlock[nStages - 1] ?? 1) + 1, Math.min(earliest, 8));
+      coef(`cFirst_${a}`, `vD_${a}`, 1);
+      coef(`cFirstLo_${a}`, `vD_${a}`, -charged);
+    }
+    for (let j = fromStage; j < nStages; j++) {
+      const first = `vF_${a}_${j}`;
+      model.integers.push(first);
+      coef(`cFirst_${a}`, first, 1);
+      coef(`cFirstLo_${a}`, first, -Math.max(p.stageUnlock[j] ?? 1, earliest));
+      const has = `cFirstHas_${a}_${j}`;
+      row(has, { max: 0 });
+      coef(has, first, 1);
+      templates.forEach((t, ti) => {
+        if (t.abilities?.includes(ability)) coef(has, `vY${j}_${ti}`, -1);
+      });
+      items.forEach((it, i) => {
+        if (it.ability === ability) coef(has, `vX${j}_${i}`, -1);
+      });
+      // C ≥ chapter(j) − last · (1 − F[j]), last being the latest chapter stage j can be in.
+      const open = story.open(j);
+      const last = Math.max(...open);
+      const at = `cFirstCh_${a}_${j}`;
+      row(at, { min: -last });
+      coef(at, when, 1);
+      coef(at, first, -last);
+      for (const c of open) coef(at, `vZ${j}_${c}`, -c);
+    }
+  }
+}
+
+/** At most `maxSpheresPerStage` spheres in a stage on the way, and `sphereCost` for every sphere. */
+function addSphereRules(build: Build, p: Progression) {
+  const { input, model, row, coef, nStages, hasFinal } = build;
+  const { chain, templates } = input;
+  if (p.maxSpheresPerStage)
     for (let j = 0; j < nStages; j++) {
       if (hasFinal && chain[j] === chain[chain.length - 1]) continue;
       row(`cMaxSph${j}`, { max: p.maxSpheresPerStage });
       templates.forEach((_, ti) => coef(`cMaxSph${j}`, `vY${j}_${ti}`, 1));
     }
-  if (p?.sphereCost)
+  if (p.sphereCost)
     for (let j = 0; j < nStages; j++)
       templates.forEach((_, ti) => {
         const v = `vY${j}_${ti}`;
         model.objective.set(v, (model.objective.get(v) ?? 0) + SCALE * p.sphereCost!);
       });
+}
 
+export function buildModel(input: SolveInput) {
+  const build = newBuild(input);
+  const { model, row, coef, nStages, hasFinal } = build;
+  for (let j = 0; j < nStages; j++) addStage(build, j);
+  if (input.finalLevel !== undefined && nStages > 0) {
+    row("cFinLevel", { min: input.finalLevel });
+    coef("cFinLevel", `vL${nStages - 1}`, 1);
+  }
+  addSpBudget(build);
+  addAbilityRows(build);
+  const p = input.progression;
+  if (p) {
+    addMainItemCost(build, p);
+    addStatFloor(build, p);
+    const story = storyChapters(p);
+    addChapters(build, p, story);
+    addEarlyStats(build, p, story);
+    addEffort(build, p, story);
+    addGildaWorth(build, p, story);
+    addEarlyAbilities(build, p, story);
+    addSphereRules(build, p);
+  }
   return { model, nStages, hasFinal };
 }
 
@@ -846,24 +1002,71 @@ function stableName(name: string, items: SynthSource[], templates: Template[]): 
   return name;
 }
 
+/** A saved solution (by stable name) as starting values for this model's variables. */
+function startValues(
+  model: LpModel,
+  saved: ReadonlyMap<string, number>,
+  stable: (name: string) => string,
+): Map<string, number> {
+  const names = new Set([...model.objective.keys(), ...model.integers]);
+  for (const r of model.rows) for (const v of r.coeffs.keys()) names.add(v);
+  const byStable = new Map([...names].map((n) => [stable(n), n]));
+  const warm = new Map<string, number>();
+  for (const [n, v] of saved) {
+    const own = byStable.get(n);
+    if (own) warm.set(own, v);
+  }
+  // Every other variable starts at 0, so HiGHS gets a complete start to check.
+  for (const n of names) if (!warm.has(n)) warm.set(n, 0);
+  return warm;
+}
+
+/** A stage's synths as the solution has them: its items, and its spheres with their shells filled. */
+function stageSynths(input: SolveInput, j: number, get: (name: string) => number): SynthUse[] {
+  const { items, templates } = input;
+  const synths: SynthUse[] = [];
+  items.forEach((it, i) => {
+    const n = get(`vX${j}_${i}`);
+    if (n > 0) synths.push({ kind: "item", name: it.name, count: n });
+  });
+  templates.forEach((t, ti) => {
+    const n = get(`vY${j}_${ti}`);
+    if (!n) return;
+    if (!t.shell) {
+      for (let c = 0; c < n; c++) synths.push({ kind: "sphere", recipe: t.recipe });
+      return;
+    }
+    // Share the chosen items out over the copies: one material as far as a copy takes it, the
+    // leftovers in one copy (fills.ts). Any split within the copies' SP and caps passes on at
+    // least what the model counted for the batch.
+    const sh = t.shell;
+    const fills = packFills(
+      n,
+      sh.sp,
+      Object.fromEntries(
+        STAT_KEYS.map((k) => [k, Math.max(0, sh.maxStats[k] - sh.stats[k])]),
+      ) as Stats,
+      items.map((it, i) => ({
+        name: it.name,
+        count: get(`vQ${j}_${ti}_${i}`),
+        gains: it.gains,
+      })),
+    );
+    for (const fill of fills) {
+      const recipe = structuredClone(t.recipe);
+      const last = recipe.stages[recipe.stages.length - 1];
+      for (const [name, count] of fill) last.synths.push({ kind: "item", name, count });
+      synths.push({ kind: "sphere", recipe });
+    }
+  });
+  return synths;
+}
+
 export async function solveChain(input: SolveInput): Promise<SolveResult> {
   const { model, nStages, hasFinal } = buildModel(input);
   if (input.relax) model.integers = [];
   const stable = (n: string) => stableName(n, input.items, input.templates);
-  // A saved solution by stable name, translated to this model's variables.
-  let warm: Map<string, number> | undefined;
-  if (input.warmStart?.size) {
-    const names = new Set([...model.objective.keys(), ...model.integers]);
-    for (const r of model.rows) for (const v of r.coeffs.keys()) names.add(v);
-    const byStable = new Map([...names].map((n) => [stable(n), n]));
-    warm = new Map();
-    for (const [n, v] of input.warmStart) {
-      const own = byStable.get(n);
-      if (own) warm.set(own, v);
-    }
-    // Every other variable starts at 0, so HiGHS gets a complete start to check.
-    for (const n of names) if (!warm.has(n)) warm.set(n, 0);
-  }
+  const warm = input.warmStart?.size ? startValues(model, input.warmStart, stable) : undefined;
   const sol = await solveLp(model, {
     timeLimitSec: input.timeLimitSec,
     ...(input.mipAbsGap !== undefined
@@ -877,46 +1080,12 @@ export async function solveChain(input: SolveInput): Promise<SolveResult> {
   if (!sol.values.size) return { status: sol.status, stats };
 
   const get = (name: string) => Math.round(sol.values.get(name) ?? 0);
-  const { chain, items, templates, start } = input;
-  const stages: Stage[] = [];
-  for (let j = 0; j < nStages; j++) {
-    const synths: SynthUse[] = [];
-    items.forEach((it, i) => {
-      const n = get(`vX${j}_${i}`);
-      if (n > 0) synths.push({ kind: "item", name: it.name, count: n });
-    });
-    templates.forEach((t, ti) => {
-      const n = get(`vY${j}_${ti}`);
-      if (!n) return;
-      if (!t.shell) {
-        for (let c = 0; c < n; c++) synths.push({ kind: "sphere", recipe: t.recipe });
-        return;
-      }
-      // Share the chosen items out over the copies: one material as far as a copy takes it, the
-      // leftovers in one copy (fills.ts). Any split within the copies' SP and caps passes on at
-      // least what the model counted for the batch.
-      const sh = t.shell;
-      const fills = packFills(
-        n,
-        sh.sp,
-        Object.fromEntries(
-          STAT_KEYS.map((k) => [k, Math.max(0, sh.maxStats[k] - sh.stats[k])]),
-        ) as Stats,
-        items.map((it, i) => ({
-          name: it.name,
-          count: get(`vQ${j}_${ti}_${i}`),
-          gains: it.gains,
-        })),
-      );
-      for (const fill of fills) {
-        const recipe = structuredClone(t.recipe);
-        const last = recipe.stages[recipe.stages.length - 1];
-        for (const [name, count] of fill) last.synths.push({ kind: "item", name, count });
-        synths.push({ kind: "sphere", recipe });
-      }
-    });
-    stages.push({ weaponId: chain[j], levelTo: get(`vL${j}`), synths });
-  }
+  const { chain, start } = input;
+  const stages: Stage[] = Array.from({ length: nStages }, (_, j) => ({
+    weaponId: chain[j],
+    levelTo: get(`vL${j}`),
+    synths: stageSynths(input, j, get),
+  }));
   if (!hasFinal) stages.push({ weaponId: chain[chain.length - 1], levelTo: 0, synths: [] });
   // Undo the objective scaling (see SCALE); the value keeps the 1/1000 secondary tie-break weight.
   const value = sol.value === undefined ? undefined : sol.value / SCALE;

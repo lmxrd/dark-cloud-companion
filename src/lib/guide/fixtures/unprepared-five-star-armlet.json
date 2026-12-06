@@ -252,7 +252,7 @@
       "title": "Thorn Armlet",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "build": {
         "weaponId": "thorn-armlet",
@@ -282,7 +282,7 @@
       "title": "Thorn Armlet → Pocklekul",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "buildUp": { "weaponId": "pocklekul" }
     },
@@ -291,7 +291,7 @@
       "title": "Pocklekul",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "build": {
         "weaponId": "pocklekul",
@@ -336,7 +336,7 @@
       "title": "Pocklekul → Moon Armlet",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "buildUp": { "weaponId": "moon-armlet" }
     },
@@ -345,7 +345,7 @@
       "title": "Moon Armlet",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "build": {
         "weaponId": "moon-armlet",

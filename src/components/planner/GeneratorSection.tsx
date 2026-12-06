@@ -126,6 +126,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   const [itemPool, setItemPool] = useState<"cheap" | "crystals">(saved0?.itemPool ?? "cheap");
   const [solveTime, setSolveTime] = useState<SolveTime>(saved0?.solveTime ?? "quick");
   const [story, setStory] = useState(saved0?.story ?? false);
+  const [fromChapter, setFromChapter] = useState(saved0?.fromChapter ?? 1);
   const [customStart, setCustomStart] = useState(saved0?.customStart ?? false);
   const [start, setStart] = useState<WeaponState>(() =>
     saved0?.customStart
@@ -146,6 +147,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     start: WeaponState;
     spBonus: number;
     goalLabel: string;
+    /** The chapter a story plan was asked to start in (1: the beginning). */
+    fromChapter: number;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -165,6 +168,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       itemPool,
       solveTime,
       story,
+      ...(fromChapter > 1 ? { fromChapter } : {}),
       customStart,
       endStats,
       endLevel,
@@ -180,6 +184,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     itemPool,
     solveTime,
     story,
+    fromChapter,
     customStart,
     endStats,
     endLevel,
@@ -262,6 +267,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       ? t("planner.goal.reach")
       : t("planner.customGoal");
 
+  // A story plan can start in a later chapter, no later than the content it may use.
+  const startIn = story ? Math.min(fromChapter, maxChapter) : 1;
   const generate = async () => {
     setRunning(true);
     setError(null);
@@ -287,7 +294,12 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
           itemPool,
           // Following the story, the model is larger: give it twice the time.
           timeLimitSec: SOLVE_SECONDS[solveTime] * (story ? 2 : 1),
-          ...(story ? { progression: STORY_DEFAULTS } : {}),
+          ...(story
+            ? {
+                progression:
+                  startIn > 1 ? { ...STORY_DEFAULTS, fromChapter: startIn } : STORY_DEFAULTS,
+              }
+            : {}),
         },
         setProgress,
       );
@@ -297,7 +309,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
         !customStart && r.plan?.stages[0]
           ? freshState(getWeapon(r.plan.stages[0].weaponId))
           : start;
-      setUsed({ start: startUsed, spBonus: support ? 1 : 0, goalLabel });
+      setUsed({ start: startUsed, spBonus: support ? 1 : 0, goalLabel, fromChapter: startIn });
     } catch (e) {
       if (String(e).includes("cancelled")) return;
       const message = String(e instanceof Error ? e.message : e);
@@ -313,7 +325,12 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     const title = `${target.name} — ${t(`planner.obj.${objective}` as const)}`;
     return planResultToGuide({
       title,
-      description: `${t(`planner.obj.${objective}` as const)} · ${used.goalLabel} · ${t("planner.chapterOption", { n: maxChapter })}`,
+      description: [
+        t(`planner.obj.${objective}` as const),
+        used.goalLabel,
+        t("planner.chapterOption", { n: maxChapter }),
+        ...(used.fromChapter > 1 ? [t("planner.fromChapterShort", { n: used.fromChapter })] : []),
+      ].join(" · "),
       result,
       start: used.start,
       spBonus: used.spBonus,
@@ -321,11 +338,13 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       // Following the story, steps go after the sections the planner placed them in.
       ...(result.stageChapters
         ? {
-            placement: placeResult(result, "story"),
+            placement: placeResult(result, "story", used.fromChapter),
             tidySpheres: true,
             splitEarly: {
               absGrindShare: STORY_DEFAULTS.absGrindShare ?? STORY_DEFAULTS.grindShare,
               gildaGrindShare: STORY_DEFAULTS.gildaGrindShare ?? STORY_DEFAULTS.grindShare,
+              ...(used.fromChapter > 1 ? { fromChapter: used.fromChapter } : {}),
+              ...(STORY_DEFAULTS.coinsFrom ? { coinsFrom: STORY_DEFAULTS.coinsFrom } : {}),
             },
           }
         : {}),
@@ -340,6 +359,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     customStart ? t("planner.startPoint.custom") : t("planner.startPoint.optimal"),
     t(`planner.objShort.${objective}` as const),
     t("planner.chapterOption", { n: maxChapter }),
+    ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
   ].join(" · ");
   const steps = [t("planner.stepTarget"), t("planner.stepStart"), t("planner.stepOptions")];
   const panel = (i: number) =>
@@ -532,6 +552,29 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
                 </span>
               </span>
             </Label>
+            {story && (
+              <Label className="flex w-full flex-col items-start gap-1">
+                {t("planner.fromChapter")}
+                <select
+                  className={selectClass}
+                  value={startIn}
+                  onChange={(e) => setFromChapter(Number(e.target.value))}
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8]
+                    .filter((n) => n <= maxChapter)
+                    .map((n) => (
+                      <option key={n} value={n}>
+                        {n === 1
+                          ? t("planner.fromChapter.start")
+                          : t("planner.chapterOption", { n })}
+                      </option>
+                    ))}
+                </select>
+                <span className="text-muted-foreground text-xs font-normal">
+                  {t("planner.fromChapterHint")}
+                </span>
+              </Label>
+            )}
             <Label className="flex w-full flex-col items-start gap-1">
               {t("planner.solveTime")}
               <select

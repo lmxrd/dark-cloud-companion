@@ -1,0 +1,1 @@
+ALTER TABLE `towns` ADD `georama_section_id` text REFERENCES sections(id);

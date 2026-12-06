@@ -36,7 +36,7 @@ import {
 } from "@/lib/db/data";
 import { dbHref, productHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
-import { LinkList, SectionRef, sourceRows } from "../sources";
+import { LinkList, SectionRef, sourceRows, WhenRow } from "../sources";
 import { requirementText } from "../text";
 
 type T = ReturnType<typeof useTranslations>;
@@ -573,18 +573,16 @@ export function InventionPage({
         <DetailSection
           title={t("db.available")}
           rows={[
-            <Row
-              key="where"
-              title={
-                v.sectionId ? (
-                  <SectionRef id={v.sectionId} />
-                ) : (
-                  <Ref href={dbHref("town", v.townId!)}>{names.towns[v.townId!]}</Ref>
-                )
-              }
-            >
-              <Detail>{availabilityText(t, v).join(" · ")}</Detail>
-            </Row>,
+            v.sectionId ? (
+              <WhenRow key="when" sectionId={v.sectionId} more={availabilityText(t, v)} />
+            ) : (
+              <Row
+                key="where"
+                title={<Ref href={dbHref("town", v.townId!)}>{names.towns[v.townId!]}</Ref>}
+              >
+                <Detail>{availabilityText(t, v).join(" · ")}</Detail>
+              </Row>
+            ),
           ]}
         />
       )}
@@ -598,6 +596,9 @@ export function PhotoPage({ photo: p, actions }: { photo: Photo; actions?: React
   const used = inventionsUsingPhoto.get(p.id) ?? [];
   const recruits = recruitsNeeding.photo.get(p.id) ?? [];
   const enemy = [...byId.enemy.values()].find((e) => e.photoId === p.id);
+  // The notes say how a scoop is taken, and the exact spot of an idea.
+  const how = p.type === "scoop" ? p.notes : undefined;
+  const spot = p.type === "idea" ? p.notes?.join(" · ") : undefined;
   return (
     <DetailPage>
       <Hero
@@ -619,27 +620,33 @@ export function PhotoPage({ photo: p, actions }: { photo: Photo; actions?: React
             },
         ]}
         actions={actions}
-      >
-        {p.notes?.length ? <Detail>{p.notes.join(" · ")}</Detail> : null}
-      </Hero>
+      />
       <DetailSection
-        title={t("db.where")}
+        title={t("db.when")}
+        rows={
+          p.sectionId
+            ? [<WhenRow key="s" sectionId={p.sectionId} more={availabilityText(t, p)} />]
+            : []
+        }
+      />
+      <DetailSection
+        title={t("db.whereAndHow")}
         rows={[
-          ...(p.sectionId
-            ? [
-                <Row key="s" title={<SectionRef id={p.sectionId} />}>
-                  <Detail>{availabilityText(t, p).join(" · ")}</Detail>
-                </Row>,
-              ]
-            : []),
+          ...(how ?? []).map((line, i) => (
+            <Row key={`h${i}`} title={<span className="font-normal">{line}</span>} />
+          )),
           ...(p.townId
             ? [
                 <Row
                   key="t"
                   title={<Ref href={dbHref("town", p.townId)}>{names.towns[p.townId]}</Ref>}
-                />,
+                >
+                  {spot && <Detail>{spot}</Detail>}
+                </Row>,
               ]
-            : []),
+            : spot
+              ? [<Row key="t" title={<span className="font-normal">{spot}</span>} />]
+              : []),
           ...(p.requiresGeoramaPartId
             ? [
                 <Row

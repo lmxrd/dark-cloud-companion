@@ -40,7 +40,7 @@
         "title": "Bone Rapier",
         "notes": "Grind about 762 ABS more than the story gives by this point. Farm about 26 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "bone-rapier",
@@ -136,12 +136,12 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
+                        "name": "Glass Material",
                         "count": 4
                       },
                       {
                         "kind": "item",
-                        "name": "Glass Material",
+                        "name": "Scrap of Metal",
                         "count": 4
                       },
                       {
@@ -212,7 +212,7 @@
         "title": "Bone Rapier → Evilcise",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "evilcise"
@@ -329,7 +329,7 @@
         "title": "Evilcise",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "build": {
           "weaponId": "evilcise",
@@ -377,7 +377,7 @@
         "title": "Evilcise → Drain Seeker",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "buildUp": {
           "weaponId": "drain-seeker"
@@ -415,11 +415,6 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 9
-                      },
-                      {
-                        "kind": "item",
                         "name": "Sturdy Cloth",
                         "count": 9
                       },
@@ -430,8 +425,13 @@
                       },
                       {
                         "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 7
+                      },
+                      {
+                        "kind": "item",
                         "name": "Flour",
-                        "count": 1
+                        "count": 3
                       },
                       {
                         "kind": "item",
@@ -459,12 +459,7 @@
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 22
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flour",
-                        "count": 5
+                        "count": 27
                       }
                     ]
                   }
@@ -487,12 +482,7 @@
                       {
                         "kind": "item",
                         "name": "Flour",
-                        "count": 24
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 3
+                        "count": 27
                       }
                     ]
                   }
@@ -518,7 +508,7 @@
         "title": "Sargatanas",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "sargatanas",
@@ -540,13 +530,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Glass Material",
-                        "count": 11
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 11
+                        "name": "Antidote Drink",
+                        "count": 22
                       }
                     ]
                   }
@@ -569,7 +554,7 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
+                        "name": "Sturdy Cloth",
                         "count": 21
                       },
                       {
@@ -579,7 +564,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Glass Material",
+                        "name": "Antidote Drink",
                         "count": 1
                       }
                     ]
@@ -603,12 +588,12 @@
                       {
                         "kind": "item",
                         "name": "Sturdy Cloth",
-                        "count": 25
+                        "count": 15
                       },
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 2
+                        "name": "Glass Material",
+                        "count": 12
                       }
                     ]
                   }
@@ -691,7 +676,7 @@
                       {
                         "kind": "item",
                         "name": "Glass Material",
-                        "count": 6
+                        "count": 8
                       }
                     ]
                   }
@@ -742,11 +727,6 @@
                         "kind": "item",
                         "name": "Flour",
                         "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 2
                       }
                     ]
                   }
@@ -813,12 +793,7 @@
                       {
                         "kind": "item",
                         "name": "Glass Material",
-                        "count": 23
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 4
+                        "count": 27
                       }
                     ]
                   }
@@ -840,23 +815,23 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 15
+                        "name": "Glass Material",
+                        "count": 13
                       },
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 7
+                        "name": "Gunpowder",
+                        "count": 6
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Bundle of Hay",
+                        "count": 5
                       },
                       {
                         "kind": "item",
                         "name": "Rolling Log",
                         "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 1
                       }
                     ]
                   }
@@ -878,28 +853,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 11
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
                         "name": "Sturdy Cloth",
-                        "count": 4
+                        "count": 25
                       },
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 1
+                        "count": 2
                       }
                     ]
                   }
@@ -922,13 +882,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Glass Material",
-                        "count": 17
+                        "name": "Flour",
+                        "count": 15
                       },
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 10
+                        "name": "Antidote Drink",
+                        "count": 11
                       }
                     ]
                   }

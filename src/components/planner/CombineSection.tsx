@@ -142,6 +142,9 @@ export function CombineSection() {
   // The grinding accepted, in percent: 30 unless the URL says otherwise.
   const [rawBuffer, setRawBuffer] = useQueryText("buffer");
   const [bufferText, setBufferText] = useState(rawBuffer || DEFAULT_PERCENT);
+  // Fitting a collection's plans again (`?replace=<collection id>`): the new one takes its place.
+  const [replace] = useQueryText("replace");
+  const replaced = profile.guides.find((g) => g.collection?.id === replace)?.collection;
   const [name, setName] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const percent = Math.min(MAX_BUFFER, Math.max(0, Math.round(Number(bufferText) || 0)));
@@ -198,7 +201,8 @@ export function CombineSection() {
     [picked, percent, current, checks],
   );
   const chapters = combined.chapters;
-  const defaultName = t("combined.name", { weapons: picked.map(targetName).join(", ") });
+  const defaultName =
+    replaced?.name ?? t("combined.name", { weapons: picked.map(targetName).join(", ") });
 
   // The plans by the weapon they end in: the user's own first, then the built-in kinds.
   const rows = useMemo(() => {
@@ -235,9 +239,13 @@ export function CombineSection() {
     saveCollection(
       combinedCopies(combined, {
         name: (name ?? defaultName).trim() || defaultName,
-        taken: profile.guides.map((g) => g.title),
+        // (The plans of a collection being replaced give their titles back.)
+        taken: profile.guides
+          .filter((g) => !replaced || g.collection?.id !== replaced.id)
+          .map((g) => g.title),
         versionOf: (g) => planVersion(g.id),
       }),
+      replaced ? { replace: replaced.id } : {},
     );
     // A page of its own: My guides, where the collection is switched on.
     location.href = withBase("/guides");
@@ -382,9 +390,11 @@ export function CombineSection() {
                 onChange={(e) => setName(e.target.value)}
               />
             </label>
-            <p className="text-muted-foreground text-sm">{t("combined.saveHint")}</p>
+            <p className="text-muted-foreground text-sm">
+              {t(replaced ? "combined.replaceHint" : "combined.saveHint")}
+            </p>
             <div>
-              <Button onClick={save}>{t("combined.save")}</Button>
+              <Button onClick={save}>{t(replaced ? "combined.replace" : "combined.save")}</Button>
             </div>
           </div>
         </section>

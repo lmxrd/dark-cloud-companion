@@ -1,7 +1,15 @@
 import { useChecks, useProfile } from "@/lib/useAppStore";
 import { cn } from "cn";
 import { useMemo } from "react";
-import { BookOpenIcon, LayersIcon, MoreHorizontalIcon, PlusIcon, SearchIcon } from "lucide-react";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  BookOpenIcon,
+  LayersIcon,
+  MoreHorizontalIcon,
+  PlusIcon,
+  SearchIcon,
+} from "lucide-react";
 import { withBase } from "@/lib/base";
 import { useContentTransfer } from "@/components/ContentTransfer";
 import { PageHeader } from "@/components/PageHeader";
@@ -19,11 +27,12 @@ import { useQueryText } from "@/lib/url";
 import { Gate } from "@/components/Gate";
 import { newerPlan, planVariant, weaponGuides } from "@/lib/guide/builtin";
 import { mainWalkthrough } from "@/lib/guide/main";
+import { guideEntries } from "@/lib/guide/order";
 import { guideProgress } from "@/lib/guide/progress";
-import type { Guide } from "@/lib/guide/types";
+import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 import { deriveBuild } from "@/lib/guide/derive";
-import { deleteGuides, toggleGuide, toggleGuides } from "@/lib/store";
+import { deleteGuides, moveCollection, moveGuide, toggleGuide, toggleGuides } from "@/lib/store";
 
 const viewHref = (g: Guide) => withBase(`/guides/view?id=${encodeURIComponent(g.id)}`);
 
@@ -70,19 +79,55 @@ function buildSummary(g: Guide) {
   return summaries.get(g.id);
 }
 
+/** Where an entry stands among the ones it can change places with, and how it is moved. */
+interface Move {
+  first: boolean;
+  last: boolean;
+  by: (by: -1 | 1) => void;
+}
+
+/** The buttons that move an entry of My guides a place up or down. */
+function MoveButtons({ title, move }: { title: string; move: Move }) {
+  const t = useTranslations();
+  return (
+    <span className="flex shrink-0">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        disabled={move.first}
+        onClick={() => move.by(-1)}
+        aria-label={`${t("editor.moveUp")}: ${title}`}
+      >
+        <ArrowUpIcon />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        disabled={move.last}
+        onClick={() => move.by(1)}
+        aria-label={`${t("editor.moveDown")}: ${title}`}
+      >
+        <ArrowDownIcon />
+      </Button>
+    </span>
+  );
+}
+
 /**
- * A calm list row: title (opens the guide), a small bar and the dashboard switch at the right.
- * A plan of a combined plan is marked as one: by its place under the collection (`inCollection`),
- * or by a badge where it is listed on its own.
+ * A calm list row: title (opens the guide), a small bar, the buttons that move it and the
+ * dashboard switch at the right. A plan of a combined plan is listed under its collection
+ * (`inCollection`).
  */
 function GuideRow({
   guide,
   icon,
   inCollection = false,
+  move,
 }: {
   guide: Guide;
   icon?: React.ReactNode;
   inCollection?: boolean;
+  move?: Move;
 }) {
   const t = useTranslations();
   const checks = useChecks();
@@ -96,15 +141,6 @@ function GuideRow({
         <span className="flex items-baseline justify-between gap-2">
           <span className="flex min-w-0 items-baseline gap-2">
             <span className="truncate text-sm font-semibold hover:underline">{guide.title}</span>
-            {guide.collection && !inCollection && (
-              <span
-                title={guide.collection.name}
-                className="bg-accent/30 flex shrink-0 items-center gap-1 self-center rounded-full border px-1.5 text-[10px] font-semibold whitespace-nowrap"
-              >
-                <LayersIcon className="size-3" aria-hidden />
-                {t("combined.badge")}
-              </span>
-            )}
             {newerPlan(guide) && (
               <span className="text-muted-foreground shrink-0 rounded-full border px-1.5 text-[10px] font-semibold whitespace-nowrap">
                 {t("guides.newerBadge")}
@@ -119,6 +155,7 @@ function GuideRow({
           <span className="bg-primary block h-full" style={{ width: `${pct}%` }} />
         </span>
       </a>
+      {move && <MoveButtons title={guide.title} move={move} />}
       <Switch
         checked={activeGuides.includes(guide.id)}
         onCheckedChange={(v) => toggleGuide(guide.id, v)}
@@ -132,8 +169,19 @@ function GuideRow({
  * A collection under My guides (the plans of a combined plan), set apart as one block: its name
  * with a "Combined" mark, one switch that puts all of its plans on the dashboard or takes them
  * off, and the plans under a coloured rail, each opening on its own and with its own switch.
+ * `move` moves the whole collection; `reorder` says whether its plans can change places.
  */
-function CollectionBlock({ name, guides }: { name: string; guides: Guide[] }) {
+function CollectionBlock({
+  name,
+  guides,
+  move,
+  reorder,
+}: {
+  name: string;
+  guides: Guide[];
+  move?: Move;
+  reorder: boolean;
+}) {
   const t = useTranslations();
   const { activeGuides } = useProfile();
   const ids = guides.map((g) => g.id);
@@ -157,6 +205,17 @@ function CollectionBlock({ name, guides }: { name: string; guides: Guide[] }) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
               <DropdownMenuItem
+                render={
+                  <a
+                    href={withBase(
+                      `/tools/planner/combine?plans=${ids.join(",")}&replace=${encodeURIComponent(guides[0].collection!.id)}`,
+                    )}
+                  />
+                }
+              >
+                {t("combined.again")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
                 variant="destructive"
                 onClick={() => {
                   if (confirm(t("combined.deleteConfirm", { n: guides.length }))) deleteGuides(ids);
@@ -166,6 +225,8 @@ function CollectionBlock({ name, guides }: { name: string; guides: Guide[] }) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          {/* After the menu, so the arrows are in one column with the rows' own. */}
+          {move && <MoveButtons title={name} move={move} />}
           <Switch
             checked={ids.every((id) => activeGuides.includes(id))}
             onCheckedChange={(v) => toggleGuides(ids, v)}
@@ -173,8 +234,21 @@ function CollectionBlock({ name, guides }: { name: string; guides: Guide[] }) {
           />
         </div>
         <ul className="border-accent ml-3 divide-y border-l-4">
-          {guides.map((g) => (
-            <GuideRow key={g.id} guide={g} inCollection />
+          {guides.map((g, i) => (
+            <GuideRow
+              key={g.id}
+              guide={g}
+              inCollection
+              move={
+                reorder && guides.length > 1
+                  ? {
+                      first: i === 0,
+                      last: i === guides.length - 1,
+                      by: (by) => moveGuide(g.id, by),
+                    }
+                  : undefined
+              }
+            />
           ))}
         </ul>
       </section>
@@ -187,30 +261,32 @@ const heading = "font-heading text-base font-extrabold tracking-tight";
 
 export function GuidesPage() {
   const t = useTranslations();
-  const { guides, activeGuides } = useProfile();
+  const { guides, walkthroughAfter } = useProfile();
   const transfer = useContentTransfer();
   const [q, setQ] = useQueryText("q");
   const needle = q.trim().toLowerCase();
   const match = (g: Guide) => !needle || g.title.toLowerCase().includes(needle);
 
-  // Built-in plans are never on the dashboard themselves: the copies made by starting them are.
-  const all = [mainWalkthrough, ...guides];
-  const onDashboard = all.filter((g) => activeGuides.includes(g.id) && match(g));
-
-  // Guides made together (a combined plan's plans) are listed as one group, first.
-  const collections = useMemo(() => {
-    const byId = new Map<string, { id: string; name: string; guides: Guide[] }>();
-    for (const g of guides) {
-      if (!g.collection) continue;
-      const c = byId.get(g.collection.id) ?? { ...g.collection, guides: [] };
-      c.guides.push(g);
-      byId.set(c.id, c);
-    }
-    const hit = (c: { name: string; guides: Guide[] }) =>
-      !needle || c.name.toLowerCase().includes(needle) || c.guides.some(match);
-    return [...byId.values()].filter(hit);
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [guides, needle]);
+  // My guides: the main walkthrough and the profile's own guides in their order, the plans made
+  // together (a combined plan's) as one entry. A guide stays where it is when it is switched on
+  // or off; the dashboard shows the switched-on ones in this order.
+  const entries = useMemo(
+    () => guideEntries({ guides, walkthroughAfter }),
+    [guides, walkthroughAfter],
+  );
+  const shown = entries.filter((e) =>
+    e === MAIN_GUIDE_ID
+      ? match(mainWalkthrough)
+      : e.collection
+        ? !needle || e.collection.name.toLowerCase().includes(needle) || e.guides.some(match)
+        : match(e.guides[0]),
+  );
+  // (Not while searching: a place among the rows that match is not a place in the list.)
+  const reorder = !needle;
+  const moveOf = (at: number, by: Move["by"]): Move | undefined =>
+    reorder && entries.length > 1
+      ? { first: at === 0, last: at === entries.length - 1, by }
+      : undefined;
 
   // Built-in weapon builds: one row per starred weapon, grouped by owner and type, with a column
   // per plan kind (always in the same order).
@@ -288,43 +364,50 @@ export function GuidesPage() {
         </label>
       </div>
 
-      <section aria-labelledby="guides-on" className="flex flex-col gap-2">
-        <h2 id="guides-on" className={heading}>
-          {t("guides.onDashboard")}
-        </h2>
-        {onDashboard.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("guides.noneOn")}</p>
-        ) : (
-          <ul className={list}>
-            {onDashboard.map((g) => (
-              <GuideRow key={g.id} guide={g} />
-            ))}
-          </ul>
-        )}
-      </section>
-
       <section aria-labelledby="guides-mine" className="flex flex-col gap-2">
         <h2 id="guides-mine" className={heading}>
           {t("guides.custom")}
         </h2>
-        {guides.length === 0 ? (
+        {shown.length > 0 && (
+          <ul className={list}>
+            {shown.map((e) => {
+              const at = entries.indexOf(e);
+              if (e === MAIN_GUIDE_ID)
+                return (
+                  <GuideRow
+                    key={e}
+                    guide={mainWalkthrough}
+                    icon={
+                      <BookOpenIcon className="text-muted-foreground size-4 shrink-0" aria-hidden />
+                    }
+                    move={moveOf(at, (by) => moveGuide(MAIN_GUIDE_ID, by))}
+                  />
+                );
+              return e.collection ? (
+                <CollectionBlock
+                  key={e.collection.id}
+                  name={e.collection.name}
+                  guides={e.guides}
+                  move={moveOf(at, (by) => moveCollection(e.collection!.id, by))}
+                  reorder={reorder}
+                />
+              ) : (
+                <GuideRow
+                  key={e.guides[0].id}
+                  guide={e.guides[0]}
+                  move={moveOf(at, (by) => moveGuide(e.guides[0].id, by))}
+                />
+              );
+            })}
+          </ul>
+        )}
+        {guides.length === 0 && (
           <div className="flex flex-col items-start gap-3 rounded-lg border-2 border-dashed p-4">
             <p className="text-muted-foreground text-sm">{t("guides.customEmpty")}</p>
             <Button nativeButton={false} render={<a href={withBase("/tools/planner")} />}>
               {t("guides.openPlanner")}
             </Button>
           </div>
-        ) : (
-          <ul className={list}>
-            {collections.map((c) => (
-              <CollectionBlock key={c.id} name={c.name} guides={c.guides} />
-            ))}
-            {guides
-              .filter((g) => !g.collection && match(g))
-              .map((g) => (
-                <GuideRow key={g.id} guide={g} />
-              ))}
-          </ul>
         )}
         <p className="text-muted-foreground text-xs">{t("transfer.hint")}</p>
       </section>
@@ -409,20 +492,6 @@ export function GuidesPage() {
           ))}
         </div>
       </section>
-
-      {match(mainWalkthrough) && !activeGuides.includes(mainWalkthrough.id) && (
-        <section aria-labelledby="guides-walkthrough" className="flex flex-col gap-2">
-          <h2 id="guides-walkthrough" className={heading}>
-            {t("guides.builtin")}
-          </h2>
-          <ul className={list}>
-            <GuideRow
-              guide={mainWalkthrough}
-              icon={<BookOpenIcon className="text-muted-foreground size-4 shrink-0" aria-hidden />}
-            />
-          </ul>
-        </section>
-      )}
     </Gate>
   );
 }

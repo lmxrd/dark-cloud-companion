@@ -1,6 +1,7 @@
 // Chapters, sections and everything that can be ticked off, in the shapes the dashboard, guides and
 // trackers use. Built from the game data exported from drizzle/game.db (`@/lib/gamedata`).
 import { collectables, core, names, type Reward } from "@/lib/gamedata";
+import type { DbKind } from "@/lib/db/routes";
 import { tick } from "@/lib/gamedata/ticks";
 
 export const CHECKLIST_CATEGORIES = [
@@ -13,6 +14,23 @@ export const CHECKLIST_CATEGORIES = [
   "badge",
 ] as const;
 export type ChecklistCategory = (typeof CHECKLIST_CATEGORIES)[number];
+
+/**
+ * What a card of the walkthrough lists, in the order the cards of one section come: recruits
+ * first (Georama goals need them as residents), then Georama goals (photos are often of what was
+ * built), photos with the inventions they make possible, power-ups and monster badges.
+ */
+export const ITEM_GROUPS = ["recruiting", "georama", "photos", "powerups", "badges"] as const;
+export type ItemGroup = (typeof ITEM_GROUPS)[number];
+export const ITEM_GROUP_OF: Record<ChecklistCategory, ItemGroup> = {
+  scoop: "photos",
+  idea: "photos",
+  invention: "photos",
+  georama: "georama",
+  powerup: "powerups",
+  recruit: "recruiting",
+  badge: "badges",
+};
 
 /** A recipe ingredient: a photo, by id and name. */
 export interface RecipePart {
@@ -39,11 +57,19 @@ export interface ChecklistItem {
   recipe?: RecipePart[];
   /** Where exactly, or what it takes. */
   notes?: string[];
+  /** Filed under a dungeon floor or boss fight, but only to be had once it is cleared. */
+  after?: true;
+  /** The thing's own page in the database: the photo, invention, item, person, part or class. */
+  page?: { kind: DbKind; id: string };
+  /** The town it is in, when its first note is that town's name. */
+  townId?: string;
+  /** A recruit: the person, for their page and what recruiting them takes. */
+  npcId?: string;
   /** Georama goals that ask for a number of one part (for the shopping list). */
   georamaPart?: { name: string; qty: number };
 }
 
-export type SectionKind = "story" | "interlude" | "dungeon" | "boss";
+export type SectionKind = (typeof core.sections)[number]["type"];
 export type ClearGoal = NonNullable<(typeof core.sections)[number]["medalClearGoal"]>;
 
 export interface Section {
@@ -75,6 +101,8 @@ export interface Chapter {
   /** Chapter 8 opens after the main ending. */
   phase: "main" | "postgame";
   sectionIds: string[];
+  /** What is good to know before playing it: glitches, and chances that come once. */
+  notes?: string[];
 }
 
 export const POSTGAME_CHAPTER = 8;
@@ -107,6 +135,7 @@ export const chapters: Chapter[] = core.chapters.map((c) => ({
   title: c.title,
   phase: c.number === POSTGAME_CHAPTER ? "postgame" : "main",
   sectionIds: sections.filter((s) => s.chapterId === chapterKey(c.number)).map((s) => s.id),
+  ...(c.notes?.length ? { notes: c.notes } : {}),
 }));
 
 // ---------- checklist ----------
@@ -132,6 +161,8 @@ const photoItems: ChecklistItem[] = collectables.photos.map((p) => ({
   chapterId: chapterKey(p.chapterNumber),
   category: p.type,
   name: p.name,
+  page: { kind: "photo", id: p.id },
+  ...(p.townId ? { townId: p.townId } : {}),
   missable: !!p.missable,
   postgame: p.chapterNumber === POSTGAME_CHAPTER,
   ...(p.ghost ? { ghost: true } : {}),
@@ -144,6 +175,7 @@ const inventionItems: ChecklistItem[] = collectables.inventions.map((i) => ({
   chapterId: chapterKey(i.chapterNumber),
   category: "invention",
   name: i.name,
+  page: { kind: "invention", id: i.id },
   missable: !!i.missable,
   postgame: i.chapterNumber === POSTGAME_CHAPTER,
   ...placed(i),
@@ -159,6 +191,8 @@ const pickupItems: ChecklistItem[] = collectables.pickups.map((p) => ({
   chapterId: chapterKey(p.chapterNumber),
   category: "powerup",
   name: (p.quantity > 1 ? `${p.quantity}× ` : "") + names.items[p.itemId],
+  page: { kind: "item", id: p.itemId },
+  ...(p.townId ? { townId: p.townId } : {}),
   missable: !!p.missable,
   postgame: p.chapterNumber === POSTGAME_CHAPTER,
   ...(p.sectionId
@@ -174,6 +208,8 @@ const recruitItems: ChecklistItem[] = collectables.recruits.map((r) => ({
   chapterId: chapterKey(r.chapterNumber),
   category: "recruit",
   name: names.npcs[r.npcId],
+  npcId: r.npcId,
+  page: { kind: "npc", id: r.npcId },
   missable: !!r.missable,
   postgame: r.chapterNumber === POSTGAME_CHAPTER,
   ...placed(r),
@@ -184,22 +220,39 @@ const recruitItems: ChecklistItem[] = collectables.recruits.map((r) => ({
  * task without goals (Moon Flower Palace) is ticked itself. */
 const georamaItems: ChecklistItem[] = collectables.georamaTasks.flatMap((task) => {
   const chapter = townChapter.get(task.townId) ?? 1;
+  // A goal is listed with the story event that fulfils it, or where its requirement is found (the
+  // Geostone's floor, the recruit); the rest where building the town starts.
+  const start = core.towns.find((t) => t.id === task.townId)?.georamaSectionId;
   const base = {
     chapterId: chapterKey(chapter),
     category: "georama" as const,
     missable: false,
     postgame: chapter === POSTGAME_CHAPTER,
+    ...(start ? { sectionId: start } : {}),
   };
   const goals = task.goals.filter((g) => g.type !== "task-completed");
   if (!goals.length)
     return [
-      { ...base, id: tick.georamaTask(task.id), name: task.name, notes: [`${task.percent}%`] },
+      {
+        ...base,
+        ...(task.foundSectionId ? { sectionId: task.foundSectionId } : {}),
+        id: tick.georamaTask(task.id),
+        name: task.name,
+        notes: [`${task.percent}%`],
+      },
     ];
   return goals.map((g) => ({
     ...base,
     id: tick.georamaGoal(g.id),
     name: g.name,
     notes: [task.name],
+    // The part it asks for, or else the person.
+    ...(g.georamaPartId
+      ? { page: { kind: "georamaPart" as const, id: g.georamaPartId } }
+      : g.npcId
+        ? { page: { kind: "npc" as const, id: g.npcId } }
+        : {}),
+    ...(g.sectionId || g.foundSectionId ? { sectionId: g.sectionId ?? g.foundSectionId } : {}),
     ...(g.georamaPartId && g.quantity
       ? { georamaPart: { name: names.georamaParts[g.georamaPartId], qty: g.quantity } }
       : {}),
@@ -211,11 +264,23 @@ const badgeItems: ChecklistItem[] = collectables.monsterClasses.map((c) => ({
   chapterId: chapterKey(c.chapterNumber),
   category: "badge",
   name: c.badgeName,
+  page: { kind: "monsterClass", id: c.id },
   missable: !!c.missable,
   postgame: c.chapterNumber === POSTGAME_CHAPTER,
   ...placed(c),
   ...notesOf(c.notes),
 }));
+
+// Of what is filed under a dungeon floor or boss fight, this is there for the taking during it: a
+// scoop of one of its enemies, a photo that can be lost or has no town (it is in the dungeon), and
+// a monster badge (earned from an enemy there). The rest comes once the floor is cleared.
+const floorIds = new Set(sections.filter((s) => s.kind !== "story").map((s) => s.id));
+const duringFloor = new Set([
+  ...collectables.photos
+    .filter((p) => p.enemyId || p.missable || p.onlyChance || (p.type === "idea" && !p.townId))
+    .map((p) => tick.photo(p.id)),
+  ...collectables.monsterClasses.map((c) => tick.badge(c.id)),
+]);
 
 export const checklist: ChecklistItem[] = [
   ...photoItems,
@@ -224,7 +289,9 @@ export const checklist: ChecklistItem[] = [
   ...recruitItems,
   ...georamaItems,
   ...badgeItems,
-];
+].map((i) =>
+  i.sectionId && floorIds.has(i.sectionId) && !duringFloor.has(i.id) ? { ...i, after: true } : i,
+);
 
 export const chapterById = new Map(chapters.map((c) => [c.id, c]));
 export const sectionById = new Map(sections.map((s) => [s.id, s]));

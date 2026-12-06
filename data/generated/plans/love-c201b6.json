@@ -38,7 +38,7 @@
         "title": "Magic Brassard",
         "notes": "Grind about 106 ABS more than the story gives by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "magic-brassard",
@@ -179,7 +179,7 @@
         "title": "Magic Brassard → Bandit Brassard",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "bandit-brassard"
@@ -382,7 +382,7 @@
         "title": "Thorn Armlet",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "build": {
           "weaponId": "thorn-armlet",
@@ -420,7 +420,7 @@
         "title": "Thorn Armlet → Pocklekul",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "buildUp": {
           "weaponId": "pocklekul"
@@ -431,7 +431,7 @@
         "title": "Pocklekul",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "pocklekul",
@@ -453,18 +453,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 15
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
                         "name": "Sturdy Cloth",
-                        "count": 2
+                        "count": 25
                       }
                     ]
                   }
@@ -487,13 +477,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 23
+                        "name": "Flour",
+                        "count": 19
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 4
+                        "name": "Scrap of Metal",
+                        "count": 5
                       }
                     ]
                   }
@@ -508,7 +498,7 @@
         "title": "Pocklekul → Athena's Armlet",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "buildUp": {
           "weaponId": "athenas-armlet"
@@ -519,7 +509,7 @@
         "title": "Athena's Armlet",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "athenas-armlet",
@@ -842,7 +832,7 @@
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 25
+                        "count": 27
                       }
                     ]
                   }
@@ -869,33 +859,13 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
                         "name": "Rolling Log",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 1
+                        "count": 9
                       },
                       {
                         "kind": "item",
                         "name": "Gunpowder",
-                        "count": 1
+                        "count": 6
                       }
                     ]
                   }
@@ -919,16 +889,16 @@
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 16
+                        "count": 18
                       },
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 5
+                        "count": 3
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
+                        "name": "Glass Material",
                         "count": 1
                       }
                     ]
@@ -952,18 +922,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
                         "name": "Sturdy Cloth",
-                        "count": 2
+                        "count": 6
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Flour",
+                        "count": 5
                       }
                     ]
                   }

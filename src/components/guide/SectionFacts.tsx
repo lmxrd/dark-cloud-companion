@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
+import { ChevronDownIcon, KeyRoundIcon } from "lucide-react";
 import { cn } from "cn";
+import { Ref } from "@/components/db/kit";
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "@/i18n";
+import { dbHref, type DbKind } from "@/lib/db/routes";
 import { collectables, names } from "@/lib/gamedata";
 import { useChapterDetail } from "@/lib/gamedata/useChapterDetail";
 import type { medalItems, Section } from "@/lib/data";
@@ -36,8 +38,34 @@ export function SectionFacts({
   const bosses = enemies.filter((e) => e.type === "boss" || e.type === "sub-boss");
   const totals = detail && detail.totals.abs + detail.totals.gilda > 0 ? detail.totals : undefined;
   const hasFacts = section.kind === "dungeon" || section.kind === "boss" || recruits.length > 0;
-  const enemyText = (list: typeof enemies) =>
-    list.map((e) => `${names.enemies[e.enemyId]}${e.carriesKey ? "*" : ""} ×${e.count}`).join(", ");
+  /** Things by name, each a link to its page, with commas between. */
+  const linked = (ids: string[], kind: DbKind, name: Record<string, string>) =>
+    ids.map((id, i) => (
+      <Fragment key={id}>
+        {i > 0 && ", "}
+        <Ref href={dbHref(kind, id)}>{name[id]}</Ref>
+      </Fragment>
+    ));
+  /** The words of a sentence before and after the list it names ("Recruit: {names}"). */
+  const around = (key: "section.materials" | "section.recruits", slot: string) =>
+    t(key, { [slot]: "\n" } as never).split("\n");
+  /** The enemies by name, each a link to its bestiary page, with a key by the one that carries it. */
+  const enemyList = (list: typeof enemies, counts = true) =>
+    list.map((e, i) => (
+      <Fragment key={e.enemyId}>
+        {i > 0 && ", "}
+        <Ref href={dbHref("enemy", e.enemyId)}>{names.enemies[e.enemyId]}</Ref>
+        {counts && e.carriesKey && (
+          <span
+            title={t("section.carriesKey")}
+            className="text-foreground ml-1 inline-flex align-[-2px]"
+          >
+            <KeyRoundIcon className="size-3.5" aria-label={t("section.carriesKey")} />
+          </span>
+        )}
+        {counts && ` ×${e.count}`}
+      </Fragment>
+    ));
   const summary = detail
     ? [
         totals && t("section.totals", { abs: totals.abs, gilda: totals.gilda }),
@@ -125,45 +153,48 @@ export function SectionFacts({
               {!detail && <p>{t("section.loading")}</p>}
               {bosses.length > 0 && (
                 <p>
-                  {t("section.boss", {
-                    name: bosses.map((b) => names.enemies[b.enemyId]).join(", "),
-                  })}
+                  {t("section.bossLabel")}: {enemyList(bosses, false)}
                 </p>
               )}
               {(totals || section.hasGeostone) && (
                 <p>
                   {totals ? t("section.totals", { abs: totals.abs, gilda: totals.gilda }) : ""}
-                  {section.hasGeostone
-                    ? `${totals ? " · " : ""}${t("section.geostone")}${
-                        detail?.geostoneParts.length
-                          ? `: ${detail.geostoneParts.map((p) => names.georamaParts[p]).join(", ")}`
-                          : ""
-                      }`
-                    : ""}
+                  {section.hasGeostone && (
+                    <>
+                      {totals ? " · " : ""}
+                      {t("section.geostone")}
+                      {detail?.geostoneParts.length ? ": " : ""}
+                      {linked(detail?.geostoneParts ?? [], "georamaPart", names.georamaParts)}
+                    </>
+                  )}
                 </p>
               )}
               {enemies.some((e) => !e.starArea) && (
                 <p>
-                  {t("section.enemies")}: {enemyText(enemies.filter((e) => !e.starArea))}
+                  {t("section.enemies")}: {enemyList(enemies.filter((e) => !e.starArea))}
                 </p>
               )}
               {enemies.some((e) => e.starArea) && (
                 <p>
-                  {t("section.starArea")}: {enemyText(enemies.filter((e) => e.starArea))}
+                  {t("section.starArea")}: {enemyList(enemies.filter((e) => e.starArea))}
                 </p>
               )}
               {detail && detail.georamaItems.length > 0 && (
                 <p>
-                  {t("section.materials", {
-                    items: detail.georamaItems.map((i) => names.items[i]).join(", "),
-                  })}
+                  {around("section.materials", "items")[0]}
+                  {linked(detail.georamaItems, "item", names.items)}
+                  {around("section.materials", "items")[1]}
                 </p>
               )}
               {recruits.length > 0 && (
                 <p>
-                  {t("section.recruits", {
-                    names: recruits.map((r) => names.npcs[r.npcId]).join(", "),
-                  })}
+                  {around("section.recruits", "names")[0]}
+                  {linked(
+                    recruits.map((r) => r.npcId),
+                    "npc",
+                    names.npcs,
+                  )}
+                  {around("section.recruits", "names")[1]}
                 </p>
               )}
             </div>

@@ -39,6 +39,8 @@ export async function planOne(
   warmStart?: SavedSolution,
   /** Where to cut the route into parts (one of `cutLayouts`); none: one solve. */
   cuts?: number[],
+  /** `split: false` leaves the guide as the solver gave it: a work step a stage (for tests). */
+  { split = true }: { split?: boolean } = {},
 ): Promise<{ guide: Guide; log: string; result: PlanResult }> {
   const target = getWeapon(spec.targetId);
   const maxChapter = spec.maxChapter;
@@ -100,6 +102,9 @@ export async function planOne(
     grind ? `${grind.toLocaleString("en")} ABS to grind` : "no ABS grinding",
     ...(farm ? [`${farm.toLocaleString("en")} gilda to farm`] : []),
   ].join(" · ");
+  // Gilda max is outside the story: everything is unlocked, as in chapter 8, so every step is a
+  // chapter 8 step (the description still says what the story would have paid by then).
+  const outside = spec.flow !== "progression" && !!spec.anyGilda && maxChapter === 8;
   const guide = guideSchema.parse(
     planResultToGuide({
       id: spec.id,
@@ -111,15 +116,23 @@ export async function planOne(
       spBonus: spec.spBonus,
       acquire: result.acquire,
       createdAt: 0,
-      placement,
+      ...(outside ? { chapter: 8 } : { placement }),
       prepareSpheres: !!spec.prepareSpheres,
       ...(spec.flow === "progression"
         ? {
             tidySpheres: true,
-            splitEarly: {
-              absGrindShare: spec.progression.absGrindShare ?? spec.progression.grindShare,
-              gildaGrindShare: spec.progression.gildaGrindShare ?? spec.progression.grindShare,
-            },
+            ...(split
+              ? {
+                  splitEarly: {
+                    absGrindShare: spec.progression.absGrindShare ?? spec.progression.grindShare,
+                    gildaGrindShare:
+                      spec.progression.gildaGrindShare ?? spec.progression.grindShare,
+                    ...(spec.progression.coinsFrom
+                      ? { coinsFrom: spec.progression.coinsFrom }
+                      : {}),
+                  },
+                }
+              : {}),
           }
         : {}),
     }),

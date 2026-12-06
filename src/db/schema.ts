@@ -123,6 +123,11 @@ export const chapters = sqliteTable(
     number: integer().primaryKey(),
     /** Chapter title as the game shows it ("To the Outside World"). */
     title: text().notNull(),
+    /**
+     * What is good to know before playing the chapter, as short facts: glitches, and chances that
+     * come once.
+     */
+    notes: text({ mode: "json" }).$type<string[]>(),
   },
   (t) => [inRange("chapters_number", t.number, 1, 8)],
 );
@@ -147,6 +152,8 @@ export const towns = sqliteTable(
     presentTownId: text().references((): AnySQLiteColumn => towns.id),
     /** Whether it can be rebuilt with georama. */
     hasGeorama: bool().notNull().default(false),
+    /** The point in the story where building it starts; its georama goals are listed there. */
+    georamaSectionId: text().references((): AnySQLiteColumn => sections.id),
     /** Story order: the order the towns open in. */
     position: integer().notNull(),
   },
@@ -180,7 +187,12 @@ export const dungeons = sqliteTable(
   (t) => [slugCheck("dungeons_id", t.id)],
 );
 
-export const SECTION_TYPES = ["story", "dungeon", "boss", "interlude"] as const;
+/**
+ * What kind of part of a chapter a section is: a dungeon floor, a boss fight, or a point in the
+ * story between them. What is collected at such a point says what it is about (see `ITEM_GROUPS`
+ * in src/lib/data.ts), so it has no kinds of its own.
+ */
+export const SECTION_TYPES = ["story", "dungeon", "boss"] as const;
 export const CLEAR_GOALS = [
   "items-only",
   "ridepod-only",
@@ -199,7 +211,7 @@ export const CLEAR_GOALS = [
 export const RESTRICTIONS = ["white-seal", "blue-seal", "red-seal"] as const;
 
 /**
- * A part of a chapter in play order: a dungeon floor, a boss fight, a story beat or an interlude.
+ * A part of a chapter in play order: a dungeon floor, a boss fight or a point in the story.
  * Collectables say which section they are found in.
  */
 export const sections = sqliteTable(
@@ -211,7 +223,7 @@ export const sections = sqliteTable(
     chapterNumber: integer()
       .notNull()
       .references(() => chapters.number),
-    /** The dungeon it is a floor of; NULL for story beats and interludes in town. */
+    /** The dungeon it is a floor of; NULL for points in the story. */
     dungeonId: text().references(() => dungeons.id),
     /** Play order within the chapter. */
     position: integer().notNull(),
@@ -926,6 +938,8 @@ export const georamaTasks = sqliteTable(
     percent: integer().notNull(),
     /** Order in the town's task list in the game. */
     position: integer().notNull(),
+    /** The dungeon floor whose Geostone reveals the task in the game's list of requirements. */
+    revealedSectionId: text().references(() => sections.id),
   },
   (t) => [inRange("georama_tasks_percent", t.percent, 1, 100)],
 );
@@ -959,6 +973,8 @@ export const georamaGoals = sqliteTable(
       .references(() => georamaTasks.id),
     /** The goal as the game shows it. */
     name: text().notNull(),
+    /** The dungeon floor whose Geostone reveals the goal itself, when one names it. */
+    revealedSectionId: text().references(() => sections.id),
     /** What kind of condition it is; decides which of the columns below are set. */
     type: text({ enum: GEORAMA_GOAL_TYPES }).notNull(),
     /** parts-placed: the part to place; npc-resides / residents: the part they must live in, if any. */

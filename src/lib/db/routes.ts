@@ -55,7 +55,7 @@ export const dbHref = (kind: DbKind, id: string | number) =>
 export const monsterFormHref = (classId: string, formId: string) =>
   `${dbHref("monsterClass", classId)}/${encodeURIComponent(formId)}`;
 
-/** Section types that have a floor page; story scenes and interludes link to their chapter. */
+/** Section types that have a floor page; the other sections link to their chapter. */
 export const FLOOR_TYPES = ["dungeon", "boss"] as const;
 
 /** A section's page: its floor page, or the chapter it belongs to. */

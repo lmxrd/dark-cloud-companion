@@ -127,6 +127,7 @@ export const en = {
   "chapter.progress": "{done} / {total}",
   "chapter.postgameShort": "PG",
   "chapter.search": "Search this chapter",
+  "chapter.goodToKnow": "Good to know",
   "view.facts": "Section facts",
   "view.hideDone": "Hide completed",
   "view.hidePostgame": "Hide post-game",
@@ -170,7 +171,6 @@ export const en = {
   "section.geostone": "Geostone",
   "section.kind.dungeon": "Dungeon",
   "section.kind.boss": "Boss",
-  "section.kind.interlude": "Interlude",
   "section.kind.story": "Story",
 
   "settings.title": "Settings",
@@ -271,6 +271,8 @@ export const en = {
   "shopping.madeToast": "{name} made.",
   "shopping.madeTicked": "{name} made and ticked on the dashboard.",
   "shopping.undo": "Undo",
+  "shopping.clear": "Clear list",
+  "shopping.cleared": "Shopping list cleared.",
   "shopping.remove": "Remove {name}",
   "shopping.stepsCount": "{n} build steps",
   "shopping.inventionChapter": "Invention · chapter {n}",
@@ -308,6 +310,7 @@ export const en = {
   "shopping.addNamed": "Add {name} to shopping list",
   "shopping.addMaterials": "Materials to list",
   "shopping.addRemaining": "Add remaining steps to list",
+  "shopping.addStepItems": "Items to list",
   "shopping.addSphereMaterials": "Sphere materials to list",
   "shopping.addSphereMaterialsAll": "Materials for all of them to list",
   "shopping.saveAndAdd": "Save and add to shopping list",
@@ -417,6 +420,11 @@ export const en = {
   "planner.story": "Follow the story",
   "planner.storyHint":
     "Like the built-in guides: each step in the earliest chapter it can be done, within the ABS and gilda the story has given by then, with spheres instead of over-levelling.",
+  "planner.fromChapter": "Start the plan in",
+  "planner.fromChapter.start": "The beginning",
+  "planner.fromChapterHint":
+    "For a weapon you start on part-way through the game: nothing is planned before that chapter, and the plan only counts on the ABS and gilda the story gives from then on.",
+  "planner.fromChapterShort": "from chapter {n}",
   "planner.solveTime": "Solve time",
   "planner.solveTime.quick": "Quick ({n} s per route)",
   "planner.solveTime.thorough": "Thorough ({n} s per route)",
@@ -624,6 +632,14 @@ export const en = {
   "step.progress": "{done} / {total}",
   "step.carried": "Carried over from chapter {n}",
   "step.since": "Can be done since chapter {n}",
+  "step.kind.synth": "Synth",
+  "step.kind.buildUp": "Build-up",
+  "step.kind.prepare": "Prepare",
+  "step.group.photos": "Photos",
+  "step.group.georama": "Georama",
+  "step.group.powerups": "Power-ups",
+  "step.group.recruiting": "Recruiting",
+  "step.group.badges": "Monster badges",
   "combined.intro":
     "Following several weapons at once? Each plan is made as if it had the story's ABS and gilda to itself. Pick the plans to follow together and how much grinding you accept, and see what the story pays for chapter by chapter. Saving makes a copy of each plan with its steps in those chapters.",
   "combined.pick": "Plans to combine",
@@ -658,10 +674,13 @@ export const en = {
   "combined.name": "Combined: {weapons}",
   "combined.nameLabel": "Name of the collection",
   "combined.saveHint":
-    "Saving adds these plans to My guides as one collection. Switch it on there to follow it on the dashboard. To change it later, combine again.",
+    "Saving adds these plans to My guides as one collection. A plan of yours that is on the dashboard is replaced there by its copy; switch the rest on under My guides. To fit them again later, choose Combine again on the collection.",
   "combined.save": "Save as a collection",
+  "combined.replace": "Save in its place",
+  "combined.replaceHint":
+    "Saving puts these plans in the place of the collection they came from, with your progress and its place on the dashboard.",
+  "combined.again": "Combine again",
   "combined.open": "Fit these plans together",
-  "combined.badge": "Combined",
   "combined.count": "Combined plan · {n} plans",
   "combined.switch": "Show all on dashboard: {name}",
   "combined.delete": "Delete the collection",
@@ -678,6 +697,8 @@ export const en = {
   "step.problems": "Problems with this step",
   "step.markDone": "Mark step as done",
   "section.boss": "Boss: {name}",
+  "section.bossLabel": "Boss",
+  "section.carriesKey": "Carries the key",
   "section.recruits": "Recruit: {names}",
   "section.materials": "Georama materials: {items}",
   "section.starArea": "Star Key area",
@@ -700,7 +721,7 @@ export const en = {
     "every chapter, and how far along each one is. With weapon plans on, it also shows what they cost together against what the story pays.",
   "help.track.view.byGuide": "one guide at a time, step by step.",
   "help.track.p2":
-    "The dashboard shows the guides that are switched on. The main walkthrough is on from the start; switch others on or off on the Guides page.",
+    "The dashboard shows the guides that are switched on. The main walkthrough is on from the start; switch others on or off on the Guides page, and move them up or down there to change their order on the dashboard.",
   "help.track.shot":
     "The dashboard's current chapter, with its checklist and the sections of the chapter.",
   "help.track.link": "Open the dashboard",
@@ -734,14 +755,14 @@ export const en = {
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
-    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides.",
+    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To fit a collection again later (after ticking steps off, or with other grinding), open its menu under My guides and choose Combine again: the result takes the old collection's place.",
   "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",
   "help.own.plannerLabel": "The Planner",
   "help.own.editorLabel": "The editor",
   "help.own.planner":
-    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. With Follow the story, each step is placed in the earliest chapter it can be done. Save as guide puts the result under My guides.",
+    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. With Follow the story, each step is placed in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter the plan starts in, and it counts only on what the story gives from then on. Save as guide puts the result under My guides.",
   "help.own.editor":
     "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it.",
   "help.own.sharing":
@@ -754,7 +775,7 @@ export const en = {
   "help.shopping.step2":
     "The list shows what to buy, grouped so you visit as few shops as possible. Mark what you already have.",
   "help.shopping.step3":
-    "When a thing is made, mark it as made: that uses up its items and ticks it off on the dashboard.",
+    "When a thing is made, mark it as made: that uses up its items and ticks it off on the dashboard. Clear list starts over: it empties the list and sets every item count back to none (Undo brings it back).",
   "help.shopping.link": "Open the shopping list",
   "help.lookup.title": "Look things up",
   "help.lookup.databaseLabel": "The Database",
@@ -788,7 +809,9 @@ export const en = {
     "Dark Chronicles Companion is an unofficial fan project for Dark Chronicles (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
   "about.dataTitle": "Where the data comes from",
   "about.data":
-    "The checklists, section facts, item and Georama tables are structured facts (names, numbers, recipes, locations) gathered from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon, build-up and spectrumize data comes from the Weapon FAQ v3.1 by JungleJim, cross-checked against the walkthrough's own weapon list. None of the guides' prose is reproduced; walkthrough text in the app is written by you.",
+    "The game data in this app comes from two fan guides. The checklists, floor details, items and Georama requirements are from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon stats, build-ups and spectrumizing are from the Weapon FAQ v3.1 by JungleJim.",
+  "about.dataFacts":
+    "Only facts are taken from them: names, numbers, recipes and locations. None of their text is copied. The short notes in the app are written for it, and any guide text is your own.",
   "about.thanks": "Thank you to both authors for the years of work that made this possible.",
   "about.optimiserTitle": "The weapon planner",
   "about.optimiser":
@@ -872,7 +895,7 @@ export const en = {
   "planner.step.cost": "This step costs {abs} ABS and {gilda} gilda",
   "guides.title": "Guides",
   "guides.intro":
-    "Switch guides on to see their steps on the dashboard. The main walkthrough is on by default; start a weapon build to get your own copy of it, alongside the guides you make yourself.",
+    "Switch guides on to see their steps on the dashboard, in the order they have here. The main walkthrough is on by default; start a weapon build to get your own copy of it, alongside the guides you make yourself.",
   "guides.custom": "My guides",
   "guides.customEmpty": "Start one of the weapon builds below, or build a weapon in the Planner.",
   "guides.start": "Start this plan",
@@ -888,11 +911,8 @@ export const en = {
   "guides.deleteConfirm": "Delete this guide and its progress?",
   "guides.new": "New guide",
   "guides.search": "Search guides",
-  "guides.onDashboard": "On the dashboard",
-  "guides.noneOn": "No guides are switched on.",
   "guides.openPlanner": "Open the Planner",
   "guides.weaponBuilds": "Weapon builds",
-  "guides.builtin": "Built-in guides",
   "guides.open": "Open",
   "guides.delete": "Delete",
   "guides.notFound": "Guide not found in this profile.",
@@ -930,6 +950,7 @@ export const en = {
   "planner.step.make": "Make one {weapon} +{level}",
   "planner.step.makeCount": "Make {count}× {weapon} +{level}",
   "planner.step.synths": "Items to synth",
+  "planner.step.items": "Synth straight onto {weapon} ({sp} SP):",
   "planner.step.stats": "Stats after this stage",
   "planner.step.acquire": "Get {weapon}",
   "planner.acquire.shop": "buy at {shop} for {price} gilda",
@@ -946,6 +967,7 @@ export const en = {
   "stat.short.be": "Be",
   "stat.short.sc": "Sc",
   "stat.short.du": "Du",
+  "stat.du": "Durability",
   "stat.at": "Attack",
   "stat.fl": "Flame",
   "stat.ch": "Chill",

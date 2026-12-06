@@ -27,7 +27,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
+import { ChapterNotes } from "@/components/chapter/ChapterNotes";
 import { chapterById } from "@/lib/data";
+import { MAIN_GUIDE_ID } from "@/lib/guide/types";
 import { findGuide, isCataloguePlan, newerPlan } from "@/lib/guide/builtin";
 import { duplicateGuide, groupByChapter } from "@/lib/guide/ops";
 import { isStepDone, stepsProgress } from "@/lib/guide/progress";
@@ -394,6 +396,9 @@ export function GuideViewPage() {
                   </span>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="flex flex-col gap-2 pt-2">
+                  {guide.id === MAIN_GUIDE_ID && chapterId && !needle && (
+                    <ChapterNotes chapterId={chapterId} />
+                  )}
                   {placed.map(({ step, index }) => (
                     <div key={step.id} id={stepAnchor(step.id)} className="scroll-mt-20">
                       <StepCard

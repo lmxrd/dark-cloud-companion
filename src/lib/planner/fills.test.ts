@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { STAT_KEYS, type StatKey, type Stats } from "@/lib/schemas";
 import { SPECTRUMIZE_KEEP, sphereFromWeapon } from "@/lib/weapons/mechanics";
-import { packFills, type FillItem } from "./fills";
+import { ACROSS_ORDERS, packAcross, packFills, type FillItem } from "./fills";
 
 const stats = (v: Partial<Stats> = {}): Stats =>
   ({ ...Object.fromEntries(STAT_KEYS.map((k) => [k, 0])), ...v }) as Stats;
@@ -166,5 +166,63 @@ describe("packFills against the game's rules", () => {
           where,
         ).toBeLessThanOrEqual(sp);
     }
+  });
+});
+
+describe("sharing out a batch", () => {
+  // Three copies with 20 SP whose Flame cap takes 6 Gunpowder each: 17 Gunpowder can't gather
+  // one copy at a time and leave a remainder that fits, so every copy gets the same share.
+  const capped = stats({ fl: 12, li: 100, cy: 100 });
+  const batch = [
+    item("Gunpowder", "fl", 17),
+    item("Scrap of Metal", "li", 25),
+    item("Bundle of Hay", "cy", 7),
+  ];
+
+  test("is the same whatever order the batch comes in", () => {
+    const a = text(packFills(3, 20, capped, batch));
+    const b = text(packFills(3, 20, capped, [...batch].reverse()));
+    expect(b).toEqual(a);
+  });
+});
+
+describe("packAcross", () => {
+  const holders = [
+    { sp: 18, room: stats({ fl: 16, li: 16, cy: 16, ex: 100 }) },
+    { sp: 30, room: stats({ fl: 100, li: 100, cy: 100, ex: 100 }) },
+  ];
+  const items = [
+    item("Gunpowder", "fl", 12),
+    item("Scrap of Metal", "li", 12),
+    item("Bundle of Hay", "cy", 8),
+    item("Flour", "ex", 10),
+  ];
+
+  test("puts each material whole into one side weapon where it can", () => {
+    const fills = packAcross(holders, items)!;
+    // Every unit is placed, within each side weapon's SP and caps.
+    for (const it of items)
+      expect(
+        fills.reduce((n, f) => n + (f.get(it.name) ?? 0), 0),
+        it.name,
+      ).toBe(it.count);
+    fills.forEach((f, i) => {
+      expect([...f.values()].reduce((n, c) => n + c, 0)).toBeLessThanOrEqual(holders[i].sp);
+      for (const it of items)
+        for (const [k, g] of Object.entries(it.gains))
+          expect((f.get(it.name) ?? 0) * g).toBeLessThanOrEqual(holders[i].room[k as StatKey]);
+    });
+    // No material is in both side weapons unless a cap or the SP forces it: here none is.
+    for (const it of items) expect(fills.filter((f) => f.has(it.name)).length, it.name).toBe(1);
+  });
+
+  test("an order either shares out the whole batch or says it can't", () => {
+    const done = ACROSS_ORDERS.flatMap((order) => packAcross(holders, items, order) ?? []);
+    // (Putting whole items in the roomiest side weapon first leaves no room under the small one's caps.)
+    expect(done.length).toBeGreaterThan(0);
+    expect(done.length % holders.length).toBe(0);
+    const units = done.reduce((n, f) => n + [...f.values()].reduce((a, c) => a + c, 0), 0);
+    expect(units).toBe((done.length / holders.length) * 42);
+    expect(packAcross(holders, [item("Gunpowder", "fl", 200)])).toBeUndefined();
   });
 });

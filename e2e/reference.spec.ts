@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { builtinPlan, startWeapon } from "./plans";
-import { go, targetPicker } from "./helpers";
+import { go, reload, targetPicker } from "./helpers";
 
 test.describe("reference pages", () => {
   test("items can be filtered by buyable / found-only", async ({ page }) => {
@@ -13,7 +13,7 @@ test.describe("reference pages", () => {
     await expect(page.getByText("Gunpowder", { exact: true })).toBeVisible();
     await expect(page.getByText("Moon Stone", { exact: true })).toHaveCount(0);
     // The filter is in the URL, so it survives a reload.
-    await page.reload();
+    await reload(page);
     await expect(filter.getByRole("button", { name: "Buyable" })).toHaveAttribute(
       "aria-pressed",
       "true",

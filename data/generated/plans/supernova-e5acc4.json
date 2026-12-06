@@ -37,8 +37,7 @@
         "id": "classic-gun+9",
         "title": "Classic Gun",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "missing-gem-dealer",
+        "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "classic-gun",
@@ -56,8 +55,7 @@
         "id": "to-trumpet-gun",
         "title": "Classic Gun → Trumpet Gun",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "missing-gem-dealer",
+        "chapterId": "8",
         "entries": [],
         "buildUp": {
           "weaponId": "trumpet-gun"
@@ -68,7 +66,6 @@
         "title": "Trumpet Gun",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "anxiety",
         "entries": [],
         "build": {
           "weaponId": "trumpet-gun",
@@ -87,7 +84,6 @@
         "title": "Trumpet Gun → Bell Trigger",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "anxiety",
         "entries": [],
         "buildUp": {
           "weaponId": "bell-trigger"
@@ -96,9 +92,8 @@
       {
         "id": "bell-trigger+3",
         "title": "Bell Trigger",
-        "notes": "Farm about 51,113 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "bell-trigger",
@@ -117,7 +112,6 @@
         "title": "Bell Trigger → Magic Gun",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "magic-gun"
@@ -126,9 +120,8 @@
       {
         "id": "magic-gun+3",
         "title": "Magic Gun",
-        "notes": "Farm about 40,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "magic-gun",
@@ -152,7 +145,6 @@
         "title": "Magic Gun → Question Shooter",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "question-shooter"
@@ -161,9 +153,8 @@
       {
         "id": "question-shooter+2",
         "title": "Question Shooter",
-        "notes": "Farm about 330,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "question-shooter",
@@ -182,7 +173,6 @@
         "title": "Question Shooter → Steal Gun",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "steal-gun"
@@ -191,9 +181,8 @@
       {
         "id": "steal-gun+2",
         "title": "Steal Gun",
-        "notes": "Farm about 160,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "steal-gun",
@@ -217,7 +206,6 @@
         "title": "Steal Gun → Supernova",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "supernova"
@@ -226,9 +214,8 @@
       {
         "id": "supernova+0",
         "title": "Supernova",
-        "notes": "Farm about 865,490 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "supernova",

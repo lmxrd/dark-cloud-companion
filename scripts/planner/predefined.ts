@@ -18,7 +18,10 @@
 // and the committed plan are compared (plan-score.ts: valid, then for story plans the least story
 // cost, then earliest finish, least effort, least ABS, earliest pace, least gilda) and the
 // committed file only changes when a run is better.
-// The runs are spread over parallel worker processes (the script runs itself with --worker).
+// The runs wait in one queue and are solved in parallel worker processes (the script runs itself
+// with --worker, a process a run); a plan's file is written as soon as its last run ends.
+// Failed runs are listed again at the end, and the script exits with code 1 when a plan got no
+// valid new plan at all (the plans that could be written still are).
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -46,6 +49,9 @@ const write = (file: PlanFile) =>
 /** A run's candidate file: <out>/<key with / as __>@<run>.json holding the guide. */
 const candidatePath = (out: string, key: string, run: number) =>
   join(out, `${key.replace("/", "__")}@${run}.json`);
+/** Why a run gave no candidate, next to where its candidate would be. */
+const failurePath = (out: string, key: string, run: number) =>
+  candidatePath(out, key, run).replace(/\.json$/, ".failed.txt");
 
 /** Worker: solves the given runs ("<key>@<run>") and writes each candidate guide to `out`. */
 async function worker(tasks: string[], out: string) {
@@ -71,14 +77,20 @@ async function worker(tasks: string[], out: string) {
         `  ${key} run ${run}${layoutText(spec, cuts)}: ${log} (${((Date.now() - t0) / 1000).toFixed(1)}s)`,
       );
     } catch (err) {
+      // Reported at the end too (see `main`): a failed run must not pass unnoticed in a long log.
+      writeFileSync(failurePath(out, key, Number(run)), String(err));
       console.log(`  ${key} run ${run}: failed (${String(err)})`);
     }
   }
 }
 
-/** Runs this script as a worker process for a share of the runs. */
-function runWorker(tasks: string[], out: string): Promise<void> {
-  return new Promise((resolve, reject) => {
+/**
+ * Runs this script as a worker process for the given runs (`main` gives it one at a time). A
+ * worker that dies (out of memory, a crash in the solver) resolves with what went wrong, and its
+ * runs without a candidate are reported as failed.
+ */
+function runWorker(tasks: string[], out: string): Promise<string | undefined> {
+  return new Promise((resolve) => {
     const child = spawn(
       "pnpm",
       [
@@ -93,9 +105,9 @@ function runWorker(tasks: string[], out: string): Promise<void> {
       ],
       { stdio: "inherit", cwd: ROOT },
     );
-    child.on("error", reject);
-    child.on("exit", (code) =>
-      code === 0 ? resolve() : reject(new Error(`plan worker failed (${tasks.join(", ")})`)),
+    child.on("error", (err) => resolve(`could not start (${String(err)})`));
+    child.on("exit", (code, signal) =>
+      resolve(code === 0 ? undefined : `stopped with ${signal ?? `exit code ${code}`}`),
     );
   });
 }
@@ -140,12 +152,12 @@ async function main(args: string[]) {
       `predefined plans: ${todo.length} plans, ${tasks.length} runs on ${workers} processes`,
     );
     const out = mkdtempSync(join(tmpdir(), "dcc-plans-"));
-    const shares: string[][] = Array.from({ length: workers }, () => []);
-    tasks.forEach((task, i) => shares[i % workers].push(task));
-    await Promise.all(shares.map((share) => runWorker(share, out)));
+    const failed: string[] = [];
+    const without: string[] = [];
 
-    // Keep the best of the runs and the committed plan.
-    for (const spec of todo) {
+    // Keeps the best of a plan's runs and the committed plan. Called as soon as the plan's last
+    // run ends, so a long generation that is cut short has written the plans it finished.
+    const settle = (spec: PlanSpec) => {
       const current = fresh ? undefined : fileFor(spec.id);
       const candidates: { label: string; guide: Guide; solution?: SavedSolution }[] = [];
       if (current && !replace)
@@ -166,13 +178,16 @@ async function main(args: string[]) {
       console.log(`  ${spec.id}:`);
       for (const c of scored) console.log(`    ${c.label.padEnd(9)} ${scoreText(c.score)}`);
       const best = scored[0];
+      // A plan every run of which failed or was invalid has nothing new: say so at the end.
+      if (!scored.some((c) => c.label !== "committed" && !c.score.problems.length))
+        without.push(spec.id);
       if (!best || best.label === "committed") {
         console.log(`    → ${best ? "keeps the committed plan" : "no plan"}`);
-        continue;
+        return;
       }
       if (best.score.problems.length) {
         console.log("    → no valid plan; nothing written");
-        continue;
+        return;
       }
       const guide = best.guide;
       guide.id = current?.guide.id ?? newGuideId(spec.targetId, guide);
@@ -184,9 +199,42 @@ async function main(args: string[]) {
         ...(best.solution ? { solution: best.solution } : {}),
       });
       console.log(`    → ${best.label} written as ${guide.id}`);
-    }
+    };
+
+    // The runs wait in one queue, a plan after the other, and each process takes the next when it
+    // is free (a process a run: starting one costs a few seconds, a run takes minutes), so none
+    // idles while another still has a list. A run that dies takes nothing else with it.
+    const left = new Map(todo.map((s) => [s.id, runsOf(s)]));
+    let next = 0;
+    const takeRuns = async () => {
+      while (next < tasks.length) {
+        const task = tasks[next++];
+        const [key, run] = task.split("@");
+        const died = await runWorker([task], out);
+        // A run that gave no candidate, with the reason: its own error, or its process's end.
+        if (!existsSync(candidatePath(out, key, Number(run)))) {
+          const own = failurePath(out, key, Number(run));
+          const why = existsSync(own)
+            ? readFileSync(own, "utf8")
+            : `its process ${died ?? "ended without solving it"}`;
+          failed.push(`${key} run ${Number(run) + 1}: ${why}`);
+        }
+        left.set(key, left.get(key)! - 1);
+        if (left.get(key) === 0) settle(todo.find((s) => s.id === key)!);
+      }
+    };
+    await Promise.all(Array.from({ length: workers }, takeRuns));
     rmSync(out, { recursive: true, force: true });
     console.log(`predefined plans: done in ${((Date.now() - began) / 1000).toFixed(1)}s`);
+    if (failed.length) {
+      console.log(`\n${failed.length} of ${tasks.length} runs failed:`);
+      for (const f of failed) console.log(`  ${f}`);
+    }
+    if (without.length) {
+      console.log(`\nNo valid new plan for: ${without.join(", ")}`);
+      // The files that could be written are; the exit code says the run was not complete.
+      process.exitCode = 1;
+    }
   } else console.log("predefined plans: every configured plan has a file");
 
   const standalone = readPlanFiles().filter((p) => !p.spec || !specs.some((s) => s.id === p.spec));

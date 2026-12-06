@@ -71,7 +71,10 @@ export interface Core {
 
 // ─── collectables.json: everything that can be ticked off ────────────────────────────────────────
 
-export type Photo = Select<typeof db.photos>;
+export type Photo = Select<typeof db.photos> & {
+  /** The enemy it is a photo of (a scoop taken while that enemy is about). */
+  enemyId?: string;
+};
 export type Invention = Select<typeof db.inventions> & {
   /** Photo ids per recipe; the first is the main recipe. */
   recipes: string[][];
@@ -82,8 +85,15 @@ export type Pickup = Select<typeof db.pickups>;
 export type Recruit = Select<typeof db.recruits> & {
   requirements: Omit<Select<typeof db.recruitRequirements>, "id" | "npcId">[];
 };
-export type GeoramaGoal = Omit<Select<typeof db.georamaGoals>, "taskId">;
-export type GeoramaTask = Select<typeof db.georamaTasks> & { goals: GeoramaGoal[] };
+export type GeoramaGoal = Omit<Select<typeof db.georamaGoals>, "taskId"> & {
+  /** Where its requirement is found: the Geostone's floor or the recruit's point in the story. */
+  foundSectionId?: string;
+};
+export type GeoramaTask = Select<typeof db.georamaTasks> & {
+  goals: GeoramaGoal[];
+  /** For a task without goals of its own: the floor whose Geostone reveals it. */
+  foundSectionId?: string;
+};
 export type MonsterClass = Select<typeof db.monsterClasses>;
 
 export interface Collectables {

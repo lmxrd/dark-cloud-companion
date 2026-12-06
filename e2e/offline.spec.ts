@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { go, targetPicker } from "./helpers";
+import { go, reload, targetPicker } from "./helpers";
 
 test("the app works offline after the first visit", async ({ page, context }) => {
   await go(page, "/");
@@ -19,7 +19,7 @@ test("the app works offline after the first visit", async ({ page, context }) =>
   await go(page, "/db/weapons/poison-wrench");
   await go(page, "/");
   await context.setOffline(true);
-  await page.reload();
+  await reload(page);
   await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
   await go(page, "/guides");
   await expect(page.getByRole("heading", { name: "Guides", exact: true })).toBeVisible();
@@ -43,7 +43,7 @@ test("the planner still runs offline (solver bundled)", async ({ page, context }
     }
   });
   await context.setOffline(true);
-  await page.reload();
+  await reload(page);
   await targetPicker(page).selectOption({ label: "Drill Wrench" });
   await page.getByRole("button", { name: "Min", exact: true }).click();
   await page.getByRole("button", { name: "Generate plan" }).click();
@@ -55,7 +55,7 @@ test("Settings saves every database page for offline use", async ({ page, contex
   await go(page, "/settings");
   await page.evaluate(() => navigator.serviceWorker.ready);
   // The first visit isn't controlled yet: reload so the service worker answers.
-  await page.reload();
+  await reload(page);
   await page.getByRole("button", { name: "Save all for offline" }).click();
   await expect(page.getByRole("button", { name: "All pages saved" })).toBeVisible({
     timeout: 100_000,

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { activeProfile, go, startPicker, targetPicker, typeTabs } from "./helpers";
+import { activeProfile, go, reload, startPicker, targetPicker, typeTabs } from "./helpers";
 import { builtinPlan, firstKills } from "./plans";
 
 const islandKing = builtinPlan("island-king/balanced");
@@ -29,9 +29,27 @@ test.describe("guides, planner and editor", () => {
     await go(page, "/tools/planner");
     await targetPicker(page).selectOption({ label: "LEGEND" });
     await page.getByLabel("Optimise for").selectOption("gilda");
-    await page.reload();
+    await reload(page);
     await expect(targetPicker(page)).toHaveValue("legend");
     await expect(page.getByLabel("Optimise for")).toHaveValue("gilda");
+  });
+
+  test("a story plan can start in a later chapter, no later than its content", async ({ page }) => {
+    await go(page, "/tools/planner");
+    const startIn = page.getByLabel("Start the plan in");
+    await expect(startIn).toHaveCount(0);
+    await page.getByRole("switch", { name: /Follow the story/ }).click();
+    await expect(startIn).toHaveValue("1");
+    await page.getByLabel("Content available up to").selectOption("7");
+    await startIn.selectOption("5");
+    await expect(page.getByText(/· from chapter 5$/)).toBeVisible();
+    await expect.poll(async () => (await activeProfile(page)).planner.fromChapter).toBe(5);
+    await reload(page);
+    await expect(page.getByLabel("Start the plan in")).toHaveValue("5");
+    // With content up to chapter 3 only, the plan starts there at the latest.
+    await page.getByLabel("Content available up to").selectOption("3");
+    await expect(page.getByLabel("Start the plan in")).toHaveValue("3");
+    await expect(page.getByLabel("Start the plan in").getByRole("option")).toHaveCount(3);
   });
 
   test("create a guide by hand: text step, checklist items and a referenced collectable", async ({
@@ -266,6 +284,16 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(
       page.getByRole("list", { name: "Items to synth" }).getByText("Dark Coin"),
     ).toBeVisible();
+    // What goes straight onto the weapon can be put on the shopping list.
+    await page
+      .getByRole("list", { name: "Items to synth" })
+      .filter({ hasText: "Dark Coin" })
+      .locator("..")
+      .getByRole("button", { name: "Items to list" })
+      .click();
+    await expect
+      .poll(async () => (await activeProfile(page)).shopping.goals)
+      .toContainEqual(expect.objectContaining({ kind: "item", name: "Dark Coin", qty: 1 }));
   });
 
   test("opposing abilities are one three-way switch per pair", async ({ page }) => {
@@ -319,13 +347,70 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await page.getByRole("button", { name: /Continue at stage 1/ }).click();
     await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
     await go(page, "/guides");
+    const mine = page.getByRole("region", { name: "My guides" });
+    await expect(mine.getByRole("link", { name: islandKing.title })).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "On the dashboard" }).getByRole("link", {
-        name: islandKing.title,
-      }),
-    ).toBeVisible();
+      mine.getByRole("switch", { name: `Show on dashboard: ${islandKing.title}` }),
+    ).toBeChecked();
     // The table of built-in plans stays as it is: it doesn't mark the plans that are followed.
     await expect(row.getByRole("link", { name: islandKing.title, exact: true })).toBeVisible();
+  });
+
+  test("My guides is one list: a guide stays in place when switched, and its order is the dashboard's", async ({
+    page,
+  }) => {
+    const flamingo = builtinPlan("flamingo/balanced");
+    for (const plan of [islandKing, flamingo]) {
+      await go(page, `/guides/view?id=${plan.id}`);
+      await page.getByRole("button", { name: "Start this plan" }).click();
+      await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+    }
+    await go(page, "/guides");
+    // One list, the walkthrough first to begin with; no list of what is on the dashboard beside it.
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+      "My guides",
+      "Weapon builds",
+    ]);
+    const mine = page.getByRole("region", { name: "My guides" });
+    const titles = mine.getByRole("link");
+    const inOrder = (...names: string[]) =>
+      expect(titles).toHaveText(names.map((n) => new RegExp(`^${n}`)));
+    await inOrder("Main walkthrough", islandKing.title, flamingo.title);
+
+    // Switched off, a guide and the walkthrough stay where they are.
+    await mine.getByRole("switch", { name: `Show on dashboard: ${islandKing.title}` }).click();
+    await mine.getByRole("switch", { name: "Show on dashboard: Main walkthrough" }).click();
+    expect((await activeProfile(page)).activeGuides).toHaveLength(1);
+    await inOrder("Main walkthrough", islandKing.title, flamingo.title);
+    await mine.getByRole("switch", { name: `Show on dashboard: ${islandKing.title}` }).click();
+    await mine.getByRole("switch", { name: "Show on dashboard: Main walkthrough" }).click();
+
+    // Moving a guide up or down, the walkthrough like the others; the ends can't go further.
+    await expect(mine.getByRole("button", { name: "Move up: Main walkthrough" })).toBeDisabled();
+    await mine.getByRole("button", { name: `Move up: ${flamingo.title}` }).click();
+    await inOrder("Main walkthrough", flamingo.title, islandKing.title);
+    await expect(
+      mine.getByRole("button", { name: `Move down: ${islandKing.title}` }),
+    ).toBeDisabled();
+    await mine.getByRole("button", { name: "Move down: Main walkthrough" }).click();
+    await inOrder(flamingo.title, "Main walkthrough", islandKing.title);
+    await reload(page);
+    await inOrder(flamingo.title, "Main walkthrough", islandKing.title);
+    // While searching the list can't be reordered.
+    await page.getByRole("searchbox", { name: "Search guides" }).fill("flamingo");
+    await inOrder(flamingo.title);
+    await expect(mine.getByRole("button", { name: /^Move/ })).toHaveCount(0);
+
+    // The dashboard lists the switched-on guides in that order.
+    await go(page, "/overview");
+    const onDashboard = page
+      .getByRole("region", { name: "Switched-on guides" })
+      .locator("li > div:first-child > a");
+    await expect(onDashboard).toHaveText([
+      new RegExp(flamingo.title),
+      /Main walkthrough/,
+      new RegExp(islandKing.title),
+    ]);
   });
 });
 
@@ -410,10 +495,11 @@ test.describe("several weapon plans together", () => {
     await collection.getByRole("switch", { name: "Show all on dashboard: My two weapons" }).click();
     p = await activeProfile(page);
     expect(p.activeGuides).toHaveLength(3);
-    // On the dashboard list each plan is marked as part of a combined plan.
-    const onDashboard = page.getByRole("region", { name: "On the dashboard" });
-    await expect(onDashboard.getByRole("link", { name: new RegExp(love.title) })).toBeVisible();
-    await expect(onDashboard.getByText("Combined", { exact: true })).toHaveCount(2);
+    // Its plans stay under it, each switched on.
+    await expect(collection.getByRole("link")).toHaveCount(2);
+    await expect(
+      collection.getByRole("switch", { name: `Show on dashboard: ${love.title}` }),
+    ).toBeChecked();
     // Each plan also has its own switch: one off leaves the other on, and the whole is no longer on.
     await collection.getByRole("switch", { name: `Show on dashboard: ${love.title}` }).click();
     expect((await activeProfile(page)).activeGuides).toHaveLength(2);
@@ -425,5 +511,29 @@ test.describe("several weapon plans together", () => {
     await collection.getByRole("link", { name: new RegExp(love.title) }).click();
     await expect(page.getByRole("heading", { name: love.title, level: 1 })).toBeVisible();
     await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+
+    // Combine again: the collection's plans fitted anew, with a tick made meanwhile, saved in its place.
+    await page.getByRole("checkbox", { name: love.steps[0].title, exact: true }).first().click();
+    await go(page, "/guides");
+    await page.getByRole("button", { name: "More actions: My two weapons" }).click();
+    await page.getByRole("menuitem", { name: "Combine again" }).click();
+    await expect(page).toHaveURL(/replace=/);
+    await expect(page.getByRole("region", { name: /^Picked/ }).getByRole("button")).toHaveText([
+      islandKing.title,
+      love.title,
+    ]);
+    await expect(page.getByLabel("Name of the collection")).toHaveValue("My two weapons");
+    await page.getByLabel("Grinding I accept per chapter").fill("100");
+    await page.getByRole("button", { name: "Save in its place" }).click();
+    await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
+    p = await activeProfile(page);
+    // Still two plans in one collection, on the dashboard, with the same titles and the tick.
+    expect(p.guides.map((g: { title: string }) => g.title)).toEqual([islandKing.title, love.title]);
+    expect(p.activeGuides).toHaveLength(3);
+    const loveAgain = p.guides.find((g: { title: string }) => g.title === love.title);
+    expect(loveAgain.id).not.toBe(saved.id);
+    const ticks = Object.keys(p.checks);
+    expect(ticks).toHaveLength(1);
+    expect(ticks[0].startsWith(`g:${loveAgain.id}:`)).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { activeProfile, go } from "./helpers";
+import { activeProfile, go, readState, reload } from "./helpers";
 
 test.describe("dashboard and progress", () => {
   test("a tick persists across reloads, and a finished step starts folded", async ({ page }) => {
@@ -11,7 +11,7 @@ test.describe("dashboard and progress", () => {
     expect((await activeProfile(page)).checks["photo:brave-little-linda"]).toBe(true);
     // Ticking the last open item does not fold the step under the user.
     await expect(page.getByRole("button", { name: "Hide step" }).first()).toBeVisible();
-    await page.reload();
+    await reload(page);
     await expect(page.getByRole("checkbox", { name: /Brave Little Linda/ })).toHaveCount(0);
     await page.getByRole("button", { name: "Show step" }).first().click();
     await expect(page.getByRole("checkbox", { name: /Brave Little Linda/ }).first()).toBeChecked();
@@ -61,7 +61,8 @@ test.describe("dashboard and progress", () => {
   test("by guide filters by chapter chip and folds a guide", async ({ page }) => {
     await go(page, "/");
     await page.getByRole("tab", { name: "By guide" }).click();
-    const linda = page.getByRole("checkbox", { name: /Brave Little Linda/ });
+    // (A photo of chapter 1 that is among the guide's first steps: the view shows a few at a time.)
+    const linda = page.getByRole("checkbox", { name: /Auto Book Reader/ });
     await expect(linda.first()).toBeVisible();
 
     await page.getByRole("button", { name: "Hide guide" }).click();
@@ -104,6 +105,28 @@ test.describe("dashboard and progress", () => {
     await tile.click();
     await expect(tile).toHaveAttribute("aria-checked", "true");
     await expect(medals).toContainText(/ 1\//);
+  });
+
+  test("enemies and recipe photos link to their pages, and a scoop says how to get it", async ({
+    page,
+  }) => {
+    await go(page, "/chapters/1");
+    // The section facts name each enemy as a link to its bestiary page.
+    await expect(
+      page.getByRole("link", { name: "Halloween", exact: true }).first(),
+    ).toHaveAttribute("href", /\/db\/bestiary\/halloween$/);
+    // The scoop says what to photograph, in the app's own words.
+    await expect(
+      page.getByRole("checkbox", { name: /Photograph the Clown Robo as it fires its missiles\./ }),
+    ).toBeVisible();
+    // An invention's photos are links, and following one does not tick the invention.
+    const parasol = page.getByRole("link", { name: "Parasol", exact: true }).first();
+    await expect(parasol).toHaveAttribute("href", /\/db\/photos\/parasol$/);
+    await parasol.click();
+    await expect(page.getByRole("heading", { level: 1, name: "Parasol" })).toBeVisible();
+    // (Nothing is saved until something is ticked.)
+    const state = await readState(page);
+    expect(Object.keys(state?.profiles[state.activeProfile].checks ?? {})).toEqual([]);
   });
 
   test("the next chapter button and set-as-current work from the hero", async ({ page }) => {

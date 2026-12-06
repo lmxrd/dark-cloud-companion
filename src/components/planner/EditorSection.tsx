@@ -7,12 +7,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/i18n";
-import { allGuides, builtinGuideById } from "@/lib/guide/builtin";
+import { allGuides, builtinGuideById, cataloguePlan } from "@/lib/guide/builtin";
 import { $draft } from "@/lib/guide/draft";
-import { duplicateGuide, emptyGuide } from "@/lib/guide/ops";
+import { duplicateGuide, emptyGuide, startedCopy } from "@/lib/guide/ops";
 import type { Guide } from "@/lib/guide/types";
 import { saveGuide } from "@/lib/store";
 import { selectClass } from "./WeaponSelect";
+
+/**
+ * An editable copy of a guide. A built-in plan's copy remembers the plan and version it came from,
+ * like a started one, so it too is told when the plan has a newer version.
+ */
+function editableCopy(g: Guide, own: Guide[], title?: string): Guide {
+  const plan = cataloguePlan(g.id);
+  if (!plan) return duplicateGuide(g, title);
+  const copy = startedCopy(plan.guide, plan.version, own);
+  return title ? { ...copy, title } : copy;
+}
 
 /** Creates or edits a guide. Drafts handed over by the generator open here without being saved. */
 export function EditorSection() {
@@ -32,7 +43,10 @@ export function EditorSection() {
     if (own) $draft.set({ guide: own, persisted: true });
     // Built-in guides are read-only: open an editable copy instead.
     else if (builtinGuideById.has(id))
-      $draft.set({ guide: duplicateGuide(builtinGuideById.get(id)!), persisted: false });
+      $draft.set({
+        guide: editableCopy(builtinGuideById.get(id)!, profile.guides),
+        persisted: false,
+      });
     // Only on first load of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -46,7 +60,7 @@ export function EditorSection() {
           if (!title.trim()) return;
           const template = allGuides(profile.guides).find((g) => g.id === templateId);
           const g: Guide = template
-            ? duplicateGuide(template, title.trim())
+            ? editableCopy(template, profile.guides, title.trim())
             : emptyGuide(title.trim());
           $draft.set({ guide: g, persisted: false });
         }}

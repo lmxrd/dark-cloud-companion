@@ -51,6 +51,11 @@ export const step = z.object({
   /** Optional placement: a chapter ("1"…"8") and a section of that chapter. */
   chapterId: z.string().optional(),
   sectionId: z.string().optional(),
+  /**
+   * The chapter from which the step can be done, when a combined plan has put it in a later one
+   * (`chapterId`). Fitting the plans together again starts from here, not from where it was put.
+   */
+  sinceChapterId: z.string().optional(),
   entries: z.array(entry).max(300),
   /** Present when this step is a stage of the guide's weapon build (work on one weapon). */
   build: stage.optional(),

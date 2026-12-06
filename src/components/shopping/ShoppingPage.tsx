@@ -1,6 +1,6 @@
 import { stepItems, stepNeedsItems } from "@/lib/guide/buildItems";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MinusIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
+import { MinusIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +20,7 @@ import {
   type GoalInput,
   type ShoppingLine,
 } from "@/lib/shopping";
-import { addShoppingGoal, completeShoppingGoal, updateShopping } from "@/lib/store";
+import { addShoppingGoal, clearShopping, completeShoppingGoal, updateShopping } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { useShopping } from "./useShopping";
 
@@ -540,6 +540,13 @@ export function ShoppingPage() {
     });
   };
 
+  // Anything to clear: something to make, an item counted as carried, or an invent-instead choice.
+  const used =
+    shopping.goals.length > 0 ||
+    shopping.invent.length > 0 ||
+    Object.values(shopping.have).some((n) => n > 0);
+  const onClear = () => setUndo({ msg: t("shopping.cleared"), run: clearShopping() });
+
   const rows = (lines: ShoppingLine[], shop?: string) =>
     lines.map((l) => <LineRow key={l.name} line={l} shop={shop} goalName={goalName} />);
 
@@ -597,18 +604,24 @@ export function ShoppingPage() {
           {t("shopping.intro")}{" "}
           <Badge variant="outline">{t("shopping.chapter", { n: chapter })}</Badge>
         </p>
-        <Button
-          type="button"
-          size="sm"
-          className="lg:hidden"
-          onClick={() => {
-            setTab("goals");
-            setTimeout(() => searchRef.current?.focus(), 0);
-          }}
-        >
-          <PlusIcon data-icon="inline-start" />
-          {t("shopping.addShort")}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button type="button" size="sm" variant="outline" disabled={!used} onClick={onClear}>
+            <Trash2Icon data-icon="inline-start" />
+            {t("shopping.clear")}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            className="lg:hidden"
+            onClick={() => {
+              setTab("goals");
+              setTimeout(() => searchRef.current?.focus(), 0);
+            }}
+          >
+            <PlusIcon data-icon="inline-start" />
+            {t("shopping.addShort")}
+          </Button>
+        </div>
       </div>
       <div
         role="tablist"

@@ -7,6 +7,7 @@ import type { Acquire } from "@/lib/planner/types";
 import type { WeaponState } from "@/lib/weapons/mechanics";
 import { prepareSpheresEarly } from "./prepare";
 import { tidySpheres } from "./tidy";
+import { dropIdleSteps } from "./idle";
 import { splitStepsEarly, type SplitBudget } from "./split";
 import { newId, type BuildStart, type Guide, type Step } from "./types";
 
@@ -44,6 +45,11 @@ export function planResultToGuide(args: {
   createdAt?: number;
   /** Where each stage falls in the story (see planner/timeline); without it, steps get a chapter only. */
   placement?: PlacedStage[];
+  /**
+   * Every step in this chapter, whatever its items need: for a plan outside the story (everything
+   * unlocked, as at the end of the game), where the chapter an item is first sold in means nothing.
+   */
+  chapter?: number;
   /** Level the side weapons for spheres in earlier chapters (prepare steps, see `prepareSpheresEarly`). */
   prepareSpheres?: boolean;
   /** Story plans: do what can be done earlier on a weapon in an earlier step (`splitStepsEarly`). */
@@ -111,8 +117,8 @@ export function planResultToGuide(args: {
         ]
           .filter(Boolean)
           .join(" "),
-        chapterId: chapterIdOf(placed ? placed.chapter : Math.min(chapter, 8)),
-        ...(placed ? { sectionId: placed.sectionId } : {}),
+        chapterId: chapterIdOf(args.chapter ?? (placed ? placed.chapter : Math.min(chapter, 8))),
+        ...(placed && !args.chapter ? { sectionId: placed.sectionId } : {}),
         entries: [],
         build: stage,
       });
@@ -126,8 +132,8 @@ export function planResultToGuide(args: {
       id: uniqueId(`to-${next.weaponId}`),
       title: `${getWeapon(stage.weaponId).name} → ${getWeapon(next.weaponId).name}`,
       notes: "",
-      chapterId: chapterIdOf(at ? at.chapter : Math.min(chapter, 8)),
-      ...(at ? { sectionId: at.sectionId } : {}),
+      chapterId: chapterIdOf(args.chapter ?? (at ? at.chapter : Math.min(chapter, 8))),
+      ...(at && !args.chapter ? { sectionId: at.sectionId } : {}),
       entries: [],
       buildUp: { weaponId: next.weaponId },
     });
@@ -145,7 +151,9 @@ export function planResultToGuide(args: {
   const split = args.splitEarly ? splitStepsEarly(guide, args.splitEarly) : guide;
   // After the split, which can bring copies of one side weapon together in a step.
   const tidied = args.tidySpheres ? tidySpheres(split) : split;
-  return args.prepareSpheres ? prepareSpheresEarly(tidied) : tidied;
+  const prepared = args.prepareSpheres ? prepareSpheresEarly(tidied) : tidied;
+  // Last: the split may have moved work into a step that had none.
+  return dropIdleSteps(prepared);
 }
 
 /**

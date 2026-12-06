@@ -9,10 +9,48 @@ import { simulateRecipe } from "@/lib/planner/simulate";
 import { addShoppingGoal } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { enemyFirstSection } from "@/lib/planner/timeline";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "cn";
+import { Ref } from "@/components/db/kit";
+import { dbHref, type DbKind } from "@/lib/db/routes";
+import { names } from "@/lib/gamedata";
 import type { Acquire, Recipe, Stage } from "@/lib/planner/types";
 
 const name = (id: string) => getWeapon(id).name;
+
+// Plans name items and enemies, not their ids: the page of each is found by its name.
+const idByName = (of: Record<string, string>) =>
+  new Map(Object.entries(of).map(([id, n]) => [n, id]));
+export const itemIdByName = idByName(names.items);
+const enemyIdByName = idByName(names.enemies);
+const shopIdByName = idByName(names.shops);
+
+/** Stands in for a name while a sentence is worded, so that the name can be put in as a link. */
+const SLOT = "\u0000";
+/** A worded sentence with a link where its `SLOT` is. */
+function fill(text: string, link: ReactNode): ReactNode {
+  const [before, after = ""] = text.split(SLOT);
+  return (
+    <>
+      {before}
+      {link}
+      {after}
+    </>
+  );
+}
+/** A weapon's name as a link to its page. */
+const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{name(id)}</Ref>;
+/** A section's name as a link to its floor's page, or to its chapter. */
+const sectionLink = (s: { id: string; kind: string; chapterId: string; title: string }) => (
+  <Ref href={s.kind === "story" ? `/chapters/${s.chapterId}` : dbHref("floor", s.id)}>
+    {s.title}
+  </Ref>
+);
+
+/** A name as a link to the thing's page, or as it is when it has none. */
+export function Named({ kind, id, children }: { kind: DbKind; id?: string; children: string }) {
+  return id ? <Ref href={dbHref(kind, id)}>{children}</Ref> : <>{children}</>;
+}
 
 export function acquireText(t: Translate, a: Acquire) {
   if (a.kind === "shop") return t("planner.acquire.shop", { shop: a.shop, price: a.price });
@@ -46,23 +84,45 @@ function groupSynths(stage: Stage): Group[] {
   return groups;
 }
 
+/** An ability's name as a link to its page. */
+function AbilityLink({ id }: { id: string }) {
+  const t = useTranslations();
+  return <Ref href={dbHref("ability", id)}>{t(`ability.${id as AbilityId}` as const)}</Ref>;
+}
+
 /** "At +24 · Fl +12 · …" for the stats a sphere passes on (only those it adds). */
 export function GainsText({
   gains,
+  du = 0,
   abilities = [],
 }: {
   gains: Partial<Record<StatKey, number>>;
-  /** Abilities passed on too, listed after the stats. */
+  /** Durability passed on, listed after the stats. */
+  du?: number;
+  /** Abilities passed on too, listed last. */
   abilities?: string[];
 }) {
   const t = useTranslations();
-  const parts = [
-    ...STAT_KEYS.filter((k) => (gains[k] ?? 0) > 0).map(
-      (k) => `${t(`stat.short.${k}` as const)} +${gains[k]}`,
-    ),
-    ...abilities.map((a) => t(`ability.${a as AbilityId}` as const)),
+  const stat = (k: StatKey) =>
+    (gains[k] ?? 0) > 0 ? [`${t(`stat.short.${k}` as const)} +${gains[k]}`] : [];
+  // Durability goes after Attack, as on the weapon's stats.
+  const parts: ReactNode[] = [
+    ...stat("at"),
+    ...(du > 0 ? [`${t("stat.short.du")} +${du}`] : []),
+    ...STAT_KEYS.filter((k) => k !== "at").flatMap(stat),
+    ...abilities.map((a) => <AbilityLink key={a} id={a} />),
   ];
-  return <>{parts.length ? parts.join(" · ") : "–"}</>;
+  if (!parts.length) return <>–</>;
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && " · "}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 /** A compact amount | item table, most first. */
@@ -87,7 +147,11 @@ function ItemTable({
         {rows.map(([n, c]) => (
           <tr key={n}>
             <td className="pr-2 text-right font-semibold">{c}×</td>
-            <td>{n}</td>
+            <td>
+              <Named kind="item" id={itemIdByName.get(n)}>
+                {n}
+              </Named>
+            </td>
           </tr>
         ))}
       </tbody>
@@ -104,8 +168,15 @@ export function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: 
   return (
     <ol className="text-muted-foreground mt-1 flex list-decimal flex-col gap-1 pl-5 text-xs">
       <li>
-        {t("planner.step.acquire", { weapon: name(recipe.stages[0].weaponId) })}:{" "}
-        {acquireText(t, recipe.acquire)}
+        {fill(t("planner.step.acquire", { weapon: SLOT }), weaponLink(recipe.stages[0].weaponId))}:{" "}
+        {recipe.acquire.kind === "shop"
+          ? fill(
+              t("planner.acquire.shop", { shop: SLOT, price: recipe.acquire.price }),
+              <Named kind="shop" id={shopIdByName.get(recipe.acquire.shop)}>
+                {recipe.acquire.shop}
+              </Named>,
+            )
+          : acquireText(t, recipe.acquire)}
       </li>
       {recipe.stages.map((s, i) => {
         const used = s.synths.reduce((n, x) => n + (x.kind === "item" ? x.count : 0), 0);
@@ -113,7 +184,9 @@ export function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: 
         const left = snap?.type === "state" ? snap.sp : undefined;
         return (
           <li key={i}>
-            {name(s.weaponId)}{" "}
+            <Named kind="weapon" id={s.weaponId}>
+              {name(s.weaponId)}
+            </Named>{" "}
             {left !== undefined && (
               <span className="tabular-nums">
                 ({t("planner.step.spUsed", { used, total: left + used })}){" "}
@@ -131,7 +204,11 @@ export function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: 
             )}
             {i < recipe.stages.length - 1 && (
               <span className="block">
-                → {t("planner.step.buildup", { weapon: name(recipe.stages[i + 1].weaponId) })}
+                →{" "}
+                {fill(
+                  t("planner.step.buildup", { weapon: SLOT }),
+                  weaponLink(recipe.stages[i + 1].weaponId),
+                )}
               </span>
             )}
           </li>
@@ -191,42 +268,70 @@ export function BuildStepBody({
       <When step={step} />
       {stage.levelTo > 0 && (
         <p>
-          {t("planner.step.levelOnly", { weapon: name(stage.weaponId), to: stage.levelTo })}
+          {fill(
+            t("planner.step.levelOnly", { weapon: SLOT, to: stage.levelTo }),
+            weaponLink(stage.weaponId),
+          )}
           <AllyNote weaponIds={[stage.weaponId]} />
         </p>
       )}
       {items.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label={t("planner.step.synths")}>
-          {items.map((g, i) => {
-            const found = itemAvailability(g.name).kind === "found";
-            return (
-              <li
-                key={i}
-                className={cn(
-                  "bg-card rounded-full border-2 px-2.5 py-0.5 text-xs font-medium",
-                  found && "border-dashed",
-                )}
-                title={found ? t("items.foundOnly") : undefined}
-              >
-                {g.count > 1 ? `${g.count}× ` : ""}
-                {g.name}
-                {found && <span className="sr-only"> ({t("items.foundOnly")})</span>}
-              </li>
-            );
-          })}
-        </ul>
+        <div>
+          <p>
+            {fill(
+              t("planner.step.items", {
+                weapon: SLOT,
+                sp: items.reduce((n, g) => n + g.count, 0),
+              }),
+              weaponLink(stage.weaponId),
+            )}
+          </p>
+          <ul
+            className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
+            aria-label={t("planner.step.synths")}
+          >
+            {items.map((g, i) => {
+              const found = itemAvailability(g.name).kind === "found";
+              return (
+                <li key={i} className="contents">
+                  <span className="text-right font-semibold">{g.count}×</span>
+                  <span>
+                    <Named kind="item" id={itemIdByName.get(g.name)}>
+                      {g.name}
+                    </Named>
+                    {found && (
+                      <span className="text-muted-foreground"> · {t("items.foundOnly")}</span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-1">
+            <AddToListButton
+              label={t("shopping.addStepItems")}
+              onAdd={() => {
+                for (const g of items)
+                  addShoppingGoal({ kind: "item", name: g.name, qty: g.count });
+              }}
+            />
+          </div>
+        </div>
       )}
       {spheres.map((g, i) => {
         const passed = g.kind === "sphere" ? derived?.spheres[g.first] : undefined;
         return (
           <div key={i}>
             <p>
-              {t(g.count > 1 ? "planner.step.sphereCount" : "planner.step.sphere", {
-                count: g.count,
-                weapon: name(last(g.recipe).weaponId),
-                level: last(g.recipe).levelTo,
-                sp: last(g.recipe).levelTo,
-              })}
+              {fill(
+                t(g.count > 1 ? "planner.step.sphereCount" : "planner.step.sphere", {
+                  count: g.count,
+                  weapon: SLOT,
+                  level: last(g.recipe).levelTo,
+                  sp: last(g.recipe).levelTo,
+                }),
+                weaponLink(last(g.recipe).weaponId),
+              )}
               {g.kind === "sphere" && g.prepared ? (
                 <span className="text-muted-foreground text-xs">
                   {" "}
@@ -244,7 +349,7 @@ export function BuildStepBody({
               <p className="text-muted-foreground text-xs">
                 {t(g.count > 1 ? "planner.step.passesOnEach" : "planner.step.passesOn")}{" "}
                 <span className="text-foreground tabular-nums">
-                  <GainsText gains={passed.gains} abilities={passed.abilities} />
+                  <GainsText gains={passed.gains} du={passed.du} abilities={passed.abilities} />
                 </span>
               </p>
             )}
@@ -287,30 +392,47 @@ export function BuildStepBody({
               )}
             </p>
             <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-3 lg:grid-cols-4">
-              {STAT_KEYS.map((k) => {
-                const need = derived.requirements?.[k] ?? 0;
-                const max = weapon.maxStats[k] || 1;
+              {STAT_KEYS.flatMap((k) => [
+                {
+                  key: k as string,
+                  label: t(`stat.${k}` as const),
+                  value: derived.stats[k],
+                  of: weapon.maxStats[k],
+                  need: derived.requirements?.[k] ?? 0,
+                },
+                // Durability goes after Attack. No build-up requires it, but it is part of the
+                // weapon all the same.
+                ...(k === "at" && derived.du !== undefined
+                  ? [
+                      {
+                        key: "du",
+                        label: t("stat.du"),
+                        value: derived.du,
+                        of: weapon.maxDu,
+                        need: 0,
+                      },
+                    ]
+                  : []),
+              ]).map(({ key, label, value, of, need }) => {
+                const max = of || 1;
                 const pct = (n: number) => `${Math.min(100, (100 * n) / max)}%`;
                 return (
                   <div
-                    key={k}
-                    className={cn(
-                      "flex flex-col gap-0.5",
-                      need > derived.stats[k] && "text-destructive",
-                    )}
+                    key={key}
+                    className={cn("flex flex-col gap-0.5", need > value && "text-destructive")}
                   >
                     <span className="flex justify-between gap-1">
-                      <span className="truncate">{t(`stat.${k}` as const)}</span>
+                      <span className="truncate">{label}</span>
                       <span className="tabular-nums">
-                        <span className="font-semibold">{derived.stats[k]}</span>
-                        <span className="text-muted-foreground"> / {weapon.maxStats[k]}</span>
+                        <span className="font-semibold">{value}</span>
+                        <span className="text-muted-foreground"> / {of}</span>
                       </span>
                     </span>
                     {/* The bar fills to the stat; a tick marks what the next weapon needs. */}
                     <span aria-hidden className="bg-muted relative h-1 rounded-full">
                       <span
                         className="bg-primary block h-full rounded-full"
-                        style={{ width: pct(derived.stats[k]) }}
+                        style={{ width: pct(value) }}
                       />
                       {need > 0 && (
                         <span
@@ -331,12 +453,19 @@ export function BuildStepBody({
             <p className="mt-1.5 text-xs">
               <span className="text-muted-foreground">{t("planner.abilities")}: </span>
               {derived.abilities.length > 0
-                ? derived.abilities.map((a) => t(`ability.${a as AbilityId}` as const)).join(", ")
+                ? derived.abilities.map((a, i) => (
+                    <Fragment key={a}>
+                      {i > 0 && ", "}
+                      <AbilityLink id={a} />
+                    </Fragment>
+                  ))
                 : t("planner.step.noAbilities")}
             </p>
           </details>
           {next && (
-            <p className="font-medium">{t("planner.step.buildup", { weapon: next.name })}</p>
+            <p className="font-medium">
+              {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(next.id))}
+            </p>
           )}
           {next && <KillList weapon={next} />}
           {derived.errors.length > 0 && (
@@ -378,18 +507,21 @@ function PrepareBody({
     <div className="flex flex-col gap-2 text-sm">
       <When step={step} />
       <p className="text-muted-foreground text-xs">
-        {t("planner.step.prepareFor", { weapon: name(prep.weaponId) })}
+        {fill(t("planner.step.prepareFor", { weapon: SLOT }), weaponLink(prep.weaponId))}
       </p>
       {groups.map((g, i) => {
         const last = g.recipe.stages[g.recipe.stages.length - 1];
         return (
           <div key={i}>
             <p>
-              {t(g.count > 1 ? "planner.step.makeCount" : "planner.step.make", {
-                count: g.count,
-                weapon: name(last.weaponId),
-                level: last.levelTo,
-              })}
+              {fill(
+                t(g.count > 1 ? "planner.step.makeCount" : "planner.step.make", {
+                  count: g.count,
+                  weapon: SLOT,
+                  level: last.levelTo,
+                }),
+                weaponLink(last.weaponId),
+              )}
               <AllyNote
                 weaponIds={g.recipe.stages.filter((st) => st.levelTo > 0).map((st) => st.weaponId)}
               />
@@ -431,7 +563,7 @@ function When({ step }: { step: Step }) {
   return (
     <p className="text-muted-foreground text-xs font-medium">
       {section
-        ? t("planner.step.when", { section: section.title, n: chapter.number })
+        ? fill(t("planner.step.when", { section: SLOT, n: chapter.number }), sectionLink(section))
         : t("planner.step.whenChapter", { n: chapter.number })}
     </p>
   );
@@ -444,7 +576,7 @@ function KillList({ weapon }: { weapon: ReturnType<typeof getWeapon> }) {
   const next = weapon;
   return (
     <div className="text-xs">
-      <p>{t("planner.step.kills", { weapon: next.name })}</p>
+      <p>{fill(t("planner.step.kills", { weapon: SLOT }), weaponLink(next.id))}</p>
       <ul className="list-disc pl-5" aria-label={t("planner.step.kills", { weapon: next.name })}>
         {next.requiresKills.map((enemy) => {
           const met = enemyFirstSection(enemy);
@@ -452,15 +584,19 @@ function KillList({ weapon }: { weapon: ReturnType<typeof getWeapon> }) {
           const ch = where ? chapterById.get(where.chapterId) : undefined;
           return (
             <li key={enemy}>
-              <span className="font-medium">{enemy}</span>
+              <span className="font-medium">
+                <Named kind="enemy" id={enemyIdByName.get(enemy)}>
+                  {enemy}
+                </Named>
+              </span>
               {where && (
                 <span className="text-muted-foreground">
                   {" "}
                   ·{" "}
-                  {t("planner.step.metAt", {
-                    section: where.title,
-                    n: ch?.number ?? where.chapterId,
-                  })}
+                  {fill(
+                    t("planner.step.metAt", { section: SLOT, n: ch?.number ?? where.chapterId }),
+                    sectionLink(where),
+                  )}
                 </span>
               )}
             </li>
@@ -481,7 +617,9 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
   return (
     <div className="flex flex-col gap-2 text-sm">
       <When step={step} />
-      <p className="font-medium">{t("planner.step.buildup", { weapon: target.name })}</p>
+      <p className="font-medium">
+        {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(target.id))}
+      </p>
       {derived && needs.length > 0 && (
         <ul
           className="flex flex-wrap gap-1.5 text-xs"
@@ -525,13 +663,27 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
 function AllyNote({ weaponIds }: { weaponIds: string[] }) {
   const t = useTranslations();
   const allies = [
-    ...new Set(weaponIds.flatMap((id) => supportAllyByType.get(getWeapon(id).type)?.name ?? [])),
+    ...new Map(
+      weaponIds.flatMap((id) => {
+        const ally = supportAllyByType.get(getWeapon(id).type);
+        return ally ? [[ally.npcId, ally.name] as const] : [];
+      }),
+    ),
   ];
   if (!allies.length) return null;
   return (
     <span className="text-muted-foreground text-xs">
       {" "}
-      · {t("planner.step.withAlly", { ally: allies.join(", ") })}
+      ·{" "}
+      {fill(
+        t("planner.step.withAlly", { ally: SLOT }),
+        allies.map(([id, ally], i) => (
+          <Fragment key={id}>
+            {i > 0 && ", "}
+            <Ref href={dbHref("npc", id)}>{ally}</Ref>
+          </Fragment>
+        )),
+      )}
     </span>
   );
 }

@@ -38,21 +38,31 @@ function put(copy: Copy, it: FillItem, n: number) {
 
 const roomiest = (cs: Copy[]) => [...cs].sort((a, b) => b.sp - a.sp);
 
+/** Most first, then by name: the same batch is always shared out the same way, whatever its order. */
+const byCount = (count: (it: FillItem) => number) => (a: FillItem, b: FillItem) =>
+  count(b) - count(a) || a.name.localeCompare(b.name);
+
 /**
- * Every copy the same share of every item, the odd units to the copies with the most SP left. It
- * fits whenever the batch does (the model allows a copy whole items under each cap), so it is what
- * the tidy split falls back on.
+ * Every copy the same share of every item, and the odd units together in the last copy as far as
+ * it takes them (then in the copies with the most SP left): identical copies and one with a little
+ * more, not copies that each differ by a unit. It fits whenever the batch does (the model allows a
+ * copy whole items under each cap), so it is what the tidy split falls back on.
  */
 function even(copies: number, sp: number, room: Stats, items: FillItem[]): Copy[] {
   const all = fresh(copies, sp, room);
-  for (const it of [...items].sort((a, b) => b.count - a.count)) {
+  const rest = all[copies - 1];
+  const odd: FillItem[] = [];
+  for (const it of [...items].sort(byCount((x) => x.count))) {
     const each = Math.floor(it.count / copies);
     if (each > 0) for (const c of all) put(c, it, each);
-    for (let left = it.count - each * copies; left > 0; left--) {
-      const takes = roomiest(all.filter((c) => fits(c, it.gains) > 0));
-      put(takes[0] ?? roomiest(all)[0], it, 1);
-    }
+    if (it.count > each * copies) odd.push({ ...it, count: it.count - each * copies });
   }
+  for (const it of odd)
+    for (let left = it.count; left > 0; left--) {
+      const takes =
+        fits(rest, it.gains) > 0 ? rest : roomiest(all.filter((c) => fits(c, it.gains) > 0))[0];
+      put(takes ?? roomiest(all)[0], it, 1);
+    }
   return all;
 }
 
@@ -78,11 +88,9 @@ function tidy(copies: number, sp: number, room: Stats, items: FillItem[]): Copy[
   const helping = new Map(items.map((it) => [it.name, fits(empty, it.gains)]));
   const left = new Map(items.map((it) => [it.name, it.count]));
   const biggestLeft = () =>
-    items
-      .filter((it) => left.get(it.name)! > 0)
-      .sort((a, b) => left.get(b.name)! - left.get(a.name)!);
+    items.filter((it) => left.get(it.name)! > 0).sort(byCount((it) => left.get(it.name)!));
 
-  for (const it of [...items].sort((a, b) => helping.get(b.name)! - helping.get(a.name)!)) {
+  for (const it of [...items].sort(byCount((x) => helping.get(x.name)!))) {
     const full = helping.get(it.name)!;
     if (full <= 0) continue;
     while (left.get(it.name)! >= full) {
@@ -134,4 +142,60 @@ export function packFills(
   if (copies <= 0) return [];
   const used = items.filter((it) => it.count > 0);
   return (tidy(copies, sp, room, used) ?? even(copies, sp, room, used)).map((c) => c.items);
+}
+
+/** A side weapon to fill: its SP, and its room under each stat cap. */
+export interface Holder {
+  sp: number;
+  room: Stats;
+}
+
+/** A way of sharing out over different side weapons: which items first, and which holder gets a whole item. */
+export interface AcrossOrder {
+  /** The items with most units first, or with fewest. */
+  items: "most" | "fewest";
+  /** A whole item into the smallest side weapon that takes it, or the roomiest. */
+  whole: "tight" | "roomy";
+}
+export const ACROSS_ORDERS: AcrossOrder[] = [
+  { items: "most", whole: "tight" },
+  { items: "most", whole: "roomy" },
+  { items: "fewest", whole: "tight" },
+  { items: "fewest", whole: "roomy" },
+];
+
+/**
+ * Shares `items` out over side weapons that are not copies of each other, each with its own SP
+ * and room: each item goes whole into one side weapon that takes all of it, or else as far as the
+ * one that takes most of it does. So a side weapon holds few materials, not a little of each.
+ * `order` picks one of a few ways of doing that (see `AcrossOrder`): they round differently, and
+ * the caller keeps one the simulator accepts. Returns undefined when units are left that none can
+ * hold.
+ */
+export function packAcross(
+  holders: Holder[],
+  items: FillItem[],
+  order: AcrossOrder = ACROSS_ORDERS[0],
+): Map<string, number>[] | undefined {
+  const all: Copy[] = holders.map((h) => ({ sp: h.sp, room: { ...h.room }, items: new Map() }));
+  const sorted = items.filter((x) => x.count > 0).sort(byCount((x) => x.count));
+  for (const it of order.items === "most" ? sorted : sorted.reverse()) {
+    let left = it.count;
+    while (left > 0) {
+      const takes = all.filter((c) => fits(c, it.gains) > 0);
+      if (!takes.length) return undefined;
+      const whole = takes
+        .filter((c) => fits(c, it.gains) >= left)
+        .sort(
+          (a, b) =>
+            (order.whole === "tight" ? a.sp - b.sp : b.sp - a.sp) || a.items.size - b.items.size,
+        )[0];
+      const home =
+        whole ?? takes.sort((a, b) => fits(b, it.gains) - fits(a, it.gains) || b.sp - a.sp)[0];
+      const n = Math.min(left, fits(home, it.gains));
+      put(home, it, n);
+      left -= n;
+    }
+  }
+  return all.map((c) => c.items);
 }

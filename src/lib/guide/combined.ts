@@ -5,7 +5,8 @@
 // one that doesn't fit yet waits for a later chapter, and a work step that only fits in part is
 // split, so the weapon still gets somewhere in the chapter.
 import { storyTotals } from "@/lib/planner/story";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
+import type { Stage } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
 import { deriveBuild, type DerivedBuild } from "./derive";
 import { isStoryPlan } from "./load";
@@ -102,7 +103,8 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
   const derive = opts.derive ?? deriveBuild;
   const current = opts.current ?? 1;
   const isDone = (w: Working, s: Step) => opts.isDone?.(w.source, s) ?? false;
-  const chapterOf = (s: Step) => Math.min(8, Math.max(1, Number(s.chapterId)));
+  // (A plan combined before keeps the chapter each step can be done from in `sinceChapterId`.)
+  const chapterOf = (s: Step) => Math.min(8, Math.max(1, Number(s.sinceChapterId ?? s.chapterId)));
   const plans = combinedPlans(guides).map((source): Working => {
     const derived = derive(source);
     const a = source.build!.acquire;
@@ -133,15 +135,29 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
   /**
    * Splits the smallest first part off the plan's next step, if that part costs no more than what
    * is left: its first side weapon (or item) with the least level that pays its SP, or else one
-   * level alone. Returns whether it did; not when the step can't be made smaller.
+   * level alone. An ability's coin goes last: it is most of what an early chapter pays in gilda
+   * (1,500 of chapter 2's 3,024), and several plans that open with one would leave the others with
+   * nothing there, so the weapons get their side weapons first. Returns whether it did; not when the
+   * step can't be made smaller.
    */
+  const isCoin = (x: Stage["synths"][number]) =>
+    x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
+
   const split = (p: Working, absLeft: number, gildaLeft: number): boolean => {
     const s = nextOf(p);
     if (!s?.build) return false;
-    const { weaponId, levelTo, synths } = s.build;
+    const { weaponId, levelTo } = s.build;
+    const coinsLast = [
+      ...s.build.synths.filter((x) => !isCoin(x)),
+      ...s.build.synths.filter(isCoin),
+    ];
+    // In the plan's own order too, should the simulator not take the coins last.
+    const orders = coinsLast.some((x, i) => x !== s.build!.synths[i])
+      ? [coinsLast, s.build.synths]
+      : [s.build.synths];
     const held = p.derived.steps.get(s.id)?.start?.level ?? 0;
     const taken = new Set(p.guide.steps.map((x) => x.id));
-    const tryPart = (k: number, level: number) => {
+    const tryPart = (synths: typeof coinsLast, k: number, level: number) => {
       // The whole step is no part of it, and neither is nothing at all.
       if ((k === synths.length && level === levelTo) || (k === 0 && level === held)) return null;
       let id = `${weaponId}+${level}`;
@@ -151,6 +167,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
         title: getWeapon(weaponId).name,
         notes: "",
         ...(s.chapterId ? { chapterId: s.chapterId } : {}),
+        ...(s.sinceChapterId ? { sinceChapterId: s.sinceChapterId } : {}),
         entries: [],
         build: { weaponId, levelTo: level, synths: synths.slice(0, k) },
       };
@@ -165,19 +182,50 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       return { guide, derived, fits: cost.abs <= absLeft && cost.gilda <= gildaLeft };
     };
     // The first side weapon or item at the least level that works, then a level alone.
-    for (const k of synths.length ? [1, 0] : [0])
-      for (let level = k ? held : held + 1; level <= levelTo; level++) {
-        const part = tryPart(k, level);
-        if (!part) continue;
-        if (part.fits) {
-          p.guide = part.guide;
-          p.derived = part.derived;
-          return true;
+    for (const synths of orders)
+      for (const k of synths.length ? [1, 0] : [0])
+        for (let level = k ? held : held + 1; level <= levelTo; level++) {
+          const part = tryPart(synths, k, level);
+          if (!part) continue;
+          if (part.fits) {
+            p.guide = part.guide;
+            p.derived = part.derived;
+            return true;
+          }
+          // A higher level only costs more.
+          break;
         }
-        // A higher level only costs more.
-        break;
-      }
     return false;
+  };
+
+  /**
+   * Moves the ability coins of the plan's next step into its next work step (on the same weapon
+   * or the one after), when the simulator gives as good a build that way: not past a build-up
+   * into a weapon whose own ability would cancel the coin's. A step that was only the coin is
+   * gone then. Returns whether it did.
+   */
+  const deferCoins = (p: Working): boolean => {
+    const s = nextOf(p);
+    if (!s?.build) return false;
+    const coins = s.build.synths.filter(isCoin);
+    const to = p.guide.steps.findIndex((x, n) => n > p.next && !!x.build);
+    if (!coins.length || to < 0) return false;
+    const rest = s.build.synths.filter((x) => !isCoin(x));
+    const held = p.derived.steps.get(s.id)?.start?.level ?? 0;
+    const steps = [...p.guide.steps];
+    const later = steps[to];
+    steps[to] = {
+      ...later,
+      build: { ...later.build!, synths: [...later.build!.synths, ...coins] },
+    };
+    if (!rest.length && s.build.levelTo <= held) steps.splice(p.next, 1);
+    else steps[p.next] = { ...s, build: { ...s.build, synths: rest } };
+    const guide: Guide = { ...p.guide, steps };
+    const derived = derive(guide);
+    if (problems(derived) || !asGood(p.derived, derived)) return false;
+    p.guide = guide;
+    p.derived = derived;
+    return true;
   };
 
   const chapters: CombinedChapter[] = [];
@@ -239,7 +287,24 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       if (cost.abs === 0 && cost.gilda === 0) place(p);
       else if (split(p, absLeft, gildaLeft)) place(p);
       else if (cost.abs <= absLeft && cost.gilda <= gildaLeft) place(p);
-      else full.add(p);
+      else {
+        // A coin that can't be paid yet doesn't hold the weapon up: it goes with the plan's
+        // next work step, and the plan carries on (if what is left of this step fits, or the
+        // coin was all of it).
+        const before = { guide: p.guide, derived: p.derived };
+        const moved = cost.gilda > gildaLeft && deferCoins(p);
+        const now = nextOf(p);
+        const rest = moved && now?.id === s.id ? costOf(p, now) : undefined;
+        if (!moved) full.add(p);
+        else if (!rest) continue;
+        else if (split(p, absLeft, gildaLeft)) place(p);
+        else if (rest.abs <= absLeft && rest.gilda <= gildaLeft) place(p);
+        else {
+          p.guide = before.guide;
+          p.derived = before.derived;
+          full.add(p);
+        }
+      }
     }
     chapters.push({
       chapter: c,
@@ -274,9 +339,14 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
       const b = list[j];
       if (!b || b.done || b.step.build?.weaponId !== a.step.build.weaponId) continue;
       // The later step keeps its id (and its place in the story): the earlier one joins it.
+      // A step that is whole again has its synths in the plan's own order (its parts may have
+      // been taken in another, see `split`).
+      const parts = [...a.step.build.synths, ...b.step.build!.synths];
+      const own = p.source.steps.find((x) => x.id === b.step.id)?.build?.synths;
+      const whole = own?.length === parts.length && own.every((x) => parts.includes(x));
       const step: Step = {
         ...b.step,
-        build: { ...b.step.build!, synths: [...a.step.build.synths, ...b.step.build!.synths] },
+        build: { ...b.step.build!, synths: whole ? own! : parts },
       };
       steps.splice(steps.indexOf(a.step), 2, step);
       list[j] = { ...b, step, abs: a.abs + b.abs, gilda: a.gilda + b.gilda };
@@ -348,10 +418,15 @@ export function combinedCopies(
       steps: copy.steps.map((step) => {
         const chapter = chapterOf.get(step.id);
         const moved = chapter !== undefined && String(chapter) !== step.chapterId;
-        const { sectionId: _section, ...rest } = step;
+        // The chapter the step can be done from stays known, for fitting the plans again.
+        const since = step.sinceChapterId ?? step.chapterId;
+        const { sectionId: _section, sinceChapterId: _since, ...rest } = step;
         return {
-          ...(moved ? rest : step),
+          ...(moved ? rest : { ...rest, ...(step.sectionId ? { sectionId: step.sectionId } : {}) }),
           ...(chapter !== undefined ? { chapterId: String(chapter) } : {}),
+          ...(chapter !== undefined && since && since !== String(chapter)
+            ? { sinceChapterId: since }
+            : {}),
           notes: step.notes.replace(OWN_GRINDING, "").trim(),
         };
       }),

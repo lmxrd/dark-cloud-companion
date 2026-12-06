@@ -5,8 +5,8 @@ the measurements behind the settings. Code lives in `src/lib/planner/` (model an
 `src/lib/guide/fromPlan.ts` (plans to guides) and `scripts/planner/` (generation).
 
 The document is also where decisions about the planner are kept: each rule with its reason and the
-measurement behind it, ideas that were tried and dropped, and, at the end, the changes that are
-planned but not built.
+measurement behind it, ideas that were tried and dropped, and, at the end, where the decisions of
+the latest round of work ended up.
 
 ## What a plan is
 
@@ -134,7 +134,7 @@ added for a reason measured below. Only a few things are a plan's choice.
 | Spheres per step (`maxSpheresPerStage`) | at most 3 on the way; no cap on the last weapon                                                                                                                                           | a step stays a few side weapons' work                     |
 | Early stats (`earlyStatBonus`)          | 0.5 per point per chapter held                                                                                                                                                            | stats above the floor come earlier                        |
 | Lost stats (`lostStatCost`)             | 30 per point lost to a cap                                                                                                                                                                | spheres go where their stats fit; fewer empty spheres     |
-| Items on the main weapon                | 1,000 each to halfway, then falling to 30 on the last step                                                                                                                                | the early SP count most: a sphere is worth some gilda     |
+| Items on the main weapon                | 5,000 each to halfway, then falling to 30 on the last step                                                                                                                                | the early SP count most: a sphere is worth some gilda     |
 | Stat floor                              | 0.5 of the weapon's maximum when leaving it, 2,000 per point short; Balanced: rising from 0.3 on the first weapon to 0.8 on the one before the final, and 0.1 lower 20,000 more per point | every stat rises along the way                            |
 | Least level before a build-up           | 3,000 per level short                                                                                                                                                                     | soft, so the planner page always gets a plan              |
 
@@ -151,14 +151,14 @@ then (chapter delay 40,000, effort power 0.5, early stats 2, lost stats 5, whole
 solver alone varied by about ±3% ABS between runs (same settings, re-solved), so smaller
 differences are noise.
 
-| Switched off                                                     | Effect                                                                                                                                                                                                                   |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Early stats                                                      | Dark Cloud 7% less ABS, but stats only just over the floor (lowest 47–56% instead of 51–97%): kept                                                                                                                       |
-| Items on the main weapon                                         | the same ABS, but Island King got a stray stage with a stat at 0%: kept. At 30 each, seven plans still put a few cheap items on their first weapon, so it is now 1,000: SP matters more than a little gilda for a sphere |
-| Floor cost 60 (was Grade Zero's and Five-Star Armlet's)          | within noise of 150: one value for all                                                                                                                                                                                   |
-| Chapter delay 10,000 (until the chapter cap was removed)         | Island King drifted to chapter 8 (45,680 ABS); at 40,000 it finishes in chapter 7 for about 450 ABS more                                                                                                                 |
-| Effort weighting in full (power 1, was the "least effort" style) | within noise on Island King and Dark Cloud, the same level pattern: removed                                                                                                                                              |
-| Extra levels on built-up side weapons (`extraAuxLevels`)         | no gain (measured earlier): removed                                                                                                                                                                                      |
+| Switched off                                                     | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Early stats                                                      | Dark Cloud 7% less ABS, but stats only just over the floor (lowest 47–56% instead of 51–97%): kept                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Items on the main weapon                                         | the same ABS, but Island King got a stray stage with a stat at 0%: kept. At 30 each, seven plans still put a few cheap items on their first weapon, so it became 1,000: SP matters more than a little gilda for a sphere. At 1,000 a +2 item was still the cheap way to two points of the stat floor (4,000) while a sphere on the next weapon had room for it (Five-Star Armlet, an Antidote Drink on Magic Brassard), so it is now 5,000: more than the floor points an item brings, which leaves it for what nothing else can do (a build-up's requirement with the step's spheres full, the lower floor) |
+| Floor cost 60 (was Grade Zero's and Five-Star Armlet's)          | within noise of 150: one value for all                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Chapter delay 10,000 (until the chapter cap was removed)         | Island King drifted to chapter 8 (45,680 ABS); at 40,000 it finishes in chapter 7 for about 450 ABS more                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Effort weighting in full (power 1, was the "least effort" style) | within noise on Island King and Dark Cloud, the same level pattern: removed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Extra levels on built-up side weapons (`extraAuxLevels`)         | no gain (measured earlier): removed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ### What a story plan minimises
 
@@ -172,7 +172,7 @@ The objective adds up (in ABS-equivalent units):
 | Chapter delay               | every stage one chapter later costs this much in all            | `delayCost` 20,000                                                  |
 | Early stats                 | each stat point a stage adds, per chapter to the end            | `earlyStatBonus` 0.5                                                |
 | Lost stats                  | each point lost to a cap (gains a weapon can't hold, At aside)  | `lostStatCost` 30                                                   |
-| Items on the main weapon    | each costs this (its SP is gone for good)                       | `mainItemCost` 1,000, from halfway falling to `mainItemCostLast` 30 |
+| Items on the main weapon    | each costs this (its SP is gone for good)                       | `mainItemCost` 5,000, from halfway falling to `mainItemCostLast` 30 |
 | Stat floor                  | each point a stat is below its floor when leaving a weapon      | `statFloorCost` 2,000                                               |
 | Early abilities             | each chapter of the first sphere bringing a wanted ability      | `keyAbilityCost` 20,000 (ABS Up, Wealth), `abilityCost` 5,000       |
 
@@ -256,12 +256,70 @@ noise, so 150 is the rule for every plan, and for "Follow the story" on the plan
 
 ### Early abilities
 
-Wanted abilities help the whole game, so the first sphere bringing each should come as early as it
-can. The model picks that sphere's stage and charges its chapter: 20,000 a chapter for ABS Up and
-Wealth (`keyAbilities`: 20% more ABS and 30% more gilda from every kill after, so practically a
-rule), 5,000 for the others (early, but not at any price). The extra ABS and gilda they bring is
+ABS Up and Wealth pay for themselves (20% more ABS and 30% more gilda from every kill after), so
+the first sphere bringing each comes as early as it can: the model picks that sphere's stage and
+charges its chapter 20,000 (`keyAbilities`, practically a rule). The other abilities are charged
+5,000 a chapter (`abilityCost`: early, but not at any price).
+
+That charge does more than its name says: a side weapon that carries an ability also brings stats,
+so it pulls work into the early chapters. Measured on Grade Zero, Legend and Island King Balanced
+(December 2026; strength is the eight element stats of the weapon held, summed over the three):
+
+| Rule                                  | ABS     | Gilda   | Effort (floors) | Strength, end of ch. 3 | ch. 4 | Abilities, average chapter |
+| ------------------------------------- | ------- | ------- | --------------- | ---------------------- | ----- | -------------------------- |
+| 5,000, no coins (the plans of before) | 110,728 | 121,090 | 91.7            | 607                    | 1,130 | 4.25                       |
+| 500, coins                            | 107,368 | 117,300 | 71.4            | 441                    | 608   | 5.25                       |
+| 5,000, coins from chapter 4           | 110,992 | 124,390 | 90.9            | 701                    | 1,148 | 4.25                       |
+
+At 500 the plans take a fifth less effort because they leave chapters 3 and 4 nearly empty (Grade
+Zero holds an unlevelled Smash Wrench through chapter 4) and catch up in chapter 5, and Poison
+comes in chapter 5 instead of 2. Over all eleven Balanced plans that was 14% less effort, 4.5%
+less ABS, and a weapon a fifth weaker at the end of chapter 4. So the charge stays at 5,000.
+
+With coins on offer the charge has a side effect of its own: a coin has one price, so every plan
+bought it at once, in chapter 2 (2,600 in the score there, against 5,000 for waiting a chapter),
+where its 1,500 gilda is half of what the story has paid by then. So a Balanced plan may not buy a
+coin before chapter 4 (`coinsFrom`; the step splitter keeps to it too). The Earliest plans buy
+them when they are sold: gilda is no object there. The extra ABS and gilda the abilities bring is
 not counted in the story's budget. Abilities a weapon on the route brings need no sphere and cost
-nothing.
+nothing; that holds for a part of a route too (a plan solved in parts): an early part does not ask
+for an ability that a weapon later on the route brings.
+
+### Ability coins
+
+A wanted ability's coin is an item the solver may synth, weighed against the side weapons that
+carry the ability (`coins` in `STORY_RULES`). A coin costs its price, by the chapter's worth of
+gilda, and one SP; it brings no stats, counts as the ability's first source for the early cost
+above, and is not charged as an item on the main weapon (it has nowhere else to go). Where the
+weapon holds the opposite ability two are needed: the first only cancels it. Before chapter 8
+only the Dark and Indestructible coins are sold (1,500 gilda each, from chapter 2), so those two
+abilities are what this changes; the others' coins are sold in chapter 8, after a Balanced plan
+is finished. A coin stays the last resort for an ability nothing placed (`addAbilities`).
+
+Measured on Island King, Five-Star Armlet and Griffon Fork Balanced, each cut layout solved cold
+with coins on offer and, for two layouts each, without (the same code, six solves at once, so
+every run is worse than the generator's; story cost, lower is better):
+
+| Run                        | Coins on | Coins off | Committed plan |
+| -------------------------- | -------- | --------- | -------------- |
+| Island King, layout 1      | 355,171  | 356,797   | 349,946        |
+| Island King, layout 3      | 359,183  | 365,072   |                |
+| Five-Star Armlet, layout 1 | 280,368  | 290,138   | 266,170        |
+| Griffon Fork, layout 1     | 410,073  | 476,254   | 408,614        |
+| Griffon Fork, layout 3     | 410,169  | 473,953   |                |
+
+Like for like, coins are better every time (0.5–14%). Of the twelve runs with coins two beat the
+committed plan, which is the best of many earlier runs: Five-Star Armlet's fourth layout (257,082:
+an Indestructible Coin in chapter 2 and a Dark Coin in chapter 4, where the committed plan has
+Durable from chapter 4 and Dark from chapter 5) and Griffon Fork's fourth (404,138: an
+Indestructible Coin in place of the Cubic Hammer that carried five items). What a coin bought
+then was mostly time: the ability two or three chapters earlier, at the 5,000 a chapter of the
+time (a Balanced plan now buys no coin before chapter 4, see "Early abilities"). It does not make a
+plan cheaper in ABS (that Five-Star Armlet run has 59,008 ABS against 50,936), so the generator
+keeps a committed plan unless a run with coins is better by the whole story cost. For the club
+coins change the route: Swan can be invented in chapter 2 but carries Fragile, and two
+Indestructible Coins make it Durable (436,911 on a 20 s solve, against 453,824 from Turkey in
+chapter 4).
 
 ### First weapon and build-up levels
 
@@ -363,7 +421,15 @@ different mix of the same items. A story plan is for building a weapon while pla
   cap, every copy gets the same share. `tidySpheres` does the same on the finished guide for
   every group of copies in a step however they came to be there (one batch, two of the solver's
   stages on one weapon, a sphere moved earlier), and keeps a re-split only when the simulator
-  shows the build as strong at every step (pooling can lose a point to rounding).
+  shows the build as strong at every step (pooling can lose a point to rounding). It then looks
+  across a step's different side weapons (`packAcross`): items are swapped between them so that
+  each holds fewer materials, tried in four orders and kept when valid and as strong. Over the
+  story plans the side weapons hold 3.09 materials on average instead of 3.52, and 225 instead of
+  252 hold four or more. Chapter 2's side weapons with five or six materials stay: there each
+  stat needs two side weapons, so there is nothing to swap.
+- **No empty steps.** A work step that levels nothing and synths nothing (left when the split by
+  chapter moved its work elsewhere, or solved that way) is dropped when the build is the same
+  without it (`dropIdleSteps`). A build-up straight after a build-up needs no work step between.
 - **Knight Boots** for Attack on the last weapon. Island King: 14% less ABS, 6 spheres on the last
   two weapons instead of 14. The plans use 0–107 boots (LEGEND and Supernova the most). Attack
   items inside side weapons were dropped: a sphere passes on a quarter of the side weapon's Attack
@@ -458,7 +524,8 @@ Configured in `scripts/planner/plans.config.ts`, keyed `<target>/<variant>`, thr
   It does not follow the story: everything is unlocked, as in chapter 8, where the ability coins
   and the gems are sold. Any gilda, every item on sale, a free route search, the same abilities,
   the least ABS. It answers "what is the best build if gilda doesn't matter", not "what is the
-  least grinding": the gilda has to be farmed.
+  least grinding": the gilda has to be farmed. Every step of the guide is a chapter 8 step: the
+  chapter an item is first sold in means nothing to a plan made for the end of the game.
 
 | Setting                     | Balanced                           | Earliest                                                          | Gilda max                                     |
 | --------------------------- | ---------------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
@@ -545,7 +612,7 @@ grinding the player accepts (a percentage, 30 by default as in a Balanced plan, 
 is handed out a small part at a time: the plan that has had the least of what it costs places the
 next part of its next step, then the plan that is now furthest behind, and so on until nothing
 more fits. A part is the step's first side weapon with just the levels its SP needs, or one level
-alone, split off and checked by the simulator to be the same build at the same cost. So the
+alone, split off and checked by the simulator to be the same build at the same cost. An ability's coin is the last part of its step: several plans with a coin in the same chapter would leave the other weapons with nothing there (at 1,500 gilda a coin is half of what chapter 2 pays). And a coin that can't be paid when everything else of its step is placed doesn't hold the weapon up: it moves to the plan's next work step, on the same weapon or the next, as long as the simulator gives the same build (not past a build-up into a weapon whose own ability would cancel it), so it is bought in the first chapter with gilda to spare. A plan is solved alone and puts its coin where that is cheapest for it; which chapter suits several plans together is for the combination to say. So the
 weapons are equally far through their plans however large their steps, and a weapon still gets
 somewhere in a chapter that can't pay for a whole step. A step is only placed once it can be done.
 Parts that land in the same chapter are merged into one step again. What doesn't fit waits for a
@@ -555,8 +622,14 @@ still to do is placed in a chapter the player has left.
 
 Saving makes a copy of each plan with its steps (split ones too) in those chapters, all in one
 collection (`collection` on a guide): My guides lists a collection as one group with one switch.
-A copy of one of the user's own plans takes over its step ticks. The result is a snapshot: to fit
-the plans again, they are combined again.
+A copy of one of the user's own plans takes over its step ticks and its place on the dashboard
+(the plan it was made from is switched off, not deleted). A collection can be fitted again:
+"Combine again" in its menu opens the tab with the collection's plans and saving puts the new
+copies in its place, ticks kept. A step that was moved to a later chapter remembers its own
+(`sinceChapterId`), so the second fit starts from where each step can be done, not from where the
+first fit left it. One thing is deliberately not done: the making of a single side weapon is never
+spread over two chapters (its levels in one, the synthing in the next); the parts above are small
+enough, and it would need a new kind of step.
 
 Two coarser ways of sharing were tried first. Whole steps by turns, the plan furthest behind
 first, starved plans with large steps: of eight Balanced plans, Last Resort was at 29% of its ABS
@@ -595,17 +668,28 @@ pnpm plans island-king/balanced --new   # a new guide next to the old one (new i
 A story plan on a pinned route gets one run for each way of cutting its route into parts (up to
 four, see below); any other plan is solved once. The runs are spread over parallel worker
 processes, `--jobs` at once (default 4: a solve sharing the machine gets much less done in its
-limit). Balanced and Earliest get up to 300 s per part (most parts stop long before, at the stop
-rule), Gilda max 120 s per route. The runs and the committed plan are scored
+limit). Balanced gets up to 150 s per part and Earliest 300 s (see "The time limit of a part"),
+Gilda max 120 s per route. The runs of every plan asked for wait in one queue, so no process idles while another has runs left (with a list of runs per process they were busy 85% of the time), and a plan's file is written as soon as its last run ends. The runs and the committed plan are scored
 (`plan-score.ts`) and the best is kept:
 valid first (simulator-clean, maxed, every wanted ability); then, for story plans, the least story
 cost: the solver's objective recomputed from the guide with the plan's current settings
 (`storyCost`: effort-weighted ABS, gilda by chapter, spheres, chapter delay, early stats, items on
-the main weapon, stat floor, build-up levels), so a change of settings is judged fairly against the
+the main weapon by the weapon's place on the route (so splitting a weapon's work over steps
+doesn't change it), stat floor, build-up levels), so a change of settings is judged fairly against the
 committed plan; then the
 earliest finish chapter, the least earning effort, the least ABS, the earliest pace, the least
 gilda. The committed file only changes when a run is better; `--replace` leaves the committed plan
-out of the comparison.
+out of the comparison. A run that dies or ends without a plan does not stop the others: the
+failed runs are listed at the end, with the plans that got no valid new plan, and the exit code
+is then 1.
+
+`pnpm plans:retouch` applies the clean-up of finished guides (`tidySpheres`, `dropIdleSteps`) to
+the committed plans without solving them again, for when that clean-up changes; `--check` shows
+what would change. A retouched plan is the same build at the same cost, but its file changes and
+with it its version, so everyone following a copy is told that a newer version exists, as for a
+re-solved plan. Retouch released plans only when the clean-up is worth that. In December 2026 it
+was taken for all plans, the thirteen that were not re-solved included: the same items in every
+plan, 13% fewer item lines in their side weapons (1,005 → 870).
 
 ### Solving in parts
 
@@ -651,6 +735,96 @@ pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts --all
 Review regenerated plans in the app before committing them; `src/lib/guide/plans.test.ts` checks
 that every plan is simulator-valid and reaches its goal.
 
+### The time limit of a part
+
+A part that has not reached the stop rule stops at its time limit with the best plan it has. The
+limit was 300 s for every story plan; since December 2026 it is 150 s for the Balanced plans.
+Measured with `scripts/planner/bench-time-limits.ts`: every Balanced plan with a route, each of its
+four cut layouts solved at both limits (80 runs, four at once, a run at each limit side by side),
+all of them valid. Story cost of the best run, which is the plan a generation keeps, and the
+solving time of the four runs:
+
+| Balanced plan    | Kept at 300 s | Kept at 150 s | Difference | Time at 300 s | Time at 150 s |
+| ---------------- | ------------- | ------------- | ---------- | ------------- | ------------- |
+| Island King      | 264,608       | 264,057       | −0.2%      | 2,343 s       | 1,486 s       |
+| Grade Zero       | 347,323       | 346,583       | −0.2%      | 3,122 s       | 1,627 s       |
+| LEGEND           | 359,092       | 356,398       | −0.8%      | 1,786 s       | 1,436 s       |
+| Supernova        | 365,559       | 363,475       | −0.6%      | 2,116 s       | 1,413 s       |
+| Griffon Fork     | 353,987       | 353,987       | 0.0%       | 1,593 s       | 1,075 s       |
+| Five-Star Armlet | 171,649       | 171,730       | +0.0%      | 2,393 s       | 1,367 s       |
+| Dark Cloud       | 359,388       | 361,331       | +0.5%      | 2,236 s       | 1,413 s       |
+| Love             | 164,230       | 161,333       | −1.8%      | 2,102 s       | 1,333 s       |
+| Last Resort      | 348,370       | 351,795       | +1.0%      | 2,062 s       | 1,453 s       |
+| Sigma Bazooka    | 351,166       | 351,856       | +0.2%      | 1,989 s       | 1,222 s       |
+| All ten          | 3,085,372     | 3,082,546     | −0.1%      | 21,742 s      | 13,825 s      |
+
+The kept plans cost the same (five better at 150 s, four worse, one the same; none by more than
+1.8%), for 64% of the time: about 58 minutes instead of 91 for the ten plans at four runs at once.
+The layouts of one plan differ by far more than the limits do: a plan's worst layout is 0.6–5.2%
+above its best at 300 s and 0.7–11.6% at 150 s. Run by run the shorter limit is no better and no
+worse on average (+0.2%, the middle run the same; 12 of the 40 better, 17 worse), but 67 of 124
+parts stop at the limit instead of 44, and a single run can then go wrong: Supernova's third
+layout came out 10% dearer than at 300 s, with 69,925 ABS against 46,877. The best of four absorbs that, so
+the shorter limit leans on solving every layout (`--runs` 1 or 2 is riskier than before). One
+kept plan to look at when reviewing: by story cost Last Resort's best run at 150 s is 0.2% under
+its next, with 38,180 ABS against 30,721; over the other nine plans the ABS is the same (347,759 at
+150 s, 347,802 at 300 s).
+
+A part that ends without any plan is still solved again with four times the limit. The Earliest
+plans keep 300 s: they are a different model (no limit on ABS or gilda, any number of spheres in a
+step) and were not measured.
+
+### Judging a plan run
+
+The story cost picks the best of a plan's runs, and it is the solver's own measure: a rule change
+moves it by construction, and a run can win it by a fraction of a percent while the plan is weaker
+to play. Whether a re-solved plan should replace a released one is a second question, answered
+with numbers the solver does not optimise (`pnpm plans:compare`, `scripts/planner/plan-measure.ts`):
+ABS, gilda, earning effort, the ABS and gilda beyond what the story pays, the weapon's strength at
+the end of chapters 2–6 (its eight element stats added up) and the chapter each wanted ability
+arrives in.
+
+How to run and judge one:
+
+1. A quiet machine: solves are limited by the clock, and anything else running (a game, a build,
+   benchmarks) gives worse plans without any error. Four solves at once is what the four fast
+   cores take.
+2. `pnpm plans <keys>` without `--replace`, so a file only changes when a run beats the committed
+   plan under the current rules. Each plan is written when its last run ends.
+3. `pnpm plans:compare` shows every changed plan against the last commit. Keep the plans you may
+   not take in a folder outside `data/generated/plans` (`--from <folder>` compares such a folder
+   with the working tree).
+4. Replace a plan only for a clear gain. Everyone following a copy of it is told that a newer
+   version exists, and a plan that is merely different is not worth that. What counted as no
+   gain in December 2026: a story cost within about 2% (different cut layouts of one route
+   differ by more), ABS and gilda traded for each other, strength moved from one chapter to
+   another. What counted: clearly less ABS or effort at the same strength, or abilities
+   chapters earlier at about the same cost.
+5. Look at the steps of the plans that are to change (`plan-tree.ts`, or the plan's page), and
+   run `pnpm test` and `pnpm e2e` before committing them.
+
+Two things the numbers of a run have hidden before. A rule that lowers effort may do it by
+leaving chapters 3 and 4 empty: the strength columns show it, the story cost does not (see "Early
+abilities"). And an item or coin can land where gilda is short: `farm` is the gilda beyond the
+story's, most of it in chapter 2.
+
+**The run of December 2026.** After the rules of this round (ability coins from chapter 4 in
+Balanced plans, 5,000 for an item straight on a weapon on the way, an early part of a route not
+asking for an ability a later weapon brings), every Balanced and Earliest plan was re-solved.
+Ten of eleven Balanced plans beat their committed plan by story cost, by 0.15–3%; measured as
+above they were, together, 1.8% less ABS, 3.5% more gilda (the coins), the same effort and 5–17%
+stronger at the end of chapters 2–4, with Dark a chapter earlier. Only Flamingo was a clear gain
+(26% less ABS), and only it was replaced. Of the Earliest plans, which buy their coins in
+chapter 2, eight were replaced (Dark and Durable in chapter 2 instead of 5–7, five of them
+cheaper as well) and two were not (Griffon Fork and Last Resort: about a fifth more ABS). The
+nine replaced plans together: ABS 438,306 → 421,290, gilda 352,910 → 362,870, effort 728 → 713.
+
+So the committed plans are of two generations. Flamingo Balanced and the Earliest plans of Dark
+Cloud, Five-Star Armlet, Flamingo, Grade Zero, Island King, Love, Sigma Bazooka and Supernova
+are from this run. The other ten Balanced plans, and the Earliest plans of Griffon Fork, Last
+Resort and Legend, are from before it: they have no coins, and two have an item or two straight on a weapon on the way (Supernova Balanced, Last Resort Earliest). Grade Zero Earliest, from this run, has one Rolling Log on Drill Wrench that it does not need (left from its first pass, when such an item cost 1,000). That is not a fault to fix: they were compared with what the current
+rules give and kept. A later run compares against them the same way.
+
 ## The planner page
 
 `/tools/planner` runs the same planner in a worker: target and start, required stats, abilities
@@ -659,43 +833,28 @@ Thorough 30 s, Best 60 s, Excellent 120 s per route; twice that when following t
 "Follow the story" (the story rules, at least +4 before each build-up). It starts at chapter 2 or
 later (Conda's Goods).
 
-## Planned changes (December 2026)
+**A plan from a later chapter.** With "Follow the story", "Start the plan in" makes a plan for a
+weapon taken up part-way through the game (`ProgressionOptions.fromChapter`). Nothing is placed
+before that chapter, the start weapon may be bought or invented as late as that, and the plan has
+only what the story pays from that chapter on, with the 30% grinding on that: what the story paid
+before is counted as spent (`spentBefore`), on the weapons the player was using. The guide's
+steps are split and placed the same way (`splitStepsEarly` and `placeResult` take the chapter).
+Such plans are solved on request and never kept as built-in plans: there would be seven more for
+every weapon and kind.
 
-The plan for the round of work under way. The sections above describe what the code does today;
-nothing here is built unless it says so. When a part is built, its text moves up into the section
-it belongs to and leaves this one. The experiments behind the numbers are on the branch
-`planner/sphere-lab` (`scripts/planner/sphere-*.ts`).
+## Decisions and what came of them (December 2026)
 
-Built so far: the Balanced rules (start weapon bought, Knight Boots, cost per sphere, three
-spheres per step, ABS and gilda by chapter, the calmer pacing, level cap +7, finishing by
-chapter 7, tidy items), solving in parts in the generator, Earliest by its new meaning, Gilda max
-with chapter 8's shops, the club's start in any chapter, every built-in plan re-solved, a step's
-chapter as a recommendation and the combined load of the plans followed.
+The round of work of December 2026 is built; its rules and measurements are in the sections
+above. The experiments behind the numbers are on the branch `planner/sphere-lab`
+(`scripts/planner/sphere-*.ts`).
 
-### Decided
+| Decision                                                              | Where it is described                     |
+| --------------------------------------------------------------------- | ----------------------------------------- |
+| A step's chapter is a recommendation in the guide                     | "Built-in plans"                          |
+| The solver weighs ability coins against carrier weapons by cost       | "Ability coins"                           |
+| Plans for starting in a later chapter are solved on request, not kept | "The planner page"                        |
+| Several weapons together: a combined plan from the existing plans     | "Combining plans", under "Built-in plans" |
+| A re-solved plan replaces a released one only for a clear gain        | "Judging a plan run"                      |
 
-| Decision                                                              | Status               |
-| --------------------------------------------------------------------- | -------------------- |
-| A step's chapter is a recommendation in the guide                     | built                |
-| The solver weighs ability coins against carrier weapons by cost       | after the main build |
-| Plans for starting in a later chapter are solved on request, not kept | later                |
-| Several weapons together: a combined plan from the existing plans     | built                |
-
-### Ability coins
-
-Before chapter 8 only the Dark and Indestructible coins are sold (1,500 gilda
-each, from chapter 2). In the new plans Dark comes from a Soul Breaker sphere in chapter 5 and
-Durable from a Cubic Hammer in chapter 4 or 5 in eight of ten, and those side weapons carry 19–27
-items in most plans, so a coin rarely replaces one (Five-Star Armlet's Soul Breaker carries
-nothing; Griffon Fork's Cubic Hammer 5 items). What a coin can do is bring the ability a chapter
-or two earlier. With gilda priced by chapter the solver is to weigh coin against carrier itself
-(today a coin is only a fallback). Not measured yet.
-
-### Steps
-
-1. Done: solving in parts and the settled rules in the generator, for the three variants and the
-   club, with tests.
-2. Done: every built-in plan re-solved and reviewed.
-3. Done: the guide, with the chapter as a recommendation and the combined load.
-4. Done: combining plans in the Planner, saved as a collection (no new plan kind).
-5. Coins against carriers; a plan from chapter N on the planner page.
+Not built, on purpose: the making of one side weapon spread over two chapters when plans are
+combined (see "Combining plans").

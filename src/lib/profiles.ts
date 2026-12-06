@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { buildStart, guide, MAIN_GUIDE_ID } from "./guide/types";
 import { abilityId, stats } from "@/lib/schemas";
+import { renamedTicks } from "@/lib/gamedata/ticks";
 
 export const STORAGE_KEY = "dcc:state";
 export const STATE_VERSION = 3;
@@ -32,6 +33,8 @@ export const plannerInputs = z.object({
   solveTime: z.enum(["quick", "thorough", "best", "excellent"]),
   /** Plan like the built-in guides: each step in a chapter, within what the story pays by then. */
   story: z.boolean(),
+  /** Following the story, the chapter the plan starts in (not set: from the beginning). */
+  fromChapter: z.number().int().min(1).max(8).optional(),
   /** Where the abilities come from: side weapons' spheres first, or whichever is cheaper (see the planner's AbilitySource). */
   abilitySource: z.enum(["spheres", "cheapest"]),
   /** Whether the start weapon is chosen by the planner (the line's first weapon) or set by hand. */
@@ -79,13 +82,24 @@ export const profile = z.object({
   id: z.string(),
   name: z.string().min(1),
   createdAt: z.number(),
-  /** Ticks: data item ids, medal ids, and `g:<guide>:<step>[:<entry>]` for steps and text entries. */
-  checks: z.record(z.string(), z.literal(true)),
+  /**
+   * Ticks: data item ids, medal ids, and `g:<guide>:<step>[:<entry>]` for steps and text entries.
+   * Ids renamed in the game data since they were stored are moved to their new ids when read.
+   */
+  checks: z.record(z.string(), z.literal(true)).transform(renamedTicks),
   view: viewSettings,
   /** Guides switched on (built-in ids and the ids of the user's own guides). */
   activeGuides: z.array(z.string()),
-  /** The user's own guides, including hand-made, pinned and imported ones. */
+  /**
+   * The user's own guides, including hand-made, pinned and imported ones, in the order they are
+   * listed and shown on the dashboard in (see guide/order.ts).
+   */
   guides: z.array(guide),
+  /**
+   * The guides listed before the main walkthrough, by id (left out: the walkthrough is first).
+   * Only a place in a list: a value that doesn't parse is dropped.
+   */
+  walkthroughAfter: z.array(z.string()).optional().catch(undefined),
   /** Remembered planner inputs are only a convenience: inputs that don't parse are dropped. */
   planner: plannerInputs.optional().catch(undefined),
   dashboard: z.object({

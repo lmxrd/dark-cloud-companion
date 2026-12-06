@@ -37,8 +37,7 @@
         "id": "baselard+7",
         "title": "Baselard",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "missing-gem-dealer",
+        "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "baselard",
@@ -56,8 +55,7 @@
         "id": "to-broad-sword",
         "title": "Baselard → Broad Sword",
         "notes": "",
-        "chapterId": "7",
-        "sectionId": "missing-gem-dealer",
+        "chapterId": "8",
         "entries": [],
         "buildUp": {
           "weaponId": "broad-sword"
@@ -68,7 +66,6 @@
         "title": "Broad Sword",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "anxiety",
         "entries": [],
         "build": {
           "weaponId": "broad-sword",
@@ -87,7 +84,6 @@
         "title": "Broad Sword → Kitchen Knife",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "anxiety",
         "entries": [],
         "buildUp": {
           "weaponId": "kitchen-knife"
@@ -96,9 +92,8 @@
       {
         "id": "kitchen-knife+3",
         "title": "Kitchen Knife",
-        "notes": "Farm about 111,213 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "kitchen-knife",
@@ -117,7 +112,6 @@
         "title": "Kitchen Knife → Serpent Slicer",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "serpent-slicer"
@@ -126,9 +120,8 @@
       {
         "id": "serpent-slicer+2",
         "title": "Serpent Slicer",
-        "notes": "Farm about 140,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "serpent-slicer",
@@ -152,7 +145,6 @@
         "title": "Serpent Slicer → Sargatanas",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "sargatanas"
@@ -161,9 +153,8 @@
       {
         "id": "sargatanas+2",
         "title": "Sargatanas",
-        "notes": "Farm about 60,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "sargatanas",
@@ -187,7 +178,6 @@
         "title": "Sargatanas → Dark Excalibur",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "dark-excalibur"
@@ -196,9 +186,8 @@
       {
         "id": "dark-excalibur+2",
         "title": "Dark Excalibur",
-        "notes": "Farm about 80,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "dark-excalibur",
@@ -227,7 +216,6 @@
         "title": "Dark Excalibur → Griffon Fork",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "griffon-fork"
@@ -236,9 +224,8 @@
       {
         "id": "griffon-fork+2",
         "title": "Griffon Fork",
-        "notes": "Farm about 250,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "griffon-fork",
@@ -262,7 +249,6 @@
         "title": "Griffon Fork → Island King",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "island-king"
@@ -271,9 +257,8 @@
       {
         "id": "island-king+0",
         "title": "Island King",
-        "notes": "Farm about 570,690 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "island-king",

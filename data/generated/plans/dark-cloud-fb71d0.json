@@ -38,7 +38,6 @@
         "title": "Long Sword",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "crossroads",
         "entries": [],
         "build": {
           "weaponId": "long-sword",
@@ -57,7 +56,6 @@
         "title": "Long Sword → Broad Sword",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "crossroads",
         "entries": [],
         "buildUp": {
           "weaponId": "broad-sword"
@@ -66,9 +64,8 @@
       {
         "id": "broad-sword+3",
         "title": "Broad Sword",
-        "notes": "Farm about 21,213 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "broad-sword",
@@ -87,7 +84,6 @@
         "title": "Broad Sword → Kitchen Knife",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "kitchen-knife"
@@ -96,9 +92,8 @@
       {
         "id": "kitchen-knife+3",
         "title": "Kitchen Knife",
-        "notes": "Farm about 90,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "kitchen-knife",
@@ -117,7 +112,6 @@
         "title": "Kitchen Knife → Serpent Slicer",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "serpent-slicer"
@@ -126,9 +120,8 @@
       {
         "id": "serpent-slicer+2",
         "title": "Serpent Slicer",
-        "notes": "Farm about 280,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "serpent-slicer",
@@ -152,7 +145,6 @@
         "title": "Serpent Slicer → Tsukikage",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "tsukikage"
@@ -161,9 +153,8 @@
       {
         "id": "tsukikage+1",
         "title": "Tsukikage",
-        "notes": "Farm about 30,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "tsukikage",
@@ -182,7 +173,6 @@
         "title": "Tsukikage → Ama no Murakumo",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "ama-no-murakumo"
@@ -191,9 +181,8 @@
       {
         "id": "ama-no-murakumo+2",
         "title": "Ama no Murakumo",
-        "notes": "Farm about 170,000 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "ama-no-murakumo",
@@ -222,7 +211,6 @@
         "title": "Ama no Murakumo → Dark Cloud",
         "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "dark-cloud"
@@ -231,9 +219,8 @@
       {
         "id": "dark-cloud+2",
         "title": "Dark Cloud",
-        "notes": "Farm about 922,850 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "dark-cloud",
