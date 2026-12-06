@@ -12,7 +12,7 @@ import { finalWeaponIds } from "@/lib/planner/graph";
 import { addShoppingGoal } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { CARD_STATS, StatPairs, type CardStat } from "@/components/weapons/BuildUpMap";
-import { acquireText } from "./BuildStepBody";
+import { acquireText, itemIdByName, Named } from "./BuildStepBody";
 
 export const PLAN_VIEWS = ["steps", "map", "detailed"] as const;
 export type PlanView = (typeof PLAN_VIEWS)[number];
@@ -168,7 +168,11 @@ function ItemList({ title, items, what }: { title: string; items: ItemUse[]; wha
             key={i.name}
             className="border-border/25 flex justify-between gap-1.5 border-b border-dashed px-1 py-px"
           >
-            <span>{i.name}</span>
+            <span>
+              <Named kind="item" id={itemIdByName.get(i.name)}>
+                {i.name}
+              </Named>
+            </span>
             <b className="tabular-nums">{i.count}×</b>
           </li>
         ))}
@@ -255,7 +259,9 @@ export function PlanDetailedMap({
                         {u.recipe.stages.map((st, j) => (
                           <span key={j}>
                             {j > 0 && " → "}
-                            {getWeapon(st.weaponId).name}{" "}
+                            <Named kind="weapon" id={st.weaponId}>
+                              {getWeapon(st.weaponId).name}
+                            </Named>{" "}
                             <span className="text-muted-foreground">+{st.levelTo}</span>
                           </span>
                         ))}

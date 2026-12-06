@@ -21,7 +21,7 @@ const name = (id: string) => getWeapon(id).name;
 // Plans name items and enemies, not their ids: the page of each is found by its name.
 const idByName = (of: Record<string, string>) =>
   new Map(Object.entries(of).map(([id, n]) => [n, id]));
-const itemIdByName = idByName(names.items);
+export const itemIdByName = idByName(names.items);
 const enemyIdByName = idByName(names.enemies);
 const shopIdByName = idByName(names.shops);
 
@@ -48,7 +48,7 @@ const sectionLink = (s: { id: string; kind: string; chapterId: string; title: st
 );
 
 /** A name as a link to the thing's page, or as it is when it has none. */
-function Named({ kind, id, children }: { kind: DbKind; id?: string; children: string }) {
+export function Named({ kind, id, children }: { kind: DbKind; id?: string; children: string }) {
   return id ? <Ref href={dbHref(kind, id)}>{children}</Ref> : <>{children}</>;
 }
 
