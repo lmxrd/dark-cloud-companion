@@ -124,7 +124,7 @@ test.describe("sidebar shell", () => {
     expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
     await expect(footer.getByRole("link", { name: "Source code on GitHub" })).toHaveAttribute(
       "href",
-      "https://github.com/lmxrd/dark-cloud-companion",
+      "https://github.com/lmxrd/georama-workshop",
     );
   });
 });
