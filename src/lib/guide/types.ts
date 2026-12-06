@@ -31,7 +31,6 @@ export const sectionEntry = z.object({
 
 export const entry = z.discriminatedUnion("kind", [textEntry, itemEntry, sectionEntry]);
 export type Entry = z.infer<typeof entry>;
-export type TextEntry = z.infer<typeof textEntry>;
 
 /** One stage of a weapon build (planner `Stage`); stats and costs are derived, never stored. */
 const stage = z.custom<Stage>(

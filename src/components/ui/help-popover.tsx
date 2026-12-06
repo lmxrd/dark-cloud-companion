@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CircleHelpIcon } from "lucide-react";
-import { cn } from "cn";
 
 /**
  * A small "?" that explains something: opens while the mouse is over it, and on tap (phones) or
@@ -9,12 +8,10 @@ import { cn } from "cn";
 export function HelpPopover({
   label,
   children,
-  className,
 }: {
   /** Accessible name of the button ("About abilities"). */
   label: string;
   children: ReactNode;
-  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
@@ -57,10 +54,7 @@ export function HelpPopover({
       {open && (
         <span
           role="tooltip"
-          className={cn(
-            "bg-popover text-popover-foreground shadow-sticker absolute top-6 left-0 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-md border-2 p-3 text-xs font-normal",
-            className,
-          )}
+          className="bg-popover text-popover-foreground shadow-sticker absolute top-6 left-0 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-md border-2 p-3 text-xs font-normal"
         >
           {children}
         </span>

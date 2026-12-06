@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useTranslations } from "@/i18n";
 import { activeChild, isSectionActive, mainNav, type NavItem } from "@/components/nav";
+import { initialsOf } from "@/lib/profiles";
 import { switchProfile } from "@/lib/store";
 import { AppLinks } from "@/components/AppLinks";
 
@@ -95,11 +96,6 @@ function NavLink({
   return (
     <SidebarMenuItem>
       {button}
-      {item.badge ? (
-        <SidebarMenuBadge className="border-sidebar-border bg-accent text-accent-foreground border font-mono">
-          {item.badge}
-        </SidebarMenuBadge>
-      ) : null}
       {item.children && (
         <SidebarMenuSub className="border-l-2">
           {item.children.map((child) => (
@@ -124,52 +120,35 @@ function NavLink({
   );
 }
 
-/** The active profile's name and initials; a placeholder until mounted (matches the server render). */
+/** The active profile's name and initials; a placeholder until the saved state is in use (as the server renders). */
 function useProfileName() {
   const t = useTranslations();
   const ready = useReady();
   const state = useAppState();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
   const current = state.profiles[state.activeProfile];
-  const name = mounted && ready && current ? current.name : t("nav.profile");
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
-  return { name, initials, mounted: mounted && ready };
+  const name = ready && current ? current.name : t("nav.profile");
+  return { name, initials: initialsOf(name), ready };
 }
 
 function ProfileAvatar({ initials }: { initials: string }) {
   return (
     <Avatar className="size-8 rounded-md border-2 border-border bg-secondary">
       <AvatarFallback className="rounded-md bg-transparent text-xs font-bold text-secondary-foreground">
-        {initials || "?"}
+        {initials}
       </AvatarFallback>
     </Avatar>
   );
 }
 
 /** Profile switcher, Settings and About. */
-function ProfileMenuContent({
-  side,
-  align,
-  className,
-}: {
-  side: "top" | "bottom";
-  align: "start" | "end";
-  className?: string;
-}) {
+function ProfileMenuContent({ side, align }: { side: "top" | "bottom"; align: "start" | "end" }) {
   const t = useTranslations();
   const state = useAppState();
-  const { name, initials, mounted } = useProfileName();
+  const { name, initials, ready } = useProfileName();
   const profiles = Object.values(state.profiles);
 
   return (
-    <DropdownMenuContent side={side} align={align} className={className ?? "w-56"}>
+    <DropdownMenuContent side={side} align={align} className="w-56">
       {/* The label is a Menu.GroupLabel and must sit inside a group. */}
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center gap-2">
@@ -180,7 +159,7 @@ function ProfileMenuContent({
           </span>
         </DropdownMenuLabel>
       </DropdownMenuGroup>
-      {mounted && profiles.length > 1 && (
+      {ready && profiles.length > 1 && (
         <>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>

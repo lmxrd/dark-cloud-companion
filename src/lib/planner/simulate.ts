@@ -19,8 +19,6 @@ import type { Acquire, Cost, LogEntry, Plan, Recipe, SimulationResult, Stage } f
 export interface SimOptions {
   /** 1: the support ally for each weapon type is along (+1 SP per level where one exists; see allyBonus). */
   spBonus: number;
-  /** Enemy types already killed; undefined means "assume all requirements are met". */
-  killed?: ReadonlySet<string>;
 }
 
 export const defaultSimOptions: SimOptions = { spBonus: 1 };
@@ -160,16 +158,13 @@ function runStages(
         run.errors.push(`${weapon.name} cannot build up to ${target.name}`);
         return;
       }
-      if (!canBuildUp(run.state, weapon, target, opts.killed ?? new Set(target.requiresKills))) {
+      // The kills a build-up needs are taken as made: a plan's chapters see to that.
+      if (!canBuildUp(run.state, weapon, target, new Set(target.requiresKills))) {
         const short = statShortfalls(run.state.stats, target);
         const detail = STAT_KEYS.filter((k) => short[k])
           .map((k) => `${k} −${short[k]}`)
           .join(", ");
-        run.errors.push(
-          detail
-            ? `${weapon.name} → ${target.name}: stats too low (${detail})`
-            : `${weapon.name} → ${target.name}: missing enemy kills`,
-        );
+        run.errors.push(`${weapon.name} → ${target.name}: stats too low (${detail})`);
       }
       run.state = buildUp(run.state, target);
       run.cost.steps += 1;

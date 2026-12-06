@@ -21,8 +21,6 @@ export type NavItem = {
   href: string;
   icon: LucideIcon;
   children?: NavChild[];
-  /** A count shown next to the item (e.g. shopping lines left). */
-  badge?: number;
 };
 
 /** The Tools pages, under /tools/. */

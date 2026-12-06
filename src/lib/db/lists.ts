@@ -15,7 +15,6 @@ import {
   collectables,
   core,
   enemies,
-  fishing,
   georama,
   items,
   misc,
@@ -234,7 +233,6 @@ export interface TrophyRow {
   tier: string;
   description?: string;
   position: number;
-  chapter?: number;
   links: { kind: "enemy" | "fish" | "ridepodCore" | "weapon"; id: string; name: string }[];
 }
 export const trophyRows = (): TrophyRow[] =>
@@ -244,7 +242,6 @@ export const trophyRows = (): TrophyRow[] =>
     tier: x.tier,
     description: x.description,
     position: x.position,
-    chapter: x.chapterNumber,
     links: [
       ...(x.enemyId
         ? [
@@ -278,42 +275,14 @@ export const trophyRows = (): TrophyRow[] =>
 // ─── abilities ────────────────────────────────────────────────────────────────────────────────────
 
 export const abilityRows = () =>
-  weapons.abilities.map((a, position) => ({
+  weapons.abilities.map((a) => ({
     id: a.id,
     name: a.name,
     description: a.description,
-    position,
     weapons: weapons.weapons.filter((w) => w.abilities.includes(a.id)).length,
     items: items.items.filter((i) => i.abilityId === a.id).map((i) => ({ id: i.id, name: i.name })),
   }));
 export type AbilityRow = ReturnType<typeof abilityRows>[number];
-
-// ─── fish ─────────────────────────────────────────────────────────────────────────────────────────
-
-export const fishRows = () =>
-  fishing.fish.map((f) => ({
-    id: f.id,
-    name: f.name,
-    places: f.habitats.map((h) =>
-      h.sectionId
-        ? (byId.section.get(h.sectionId)?.title ?? "")
-        : h.dungeonId
-          ? (byId.dungeon.get(h.dungeonId)?.name ?? "")
-          : (byId.town.get(h.townId ?? "")?.name ?? ""),
-    ),
-    chapter: min(
-      f.habitats.map((h) =>
-        h.sectionId
-          ? chapterOf(h.sectionId)
-          : h.dungeonId
-            ? byId.dungeon.get(h.dungeonId)?.chapterNumber
-            : 1,
-      ),
-    ),
-    tackle: f.tackle.map((id) => byId.item.get(id)?.name ?? id),
-    bredFrom: fishing.breeding.filter((b) => b.childId === f.id).length,
-  }));
-export type FishRow = ReturnType<typeof fishRows>[number];
 
 // ─── inventions and photos ────────────────────────────────────────────────────────────────────────
 
@@ -327,7 +296,6 @@ export const inventionRows = () =>
       | "ridepod"
       | "item",
     ideas: v.recipes[0]?.map((p) => byId.photo.get(p)?.name ?? p) ?? [],
-    missable: !!v.missable,
   }));
 export type InventionRow = ReturnType<typeof inventionRows>[number];
 
@@ -403,7 +371,6 @@ export const shopRows = () =>
     id: s.id,
     name: s.name,
     townId: s.townId,
-    town: s.townId ? byId.town.get(s.townId)?.name : undefined,
     keeper: s.npcId ? byId.npc.get(s.npcId)?.name : undefined,
     currency: s.currency,
     chapter: listingChapter({ shopId: s.id }),

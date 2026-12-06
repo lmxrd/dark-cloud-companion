@@ -10,9 +10,7 @@ export function AddToListButton({
   goal,
   label,
   onAdd,
-  disabled,
   size = "xs",
-  variant = "outline",
   name,
 }: {
   /** Icon-only button for list rows; the accessible label names the thing. */
@@ -20,9 +18,7 @@ export function AddToListButton({
   goal?: GoalInput;
   label?: string;
   onAdd?: () => void;
-  disabled?: boolean;
   size?: "xs" | "sm";
-  variant?: "outline" | "default";
 }) {
   const t = useTranslations();
   const [added, setAdded] = useState(false);
@@ -37,8 +33,7 @@ export function AddToListButton({
       type="button"
       size={name ? "icon-xs" : size}
       title={name ? text : undefined}
-      variant={variant}
-      disabled={disabled}
+      variant="outline"
       aria-label={added ? `${t("shopping.added")}: ${text}` : text}
       onClick={(e) => {
         e.preventDefault();

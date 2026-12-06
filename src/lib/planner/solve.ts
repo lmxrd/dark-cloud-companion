@@ -151,9 +151,10 @@ export interface Progression {
   itemChapter: number[];
   /** The last chapter any stage may be placed in (default 8): the plan must finish by then. */
   lastChapter?: number;
-  /** A stage may be placed at most this many chapters after its unlock (default: no limit). */
-  chapterWindow?: number;
-  /** The same for the first stage (0: work on the first weapon starts as soon as it can). */
+  /**
+   * The first stage may be placed at most this many chapters after its unlock (0: work on the
+   * first weapon starts as soon as it can); the other stages have no limit.
+   */
   firstStageWindow?: number;
   /**
    * Reward (in objective units) per stat point per chapter the weapon holds it: a point gained in a
@@ -683,7 +684,7 @@ function storyChapters(p: Progression) {
   // There is no story cap: a stage may wait as long as it needs (for kills, items, gilda or the
   // side weapons that carry its abilities); the delay cost keeps it as early as it can be.
   const windowOf = (j: number) =>
-    j === 0 && p.firstStageWindow !== undefined ? p.firstStageWindow : (p.chapterWindow ?? 8);
+    j === 0 && p.firstStageWindow !== undefined ? p.firstStageWindow : 8;
   // What the story (plus grinding) has paid by the end of each chapter: no stage placed there
   // spends more, which bounds every count and ABS a chapter choice switches on.
   const absCap = (c: number) => p.storyAbs[c] + p.grindAbs[c];

@@ -70,8 +70,6 @@ export interface PlanRequest {
    * solver only has to improve on it instead of first finding a plan.
    */
   warmStart?: SavedSolution;
-  /** Sphere recipes to choose from; built on the fly (and cached) when not given. */
-  templates?: Template[];
   /** Which bought items may be synthed (default `all`); see {@link ItemPool}. */
   itemPool?: ItemPool;
   /** Follow the story: see {@link ProgressionOptions}. */
@@ -690,7 +688,7 @@ function addAbilities(
     const coin = coinFor(a);
     const when = coinChapter(a);
     // A coin can cancel an opposite ability first, so up to two coins per ability may be needed.
-    if (!coin || !when || when.chapter > maxChapter || (coinsUsed.get(a) ?? 0) >= 2) {
+    if (!coin || !when || when > maxChapter || (coinsUsed.get(a) ?? 0) >= 2) {
       missing.push(a);
       continue;
     }
@@ -826,15 +824,8 @@ function startCandidates(req: PlanRequest): Candidate[] {
         acquire: o.acquire,
       }))
     : [{ state: req.start, acquire: { kind: "have" as const } }];
-  return (
-    all
-      // A start that cannot be paid for out of the budget can never yield a plan.
-      .filter((c) => req.maxGilda === undefined || acquireGilda(c.acquire) <= req.maxGilda)
-      // Following the story, the main weapon is one you can have early on.
-      .filter(
-        (c) => startBy === undefined || c.acquire.kind === "have" || c.acquire.chapter <= startBy,
-      )
-  );
+  // A start that cannot be paid for out of the budget can never yield a plan.
+  return all.filter((c) => req.maxGilda === undefined || acquireGilda(c.acquire) <= req.maxGilda);
 }
 
 /** The starts and chains to rank: the given route alone, or the chains found from each start. */
@@ -1045,7 +1036,6 @@ async function solveExact(
   for (const [n, extraOrMargin] of tries.entries()) {
     // Following the story, the retry also keeps a few SP free for topping up the final stats.
     const extra = prog ? (n > 0 ? 4 : 0) : extraOrMargin;
-    if (prog && n > 0 && !sim?.errors.length && !finalShort(sim!.state, finalStats)) break;
     const exactInput = {
       ...chainBase,
       ...(chainBase.maxGilda !== undefined
@@ -1107,7 +1097,7 @@ async function solveExact(
               0,
               req.maxGilda -
                 acquireGilda(candidate.acquire) -
-                (r.plan ? simulatePlan(candidate.state, r.plan, simOpts).cost.gilda : 0),
+                simulatePlan(candidate.state, r.plan, simOpts).cost.gilda,
             ),
       );
       plan = withCoins.plan;
@@ -1182,11 +1172,9 @@ export async function planPath(
     pool: req.itemPool,
   };
   const prog = req.progression;
-  let templates =
-    req.templates ??
-    (await (prog
-      ? progressionTemplates({ ...templateOpts, shells: true })
-      : generateTemplates(templateOpts)));
+  let templates = await (prog
+    ? progressionTemplates({ ...templateOpts, shells: true })
+    : generateTemplates(templateOpts));
   // Following the story, abilities are chosen inside the model: spheres that would cancel a wanted
   // ability are never an option.
   if (prog && wanted.length)
@@ -1244,7 +1232,7 @@ export async function planPath(
         r.value === undefined
           ? undefined
           : r.value + acquireOffset(candidate.acquire, req.objective),
-      status: r.status === "optimal" ? "optimal" : r.status,
+      status: r.status,
     });
   }
   ranked.sort((a, b) => (a.bound ?? Infinity) - (b.bound ?? Infinity));

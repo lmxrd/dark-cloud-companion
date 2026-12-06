@@ -14,7 +14,6 @@ import {
   startByOf,
   startOptions,
   storyStages,
-  type PlanProgress,
   type PlanRequest,
   type PlanResult,
   type SolveLog,
@@ -52,7 +51,6 @@ export function cutLayouts(route: string[]): number[][] {
 export async function planInParts(
   req: PlanRequest & { route: string[] },
   cuts: number[],
-  onProgress?: (p: PlanProgress & { part: number; parts: number }) => void,
 ): Promise<PlanResult> {
   const route = req.route;
   if (!cuts.length || !req.progression) return planPath(req);
@@ -87,30 +85,25 @@ export async function planInParts(
   for (let n = 0; n < parts; n++) {
     const stretch = route.slice(bounds[n], bounds[n + 1] + 1);
     const final = n === parts - 1;
-    const r = await planPath(
-      {
-        ...req,
-        start: state,
-        optimalStart: n === 0 && !!req.optimalStart,
-        targetId: stretch.at(-1)!,
-        goal: final ? req.goal : { kind: "reach" },
-        route: stretch,
-        // What the plan may spend in all, less what the parts before spent.
-        ...(req.maxGilda !== undefined
-          ? { maxGilda: Math.max(0, req.maxGilda - spent.gilda) }
-          : {}),
-        warmStart: undefined,
-        part: {
-          route,
-          index: bounds[n],
-          stagesBefore: stageChapters.length,
-          stagesTotal,
-          spent: { ...spent },
-          chapter,
-        },
+    const r = await planPath({
+      ...req,
+      start: state,
+      optimalStart: n === 0 && !!req.optimalStart,
+      targetId: stretch.at(-1)!,
+      goal: final ? req.goal : { kind: "reach" },
+      route: stretch,
+      // What the plan may spend in all, less what the parts before spent.
+      ...(req.maxGilda !== undefined ? { maxGilda: Math.max(0, req.maxGilda - spent.gilda) } : {}),
+      warmStart: undefined,
+      part: {
+        route,
+        index: bounds[n],
+        stagesBefore: stageChapters.length,
+        stagesTotal,
+        spent: { ...spent },
+        chapter,
       },
-      onProgress && ((p) => onProgress({ ...p, part: n, parts })),
-    );
+    });
     solves.push(...(r.solves ?? []));
     if (r.status !== "ok" || !r.plan || !r.simulation || !r.stageChapters)
       return {

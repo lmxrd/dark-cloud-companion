@@ -225,15 +225,13 @@ export function Section({
   title,
   meta,
   children,
-  id,
 }: {
   title: ReactNode;
   meta?: ReactNode;
   children: ReactNode;
-  id?: string;
 }) {
   return (
-    <section className="flex scroll-mt-28 flex-col gap-2" id={id}>
+    <section className="flex flex-col gap-2">
       <h2 className="font-heading flex items-baseline justify-between gap-2 text-base font-extrabold tracking-tight">
         <span>{title}</span>
         {meta && (
@@ -252,15 +250,12 @@ export function Row({
   title,
   aside,
   tag,
-  href,
   children,
 }: {
   title: ReactNode;
   aside?: ReactNode;
   /** A short label in front (Shop, Drop, …). */
   tag?: ReactNode;
-  /** Makes the title a link. */
-  href?: string;
   children?: ReactNode;
 }) {
   return (
@@ -271,9 +266,7 @@ export function Row({
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-sm font-semibold">
-          {href ? <Ref href={href}>{title}</Ref> : title}
-        </span>
+        <span className="text-sm font-semibold">{title}</span>
         {children}
       </div>
       {aside && (
@@ -289,15 +282,12 @@ export function Row({
 export function Chip({
   children,
   tone = "plain",
-  title,
 }: {
   children: ReactNode;
   tone?: "plain" | "accent" | "dashed" | "good" | "bad";
-  title?: string;
 }) {
   return (
     <span
-      title={title}
       className={cn(
         "rounded-full border-2 px-2 py-0.5 text-[11px] font-semibold tabular-nums",
         tone === "accent" && "bg-accent text-accent-foreground",

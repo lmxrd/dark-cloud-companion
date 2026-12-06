@@ -24,8 +24,6 @@ export function PlanPreview({ guide }: { guide: Guide }) {
       ),
     ),
   ];
-  const last = guide.steps.filter((s) => s.build).at(-1)?.build?.weaponId;
-  if (last && !route.includes(last)) route.push(last);
   const acquire = guide.build?.acquire;
   const [view, setView] = useState<PlanView>("steps");
   const openStep = (stepId: string) => {

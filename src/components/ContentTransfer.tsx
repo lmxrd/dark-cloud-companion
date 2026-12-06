@@ -1,21 +1,13 @@
 import { useProfile } from "@/lib/useAppStore";
 import { useRef, useState } from "react";
 import { buildContentExport } from "@/lib/content-file";
+import { downloadJson } from "@/lib/download";
 import { useTranslations } from "@/i18n";
 import type { Guide } from "@/lib/guide/types";
 import { applyContent } from "@/lib/store";
 
-export function downloadGuides(filename: string, guides: Guide[]) {
-  const blob = new Blob([JSON.stringify(buildContentExport(guides), null, 2)], {
-    type: "application/json",
-  });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+export const downloadGuides = (filename: string, guides: Guide[]) =>
+  downloadJson(filename, buildContentExport(guides));
 
 export const fileSafe = (s: string) =>
   s

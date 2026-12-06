@@ -179,11 +179,9 @@ const sectionChapter = new Map(core.sections.map((s) => [s.id, s.chapterNumber])
 /**
  * The earliest chapter an ability's coin can be had: bought, or won as a Spheda prize. Spheda is a
  * slow and unreliable source (a floor to clear, a course that may not be winnable), so the planner
- * only falls back on it when nothing else provides the ability; `viaSpheda` says when it does.
+ * only falls back on it when nothing else provides the ability.
  */
-export function coinChapter(
-  ability: AbilityId,
-): { chapter: number; viaSpheda: boolean } | undefined {
+export function coinChapter(ability: AbilityId): number | undefined {
   const coin = coinFor(ability);
   if (!coin) return undefined;
   const item = itemsFile.items.find((i) => i.name === coin.name);
@@ -192,9 +190,7 @@ export function coinChapter(
     .filter((c): c is number => c !== undefined);
   const shop = coin.fromChapter;
   const spheda = prizes.length ? Math.min(...prizes) : undefined;
-  if (shop !== undefined && (spheda === undefined || shop <= spheda))
-    return { chapter: shop, viaSpheda: false };
-  return spheda !== undefined ? { chapter: spheda, viaSpheda: true } : undefined;
+  return shop !== undefined && (spheda === undefined || shop <= spheda) ? shop : spheda;
 }
 export const synthSourceByName = new Map(synthSources.map((s) => [s.name, s]));
 

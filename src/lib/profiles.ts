@@ -118,6 +118,16 @@ export const appState = z.object({
 });
 export type AppState = z.infer<typeof appState>;
 
+/** The letters on a profile's avatar: the first of its name's first two words. */
+export const initialsOf = (name: string): string =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase() || "?";
+
 export function createProfile(name: string, now = Date.now()): Profile {
   return {
     id:
