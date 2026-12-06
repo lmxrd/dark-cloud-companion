@@ -347,13 +347,70 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await page.getByRole("button", { name: /Continue at stage 1/ }).click();
     await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
     await go(page, "/guides");
+    const mine = page.getByRole("region", { name: "My guides" });
+    await expect(mine.getByRole("link", { name: islandKing.title })).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "On the dashboard" }).getByRole("link", {
-        name: islandKing.title,
-      }),
-    ).toBeVisible();
+      mine.getByRole("switch", { name: `Show on dashboard: ${islandKing.title}` }),
+    ).toBeChecked();
     // The table of built-in plans stays as it is: it doesn't mark the plans that are followed.
     await expect(row.getByRole("link", { name: islandKing.title, exact: true })).toBeVisible();
+  });
+
+  test("My guides is one list: a guide stays in place when switched, and its order is the dashboard's", async ({
+    page,
+  }) => {
+    const flamingo = builtinPlan("flamingo/balanced");
+    for (const plan of [islandKing, flamingo]) {
+      await go(page, `/guides/view?id=${plan.id}`);
+      await page.getByRole("button", { name: "Start this plan" }).click();
+      await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+    }
+    await go(page, "/guides");
+    // One list, the walkthrough first to begin with; no list of what is on the dashboard beside it.
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+      "My guides",
+      "Weapon builds",
+    ]);
+    const mine = page.getByRole("region", { name: "My guides" });
+    const titles = mine.getByRole("link");
+    const inOrder = (...names: string[]) =>
+      expect(titles).toHaveText(names.map((n) => new RegExp(`^${n}`)));
+    await inOrder("Main walkthrough", islandKing.title, flamingo.title);
+
+    // Switched off, a guide and the walkthrough stay where they are.
+    await mine.getByRole("switch", { name: `Show on dashboard: ${islandKing.title}` }).click();
+    await mine.getByRole("switch", { name: "Show on dashboard: Main walkthrough" }).click();
+    expect((await activeProfile(page)).activeGuides).toHaveLength(1);
+    await inOrder("Main walkthrough", islandKing.title, flamingo.title);
+    await mine.getByRole("switch", { name: `Show on dashboard: ${islandKing.title}` }).click();
+    await mine.getByRole("switch", { name: "Show on dashboard: Main walkthrough" }).click();
+
+    // Moving a guide up or down, the walkthrough like the others; the ends can't go further.
+    await expect(mine.getByRole("button", { name: "Move up: Main walkthrough" })).toBeDisabled();
+    await mine.getByRole("button", { name: `Move up: ${flamingo.title}` }).click();
+    await inOrder("Main walkthrough", flamingo.title, islandKing.title);
+    await expect(
+      mine.getByRole("button", { name: `Move down: ${islandKing.title}` }),
+    ).toBeDisabled();
+    await mine.getByRole("button", { name: "Move down: Main walkthrough" }).click();
+    await inOrder(flamingo.title, "Main walkthrough", islandKing.title);
+    await reload(page);
+    await inOrder(flamingo.title, "Main walkthrough", islandKing.title);
+    // While searching the list can't be reordered.
+    await page.getByRole("searchbox", { name: "Search guides" }).fill("flamingo");
+    await inOrder(flamingo.title);
+    await expect(mine.getByRole("button", { name: /^Move/ })).toHaveCount(0);
+
+    // The dashboard lists the switched-on guides in that order.
+    await go(page, "/overview");
+    const onDashboard = page
+      .getByRole("region", { name: "Switched-on guides" })
+      .locator("li > div:first-child > a");
+    await expect(onDashboard).toHaveText([
+      new RegExp(flamingo.title),
+      /Main walkthrough/,
+      new RegExp(islandKing.title),
+    ]);
   });
 });
 
@@ -438,10 +495,11 @@ test.describe("several weapon plans together", () => {
     await collection.getByRole("switch", { name: "Show all on dashboard: My two weapons" }).click();
     p = await activeProfile(page);
     expect(p.activeGuides).toHaveLength(3);
-    // On the dashboard list each plan is marked as part of a combined plan.
-    const onDashboard = page.getByRole("region", { name: "On the dashboard" });
-    await expect(onDashboard.getByRole("link", { name: new RegExp(love.title) })).toBeVisible();
-    await expect(onDashboard.getByText("Combined", { exact: true })).toHaveCount(2);
+    // Its plans stay under it, each switched on.
+    await expect(collection.getByRole("link")).toHaveCount(2);
+    await expect(
+      collection.getByRole("switch", { name: `Show on dashboard: ${love.title}` }),
+    ).toBeChecked();
     // Each plan also has its own switch: one off leaves the other on, and the whole is no longer on.
     await collection.getByRole("switch", { name: `Show on dashboard: ${love.title}` }).click();
     expect((await activeProfile(page)).activeGuides).toHaveLength(2);

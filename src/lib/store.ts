@@ -2,6 +2,7 @@ import { atom, computed } from "nanostores";
 import { mergeGuides, type ContentFile, type MergeSummary } from "./content-file";
 import { adoptPlans, foreignGuideIds } from "./guide/adopt";
 import { startedCopy } from "./guide/ops";
+import { movedCollection, movedGuide } from "./guide/order";
 import type { Guide } from "./guide/types";
 import { addGoal, type GoalInput } from "./shopping-goals";
 import {
@@ -287,7 +288,7 @@ export async function startPlan(planId: string): Promise<string | undefined> {
  * (the guide it was made from is switched off), so progress isn't lost and nothing shows twice.
  * Plans made from built-in ones are not switched on: that is done under My guides, like any guide.
  * `replace` names a collection the new one takes the place of (fitting its plans again): its
- * guides are removed.
+ * guides are removed and the new ones are listed where they were.
  */
 export function saveCollection(
   copies: { guide: Guide; source: Guide }[],
@@ -309,13 +310,31 @@ export function saveCollection(
       : [];
     for (const k of Object.keys(checks))
       if (gone.some((id) => k.startsWith(`g:${id}:`))) delete checks[k];
+    // The new collection is listed where the one it replaces was (at the end otherwise).
+    const at = p.guides.findIndex((g) => gone.includes(g.id));
+    const kept = p.guides.filter((g) => !gone.includes(g.id));
+    const before = at < 0 ? kept.length : at;
     return {
       ...p,
-      guides: [...p.guides.filter((g) => !gone.includes(g.id)), ...copies.map((c) => c.guide)],
+      guides: [...kept.slice(0, before), ...copies.map((c) => c.guide), ...kept.slice(before)],
       activeGuides: active.filter((id) => !gone.includes(id)),
       checks,
     };
   });
+}
+
+/**
+ * Moves a guide (one of the user's own, or the main walkthrough) a place up (-1) or down (1)
+ * under My guides, which is also the order of the switched-on guides on the dashboard. A plan of
+ * a collection moves among its plans.
+ */
+export function moveGuide(id: string, by: -1 | 1) {
+  updateProfile((p) => ({ ...p, ...movedGuide(p, id, by) }));
+}
+
+/** Moves a whole collection a place up or down under My guides. */
+export function moveCollection(collectionId: string, by: -1 | 1) {
+  updateProfile((p) => ({ ...p, ...movedCollection(p, collectionId, by) }));
 }
 
 /** Switches several guides on or off together (a collection). */

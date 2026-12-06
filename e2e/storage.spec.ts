@@ -132,10 +132,8 @@ test.describe("a profile saved by the first release", () => {
     await expect(mine.getByRole("link", { name: new RegExp(released.title) })).toBeVisible();
     await expect(mine.getByText("Newer version available")).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "On the dashboard" }).getByRole("link", {
-        name: new RegExp(released.title),
-      }),
-    ).toBeVisible();
+      mine.getByRole("switch", { name: `Show on dashboard: ${released.title}` }),
+    ).toBeChecked();
 
     const p = await activeProfile(page);
     expect(p.guides).toHaveLength(1);

@@ -90,8 +90,16 @@ export const profile = z.object({
   view: viewSettings,
   /** Guides switched on (built-in ids and the ids of the user's own guides). */
   activeGuides: z.array(z.string()),
-  /** The user's own guides, including hand-made, pinned and imported ones. */
+  /**
+   * The user's own guides, including hand-made, pinned and imported ones, in the order they are
+   * listed and shown on the dashboard in (see guide/order.ts).
+   */
   guides: z.array(guide),
+  /**
+   * The guides listed before the main walkthrough, by id (left out: the walkthrough is first).
+   * Only a place in a list: a value that doesn't parse is dropped.
+   */
+  walkthroughAfter: z.array(z.string()).optional().catch(undefined),
   /** Remembered planner inputs are only a convenience: inputs that don't parse are dropped. */
   planner: plannerInputs.optional().catch(undefined),
   dashboard: z.object({

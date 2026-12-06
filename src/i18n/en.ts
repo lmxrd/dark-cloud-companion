@@ -673,7 +673,6 @@ export const en = {
     "Saving puts these plans in the place of the collection they came from, with your progress and its place on the dashboard.",
   "combined.again": "Combine again",
   "combined.open": "Fit these plans together",
-  "combined.badge": "Combined",
   "combined.count": "Combined plan · {n} plans",
   "combined.switch": "Show all on dashboard: {name}",
   "combined.delete": "Delete the collection",
@@ -712,7 +711,7 @@ export const en = {
     "every chapter, and how far along each one is. With weapon plans on, it also shows what they cost together against what the story pays.",
   "help.track.view.byGuide": "one guide at a time, step by step.",
   "help.track.p2":
-    "The dashboard shows the guides that are switched on. The main walkthrough is on from the start; switch others on or off on the Guides page.",
+    "The dashboard shows the guides that are switched on. The main walkthrough is on from the start; switch others on or off on the Guides page, and move them up or down there to change their order on the dashboard.",
   "help.track.shot":
     "The dashboard's current chapter, with its checklist and the sections of the chapter.",
   "help.track.link": "Open the dashboard",
@@ -884,7 +883,7 @@ export const en = {
   "planner.step.cost": "This step costs {abs} ABS and {gilda} gilda",
   "guides.title": "Guides",
   "guides.intro":
-    "Switch guides on to see their steps on the dashboard. The main walkthrough is on by default; start a weapon build to get your own copy of it, alongside the guides you make yourself.",
+    "Switch guides on to see their steps on the dashboard, in the order they have here. The main walkthrough is on by default; start a weapon build to get your own copy of it, alongside the guides you make yourself.",
   "guides.custom": "My guides",
   "guides.customEmpty": "Start one of the weapon builds below, or build a weapon in the Planner.",
   "guides.start": "Start this plan",
@@ -900,11 +899,8 @@ export const en = {
   "guides.deleteConfirm": "Delete this guide and its progress?",
   "guides.new": "New guide",
   "guides.search": "Search guides",
-  "guides.onDashboard": "On the dashboard",
-  "guides.noneOn": "No guides are switched on.",
   "guides.openPlanner": "Open the Planner",
   "guides.weaponBuilds": "Weapon builds",
-  "guides.builtin": "Built-in guides",
   "guides.open": "Open",
   "guides.delete": "Delete",
   "guides.notFound": "Guide not found in this profile.",
