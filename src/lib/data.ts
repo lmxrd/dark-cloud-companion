@@ -16,9 +16,10 @@ export type ChecklistCategory = (typeof CHECKLIST_CATEGORIES)[number];
 
 /**
  * What a card of the walkthrough lists, in the order the cards of one section come: photos (with
- * the inventions they make possible), Georama goals, power-ups, recruits and monster badges.
+ * the inventions they make possible), recruits (before the Georama goals that need them as
+ * residents), Georama goals, power-ups and monster badges.
  */
-export const ITEM_GROUPS = ["photos", "georama", "powerups", "recruiting", "badges"] as const;
+export const ITEM_GROUPS = ["photos", "recruiting", "georama", "powerups", "badges"] as const;
 export type ItemGroup = (typeof ITEM_GROUPS)[number];
 export const ITEM_GROUP_OF: Record<ChecklistCategory, ItemGroup> = {
   scoop: "photos",
@@ -55,6 +56,8 @@ export interface ChecklistItem {
   recipe?: RecipePart[];
   /** Where exactly, or what it takes. */
   notes?: string[];
+  /** A recruit: the person, for their page and what recruiting them takes. */
+  npcId?: string;
   /** Georama goals that ask for a number of one part (for the shopping list). */
   georamaPart?: { name: string; qty: number };
 }
@@ -190,6 +193,7 @@ const recruitItems: ChecklistItem[] = collectables.recruits.map((r) => ({
   chapterId: chapterKey(r.chapterNumber),
   category: "recruit",
   name: names.npcs[r.npcId],
+  npcId: r.npcId,
   missable: !!r.missable,
   postgame: r.chapterNumber === POSTGAME_CHAPTER,
   ...placed(r),
@@ -200,8 +204,8 @@ const recruitItems: ChecklistItem[] = collectables.recruits.map((r) => ({
  * task without goals (Moon Flower Palace) is ticked itself. */
 const georamaItems: ChecklistItem[] = collectables.georamaTasks.flatMap((task) => {
   const chapter = townChapter.get(task.townId) ?? 1;
-  // A town's goals are listed where building it starts. A goal that a story event fulfils is
-  // listed with that event's section.
+  // A goal is listed with the story event that fulfils it, or where its requirement is found (the
+  // Geostone's floor, the recruit); the rest where building the town starts.
   const start = core.towns.find((t) => t.id === task.townId)?.georamaSectionId;
   const base = {
     chapterId: chapterKey(chapter),
@@ -220,7 +224,7 @@ const georamaItems: ChecklistItem[] = collectables.georamaTasks.flatMap((task) =
     id: tick.georamaGoal(g.id),
     name: g.name,
     notes: [task.name],
-    ...(g.sectionId ? { sectionId: g.sectionId } : {}),
+    ...(g.sectionId || g.foundSectionId ? { sectionId: g.sectionId ?? g.foundSectionId } : {}),
     ...(g.georamaPartId && g.quantity
       ? { georamaPart: { name: names.georamaParts[g.georamaPartId], qty: g.quantity } }
       : {}),

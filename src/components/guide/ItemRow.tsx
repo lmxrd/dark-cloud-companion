@@ -1,13 +1,17 @@
 import { Fragment } from "react";
 import { CheckRow } from "@/components/chapter/CheckRow";
 import { Ref } from "@/components/db/kit";
+import { requirementText } from "@/components/db/text";
 import { Badge } from "@/components/ui/badge";
 import type { ChecklistItem } from "@/lib/data";
 import { useTranslations } from "@/i18n";
 import { inventionReady, sectionById } from "@/lib/data";
 import { dbHref } from "@/lib/db/routes";
+import { collectables } from "@/lib/gamedata";
 import { setChecked } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
+
+const recruitOf = new Map(collectables.recruits.map((r) => [r.npcId, r]));
 
 /**
  * A collectable (scoop, idea, invention, power-up, …) with its badges and details. `inSection` is
@@ -45,11 +49,23 @@ export function ItemRow({
   ]
     .filter(Boolean)
     .join(" · ");
+  // A recruit: what recruiting them takes, with links to the things it names.
+  const needs = item.npcId ? recruitOf.get(item.npcId)?.requirements : undefined;
+  const lead =
+    recipe ??
+    (needs?.length
+      ? needs.map((q, i) => (
+          <Fragment key={i}>
+            {i > 0 && " · "}
+            {requirementText(t, q)}
+          </Fragment>
+        ))
+      : undefined);
   const detail =
-    recipe || facts ? (
+    lead || facts ? (
       <>
-        {recipe}
-        {recipe && facts && " · "}
+        {lead}
+        {lead && facts && " · "}
         {facts}
       </>
     ) : undefined;
@@ -58,7 +74,7 @@ export function ItemRow({
       dense
       checked={!!checks[item.id]}
       onChange={(v) => setChecked(item.id, v)}
-      label={item.name}
+      label={item.npcId ? <Ref href={dbHref("npc", item.npcId)}>{item.name}</Ref> : item.name}
       detail={detail}
       badges={
         <>

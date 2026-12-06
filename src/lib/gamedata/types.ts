@@ -82,7 +82,10 @@ export type Pickup = Select<typeof db.pickups>;
 export type Recruit = Select<typeof db.recruits> & {
   requirements: Omit<Select<typeof db.recruitRequirements>, "id" | "npcId">[];
 };
-export type GeoramaGoal = Omit<Select<typeof db.georamaGoals>, "taskId">;
+export type GeoramaGoal = Omit<Select<typeof db.georamaGoals>, "taskId"> & {
+  /** Where its requirement is found: the Geostone's floor or the recruit's point in the story. */
+  foundSectionId?: string;
+};
 export type GeoramaTask = Select<typeof db.georamaTasks> & { goals: GeoramaGoal[] };
 export type MonsterClass = Select<typeof db.monsterClasses>;
 
