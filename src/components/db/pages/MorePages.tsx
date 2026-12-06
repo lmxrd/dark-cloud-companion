@@ -34,9 +34,9 @@ import {
   georama,
   collectables,
 } from "@/lib/db/data";
-import { dbHref, FLOOR_TYPES, productHref } from "@/lib/db/routes";
+import { dbHref, productHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
-import { LinkList, SectionRef, sourceRows } from "../sources";
+import { LinkList, SectionRef, sourceRows, WhenRow } from "../sources";
 import { requirementText } from "../text";
 
 type T = ReturnType<typeof useTranslations>;
@@ -573,18 +573,16 @@ export function InventionPage({
         <DetailSection
           title={t("db.available")}
           rows={[
-            <Row
-              key="where"
-              title={
-                v.sectionId ? (
-                  <SectionRef id={v.sectionId} />
-                ) : (
-                  <Ref href={dbHref("town", v.townId!)}>{names.towns[v.townId!]}</Ref>
-                )
-              }
-            >
-              <Detail>{availabilityText(t, v).join(" · ")}</Detail>
-            </Row>,
+            v.sectionId ? (
+              <WhenRow key="when" sectionId={v.sectionId} more={availabilityText(t, v)} />
+            ) : (
+              <Row
+                key="where"
+                title={<Ref href={dbHref("town", v.townId!)}>{names.towns[v.townId!]}</Ref>}
+              >
+                <Detail>{availabilityText(t, v).join(" · ")}</Detail>
+              </Row>
+            ),
           ]}
         />
       )}
@@ -598,9 +596,6 @@ export function PhotoPage({ photo: p, actions }: { photo: Photo; actions?: React
   const used = inventionsUsingPhoto.get(p.id) ?? [];
   const recruits = recruitsNeeding.photo.get(p.id) ?? [];
   const enemy = [...byId.enemy.values()].find((e) => e.photoId === p.id);
-  const section = p.sectionId ? byId.section.get(p.sectionId) : undefined;
-  // A photo taken on a dungeon floor or in a boss fight: that floor is the place.
-  const floor = section && (FLOOR_TYPES as readonly string[]).includes(section.type);
   // The notes say how a scoop is taken, and the exact spot of an idea.
   const how = p.type === "scoop" ? p.notes : undefined;
   const spot = p.type === "idea" ? p.notes?.join(" · ") : undefined;
@@ -629,32 +624,8 @@ export function PhotoPage({ photo: p, actions }: { photo: Photo; actions?: React
       <DetailSection
         title={t("db.when")}
         rows={
-          section
-            ? [
-                // The dungeon floor it is first there on, or else the chapter.
-                <Row
-                  key="s"
-                  title={
-                    floor ? (
-                      <SectionRef id={section.id} />
-                    ) : (
-                      <Ref href={`/chapters/${section.chapterNumber}`}>
-                        {t("dash.chapterNumber", { n: section.chapterNumber })}
-                      </Ref>
-                    )
-                  }
-                >
-                  <Detail>
-                    {[
-                      floor ? t("dash.chapterNumber", { n: section.chapterNumber }) : section.title,
-                      floor && section.dungeonId && names.dungeons[section.dungeonId],
-                      ...availabilityText(t, p),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </Detail>
-                </Row>,
-              ]
+          p.sectionId
+            ? [<WhenRow key="s" sectionId={p.sectionId} more={availabilityText(t, p)} />]
             : []
         }
       />

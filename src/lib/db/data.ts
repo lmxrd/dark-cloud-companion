@@ -76,6 +76,16 @@ export const floors: Section[] = core.sections.filter((s) =>
   (FLOOR_TYPES as readonly string[]).includes(s.type),
 );
 
+/**
+ * The dungeon floor or boss fight that comes right before a section of its chapter in play order:
+ * what a section in town is done after. Nothing for the first sections of a chapter.
+ */
+export function floorBefore(section: Section): Section | undefined {
+  return floors
+    .filter((f) => f.chapterNumber === section.chapterNumber && f.position < section.position)
+    .sort((a, b) => b.position - a.position)[0];
+}
+
 // ─── reverse lookups ──────────────────────────────────────────────────────────────────────────────
 
 /** Weapons that need an enemy killed before they can be built up. */

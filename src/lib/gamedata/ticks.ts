@@ -26,7 +26,10 @@ export const tick = {
  * moved to the new id when they are read (`renamedTicks`). ticks.test.ts fails when a released id
  * disappears without being listed here or in `TICK_RETIRED`.
  */
-export const TICK_RENAMES: Record<string, string> = {};
+export const TICK_RENAMES: Record<string, string> = {
+  // The photo is the Peeping Pole (it was entered as "Peeping Hole").
+  "photo:peeping-hole": "photo:peeping-pole",
+};
 
 /** Released tick ids that no longer exist on purpose (the thing was removed from the data). */
 export const TICK_RETIRED: readonly string[] = [];
