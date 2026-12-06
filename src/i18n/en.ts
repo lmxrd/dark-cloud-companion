@@ -809,7 +809,9 @@ export const en = {
     "Dark Chronicles Companion is an unofficial fan project for Dark Chronicles (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
   "about.dataTitle": "Where the data comes from",
   "about.data":
-    "The checklists, section facts, item and Georama tables are structured facts (names, numbers, recipes, locations) gathered from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon, build-up and spectrumize data comes from the Weapon FAQ v3.1 by JungleJim, cross-checked against the walkthrough's own weapon list. None of the guides' prose is reproduced; walkthrough text in the app is written by you.",
+    "The game data in this app comes from two fan guides. The checklists, floor details, items and Georama requirements are from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon stats, build-ups and spectrumizing are from the Weapon FAQ v3.1 by JungleJim.",
+  "about.dataFacts":
+    "Only facts are taken from them: names, numbers, recipes and locations. None of their text is copied. The short notes in the app are written for it, and any guide text is your own.",
   "about.thanks": "Thank you to both authors for the years of work that made this possible.",
   "about.optimiserTitle": "The weapon planner",
   "about.optimiser":
