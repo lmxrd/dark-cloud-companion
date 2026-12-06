@@ -1,8 +1,8 @@
-# Dark Chronicle Companion
+# Georama Workshop
 
 An unofficial companion web app for **Dark Chronicle (Dark Cloud 2)**, made to be used on a phone while playing. It is a static site: everything you track stays in your browser, and it works offline once loaded.
 
-It is published at <https://lmxrd.github.io/dark-cloud-companion/>.
+It is published at <https://georamaworkshop.net/>.
 
 ## Features
 
@@ -30,7 +30,7 @@ Node ≥ 22.12 and pnpm 10. Setting up, the checks and how the game data and bui
 
 ### Deploying
 
-`pnpm build` writes a static site to `dist/`; any static host works. Set `PUBLIC_SITE_URL` to the final URL: its path becomes the site's base (the GitHub Pages deploy in `.github/workflows/ci.yml` uses `/dark-cloud-companion`). Recommended headers: `Cache-Control: no-cache` for `sw.js`, long-lived caching for `_astro/*` (hashed file names), and `application/wasm` for the planner's solver file.
+`pnpm build` writes a static site to `dist/`; any static host works. Set `PUBLIC_SITE_URL` to the final URL: its path becomes the site's base (the GitHub Pages deploy in `.github/workflows/ci.yml` uses `/dark-cloud-companion`). Canonical links, link previews, `sitemap.xml` and `robots.txt` always name the app's own address (`SITE_ORIGIN` in `src/lib/site.ts`), whatever host a build is for; change it when you publish a copy of your own. Recommended headers: `Cache-Control: no-cache` for `sw.js`, long-lived caching for `_astro/*` (hashed file names), and `application/wasm` for the planner's solver file.
 
 ## Documentation
 

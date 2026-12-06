@@ -13,6 +13,6 @@ const t = useTranslations();
 const { cls } = Astro.props;
 ---
 
-<Layout title={`${cls.name} · ${t("app.name")}`} page={cls.name}>
+<Layout title={cls.name} description={t("seo.monsterClass", { name: cls.name })} page={cls.name}>
   <MonsterClassPage cls={cls}><Fragment slot="actions"><TickToggle client:load tickId={tick.badge(cls.id)} label={t("monsters.badge")} /><TickToggle client:load tickId={tick.mastered(cls.id)} label={t("monsters.mastered")} /></Fragment></MonsterClassPage>
 </Layout>

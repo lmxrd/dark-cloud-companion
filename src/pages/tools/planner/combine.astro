@@ -8,7 +8,7 @@ import { useTranslations } from "@/i18n";
 const t = useTranslations();
 ---
 
-<Layout title={`${t("planner.tab.combine")} · ${t("planner.title")} · ${t("app.name")}`}>
+<Layout title={`${t("planner.tab.combine")} · ${t("planner.title")}`} description={t("seo.combine")}>
   <PageHeader title={t("planner.title")} />
   <PlannerPage client:only="react" />
 </Layout>

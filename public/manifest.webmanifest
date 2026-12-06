@@ -1,7 +1,7 @@
 {
-  "name": "Dark Chronicle Companion",
-  "short_name": "DC Companion",
-  "description": "Chapter checklists and weapon build planner for Dark Chronicle.",
+  "name": "Georama Workshop",
+  "short_name": "Georama",
+  "description": "Chapter checklists, a weapon build planner and a database for Dark Chronicle (Dark Cloud 2).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -6,7 +6,7 @@ import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/base";
 import { setThemePref } from "@/lib/theme";
 
-export const repoUrl = "https://github.com/lmxrd/dark-cloud-companion";
+export const repoUrl = "https://github.com/lmxrd/georama-workshop";
 
 /** GitHub's mark (lucide has no brand icons). */
 function GitHubIcon({ className }: { className?: string }) {

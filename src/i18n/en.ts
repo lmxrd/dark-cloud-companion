@@ -2,9 +2,82 @@ import { enDb } from "./en-db";
 
 export const en = {
   ...enDb,
-  "app.name": "Dark Chronicle Companion",
-  "app.short": "Dark Chronicle",
-  "app.tagline": "Companion",
+  "app.name": "Georama Workshop",
+  "app.short": "Georama Workshop",
+  "app.tagline": "Dark Chronicle",
+  // The game the pages are about, as page titles and descriptions name it (both regions' titles).
+  "app.game": "Dark Chronicle (Dark Cloud 2)",
+  "seo.homeTitle": "Dark Chronicle (Dark Cloud 2) companion",
+  "seo.home":
+    "Free companion for Dark Chronicle (Dark Cloud 2): chapter checklists, a weapon build-up planner and a database of every weapon, item and enemy. Works offline.",
+  "seo.chapter":
+    "Chapter {n} of Dark Chronicle (Dark Cloud 2), {name}, as a checklist: collectables, medals, floors and what can be missed.",
+  "seo.guides":
+    "Weapon build guides for Dark Chronicle (Dark Cloud 2): a step-by-step plan for every final weapon, the main walkthrough and your own guides.",
+  "seo.tools":
+    "Tools for Dark Chronicle (Dark Cloud 2): the weapon build planner, a shopping list and the synth sphere calculator.",
+  "seo.planner":
+    "Weapon build planner for Dark Chronicle (Dark Cloud 2): the best path from any weapon to any other, by least ABS, gilda or steps.",
+  "seo.combine":
+    "Fit several Dark Chronicle (Dark Cloud 2) weapon plans together, chapter by chapter, with the grinding you accept.",
+  "seo.shopping":
+    "Shopping list for Dark Chronicle (Dark Cloud 2): add inventions, Georama parts, build steps or items and see what to buy at each shop.",
+  "seo.spheres":
+    "Synth sphere calculator for Dark Chronicle (Dark Cloud 2): what a spectrumized weapon or a filled sphere passes on.",
+  "seo.help":
+    "How to use Georama Workshop: following guides, starting weapon plans, the planner, the database and your data.",
+  "seo.about":
+    "About Georama Workshop, an unofficial fan project for Dark Chronicle (Dark Cloud 2): credits, where the data comes from and your data.",
+  "moved.label": "The site has moved",
+  "moved.banner": "This site has moved to georamaworkshop.net. This copy gets no more updates.",
+  "moved.bannerLink": "Move your progress",
+  "moving.title": "Moving to the new address",
+  "moving.old.intro":
+    "Dark Chronicle Companion is now Georama Workshop and lives at georamaworkshop.net. This copy stays as it is and gets no more updates.",
+  "moving.new.intro":
+    "Georama Workshop used to be Dark Chronicle Companion at lmxrd.github.io. If you used it there, your progress is still in the browser you used, stored for the old address.",
+  "moving.why":
+    "A browser keeps what you save for one address only, so your progress, guides and settings do not come along by themselves. Bringing them takes a minute.",
+  "moving.choose.title": "Choose what to bring",
+  "moving.choose.text":
+    "Each profile comes with its progress, guides and settings. Nothing is removed here.",
+  "moving.choose.profile": "{ticks} ticked · {guides} guides of your own",
+  "moving.choose.none": "Choose at least one profile.",
+  "moving.send.title": "Move it to the new site",
+  "moving.send.text":
+    "The new site opens in a new tab, in this browser, and asks you there to take the profiles in.",
+  "moving.send.button": "Move to georamaworkshop.net",
+  "moving.send.waiting": "Waiting for the new site to open…",
+  "moving.send.sent": "Handed over. Confirm in the tab of the new site.",
+  "moving.send.done": "Done: the new site has your progress.",
+  "moving.send.blocked":
+    "The browser did not let the new site open. Allow pop-ups for this page and try again, or use a file.",
+  "moving.file.title": "Or move it with a file",
+  "moving.file.old":
+    "For another browser or device: save a file here, open georamaworkshop.net/moving there and choose Load a file.",
+  "moving.file.save": "Save to a file",
+  "moving.file.saved": "Saved as {file}. It is with your downloads.",
+  "moving.file.new": "If you saved a file at the old address, load it here.",
+  "moving.file.load": "Load a file",
+  "moving.from.title": "On the old site, choose Move to georamaworkshop.net",
+  "moving.from.text":
+    "Open the old site in the browser you used it in. Its moving page hands your profiles over to this one.",
+  "moving.from.link": "Open the old site",
+  "moving.confirm.title": "Take your progress in here",
+  "moving.confirm.text": "This page asks before anything is added to this browser.",
+  "moving.arrived.title": "Progress from the old address",
+  "moving.arrived.profiles": "Arrived: {names}",
+  "moving.arrived.add": "Add to this browser",
+  "moving.arrived.dashboard": "Go to the dashboard",
+  "moving.installed.title": "Installed the app?",
+  "moving.installed.text":
+    "If you added the app to your home screen or installed it, remove it and install it again from the new address.",
+  "moving.old.keep":
+    "You can go on using this copy, but new features and fixes only come to the new address.",
+  "notFound.title": "Page not found",
+  "notFound.text": "There is nothing at this address. It may have moved, or the link may be wrong.",
+  "notFound.home": "Go to the dashboard",
+  "notFound.db": "Search the database",
   "nav.dashboard": "Dashboard",
   "nav.reference": "Reference",
   "nav.chapters": "Chapters",
@@ -724,6 +797,27 @@ export const en = {
   "help.intro":
     "A companion for a playthrough of Dark Chronicle: it tracks what you have collected, walks you through weapon builds and answers questions about the game.",
   "help.contents": "On this page",
+  "help.install.title": "Install the app",
+  "help.install.p1":
+    "Installed, the app opens from your home screen like any other app, in its own window, and works offline.",
+  "help.install.iosLabel": "iPhone and iPad",
+  "help.install.ios": "in Safari, tap Share, then Add to Home Screen.",
+  "help.install.androidLabel": "Android",
+  "help.install.android":
+    "in Chrome, open the three-dot menu and choose Install app, or Add to Home screen.",
+  "help.install.desktopLabel": "Computer",
+  "help.install.desktop":
+    "in Chrome or Edge, use the install icon in the address bar, or the browser's menu.",
+  "help.install.button": "Install now",
+  "help.install.installed": "You are using the installed app.",
+  "help.install.note":
+    "On iPhone and iPad the installed app keeps its own data, apart from Safari's. To bring progress along, export your profiles in Settings in Safari and import them in the installed app.",
+  "install.label": "Install prompt",
+  "install.prompt": "Install the app: it opens from your home screen and works offline.",
+  "install.promptIos": "Add the app to your home screen: tap Share, then Add to Home Screen.",
+  "install.install": "Install",
+  "install.how": "How",
+  "install.dismiss": "Not now",
   "help.track.title": "Track a playthrough",
   "help.track.p1":
     "The dashboard follows your playthrough chapter by chapter. Each chapter lists what there is to collect and do in it (scoops, photo ideas, inventions, power-ups, Georama, medals), and you tick things off as you get them. Things you can miss are marked Missable.",
@@ -819,7 +913,7 @@ export const en = {
   "guides.startHelp": "How plans work",
   "about.title": "About & credits",
   "about.intro":
-    "Dark Chronicle Companion is an unofficial fan project for Dark Chronicle (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
+    "Georama Workshop is an unofficial fan project for Dark Chronicle (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
   "about.dataTitle": "Where the data comes from",
   "about.data":
     "The game data in this app comes from two fan guides. The checklists, floor details, items and Georama requirements are from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon stats, build-ups and spectrumizing are from the Weapon FAQ v3.1 by JungleJim.",

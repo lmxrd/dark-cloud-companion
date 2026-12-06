@@ -1,0 +1,11 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { MovingPage } from "@/components/moving/MovingPage";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
+---
+
+<Layout title={t("moving.title")}>
+  <MovingPage client:load />
+</Layout>

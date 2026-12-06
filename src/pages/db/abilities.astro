@@ -9,7 +9,7 @@ const t = useTranslations();
 
 ---
 
-<Layout title={`${t("nav.abilities")} · ${t("app.name")}`}>
+<Layout title={t("nav.abilities")} description={t("seo.abilities")}>
   <PageHeader title={t("nav.abilities")} description={t("db.intro.abilities")} />
   <AbilitiesPage rows={abilityRows()} />
 </Layout>

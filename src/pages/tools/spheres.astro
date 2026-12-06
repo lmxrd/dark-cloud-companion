@@ -7,7 +7,7 @@ import { useTranslations } from "@/i18n";
 const t = useTranslations();
 ---
 
-<Layout title={`${t("sphere.title")} · ${t("app.name")}`}>
+<Layout title={t("sphere.title")} description={t("seo.spheres")}>
   <PageHeader title={t("sphere.title")} description={t("sphere.intro")} />
   <SphereCalculator client:load />
 </Layout>

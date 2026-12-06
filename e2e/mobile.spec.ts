@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { go } from "./helpers";
 import { builtinPlan } from "./plans";
 
@@ -122,4 +122,39 @@ test("shopping list switches between “To buy” and “Making” on a phone", 
     inner: window.innerWidth,
   }));
   expect(scroll).toBeLessThanOrEqual(inner);
+});
+
+// Chrome announces that the app can be installed with a `beforeinstallprompt` event; the test stands in for it.
+const offerInstall = (page: Page) =>
+  page.evaluate(() => {
+    const offer = Object.assign(new Event("beforeinstallprompt"), {
+      prompt: async () => {},
+      userChoice: Promise.resolve({ outcome: "dismissed" }),
+    });
+    window.dispatchEvent(offer);
+  });
+
+test("the install prompt waits for the second page and stays away once put aside", async ({
+  page,
+}) => {
+  const prompt = page.getByRole("region", { name: "Install prompt" });
+  await go(page, "/");
+  await offerInstall(page);
+  await expect(prompt).toHaveCount(0);
+
+  await go(page, "/guides");
+  await offerInstall(page);
+  await expect(prompt.getByRole("button", { name: "Install", exact: true })).toBeVisible();
+  await prompt.getByRole("button", { name: "Not now" }).click();
+  await expect(prompt).toHaveCount(0);
+
+  await go(page, "/db");
+  await offerInstall(page);
+  await expect(prompt).toHaveCount(0);
+
+  // The Help page explains installing first, and has the button whenever the browser offers it.
+  await go(page, "/help");
+  await offerInstall(page);
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Install the app");
+  await expect(page.getByRole("button", { name: "Install now" })).toBeVisible();
 });

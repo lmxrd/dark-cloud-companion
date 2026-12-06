@@ -6,7 +6,7 @@ import { useTranslations } from "@/i18n";
 const t = useTranslations();
 ---
 
-<Layout title={`${t("about.title")} · ${t("app.name")}`}>
+<Layout title={t("about.title")} description={t("seo.about")}>
   <div class="flex max-w-2xl flex-col gap-4 text-sm">
     <PageHeader className="mb-2" title={t("about.title")} />
     <p>{t("about.intro")}</p>

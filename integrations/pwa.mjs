@@ -46,7 +46,8 @@ export default function pwa() {
         dropUnusedWasm(join(root, "_astro"));
         const all = walk(root)
           .map((f) => relative(root, f).split(sep).join("/"))
-          .filter((f) => f !== "sw.js" && !f.endsWith(".map"));
+          // og.png is only for link previews: nothing in the app shows it.
+          .filter((f) => f !== "sw.js" && f !== "og.png" && !f.endsWith(".map"));
         // Pages of single database things.
         const lazy = (f) => /^db\/[^/]+\/.+\/index\.html$/.test(f);
         const files = all.filter((f) => !lazy(f));

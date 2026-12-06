@@ -14,7 +14,7 @@ const t = useTranslations();
 const { weapon } = Astro.props;
 ---
 
-<Layout title={`${weapon.name} · ${t("app.name")}`} page={weapon.name}>
+<Layout title={weapon.name} description={t("seo.weapon", { name: weapon.name })} page={weapon.name}>
   <WeaponPage weapon={weapon}>
     <Fragment slot="actions">
       <a

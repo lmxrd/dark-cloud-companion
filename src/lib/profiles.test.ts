@@ -6,8 +6,10 @@ import {
   createProfile,
   importProfiles,
   importProfilesAsCopies,
+  isUntouched,
   loadState,
   parseState,
+  profile,
 } from "./profiles";
 
 describe("planner inputs", () => {
@@ -170,5 +172,23 @@ describe("shopping list state", () => {
       },
     });
     expect(parseState(bad).profiles[p.id]).toBeUndefined();
+  });
+});
+
+describe("an untouched profile", () => {
+  test("is one nothing was done with, whatever its name and however it was stored", () => {
+    const fresh = createProfile("Playthrough 1");
+    expect(isUntouched(fresh)).toBe(true);
+    expect(isUntouched({ ...fresh, name: "Mine", createdAt: 1 })).toBe(true);
+    // As read back from storage: the same values, the keys in another order.
+    const stored = profile.parse(JSON.parse(JSON.stringify(fresh)));
+    expect(isUntouched(stored)).toBe(true);
+  });
+
+  test("is not one with a tick, a guide or a changed setting", () => {
+    const fresh = createProfile("Playthrough 1");
+    expect(isUntouched({ ...fresh, checks: { "scoop:x": true } })).toBe(false);
+    expect(isUntouched({ ...fresh, activeGuides: [] })).toBe(false);
+    expect(isUntouched({ ...fresh, view: { ...fresh.view, hideDone: true } })).toBe(false);
   });
 });

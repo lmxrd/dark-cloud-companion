@@ -13,6 +13,6 @@ const t = useTranslations();
 const { photo } = Astro.props;
 ---
 
-<Layout title={`${photo.name} · ${t("app.name")}`} page={photo.name}>
+<Layout title={photo.name} description={t("seo.photo", { name: photo.name })} page={photo.name}>
   <PhotoPage photo={photo}><TickToggle slot="actions" client:load tickId={tick.photo(photo.id)} label={t("db.taken")} /></PhotoPage>
 </Layout>

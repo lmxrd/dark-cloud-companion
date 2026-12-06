@@ -19,7 +19,7 @@ const { part, core } = Astro.props;
 const name = (part ?? core)!.name;
 ---
 
-<Layout title={`${name} · ${t("app.name")}`} page={name}>
+<Layout title={name} description={t("seo.ridepodPart", { name: name })} page={name}>
   {part && (
     <RidepodPartPage part={part}>
       <TickToggle slot="actions" client:load tickId={tick.ridepodPart(part.id)} label={t("db.owned")} />

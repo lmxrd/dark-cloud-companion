@@ -12,6 +12,7 @@ import {
   emptyShopping,
   importProfiles,
   importProfilesAsCopies,
+  isUntouched,
   initialState,
   parseProfileExport,
   loadState,
@@ -432,6 +433,22 @@ export function deleteProfile(id: string) {
   });
 }
 
+/**
+ * `applyProfileImport` for someone arriving from the app's old address: the empty profile a first
+ * visit starts with is dropped when nothing was done with it, so the profiles brought along are not
+ * joined by a stray one.
+ */
+export function applyArrival(
+  imp: ProfileImport,
+  mode: "replace" | "copy",
+  copyName: (n: string) => string,
+) {
+  const before = Object.values($state.get().profiles);
+  applyProfileImport(imp, mode, copyName);
+  const arrived = new Set(imp.file.profiles.map((p) => p.id));
+  for (const p of before) if (!arrived.has(p.id) && isUntouched(p)) deleteProfile(p.id);
+}
+
 export function buildExport(ids?: string[]): ExportFile {
   const s = $state.get();
   const profiles = (ids ?? Object.keys(s.profiles)).map((id) => s.profiles[id]).filter(Boolean);
@@ -457,7 +474,7 @@ export async function readProfileImport(json: string): Promise<string | ProfileI
     return "Not valid JSON";
   }
   let parsed = parseProfileExport(data);
-  if (!parsed) return "Not a Dark Chronicle Companion export";
+  if (!parsed) return "Not a Georama Workshop export";
   // A guide with a built-in guide's id gets a fresh one, its ticks and switch moved along.
   const reserved = await builtinIds();
   parsed = { ...parsed, profiles: parsed.profiles.map((p) => renameReserved(p, reserved)) };

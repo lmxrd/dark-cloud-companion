@@ -9,7 +9,7 @@ const t = useTranslations();
 
 ---
 
-<Layout title={`${t("nav.trophies")} · ${t("app.name")}`}>
+<Layout title={t("nav.trophies")} description={t("seo.trophies")}>
   <PageHeader title={t("nav.trophies")} description={t("db.intro.trophies")} />
   <TrophiesPage client:load rows={trophyRows()} />
 </Layout>

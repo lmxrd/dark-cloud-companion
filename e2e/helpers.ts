@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 /** The deployment base path (`base` in astro.config.ts). */
-export const basePath = "/dark-cloud-companion";
+export const basePath = "/georama-workshop";
 
 /** The app's persisted state (localStorage), parsed. */
 export const readState = (page: Page) =>

@@ -13,6 +13,6 @@ const t = useTranslations();
 const { form } = Astro.props;
 ---
 
-<Layout title={`${form.name} · ${t("app.name")}`} page={form.name} parents={[{ label: names.monsterClasses[form.classId], href: dbHref("monsterClass", form.classId) }]}>
+<Layout title={form.name} description={t("seo.monsterForm", { name: form.name })} page={form.name} parents={[{ label: names.monsterClasses[form.classId], href: dbHref("monsterClass", form.classId) }]}>
   <MonsterFormPage form={form} />
 </Layout>

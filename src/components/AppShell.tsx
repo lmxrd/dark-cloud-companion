@@ -13,6 +13,8 @@ import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "@/com
 import { AppSidebar, ProfileButton } from "@/components/AppSidebar";
 import { AppLinks } from "@/components/AppLinks";
 import { BottomNav } from "@/components/BottomNav";
+import { InstallPrompt } from "@/components/InstallPrompt";
+import { MovedBanner } from "@/components/MovedBanner";
 import { StorageBanner } from "@/components/StorageBanner";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { crumbsFor, type Crumb } from "@/components/nav";
@@ -99,6 +101,7 @@ export function AppShell({
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <AppSidebar pathname={pathname} />
       <SidebarInset>
+        <MovedBanner />
         <AppHeader pathname={pathname} page={page} parents={parents} />
         {/* On phones, leave room for the fixed tab bar and the home indicator below it. */}
         <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6">
@@ -107,6 +110,7 @@ export function AppShell({
         </div>
         <BottomNav pathname={pathname} />
         <UpdatePrompt />
+        <InstallPrompt />
       </SidebarInset>
     </SidebarProvider>
   );
