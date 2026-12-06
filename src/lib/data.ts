@@ -94,6 +94,8 @@ export interface Chapter {
   /** Chapter 8 opens after the main ending. */
   phase: "main" | "postgame";
   sectionIds: string[];
+  /** What is good to know before playing it: glitches, and chances that come once. */
+  notes?: string[];
 }
 
 export const POSTGAME_CHAPTER = 8;
@@ -126,6 +128,7 @@ export const chapters: Chapter[] = core.chapters.map((c) => ({
   title: c.title,
   phase: c.number === POSTGAME_CHAPTER ? "postgame" : "main",
   sectionIds: sections.filter((s) => s.chapterId === chapterKey(c.number)).map((s) => s.id),
+  ...(c.notes?.length ? { notes: c.notes } : {}),
 }));
 
 // ---------- checklist ----------

@@ -1,3 +1,4 @@
+import { ChapterNotes } from "@/components/chapter/ChapterNotes";
 import { useState } from "react";
 import type { StepFilters } from "@/components/guide/StepCard";
 import { Button } from "@/components/ui/button";
@@ -107,6 +108,8 @@ export function ChapterView({
           </Button>
         </div>
       )}
+
+      <ChapterNotes chapterId={chapterId} />
 
       {guides.length === 0 && <p className="text-muted-foreground text-sm">{t("dash.noActive")}</p>}
 

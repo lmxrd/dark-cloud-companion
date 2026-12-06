@@ -127,6 +127,7 @@ export const en = {
   "chapter.progress": "{done} / {total}",
   "chapter.postgameShort": "PG",
   "chapter.search": "Search this chapter",
+  "chapter.goodToKnow": "Good to know",
   "view.facts": "Section facts",
   "view.hideDone": "Hide completed",
   "view.hidePostgame": "Hide post-game",

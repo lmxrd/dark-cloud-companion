@@ -123,6 +123,11 @@ export const chapters = sqliteTable(
     number: integer().primaryKey(),
     /** Chapter title as the game shows it ("To the Outside World"). */
     title: text().notNull(),
+    /**
+     * What is good to know before playing the chapter, as short facts: glitches, and chances that
+     * come once.
+     */
+    notes: text({ mode: "json" }).$type<string[]>(),
   },
   (t) => [inRange("chapters_number", t.number, 1, 8)],
 );
