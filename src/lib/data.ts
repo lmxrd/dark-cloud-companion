@@ -14,6 +14,22 @@ export const CHECKLIST_CATEGORIES = [
 ] as const;
 export type ChecklistCategory = (typeof CHECKLIST_CATEGORIES)[number];
 
+/**
+ * What a card of the walkthrough lists, in the order the cards of one section come: photos (with
+ * the inventions they make possible), Georama goals, power-ups, recruits and monster badges.
+ */
+export const ITEM_GROUPS = ["photos", "georama", "powerups", "recruiting", "badges"] as const;
+export type ItemGroup = (typeof ITEM_GROUPS)[number];
+export const ITEM_GROUP_OF: Record<ChecklistCategory, ItemGroup> = {
+  scoop: "photos",
+  idea: "photos",
+  invention: "photos",
+  georama: "georama",
+  powerup: "powerups",
+  recruit: "recruiting",
+  badge: "badges",
+};
+
 /** A recipe ingredient: a photo, by id and name. */
 export interface RecipePart {
   id: string;
@@ -184,15 +200,15 @@ const recruitItems: ChecklistItem[] = collectables.recruits.map((r) => ({
  * task without goals (Moon Flower Palace) is ticked itself. */
 const georamaItems: ChecklistItem[] = collectables.georamaTasks.flatMap((task) => {
   const chapter = townChapter.get(task.townId) ?? 1;
-  // A town's goals are listed where building it starts: the first Georama section of its
-  // chapter. A goal that a story event fulfils is listed with that event's section.
-  const start = sections.find((s) => s.chapterId === chapterKey(chapter) && s.kind === "georama");
+  // A town's goals are listed where building it starts. A goal that a story event fulfils is
+  // listed with that event's section.
+  const start = core.towns.find((t) => t.id === task.townId)?.georamaSectionId;
   const base = {
     chapterId: chapterKey(chapter),
     category: "georama" as const,
     missable: false,
     postgame: chapter === POSTGAME_CHAPTER,
-    ...(start ? { sectionId: start.id } : {}),
+    ...(start ? { sectionId: start } : {}),
   };
   const goals = task.goals.filter((g) => g.type !== "task-completed");
   if (!goals.length)

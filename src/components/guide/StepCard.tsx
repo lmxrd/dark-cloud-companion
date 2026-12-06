@@ -11,6 +11,7 @@ import { chapterById, sectionById } from "@/lib/data";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { ChapterCategory } from "@/lib/guide/dashboard";
 import { stepProgress } from "@/lib/guide/progress";
+import { ITEM_GROUP_OF } from "@/lib/data";
 import { resolveEntry } from "@/lib/guide/refs";
 import type { Section } from "@/lib/data";
 import { stepTickId, textTickId, type Entry, type Guide, type Step } from "@/lib/guide/types";
@@ -141,6 +142,22 @@ export function StepCard({
       const r = resolveEntry(e);
       return r.kind === "section" ? r.section : undefined;
     }, undefined);
+  // The card says what it is: the kind of work of a weapon build step, "Dungeon" or "Boss" for a
+  // floor, and otherwise the one kind of thing it lists (nothing when it lists several).
+  const groups = new Set(
+    step.entries.flatMap((e) => {
+      if (e.kind !== "item") return [];
+      const r = resolveEntry(e);
+      return r.kind === "item" ? [ITEM_GROUP_OF[r.item.category]] : [];
+    }),
+  );
+  const headerLabel = buildKind
+    ? t(`step.kind.${buildKind}` as const)
+    : headerSection && headerSection.kind !== "story"
+      ? t(`section.kind.${headerSection.kind}` as const)
+      : groups.size === 1
+        ? t(`step.group.${[...groups][0]}` as const)
+        : undefined;
   const isFolded = collapseDone && complete && folded;
   const title = <span>{step.title || `${index + 1}`}</span>;
 
@@ -189,20 +206,14 @@ export function StepCard({
             })}
           </Badge>
         )}
-        {buildKind ? (
+        {headerLabel && (
           <Badge variant="outline" className="ml-auto">
-            {t(`step.kind.${buildKind}` as const)}
+            {headerLabel}
           </Badge>
-        ) : (
-          headerSection && (
-            <Badge variant="outline" className="ml-auto">
-              {t(`section.kind.${headerSection.kind}` as const)}
-            </Badge>
-          )
         )}
         {showCounter && (
           <span
-            className={`text-muted-foreground text-xs font-normal tabular-nums ${buildKind || headerSection ? "" : "ml-auto"}`}
+            className={`text-muted-foreground text-xs font-normal tabular-nums ${headerLabel ? "" : "ml-auto"}`}
           >
             {t("step.progress", { done: progress.done, total: progress.total })}
           </span>

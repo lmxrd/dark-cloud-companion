@@ -147,6 +147,8 @@ export const towns = sqliteTable(
     presentTownId: text().references((): AnySQLiteColumn => towns.id),
     /** Whether it can be rebuilt with georama. */
     hasGeorama: bool().notNull().default(false),
+    /** The point in the story where building it starts; its georama goals are listed there. */
+    georamaSectionId: text().references((): AnySQLiteColumn => sections.id),
     /** Story order: the order the towns open in. */
     position: integer().notNull(),
   },
@@ -181,22 +183,11 @@ export const dungeons = sqliteTable(
 );
 
 /**
- * What kind of part of a chapter a section is. Beside the story, the dungeon floors and the boss
- * fights there is what is done in between, named by what it is: taking photos, building a town
- * (georama), recruiting, fishing, collecting items, and what is left to do before the chapter
- * ends.
+ * What kind of part of a chapter a section is: a dungeon floor, a boss fight, or a point in the
+ * story between them. What is collected at such a point says what it is about (see `ITEM_GROUPS`
+ * in src/lib/data.ts), so it has no kinds of its own.
  */
-export const SECTION_TYPES = [
-  "story",
-  "dungeon",
-  "boss",
-  "photos",
-  "georama",
-  "recruiting",
-  "fishing",
-  "items",
-  "chapter-end",
-] as const;
+export const SECTION_TYPES = ["story", "dungeon", "boss"] as const;
 export const CLEAR_GOALS = [
   "items-only",
   "ridepod-only",
@@ -215,8 +206,7 @@ export const CLEAR_GOALS = [
 export const RESTRICTIONS = ["white-seal", "blue-seal", "red-seal"] as const;
 
 /**
- * A part of a chapter in play order: a dungeon floor, a boss fight, a story beat or what is done
- * in between (see `SECTION_TYPES`).
+ * A part of a chapter in play order: a dungeon floor, a boss fight or a point in the story.
  * Collectables say which section they are found in.
  */
 export const sections = sqliteTable(
@@ -228,7 +218,7 @@ export const sections = sqliteTable(
     chapterNumber: integer()
       .notNull()
       .references(() => chapters.number),
-    /** The dungeon it is a floor of; NULL for story beats and what is done in town. */
+    /** The dungeon it is a floor of; NULL for points in the story. */
     dungeonId: text().references(() => dungeons.id),
     /** Play order within the chapter. */
     position: integer().notNull(),

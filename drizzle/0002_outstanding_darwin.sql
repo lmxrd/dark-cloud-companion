@@ -1,6 +1,6 @@
--- The section type 'interlude' is split by what the section is: photos, georama, recruiting,
--- fishing and items, with the rest of the interludes counted as story; the "Finishing up
--- Chapter N" sections become 'chapter-end'. The rows are given their new type as they are copied.
+-- The section type 'interlude' is dropped: what is done between the floors is a point in the
+-- story like any other, and what is collected there says what it is about. The rows are given
+-- their new type as they are copied.
 PRAGMA foreign_keys=OFF;--> statement-breakpoint
 CREATE TABLE `__new_sections` (
 	`id` text PRIMARY KEY NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE `__new_sections` (
 	FOREIGN KEY (`dungeon_id`) REFERENCES `dungeons`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`closed_after_section_id`) REFERENCES `sections`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "sections_id" CHECK("__new_sections"."id" GLOB '[a-z0-9]*' AND "__new_sections"."id" NOT GLOB '*[^a-z0-9-]*'),
-	CONSTRAINT "sections_type" CHECK("__new_sections"."type" IN ('story', 'dungeon', 'boss', 'photos', 'georama', 'recruiting', 'fishing', 'items', 'chapter-end')),
+	CONSTRAINT "sections_type" CHECK("__new_sections"."type" IN ('story', 'dungeon', 'boss')),
 	CONSTRAINT "sections_medal_clear_goal" CHECK("__new_sections"."medal_clear_goal" IN ('items-only', 'ridepod-only', 'no-healing', 'max-close-range-weapon-only', 'max-gun-only', 'monica-sword-only', 'monica-magic-only', 'monster-transformation-only')),
 	CONSTRAINT "sections_restriction" CHECK("__new_sections"."restriction" IN ('white-seal', 'blue-seal', 'red-seal')),
 	CONSTRAINT "sections_time_limit_seconds" CHECK("__new_sections"."time_limit_seconds" >= 1),
@@ -31,16 +31,7 @@ CREATE TABLE `__new_sections` (
 );
 --> statement-breakpoint
 INSERT INTO `__new_sections`("id", "chapter_number", "dungeon_id", "position", "title", "type", "optional", "closed_after_section_id", "time_limit_seconds", "medal_time_attack_seconds", "medal_clear_goal", "medal_fishing_centimeters", "restriction", "has_geostone") SELECT "id", "chapter_number", "dungeon_id", "position", "title",
-	CASE
-		WHEN "id" IN ('palm-brinks-photo-spree', 'palm-brinks-photo-spree-revisited') THEN 'photos'
-		WHEN "id" IN ('carpenterion', 'balance-valley', 'restoring-lao-chaos-bistro', 'building-veniccio-up', 'heim-rada-rebuilding', 'rebuilding-the-moon-flower-palace', 'more-rebuilding', 'yet-more-rebuilding') THEN 'georama'
-		WHEN "id" = 'recruitment-drive' THEN 'recruiting'
-		WHEN "id" IN ('fishing-contest', 'finny-frenzy') THEN 'fishing'
-		WHEN "id" = 'collecting-power-ups' THEN 'items'
-		WHEN "id" LIKE 'finishing-up-chapter-%' THEN 'chapter-end'
-		WHEN "type" = 'interlude' THEN 'story'
-		ELSE "type"
-	END,
+	CASE WHEN "type" = 'interlude' THEN 'story' ELSE "type" END,
 	"optional", "closed_after_section_id", "time_limit_seconds", "medal_time_attack_seconds", "medal_clear_goal", "medal_fishing_centimeters", "restriction", "has_geostone" FROM `sections`;--> statement-breakpoint
 DROP TABLE `sections`;--> statement-breakpoint
 ALTER TABLE `__new_sections` RENAME TO `sections`;--> statement-breakpoint
