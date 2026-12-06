@@ -1,8 +1,11 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { GuideViewPage } from "@/components/guides/GuideViewPage";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
 ---
 
-<Layout title="Guide · Dark Chronicle Companion">
+<Layout title={t("nav.guide")}>
   <GuideViewPage client:only="react" />
 </Layout>

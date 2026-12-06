@@ -12,6 +12,6 @@ const t = useTranslations();
 const { shop } = Astro.props;
 ---
 
-<Layout title={`${shop.name} · ${t("app.name")}`} page={shop.name}>
+<Layout title={shop.name} description={t("seo.shop", { name: shop.name })} page={shop.name}>
   <ShopPage shop={shop} />
 </Layout>

@@ -12,6 +12,6 @@ const t = useTranslations();
 const { part } = Astro.props;
 ---
 
-<Layout title={`${part.name} · ${t("app.name")}`} page={part.name}>
+<Layout title={part.name} description={t("seo.georamaPart", { name: part.name })} page={part.name}>
   <GeoramaPartPage part={part}><AddToListButton slot="actions" client:load size="sm" goal={{ kind: "georama", name: part.name }} /></GeoramaPartPage>
 </Layout>

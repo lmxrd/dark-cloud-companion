@@ -3,9 +3,13 @@ import "../styles/global.css";
 import { AppShell } from "@/components/AppShell";
 import { useTranslations } from "@/i18n";
 import { stripBase, withBase } from "@/lib/base";
+import { canonicalUrl, isIndexed, SITE_ORIGIN } from "@/lib/site";
 
 interface Props {
+  /** The page's own title ("Island King"): the game and the app's name are added. The home has none. */
   title?: string;
+  /** A sentence or two for search results and link previews. */
+  description?: string;
   /** The page's name in the breadcrumb, when the path doesn't say it (a weapon's id). */
   page?: string;
   /** Crumbs between a database list and the page (a monster form's class). */
@@ -13,8 +17,22 @@ interface Props {
 }
 
 const t = useTranslations();
-const { title = t("app.name"), page, parents } = Astro.props;
+const { title, description = t("seo.home"), page, parents } = Astro.props;
 const pathname = stripBase(Astro.url.pathname);
+const fullTitle = title
+  ? `${title} · ${t("app.game")} · ${t("app.name")}`
+  : `${t("app.name")} · ${t("seo.homeTitle")}`;
+// Link previews show the site's name next to the title, so theirs goes without it.
+const previewTitle = title ? `${title} · ${t("app.game")}` : fullTitle;
+const indexed = isIndexed(pathname);
+const canonical = canonicalUrl(pathname);
+const site = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: t("app.name"),
+  url: canonicalUrl("/"),
+  description: t("seo.home"),
+};
 // Analytics only on the published site: dev, local previews and e2e builds send nothing.
 const analytics = Astro.site?.hostname === "lmxrd.github.io";
 ---
@@ -28,7 +46,20 @@ const analytics = Astro.site?.hostname === "lmxrd.github.io";
     <link rel="manifest" href={withBase("/manifest.webmanifest")} />
     <link rel="apple-touch-icon" href={withBase("/icon-192.png")} />
     <meta name="theme-color" content="#fdeedd" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {indexed ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t("app.name")} />
+    <meta property="og:title" content={previewTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${SITE_ORIGIN}/og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${t("app.name")}: ${t("seo.homeTitle")}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {pathname === "/" && <script is:inline type="application/ld+json" set:html={JSON.stringify(site)} />}
     <script is:inline>
       try {
         const t = localStorage.getItem("theme");

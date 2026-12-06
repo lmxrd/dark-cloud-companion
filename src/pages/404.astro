@@ -1,0 +1,19 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { useTranslations } from "@/i18n";
+import { withBase } from "@/lib/base";
+
+const t = useTranslations();
+---
+
+<Layout title={t("notFound.title")}>
+  <div class="flex max-w-2xl flex-col gap-4 text-sm">
+    <PageHeader className="mb-2" title={t("notFound.title")} />
+    <p>{t("notFound.text")}</p>
+    <p class="flex flex-wrap gap-4">
+      <a class="font-semibold underline underline-offset-4" href={withBase("/")}>{t("notFound.home")}</a>
+      <a class="font-semibold underline underline-offset-4" href={withBase("/db")}>{t("notFound.db")}</a>
+    </p>
+  </div>
+</Layout>

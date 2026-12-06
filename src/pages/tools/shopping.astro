@@ -6,7 +6,7 @@ import { useTranslations } from "@/i18n";
 const t = useTranslations();
 ---
 
-<Layout title={`${t("shopping.title")} · ${t("app.name")}`}>
+<Layout title={t("shopping.title")} description={t("seo.shopping")}>
   <h1 class="mb-4 text-2xl font-semibold">{t("shopping.title")}</h1>
   <ShoppingPage client:only="react" />
 </Layout>

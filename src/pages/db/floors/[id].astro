@@ -12,6 +12,6 @@ const t = useTranslations();
 const { section } = Astro.props;
 ---
 
-<Layout title={`${section.title} · ${t("app.name")}`} page={section.title}>
+<Layout title={section.title} description={t("seo.floor", { name: section.title })} page={section.title}>
   <FloorPage section={section} />
 </Layout>

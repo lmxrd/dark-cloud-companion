@@ -12,7 +12,7 @@ const towns = core.towns
   .map((x) => ({ id: x.id, name: x.name }));
 ---
 
-<Layout title={`${t("people.title")} · ${t("app.name")}`}>
+<Layout title={t("people.title")} description={t("seo.people")}>
   <PageHeader title={t("people.title")} description={t("people.intro")} />
   <PeoplePage client:load rows={personRows()} towns={towns} />
 </Layout>

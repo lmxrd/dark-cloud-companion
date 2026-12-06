@@ -2,9 +2,36 @@ import { enDb } from "./en-db";
 
 export const en = {
   ...enDb,
-  "app.name": "Dark Chronicle Companion",
-  "app.short": "Dark Chronicle",
-  "app.tagline": "Companion",
+  "app.name": "Georama Workshop",
+  "app.short": "Georama Workshop",
+  "app.tagline": "Dark Chronicle",
+  // The game the pages are about, as page titles and descriptions name it (both regions' titles).
+  "app.game": "Dark Chronicle (Dark Cloud 2)",
+  "seo.homeTitle": "Dark Chronicle (Dark Cloud 2) companion",
+  "seo.home":
+    "Free companion for Dark Chronicle (Dark Cloud 2): chapter checklists, a weapon build-up planner and a database of every weapon, item and enemy. Works offline.",
+  "seo.chapter":
+    "Chapter {n} of Dark Chronicle (Dark Cloud 2), {name}, as a checklist: collectables, medals, floors and what can be missed.",
+  "seo.guides":
+    "Weapon build guides for Dark Chronicle (Dark Cloud 2): a step-by-step plan for every final weapon, the main walkthrough and your own guides.",
+  "seo.tools":
+    "Tools for Dark Chronicle (Dark Cloud 2): the weapon build planner, a shopping list and the synth sphere calculator.",
+  "seo.planner":
+    "Weapon build planner for Dark Chronicle (Dark Cloud 2): the best path from any weapon to any other, by least ABS, gilda or steps.",
+  "seo.combine":
+    "Fit several Dark Chronicle (Dark Cloud 2) weapon plans together, chapter by chapter, with the grinding you accept.",
+  "seo.shopping":
+    "Shopping list for Dark Chronicle (Dark Cloud 2): add inventions, Georama parts, build steps or items and see what to buy at each shop.",
+  "seo.spheres":
+    "Synth sphere calculator for Dark Chronicle (Dark Cloud 2): what a spectrumized weapon or a filled sphere passes on.",
+  "seo.help":
+    "How to use Georama Workshop: following guides, starting weapon plans, the planner, the database and your data.",
+  "seo.about":
+    "About Georama Workshop, an unofficial fan project for Dark Chronicle (Dark Cloud 2): credits, where the data comes from and your data.",
+  "notFound.title": "Page not found",
+  "notFound.text": "There is nothing at this address. It may have moved, or the link may be wrong.",
+  "notFound.home": "Go to the dashboard",
+  "notFound.db": "Search the database",
   "nav.dashboard": "Dashboard",
   "nav.reference": "Reference",
   "nav.chapters": "Chapters",
@@ -819,7 +846,7 @@ export const en = {
   "guides.startHelp": "How plans work",
   "about.title": "About & credits",
   "about.intro":
-    "Dark Chronicle Companion is an unofficial fan project for Dark Chronicle (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
+    "Georama Workshop is an unofficial fan project for Dark Chronicle (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
   "about.dataTitle": "Where the data comes from",
   "about.data":
     "The game data in this app comes from two fan guides. The checklists, floor details, items and Georama requirements are from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon stats, build-ups and spectrumizing are from the Weapon FAQ v3.1 by JungleJim.",

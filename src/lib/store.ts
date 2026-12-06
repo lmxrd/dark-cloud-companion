@@ -457,7 +457,7 @@ export async function readProfileImport(json: string): Promise<string | ProfileI
     return "Not valid JSON";
   }
   let parsed = parseProfileExport(data);
-  if (!parsed) return "Not a Dark Chronicle Companion export";
+  if (!parsed) return "Not a Georama Workshop export";
   // A guide with a built-in guide's id gets a fresh one, its ticks and switch moved along.
   const reserved = await builtinIds();
   parsed = { ...parsed, profiles: parsed.profiles.map((p) => renameReserved(p, reserved)) };

@@ -12,6 +12,6 @@ const t = useTranslations();
 const { enemy } = Astro.props;
 ---
 
-<Layout title={`${enemy.name} · ${t("app.name")}`} page={enemy.name}>
+<Layout title={enemy.name} description={t("seo.enemy", { name: enemy.name })} page={enemy.name}>
   <EnemyPage enemy={enemy} />
 </Layout>

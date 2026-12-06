@@ -15,7 +15,7 @@ export function parseContentImport(json: string): ParseResult {
     return { ok: false, error: "This is a profile export. Import it under Settings → Profiles." };
   }
   const parsed = contentFile.safeParse(data);
-  if (!parsed.success) return { ok: false, error: "Not a Dark Chronicle Companion guides export" };
+  if (!parsed.success) return { ok: false, error: "Not a Georama Workshop guides export" };
   const file = parsed.data;
   const errors = file.guides.flatMap((g) =>
     validateGuide(g).map((e) => `Guide "${g.title}": ${e}`),

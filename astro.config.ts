@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import gamedata from "./integrations/gamedata";
 import plans from "./integrations/plans";
 import pwa from "./integrations/pwa.mjs";
+import seo from "./integrations/seo";
 
 function getSiteInfo(): { site: string | undefined; base: string | undefined } {
   if (!process.env.PUBLIC_SITE_URL) {
@@ -23,7 +24,8 @@ export default defineConfig({
   // The site is served from the repo subpath on GitHub Pages.
   base: base,
   output: "static",
-  integrations: [react(), gamedata(), plans(), pwa()],
+  // seo() comes after pwa(): the files it writes are for crawlers and stay out of the offline cache.
+  integrations: [react(), gamedata(), plans(), pwa(), seo()],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -4,6 +4,65 @@ export const enDb = {
   "nav.db": "Database",
   "db.title": "Database",
   "db.intro": "Everything in the game, linked together.",
+
+  // Page descriptions for search engines and link previews
+  "seo.db":
+    "The Dark Chronicle (Dark Cloud 2) database: every weapon, item, enemy, monster, shop, person, fish, invention, Georama part, town, dungeon and floor, linked together.",
+  "seo.weapons":
+    "Every weapon in Dark Chronicle (Dark Cloud 2): stats, build-up trees and where to get them, as a list or a build-up map.",
+  "seo.items":
+    "Every item in Dark Chronicle (Dark Cloud 2): what it does, where it comes from and what it is used for.",
+  "seo.bestiary":
+    "Every enemy in Dark Chronicle (Dark Cloud 2): stats, weaknesses, drops and where they appear.",
+  "seo.monsters":
+    "Monica's monster transformations in Dark Chronicle (Dark Cloud 2): every class and form, with a badge and mastery tracker.",
+  "seo.fishing":
+    "Fishing in Dark Chronicle (Dark Cloud 2): every fish, the tackle, breeding, the rod and the contests.",
+  "seo.shops":
+    "Every shop and seller in Dark Chronicle (Dark Cloud 2): what they sell and for how much.",
+  "seo.people":
+    "The people of Dark Chronicle (Dark Cloud 2): support skills, how to recruit them and their trophies.",
+  "seo.abilities":
+    "Every weapon ability in Dark Chronicle (Dark Cloud 2), with the weapons and coins that carry it.",
+  "seo.places": "Every town, dungeon and floor in Dark Chronicle (Dark Cloud 2).",
+  "seo.georama":
+    "Every Georama part in Dark Chronicle (Dark Cloud 2): materials, cost and where it is unlocked.",
+  "seo.inventions":
+    "Every invention and photo idea in Dark Chronicle (Dark Cloud 2), with a tracker for the ones you have.",
+  "seo.trophies": "Every trophy in Dark Chronicle (Dark Cloud 2) and what it takes.",
+  "seo.ridepod":
+    "Every Ridepod part and core in Dark Chronicle (Dark Cloud 2), with a tracker for the ones you have.",
+  "seo.spheda":
+    "Spheda in Dark Chronicle (Dark Cloud 2): every course and prize, with a medal tracker.",
+  "seo.weapon":
+    "{name} in Dark Chronicle (Dark Cloud 2): stats, abilities, build-ups and where to get it.",
+  "seo.item":
+    "{name} in Dark Chronicle (Dark Cloud 2): what it does, where to get it and what it is used for.",
+  "seo.enemy":
+    "{name} in Dark Chronicle (Dark Cloud 2): stats, weaknesses, drops and where it appears.",
+  "seo.monsterClass":
+    "{name}, a monster class in Dark Chronicle (Dark Cloud 2): its forms, how to unlock it and what each level gives.",
+  "seo.monsterForm":
+    "{name}, a monster form in Dark Chronicle (Dark Cloud 2): stats and evolution.",
+  "seo.fish": "{name} in Dark Chronicle (Dark Cloud 2): where to catch it and with what.",
+  "seo.shop": "{name} in Dark Chronicle (Dark Cloud 2): what it sells and for how much.",
+  "seo.ability":
+    "{name}, a weapon ability in Dark Chronicle (Dark Cloud 2): what it does and the weapons and coins that carry it.",
+  "seo.ridepodPart":
+    "{name}, a Ridepod part in Dark Chronicle (Dark Cloud 2): stats and how to get it.",
+  "seo.dungeon":
+    "{name} in Dark Chronicle (Dark Cloud 2): every floor with its enemies, medals and rewards.",
+  "seo.floor":
+    "{name} in Dark Chronicle (Dark Cloud 2): enemies, medals, items and rewards on this floor.",
+  "seo.town":
+    "{name} in Dark Chronicle (Dark Cloud 2): Georama goals, rewards and what is built there.",
+  "seo.person": "{name} in Dark Chronicle (Dark Cloud 2): recruiting, support skill and housing.",
+  "seo.invention":
+    "{name}, an invention in Dark Chronicle (Dark Cloud 2): the photo ideas and materials it takes.",
+  "seo.photo":
+    "{name}, a photo in Dark Chronicle (Dark Cloud 2): where to take it and the inventions that use it.",
+  "seo.georamaPart":
+    "{name}, a Georama part in Dark Chronicle (Dark Cloud 2): materials, cost and where it is unlocked.",
   "db.search": "Search {n} things: weapons, items, enemies, people…",
   "db.searchLabel": "Search the database",
   "db.noResults": "Nothing is called that.",

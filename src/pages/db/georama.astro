@@ -10,7 +10,7 @@ const t = useTranslations();
 const towns = core.towns.filter((x) => x.hasGeorama).map((x) => ({ id: x.id, name: x.name }));
 ---
 
-<Layout title={`${t("nav.georama")} · ${t("app.name")}`}>
+<Layout title={t("nav.georama")} description={t("seo.georama")}>
   <PageHeader title={t("nav.georama")} description={t("db.intro.georama")} />
   <GeoramaPage client:load rows={georamaRows()} towns={towns} />
 </Layout>
