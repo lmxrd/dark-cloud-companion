@@ -657,14 +657,14 @@ export function buildGameData(db: DatabaseSync) {
   };
 }
 
-export type GameData = ReturnType<typeof buildGameData>;
+type GameData = ReturnType<typeof buildGameData>;
 
 /**
  * Writes the files into `outDir`, replacing what was there. Files whose content is unchanged are
  * left alone (a running dev server and tests reading them never see them missing, and Vite keeps
  * its cache); files no longer exported are removed. Returns the paths of all the files.
  */
-export function writeGameData(data: GameData, outDir: string): string[] {
+function writeGameData(data: GameData, outDir: string): string[] {
   mkdirSync(join(outDir, "chapter"), { recursive: true });
   const written: string[] = [];
   const write = (file: string, value: unknown) => {
@@ -686,7 +686,7 @@ export function writeGameData(data: GameData, outDir: string): string[] {
 }
 
 export const DB_PATH = fileURLToPath(new URL("../../drizzle/game.db", import.meta.url));
-export const OUT_DIR = fileURLToPath(new URL("../../src/gamedata/", import.meta.url));
+const OUT_DIR = fileURLToPath(new URL("../../src/gamedata/", import.meta.url));
 
 /** Exports `drizzle/game.db` into `src/gamedata/`. */
 export function exportGameData(dbPath = DB_PATH, outDir = OUT_DIR): string[] {

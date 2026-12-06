@@ -55,7 +55,7 @@ const gamedata = () => {
   return { weapons: weapons!, enemies: enemies! };
 };
 
-export const weaponName = (id: string) => gamedata().weapons.find((w) => w.id === id)!.name;
+const weaponName = (id: string) => gamedata().weapons.find((w) => w.id === id)!.name;
 
 /** The plan's first work step's weapon (the start of its map). */
 export function startWeapon(spec: string) {

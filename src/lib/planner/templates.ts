@@ -8,7 +8,7 @@ import { acquisitionOptions, getWeapon, weaponData, type SynthSource } from "./s
 import { solveChain, type Template } from "./solve";
 import { acquireChapter, acquireGilda, type Acquire, type Recipe, type Stage } from "./types";
 
-export const SPHERE_LEVELS = [5, 7, 10, 14];
+const SPHERE_LEVELS = [5, 7, 10, 14];
 
 export interface TemplateOptions extends ItemFilter, SimOptions {
   /** Longest chain (in build-ups) used when a sphere weapon is itself built up from a cheaper one. */
@@ -121,7 +121,7 @@ function dominates(a: Template, b: Template) {
   return strict;
 }
 
-export function pareto(templates: Template[]): Template[] {
+function pareto(templates: Template[]): Template[] {
   return templates.filter((t) => !templates.some((o) => o !== t && dominates(o, t)));
 }
 

@@ -21,6 +21,7 @@ import {
   StickyBar,
   type SortDir,
 } from "@/components/db/kit";
+import { num } from "@/lib/format";
 
 type Get = "all" | "buyable" | "found";
 const SORTS = ["chapter", "name", "price", "gain"] as const;
@@ -178,9 +179,7 @@ function ItemListRow({ row: r, gives }: { row: ItemRow; gives?: StatKey }) {
         <>
           {r.price != null ? (
             <>
-              <span className="font-semibold">
-                {t("items.gilda", { n: r.price.toLocaleString("en") })}
-              </span>
+              <span className="font-semibold">{t("items.gilda", { n: num(r.price) })}</span>
               <span className="text-muted-foreground">
                 {t("items.fromChapter", { n: r.priceChapter ?? 1 })}
               </span>

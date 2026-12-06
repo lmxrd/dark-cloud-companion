@@ -12,6 +12,7 @@ import {
   PlanStepMap,
   type PlanView,
 } from "@/components/guide/PlanMaps";
+import { num } from "@/lib/format";
 
 /** Read-only preview of a generated guide's build steps (nothing is saved). */
 export function PlanPreview({ guide }: { guide: Guide }) {
@@ -40,13 +41,13 @@ export function PlanPreview({ guide }: { guide: Guide }) {
         {[
           {
             label: t("planner.bigAbs"),
-            value: Math.round(derived.total.abs).toLocaleString("en-US"),
+            value: num(derived.total.abs),
           },
           {
             label: t("planner.bigGilda"),
-            value: Math.round(derived.total.gilda).toLocaleString("en-US"),
+            value: num(derived.total.gilda),
           },
-          { label: t("planner.bigSteps"), value: derived.total.steps.toLocaleString("en-US") },
+          { label: t("planner.bigSteps"), value: num(derived.total.steps) },
         ].map((x) => (
           <div key={x.label} className="bg-card flex flex-col rounded-lg border-2 px-3 py-2">
             <dt className="text-muted-foreground text-[11px] font-bold tracking-wider uppercase">

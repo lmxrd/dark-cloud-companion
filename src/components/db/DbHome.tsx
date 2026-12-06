@@ -18,6 +18,8 @@ import {
 } from "@/lib/db/routes";
 import { monsterProgress, ridepodProgress, sphedaProgress, type Progress } from "@/lib/reference";
 import { StickyBar } from "./kit";
+import { num } from "@/lib/format";
+import { ProgressBar } from "@/components/ui/progress-bar";
 
 type Hit = { name: string; kind: MessageKey; href: string };
 
@@ -150,11 +152,7 @@ export function DbHome() {
 
   return (
     <Gate on={["url"]} className="flex flex-col gap-6">
-      <StickyBar
-        label={t("db.search", { n: index.length.toLocaleString("en") })}
-        value={q}
-        onChange={setQ}
-      />
+      <StickyBar label={t("db.search", { n: num(index.length) })} value={q} onChange={setQ} />
       {needle.length >= 2 && (
         <section aria-label={t("db.searchLabel")} className="flex flex-col gap-2">
           {hits.length === 0 ? (
@@ -194,21 +192,12 @@ export function DbHome() {
                     </span>
                     <span className="text-muted-foreground text-sm tabular-nums">{tile.meta}</span>
                     {tile.progress && (
-                      <span
-                        role="progressbar"
-                        aria-label={t(`nav.${tile.list}` as const)}
-                        aria-valuemin={0}
-                        aria-valuemax={tile.progress.total}
-                        aria-valuenow={tile.progress.done}
-                        className="bg-muted h-2 overflow-hidden rounded-full border"
-                      >
-                        <span
-                          className="bg-secondary block h-full"
-                          style={{
-                            width: `${(100 * tile.progress.done) / (tile.progress.total || 1)}%`,
-                          }}
-                        />
-                      </span>
+                      <ProgressBar
+                        label={t(`nav.${tile.list}` as const)}
+                        percent={(100 * tile.progress.done) / (tile.progress.total || 1)}
+                        className="h-2 border"
+                        fillClassName="bg-secondary"
+                      />
                     )}
                   </span>
                   <ChevronRightIcon className="text-muted-foreground size-5 shrink-0" aria-hidden />

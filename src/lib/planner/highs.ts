@@ -4,7 +4,7 @@ type Highs = Awaited<ReturnType<typeof loadHighs>>;
 let instance: Promise<Highs> | undefined;
 
 /** Lazily loads the HiGHS WebAssembly solver (once). In the browser the wasm file is fetched from the app bundle. */
-export function getHighs(): Promise<Highs> {
+function getHighs(): Promise<Highs> {
   instance ??= (async () => {
     const isNode = typeof process !== "undefined" && !!process.versions?.node;
     if (isNode) return loadHighs();
@@ -34,7 +34,7 @@ const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(6));
 const term = (c: number, v: string) => `${c < 0 ? "-" : "+"} ${num(Math.abs(c))} ${v}`;
 
 /** Serialises to CPLEX LP format (variable/row names must start with a letter other than e/E followed by digits). */
-export function toLp(m: LpModel): string {
+function toLp(m: LpModel): string {
   const out: string[] = ["Minimize"];
   const obj = [...m.objective].filter(([, c]) => c !== 0);
   out.push(` obj: ${obj.length ? obj.map(([v, c]) => term(c, v)).join(" ") : "0 vz"}`);
@@ -76,7 +76,7 @@ export interface SolveStats {
   start?: { given: number; matched: number };
 }
 
-export interface LpSolution {
+interface LpSolution {
   status: "optimal" | "infeasible" | "timedout" | "error";
   value?: number;
   values: Map<string, number>;

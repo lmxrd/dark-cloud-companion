@@ -66,7 +66,7 @@ export function firstChapter(s: Sources): number | undefined {
 }
 
 /** The kinds of source something has, for the chips on list rows. */
-export type SourceKind =
+type SourceKind =
   | "shop"
   | "invention"
   | "drop"
@@ -80,7 +80,7 @@ export type SourceKind =
   | "photo"
   | "start"
   | "build";
-export function sourceKinds(s: Sources): SourceKind[] {
+function sourceKinds(s: Sources): SourceKind[] {
   const k: [SourceKind, unknown[] | undefined][] = [
     ["shop", s.shops],
     ["invention", s.inventions],

@@ -16,6 +16,7 @@ import {
 import { STAT_KEYS, type AbilityId } from "../../src/lib/schemas.ts";
 import { buildUpBonus, OPPOSITES } from "../../src/lib/weapons/mechanics.ts";
 import type { PlanSpec } from "./plans-config.ts";
+import { num } from "../../src/lib/format.ts";
 
 export interface PlanScore {
   /** Problems that disqualify it: simulator errors, a goal it doesn't reach. */
@@ -168,7 +169,7 @@ export function storyCost(
 }
 
 /** The chapter of each of the solver's stages, from its saved values (`vZ<stage>_<chapter>` = 1). */
-export function solverChapters(solution?: SavedSolution): number[] | undefined {
+function solverChapters(solution?: SavedSolution): number[] | undefined {
   if (!solution) return undefined;
   const chapters: number[] = [];
   for (const [name, v] of Object.entries(solution.values)) {
@@ -249,4 +250,4 @@ export function compareScores(a: PlanScore, b: PlanScore): number {
 }
 
 export const scoreText = (s: PlanScore) =>
-  `${s.problems.length ? `INVALID (${s.problems.slice(0, 3).join("; ")})` : "valid"} · ch${s.finish} · ${s.effort.toFixed(1)} floors' effort · ${Math.round(s.abs).toLocaleString("en")} ABS · ${s.gilda.toLocaleString("en")} gilda · pace ${s.pace}${s.cost === undefined ? "" : ` · cost ${Math.round(s.cost).toLocaleString("en")}`}`;
+  `${s.problems.length ? `INVALID (${s.problems.slice(0, 3).join("; ")})` : "valid"} · ch${s.finish} · ${s.effort.toFixed(1)} floors' effort · ${num(s.abs)} ABS · ${num(s.gilda)} gilda · pace ${s.pace}${s.cost === undefined ? "" : ` · cost ${num(s.cost)}`}`;

@@ -39,6 +39,7 @@ import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "
 import { LinkList, SectionRef, sourceRows, WhenRow } from "../sources";
 import { STAT_BY_NAME, STAT_NAMES } from "../stats";
 import { requirementText } from "../text";
+import { num } from "@/lib/format";
 
 type T = ReturnType<typeof useTranslations>;
 
@@ -67,7 +68,7 @@ const productName = (p: {
         : names.ridepodCores[p.ridepodCoreId ?? ""];
 
 /** When a shop or listing can be bought, in words. */
-export function availabilityText(
+function availabilityText(
   t: T,
   a: {
     fromChapterNumber?: number;
@@ -190,9 +191,7 @@ export function RidepodCorePage({ core: c, actions }: { core: RidepodCore; actio
 export function ShopPage({ shop: s }: { shop: Shop }) {
   const t = useTranslations();
   const price = (n: number | undefined) =>
-    n == null
-      ? t("shops.varies")
-      : t(`shops.currency.${s.currency}` as const, { n: n.toLocaleString("en") });
+    n == null ? t("shops.varies") : t(`shops.currency.${s.currency}` as const, { n: num(n) });
   const kind = (x: Shop["stock"][number]) =>
     x.weaponId ? "weapon" : x.ridepodPartId || x.ridepodCoreId ? "ridepod" : "item";
   const groups = (["item", "weapon", "ridepod"] as const)

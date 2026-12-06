@@ -18,10 +18,27 @@ const plans = z
 export const weaponGuides: Guide[] = plans.guides;
 /** A built-in plan's variant from its config key ("balanced", "earliest", "gilda-max"). */
 export const planVariant = (id: string): string | undefined => plans.variants[id];
+/** The kinds of built-in plan in the order they are listed, by variant. */
+const KIND_OF_VARIANT = {
+  balanced: "balanced",
+  earliest: "earliest",
+  "gilda-max": "gildaMax",
+} as const;
+type PlanKind = (typeof KIND_OF_VARIANT)[keyof typeof KIND_OF_VARIANT];
+export const PLAN_KINDS: readonly PlanKind[] = Object.values(KIND_OF_VARIANT);
+/** A built-in plan's kind; nothing for a guide that is not one. */
+export const planKind = (id: string): PlanKind | undefined =>
+  KIND_OF_VARIANT[planVariant(id) as keyof typeof KIND_OF_VARIANT];
 /** A built-in plan's version today (a hash of its content, see `planVersion` in integrations/plans.ts). */
 export const planVersion = (id: string): string | undefined => plans.versions[id];
-export const builtinGuides: Guide[] = [mainWalkthrough, ...weaponGuides];
+const builtinGuides: Guide[] = [mainWalkthrough, ...weaponGuides];
 export const builtinGuideById = new Map(builtinGuides.map((g) => [g.id, g]));
+
+/** The weapon a build guide ends in: its last build step's weapon or build-up target. */
+export function buildTarget(g: Guide): string | undefined {
+  const last = g.steps.findLast((s) => s.build || s.buildUp);
+  return last?.buildUp?.weaponId ?? last?.build?.weaponId;
+}
 
 /** Built-in guides followed by the profile's own guides. */
 export const allGuides = (own: Guide[]): Guide[] => [...builtinGuides, ...own];

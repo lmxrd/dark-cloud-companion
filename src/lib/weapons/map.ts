@@ -6,14 +6,14 @@
  * they can. Pure, so the server and the islands draw the same map.
  */
 
-export interface MapWeapon {
+interface MapWeapon {
   id: string;
   tier: number;
   /** Weapons it builds up into (others outside the map are ignored). */
   buildsInto: string[];
 }
 
-export interface MapLayout {
+interface MapLayout {
   /** Column (0 = the lowest tier on the map) and row of each weapon. */
   pos: Map<string, { col: number; row: number }>;
   cols: number;

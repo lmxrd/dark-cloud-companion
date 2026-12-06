@@ -10,6 +10,27 @@ export const readState = (page: Page) =>
     return raw ? JSON.parse(raw) : null;
   });
 
+/**
+ * A profile as the app stores a new one, for tests that put a state in the browser themselves;
+ * `more` replaces or adds fields.
+ */
+export const testProfile = (
+  id = "p1",
+  name = "Playthrough 1",
+  more: Record<string, unknown> = {},
+) => ({
+  id,
+  name,
+  createdAt: 1,
+  checks: {},
+  view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
+  activeGuides: ["main"],
+  guides: [],
+  dashboard: { view: "chapter", currentChapter: null },
+  shopping: { goals: [], have: {}, invent: [], group: "stops" },
+  ...more,
+});
+
 export const activeProfile = async (page: Page) => {
   const s = await readState(page);
   return s.profiles[s.activeProfile];

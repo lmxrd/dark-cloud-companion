@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
-export const PLANS_OUT = join(ROOT, "src/data/plans.json");
+const PLANS_OUT = join(ROOT, "src/data/plans.json");
 /** The committed plans, one JSON file per plan. */
 export const PLANS_DIR = join(ROOT, "data/generated/plans");
 

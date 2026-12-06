@@ -29,7 +29,7 @@ export interface SimOptions {
   spBonus: number;
 }
 
-export const defaultSimOptions: SimOptions = { spBonus: 1 };
+const defaultSimOptions: SimOptions = { spBonus: 1 };
 
 interface Run {
   state: WeaponState;

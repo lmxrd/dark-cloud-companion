@@ -35,9 +35,9 @@ import {
 } from "../kit";
 import { SectionRef } from "../sources";
 import { withBase } from "@/lib/base";
+import { num } from "@/lib/format";
 
 const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-const fmt = (n: number) => n.toLocaleString("en");
 
 /** A town: dungeons, shops, people, fishing spots, pickups and its Georama. */
 export function TownPage({ town: tw }: { town: Town }) {
@@ -226,8 +226,8 @@ export function DungeonPage({ dungeon: d }: { dungeon: Dungeon }) {
         title={d.name}
         facts={[
           { label: t("db.floors"), value: sections.length },
-          { label: t("db.abs"), value: fmt(total("abs")) },
-          { label: t("db.gilda"), value: fmt(total("gilda")) },
+          { label: t("db.abs"), value: num(total("abs")) },
+          { label: t("db.gilda"), value: num(total("gilda")) },
         ]}
       />
       <DetailSection
@@ -237,7 +237,7 @@ export function DungeonPage({ dungeon: d }: { dungeon: Dungeon }) {
           <Row
             key={s.id}
             title={<SectionRef id={s.id} />}
-            aside={s.abs ? t("db.absN", { n: fmt(s.abs) }) : undefined}
+            aside={s.abs ? t("db.absN", { n: num(s.abs) }) : undefined}
           >
             <Detail>
               {[
@@ -323,8 +323,8 @@ export function FloorPage({ section: s }: { section: Section }) {
         ].filter(Boolean)}
         title={s.title}
         facts={[
-          d && d.totals.abs > 0 && { label: t("db.abs"), value: fmt(d.totals.abs) },
-          d && d.totals.gilda > 0 && { label: t("db.gilda"), value: fmt(d.totals.gilda) },
+          d && d.totals.abs > 0 && { label: t("db.abs"), value: num(d.totals.abs) },
+          d && d.totals.gilda > 0 && { label: t("db.gilda"), value: num(d.totals.gilda) },
           s.medalTimeAttackSeconds && {
             label: t("medal.time-attack"),
             value: time(s.medalTimeAttackSeconds),
@@ -356,8 +356,8 @@ export function FloorPage({ section: s }: { section: Section }) {
             <Chip tone="dashed">
               {t("section.starArea")}:{" "}
               {t("section.totals", {
-                abs: fmt(d.totals.starAreaAbs),
-                gilda: fmt(d.totals.starAreaGilda ?? 0),
+                abs: num(d.totals.starAreaAbs),
+                gilda: num(d.totals.starAreaGilda ?? 0),
               })}
             </Chip>
           ) : null}

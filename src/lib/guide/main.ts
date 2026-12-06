@@ -27,7 +27,7 @@ function itemEntries(items: ChecklistItem[]): Entry[] {
     .map((i) => ({ kind: "item" as const, ref: i.id }));
 }
 
-export function buildMainWalkthrough(): Guide {
+function buildMainWalkthrough(): Guide {
   const steps: Step[] = [];
   for (const chapter of chapters) {
     const items = itemsOf(chapter.id);

@@ -84,7 +84,7 @@ const configSchema = z.object({
 
 /** What plans.config.ts must satisfy (editor-checked), before defaults are filled in. */
 export type PlansConfigInput = z.input<typeof configSchema>;
-export type PlansConfig = z.output<typeof configSchema>;
+type PlansConfig = z.output<typeof configSchema>;
 
 /** Runtime check of the config — the static type does not catch everything (e.g. a bad merge). */
 export function parsePlansConfig(config: unknown): PlansConfig {

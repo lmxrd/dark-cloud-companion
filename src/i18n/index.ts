@@ -1,9 +1,9 @@
 import { en, type MessageKey } from "./en";
 
 export type { MessageKey };
-export const defaultLocale = "en";
-export const locales = ["en"] as const;
-export type Locale = (typeof locales)[number];
+const defaultLocale = "en";
+const locales = ["en"] as const;
+type Locale = (typeof locales)[number];
 
 const dictionaries: Record<Locale, Record<MessageKey, string>> = { en };
 

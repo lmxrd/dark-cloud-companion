@@ -11,6 +11,7 @@ import { dropIdleSteps } from "./idle";
 import { newGuideId } from "./ops";
 import { splitStepsEarly, type SplitBudget } from "./split";
 import type { BuildStart, Guide, Step } from "./types";
+import { num } from "@/lib/format";
 
 const chapterIdOf = (n: number) => chapters.find((c) => c.number === n)?.id;
 
@@ -112,9 +113,9 @@ export function planResultToGuide(args: {
         title: getWeapon(stage.weaponId).name,
         notes: [
           placed?.grindAbs &&
-            `Grind about ${placed.grindAbs.toLocaleString("en")} ABS more than the story gives by this point.`,
+            `Grind about ${num(placed.grindAbs)} ABS more than the story gives by this point.`,
           placed?.grindGilda &&
-            `Farm about ${placed.grindGilda.toLocaleString("en")} gilda more than the story pays by this point.`,
+            `Farm about ${num(placed.grindGilda)} gilda more than the story pays by this point.`,
         ]
           .filter(Boolean)
           .join(" "),

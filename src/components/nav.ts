@@ -11,7 +11,7 @@ import { MAIN_GUIDE_ID } from "@/lib/guide/types";
 import { DASHBOARD_SEGMENTS } from "@/components/dashboard/route";
 import { DB_KINDS, DB_LISTS, type DbList } from "@/lib/db/routes";
 
-export type NavChild = {
+type NavChild = {
   title: string;
   href: string;
   /** A count shown next to it (e.g. shopping lines left). */
@@ -25,7 +25,7 @@ export type NavItem = {
 };
 
 /** The Tools pages, under /tools/. */
-export const TOOL_PAGES = ["planner", "shopping", "spheres"] as const;
+const TOOL_PAGES = ["planner", "shopping", "spheres"] as const;
 
 /** The main sections: the sidebar on wide screens, the bottom tab bar on phones. */
 export function mainNav(t: Translate): NavItem[] {
@@ -100,7 +100,7 @@ export const isSectionActive = (item: NavItem, pathname: string) =>
 export type Crumb = { label: string; href?: string };
 
 /** The database list a /db path belongs to (`/db/towns/x` → `places`). */
-export function dbListOf(pathname: string): DbList | undefined {
+function dbListOf(pathname: string): DbList | undefined {
   const [head, seg] = pathname.replace(/^\/|\/$/g, "").split("/");
   if (head !== "db" || !seg) return undefined;
   if ((DB_LISTS as readonly string[]).includes(seg)) return seg as DbList;

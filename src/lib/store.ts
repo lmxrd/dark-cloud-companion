@@ -39,7 +39,7 @@ export const $profile = computed($state, (s) => s.profiles[s.activeProfile]);
 export const $checks = computed($profile, (p) => p.checks);
 
 /** Something is wrong with what is stored in this browser; the app shows a banner for it. */
-export type StorageProblem =
+type StorageProblem =
   /**
    * Stored data (`partial`: some of its profiles) couldn't be read. It is kept as a backup in this
    * browser (`backupKey`); when even that failed, it is kept in place and nothing is saved over it.

@@ -5,6 +5,7 @@ import { useTranslations } from "@/i18n";
 import { byId, chapterOf, collectables, floorBefore, names } from "@/lib/db/data";
 import { chapterHref, dbHref, dbListHref, FLOOR_TYPES, sectionHref } from "@/lib/db/routes";
 import { Detail, Ref, Row } from "./kit";
+import { num } from "@/lib/format";
 
 /** A link to a section: its floor page, or its chapter. */
 export function SectionRef({ id }: { id: string }) {
@@ -63,7 +64,7 @@ export function LinkList({ links, max = 4 }: { links: ReactNode[]; max?: number 
 
 const currency = (t: ReturnType<typeof useTranslations>, shopId: string, n: number) =>
   t(`shops.currency.${byId.shop.get(shopId)?.currency ?? "gilda"}` as const, {
-    n: n.toLocaleString("en"),
+    n: num(n),
   });
 
 /** One row per way to get something. */

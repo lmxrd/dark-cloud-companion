@@ -26,7 +26,7 @@ import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { useQueryText } from "@/lib/url";
 import { Gate } from "@/components/Gate";
-import { newerPlan, planVariant, weaponGuides } from "@/lib/guide/builtin";
+import { buildTarget, newerPlan, PLAN_KINDS, planKind, weaponGuides } from "@/lib/guide/builtin";
 import { mainWalkthrough } from "@/lib/guide/main";
 import { guideEntries } from "@/lib/guide/order";
 import { guideProgress } from "@/lib/guide/progress";
@@ -36,21 +36,6 @@ import { deriveBuild } from "@/lib/guide/derive";
 import { deleteGuides, moveCollection, moveGuide, toggleGuide, toggleGuides } from "@/lib/store";
 
 const viewHref = (g: Guide) => withBase(guidePath(g.id));
-
-/** The weapon a build guide ends in: its last build step's weapon or build-up target. */
-function targetOf(g: Guide): string | undefined {
-  const last = g.steps.findLast((s) => s.build || s.buildUp);
-  return last?.buildUp?.weaponId ?? last?.build?.weaponId;
-}
-
-/** The plan kinds of the built-in weapon builds, in the table's column order. */
-const PLAN_KINDS = ["balanced", "earliest", "gildaMax"] as const;
-const KIND_OF_VARIANT: Record<string, (typeof PLAN_KINDS)[number]> = {
-  balanced: "balanced",
-  earliest: "earliest",
-  "gilda-max": "gildaMax",
-};
-const kindOf = (g: Guide) => KIND_OF_VARIANT[planVariant(g.id) ?? ""];
 
 /** Owner and type groups, in the weapon list's order. */
 const BUILD_GROUPS = [
@@ -286,7 +271,7 @@ export function GuidesPage() {
   const builds = useMemo(() => {
     const byTarget = new Map<string, Guide[]>();
     for (const g of weaponGuides) {
-      const target = targetOf(g) ?? g.id;
+      const target = buildTarget(g) ?? g.id;
       byTarget.set(target, [...(byTarget.get(target) ?? []), g]);
     }
     return BUILD_GROUPS.map((grp) => ({
@@ -449,7 +434,7 @@ export function GuidesPage() {
                       <span className="truncate text-sm font-semibold">{weapon.name}</span>
                     </span>
                     {PLAN_KINDS.map((k) => {
-                      const g = variants.find((v) => kindOf(v) === k);
+                      const g = variants.find((v) => planKind(v.id) === k);
                       if (!g)
                         return (
                           <span

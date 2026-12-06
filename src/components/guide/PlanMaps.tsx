@@ -13,6 +13,7 @@ import { addShoppingGoal } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { CARD_STATS, StatPairs, type CardStat } from "@/components/weapons/BuildUpMap";
 import { acquireText, itemIdByName, Named } from "./BuildStepBody";
+import { num } from "@/lib/format";
 
 export const PLAN_VIEWS = ["steps", "map", "detailed"] as const;
 export type PlanView = (typeof PLAN_VIEWS)[number];
@@ -93,7 +94,7 @@ export function PlanStepMap({
                 />
                 <span className="text-muted-foreground text-[11px]">
                   {[
-                    t("plan.absN", { n: Math.round(d.cost.abs).toLocaleString("en") }),
+                    t("plan.absN", { n: num(d.cost.abs) }),
                     d.spheres.length > 0 && t("plan.spheresN", { n: d.spheres.length }),
                   ]
                     .filter(Boolean)

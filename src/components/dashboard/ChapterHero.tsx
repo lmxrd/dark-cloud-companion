@@ -9,10 +9,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslations } from "@/i18n";
-import { chapters } from "@/lib/data";
+import { chapters, chapterLabel } from "@/lib/data";
 import type { ChapterCategory } from "@/lib/guide/dashboard";
 import type { Chapter } from "@/lib/data";
 import { setCurrentChapter } from "@/lib/store";
+import { ProgressBar } from "@/components/ui/progress-bar";
 
 type Count = { done: number; total: number };
 
@@ -121,10 +122,7 @@ export function ChapterHero({
         )}
       </div>
 
-      <h2 className="sr-only">
-        {chapter.phase === "main" ? `${chapter.number}. ` : ""}
-        {chapter.title}
-      </h2>
+      <h2 className="sr-only">{chapterLabel(chapter)}</h2>
       {/* The title doubles as the chapter picker. */}
       <select
         className="font-heading -mx-1 w-[calc(100%+0.5rem)] truncate rounded-md bg-transparent px-1 text-2xl font-extrabold tracking-tight md:text-3xl"
@@ -134,24 +132,19 @@ export function ChapterHero({
       >
         {chapters.map((c) => (
           <option key={c.id} value={c.id} className="text-base font-normal">
-            {c.phase === "main" ? `${c.number}. ` : ""}
-            {c.title}
+            {chapterLabel(c)}
           </option>
         ))}
       </select>
 
       {progress.total > 0 && (
         <div className="flex items-center gap-3">
-          <div
-            className="bg-muted h-3 flex-1 overflow-hidden rounded-full border-2"
-            role="progressbar"
-            aria-label={chapter.title}
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="bg-primary h-full transition-all" style={{ width: `${pct}%` }} />
-          </div>
+          <ProgressBar
+            label={chapter.title}
+            percent={pct}
+            className="h-3 flex-1 border-2"
+            fillClassName="transition-all"
+          />
           <span className="text-sm font-semibold tabular-nums">
             {t("step.progress", { done: progress.done, total: progress.total })}
           </span>

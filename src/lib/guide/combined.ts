@@ -51,7 +51,7 @@ export interface CombinedPlan {
   plans: { source: Guide; guide: Guide }[];
 }
 
-export interface CombinedOptions {
+interface CombinedOptions {
   /** Grinding the player accepts in every chapter, as a share of what the story pays (0.3 = 30%). */
   buffer: number;
   /** The chapter the player is in: steps not done yet are never placed before it. */
@@ -641,7 +641,7 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
 }
 
 /** How a collection's plans were fitted together: kept with it, for editing it later. */
-export type CollectionFit = NonNullable<NonNullable<Guide["collection"]>["fit"]>;
+type CollectionFit = NonNullable<NonNullable<Guide["collection"]>["fit"]>;
 
 /**
  * The Combine tab's address for editing a saved combined plan (without the site's base path): its
@@ -664,7 +664,7 @@ export function editCombinedHref(guides: Guide[]): string {
 /** A plan's own note on grinding ("Grind about 454 ABS more than the story gives by this point."). */
 const OWN_GRINDING = /(?:Grind|Farm) about [\d,]+ (?:ABS|gilda) more than [^.]*\.\s*/g;
 
-export interface CombinedCopy {
+interface CombinedCopy {
   /** The plan as saved: a guide of the user's own in the collection. */
   guide: Guide;
   /** The plan it was made from. */

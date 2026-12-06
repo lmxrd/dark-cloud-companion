@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslations } from "@/i18n";
 import { MAX_LEVEL, absBetween, absForNextLevel } from "@/lib/weapons/mechanics";
+import { num } from "@/lib/format";
 
 const clamp = (n: number) => Math.max(0, Math.min(MAX_LEVEL, Math.round(n) || 0));
 
@@ -46,7 +47,7 @@ export function AbsRange({ baseAbs }: { baseAbs: number }) {
           className="font-heading ml-auto text-xl font-extrabold tabular-nums"
           aria-live="polite"
         >
-          {t("db.absTotal", { n: total.toLocaleString("en") })}
+          {t("db.absTotal", { n: num(total) })}
         </output>
       </div>
       {steps.length > 0 && (
@@ -60,7 +61,7 @@ export function AbsRange({ baseAbs }: { baseAbs: number }) {
               <li
                 key={s.level}
                 className="flex min-w-0 flex-1 flex-col items-center gap-1"
-                title={t("db.absStep", { level: s.level, n: s.abs.toLocaleString("en") })}
+                title={t("db.absStep", { level: s.level, n: num(s.abs) })}
               >
                 <span className="flex h-20 w-full items-end" aria-hidden>
                   <span
@@ -69,9 +70,7 @@ export function AbsRange({ baseAbs }: { baseAbs: number }) {
                   />
                 </span>
                 <span className="text-muted-foreground text-[10px] font-semibold">+{s.level}</span>
-                <span className="text-[10px] font-semibold tabular-nums">
-                  {s.abs.toLocaleString("en")}
-                </span>
+                <span className="text-[10px] font-semibold tabular-nums">{num(s.abs)}</span>
               </li>
             ),
           )}

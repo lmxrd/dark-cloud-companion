@@ -5,7 +5,7 @@ import { deriveBuild, type DerivedBuild } from "./derive";
 import { acquireGilda } from "@/lib/planner/types";
 import type { Guide } from "./types";
 
-export interface ChapterLoad {
+interface ChapterLoad {
   chapter: number;
   /** ABS and gilda the plans' steps up to this chapter cost, all together. */
   abs: number;

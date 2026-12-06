@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { go } from "./helpers";
+import { go, testProfile } from "./helpers";
 import { builtinPlan } from "./plans";
 
 test.describe("sidebar shell", () => {
@@ -50,17 +50,8 @@ test.describe("sidebar shell", () => {
   });
 
   test("the profile menu opens and switches profiles", async ({ page }) => {
-    const profile = (id: string, name: string, createdAt: number) => ({
-      id,
-      name,
-      createdAt,
-      checks: {},
-      view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
-      activeGuides: ["main"],
-      guides: [],
-      dashboard: { view: "chapter", currentChapter: null },
-      shopping: { goals: [], have: {}, invent: [], group: "stops" },
-    });
+    const profile = (id: string, name: string, createdAt: number) =>
+      testProfile(id, name, { createdAt });
     await page.addInitScript(
       (s) => {
         if (!localStorage.getItem("dcc:state"))

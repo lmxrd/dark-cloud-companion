@@ -1,7 +1,7 @@
 import { STAT_KEYS, type StatKey } from "@/lib/schemas";
 
 /** The database column suffix of each stat (`baseFlame`, `synthFlame`, `maxFlame`). */
-export const STAT_COLUMN: Record<StatKey, string> = {
+const STAT_COLUMN: Record<StatKey, string> = {
   at: "Attack",
   fl: "Flame",
   ch: "Chill",

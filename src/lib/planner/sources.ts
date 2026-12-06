@@ -73,7 +73,7 @@ export const getWeapon = (id: string): Weapon => {
   return w;
 };
 /** Where a weapon can be had (shops, inventions, dungeons, rewards…), from the game data. */
-export const weaponSources = (id: string): Sources =>
+const weaponSources = (id: string): Sources =>
   weaponsFile.weapons.find((w) => w.id === id)?.sources ?? {};
 
 // ---------- prices ----------
@@ -158,7 +158,7 @@ const coinSources: SynthSource[] = itemsFile.items
 
 export const synthSources: SynthSource[] = [...statSources, ...coinSources];
 
-export type ItemAvailability =
+type ItemAvailability =
   | { kind: "buyable"; price: number; fromChapter: number; shops: string[] }
   | { kind: "found" };
 

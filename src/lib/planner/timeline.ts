@@ -30,7 +30,7 @@ export function stageResourceChapter(stage: Stage): number {
  * `story`: a stage waits until the story has provided its ABS and gilda; grinding only when the
  * story runs out.
  */
-export type Flow = "earliest" | "story";
+type Flow = "earliest" | "story";
 
 /** Sections in play order. */
 const sections = core.sections;

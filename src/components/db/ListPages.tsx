@@ -32,6 +32,7 @@ import {
   StickyBar,
   type SortDir,
 } from "./kit";
+import { ProgressBar } from "@/components/ui/progress-bar";
 
 const CHAPTERS = ["", "1", "2", "3", "4", "5", "6", "7", "8"] as const;
 
@@ -49,16 +50,7 @@ function Progress({ items }: { items: { label: string; done: number; total: numb
             <span className="font-heading text-2xl font-extrabold tabular-nums">
               {x.done} <span className="text-muted-foreground text-base">/ {x.total}</span>
             </span>
-            <div
-              className="bg-muted h-2.5 overflow-hidden rounded-full border-2"
-              role="progressbar"
-              aria-label={x.label}
-              aria-valuenow={pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="bg-primary h-full" style={{ width: `${pct}%` }} />
-            </div>
+            <ProgressBar label={x.label} percent={pct} className="h-2.5 border-2" />
           </div>
         );
       })}

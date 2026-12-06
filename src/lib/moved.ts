@@ -6,7 +6,7 @@ import { SITE_ORIGIN } from "./site";
  * what a browser stores for one address is out of reach from another.
  */
 export const OLD_HOST = "lmxrd.github.io";
-export const OLD_SITE_URL = `https://${OLD_HOST}/dark-cloud-companion`;
+const OLD_SITE_URL = `https://${OLD_HOST}/dark-cloud-companion`;
 
 const builtFor = (): string => {
   try {

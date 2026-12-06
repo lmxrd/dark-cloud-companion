@@ -23,6 +23,7 @@ import {
 import { addShoppingGoal, clearShopping, completeShoppingGoal, updateShopping } from "@/lib/store";
 import { cn } from "cn";
 import { useShopping } from "./useShopping";
+import { num } from "@/lib/format";
 
 type Kind = ShoppingGoal["kind"];
 type Filter = "all" | Kind;
@@ -43,7 +44,6 @@ function KindBadge({ kind }: { kind: Kind }) {
   );
 }
 
-const gilda = (n: number) => n.toLocaleString("en-US");
 const recipeText = (r: { name: string; qty: number }[], times = 1) =>
   r.map((c) => `${c.qty * times} ${c.name}`).join(" · ");
 
@@ -118,7 +118,7 @@ function buildCatalog(t: Translate, own: Guide[]): CatalogEntry[] {
     const info = itemInfo(name);
     const meta =
       info.kind === "buyable"
-        ? `${t("shopping.gilda", { n: gilda(info.price) })} · ${info.shops.join(", ")}`
+        ? `${t("shopping.gilda", { n: num(info.price) })} · ${info.shops.join(", ")}`
         : t("shopping.notSold");
     out.push({ kind: "item", key: `i:${name}`, name, meta, goal: { kind: "item", name } });
   }
@@ -135,7 +135,7 @@ function buildCatalog(t: Translate, own: Guide[]): CatalogEntry[] {
       kind: "georama",
       key: `p:${p.name}`,
       name: p.name,
-      meta: [p.cost ? t("shopping.gilda", { n: gilda(p.cost) }) : "", recipeText(p.components)]
+      meta: [p.cost ? t("shopping.gilda", { n: num(p.cost) }) : "", recipeText(p.components)]
         .filter(Boolean)
         .join(" · "),
       goal: { kind: "georama", name: p.name },
@@ -467,7 +467,7 @@ function LineRow({
           {done
             ? `${line.need}/${line.need}`
             : line.info.kind === "buyable"
-              ? t("shopping.gilda", { n: gilda(line.info.price * line.buy) })
+              ? t("shopping.gilda", { n: num(line.info.price * line.buy) })
               : t("shopping.findIt")}
         </span>
       </div>
@@ -563,7 +563,7 @@ export function ShoppingPage() {
             key={s.shop}
             title={s.shop}
             stop={s.open ? ++n : "done"}
-            sub={s.gilda ? t("shopping.gilda", { n: gilda(s.gilda) }) : t("shopping.allBought")}
+            sub={s.gilda ? t("shopping.gilda", { n: num(s.gilda) }) : t("shopping.allBought")}
           >
             {rows(s.lines, s.shop)}
           </Group>
@@ -674,7 +674,7 @@ export function ShoppingPage() {
             <CardContent className="flex flex-col gap-3">
               <dl className="border-border bg-accent text-accent-foreground grid grid-cols-3 overflow-hidden rounded-lg border-2">
                 {[
-                  [t("shopping.toSpend"), t("shopping.gilda", { n: gilda(list.total) })],
+                  [t("shopping.toSpend"), t("shopping.gilda", { n: num(list.total) })],
                   [t("shopping.linesLeft"), String(list.left)],
                   [t("shopping.stops"), String(list.stops.filter((s) => s.open).length)],
                 ].map(([k, v], i) => (

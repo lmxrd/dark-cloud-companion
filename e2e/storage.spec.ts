@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { activeProfile, go, readState } from "./helpers";
+import { activeProfile, go, readState, testProfile } from "./helpers";
 import { builtinPlan, releasedPlan } from "./plans";
 
 const KEY = "dcc:state";
@@ -98,17 +98,7 @@ test.describe("stored data problems", () => {
   });
 
   test("a missing active profile is repaired, keeping the profiles", async ({ page }) => {
-    const p = {
-      id: "p1",
-      name: "Kept",
-      createdAt: 1,
-      checks: {},
-      view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
-      activeGuides: ["main"],
-      guides: [],
-      dashboard: { view: "chapter", currentChapter: null },
-      shopping: { goals: [], have: {}, invent: [], group: "stops" },
-    };
+    const p = testProfile("p1", "Kept");
     await seed(page, JSON.stringify({ version: 3, activeProfile: "gone", profiles: { p1: p } }));
     await go(page, "/settings");
     await expect(page.getByRole("button", { name: "Switch to Kept" })).toBeVisible();
@@ -125,15 +115,9 @@ test.describe("a profile saved by the first release", () => {
     version: 3,
     activeProfile: "p1",
     profiles: {
-      p1: {
-        id: "p1",
-        name: "Playthrough 1",
-        createdAt: 1,
+      p1: testProfile("p1", "Playthrough 1", {
         checks: Object.fromEntries(done.map((s) => [`g:${released.id}:${s.id}`, true])),
-        view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
         activeGuides: ["main", released.id],
-        guides: [],
-        dashboard: { view: "chapter", currentChapter: null },
         shopping: {
           goals: [
             { id: "g1", kind: "build", guideId: released.id, stepIds: [released.steps[2].id] },
@@ -142,7 +126,7 @@ test.describe("a profile saved by the first release", () => {
           invent: [],
           group: "stops",
         },
-      },
+      }),
     },
   });
 

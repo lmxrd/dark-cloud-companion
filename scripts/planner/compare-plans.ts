@@ -15,6 +15,7 @@ import type { PlanFile } from "./plan-files.ts";
 import { measurePlan, STRENGTH_CHAPTERS, type PlanMeasure } from "./plan-measure.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig } from "./plans-config.ts";
+import { num } from "../../src/lib/format.ts";
 
 const args = process.argv.slice(2);
 const option = (name: string) => {
@@ -60,7 +61,6 @@ const older = (file: string) => {
 };
 const labels = from ? ["in the tree", "in the folder"] : [`at ${against}`, "in the tree"];
 
-const num = (n: number) => Math.round(n).toLocaleString("en-US");
 const change = (a: number, b: number) => {
   if (!a) return b ? "new" : "";
   const p = Math.round(((b - a) / a) * 100);

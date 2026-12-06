@@ -6,6 +6,7 @@ import { names } from "@/lib/gamedata";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
 import { Ref } from "./kit";
 import { STAT_BY_NAME } from "./stats";
+import { num } from "@/lib/format";
 
 type Effect = Item["effects"][number];
 
@@ -76,7 +77,7 @@ export function requirementText(t: Translate, r: Recruit["requirements"][number]
         </>
       );
     case "pay-gilda":
-      return t("people.req.pay", { n: (r.quantity ?? 0).toLocaleString("en") });
+      return t("people.req.pay", { n: num(r.quantity ?? 0) });
     case "win-spheda":
       return t("people.req.spheda", { n: r.quantity ?? "?" }) + (r.text ? ` (${r.text})` : "");
     case "beat-time":

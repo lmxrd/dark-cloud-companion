@@ -6,13 +6,13 @@
 import { MAIN_GUIDE_ID, type Guide } from "./types";
 
 /** One entry of the profile's own guides: a guide of its own, or a collection with its plans. */
-export interface GuideUnit {
+interface GuideUnit {
   collection?: NonNullable<Guide["collection"]>;
   guides: Guide[];
 }
 
 /** One entry of My guides: the main walkthrough, or one of the profile's own. */
-export type GuideEntry = GuideUnit | typeof MAIN_GUIDE_ID;
+type GuideEntry = GuideUnit | typeof MAIN_GUIDE_ID;
 
 /** The part of a profile that holds the order. */
 export interface GuideOrder {
@@ -20,7 +20,7 @@ export interface GuideOrder {
   walkthroughAfter?: string[];
 }
 
-export function guideUnits(guides: Guide[]): GuideUnit[] {
+function guideUnits(guides: Guide[]): GuideUnit[] {
   const units: GuideUnit[] = [];
   const collections = new Map<string, GuideUnit>();
   for (const g of guides) {

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "@/i18n";
-import { chapterById, sectionById } from "@/lib/data";
+import { chapterById, sectionById, chapterLabel } from "@/lib/data";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { ChapterCategory } from "@/lib/guide/dashboard";
 import { stepProgress } from "@/lib/guide/progress";
@@ -37,7 +37,7 @@ export interface StepFilters {
 }
 
 /** Entries that survive the view filters (hide done / post-game / search). */
-export function visibleEntries(
+function visibleEntries(
   guide: Guide,
   step: Step,
   checks: Record<string, true>,
@@ -205,10 +205,7 @@ export function StepCard({
           <span className="text-sm font-medium">{linkedTitle}</span>
         )}
         {showWhere && chapter && (
-          <Badge
-            variant="outline"
-            title={`${chapter.phase === "main" ? `${chapter.number}. ` : ""}${chapter.title}`}
-          >
+          <Badge variant="outline" title={chapterLabel(chapter)}>
             {chapter.phase === "main" ? chapter.number : chapter.title}
             {section && !step.title.endsWith(section.title) ? ` › ${section.title}` : ""}
           </Badge>

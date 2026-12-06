@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/i18n";
-import { chapters, checklist, sectionsOf, sections } from "@/lib/data";
+import { chapters, checklist, sectionsOf, sections, chapterLabel } from "@/lib/data";
 import { deriveBuild, startToState } from "@/lib/guide/derive";
 import { stateToBuildStart } from "@/lib/guide/fromPlan";
 import { emptyStep } from "@/lib/guide/ops";
@@ -19,6 +19,7 @@ import type { Stage } from "@/lib/planner/types";
 import { loadTemplates } from "@/lib/planner/client";
 import type { Template } from "@/lib/planner/solve";
 import { freshState } from "@/lib/weapons/mechanics";
+import { num } from "@/lib/format";
 
 const itemSources = synthSources.filter(
   (s) => s.ability || Object.keys(s.gains).some((k) => k !== "du"),
@@ -270,8 +271,8 @@ function SphereAdder({ spBonus, onAdd }: { spBonus: number; onAdd: (t: Template)
               {t("editor.sphereChoice", {
                 weapon: getWeapon(x.weaponId).name,
                 level: x.level,
-                abs: Math.round(x.abs).toLocaleString("en-US"),
-                gilda: Math.round(x.gilda).toLocaleString("en-US"),
+                abs: num(x.abs),
+                gilda: num(x.gilda),
                 chapter: t("guides.stepChapter", { n: x.chapter }),
               })}
             </Button>
@@ -602,8 +603,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                     <option value="">{t("editor.anyChapter")}</option>
                     {chapters.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.phase === "main" ? `${c.number}. ` : ""}
-                        {c.title}
+                        {chapterLabel(c)}
                       </option>
                     ))}
                   </select>

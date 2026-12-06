@@ -28,7 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { ChapterNotes } from "@/components/chapter/ChapterNotes";
-import { chapterById } from "@/lib/data";
+import { chapterById, chapterLabel } from "@/lib/data";
 import { MAIN_GUIDE_ID } from "@/lib/guide/types";
 import { findGuide, isCataloguePlan, newerPlan } from "@/lib/guide/builtin";
 import { duplicateGuide, groupByChapter } from "@/lib/guide/ops";
@@ -38,6 +38,8 @@ import { stepTickId, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 import { deleteGuide, saveGuide, startPlan, toggleGuide } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
+import { num } from "@/lib/format";
+import { ProgressBar } from "@/components/ui/progress-bar";
 
 const pctOf = (p: { done: number; total: number }) =>
   p.total ? Math.round((p.done / p.total) * 100) : 0;
@@ -227,16 +229,11 @@ export function GuideViewPage() {
       {!catalogue && (
         <div className="bg-background/95 sticky top-0 z-20 -mx-4 border-b-2 px-4 py-2 backdrop-blur">
           <div className="flex items-center gap-3">
-            <div
-              className="bg-muted h-2.5 min-w-0 flex-1 overflow-hidden rounded-full border-2"
-              role="progressbar"
-              aria-label={guide.title}
-              aria-valuenow={pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="bg-primary h-full" style={{ width: `${pct}%` }} />
-            </div>
+            <ProgressBar
+              label={guide.title}
+              percent={pct}
+              className="h-2.5 min-w-0 flex-1 border-2"
+            />
             <span className="text-sm font-semibold tabular-nums">
               {isBuild
                 ? t("guides.stages", { done: p.done, total: p.total })
@@ -258,10 +255,9 @@ export function GuideViewPage() {
         <div className="flex flex-wrap items-center gap-3">
           {guide.build && (
             <p className="text-muted-foreground text-sm">
-              {t("planner.totalAbs", { n: Math.round(derived.total.abs).toLocaleString("en-US") })}{" "}
-              ·{" "}
+              {t("planner.totalAbs", { n: num(derived.total.abs) })} ·{" "}
               {t("planner.totalGilda", {
-                n: Math.round(derived.total.gilda).toLocaleString("en-US"),
+                n: num(derived.total.gilda),
               })}
             </p>
           )}
@@ -369,9 +365,7 @@ export function GuideViewPage() {
               checks,
             );
             const finished = gp.total > 0 && gp.done === gp.total;
-            const title = chapter
-              ? `${chapter.phase === "main" ? `${chapter.number}. ` : ""}${chapter.title}`
-              : t("dash.anytime");
+            const title = chapter ? chapterLabel(chapter) : t("dash.anytime");
             const key = groupKey(chapterId);
             return (
               <Collapsible

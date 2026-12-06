@@ -1,7 +1,7 @@
 import { contentFile, type ContentFile } from "./content-file";
 import { validateGuide } from "./content-validate";
 
-export type ParseResult = { ok: true; file: ContentFile } | { ok: false; error: string };
+type ParseResult = { ok: true; file: ContentFile } | { ok: false; error: string };
 
 /** Parses and deeply validates an imported file. Nothing is returned unless every guide is valid. */
 export function parseContentImport(json: string): ParseResult {

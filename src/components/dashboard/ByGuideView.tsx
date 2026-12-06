@@ -5,11 +5,12 @@ import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { useTranslations } from "@/i18n";
-import { chapters } from "@/lib/data";
+import { chapters, chapterLabel } from "@/lib/data";
 import { guideProgress, isStepDone } from "@/lib/guide/progress";
 import type { Guide } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { setQuery, useQueryParam } from "@/lib/url";
+import { ProgressBar } from "@/components/ui/progress-bar";
 
 const PAGE = 5;
 
@@ -54,7 +55,7 @@ export function ByGuideView({
             chapters.map((c) => ({
               id: c.id,
               label: c.phase === "main" ? String(c.number) : t("chapter.postgameShort"),
-              title: c.phase === "main" ? `${c.number}. ${c.title}` : c.title,
+              title: chapterLabel(c),
             })),
           )
           .map((c) => (
@@ -109,16 +110,7 @@ export function ByGuideView({
                   {t("step.progress", { done: p.done, total: p.total })}
                 </span>
               </h2>
-              <div
-                className="bg-muted h-1 overflow-hidden rounded-full"
-                role="progressbar"
-                aria-label={g.title}
-                aria-valuenow={pct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div className="bg-primary h-full" style={{ width: `${pct}%` }} />
-              </div>
+              <ProgressBar label={g.title} percent={pct} className="h-1" />
               {!open && (
                 <p className="text-muted-foreground truncate text-xs">
                   {pool[0] ? `${t("dash.nextSteps")}: ${pool[0].step.title}` : t("dash.allDone")}
