@@ -2,7 +2,6 @@
 // built site, as Google's mobile test does (a mid-range phone on a slow connection), and fails when
 // SEO or accessibility drops below its floor. Performance and best practices only warn: their scores
 // vary from run to run on shared CI machines. Reports are written to .lighthouseci/ (git-ignored).
-// Lighthouse CI reads no TypeScript itself: lighthouserc.js hands it this file (Node runs it as is).
 import { chromium } from "@playwright/test";
 import planIds from "./src/data/plan-ids.json" with { type: "json" };
 

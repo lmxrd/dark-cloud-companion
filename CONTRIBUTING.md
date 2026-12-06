@@ -31,7 +31,7 @@ pnpm typecheck        # type check only: tsc for the TypeScript files, astro-che
 pnpm test             # unit tests (Vitest): logic, planner, game-data rules
 pnpm e2e              # end-to-end tests (Playwright, Chromium desktop and phone); builds and serves the site itself
 pnpm test:all         # check, test and e2e
-pnpm build && pnpm lighthouse   # Lighthouse CI on a few pages of the built site (lighthouserc.cjs)
+pnpm build && pnpm lighthouse   # Lighthouse CI on a few pages of the built site (lighthouserc.mjs)
 pnpm db:studio        # edit the game data (Drizzle Studio)
 pnpm db:generate      # write a migration after changing src/db/schema.ts
 pnpm db:migrate       # apply new migrations to drizzle/game.db

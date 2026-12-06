@@ -71,7 +71,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      # Lighthouse runs in Playwright's Chromium (lighthouserc.cjs), cached as for the e2e tests.
+      # Lighthouse runs in Playwright's Chromium (lighthouserc.mjs), cached as for the e2e tests.
       - name: Playwright version
         id: playwright
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
