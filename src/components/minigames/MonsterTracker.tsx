@@ -8,12 +8,14 @@ import { setChecked } from "@/lib/store";
 import { TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { Ref } from "@/components/db/kit";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
+import { fillSlots, joined, SLOTS } from "@/components/sentence";
+import type { ReactNode } from "react";
 
 const formById = new Map(monsters.forms.map((f) => [f.id, f]));
 const evolvedInto = new Set(monsters.forms.flatMap((f) => f.evolvesInto.map((e) => e.toId)));
 
 /** One evolution form and what it evolves into, as a branching tree. */
-function FormNode({ form, note }: { form: MonsterForm; note?: string }) {
+function FormNode({ form, note }: { form: MonsterForm; note?: ReactNode }) {
   const t = useTranslations();
   return (
     <li className="relative pl-4 before:absolute before:top-0 before:left-0 before:h-4 before:w-3 before:rounded-bl-md before:border-b-2 before:border-l-2">
@@ -31,15 +33,16 @@ function FormNode({ form, note }: { form: MonsterForm; note?: string }) {
           {form.evolvesInto.map((e) => {
             const next = formById.get(e.toId);
             if (!next) return null;
-            const parts = [t("monsters.evolveFrom", { level: e.level })];
+            const parts: ReactNode[] = [t("monsters.evolveFrom", { level: e.level })];
             if (e.requiredItemId)
               parts.push(
-                t("monsters.needs", {
-                  n: e.requiredQuantity ?? 1,
-                  item: names.items[e.requiredItemId],
-                }),
+                fillSlots(t("monsters.needs", { n: e.requiredQuantity ?? 1, item: SLOTS[0] }), [
+                  <Ref href={dbHref("item", e.requiredItemId)}>
+                    {names.items[e.requiredItemId]}
+                  </Ref>,
+                ]),
               );
-            return <FormNode key={e.toId} form={next} note={parts.join(", ")} />;
+            return <FormNode key={e.toId} form={next} note={joined(parts, ", ")} />;
           })}
         </ul>
       )}
@@ -93,21 +96,27 @@ export function MonsterTracker() {
     const how = monsters.unlocks
       .filter((u) => u.classId === c.id)
       .map((u) => {
-        const item = names.items[u.itemId];
-        const enemy = u.enemyId ? names.enemies[u.enemyId] : "";
-        return u.method === "buy"
-          ? t("monsters.unlock.buy", { item })
-          : u.method === "gift"
-            ? t("monsters.unlock.gift", { n: u.quantity ?? 1, item, enemy })
-            : t("monsters.unlock.kill-with", { item, enemy });
-      })
-      .join(" / ");
+        // (The item and the enemy are named with links to their pages.)
+        const links = [
+          <Ref href={dbHref("item", u.itemId)}>{names.items[u.itemId]}</Ref>,
+          u.enemyId ? <Ref href={dbHref("enemy", u.enemyId)}>{names.enemies[u.enemyId]}</Ref> : "",
+        ];
+        const [item, enemy] = SLOTS;
+        return fillSlots(
+          u.method === "buy"
+            ? t("monsters.unlock.buy", { item })
+            : u.method === "gift"
+              ? t("monsters.unlock.gift", { n: u.quantity ?? 1, item, enemy })
+              : t("monsters.unlock.kill-with", { item, enemy }),
+          links,
+        );
+      });
     const roots = monsters.forms.filter((f) => f.classId === c.id && !evolvedInto.has(f.id));
     return {
       id: c.id,
       label: c.name,
       title: c.name,
-      subtitle: t("monsters.badgeHow", { how }),
+      subtitle: fillSlots(t("monsters.badgeHow", { how: SLOTS[0] }), [joined(how, " / ")]),
       count: count([badge, mastered]),
       defaultOpen: true,
       children: (

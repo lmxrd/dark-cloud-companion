@@ -8,6 +8,7 @@ import { useTranslations } from "@/i18n";
 import { setChecked } from "@/lib/store";
 import { Ref } from "@/components/db/kit";
 import { dbHref } from "@/lib/db/routes";
+import { joined } from "@/components/sentence";
 
 const categories = ["short", "long", "armor", "legs", "pack"] as const;
 type Category = (typeof categories)[number];
@@ -39,7 +40,12 @@ const inventionOf = new Map<string, Invention>(
 const ready = (inv: Invention | undefined, checks: Record<string, true>) =>
   !!inv && inv.recipes.some((r) => r.every((photo) => checks[tick.photo(photo)]));
 
-const recipeText = (recipe: string[]) => recipe.map((id) => names.photos[id] ?? id).join(" + ");
+/** A recipe's photos by name, each a link to its page. */
+const recipeLinks = (recipe: string[]) =>
+  joined(
+    recipe.map((id) => <Ref href={dbHref("photo", id)}>{names.photos[id] ?? id}</Ref>),
+    " + ",
+  );
 
 /** ABS price at Cedric's (or G-Parts), when it can be bought. */
 const price = (sources: RidepodPart["sources"]) => sources.shops?.[0]?.price;
@@ -120,16 +126,27 @@ export function RidepodTracker() {
                   {extra.length > 0 && <span className="block">{extra.join(" · ")}</span>}
                   {inv && (
                     <span className="block">
-                      {t("ridepod.recipe")}: {recipeText(inv.recipes[0] ?? [])}
-                      {inv.recipes[1]
-                        ? ` · ${t("ridepod.alternate")}: ${recipeText(inv.recipes[1])}`
-                        : ""}
+                      {t("ridepod.recipe")}: {recipeLinks(inv.recipes[0] ?? [])}
+                      {inv.recipes[1] && (
+                        <>
+                          {" · "}
+                          {t("ridepod.alternate")}: {recipeLinks(inv.recipes[1])}
+                        </>
+                      )}
                     </span>
                   )}
                   {inv && inv.items.length > 0 && (
                     <span className="block">
                       {t("ridepod.resources")}:{" "}
-                      {inv.items.map((r) => `${r.quantity}× ${names.items[r.itemId]}`).join(", ")}
+                      {joined(
+                        inv.items.map((r) => (
+                          <>
+                            {r.quantity}×{" "}
+                            <Ref href={dbHref("item", r.itemId)}>{names.items[r.itemId]}</Ref>
+                          </>
+                        )),
+                        ", ",
+                      )}
                     </span>
                   )}
                 </>
