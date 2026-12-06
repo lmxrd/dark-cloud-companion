@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import Shot from "@/components/help/Shot.astro";
+import { InstallButton } from "@/components/help/InstallButton";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/base";
 import buildsDark from "@/assets/help/builds-dark.png";
@@ -15,7 +16,7 @@ const t = useTranslations();
 
 // One section per thing people come to do; each ends with a link to where it is done. The section
 // ids are linked from the app (e.g. /help#plans from a plan's Start button).
-const sections = ["track", "plans", "own", "shopping", "lookup", "data"] as const;
+const sections = ["install", "track", "plans", "own", "shopping", "lookup", "data"] as const;
 const PLAN_KINDS = ["balanced", "earliest", "gildaMax"] as const;
 
 const section = "flex flex-col gap-2";
@@ -41,6 +42,18 @@ const more = "font-semibold underline";
         }
       </ul>
     </nav>
+
+    <section aria-labelledby="install" class={section}>
+      <h2 id="install" class={heading}>{t("help.install.title")}</h2>
+      <p>{t("help.install.p1")}</p>
+      <ul class={bullets}>
+        <li><strong>{t("help.install.iosLabel")}</strong>: {t("help.install.ios")}</li>
+        <li><strong>{t("help.install.androidLabel")}</strong>: {t("help.install.android")}</li>
+        <li><strong>{t("help.install.desktopLabel")}</strong>: {t("help.install.desktop")}</li>
+      </ul>
+      <InstallButton client:load />
+      <p class="text-muted-foreground">{t("help.install.note")}</p>
+    </section>
 
     <section aria-labelledby="track" class={section}>
       <h2 id="track" class={heading}>{t("help.track.title")}</h2>

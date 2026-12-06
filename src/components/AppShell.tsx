@@ -13,6 +13,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "@/com
 import { AppSidebar, ProfileButton } from "@/components/AppSidebar";
 import { AppLinks } from "@/components/AppLinks";
 import { BottomNav } from "@/components/BottomNav";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { MovedBanner } from "@/components/MovedBanner";
 import { StorageBanner } from "@/components/StorageBanner";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
@@ -109,6 +110,7 @@ export function AppShell({
         </div>
         <BottomNav pathname={pathname} />
         <UpdatePrompt />
+        <InstallPrompt />
       </SidebarInset>
     </SidebarProvider>
   );

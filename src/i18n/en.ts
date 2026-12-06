@@ -797,6 +797,27 @@ export const en = {
   "help.intro":
     "A companion for a playthrough of Dark Chronicle: it tracks what you have collected, walks you through weapon builds and answers questions about the game.",
   "help.contents": "On this page",
+  "help.install.title": "Install the app",
+  "help.install.p1":
+    "Installed, the app opens from your home screen like any other app, in its own window, and works offline.",
+  "help.install.iosLabel": "iPhone and iPad",
+  "help.install.ios": "in Safari, tap Share, then Add to Home Screen.",
+  "help.install.androidLabel": "Android",
+  "help.install.android":
+    "in Chrome, open the three-dot menu and choose Install app, or Add to Home screen.",
+  "help.install.desktopLabel": "Computer",
+  "help.install.desktop":
+    "in Chrome or Edge, use the install icon in the address bar, or the browser's menu.",
+  "help.install.button": "Install now",
+  "help.install.installed": "You are using the installed app.",
+  "help.install.note":
+    "On iPhone and iPad the installed app keeps its own data, apart from Safari's. To bring progress along, export your profiles in Settings in Safari and import them in the installed app.",
+  "install.label": "Install prompt",
+  "install.prompt": "Install the app: it opens from your home screen and works offline.",
+  "install.promptIos": "Add the app to your home screen: tap Share, then Add to Home Screen.",
+  "install.install": "Install",
+  "install.how": "How",
+  "install.dismiss": "Not now",
   "help.track.title": "Track a playthrough",
   "help.track.p1":
     "The dashboard follows your playthrough chapter by chapter. Each chapter lists what there is to collect and do in it (scoops, photo ideas, inventions, power-ups, Georama, medals), and you tick things off as you get them. Things you can miss are marked Missable.",

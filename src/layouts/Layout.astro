@@ -101,7 +101,9 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
     </AppShell>
     <script>
       import { withBase } from "@/lib/base";
+      import { watchInstall } from "@/lib/install";
       import { registerServiceWorker } from "@/lib/sw";
+      watchInstall();
       if ("serviceWorker" in navigator) {
         if (import.meta.env.PROD) {
           registerServiceWorker(withBase("/sw.js"));

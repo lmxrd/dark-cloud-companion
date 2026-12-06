@@ -23,7 +23,7 @@ test("the moving page loads a progress file saved at the old address", async ({ 
   });
   // Nothing is added before the person says so.
   await expect(page.getByText(`Arrived: ${saved.name}`)).toBeVisible();
-  expect(Object.keys((await readState(page)).profiles)).not.toContain(saved.id);
+  expect(Object.keys((await readState(page))?.profiles ?? {})).not.toContain(saved.id);
   await page.getByRole("button", { name: "Add to this browser" }).click();
   await expect(page.getByRole("status")).toHaveText("Import complete.");
   const state = await readState(page);
