@@ -90,7 +90,7 @@ export const enDb = {
   "db.with": "with",
   "db.where": "Where",
   "db.when": "When",
-  "db.how": "How",
+  "db.whereAndHow": "Where and how",
   "db.needs": "Needs",
   "db.missable": "Missable",
   "db.optional": "Optional",

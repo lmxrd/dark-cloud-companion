@@ -180,7 +180,23 @@ export const dungeons = sqliteTable(
   (t) => [slugCheck("dungeons_id", t.id)],
 );
 
-export const SECTION_TYPES = ["story", "dungeon", "boss", "interlude"] as const;
+/**
+ * What kind of part of a chapter a section is. Beside the story, the dungeon floors and the boss
+ * fights there is what is done in between, named by what it is: taking photos, building a town
+ * (georama), recruiting, fishing, collecting power-ups, and what is left to do before the chapter
+ * ends.
+ */
+export const SECTION_TYPES = [
+  "story",
+  "dungeon",
+  "boss",
+  "photos",
+  "georama",
+  "recruiting",
+  "fishing",
+  "power-ups",
+  "chapter-end",
+] as const;
 export const CLEAR_GOALS = [
   "items-only",
   "ridepod-only",
@@ -199,7 +215,8 @@ export const CLEAR_GOALS = [
 export const RESTRICTIONS = ["white-seal", "blue-seal", "red-seal"] as const;
 
 /**
- * A part of a chapter in play order: a dungeon floor, a boss fight, a story beat or an interlude.
+ * A part of a chapter in play order: a dungeon floor, a boss fight, a story beat or what is done
+ * in between (see `SECTION_TYPES`).
  * Collectables say which section they are found in.
  */
 export const sections = sqliteTable(
@@ -211,7 +228,7 @@ export const sections = sqliteTable(
     chapterNumber: integer()
       .notNull()
       .references(() => chapters.number),
-    /** The dungeon it is a floor of; NULL for story beats and interludes in town. */
+    /** The dungeon it is a floor of; NULL for story beats and what is done in town. */
     dungeonId: text().references(() => dungeons.id),
     /** Play order within the chapter. */
     position: integer().notNull(),

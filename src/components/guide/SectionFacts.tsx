@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, KeyRoundIcon } from "lucide-react";
 import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { Badge } from "@/components/ui/badge";
@@ -38,13 +38,21 @@ export function SectionFacts({
   const bosses = enemies.filter((e) => e.type === "boss" || e.type === "sub-boss");
   const totals = detail && detail.totals.abs + detail.totals.gilda > 0 ? detail.totals : undefined;
   const hasFacts = section.kind === "dungeon" || section.kind === "boss" || recruits.length > 0;
-  /** The enemies by name, each a link to its bestiary page ("*": it carries the key). */
+  /** The enemies by name, each a link to its bestiary page, with a key by the one that carries it. */
   const enemyList = (list: typeof enemies, counts = true) =>
     list.map((e, i) => (
       <Fragment key={e.enemyId}>
         {i > 0 && ", "}
         <Ref href={dbHref("enemy", e.enemyId)}>{names.enemies[e.enemyId]}</Ref>
-        {counts && `${e.carriesKey ? "*" : ""} ×${e.count}`}
+        {counts && e.carriesKey && (
+          <span
+            title={t("section.carriesKey")}
+            className="text-foreground ml-1 inline-flex align-[-2px]"
+          >
+            <KeyRoundIcon className="size-3.5" aria-label={t("section.carriesKey")} />
+          </span>
+        )}
+        {counts && ` ×${e.count}`}
       </Fragment>
     ));
   const summary = detail

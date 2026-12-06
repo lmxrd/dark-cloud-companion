@@ -627,33 +627,43 @@ export function PhotoPage({ photo: p, actions }: { photo: Photo; actions?: React
         actions={actions}
       />
       <DetailSection
-        title={t("db.how")}
-        rows={(how ?? []).map((line, i) => (
-          <Row key={i} title={<span className="font-normal">{line}</span>} />
-        ))}
-      />
-      <DetailSection
         title={t("db.when")}
         rows={
-          p.sectionId
+          section
             ? [
-                <Row key="s" title={<SectionRef id={p.sectionId} />}>
-                  <Detail>{availabilityText(t, p).join(" · ")}</Detail>
+                // The dungeon floor it is first there on, or else the chapter.
+                <Row
+                  key="s"
+                  title={
+                    floor ? (
+                      <SectionRef id={section.id} />
+                    ) : (
+                      <Ref href={`/chapters/${section.chapterNumber}`}>
+                        {t("dash.chapterNumber", { n: section.chapterNumber })}
+                      </Ref>
+                    )
+                  }
+                >
+                  <Detail>
+                    {[
+                      floor ? t("dash.chapterNumber", { n: section.chapterNumber }) : section.title,
+                      floor && section.dungeonId && names.dungeons[section.dungeonId],
+                      ...availabilityText(t, p),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Detail>
                 </Row>,
               ]
             : []
         }
       />
       <DetailSection
-        title={t("db.where")}
+        title={t("db.whereAndHow")}
         rows={[
-          ...(floor && section
-            ? [
-                <Row key="f" title={<SectionRef id={section.id} />}>
-                  {section.dungeonId && <Detail>{names.dungeons[section.dungeonId]}</Detail>}
-                </Row>,
-              ]
-            : []),
+          ...(how ?? []).map((line, i) => (
+            <Row key={`h${i}`} title={<span className="font-normal">{line}</span>} />
+          )),
           ...(p.townId
             ? [
                 <Row

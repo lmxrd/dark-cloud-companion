@@ -43,7 +43,7 @@ export interface ChecklistItem {
   georamaPart?: { name: string; qty: number };
 }
 
-export type SectionKind = "story" | "interlude" | "dungeon" | "boss";
+export type SectionKind = (typeof core.sections)[number]["type"];
 export type ClearGoal = NonNullable<(typeof core.sections)[number]["medalClearGoal"]>;
 
 export interface Section {
