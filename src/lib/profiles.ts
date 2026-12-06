@@ -134,6 +134,25 @@ export function createProfile(name: string, now = Date.now()): Profile {
   };
 }
 
+const sorted = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(sorted)
+    : v && typeof v === "object"
+      ? Object.fromEntries(
+          Object.entries(v)
+            .filter(([, x]) => x !== undefined)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, x]) => [k, sorted(x)]),
+        )
+      : v;
+
+/** A profile nothing has been done with: as `createProfile` makes it, whatever its name and age. */
+export function isUntouched(p: Profile): boolean {
+  const bare = ({ id: _id, name: _name, createdAt: _at, ...rest }: Profile) =>
+    JSON.stringify(sorted(rest));
+  return bare(p) === bare(createProfile(p.name));
+}
+
 /**
  * Why stored data could not be used as is: none of it could be read (`corrupt`), only some of the
  * profiles could (`partial`), or it is from a newer version of the app (`newer`).

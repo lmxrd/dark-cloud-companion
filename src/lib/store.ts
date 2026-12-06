@@ -12,6 +12,7 @@ import {
   emptyShopping,
   importProfiles,
   importProfilesAsCopies,
+  isUntouched,
   initialState,
   parseProfileExport,
   loadState,
@@ -430,6 +431,22 @@ export function deleteProfile(id: string) {
     profiles: rest,
     activeProfile: s.activeProfile === id ? Object.keys(rest)[0] : s.activeProfile,
   });
+}
+
+/**
+ * `applyProfileImport` for someone arriving from the app's old address: the empty profile a first
+ * visit starts with is dropped when nothing was done with it, so the profiles brought along are not
+ * joined by a stray one.
+ */
+export function applyArrival(
+  imp: ProfileImport,
+  mode: "replace" | "copy",
+  copyName: (n: string) => string,
+) {
+  const before = Object.values($state.get().profiles);
+  applyProfileImport(imp, mode, copyName);
+  const arrived = new Set(imp.file.profiles.map((p) => p.id));
+  for (const p of before) if (!arrived.has(p.id) && isUntouched(p)) deleteProfile(p.id);
 }
 
 export function buildExport(ids?: string[]): ExportFile {

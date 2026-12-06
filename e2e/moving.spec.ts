@@ -21,10 +21,16 @@ test("the moving page loads a progress file saved at the old address", async ({ 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(file)),
   });
+  // Nothing is added before the person says so.
+  await expect(page.getByText(`Arrived: ${saved.name}`)).toBeVisible();
+  expect(Object.keys((await readState(page)).profiles)).not.toContain(saved.id);
+  await page.getByRole("button", { name: "Add to this browser" }).click();
   await expect(page.getByRole("status")).toHaveText("Import complete.");
   const state = await readState(page);
   expect(state.activeProfile).toBe(saved.id);
   expect(state.profiles[saved.id].checks).toEqual(saved.checks);
+  // The empty profile the first visit started with is gone: only what was brought is here.
+  expect(Object.keys(state.profiles)).toEqual([saved.id]);
 
   await page.getByRole("link", { name: "Go to the dashboard" }).click();
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(1);
