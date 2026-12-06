@@ -24,7 +24,7 @@ const pages = [
   "/db/abilities",
   "/db/trophies",
   "/db/weapons?view=table",
-  "/db/weapons?type=sword&view=map",
+  "/db/weapons/build-up-chart?type=sword",
   `/guides/${builtinPlan("island-king/balanced").id}?view=detailed`,
   "/db/items/treasure-chest-key",
   "/db/bestiary/arthur",

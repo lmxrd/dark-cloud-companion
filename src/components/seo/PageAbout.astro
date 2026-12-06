@@ -13,7 +13,9 @@ interface Props {
 const { heading, paragraphs, links = [] } = Astro.props;
 ---
 
-<section class="text-muted-foreground mt-10 flex max-w-prose flex-col gap-2 border-t-2 pt-6 text-sm">
+<section
+  data-page-about={Astro.url.pathname}
+  class="text-muted-foreground mt-10 flex max-w-prose flex-col gap-2 border-t-2 pt-6 text-sm">
   <h2 class="font-heading text-foreground text-base font-bold">{heading}</h2>
   {paragraphs.map((p) => <p>{p}</p>)}
   {
@@ -30,3 +32,17 @@ const { heading, paragraphs, links = [] } = Astro.props;
     )
   }
 </section>
+
+<script>
+  // Tabs that are paths (the planner's, the dashboard's) change the address without loading the
+  // page: the text about the page loaded then no longer fits the one shown.
+  import { NAVIGATE_EVENT } from "@/lib/url";
+
+  const trim = (path: string) => path.replace(/\/+$/, "");
+  const sync = () => {
+    for (const el of document.querySelectorAll<HTMLElement>("[data-page-about]"))
+      el.hidden = trim(location.pathname) !== trim(el.dataset.pageAbout ?? "");
+  };
+  addEventListener("popstate", sync);
+  addEventListener(NAVIGATE_EVENT, sync);
+</script>

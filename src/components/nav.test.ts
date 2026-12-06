@@ -46,6 +46,15 @@ describe("crumbsFor", () => {
     ]);
   });
 
+  it("links a built-in plan's page back to the guide list", () => {
+    expect(
+      crumbsFor(t, "/guides/island-king-42c60d/", "Island King build guide (Balanced)"),
+    ).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "Island King build guide (Balanced)" },
+    ]);
+  });
+
   it("gives top-level pages a single crumb", () => {
     expect(crumbsFor(t, "/db")).toEqual([{ label: "Database" }]);
     expect(crumbsFor(t, "/tools/planner")).toEqual([

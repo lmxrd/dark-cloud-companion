@@ -165,7 +165,8 @@ export function crumbsFor(
           { label: t(`nav.${sub as (typeof TOOL_PAGES)[number]}` as const) },
         ]
       : [{ label, href: "/tools" }];
-  if (head === "guides" && sub === "view")
+  // A guide's page: /guides/view?id= for any guide, /guides/<id> for a built-in plan.
+  if (head === "guides" && sub)
     return [{ label, href: "/guides" }, { label: page ?? t("nav.guide") }];
   return [{ label }];
 }
