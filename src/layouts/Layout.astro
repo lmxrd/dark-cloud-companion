@@ -3,6 +3,7 @@ import "../styles/global.css";
 import { AppShell } from "@/components/AppShell";
 import { useTranslations } from "@/i18n";
 import { stripBase, stripRoot, withRoot } from "@/lib/base";
+import { FRONT_PAGE } from "@/lib/games";
 import { OLD_HOST } from "@/lib/moved";
 import { canonicalUrl, isIndexed, SITE_ORIGIN } from "@/lib/site";
 
@@ -32,6 +33,9 @@ const home = front
 const fullTitle = title ? `${title} · ${t("app.game")} · ${t("app.name")}` : home;
 // Link previews show the site's name next to the title, so theirs goes without it.
 const previewTitle = title ? `${title} · ${t("app.game")}` : home;
+// Where the site is described to search engines: its front page, or the one game's home while the
+// root leads straight there.
+const siteHome = FRONT_PAGE ? front : pathname === "/" && fromRoot !== "/";
 const indexed = isIndexed(fromRoot);
 const canonical = canonicalUrl(fromRoot);
 const site = {
@@ -69,7 +73,7 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
     <meta property="og:image:alt" content={`${t("app.name")}: ${t("seo.homeTitle")}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href={`${SITE_ORIGIN}/sitemap-index.xml`} />
-    {front && <script is:inline type="application/ld+json" set:html={JSON.stringify(site)} />}
+    {siteHome && <script is:inline type="application/ld+json" set:html={JSON.stringify(site)} />}
     <script is:inline>
       try {
         const t = localStorage.getItem("theme");

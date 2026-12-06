@@ -1,45 +1,70 @@
 ---
-// The site's front page: the games it has a companion for.
+// The site's root: a front page that lists the games, once there is more than one. Until then it
+// is a page that sends the browser straight on to the one game, at once and without a place in the
+// history (Netlify answers with a redirect before it, see public/_redirects).
 import Layout from "@/layouts/Layout.astro";
 import { repoUrl } from "@/components/AppLinks";
 import { useTranslations } from "@/i18n";
 import { withRoot } from "@/lib/base";
-import { GAMES } from "@/lib/games";
+import { FRONT_PAGE, GAMES } from "@/lib/games";
+import { canonicalUrl } from "@/lib/site";
 
 const t = useTranslations();
+const game = GAMES[0];
+const home = withRoot(`${game.path}/`);
 ---
 
-<Layout front>
-  <main class="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-8 px-4 py-12 md:py-20">
-    <header class="flex flex-col gap-4">
-      <img src={withRoot("/logo.svg")} alt="" class="size-16" />
-      <h1 class="font-heading text-4xl font-extrabold tracking-tight md:text-5xl">{t("app.name")}</h1>
-      <p class="text-muted-foreground text-lg text-balance">{t("site.intro")}</p>
-    </header>
-    <ul class="flex flex-col gap-4">
-      {
-        GAMES.map((game) => (
-          <li>
-            <a
-              href={withRoot(`${game.path}/`)}
-              class="bg-card shadow-sticker flex flex-col gap-2 rounded-xl border-2 p-5 active:translate-x-(--shadow-offset) active:translate-y-(--shadow-offset) active:shadow-none"
-            >
-              <h2 class="font-heading text-2xl font-extrabold tracking-tight">
-                {t(`site.${game.id}.name`)}
-              </h2>
-              <p class="text-muted-foreground text-sm">{t(`site.${game.id}.also`)}</p>
-              <p>{t(`site.${game.id}.text`)}</p>
-              <span class="font-semibold underline underline-offset-4">{t("site.open")} →</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <footer class="text-muted-foreground mt-auto flex flex-col gap-2 text-sm">
-      <p>{t("site.notice")}</p>
-      <p>
-        <a class="underline underline-offset-4" href={repoUrl}>{t("site.source")}</a>
-      </p>
-    </footer>
-  </main>
-</Layout>
+{
+  FRONT_PAGE ? (
+    <Layout front>
+      <main class="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-8 px-4 py-12 md:py-20">
+        <header class="flex flex-col gap-4">
+          <img src={withRoot("/logo.svg")} alt="" class="size-16" />
+          <h1 class="font-heading text-4xl font-extrabold tracking-tight md:text-5xl">{t("app.name")}</h1>
+          <p class="text-muted-foreground text-lg text-balance">{t("site.intro")}</p>
+        </header>
+        <ul class="flex flex-col gap-4">
+          {
+            GAMES.map((game) => (
+              <li>
+                <a
+                  href={withRoot(`${game.path}/`)}
+                  class="bg-card shadow-sticker flex flex-col gap-2 rounded-xl border-2 p-5 active:translate-x-(--shadow-offset) active:translate-y-(--shadow-offset) active:shadow-none"
+                >
+                  <h2 class="font-heading text-2xl font-extrabold tracking-tight">
+                    {t(`site.${game.id}.name`)}
+                  </h2>
+                  <p class="text-muted-foreground text-sm">{t(`site.${game.id}.also`)}</p>
+                  <p>{t(`site.${game.id}.text`)}</p>
+                  <span class="font-semibold underline underline-offset-4">{t("site.open")} →</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <footer class="text-muted-foreground mt-auto flex flex-col gap-2 text-sm">
+          <p>{t("site.notice")}</p>
+          <p>
+            <a class="underline underline-offset-4" href={repoUrl}>{t("site.source")}</a>
+          </p>
+        </footer>
+      </main>
+    </Layout>
+  ) : (
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <title>{t("app.name")}</title>
+        <meta name="robots" content="noindex" />
+        <link rel="canonical" href={canonicalUrl(`${game.path}/`)} />
+        <script is:inline define:vars={{ home }}>
+          location.replace(home + location.search + location.hash);
+        </script>
+        <meta http-equiv="refresh" content={`0;url=${home}`} />
+      </head>
+      <body>
+        <a href={home}>{t(`site.${game.id}.name`)}</a>
+      </body>
+    </html>
+  )
+}

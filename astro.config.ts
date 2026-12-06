@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import gamedata from "./integrations/gamedata";
 import plans from "./integrations/plans";
 import pwa from "./integrations/pwa.mjs";
+import { FRONT_PAGE } from "./src/lib/games";
 import { GAME_PATH, isIndexed } from "./src/lib/site";
 
 function getSiteInfo(): { site: string | undefined; base: string | undefined } {
@@ -42,7 +43,10 @@ export default defineConfig({
     gamedata(),
     plans(),
     pwa({ home: GAME_PATH }),
-    sitemap({ filter: (page) => isIndexed(fromRoot(page)) }),
+    sitemap({
+      // The root is listed only when it is a page of its own, not while it leads to the one game.
+      filter: (page) => isIndexed(fromRoot(page)) && (FRONT_PAGE || fromRoot(page) !== "/"),
+    }),
   ],
   vite: {
     plugins: [tailwindcss()],

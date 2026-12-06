@@ -1,4 +1,8 @@
-# Netlify: the Dark Chronicle pages moved from the site's root to /dc2 (query strings carry over).
+# Netlify. While there is one game the root leads straight to it (FRONT_PAGE in src/lib/games.ts):
+# remove this line when the front page lists several. 302, so that browsers do not remember it.
+/              /dc2/                 302!
+
+# The Dark Chronicle pages moved from the site's root to /dc2 (query strings carry over).
 /overview      /dc2/overview/        301
 /by-guide      /dc2/by-guide/        301
 /settings      /dc2/settings/        301

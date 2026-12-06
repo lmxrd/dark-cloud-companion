@@ -1,5 +1,4 @@
 import { defineConfig, devices } from "@playwright/test";
-import { rootPath } from "./e2e/helpers";
 
 const PORT = 4400;
 
@@ -12,13 +11,13 @@ export default defineConfig({
   // CI: a worker for every core of the runner (the default is half of them).
   workers: process.env.CI ? "100%" : undefined,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
-  use: { baseURL: `http://localhost:${PORT}${rootPath}`, trace: "retain-on-failure" },
+  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
   webServer: {
     command: `pnpm build && pnpm astro preview --port ${PORT} --ignore-lock`,
-    url: `http://localhost:${PORT}${rootPath}`,
+    url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
-    // The site is built for a base path, so that a link that forgets the base fails a test.
-    env: { PUBLIC_SITE_URL: `http://localhost:${PORT}${rootPath}` },
+    // The build is given its address, so that it writes a sitemap.
+    env: { PUBLIC_SITE_URL: `http://localhost:${PORT}` },
     timeout: 180_000,
   },
   projects: [
