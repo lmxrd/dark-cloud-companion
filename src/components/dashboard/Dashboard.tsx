@@ -11,7 +11,8 @@ import { chapterById } from "@/lib/data";
 import { firstIncompleteChapter } from "@/lib/guide/dashboard";
 import type { DashboardView } from "@/lib/profiles";
 import { stripBase, withBase } from "@/lib/base";
-import { navigate, usePathname, useQueryText } from "@/lib/url";
+import { navigate, usePageTitle, usePathname, useQueryText } from "@/lib/url";
+import { pageTitle } from "@/lib/pageTitle";
 import { Gate } from "@/components/Gate";
 import { dashboardPath, parseDashboardPath, type DashboardRoute } from "./route";
 import { ByGuideView } from "./ByGuideView";
@@ -42,6 +43,17 @@ function DashboardInner({ path }: { path: string }) {
   };
   const viewChapter = route.chapter;
   const view = route.view;
+  // The view's own title and heading, as its page (/, /overview, /by-guide, /chapters/<n>) has them.
+  const shown = viewChapter ? chapterById.get(viewChapter) : undefined;
+  const heading =
+    view === "overview"
+      ? t("seo.title.overview")
+      : view === "byGuide"
+        ? t("dash.views.byGuide")
+        : shown
+          ? t("seo.title.chapter", { n: shown.number, name: shown.title })
+          : undefined;
+  usePageTitle(pageTitle(t, heading));
 
   const currentId = profile.dashboard.currentChapter ?? firstIncompleteChapter(guides, checks);
   const chapterId = viewChapter ?? currentId;
@@ -63,18 +75,7 @@ function DashboardInner({ path }: { path: string }) {
   return (
     <div className="flex flex-col gap-3">
       {/* The page's heading for screen readers and search engines: the view the path names. */}
-      <h1 className="sr-only">
-        {view === "overview"
-          ? t("seo.title.overview")
-          : view === "byGuide"
-            ? t("dash.views.byGuide")
-            : viewChapter
-              ? t("seo.title.chapter", {
-                  n: chapterById.get(viewChapter)!.number,
-                  name: chapterById.get(viewChapter)!.title,
-                })
-              : t("seo.homeH1")}
-      </h1>
+      <h1 className="sr-only">{heading ?? t("seo.homeH1")}</h1>
       <div className="flex items-center gap-1.5">
         <div
           role="tablist"

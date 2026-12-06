@@ -74,6 +74,16 @@ export function useQueryParam(key: string): string {
   );
 }
 
+/**
+ * Keeps the browser tab's title on the page shown when a tab changes the path without loading a page
+ * (the server rendered the title of the page first loaded). `title` is the full title (`pageTitle`).
+ */
+export function usePageTitle(title: string) {
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+}
+
 /** Reads a query parameter once, for client-only islands (they never render on the server). */
 export const queryParam = (key: string): string | null =>
   typeof location === "undefined" ? null : new URLSearchParams(location.search).get(key);
