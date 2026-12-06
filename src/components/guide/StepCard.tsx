@@ -11,7 +11,9 @@ import { chapterById, sectionById } from "@/lib/data";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { ChapterCategory } from "@/lib/guide/dashboard";
 import { stepProgress } from "@/lib/guide/progress";
+import { Ref } from "@/components/db/kit";
 import { ITEM_GROUP_OF, type ItemGroup } from "@/lib/data";
+import { dbHref } from "@/lib/db/routes";
 import { resolveEntry } from "@/lib/guide/refs";
 import type { Section } from "@/lib/data";
 import { stepTickId, textTickId, type Entry, type Guide, type Step } from "@/lib/guide/types";
@@ -162,7 +164,13 @@ export function StepCard({
         ? t(`step.group.${[...groups][0]}` as const)
         : undefined;
   const isFolded = collapseDone && complete && folded;
-  const title = <span>{step.title || `${index + 1}`}</span>;
+  // (A floor's own card names the floor with a link to its page.)
+  const floorPage = hasFacts && headerSection && headerSection.kind !== "story";
+  const title = floorPage ? (
+    <Ref href={dbHref("floor", headerSection.id)}>{step.title}</Ref>
+  ) : (
+    <span>{step.title || `${index + 1}`}</span>
+  );
 
   return (
     <Card size="sm" className="gap-0 py-0 shadow-none">

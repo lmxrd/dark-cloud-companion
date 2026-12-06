@@ -1,6 +1,7 @@
 // Chapters, sections and everything that can be ticked off, in the shapes the dashboard, guides and
 // trackers use. Built from the game data exported from drizzle/game.db (`@/lib/gamedata`).
 import { collectables, core, names, type Reward } from "@/lib/gamedata";
+import type { DbKind } from "@/lib/db/routes";
 import { tick } from "@/lib/gamedata/ticks";
 
 export const CHECKLIST_CATEGORIES = [
@@ -58,6 +59,10 @@ export interface ChecklistItem {
   notes?: string[];
   /** Filed under a dungeon floor or boss fight, but only to be had once it is cleared. */
   after?: true;
+  /** The thing's own page in the database: the photo, invention, item, person, part or class. */
+  page?: { kind: DbKind; id: string };
+  /** The town it is in, when its first note is that town's name. */
+  townId?: string;
   /** A recruit: the person, for their page and what recruiting them takes. */
   npcId?: string;
   /** Georama goals that ask for a number of one part (for the shopping list). */
@@ -156,6 +161,8 @@ const photoItems: ChecklistItem[] = collectables.photos.map((p) => ({
   chapterId: chapterKey(p.chapterNumber),
   category: p.type,
   name: p.name,
+  page: { kind: "photo", id: p.id },
+  ...(p.townId ? { townId: p.townId } : {}),
   missable: !!p.missable,
   postgame: p.chapterNumber === POSTGAME_CHAPTER,
   ...(p.ghost ? { ghost: true } : {}),
@@ -168,6 +175,7 @@ const inventionItems: ChecklistItem[] = collectables.inventions.map((i) => ({
   chapterId: chapterKey(i.chapterNumber),
   category: "invention",
   name: i.name,
+  page: { kind: "invention", id: i.id },
   missable: !!i.missable,
   postgame: i.chapterNumber === POSTGAME_CHAPTER,
   ...placed(i),
@@ -183,6 +191,8 @@ const pickupItems: ChecklistItem[] = collectables.pickups.map((p) => ({
   chapterId: chapterKey(p.chapterNumber),
   category: "powerup",
   name: (p.quantity > 1 ? `${p.quantity}× ` : "") + names.items[p.itemId],
+  page: { kind: "item", id: p.itemId },
+  ...(p.townId ? { townId: p.townId } : {}),
   missable: !!p.missable,
   postgame: p.chapterNumber === POSTGAME_CHAPTER,
   ...(p.sectionId
@@ -199,6 +209,7 @@ const recruitItems: ChecklistItem[] = collectables.recruits.map((r) => ({
   category: "recruit",
   name: names.npcs[r.npcId],
   npcId: r.npcId,
+  page: { kind: "npc", id: r.npcId },
   missable: !!r.missable,
   postgame: r.chapterNumber === POSTGAME_CHAPTER,
   ...placed(r),
@@ -229,6 +240,12 @@ const georamaItems: ChecklistItem[] = collectables.georamaTasks.flatMap((task) =
     id: tick.georamaGoal(g.id),
     name: g.name,
     notes: [task.name],
+    // The part it asks for, or else the person.
+    ...(g.georamaPartId
+      ? { page: { kind: "georamaPart" as const, id: g.georamaPartId } }
+      : g.npcId
+        ? { page: { kind: "npc" as const, id: g.npcId } }
+        : {}),
     ...(g.sectionId || g.foundSectionId ? { sectionId: g.sectionId ?? g.foundSectionId } : {}),
     ...(g.georamaPartId && g.quantity
       ? { georamaPart: { name: names.georamaParts[g.georamaPartId], qty: g.quantity } }
@@ -241,6 +258,7 @@ const badgeItems: ChecklistItem[] = collectables.monsterClasses.map((c) => ({
   chapterId: chapterKey(c.chapterNumber),
   category: "badge",
   name: c.badgeName,
+  page: { kind: "monsterClass", id: c.id },
   missable: !!c.missable,
   postgame: c.chapterNumber === POSTGAME_CHAPTER,
   ...placed(c),

@@ -7,7 +7,7 @@ import type { ChecklistItem } from "@/lib/data";
 import { useTranslations } from "@/i18n";
 import { inventionReady, sectionById } from "@/lib/data";
 import { dbHref } from "@/lib/db/routes";
-import { collectables } from "@/lib/gamedata";
+import { collectables, names } from "@/lib/gamedata";
 import { setChecked } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 
@@ -41,14 +41,22 @@ export function ItemRow({
         </Fragment>
       ))
     : undefined;
-  const facts = [
+  const notes = [
     ...(item.notes ?? []),
     section && section.id !== inSection && !item.notes?.includes(section.title)
       ? section.title
       : undefined,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter((n): n is string => !!n);
+  // (The first note is the town's name when the item has a town.)
+  const town = item.townId && notes[0] === names.towns[item.townId] ? item.townId : undefined;
+  const facts = notes.length
+    ? notes.map((n, i) => (
+        <Fragment key={i}>
+          {i > 0 && " · "}
+          {i === 0 && town ? <Ref href={dbHref("town", town)}>{n}</Ref> : n}
+        </Fragment>
+      ))
+    : undefined;
   // A recruit: what recruiting them takes, with links to the things it names.
   const needs = item.npcId ? recruitOf.get(item.npcId)?.requirements : undefined;
   const lead =
@@ -74,7 +82,9 @@ export function ItemRow({
       dense
       checked={!!checks[item.id]}
       onChange={(v) => setChecked(item.id, v)}
-      label={item.npcId ? <Ref href={dbHref("npc", item.npcId)}>{item.name}</Ref> : item.name}
+      label={
+        item.page ? <Ref href={dbHref(item.page.kind, item.page.id)}>{item.name}</Ref> : item.name
+      }
       detail={detail}
       badges={
         <>

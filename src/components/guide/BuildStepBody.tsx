@@ -10,9 +10,23 @@ import { addShoppingGoal } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { enemyFirstSection } from "@/lib/planner/timeline";
 import { cn } from "cn";
+import { Ref } from "@/components/db/kit";
+import { dbHref, type DbKind } from "@/lib/db/routes";
+import { names } from "@/lib/gamedata";
 import type { Acquire, Recipe, Stage } from "@/lib/planner/types";
 
 const name = (id: string) => getWeapon(id).name;
+
+// Plans name items and enemies, not their ids: the page of each is found by its name.
+const idByName = (of: Record<string, string>) =>
+  new Map(Object.entries(of).map(([id, n]) => [n, id]));
+const itemIdByName = idByName(names.items);
+const enemyIdByName = idByName(names.enemies);
+
+/** A name as a link to the thing's page, or as it is when it has none. */
+function Named({ kind, id, children }: { kind: DbKind; id?: string; children: string }) {
+  return id ? <Ref href={dbHref(kind, id)}>{children}</Ref> : <>{children}</>;
+}
 
 export function acquireText(t: Translate, a: Acquire) {
   if (a.kind === "shop") return t("planner.acquire.shop", { shop: a.shop, price: a.price });
@@ -93,7 +107,11 @@ function ItemTable({
         {rows.map(([n, c]) => (
           <tr key={n}>
             <td className="pr-2 text-right font-semibold">{c}×</td>
-            <td>{n}</td>
+            <td>
+              <Named kind="item" id={itemIdByName.get(n)}>
+                {n}
+              </Named>
+            </td>
           </tr>
         ))}
       </tbody>
@@ -119,7 +137,9 @@ export function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: 
         const left = snap?.type === "state" ? snap.sp : undefined;
         return (
           <li key={i}>
-            {name(s.weaponId)}{" "}
+            <Named kind="weapon" id={s.weaponId}>
+              {name(s.weaponId)}
+            </Named>{" "}
             {left !== undefined && (
               <span className="tabular-nums">
                 ({t("planner.step.spUsed", { used, total: left + used })}){" "}
@@ -219,7 +239,9 @@ export function BuildStepBody({
                 <li key={i} className="contents">
                   <span className="text-right font-semibold">{g.count}×</span>
                   <span>
-                    {g.name}
+                    <Named kind="item" id={itemIdByName.get(g.name)}>
+                      {g.name}
+                    </Named>
                     {found && (
                       <span className="text-muted-foreground"> · {t("items.foundOnly")}</span>
                     )}
@@ -492,7 +514,11 @@ function KillList({ weapon }: { weapon: ReturnType<typeof getWeapon> }) {
           const ch = where ? chapterById.get(where.chapterId) : undefined;
           return (
             <li key={enemy}>
-              <span className="font-medium">{enemy}</span>
+              <span className="font-medium">
+                <Named kind="enemy" id={enemyIdByName.get(enemy)}>
+                  {enemy}
+                </Named>
+              </span>
               {where && (
                 <span className="text-muted-foreground">
                   {" "}

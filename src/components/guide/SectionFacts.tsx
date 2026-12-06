@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "@/i18n";
-import { dbHref } from "@/lib/db/routes";
+import { dbHref, type DbKind } from "@/lib/db/routes";
 import { collectables, names } from "@/lib/gamedata";
 import { useChapterDetail } from "@/lib/gamedata/useChapterDetail";
 import type { medalItems, Section } from "@/lib/data";
@@ -38,6 +38,17 @@ export function SectionFacts({
   const bosses = enemies.filter((e) => e.type === "boss" || e.type === "sub-boss");
   const totals = detail && detail.totals.abs + detail.totals.gilda > 0 ? detail.totals : undefined;
   const hasFacts = section.kind === "dungeon" || section.kind === "boss" || recruits.length > 0;
+  /** Things by name, each a link to its page, with commas between. */
+  const linked = (ids: string[], kind: DbKind, name: Record<string, string>) =>
+    ids.map((id, i) => (
+      <Fragment key={id}>
+        {i > 0 && ", "}
+        <Ref href={dbHref(kind, id)}>{name[id]}</Ref>
+      </Fragment>
+    ));
+  /** The words of a sentence before and after the list it names ("Recruit: {names}"). */
+  const around = (key: "section.materials" | "section.recruits", slot: string) =>
+    t(key, { [slot]: "\n" } as never).split("\n");
   /** The enemies by name, each a link to its bestiary page, with a key by the one that carries it. */
   const enemyList = (list: typeof enemies, counts = true) =>
     list.map((e, i) => (
@@ -148,13 +159,14 @@ export function SectionFacts({
               {(totals || section.hasGeostone) && (
                 <p>
                   {totals ? t("section.totals", { abs: totals.abs, gilda: totals.gilda }) : ""}
-                  {section.hasGeostone
-                    ? `${totals ? " · " : ""}${t("section.geostone")}${
-                        detail?.geostoneParts.length
-                          ? `: ${detail.geostoneParts.map((p) => names.georamaParts[p]).join(", ")}`
-                          : ""
-                      }`
-                    : ""}
+                  {section.hasGeostone && (
+                    <>
+                      {totals ? " · " : ""}
+                      {t("section.geostone")}
+                      {detail?.geostoneParts.length ? ": " : ""}
+                      {linked(detail?.geostoneParts ?? [], "georamaPart", names.georamaParts)}
+                    </>
+                  )}
                 </p>
               )}
               {enemies.some((e) => !e.starArea) && (
@@ -169,16 +181,20 @@ export function SectionFacts({
               )}
               {detail && detail.georamaItems.length > 0 && (
                 <p>
-                  {t("section.materials", {
-                    items: detail.georamaItems.map((i) => names.items[i]).join(", "),
-                  })}
+                  {around("section.materials", "items")[0]}
+                  {linked(detail.georamaItems, "item", names.items)}
+                  {around("section.materials", "items")[1]}
                 </p>
               )}
               {recruits.length > 0 && (
                 <p>
-                  {t("section.recruits", {
-                    names: recruits.map((r) => names.npcs[r.npcId]).join(", "),
-                  })}
+                  {around("section.recruits", "names")[0]}
+                  {linked(
+                    recruits.map((r) => r.npcId),
+                    "npc",
+                    names.npcs,
+                  )}
+                  {around("section.recruits", "names")[1]}
                 </p>
               )}
             </div>
