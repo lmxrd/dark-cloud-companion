@@ -20,6 +20,7 @@
     "test": "vitest run",
     "typecheck": "astro sync && tsc --noEmit -p . && astro-check --minimumSeverity warning",
     "e2e": "playwright test",
+    "lighthouse": "lhci autorun",
     "help:shots": "HELP_SHOTS=1 playwright test e2e/help-shots.spec.ts --project=desktop",
     "db:studio": "drizzle-kit studio",
     "db:generate": "drizzle-kit generate",
@@ -53,6 +54,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@lhci/cli": "^0.16.1",
     "@libsql/client": "^0.18.0",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",

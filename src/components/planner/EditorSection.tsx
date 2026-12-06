@@ -65,7 +65,7 @@ export function EditorSection() {
           $draft.set({ guide: g, persisted: false });
         }}
       >
-        <h3 className="text-lg font-semibold">{t("editor.new")}</h3>
+        <h2 className="text-lg font-semibold">{t("editor.new")}</h2>
         <Label className="flex flex-col items-start gap-1">
           {t("editor.title")}
           <Input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />

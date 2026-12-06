@@ -1,5 +1,7 @@
 # build output
 dist/
+# Lighthouse CI reports
+.lighthouseci/
 # generated types
 .astro/
 # game data exported from drizzle/game.db, and the built-in plans generated from it

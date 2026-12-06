@@ -37,7 +37,8 @@ export function Ref({
     <a
       href={withBase(href)}
       className={cn(
-        "decoration-primary/70 hover:bg-accent hover:text-accent-foreground underline decoration-2 underline-offset-2",
+        // The padding makes the link a 24px-high target (WCAG 2.2) without changing the line height.
+        "decoration-primary/70 hover:bg-accent hover:text-accent-foreground py-0.5 underline decoration-2 underline-offset-2",
         className,
       )}
     >

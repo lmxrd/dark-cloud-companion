@@ -400,7 +400,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         <section className={panel(0)} aria-label={t("planner.target")}>
-          <h3 className="font-heading font-extrabold tracking-tight">{t("planner.target")}</h3>
+          <h2 className="font-heading font-extrabold tracking-tight">{t("planner.target")}</h2>
           <WeaponTypeTabs value={typeTab} onChange={changeType} />
           <Label className="flex flex-col items-start gap-1">
             {t("planner.pickTarget")}
@@ -453,9 +453,9 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
 
         <div className="flex min-w-0 flex-col gap-4">
           <section className={panel(1)} aria-label={t("planner.startSection")}>
-            <h3 className="font-heading font-extrabold tracking-tight">
+            <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.startSection")}
-            </h3>
+            </h2>
             <Label className="flex w-full flex-col items-start gap-1">
               {t("planner.startPoint")}
               <select
@@ -490,9 +490,9 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
           </section>
 
           <section className={panel(2)} aria-label={t("planner.optionsSection")}>
-            <h3 className="font-heading font-extrabold tracking-tight">
+            <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.optionsSection")}
-            </h3>
+            </h2>
             <Label className="flex flex-col items-start gap-1">
               {t("planner.objective")}
               <select
@@ -656,9 +656,9 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
 
       {draft && (
         <section aria-label={t("planner.result")} className="flex flex-col gap-4">
-          <h3 className="font-heading text-xl font-extrabold tracking-tight">
+          <h2 className="font-heading text-xl font-extrabold tracking-tight">
             {t("planner.result")}
-          </h3>
+          </h2>
           {result?.abilitiesMissing && (
             <p className="text-sm">
               {t("planner.abilitiesMissing", {

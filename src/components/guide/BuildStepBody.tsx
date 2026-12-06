@@ -243,7 +243,7 @@ function AllItems({ items }: { items: Map<string, number> }) {
   const t = useTranslations();
   return (
     <details>
-      <summary className="text-muted-foreground cursor-pointer text-xs">
+      <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
         {t("planner.step.allItems")}
       </summary>
       <ItemTable items={items} className="mt-1" />
@@ -382,7 +382,7 @@ export function BuildStepBody({
             {g.kind === "sphere" && !g.prepared && (
               <>
                 <details>
-                  <summary className="text-muted-foreground cursor-pointer text-xs">
+                  <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
                     {t("planner.step.prepare")}
                   </summary>
                   <RecipeView recipe={g.recipe} spBonus={spBonus} />
@@ -409,7 +409,7 @@ export function BuildStepBody({
             · {t("planner.after", { level: derived.level, sp: derived.sp })}
           </p>
           <details className="group" open>
-            <summary className="text-muted-foreground cursor-pointer text-xs">
+            <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
               {t("planner.step.stats")}
             </summary>
             <p className="text-muted-foreground mt-1 text-[0.7rem]">
