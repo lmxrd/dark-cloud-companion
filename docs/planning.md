@@ -690,7 +690,7 @@ The first release followed plans in place, under the built-in id. Profiles saved
 of each plan they were using the first time they load a later version, made from the 33 plans as
 released (`data/generated/released-plans.json`), because that is the content their ticks belong
 to. That set never grows and is to be removed from June 2027
-([issue 35](https://github.com/lmxrd/georama-workshop/issues/35)).
+([issue 35](https://github.com/lmxrd/dark-cloud-companion/issues/35)).
 
 Generating (`scripts/planner/predefined.ts`):
 

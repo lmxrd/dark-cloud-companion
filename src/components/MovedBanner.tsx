@@ -1,5 +1,5 @@
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
+import { withRoot } from "@/lib/base";
 import { isOldCopy } from "@/lib/moved";
 
 /**
@@ -15,7 +15,7 @@ export function MovedBanner() {
       className="bg-primary text-primary-foreground sticky top-0 z-30 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b-2 px-4 py-2 text-center text-sm font-semibold"
     >
       <span>{t("moved.banner")}</span>
-      <a href={withBase("/moving")} className="underline underline-offset-4">
+      <a href={withRoot("/moving")} className="underline underline-offset-4">
         {t("moved.bannerLink")}
       </a>
     </aside>

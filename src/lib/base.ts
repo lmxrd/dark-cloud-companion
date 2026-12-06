@@ -1,15 +1,25 @@
+import { GAME_PATH } from "./site";
+
 /**
- * The site is served from a subpath on GitHub Pages (`base` in astro.config.ts).
- * `import.meta.env.BASE_URL` is that base with a trailing slash ("/" when served from the root),
- * so both helpers are no-ops for root deployments.
+ * Where a page or file is, in two steps. The site may be served from a subpath (`base` in
+ * astro.config.ts; "/" for the published site), and the game's pages are under the game's own path
+ * below that (`GAME_PATH`, "/dc2"). The app's code names its pages without either ("/db/weapons").
  */
+const deployBase = () => import.meta.env.BASE_URL.replace(/\/$/, "");
 
-/** Turns a root-relative path ("/guides") into one valid under the deployment base. */
-export const withBase = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, "") + path;
-
-/** The inverse: strips the deployment base from a pathname, if present. */
-export const stripBase = (pathname: string) => {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-  if (!base || (pathname !== base && !pathname.startsWith(`${base}/`))) return pathname;
-  return pathname.slice(base.length) || "/";
+const strip = (pathname: string, prefix: string) => {
+  if (!prefix || (pathname !== prefix && !pathname.startsWith(`${prefix}/`))) return pathname;
+  return pathname.slice(prefix.length) || "/";
 };
+
+/** The address of something at the site's root: its files (the logo, the service worker) and the pages outside the games ("/moving"). */
+export const withRoot = (path: string) => deployBase() + path;
+
+/** The address of one of the game's pages ("/guides"). */
+export const withBase = (path: string) => deployBase() + GAME_PATH + path;
+
+/** A pathname from the site's root: without the deployment base. */
+export const stripRoot = (pathname: string) => strip(pathname, deployBase());
+
+/** A pathname as the app names its pages: without the deployment base and the game's path. */
+export const stripBase = (pathname: string) => strip(stripRoot(pathname), GAME_PATH);

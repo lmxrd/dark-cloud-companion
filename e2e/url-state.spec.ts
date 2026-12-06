@@ -23,7 +23,7 @@ test.describe("navigation state in the URL", () => {
     );
 
     await page.getByRole("tablist", { name: "Dashboard view" }).getByRole("tab").first().click();
-    await expect(page).toHaveURL(/\/georama-workshop\/?$/);
+    await expect(page).toHaveURL(/\/dc2\/?$/);
     await page.getByLabel("Chapter", { exact: true }).selectOption("3");
     await expect(page).toHaveURL(/\/chapters\/3$/);
     await reload(page);

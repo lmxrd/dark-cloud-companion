@@ -6,8 +6,8 @@ const URLS = __URLS__;
 const PAGES = __PAGES__;
 /** Their total size in bytes, for the Settings page. */
 const PAGES_BYTES = __PAGES_BYTES__;
-/** The deployment base path ("" when served from the root). */
-const BASE = "__BASE__";
+/** The page shown when a page that is not saved is opened offline: the game's dashboard. */
+const HOME = "__HOME__";
 
 const strip = (path) => (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path);
 const PAGE_SET = new Set(PAGES.map(strip));
@@ -136,7 +136,7 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       } catch (err) {
-        if (req.mode === "navigate") return (await cache.match(`${BASE}/`)) ?? Response.error();
+        if (req.mode === "navigate") return (await cache.match(HOME)) ?? Response.error();
         throw err;
       }
     })(),

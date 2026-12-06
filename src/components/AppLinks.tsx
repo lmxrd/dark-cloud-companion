@@ -6,7 +6,9 @@ import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/base";
 import { setThemePref } from "@/lib/theme";
 
-export const repoUrl = "https://github.com/lmxrd/georama-workshop";
+// The repository keeps its first name while the copy at the old address (GitHub Pages, under that
+// name) is still needed; GitHub redirects this link once it is renamed.
+export const repoUrl = "https://github.com/lmxrd/dark-cloud-companion";
 
 /** GitHub's mark (lucide has no brand icons). */
 function GitHubIcon({ className }: { className?: string }) {

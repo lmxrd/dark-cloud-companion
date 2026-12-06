@@ -4,7 +4,7 @@
 // each plan they were using, made from this set, because that is the content their ticks belong to
 // (`adoptPlans`). The set never grows: later versions of a plan need no entry here.
 // Temporary: to be removed once those profiles have had time to load the app, from June 2027
-// (https://github.com/lmxrd/georama-workshop/issues/35).
+// (https://github.com/lmxrd/dark-cloud-companion/issues/35).
 import releasedJson from "../../../data/generated/released-plans.json";
 import { z } from "zod";
 import { guide, type Guide } from "./types";

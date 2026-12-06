@@ -18,7 +18,7 @@ import { MovedBanner } from "@/components/MovedBanner";
 import { StorageBanner } from "@/components/StorageBanner";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { crumbsFor, type Crumb } from "@/components/nav";
-import { withBase } from "@/lib/base";
+import { withBase, withRoot } from "@/lib/base";
 import { useTranslations } from "@/i18n";
 
 function AppHeader({
@@ -47,7 +47,7 @@ function AppHeader({
         className="hidden data-vertical:h-4 data-vertical:self-center md:block"
       />
       <a href={withBase("/")} className="shrink-0 md:hidden" aria-label={t("app.name")}>
-        <img src={withBase("/logo.svg")} alt="" className="size-7" />
+        <img src={withRoot("/logo.svg")} alt="" className="size-7" />
       </a>
       <Breadcrumb className="min-w-0">
         <BreadcrumbList>
