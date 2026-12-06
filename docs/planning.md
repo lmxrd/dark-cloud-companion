@@ -685,7 +685,11 @@ is then 1.
 
 `pnpm plans:retouch` applies the clean-up of finished guides (`tidySpheres`, `dropIdleSteps`) to
 the committed plans without solving them again, for when that clean-up changes; `--check` shows
-what would change. A retouched plan is the same build at the same cost.
+what would change. A retouched plan is the same build at the same cost, but its file changes and
+with it its version, so everyone following a copy is told that a newer version exists, as for a
+re-solved plan. Retouch released plans only when the clean-up is worth that. In December 2026 it
+was taken for all plans, the thirteen that were not re-solved included: the same items in every
+plan, 13% fewer item lines in their side weapons (1,005 → 870).
 
 ### Solving in parts
 
