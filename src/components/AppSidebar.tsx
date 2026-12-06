@@ -1,5 +1,5 @@
 import { useAppState, useProfile, useReady } from "@/lib/useAppStore";
-import { withBase } from "@/lib/base";
+import { withBase, withRoot } from "@/lib/base";
 import { useEffect, useState } from "react";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -300,7 +300,7 @@ export function AppSidebar({ pathname }: { pathname: string }) {
               tooltip={t("app.name")}
               className="font-medium"
             >
-              <img src={withBase("/logo.svg")} alt="" className="size-8 shrink-0" />
+              <img src={withRoot("/logo.svg")} alt="" className="size-8 shrink-0" />
               <span className="flex min-w-0 flex-col leading-tight">
                 <span className="truncate font-semibold">{t("app.short")}</span>
                 <span className="truncate text-xs text-muted-foreground">{t("app.tagline")}</span>

@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import { AppShell } from "@/components/AppShell";
 import { useTranslations } from "@/i18n";
-import { stripBase, withBase } from "@/lib/base";
+import { stripBase, stripRoot, withRoot } from "@/lib/base";
 import { OLD_HOST } from "@/lib/moved";
 import { canonicalUrl, isIndexed, SITE_ORIGIN } from "@/lib/site";
 
@@ -11,6 +11,8 @@ interface Props {
   title?: string;
   /** A sentence or two for search results and link previews. */
   description?: string;
+  /** The site's front page: no app around it, and titled for the site rather than the game. */
+  front?: boolean;
   /** The page's name in the breadcrumb, when the path doesn't say it (a weapon's id). */
   page?: string;
   /** Crumbs between a database list and the page (a monster form's class). */
@@ -18,21 +20,26 @@ interface Props {
 }
 
 const t = useTranslations();
-const { title, description = t("seo.home"), page, parents } = Astro.props;
+const { title, front = false, page, parents } = Astro.props;
+const description = Astro.props.description ?? t(front ? "seo.site" : "seo.home");
+// The page as the app names it ("/db/weapons"), and from the site's root ("/dc2/db/weapons").
 const pathname = stripBase(Astro.url.pathname);
-const fullTitle = title
-  ? `${title} · ${t("app.game")} · ${t("app.name")}`
-  : `${t("app.name")} · ${t("seo.homeTitle")}`;
+const fromRoot = stripRoot(Astro.url.pathname);
+// The front page and the game's home have no title of their own.
+const home = front
+  ? `${t("app.name")} · ${t("seo.siteTitle")}`
+  : `${t("seo.homeTitle")} · ${t("app.name")}`;
+const fullTitle = title ? `${title} · ${t("app.game")} · ${t("app.name")}` : home;
 // Link previews show the site's name next to the title, so theirs goes without it.
-const previewTitle = title ? `${title} · ${t("app.game")}` : fullTitle;
-const indexed = isIndexed(pathname);
-const canonical = canonicalUrl(pathname);
+const previewTitle = title ? `${title} · ${t("app.game")}` : home;
+const indexed = isIndexed(fromRoot);
+const canonical = canonicalUrl(fromRoot);
 const site = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: t("app.name"),
   url: canonicalUrl("/"),
-  description: t("seo.home"),
+  description: t("seo.site"),
 };
 // Analytics only on the published site (and the copy at its old address): dev, previews and e2e builds send nothing.
 const host = Astro.site?.hostname ?? "";
@@ -42,11 +49,11 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <link rel="icon" type="image/svg+xml" href={withRoot("/favicon.svg")} />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="manifest" href={withBase("/manifest.webmanifest")} />
-    <link rel="apple-touch-icon" href={withBase("/icon-192.png")} />
+    <link rel="manifest" href={withRoot("/manifest.webmanifest")} />
+    <link rel="apple-touch-icon" href={withRoot("/icon-192.png")} />
     <meta name="theme-color" content="#fdeedd" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -61,7 +68,8 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${t("app.name")}: ${t("seo.homeTitle")}`} />
     <meta name="twitter:card" content="summary_large_image" />
-    {pathname === "/" && <script is:inline type="application/ld+json" set:html={JSON.stringify(site)} />}
+    <link rel="sitemap" href={`${SITE_ORIGIN}/sitemap-index.xml`} />
+    {front && <script is:inline type="application/ld+json" set:html={JSON.stringify(site)} />}
     <script is:inline>
       try {
         const t = localStorage.getItem("theme");
@@ -96,17 +104,23 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
         </noscript>
       )
     }
-    <AppShell client:load pathname={pathname} page={page} parents={parents}>
-      <slot />
-    </AppShell>
+    {
+      front ? (
+        <slot />
+      ) : (
+        <AppShell client:load pathname={pathname} page={page} parents={parents}>
+          <slot />
+        </AppShell>
+      )
+    }
     <script>
-      import { withBase } from "@/lib/base";
+      import { withRoot } from "@/lib/base";
       import { watchInstall } from "@/lib/install";
       import { registerServiceWorker } from "@/lib/sw";
       watchInstall();
       if ("serviceWorker" in navigator) {
         if (import.meta.env.PROD) {
-          registerServiceWorker(withBase("/sw.js"));
+          registerServiceWorker(withRoot("/sw.js"));
         } else {
           // A service worker left over from an earlier production preview on this origin would serve stale pages
           // in development; remove it.

@@ -28,8 +28,11 @@ function dropUnusedWasm(dir) {
     if (n.endsWith(".wasm") && !scripts.some((s) => s.includes(n))) rmSync(join(dir, n));
 }
 
-/** @returns {import("astro").AstroIntegration} */
-export default function pwa() {
+/**
+ * @param {{ home: string }} options `home`: the path of the page shown when a page is opened offline that is not saved ("/dc2").
+ * @returns {import("astro").AstroIntegration}
+ */
+export default function pwa({ home }) {
   /** The deployment base path ("" when served from the root). */
   let base = "";
   /** Astro's trailingSlash setting: with "never", pages are served without one (`/guides`). */
@@ -46,10 +49,14 @@ export default function pwa() {
         dropUnusedWasm(join(root, "_astro"));
         const all = walk(root)
           .map((f) => relative(root, f).split(sep).join("/"))
-          // og.png is only for link previews: nothing in the app shows it.
-          .filter((f) => f !== "sw.js" && f !== "og.png" && !f.endsWith(".map"));
-        // Pages of single database things.
-        const lazy = (f) => /^db\/[^/]+\/.+\/index\.html$/.test(f);
+          // og.png is for link previews, robots.txt for crawlers and _redirects for the host: the
+          // app fetches none of them.
+          .filter(
+            (f) =>
+              !["sw.js", "og.png", "robots.txt", "_redirects"].includes(f) && !f.endsWith(".map"),
+          );
+        // Pages of single database things, of any game (`dc2/db/<kind>/<id>`).
+        const lazy = (f) => /^[^/]+\/db\/[^/]+\/.+\/index\.html$/.test(f);
         const files = all.filter((f) => !lazy(f));
         const pages = all.filter(lazy);
         // Pages are precached under the URL the server answers for them: `/guides/` normally,
@@ -69,7 +76,7 @@ export default function pwa() {
           .replace("__URLS__", JSON.stringify(urls))
           .replace("__PAGES__", JSON.stringify(pageUrls))
           .replace("__PAGES_BYTES__", String(pagesBytes))
-          .replace("__BASE__", base);
+          .replace("__HOME__", pageUrl(`${home.replace(/^\//, "")}/`));
         writeFileSync(join(root, "sw.js"), sw);
       },
     },

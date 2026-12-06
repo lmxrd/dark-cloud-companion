@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { activeProfile, go, readState } from "./helpers";
+import { activeProfile, go, goRoot, readState } from "./helpers";
 
 // The page that brings saved progress over from the app's old address. This build is not the copy
 // at the old address, so it shows the loading side and no "moved" bar.
@@ -12,7 +12,7 @@ test("the moving page loads a progress file saved at the old address", async ({ 
 
   // A browser that has never been to the new address.
   await page.evaluate(() => localStorage.clear());
-  await go(page, "/moving");
+  await goRoot(page, "/moving");
   await expect(page.getByRole("complementary", { name: "The site has moved" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Open the old site" })).toBeVisible();
 

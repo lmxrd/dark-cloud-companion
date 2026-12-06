@@ -1,10 +1,11 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
+import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import gamedata from "./integrations/gamedata";
 import plans from "./integrations/plans";
 import pwa from "./integrations/pwa.mjs";
-import seo from "./integrations/seo";
+import { GAME_PATH, isIndexed } from "./src/lib/site";
 
 function getSiteInfo(): { site: string | undefined; base: string | undefined } {
   // Netlify's production build knows its own address (URL); previews and local builds have none.
@@ -23,15 +24,26 @@ function getSiteInfo(): { site: string | undefined; base: string | undefined } {
 }
 
 const { site, base } = getSiteInfo();
+/** A page's path from the site's root, whatever base path the build is for. */
+const fromRoot = (page: string) =>
+  new URL(page).pathname.slice((base ?? "").replace(/\/$/, "").length);
 
 // https://docs.astro.build/en/reference/configuration/
 export default defineConfig({
   site: site,
-  // The site is served from the repo subpath on GitHub Pages.
+  // A base path only when the build is given an address that has one (the end-to-end tests).
   base: base,
   output: "static",
-  // seo() comes after pwa(): the files it writes are for crawlers and stay out of the offline cache.
-  integrations: [react(), gamedata(), plans(), pwa(), seo()],
+  // sitemap() comes after pwa(): the files it writes are for crawlers and stay out of the offline
+  // cache. It lists the pages search engines may show (`NOINDEX` in src/lib/site.ts), and only in a
+  // build that knows its address.
+  integrations: [
+    react(),
+    gamedata(),
+    plans(),
+    pwa({ home: GAME_PATH }),
+    sitemap({ filter: (page) => isIndexed(fromRoot(page)) }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

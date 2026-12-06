@@ -1,8 +1,45 @@
 ---
+// The site's front page: the games it has a companion for.
 import Layout from "@/layouts/Layout.astro";
-import { Dashboard } from "@/components/dashboard/Dashboard";
+import { repoUrl } from "@/components/AppLinks";
+import { useTranslations } from "@/i18n";
+import { withRoot } from "@/lib/base";
+import { GAMES } from "@/lib/games";
+
+const t = useTranslations();
 ---
 
-<Layout>
-  <Dashboard client:load path="/" />
+<Layout front>
+  <main class="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-8 px-4 py-12 md:py-20">
+    <header class="flex flex-col gap-4">
+      <img src={withRoot("/logo.svg")} alt="" class="size-16" />
+      <h1 class="font-heading text-4xl font-extrabold tracking-tight md:text-5xl">{t("app.name")}</h1>
+      <p class="text-muted-foreground text-lg text-balance">{t("site.intro")}</p>
+    </header>
+    <ul class="flex flex-col gap-4">
+      {
+        GAMES.map((game) => (
+          <li>
+            <a
+              href={withRoot(`${game.path}/`)}
+              class="bg-card shadow-sticker flex flex-col gap-2 rounded-xl border-2 p-5 active:translate-x-(--shadow-offset) active:translate-y-(--shadow-offset) active:shadow-none"
+            >
+              <h2 class="font-heading text-2xl font-extrabold tracking-tight">
+                {t(`site.${game.id}.name`)}
+              </h2>
+              <p class="text-muted-foreground text-sm">{t(`site.${game.id}.also`)}</p>
+              <p>{t(`site.${game.id}.text`)}</p>
+              <span class="font-semibold underline underline-offset-4">{t("site.open")} →</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <footer class="text-muted-foreground mt-auto flex flex-col gap-2 text-sm">
+      <p>{t("site.notice")}</p>
+      <p>
+        <a class="underline underline-offset-4" href={repoUrl}>{t("site.source")}</a>
+      </p>
+    </footer>
+  </main>
 </Layout>

@@ -1,7 +1,9 @@
 import type { Page } from "@playwright/test";
 
-/** The deployment base path (`base` in astro.config.ts). */
-export const basePath = "/georama-workshop";
+/** The base path the site is built for in these tests (`base` in astro.config.ts). */
+export const rootPath = "/georama-workshop";
+/** Where the game's pages are: the paths the tests name ("/db/weapons") are below it. */
+export const basePath = `${rootPath}/dc2`;
 
 /** The app's persisted state (localStorage), parsed. */
 export const readState = (page: Page) =>
@@ -21,6 +23,12 @@ export const activeProfile = async (page: Page) => {
  */
 export async function go(page: Page, url: string) {
   await page.goto(basePath + url);
+  await hydrated(page);
+}
+
+/** Like `go`, for the pages that are not a game's: the front page ("/") and "/moving". */
+export async function goRoot(page: Page, url: string) {
+  await page.goto(rootPath + url);
   await hydrated(page);
 }
 
