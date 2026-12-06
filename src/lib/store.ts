@@ -106,7 +106,7 @@ if (typeof window !== "undefined") {
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
-  } catch { }
+  } catch {}
   const loaded = loadState(raw);
   if (loaded.problem === "newer") {
     writable = false;
