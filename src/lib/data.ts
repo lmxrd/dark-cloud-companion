@@ -184,11 +184,15 @@ const recruitItems: ChecklistItem[] = collectables.recruits.map((r) => ({
  * task without goals (Moon Flower Palace) is ticked itself. */
 const georamaItems: ChecklistItem[] = collectables.georamaTasks.flatMap((task) => {
   const chapter = townChapter.get(task.townId) ?? 1;
+  // A town's goals are listed where building it starts: the first Georama section of its
+  // chapter. A goal that a story event fulfils is listed with that event's section.
+  const start = sections.find((s) => s.chapterId === chapterKey(chapter) && s.kind === "georama");
   const base = {
     chapterId: chapterKey(chapter),
     category: "georama" as const,
     missable: false,
     postgame: chapter === POSTGAME_CHAPTER,
+    ...(start ? { sectionId: start.id } : {}),
   };
   const goals = task.goals.filter((g) => g.type !== "task-completed");
   if (!goals.length)
@@ -200,6 +204,7 @@ const georamaItems: ChecklistItem[] = collectables.georamaTasks.flatMap((task) =
     id: tick.georamaGoal(g.id),
     name: g.name,
     notes: [task.name],
+    ...(g.sectionId ? { sectionId: g.sectionId } : {}),
     ...(g.georamaPartId && g.quantity
       ? { georamaPart: { name: names.georamaParts[g.georamaPartId], qty: g.quantity } }
       : {}),
