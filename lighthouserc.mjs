@@ -24,6 +24,9 @@ export default {
       ],
       // The median of three runs evens out the noise.
       numberOfRuns: 3,
+      // GitHub's Ubuntu runners don't allow Chromium's sandbox (unprivileged user namespaces are
+      // blocked), as Playwright knows for the e2e tests; it only opens our own built pages here.
+      settings: process.env.CI ? { chromeFlags: "--no-sandbox" } : {},
     },
     assert: {
       assertions: {
