@@ -43,7 +43,7 @@ describe("game-data database", () => {
 
   it("rejects typos and broken links", () => {
     const db = migrated();
-    db.exec("INSERT INTO chapters VALUES (1, 'To the Outside World')");
+    db.exec("INSERT INTO chapters (number, title) VALUES (1, 'To the Outside World')");
     // A value outside its fixed list.
     expect(() =>
       db.exec(
