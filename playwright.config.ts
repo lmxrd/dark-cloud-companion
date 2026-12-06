@@ -9,6 +9,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
+  // CI: a worker for every core of the runner (the default is half of them).
+  workers: process.env.CI ? "100%" : undefined,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: { baseURL: `http://localhost:${PORT}${basePath}`, trace: "retain-on-failure" },
   webServer: {
@@ -20,7 +22,8 @@ export default defineConfig({
     timeout: 180_000,
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // The phone layout's tests run on the phone only, everything else on the desktop.
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /mobile\.spec\.ts/ },
     { name: "phone", use: { ...devices["Pixel 7"] }, testMatch: /mobile\.spec\.ts/ },
   ],
 });

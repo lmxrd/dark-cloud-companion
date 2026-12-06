@@ -42,7 +42,6 @@ test.describe("phone layout", () => {
   for (const path of pages) {
     test(`no horizontal overflow on ${path}`, async ({ page }) => {
       await go(page, path);
-      await page.waitForLoadState("networkidle");
       const { scroll, inner } = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,
         inner: window.innerWidth,
@@ -51,8 +50,7 @@ test.describe("phone layout", () => {
     });
   }
 
-  test("the bottom tab bar reaches every main section", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "phone layout only");
+  test("the bottom tab bar reaches every main section", async ({ page }) => {
     await go(page, "/");
     const tabs = page.getByRole("navigation", { name: "Main sections" });
     // Phones navigate with the tab bar; the sidebar trigger is hidden.
@@ -77,8 +75,7 @@ test.describe("phone layout", () => {
     );
   });
 
-  test("the tab bar does not cover the end of the page", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "phone layout only");
+  test("the tab bar does not cover the end of the page", async ({ page }) => {
     await go(page, "/about");
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const last = page.locator("main p").last();
@@ -88,19 +85,14 @@ test.describe("phone layout", () => {
     expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(barBox!.y);
   });
 
-  test("the profile menu opens from the header avatar", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "phone layout only");
+  test("the profile menu opens from the header avatar", async ({ page }) => {
     await go(page, "/");
     await page.getByRole("button", { name: /^Profile/ }).click();
     await page.getByRole("menuitem", { name: "Settings" }).click();
     await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
   });
 
-  test("the planner shows one step at a time with Generate always in reach", async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(!isMobile, "phone layout only");
+  test("the planner shows one step at a time with Generate always in reach", async ({ page }) => {
     await go(page, "/tools/planner");
     const steps = page.getByRole("navigation", { name: "Planner steps" });
     const generate = page.getByRole("button", { name: "Generate plan" });
@@ -117,8 +109,7 @@ test.describe("phone layout", () => {
   });
 });
 
-test("shopping list switches between “To buy” and “Making” on a phone", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone", "phone layout only");
+test("shopping list switches between “To buy” and “Making” on a phone", async ({ page }) => {
   await go(page, "/tools/shopping");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByLabel("Search items, inventions, Georama parts, builds…").fill("aquarium");
