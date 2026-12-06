@@ -164,13 +164,17 @@ export function StepCard({
         ? t(`step.group.${[...groups][0]}` as const)
         : undefined;
   const isFolded = collapseDone && complete && folded;
-  // (A floor's own card names the floor with a link to its page.)
-  const floorPage = hasFacts && headerSection && headerSection.kind !== "story";
-  const title = floorPage ? (
-    <Ref href={dbHref("floor", headerSection.id)}>{step.title}</Ref>
-  ) : (
-    <span>{step.title || `${index + 1}`}</span>
-  );
+  const title = <span>{step.title || `${index + 1}`}</span>;
+  // The title as a link: a floor's own card to the floor's page, a weapon build step to the
+  // weapon's. (Not where the title is the button that unfolds a finished step.)
+  const weaponId = step.build?.weaponId ?? step.buildUp?.weaponId ?? step.prepare?.weaponId;
+  const titleHref =
+    hasFacts && headerSection && headerSection.kind !== "story"
+      ? dbHref("floor", headerSection.id)
+      : weaponId && step.title
+        ? dbHref("weapon", weaponId)
+        : undefined;
+  const linkedTitle = titleHref ? <Ref href={titleHref}>{step.title}</Ref> : title;
 
   return (
     <Card size="sm" className="gap-0 py-0 shadow-none">
@@ -198,7 +202,7 @@ export function StepCard({
             {title}
           </button>
         ) : (
-          <span className="text-sm font-medium">{title}</span>
+          <span className="text-sm font-medium">{linkedTitle}</span>
         )}
         {showWhere && chapter && (
           <Badge

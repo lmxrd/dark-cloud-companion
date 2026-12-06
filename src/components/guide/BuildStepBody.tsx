@@ -9,6 +9,7 @@ import { simulateRecipe } from "@/lib/planner/simulate";
 import { addShoppingGoal } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { enemyFirstSection } from "@/lib/planner/timeline";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { dbHref, type DbKind } from "@/lib/db/routes";
@@ -22,6 +23,29 @@ const idByName = (of: Record<string, string>) =>
   new Map(Object.entries(of).map(([id, n]) => [n, id]));
 const itemIdByName = idByName(names.items);
 const enemyIdByName = idByName(names.enemies);
+const shopIdByName = idByName(names.shops);
+
+/** Stands in for a name while a sentence is worded, so that the name can be put in as a link. */
+const SLOT = "\u0000";
+/** A worded sentence with a link where its `SLOT` is. */
+function fill(text: string, link: ReactNode): ReactNode {
+  const [before, after = ""] = text.split(SLOT);
+  return (
+    <>
+      {before}
+      {link}
+      {after}
+    </>
+  );
+}
+/** A weapon's name as a link to its page. */
+const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{name(id)}</Ref>;
+/** A section's name as a link to its floor's page, or to its chapter. */
+const sectionLink = (s: { id: string; kind: string; chapterId: string; title: string }) => (
+  <Ref href={s.kind === "story" ? `/chapters/${s.chapterId}` : dbHref("floor", s.id)}>
+    {s.title}
+  </Ref>
+);
 
 /** A name as a link to the thing's page, or as it is when it has none. */
 function Named({ kind, id, children }: { kind: DbKind; id?: string; children: string }) {
@@ -60,6 +84,12 @@ function groupSynths(stage: Stage): Group[] {
   return groups;
 }
 
+/** An ability's name as a link to its page. */
+function AbilityLink({ id }: { id: string }) {
+  const t = useTranslations();
+  return <Ref href={dbHref("ability", id)}>{t(`ability.${id as AbilityId}` as const)}</Ref>;
+}
+
 /** "At +24 · Fl +12 · …" for the stats a sphere passes on (only those it adds). */
 export function GainsText({
   gains,
@@ -76,13 +106,23 @@ export function GainsText({
   const stat = (k: StatKey) =>
     (gains[k] ?? 0) > 0 ? [`${t(`stat.short.${k}` as const)} +${gains[k]}`] : [];
   // Durability goes after Attack, as on the weapon's stats.
-  const parts = [
+  const parts: ReactNode[] = [
     ...stat("at"),
     ...(du > 0 ? [`${t("stat.short.du")} +${du}`] : []),
     ...STAT_KEYS.filter((k) => k !== "at").flatMap(stat),
-    ...abilities.map((a) => t(`ability.${a as AbilityId}` as const)),
+    ...abilities.map((a) => <AbilityLink key={a} id={a} />),
   ];
-  return <>{parts.length ? parts.join(" · ") : "–"}</>;
+  if (!parts.length) return <>–</>;
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && " · "}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 /** A compact amount | item table, most first. */
@@ -128,8 +168,15 @@ export function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: 
   return (
     <ol className="text-muted-foreground mt-1 flex list-decimal flex-col gap-1 pl-5 text-xs">
       <li>
-        {t("planner.step.acquire", { weapon: name(recipe.stages[0].weaponId) })}:{" "}
-        {acquireText(t, recipe.acquire)}
+        {fill(t("planner.step.acquire", { weapon: SLOT }), weaponLink(recipe.stages[0].weaponId))}:{" "}
+        {recipe.acquire.kind === "shop"
+          ? fill(
+              t("planner.acquire.shop", { shop: SLOT, price: recipe.acquire.price }),
+              <Named kind="shop" id={shopIdByName.get(recipe.acquire.shop)}>
+                {recipe.acquire.shop}
+              </Named>,
+            )
+          : acquireText(t, recipe.acquire)}
       </li>
       {recipe.stages.map((s, i) => {
         const used = s.synths.reduce((n, x) => n + (x.kind === "item" ? x.count : 0), 0);
@@ -157,7 +204,11 @@ export function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: 
             )}
             {i < recipe.stages.length - 1 && (
               <span className="block">
-                → {t("planner.step.buildup", { weapon: name(recipe.stages[i + 1].weaponId) })}
+                →{" "}
+                {fill(
+                  t("planner.step.buildup", { weapon: SLOT }),
+                  weaponLink(recipe.stages[i + 1].weaponId),
+                )}
               </span>
             )}
           </li>
@@ -217,17 +268,23 @@ export function BuildStepBody({
       <When step={step} />
       {stage.levelTo > 0 && (
         <p>
-          {t("planner.step.levelOnly", { weapon: name(stage.weaponId), to: stage.levelTo })}
+          {fill(
+            t("planner.step.levelOnly", { weapon: SLOT, to: stage.levelTo }),
+            weaponLink(stage.weaponId),
+          )}
           <AllyNote weaponIds={[stage.weaponId]} />
         </p>
       )}
       {items.length > 0 && (
         <div>
           <p>
-            {t("planner.step.items", {
-              weapon: name(stage.weaponId),
-              sp: items.reduce((n, g) => n + g.count, 0),
-            })}
+            {fill(
+              t("planner.step.items", {
+                weapon: SLOT,
+                sp: items.reduce((n, g) => n + g.count, 0),
+              }),
+              weaponLink(stage.weaponId),
+            )}
           </p>
           <ul
             className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
@@ -266,12 +323,15 @@ export function BuildStepBody({
         return (
           <div key={i}>
             <p>
-              {t(g.count > 1 ? "planner.step.sphereCount" : "planner.step.sphere", {
-                count: g.count,
-                weapon: name(last(g.recipe).weaponId),
-                level: last(g.recipe).levelTo,
-                sp: last(g.recipe).levelTo,
-              })}
+              {fill(
+                t(g.count > 1 ? "planner.step.sphereCount" : "planner.step.sphere", {
+                  count: g.count,
+                  weapon: SLOT,
+                  level: last(g.recipe).levelTo,
+                  sp: last(g.recipe).levelTo,
+                }),
+                weaponLink(last(g.recipe).weaponId),
+              )}
               {g.kind === "sphere" && g.prepared ? (
                 <span className="text-muted-foreground text-xs">
                   {" "}
@@ -393,12 +453,19 @@ export function BuildStepBody({
             <p className="mt-1.5 text-xs">
               <span className="text-muted-foreground">{t("planner.abilities")}: </span>
               {derived.abilities.length > 0
-                ? derived.abilities.map((a) => t(`ability.${a as AbilityId}` as const)).join(", ")
+                ? derived.abilities.map((a, i) => (
+                    <Fragment key={a}>
+                      {i > 0 && ", "}
+                      <AbilityLink id={a} />
+                    </Fragment>
+                  ))
                 : t("planner.step.noAbilities")}
             </p>
           </details>
           {next && (
-            <p className="font-medium">{t("planner.step.buildup", { weapon: next.name })}</p>
+            <p className="font-medium">
+              {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(next.id))}
+            </p>
           )}
           {next && <KillList weapon={next} />}
           {derived.errors.length > 0 && (
@@ -440,18 +507,21 @@ function PrepareBody({
     <div className="flex flex-col gap-2 text-sm">
       <When step={step} />
       <p className="text-muted-foreground text-xs">
-        {t("planner.step.prepareFor", { weapon: name(prep.weaponId) })}
+        {fill(t("planner.step.prepareFor", { weapon: SLOT }), weaponLink(prep.weaponId))}
       </p>
       {groups.map((g, i) => {
         const last = g.recipe.stages[g.recipe.stages.length - 1];
         return (
           <div key={i}>
             <p>
-              {t(g.count > 1 ? "planner.step.makeCount" : "planner.step.make", {
-                count: g.count,
-                weapon: name(last.weaponId),
-                level: last.levelTo,
-              })}
+              {fill(
+                t(g.count > 1 ? "planner.step.makeCount" : "planner.step.make", {
+                  count: g.count,
+                  weapon: SLOT,
+                  level: last.levelTo,
+                }),
+                weaponLink(last.weaponId),
+              )}
               <AllyNote
                 weaponIds={g.recipe.stages.filter((st) => st.levelTo > 0).map((st) => st.weaponId)}
               />
@@ -493,7 +563,7 @@ function When({ step }: { step: Step }) {
   return (
     <p className="text-muted-foreground text-xs font-medium">
       {section
-        ? t("planner.step.when", { section: section.title, n: chapter.number })
+        ? fill(t("planner.step.when", { section: SLOT, n: chapter.number }), sectionLink(section))
         : t("planner.step.whenChapter", { n: chapter.number })}
     </p>
   );
@@ -506,7 +576,7 @@ function KillList({ weapon }: { weapon: ReturnType<typeof getWeapon> }) {
   const next = weapon;
   return (
     <div className="text-xs">
-      <p>{t("planner.step.kills", { weapon: next.name })}</p>
+      <p>{fill(t("planner.step.kills", { weapon: SLOT }), weaponLink(next.id))}</p>
       <ul className="list-disc pl-5" aria-label={t("planner.step.kills", { weapon: next.name })}>
         {next.requiresKills.map((enemy) => {
           const met = enemyFirstSection(enemy);
@@ -523,10 +593,10 @@ function KillList({ weapon }: { weapon: ReturnType<typeof getWeapon> }) {
                 <span className="text-muted-foreground">
                   {" "}
                   ·{" "}
-                  {t("planner.step.metAt", {
-                    section: where.title,
-                    n: ch?.number ?? where.chapterId,
-                  })}
+                  {fill(
+                    t("planner.step.metAt", { section: SLOT, n: ch?.number ?? where.chapterId }),
+                    sectionLink(where),
+                  )}
                 </span>
               )}
             </li>
@@ -547,7 +617,9 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
   return (
     <div className="flex flex-col gap-2 text-sm">
       <When step={step} />
-      <p className="font-medium">{t("planner.step.buildup", { weapon: target.name })}</p>
+      <p className="font-medium">
+        {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(target.id))}
+      </p>
       {derived && needs.length > 0 && (
         <ul
           className="flex flex-wrap gap-1.5 text-xs"
@@ -591,13 +663,27 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
 function AllyNote({ weaponIds }: { weaponIds: string[] }) {
   const t = useTranslations();
   const allies = [
-    ...new Set(weaponIds.flatMap((id) => supportAllyByType.get(getWeapon(id).type)?.name ?? [])),
+    ...new Map(
+      weaponIds.flatMap((id) => {
+        const ally = supportAllyByType.get(getWeapon(id).type);
+        return ally ? [[ally.npcId, ally.name] as const] : [];
+      }),
+    ),
   ];
   if (!allies.length) return null;
   return (
     <span className="text-muted-foreground text-xs">
       {" "}
-      · {t("planner.step.withAlly", { ally: allies.join(", ") })}
+      ·{" "}
+      {fill(
+        t("planner.step.withAlly", { ally: SLOT }),
+        allies.map(([id, ally], i) => (
+          <Fragment key={id}>
+            {i > 0 && ", "}
+            <Ref href={dbHref("npc", id)}>{ally}</Ref>
+          </Fragment>
+        )),
+      )}
     </span>
   );
 }
