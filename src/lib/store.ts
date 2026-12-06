@@ -57,8 +57,14 @@ let writable = true;
 /** Stored data that couldn't be read, kept here too so it can be downloaded without a backup. */
 let unreadable: string | null = null;
 
+/**
+ * True while this tab takes over what another tab stored. That state is already in storage:
+ * writing it back would put it over anything the other tab has saved since.
+ */
+let receiving = false;
+
 function persist(s: AppState) {
-  if (!writable) return;
+  if (!writable || receiving) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
     if ($storageProblem.get()?.kind === "save-failed") $storageProblem.set(null);
@@ -148,12 +154,24 @@ if (typeof window !== "undefined") {
       $storageProblem.set({ kind: "newer" });
       return;
     }
-    // (A tab still running the first release may write plans followed in place.)
-    if (!next.problem)
-      adopted(next.state).then(
-        (s) => $state.set(s),
-        () => $state.set(next.state),
-      );
+    if (next.problem) return;
+    const receive = (s: AppState) => {
+      receiving = true;
+      try {
+        $state.set(s);
+      } finally {
+        receiving = false;
+      }
+    };
+    // (A tab still running the first release may write plans followed in place: the copies made
+    // for them here are new, and saved.)
+    adopted(next.state).then(
+      (s) => {
+        receive(s);
+        if (s !== next.state) persist(s);
+      },
+      () => receive(next.state),
+    );
   });
 }
 

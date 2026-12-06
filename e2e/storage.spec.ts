@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { activeProfile, go } from "./helpers";
+import { activeProfile, go, readState } from "./helpers";
 import { builtinPlan, releasedPlan } from "./plans";
 
 const KEY = "dcc:state";
@@ -60,6 +60,30 @@ test.describe("stored data problems", () => {
     await expect(page.getByRole("alert")).toContainText("newer version");
     await tickSomething(page);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe(newer);
+  });
+
+  test("what another tab saved is taken over, not written back", async ({ page }) => {
+    await go(page, "/");
+    await tickSomething(page);
+    const box = page.getByRole("checkbox", { name: /Brave Little Linda/ }).first();
+    await expect(box).toBeChecked();
+    // The other tab's state: without the tick, and in a text of its own (indented).
+    const state = await readState(page);
+    state.profiles[state.activeProfile].checks = {};
+    const other = JSON.stringify(state, null, 1);
+    await page.evaluate(
+      ([key, v]) => {
+        localStorage.setItem(key, v);
+        window.dispatchEvent(new StorageEvent("storage", { key, newValue: v }));
+      },
+      [KEY, other],
+    );
+    await expect(box).not.toBeChecked();
+    expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe(other);
+    // This tab still saves its own changes.
+    await tickSomething(page);
+    await expect(box).toBeChecked();
+    expect(Object.keys((await activeProfile(page)).checks)).toHaveLength(1);
   });
 
   test("a failed save is reported", async ({ page }) => {
