@@ -693,6 +693,11 @@ export const pickups = sqliteTable(
     /** How many of it (Wind Crystal x4). */
     quantity: integer().notNull().default(1),
     ...whereFound(),
+    /**
+     * Take it only once this section has been reached: it is there earlier, where it is placed, but
+     * taking it then loses something (another one that would appear later).
+     */
+    takeAfterSectionId: text().references(() => sections.id),
   },
   (t) => [inRange("pickups_quantity", t.quantity, 1)],
 );

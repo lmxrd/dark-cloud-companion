@@ -1,3 +1,4 @@
+import { TriangleAlertIcon } from "lucide-react";
 import { Fragment } from "react";
 import { CheckRow } from "@/components/chapter/CheckRow";
 import { Ref } from "@/components/db/kit";
@@ -15,16 +16,20 @@ const recruitOf = new Map(collectables.recruits.map((r) => [r.npcId, r]));
 
 /**
  * A collectable (scoop, idea, invention, power-up, …) with its badges and details. `inSection` is
- * the section whose card the row is listed in: its name is not repeated on its own items.
+ * the section whose card the row is listed in: its name is not repeated on its own items. `notYet`:
+ * listed where it is already there but is to be left until its own section, with a warning and
+ * nothing to tick.
  */
 export function ItemRow({
   item,
   checks,
   inSection,
+  notYet,
 }: {
   item: ChecklistItem;
   checks: Record<string, true>;
   inSection?: string;
+  notYet?: boolean;
 }) {
   const t = useTranslations();
   const section = item.sectionId ? sectionById.get(item.sectionId) : undefined;
@@ -43,7 +48,7 @@ export function ItemRow({
     : undefined;
   const notes = [
     ...(item.notes ?? []),
-    section && section.id !== inSection && !item.notes?.includes(section.title)
+    section && !notYet && section.id !== inSection && !item.notes?.includes(section.title)
       ? section.title
       : undefined,
   ].filter((n): n is string => !!n);
@@ -77,14 +82,34 @@ export function ItemRow({
         {facts}
       </>
     ) : undefined;
+  const label = item.page ? (
+    <Ref href={dbHref(item.page.kind, item.page.id)}>{item.name}</Ref>
+  ) : (
+    item.name
+  );
+  if (notYet)
+    return (
+      <div className="flex min-h-9 items-start gap-2.5 rounded-md px-2 py-1.5">
+        <TriangleAlertIcon className="text-destructive mt-0.5 size-4 shrink-0" aria-hidden />
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            {label}
+            <Badge variant="outline">{t(`cat.${item.category}` as const)}</Badge>
+            <Badge variant="destructive">{t("notYet.badge")}</Badge>
+          </span>
+          <span className="text-muted-foreground text-xs">
+            {t("notYet.detail", { section: section?.title ?? "" })}
+            {facts && <> · {facts}</>}
+          </span>
+        </span>
+      </div>
+    );
   return (
     <CheckRow
       dense
       checked={!!checks[item.id]}
       onChange={(v) => setChecked(item.id, v)}
-      label={
-        item.page ? <Ref href={dbHref(item.page.kind, item.page.id)}>{item.name}</Ref> : item.name
-      }
+      label={label}
       detail={detail}
       badges={
         <>

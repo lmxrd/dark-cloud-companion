@@ -273,13 +273,18 @@ export function StepCard({
               const heading = groups.size > 1 && group !== shownGroup;
               shownGroup = group;
               return (
-                <Fragment key={`i${e.ref}`}>
+                <Fragment key={`i${e.ref}${e.kind === "item" && e.notYet ? "-not-yet" : ""}`}>
                   {heading && (
                     <h4 className="text-muted-foreground px-2 pt-2 text-[11px] font-bold tracking-wider uppercase first:pt-1">
                       {t(`step.group.${group}` as const)}
                     </h4>
                   )}
-                  <ItemRow item={r.item} checks={checks} inSection={headerSection?.id} />
+                  <ItemRow
+                    item={r.item}
+                    checks={checks}
+                    inSection={headerSection?.id}
+                    notYet={e.kind === "item" && e.notYet}
+                  />
                 </Fragment>
               );
             }

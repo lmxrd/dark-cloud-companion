@@ -7,6 +7,7 @@
 import {
   CHECKLIST_CATEGORIES,
   chapters,
+  checklist,
   ITEM_GROUP_OF,
   ITEM_GROUPS,
   itemsOf,
@@ -15,17 +16,27 @@ import {
 } from "@/lib/data";
 import { MAIN_GUIDE_ID, type Entry, type Guide, type Step } from "./types";
 
-/** The items as entries, by kind (the groups a card shows them in) and then by category. */
-function itemEntries(items: ChecklistItem[]): Entry[] {
+/**
+ * The items as entries, by kind (the groups a card shows them in) and then by category; `notYet`
+ * are there already but to be left for later.
+ */
+function itemEntries(items: ChecklistItem[], notYet: ChecklistItem[] = []): Entry[] {
   const group = (i: ChecklistItem) => ITEM_GROUPS.indexOf(ITEM_GROUP_OF[i.category]);
-  return [...items]
+  const early = new Set(notYet);
+  return [...items, ...notYet]
     .sort(
       (a, b) =>
         group(a) - group(b) ||
         CHECKLIST_CATEGORIES.indexOf(a.category) - CHECKLIST_CATEGORIES.indexOf(b.category),
     )
-    .map((i) => ({ kind: "item" as const, ref: i.id }));
+    .map((i) => ({ kind: "item" as const, ref: i.id, ...(early.has(i) ? { notYet: true } : {}) }));
 }
+
+/** Things to be left where they are first there, by that section. */
+const leftAt = Map.groupBy(
+  checklist.filter((i) => i.thereFrom),
+  (i) => i.thereFrom!,
+);
 
 function buildMainWalkthrough(): Guide {
   const steps: Step[] = [];
@@ -44,6 +55,8 @@ function buildMainWalkthrough(): Guide {
       });
     for (const section of sectionsOf(chapter.id)) {
       const here = items.filter((i) => i.sectionId === section.id);
+      // (A thing that is there but to be left goes with what comes once a floor is cleared.)
+      const left = leftAt.get(section.id) ?? [];
       const step = {
         title: section.title,
         notes: "",
@@ -62,17 +75,18 @@ function buildMainWalkthrough(): Guide {
             ...itemEntries(here.filter((i) => !i.after)),
           ],
         });
-        if (after.length)
+        if (after.length || left.length)
           steps.push({
             ...step,
             id: `sec-${section.id}-after`,
             title: `After ${section.title}`,
-            entries: itemEntries(after),
+            entries: itemEntries(after, left),
           });
         continue;
       }
       // What is done between the floors is one card, grouped by kind inside.
-      if (here.length) steps.push({ ...step, id: `sec-${section.id}`, entries: itemEntries(here) });
+      if (here.length || left.length)
+        steps.push({ ...step, id: `sec-${section.id}`, entries: itemEntries(here, left) });
     }
   }
   return { id: MAIN_GUIDE_ID, title: "Main walkthrough", kind: "builtin", steps };

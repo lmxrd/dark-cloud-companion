@@ -1,0 +1,1 @@
+ALTER TABLE `pickups` ADD `take_after_section_id` text REFERENCES sections(id);

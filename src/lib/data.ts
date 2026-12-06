@@ -59,6 +59,11 @@ export interface ChecklistItem {
   notes?: string[];
   /** Filed under a dungeon floor or boss fight, but only to be had once it is cleared. */
   after?: true;
+  /**
+   * Already there from this section, but to be left until `sectionId`: taking it earlier loses
+   * something. The walkthrough lists it here too, with a warning.
+   */
+  thereFrom?: string;
   /** The thing's own page in the database: the photo, invention, item, person, part or class. */
   page?: { kind: DbKind; id: string };
   /** The town it is in, when its first note is that town's name. */
@@ -158,6 +163,25 @@ for (const d of core.dungeons) {
   if (!townChapter.has(town)) townChapter.set(town, d.chapterNumber);
 }
 
+/** Play order: chapter, then position in the chapter. */
+const playOrder = new Map(core.sections.map((s) => [s.id, s.chapterNumber * 1000 + s.position]));
+/** Each section's chapter. */
+const chapterOf = new Map(core.sections.map((s) => [s.id, s.chapterNumber]));
+/** The later of two sections in play order (either may be missing). */
+const later = (a?: string | null, b?: string | null) =>
+  (a && b ? (playOrder.get(a)! >= playOrder.get(b)! ? a : b) : a || b) || undefined;
+
+/**
+ * Where a future area can first be reached: its Time Gate opens when building its town in the
+ * present starts (Carpenterion and the Time Gate come together).
+ */
+const timeGateOpens = new Map(
+  core.towns.flatMap((t) => {
+    const present = t.presentTownId && core.towns.find((p) => p.id === t.presentTownId);
+    return present && present.georamaSectionId ? [[t.id, present.georamaSectionId] as const] : [];
+  }),
+);
+
 const photoById = new Map(collectables.photos.map((p) => [p.id, p]));
 
 const photoItems: ChecklistItem[] = collectables.photos.map((p) => ({
@@ -190,22 +214,27 @@ const inventionItems: ChecklistItem[] = collectables.inventions.map((i) => ({
   })),
 }));
 
-const pickupItems: ChecklistItem[] = collectables.pickups.map((p) => ({
-  id: tick.pickup(p.id),
-  chapterId: chapterKey(p.chapterNumber),
-  category: "powerup",
-  name: (p.quantity > 1 ? `${p.quantity}× ` : "") + names.items[p.itemId],
-  page: { kind: "item", id: p.itemId },
-  ...(p.townId ? { townId: p.townId } : {}),
-  missable: !!p.missable,
-  postgame: p.chapterNumber === POSTGAME_CHAPTER,
-  ...(p.sectionId
-    ? { sectionId: p.sectionId }
-    : p.afterSectionId
-      ? { sectionId: p.afterSectionId }
-      : {}),
-  ...notesOf(p.townId && names.towns[p.townId], p.notes),
-}));
+const pickupItems: ChecklistItem[] = collectables.pickups.map((p) => {
+  // Where it lies or the floor after which it appears, but never before its area can be reached.
+  const there = later(p.sectionId ?? p.afterSectionId, p.townId && timeGateOpens.get(p.townId));
+  // One to be left for later is ticked where it may be taken.
+  const at = p.takeAfterSectionId ?? there;
+  return {
+    id: tick.pickup(p.id),
+    chapterId: chapterKey(
+      p.takeAfterSectionId ? chapterOf.get(p.takeAfterSectionId)! : p.chapterNumber,
+    ),
+    ...(p.takeAfterSectionId && there ? { thereFrom: there } : {}),
+    category: "powerup",
+    name: (p.quantity > 1 ? `${p.quantity}× ` : "") + names.items[p.itemId],
+    page: { kind: "item", id: p.itemId },
+    ...(p.townId ? { townId: p.townId } : {}),
+    missable: !!p.missable,
+    postgame: p.chapterNumber === POSTGAME_CHAPTER,
+    ...(at ? { sectionId: at } : {}),
+    ...notesOf(p.townId && names.towns[p.townId], p.notes),
+  };
+});
 
 const recruitItems: ChecklistItem[] = collectables.recruits.map((r) => ({
   id: tick.recruit(r.npcId),
