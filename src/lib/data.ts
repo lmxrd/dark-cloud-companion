@@ -59,6 +59,11 @@ export interface ChecklistItem {
   notes?: string[];
   /** Filed under a dungeon floor or boss fight, but only to be had once it is cleared. */
   after?: true;
+  /**
+   * Already there from this section, but to be left until `sectionId`: taking it earlier loses
+   * something. The walkthrough lists it here too, with a warning.
+   */
+  thereFrom?: string;
   /** The thing's own page in the database: the photo, invention, item, person, part or class. */
   page?: { kind: DbKind; id: string };
   /** The town it is in, when its first note is that town's name. */
@@ -160,6 +165,8 @@ for (const d of core.dungeons) {
 
 /** Play order: chapter, then position in the chapter. */
 const playOrder = new Map(core.sections.map((s) => [s.id, s.chapterNumber * 1000 + s.position]));
+/** Each section's chapter. */
+const chapterOf = new Map(core.sections.map((s) => [s.id, s.chapterNumber]));
 /** The later of two sections in play order (either may be missing). */
 const later = (a?: string | null, b?: string | null) =>
   (a && b ? (playOrder.get(a)! >= playOrder.get(b)! ? a : b) : a || b) || undefined;
@@ -209,10 +216,15 @@ const inventionItems: ChecklistItem[] = collectables.inventions.map((i) => ({
 
 const pickupItems: ChecklistItem[] = collectables.pickups.map((p) => {
   // Where it lies or the floor after which it appears, but never before its area can be reached.
-  const at = later(p.sectionId ?? p.afterSectionId, p.townId && timeGateOpens.get(p.townId));
+  const there = later(p.sectionId ?? p.afterSectionId, p.townId && timeGateOpens.get(p.townId));
+  // One to be left for later is ticked where it may be taken.
+  const at = p.takeAfterSectionId ?? there;
   return {
     id: tick.pickup(p.id),
-    chapterId: chapterKey(p.chapterNumber),
+    chapterId: chapterKey(
+      p.takeAfterSectionId ? chapterOf.get(p.takeAfterSectionId)! : p.chapterNumber,
+    ),
+    ...(p.takeAfterSectionId && there ? { thereFrom: there } : {}),
     category: "powerup",
     name: (p.quantity > 1 ? `${p.quantity}× ` : "") + names.items[p.itemId],
     page: { kind: "item", id: p.itemId },

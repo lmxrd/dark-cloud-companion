@@ -225,6 +225,8 @@ export const en = {
   "ghost.badge": "Ghost (night)",
   "postgame.badge": "Post-game",
   "ready.badge": "Ready to build",
+  "notYet.badge": "Not yet",
+  "notYet.detail": "Already here, but leave it until after {section}",
 
   "cat.scoop": "Scoops",
   "cat.idea": "Ideas",
