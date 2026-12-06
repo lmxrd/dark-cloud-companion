@@ -1,7 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { storyTotals } from "@/lib/planner/story";
 import { newerPlan, planVariant, planVersion, weaponGuides } from "./builtin";
-import { combinedCopies, combinedPlans, combinePlans, type CombinedPlan } from "./combined";
+import {
+  combinedCopies,
+  combinedPlans,
+  combinePlans,
+  editCombinedHref,
+  type CombinedPlan,
+} from "./combined";
 import { deriveBuild } from "./derive";
 import { isStoryPlan, plansLoad } from "./load";
 import { mainWalkthrough } from "./main";
@@ -602,6 +608,39 @@ describe("saving a combined plan", () => {
       expect(row.abs, `chapter ${row.chapter}`).toBeLessThanOrEqual(row.storyAbs * 1.3 + 1);
       expect(row.gilda, `chapter ${row.chapter}`).toBeLessThanOrEqual(row.storyGilda * 1.3 + 1);
     }
+  });
+
+  test("an edited combined plan stays the collection it was, and remembers how it was fitted", () => {
+    const fit = { buffer: 0.5, levelAhead: false, makeAhead: true };
+    const first = combinedCopies(combinePlans(five.slice(0, 2), { buffer: 0.5, makeAhead: true }), {
+      name: "Two",
+      taken: [],
+      fit,
+    });
+    const guides = first.map((c) => c.guide);
+    for (const g of guides) {
+      expect(g.collection).toEqual({ id: guides[0].collection!.id, name: "Two", fit });
+      expect(guideSchema.safeParse(g).success).toBe(true);
+    }
+    // The link to edit it: its plans, the collection to save over, and what differs from the start.
+    expect(editCombinedHref(guides)).toBe(
+      `/tools/planner/combine?plans=${guides.map((g) => g.id).join(",")}&replace=${guides[0].collection!.id}&buffer=50&ahead=off`,
+    );
+    // One saved before the fit was kept opens with the tab's own start.
+    const older = guides.map((g) => ({ ...g, collection: { id: "c", name: "Two" } }));
+    expect(editCombinedHref(older)).toBe(
+      `/tools/planner/combine?plans=${guides.map((g) => g.id).join(",")}&replace=c`,
+    );
+    const again = combinedCopies(combinePlans(guides, { buffer: 0.3 }), {
+      name: "Two, with less grinding",
+      taken: [],
+      collectionId: guides[0].collection!.id,
+    });
+    for (const { guide } of again)
+      expect(guide.collection).toEqual({
+        id: guides[0].collection!.id,
+        name: "Two, with less grinding",
+      });
   });
 
   test("a plan of the user's own keeps its origin, and plans without a version get none", () => {

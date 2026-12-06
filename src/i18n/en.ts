@@ -682,12 +682,20 @@ export const en = {
   "combined.name": "Combined: {weapons}",
   "combined.nameLabel": "Name of the collection",
   "combined.saveHint":
-    "Saving adds these plans to My guides as one collection. A plan of yours that is on the dashboard is replaced there by its copy; switch the rest on under My guides. To fit them again later, choose Combine again on the collection.",
+    "Saving adds these plans to My guides as one collection. A plan of yours that is on the dashboard is replaced there by its copy; switch the rest on under My guides. To change it later, pick it under Your combined plans here, or choose Edit combined plan on the collection.",
   "combined.save": "Save as a collection",
-  "combined.replace": "Save in its place",
+  "combined.replace": "Save changes",
   "combined.replaceHint":
-    "Saving puts these plans in the place of the collection they came from, with your progress and its place on the dashboard.",
-  "combined.again": "Combine again",
+    "Saving changes this combined plan where it is: the plans as fitted now take the place of its plans, with your progress and their place on the dashboard.",
+  "combined.again": "Edit combined plan",
+  "combined.saved": "Your combined plans",
+  "combined.savedCount": "{n} plans",
+  "combined.edit": "Edit",
+  "combined.editNamed": "Edit {name}",
+  "combined.editing":
+    "Editing {name}: add or take out plans, change the grinding or the name, and save. It stays one combined plan, with your progress.",
+  "combined.editingNow": "editing",
+  "combined.new": "Make a new one instead",
   "combined.open": "Fit these plans together",
   "combined.count": "Combined plan · {n} plans",
   "combined.switch": "Show all on dashboard: {name}",
@@ -763,7 +771,7 @@ export const en = {
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
-    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To fit a collection again later (after ticking steps off, or with other grinding), open its menu under My guides and choose Combine again: the result takes the old collection's place.",
+    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To change a collection later (after ticking steps off, with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is.",
   "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",

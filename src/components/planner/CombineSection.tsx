@@ -14,6 +14,7 @@ import {
   combinedCopies,
   combinePlans,
   DEFAULT_BUFFER,
+  editCombinedHref,
   type CombinedChapter,
   type CombinedStep,
 } from "@/lib/guide/combined";
@@ -174,6 +175,17 @@ export function CombineSection() {
   };
 
   const own = useMemo(() => profile.guides.filter(isStoryPlan), [profile.guides]);
+  // The combined plans saved so far, to edit: each collection with its plans, in My guides' order.
+  const saved = useMemo(() => {
+    const byId = new Map<string, { id: string; name: string; guides: Guide[] }>();
+    for (const g of profile.guides) {
+      if (!g.collection) continue;
+      const c = byId.get(g.collection.id) ?? { ...g.collection, guides: [] };
+      c.guides.push(g);
+      byId.set(g.collection.id, c);
+    }
+    return [...byId.values()].filter((c) => c.guides.every(isStoryPlan));
+  }, [profile.guides]);
   const builtin = useMemo(
     () => weaponGuides.filter(isStoryPlan).sort((a, b) => a.title.localeCompare(b.title)),
     [],
@@ -265,6 +277,9 @@ export function CombineSection() {
           .filter((g) => !replaced || g.collection?.id !== replaced.id)
           .map((g) => g.title),
         versionOf: (g) => planVersion(g.id),
+        // An edited combined plan stays the collection it was.
+        ...(replaced ? { collectionId: replaced.id } : {}),
+        fit: { buffer: percent / 100, levelAhead: ahead === "on", makeAhead: make === "on" },
       }),
       replaced ? { replace: replaced.id } : {},
     );
@@ -275,6 +290,53 @@ export function CombineSection() {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <p className="text-muted-foreground text-sm">{t("combined.intro")}</p>
+
+      {saved.length > 0 && (
+        <section aria-labelledby="combine-saved" className="flex flex-col gap-2">
+          <h3 id="combine-saved" className={heading}>
+            {t("combined.saved")}
+          </h3>
+          <ul className="bg-card divide-border/30 divide-y rounded-lg border-2">
+            {saved.map((c) => (
+              <li key={c.id} className="flex items-center gap-3 px-3 py-2">
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-semibold">{c.name}</span>
+                  <span className="text-muted-foreground truncate text-xs">
+                    {t("combined.savedCount", { n: c.guides.length })} ·{" "}
+                    {c.guides.map(targetName).join(", ")}
+                  </span>
+                </span>
+                {replaced?.id === c.id ? (
+                  <span className="bg-accent text-accent-foreground rounded-full border-2 px-2.5 py-0.5 text-xs font-semibold">
+                    {t("combined.editingNow")}
+                  </span>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    nativeButton={false}
+                    aria-label={t("combined.editNamed", { name: c.name })}
+                    render={<a href={withBase(editCombinedHref(c.guides))} />}
+                  >
+                    {t("combined.edit")}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {replaced && (
+            <p className="text-sm">
+              {t("combined.editing", { name: replaced.name })}{" "}
+              <a
+                href={withBase("/tools/planner/combine")}
+                className="font-semibold whitespace-nowrap underline"
+              >
+                {t("combined.new")} →
+              </a>
+            </p>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="combine-pick" className="flex flex-col gap-2">
         <h3 id="combine-pick" className={heading}>

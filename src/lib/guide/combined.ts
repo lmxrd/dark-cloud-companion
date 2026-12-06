@@ -643,6 +643,28 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
   chapters.forEach((c, n) => (c.steps = lists[n]));
 }
 
+/** How a collection's plans were fitted together: kept with it, for editing it later. */
+export type CollectionFit = NonNullable<NonNullable<Guide["collection"]>["fit"]>;
+
+/**
+ * The Combine tab's address for editing a saved combined plan (without the site's base path): its
+ * plans picked, the fit it was saved with, and `replace` so that saving changes it in place.
+ */
+export function editCombinedHref(guides: Guide[]): string {
+  const collection = guides[0]?.collection;
+  if (!collection) return "/tools/planner/combine";
+  const fit = collection.fit;
+  const percent = Math.round((fit?.buffer ?? DEFAULT_BUFFER) * 100);
+  const query = [
+    `plans=${guides.map((g) => encodeURIComponent(g.id)).join(",")}`,
+    `replace=${encodeURIComponent(collection.id)}`,
+    ...(percent !== Math.round(DEFAULT_BUFFER * 100) ? [`buffer=${percent}`] : []),
+    ...(fit && !fit.levelAhead ? ["ahead=off"] : []),
+    ...(fit && !fit.makeAhead ? ["make=off"] : []),
+  ];
+  return `/tools/planner/combine?${query.join("&")}`;
+}
+
 /** A plan's own note on grinding ("Grind about 454 ABS more than the story gives by this point."). */
 const OWN_GRINDING = /(?:Grind|Farm) about [\d,]+ (?:ABS|gilda) more than [^.]*\.\s*/g;
 
@@ -669,10 +691,18 @@ export function combinedCopies(
     /** For a built-in plan: its version, kept on the copy as its origin. */
     versionOf?: (plan: Guide) => string | undefined;
     newId?: () => string;
+    /** The collection being edited: the copies stay in it (a new collection otherwise). */
+    collectionId?: string;
+    /** How the plans were fitted, kept on the collection for editing it later. */
+    fit?: CollectionFit;
   },
 ): CombinedCopy[] {
   const newId = opts.newId ?? newGuideId;
-  const collection = { id: newId(), name: opts.name };
+  const collection = {
+    id: opts.collectionId ?? newId(),
+    name: opts.name,
+    ...(opts.fit ? { fit: opts.fit } : {}),
+  };
   const placed = new Map<Guide, Map<string, number>>();
   for (const c of combined.chapters)
     for (const s of c.steps) {
