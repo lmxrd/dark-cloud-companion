@@ -5,27 +5,15 @@
 // kind (recruits, Georama goals, photos, power-ups, monster badges), which the card shows as
 // groups.
 import {
+  CHECKLIST_CATEGORIES,
   chapters,
   ITEM_GROUP_OF,
   ITEM_GROUPS,
   itemsOf,
   sectionsOf,
-  type ChecklistCategory,
   type ChecklistItem,
 } from "@/lib/data";
 import { MAIN_GUIDE_ID, type Entry, type Guide, type Step } from "./types";
-
-export { MAIN_GUIDE_ID };
-
-const categoryOrder: ChecklistCategory[] = [
-  "scoop",
-  "idea",
-  "invention",
-  "powerup",
-  "recruit",
-  "georama",
-  "badge",
-];
 
 /** The items as entries, by kind (the groups a card shows them in) and then by category. */
 function itemEntries(items: ChecklistItem[]): Entry[] {
@@ -34,7 +22,7 @@ function itemEntries(items: ChecklistItem[]): Entry[] {
     .sort(
       (a, b) =>
         group(a) - group(b) ||
-        categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category),
+        CHECKLIST_CATEGORIES.indexOf(a.category) - CHECKLIST_CATEGORIES.indexOf(b.category),
     )
     .map((i) => ({ kind: "item" as const, ref: i.id }));
 }

@@ -90,8 +90,6 @@ export function floorBefore(section: Section): Section | undefined {
 
 /** Weapons that need an enemy killed before they can be built up. */
 export const killRequiredBy = group(weapons.weapons, (w) => w.killRequirements);
-/** Weapons that build into a weapon. */
-export const builtFrom = group(weapons.weapons, (w) => w.buildsInto);
 /** Weapons and items (coins) that carry an ability. */
 export const weaponsWithAbility = group(weapons.weapons, (w) => w.abilities);
 export const itemsWithAbility = group(items.items, (i) => [i.abilityId]);

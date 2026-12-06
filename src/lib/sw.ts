@@ -21,7 +21,7 @@ export function watchForUpdates(reg: ServiceWorkerRegistration, container: Servi
   });
 }
 
-/** Lets the waiting version take over; every open tab reloads when it does (see `register`). */
+/** Lets the waiting version take over; every open tab reloads when it does (see `registerServiceWorker`). */
 export function applyUpdate() {
   $updateWaiting.get()?.postMessage({ type: "SKIP_WAITING" });
 }
