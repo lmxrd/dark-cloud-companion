@@ -11,7 +11,52 @@ interface Rule {
   describe: (row: Record<string, unknown>) => string;
 }
 
+/** Sections in play order (`o`: chapter, then position), for rules about where things are filed. */
+const PLAY_ORDER = `ord AS (SELECT id, chapter_number * 1000 + position AS o FROM sections)`;
+
 const RULES: Rule[] = [
+  {
+    name: "filed in another chapter",
+    sql: `SELECT x.kind, x.id, x.chapter_number, x.section FROM (
+            SELECT 'photo' AS kind, id, chapter_number, section_id AS section FROM photos UNION ALL
+            SELECT 'invention', id, chapter_number, section_id FROM inventions UNION ALL
+            SELECT 'pickup', id, chapter_number, coalesce(section_id, after_section_id) FROM pickups UNION ALL
+            SELECT 'recruit', npc_id, chapter_number, section_id FROM recruits UNION ALL
+            SELECT 'monster class', id, chapter_number, section_id FROM monster_classes
+          ) x JOIN sections s ON s.id = x.section WHERE s.chapter_number <> x.chapter_number`,
+    describe: (r) =>
+      `${r.kind} ${r.id} is in chapter ${r.chapter_number} but filed under ${r.section}, in another`,
+  },
+  {
+    // The part comes from the first floor whose Geostone gives it, and can be placed from where
+    // building the town starts. A part the town starts with is there before that.
+    name: "photo of a Georama part not filed where the part can first be placed",
+    sql: `WITH ${PLAY_ORDER}, need AS (
+            SELECT p.id, p.section_id AS filed, t.georama_section_id AS start,
+              (SELECT g.section_id FROM section_geostone_parts g JOIN ord ON ord.id = g.section_id
+                WHERE g.georama_part_id = p.requires_georama_part_id ORDER BY ord.o LIMIT 1) AS geostone
+            FROM photos p JOIN towns t ON t.id = p.town_id
+            WHERE p.requires_georama_part_id IS NOT NULL AND t.georama_section_id IS NOT NULL
+              AND NOT EXISTS (SELECT 1 FROM georama_starting_parts s
+                WHERE s.town_id = t.id AND s.georama_part_id = p.requires_georama_part_id))
+          SELECT id, filed, expected FROM (
+            SELECT id, filed, CASE WHEN (SELECT o FROM ord WHERE id = geostone) >
+              (SELECT o FROM ord WHERE id = start) THEN geostone ELSE start END AS expected FROM need)
+          WHERE filed IS NOT expected`,
+    describe: (r) =>
+      `photo ${r.id} is filed under ${r.filed}; the part can first be placed at ${r.expected}`,
+  },
+  {
+    name: "invention not filed where a recipe is first complete",
+    sql: `WITH ${PLAY_ORDER}, recipe AS (
+            SELECT x.invention_id AS inv, x.recipe, max(ord.o) AS o FROM invention_ideas x
+            JOIN photos p ON p.id = x.photo_id JOIN ord ON ord.id = p.section_id GROUP BY 1, 2)
+          SELECT i.id, i.section_id AS filed,
+            (SELECT id FROM ord WHERE o = (SELECT min(o) FROM recipe WHERE inv = i.id)) AS expected
+          FROM inventions i WHERE filed IS NOT expected`,
+    describe: (r) =>
+      `invention ${r.id} is filed under ${r.filed}; its first recipe is complete at ${r.expected}`,
+  },
   {
     name: "variant of a variant",
     sql: `SELECT v.id FROM enemies v JOIN enemies m ON m.id = v.variant_of_id WHERE m.variant_of_id IS NOT NULL`,

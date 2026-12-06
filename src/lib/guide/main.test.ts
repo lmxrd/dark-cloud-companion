@@ -2,7 +2,7 @@
 // listed before it can be had.
 import { describe, expect, test } from "vitest";
 import { checklist, ITEM_GROUP_OF, ITEM_GROUPS, sectionById } from "@/lib/data";
-import { collectables } from "@/lib/gamedata";
+import { collectables, core } from "@/lib/gamedata";
 import { tick } from "@/lib/gamedata/ticks";
 import { mainWalkthrough } from "./main";
 
@@ -61,6 +61,20 @@ describe("the main walkthrough", () => {
           `${item.name} is listed before ${part.name}`,
         ).toBe(true);
       }
+    }
+  });
+
+  test("nothing in a future area is listed before its Time Gate opens", () => {
+    const order = (id: string) => {
+      const s = sectionById.get(id)!;
+      return Number(s.chapterId) * 1000 + s.position;
+    };
+    for (const future of core.towns.filter((t) => t.presentTownId)) {
+      const start = core.towns.find((t) => t.id === future.presentTownId)!.georamaSectionId!;
+      for (const item of checklist.filter((i) => i.townId === future.id && i.sectionId))
+        expect(order(item.sectionId!), `${item.name} (${future.name})`).toBeGreaterThanOrEqual(
+          order(start),
+        );
     }
   });
 
