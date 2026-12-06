@@ -9,7 +9,7 @@ export const SITE_ORIGIN = "https://georamaworkshop.net";
  * Pages that are personal, or empty without saved data: kept out of search engines and the sitemap.
  * Paths without the deployment base and without a trailing slash.
  */
-export const NOINDEX = ["/settings", "/guides/view", "/404"];
+export const NOINDEX = ["/settings", "/guides/view", "/moving", "/404"];
 
 const trim = (pathname: string) => pathname.replace(/\/+$/, "") || "/";
 

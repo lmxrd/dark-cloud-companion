@@ -3,6 +3,7 @@ import "../styles/global.css";
 import { AppShell } from "@/components/AppShell";
 import { useTranslations } from "@/i18n";
 import { stripBase, withBase } from "@/lib/base";
+import { OLD_HOST } from "@/lib/moved";
 import { canonicalUrl, isIndexed, SITE_ORIGIN } from "@/lib/site";
 
 interface Props {
@@ -33,8 +34,9 @@ const site = {
   url: canonicalUrl("/"),
   description: t("seo.home"),
 };
-// Analytics only on the published site: dev, local previews and e2e builds send nothing.
-const analytics = Astro.site?.hostname === "lmxrd.github.io";
+// Analytics only on the published site (and the copy at its old address): dev, previews and e2e builds send nothing.
+const host = Astro.site?.hostname ?? "";
+const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
 ---
 
 <html lang="en">
@@ -90,7 +92,7 @@ const analytics = Astro.site?.hostname === "lmxrd.github.io";
     {
       analytics && (
         <noscript>
-          <img src="https://analytics.xlmx.eu/api/pixel?h=lmxrd.github.io" alt="" />
+          <img src={`https://analytics.xlmx.eu/api/pixel?h=${host}`} alt="" />
         </noscript>
       )
     }

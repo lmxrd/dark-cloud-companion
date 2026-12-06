@@ -28,6 +28,39 @@ export const en = {
     "How to use Georama Workshop: following guides, starting weapon plans, the planner, the database and your data.",
   "seo.about":
     "About Georama Workshop, an unofficial fan project for Dark Chronicle (Dark Cloud 2): credits, where the data comes from and your data.",
+  "moved.label": "The site has moved",
+  "moved.banner": "This site has moved to georamaworkshop.net. This copy gets no more updates.",
+  "moved.bannerLink": "Move your progress",
+  "moving.title": "Moving to the new address",
+  "moving.old.intro":
+    "Dark Chronicle Companion is now Georama Workshop and lives at georamaworkshop.net. This copy stays as it is and gets no more updates.",
+  "moving.new.intro":
+    "Georama Workshop used to be Dark Chronicle Companion at lmxrd.github.io. If you used it there, your progress is still in the browser you used, stored for the old address.",
+  "moving.why":
+    "A browser keeps what you save for one address only, so your progress, guides and settings do not come along by themselves. Bringing them takes a minute.",
+  "moving.save.title": "Save your progress to a file",
+  "moving.save.text":
+    "The file holds every profile with its progress, guides and settings. Nothing is removed here.",
+  "moving.save.profiles": "In the file: {names}",
+  "moving.save.button": "Save my progress",
+  "moving.save.done": "Saved as {file}. It is with your downloads.",
+  "moving.save.elsewhere":
+    "Open the old site in the browser you used it in, and choose Save my progress there.",
+  "moving.save.link": "Open the old site",
+  "moving.open.title": "Open the new site",
+  "moving.open.text": "Open this same page at the new address, in the browser you want to play in.",
+  "moving.open.link": "Open georamaworkshop.net",
+  "moving.open.here": "You are here. Use the browser you want to play in.",
+  "moving.load.title": "Load the file",
+  "moving.load.text": "Choose the file you saved. Its profiles are added to this browser.",
+  "moving.load.elsewhere": "There, choose Load my progress and pick the file you saved.",
+  "moving.load.button": "Load my progress",
+  "moving.load.dashboard": "Go to the dashboard",
+  "moving.installed.title": "Installed the app?",
+  "moving.installed.text":
+    "If you added the app to your home screen or installed it, remove it and install it again from the new address.",
+  "moving.old.keep":
+    "You can go on using this copy, but new features and fixes only come to the new address.",
   "notFound.title": "Page not found",
   "notFound.text": "There is nothing at this address. It may have moved, or the link may be wrong.",
   "notFound.home": "Go to the dashboard",
