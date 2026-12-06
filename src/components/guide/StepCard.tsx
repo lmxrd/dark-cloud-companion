@@ -210,7 +210,7 @@ export function StepCard({
             title={`${chapter.phase === "main" ? `${chapter.number}. ` : ""}${chapter.title}`}
           >
             {chapter.phase === "main" ? chapter.number : chapter.title}
-            {section && section.title !== step.title ? ` › ${section.title}` : ""}
+            {section && !step.title.endsWith(section.title) ? ` › ${section.title}` : ""}
           </Badge>
         )}
         {carriedFrom !== undefined && (

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { activeProfile, go, reload } from "./helpers";
+import { activeProfile, go, readState, reload } from "./helpers";
 
 test.describe("dashboard and progress", () => {
   test("a tick persists across reloads, and a finished step starts folded", async ({ page }) => {
@@ -61,7 +61,8 @@ test.describe("dashboard and progress", () => {
   test("by guide filters by chapter chip and folds a guide", async ({ page }) => {
     await go(page, "/");
     await page.getByRole("tab", { name: "By guide" }).click();
-    const linda = page.getByRole("checkbox", { name: /Brave Little Linda/ });
+    // (A photo of chapter 1 that is among the guide's first steps: the view shows a few at a time.)
+    const linda = page.getByRole("checkbox", { name: /Auto Book Reader/ });
     await expect(linda.first()).toBeVisible();
 
     await page.getByRole("button", { name: "Hide guide" }).click();
@@ -123,7 +124,9 @@ test.describe("dashboard and progress", () => {
     await expect(parasol).toHaveAttribute("href", /\/db\/photos\/parasol$/);
     await parasol.click();
     await expect(page.getByRole("heading", { level: 1, name: "Parasol" })).toBeVisible();
-    expect(Object.keys((await activeProfile(page)).checks)).toEqual([]);
+    // (Nothing is saved until something is ticked.)
+    const state = await readState(page);
+    expect(Object.keys(state?.profiles[state.activeProfile].checks ?? {})).toEqual([]);
   });
 
   test("the next chapter button and set-as-current work from the hero", async ({ page }) => {
