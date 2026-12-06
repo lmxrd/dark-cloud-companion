@@ -5,6 +5,7 @@ import { collectables } from "@/lib/db/data";
 import { MonsterClassPage } from "@/components/db/pages/MonsterPages";
 import { TickToggle } from "@/components/db/TickToggle";
 import { tick } from "@/lib/gamedata/ticks";
+
 export function getStaticPaths() {
   return collectables.monsterClasses.map((c) => ({ params: { class: c.id }, props: { cls: c } }));
 }
@@ -14,5 +15,10 @@ const { cls } = Astro.props;
 ---
 
 <Layout title={cls.name} description={t("seo.monsterClass", { name: cls.name })} page={cls.name}>
-  <MonsterClassPage cls={cls}><Fragment slot="actions"><TickToggle client:load tickId={tick.badge(cls.id)} label={t("monsters.badge")} /><TickToggle client:load tickId={tick.mastered(cls.id)} label={t("monsters.mastered")} /></Fragment></MonsterClassPage>
+  <MonsterClassPage cls={cls}>
+    <Fragment slot="actions">
+      <TickToggle client:load tickId={tick.badge(cls.id)} label={t("monsters.badge")} />
+      <TickToggle client:load tickId={tick.mastered(cls.id)} label={t("monsters.mastered")} />
+    </Fragment>
+  </MonsterClassPage>
 </Layout>

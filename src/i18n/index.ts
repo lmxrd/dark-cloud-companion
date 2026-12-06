@@ -11,14 +11,14 @@ export type Translate = (key: MessageKey, vars?: Record<string, string | number>
 
 const translators = new Map<Locale, Translate>();
 
-/**
- * The translate function for a locale. It is the same function on every call, so components can list
- * it as a memo or effect dependency without recomputing on every render.
- */
 /** `useTranslations` outside components (a class component, module code): it is not a hook. */
 export const getTranslations = (locale: Locale = defaultLocale): Translate =>
   useTranslations(locale);
 
+/**
+ * The translate function for a locale. It is the same function on every call, so components can list
+ * it as a memo or effect dependency without recomputing on every render.
+ */
 export function useTranslations(locale: Locale = defaultLocale): Translate {
   let t = translators.get(locale);
   if (!t) {

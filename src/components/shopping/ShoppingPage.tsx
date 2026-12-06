@@ -21,7 +21,7 @@ import {
   type ShoppingLine,
 } from "@/lib/shopping";
 import { addShoppingGoal, clearShopping, completeShoppingGoal, updateShopping } from "@/lib/store";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { useShopping } from "./useShopping";
 
 type Kind = ShoppingGoal["kind"];

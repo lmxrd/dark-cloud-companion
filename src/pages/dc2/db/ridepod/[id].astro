@@ -7,10 +7,16 @@ import { TickToggle } from "@/components/db/TickToggle";
 import { tick } from "@/lib/gamedata/ticks";
 import type { RidepodCore, RidepodPart } from "@/lib/gamedata/types";
 
+// Body parts and cores share the page: one of the two is given.
+interface Props {
+  part?: RidepodPart;
+  core?: RidepodCore;
+}
+
 export function getStaticPaths() {
   return [
-    ...ridepod.parts.map((p) => ({ params: { id: p.id }, props: { part: p as RidepodPart | undefined, core: undefined as RidepodCore | undefined } })),
-    ...ridepod.cores.map((c) => ({ params: { id: c.id }, props: { part: undefined, core: c } })),
+    ...ridepod.parts.map((part) => ({ params: { id: part.id }, props: { part } })),
+    ...ridepod.cores.map((core) => ({ params: { id: core.id }, props: { core } })),
   ];
 }
 
@@ -19,7 +25,7 @@ const { part, core } = Astro.props;
 const name = (part ?? core)!.name;
 ---
 
-<Layout title={name} description={t("seo.ridepodPart", { name: name })} page={name}>
+<Layout title={name} description={t("seo.ridepodPart", { name })} page={name}>
   {part && (
     <RidepodPartPage part={part}>
       <TickToggle slot="actions" client:load tickId={tick.ridepodPart(part.id)} label={t("db.owned")} />

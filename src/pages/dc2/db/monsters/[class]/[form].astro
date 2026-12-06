@@ -11,8 +11,16 @@ export function getStaticPaths() {
 
 const t = useTranslations();
 const { form } = Astro.props;
+const parents = [
+  { label: names.monsterClasses[form.classId], href: dbHref("monsterClass", form.classId) },
+];
 ---
 
-<Layout title={form.name} description={t("seo.monsterForm", { name: form.name })} page={form.name} parents={[{ label: names.monsterClasses[form.classId], href: dbHref("monsterClass", form.classId) }]}>
+<Layout
+  title={form.name}
+  description={t("seo.monsterForm", { name: form.name })}
+  page={form.name}
+  parents={parents}
+>
   <MonsterFormPage form={form} />
 </Layout>

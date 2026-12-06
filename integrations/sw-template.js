@@ -114,7 +114,7 @@ self.addEventListener("fetch", (event) => {
       // ignoreSearch: pages like /guides/view?id=… share one prerendered file. ignoreVary: some servers send
       // `Vary: Origin`, which would stop module scripts and fonts (CORS-mode requests) from matching precached copies.
       const opts = { ignoreSearch: true, ignoreVary: true };
-      // Pages may be cached with or without a trailing slash (see integrations/pwa.mjs): try both.
+      // Pages are cached with a trailing slash (integrations/pwa.ts); an address may come without: try both.
       const other = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : `${url.pathname}/`;
       const hit =
         (await cache.match(req, opts)) ??
