@@ -23,6 +23,10 @@ export const en = {
   "site.source": "Source code on GitHub",
   "seo.home":
     "Free companion for Dark Chronicle (Dark Cloud 2): chapter checklists, a weapon build-up planner and a database of every weapon, item and enemy. Works offline.",
+  "seo.overview":
+    "Your Dark Chronicle (Dark Cloud 2) playthrough at a glance: progress through every chapter, and what your weapon plans ask for against what the story pays.",
+  "seo.byGuide":
+    "Your Dark Chronicle (Dark Cloud 2) guides one at a time, step by step: the main walkthrough and the weapon plans you follow.",
   "seo.chapter":
     "Chapter {n} of Dark Chronicle (Dark Cloud 2), {name}, as a checklist: collectables, medals, floors and what can be missed.",
   "seo.guides":
@@ -31,6 +35,8 @@ export const en = {
     "Tools for Dark Chronicle (Dark Cloud 2): the weapon build planner, a shopping list and the synth sphere calculator.",
   "seo.planner":
     "Weapon build planner for Dark Chronicle (Dark Cloud 2): the best path from any weapon to any other, by least ABS, gilda or steps.",
+  "seo.editor":
+    "Write or edit your own Dark Chronicle (Dark Cloud 2) guide step by step, from scratch or from an existing one, with each weapon build's stats and costs worked out for you.",
   "seo.combine":
     "Fit several Dark Chronicle (Dark Cloud 2) weapon plans together, chapter by chapter, with the grinding you accept.",
   "seo.shopping":
