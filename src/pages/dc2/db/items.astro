@@ -9,7 +9,7 @@ const t = useTranslations();
 const rows = itemRows(t);
 ---
 
-<Layout title={t("items.title")} description={t("seo.items")}>
+<Layout title={t("seo.title.items")} description={t("seo.items")}>
   <PageHeader title={t("items.title")} />
   <ItemsList client:load rows={rows} />
 </Layout>

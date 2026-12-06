@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { itemDescription } from "@/lib/db/descriptions";
 import { useTranslations } from "@/i18n";
 import { items } from "@/lib/db/data";
 import { ItemPage } from "@/components/db/pages/ItemPage";
@@ -13,7 +14,7 @@ const t = useTranslations();
 const { item } = Astro.props;
 ---
 
-<Layout title={item.name} description={t("seo.item", { name: item.name })} page={item.name}>
+<Layout title={t("seo.title.item", { name: item.name })} description={itemDescription(item)} page={item.name}>
   <ItemPage item={item}>
     <AddToListButton slot="actions" client:load size="sm" goal={{ kind: "item", name: item.name }} />
   </ItemPage>

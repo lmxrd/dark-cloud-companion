@@ -8,7 +8,7 @@ import { placeRows } from "@/lib/db/lists";
 const t = useTranslations();
 ---
 
-<Layout title={t("nav.places")} description={t("seo.places")}>
+<Layout title={t("seo.title.places")} description={t("seo.places")}>
   <PageHeader title={t("nav.places")} description={t("db.intro.places")} />
   <PlacesPage client:load rows={placeRows()} />
 </Layout>

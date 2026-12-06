@@ -62,7 +62,19 @@ function DashboardInner({ path }: { path: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="sr-only">{t("nav.dashboard")}</h1>
+      {/* The page's heading for screen readers and search engines: the view the path names. */}
+      <h1 className="sr-only">
+        {view === "overview"
+          ? t("seo.title.overview")
+          : view === "byGuide"
+            ? t("dash.views.byGuide")
+            : viewChapter
+              ? t("seo.title.chapter", {
+                  n: chapterById.get(viewChapter)!.number,
+                  name: chapterById.get(viewChapter)!.title,
+                })
+              : t("seo.homeH1")}
+      </h1>
       <div className="flex items-center gap-1.5">
         <div
           role="tablist"

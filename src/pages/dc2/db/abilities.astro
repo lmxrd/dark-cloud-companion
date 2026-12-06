@@ -8,7 +8,7 @@ import { abilityRows } from "@/lib/db/lists";
 const t = useTranslations();
 ---
 
-<Layout title={t("nav.abilities")} description={t("seo.abilities")}>
+<Layout title={t("seo.title.abilities")} description={t("seo.abilities")}>
   <PageHeader title={t("nav.abilities")} description={t("db.intro.abilities")} />
   <AbilitiesPage rows={abilityRows()} />
 </Layout>

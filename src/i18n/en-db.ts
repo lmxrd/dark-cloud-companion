@@ -6,63 +6,127 @@ export const enDb = {
   "db.intro": "Everything in the game, linked together.",
 
   // Page descriptions for search engines and link previews
+  "seo.title.db": "Database: weapons, items, enemies and more",
+  "seo.title.weapons": "Weapon list and build-up chart",
+  "seo.title.items": "Item list",
+  "seo.title.bestiary": "Bestiary: every enemy",
+  "seo.title.monsters": "Monster transformations",
+  "seo.title.fishing": "Fishing: every fish and how to catch it",
+  "seo.title.shops": "Shops and what they sell",
+  "seo.title.people": "People: recruits and support skills",
+  "seo.title.abilities": "Weapon abilities",
+  "seo.title.places": "Towns, dungeons and floors",
+  "seo.title.georama": "Georama parts",
+  "seo.title.inventions": "Inventions and photo ideas",
+  "seo.title.trophies": "Trophies",
+  "seo.title.ridepod": "Ridepod parts and cores",
+  "seo.title.spheda": "Spheda courses and prizes",
+  "seo.title.weapon": "{name}: build-ups and stats",
+  "seo.title.item": "{name}: where to get it",
+  "seo.title.enemy": "{name}: weaknesses and drops",
+  "seo.title.dungeon": "{name}: floors, medals and enemies",
+  "seo.title.person": "{name}: how to recruit",
+  "seo.title.fish": "{name}: where to catch it",
+  "seo.title.ability": "{name} ability",
+  // Descriptions of single things, from their facts (src/lib/db/descriptions.ts).
+  "seo.d.sentence": "{name} in Dark Cloud 2 (Dark Chronicle): {facts}.",
+  "seo.d.bare": "{name} in Dark Cloud 2 (Dark Chronicle).",
+  "seo.d.and": "and",
+  "seo.d.andMore": "and more",
+  "seo.d.soldFor": "sold at {shop} for {price} {currency}",
+  "seo.d.sold": "sold at {shop}",
+  "seo.d.currency.gilda": "gilda",
+  "seo.d.currency.abs": "ABS",
+  "seo.d.currency.medals": "medals",
+  "seo.d.droppedBy": "dropped by {list}",
+  "seo.d.foundIn": "found in {list}",
+  "seo.d.rewardOn": "a reward on {list}",
+  "seo.d.invented": "made by inventing",
+  "seo.d.starting": "starting equipment",
+  "seo.d.weaponKind": "{owner}'s {type} (tier {tier}), Attack {base} to {max}",
+  "seo.d.type.wrench": "wrench",
+  "seo.d.type.club": "club",
+  "seo.d.type.gun": "gun",
+  "seo.d.type.sword": "sword",
+  "seo.d.type.armband": "armband",
+  "seo.d.beam": "beam",
+  "seo.d.grenade": "grenade",
+  "seo.d.magic": "magic",
+  "seo.d.builtFrom": "built up from {list}",
+  "seo.d.buildsInto": "builds up into {list}",
+  "seo.d.final": "a final weapon",
+  "seo.d.abilities": "abilities {list}",
+  "seo.d.usedIn": "used to invent {list}",
+  "seo.d.enemyStats": "HP {hp}, gives {abs} ABS and {gilda} gilda",
+  "seo.d.weakTo": "weak to {list}",
+  "seo.d.drops": "drops {list}",
+  "seo.d.on": "on {list}",
+  "seo.d.floorOf": "{dungeon}, chapter {chapter}",
+  "seo.d.chapter": "chapter {chapter}",
+  "seo.d.enemies": "enemies {list}",
+  "seo.d.timeMedal": "time medal under {time}",
+  "seo.d.goal": "medal goal: {goal}",
+  "seo.d.dungeonFloors": "dungeon of chapter {chapter} with {floors} floors",
+  "seo.d.bosses": "bosses {list}",
+  "seo.d.livesIn": "lives in {town}",
+  "seo.d.joins": "joins in chapter {chapter}",
+  "seo.d.skills": "support skills {list}",
+  "seo.d.inTown": "in {town}",
+  "seo.d.sells": "sells {list}",
+  "seo.title.chart": "Weapon build-up chart",
+  "seo.chart":
+    "The Dark Cloud 2 (Dark Chronicle) weapon build-up chart: every build-up tree for Max's wrenches, clubs and guns and Monica's swords and armbands, from the first weapon to the final ones, by tier.",
+  "chart.heading": "Weapon build-up chart",
+  "chart.about.heading": "About the build-up chart",
+  "chart.about.p1":
+    "Each tree shows how one kind of weapon builds up in Dark Cloud 2 (Dark Chronicle), tier by tier from left to right, up to the final weapons such as Chronicle 2 and Supernova. Select a weapon to see where it comes from and what it builds into, or open its page for the stats it needs.",
+  "chart.about.p2":
+    "Not sure which way to go? The weapon build guides lay out the whole road to each final weapon, and the planner finds the cheapest path from the weapon you have.",
   "seo.db":
-    "The Dark Chronicle (Dark Cloud 2) database: every weapon, item, enemy, monster, shop, person, fish, invention, Georama part, town, dungeon and floor, linked together.",
+    "The Dark Cloud 2 (Dark Chronicle) database: every weapon, item, enemy, monster, shop, person, fish, invention, Georama part, town, dungeon and floor, linked together.",
   "seo.weapons":
-    "Every weapon in Dark Chronicle (Dark Cloud 2): stats, build-up trees and where to get them, as a list or a build-up map.",
+    "Every weapon in Dark Cloud 2 (Dark Chronicle): stats, build-up trees and where to get them, as a list or a build-up map.",
   "seo.items":
-    "Every item in Dark Chronicle (Dark Cloud 2): what it does, where it comes from and what it is used for.",
+    "Every item in Dark Cloud 2 (Dark Chronicle): what it does, where it comes from and what it is used for.",
   "seo.bestiary":
-    "Every enemy in Dark Chronicle (Dark Cloud 2): stats, weaknesses, drops and where they appear.",
+    "Every enemy in Dark Cloud 2 (Dark Chronicle): stats, weaknesses, drops and where they appear.",
   "seo.monsters":
-    "Monica's monster transformations in Dark Chronicle (Dark Cloud 2): every class and form, with a badge and mastery tracker.",
+    "Monica's monster transformations in Dark Cloud 2 (Dark Chronicle): every class and form, with a badge and mastery tracker.",
   "seo.fishing":
-    "Fishing in Dark Chronicle (Dark Cloud 2): every fish, the tackle, breeding, the rod and the contests.",
+    "Fishing in Dark Cloud 2 (Dark Chronicle): every fish, the tackle, breeding, the rod and the contests.",
   "seo.shops":
-    "Every shop and seller in Dark Chronicle (Dark Cloud 2): what they sell and for how much.",
+    "Every shop and seller in Dark Cloud 2 (Dark Chronicle): what they sell and for how much.",
   "seo.people":
-    "The people of Dark Chronicle (Dark Cloud 2): support skills, how to recruit them and their trophies.",
+    "The people of Dark Cloud 2 (Dark Chronicle): support skills, how to recruit them and their trophies.",
   "seo.abilities":
-    "Every weapon ability in Dark Chronicle (Dark Cloud 2), with the weapons and coins that carry it.",
-  "seo.places": "Every town, dungeon and floor in Dark Chronicle (Dark Cloud 2).",
+    "Every weapon ability in Dark Cloud 2 (Dark Chronicle), with the weapons and coins that carry it.",
+  "seo.places": "Every town, dungeon and floor in Dark Cloud 2 (Dark Chronicle).",
   "seo.georama":
-    "Every Georama part in Dark Chronicle (Dark Cloud 2): materials, cost and where it is unlocked.",
+    "Every Georama part in Dark Cloud 2 (Dark Chronicle): materials, cost and where it is unlocked.",
   "seo.inventions":
-    "Every invention and photo idea in Dark Chronicle (Dark Cloud 2), with a tracker for the ones you have.",
-  "seo.trophies": "Every trophy in Dark Chronicle (Dark Cloud 2) and what it takes.",
+    "Every invention and photo idea in Dark Cloud 2 (Dark Chronicle), with a tracker for the ones you have.",
+  "seo.trophies": "Every trophy in Dark Cloud 2 (Dark Chronicle) and what it takes.",
   "seo.ridepod":
-    "Every Ridepod part and core in Dark Chronicle (Dark Cloud 2), with a tracker for the ones you have.",
+    "Every Ridepod part and core in Dark Cloud 2 (Dark Chronicle), with a tracker for the ones you have.",
   "seo.spheda":
-    "Spheda in Dark Chronicle (Dark Cloud 2): every course and prize, with a medal tracker.",
-  "seo.weapon":
-    "{name} in Dark Chronicle (Dark Cloud 2): stats, abilities, build-ups and where to get it.",
-  "seo.item":
-    "{name} in Dark Chronicle (Dark Cloud 2): what it does, where to get it and what it is used for.",
-  "seo.enemy":
-    "{name} in Dark Chronicle (Dark Cloud 2): stats, weaknesses, drops and where it appears.",
+    "Spheda in Dark Cloud 2 (Dark Chronicle): every course and prize, with a medal tracker.",
   "seo.monsterClass":
-    "{name}, a monster class in Dark Chronicle (Dark Cloud 2): its forms, how to unlock it and what each level gives.",
+    "{name}, a monster class in Dark Cloud 2 (Dark Chronicle): its forms, how to unlock it and what each level gives.",
   "seo.monsterForm":
-    "{name}, a monster form in Dark Chronicle (Dark Cloud 2): stats and evolution.",
-  "seo.fish": "{name} in Dark Chronicle (Dark Cloud 2): where to catch it and with what.",
-  "seo.shop": "{name} in Dark Chronicle (Dark Cloud 2): what it sells and for how much.",
+    "{name}, a monster form in Dark Cloud 2 (Dark Chronicle): stats and evolution.",
+  "seo.fish": "{name} in Dark Cloud 2 (Dark Chronicle): where to catch it and with what.",
   "seo.ability":
-    "{name}, a weapon ability in Dark Chronicle (Dark Cloud 2): what it does and the weapons and coins that carry it.",
+    "{name}, a weapon ability in Dark Cloud 2 (Dark Chronicle): what it does and the weapons and coins that carry it.",
   "seo.ridepodPart":
-    "{name}, a Ridepod part in Dark Chronicle (Dark Cloud 2): stats and how to get it.",
-  "seo.dungeon":
-    "{name} in Dark Chronicle (Dark Cloud 2): every floor with its enemies, medals and rewards.",
-  "seo.floor":
-    "{name} in Dark Chronicle (Dark Cloud 2): enemies, medals, items and rewards on this floor.",
+    "{name}, a Ridepod part in Dark Cloud 2 (Dark Chronicle): stats and how to get it.",
   "seo.town":
-    "{name} in Dark Chronicle (Dark Cloud 2): Georama goals, rewards and what is built there.",
-  "seo.person": "{name} in Dark Chronicle (Dark Cloud 2): recruiting, support skill and housing.",
+    "{name} in Dark Cloud 2 (Dark Chronicle): Georama goals, rewards and what is built there.",
   "seo.invention":
-    "{name}, an invention in Dark Chronicle (Dark Cloud 2): the photo ideas and materials it takes.",
+    "{name}, an invention in Dark Cloud 2 (Dark Chronicle): the photo ideas and materials it takes.",
   "seo.photo":
-    "{name}, a photo in Dark Chronicle (Dark Cloud 2): where to take it and the inventions that use it.",
+    "{name}, a photo in Dark Cloud 2 (Dark Chronicle): where to take it and the inventions that use it.",
   "seo.georamaPart":
-    "{name}, a Georama part in Dark Chronicle (Dark Cloud 2): materials, cost and where it is unlocked.",
+    "{name}, a Georama part in Dark Cloud 2 (Dark Chronicle): materials, cost and where it is unlocked.",
   "db.search": "Search {n} things: weapons, items, enemies, people…",
   "db.searchLabel": "Search the database",
   "db.noResults": "Nothing is called that.",

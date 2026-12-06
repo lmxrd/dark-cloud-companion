@@ -20,8 +20,8 @@ const profile = (id: string, name: string) =>
 
 const pages = [
   "/",
-  `/guides/view?id=${weaponGuide}`,
-  `/guides/view?id=${weaponGuide}&view=map`,
+  `/guides/${weaponGuide}`,
+  `/guides/${weaponGuide}?view=map`,
   "/overview",
   "/by-guide",
   "/chapters/3",

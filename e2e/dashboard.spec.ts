@@ -43,7 +43,7 @@ test.describe("dashboard and progress", () => {
       .getByLabel("Chapter", { exact: true })
       .selectOption({ label: "2. Resurrection of the Great Elder" });
     await expect(
-      page.getByRole("heading", { name: /Resurrection of the Great Elder/ }),
+      page.getByRole("heading", { name: /Resurrection of the Great Elder/, level: 2 }),
     ).toBeVisible();
     await expect(page.getByText("King Mardan").first()).toBeVisible();
   });
@@ -55,7 +55,7 @@ test.describe("dashboard and progress", () => {
     await strip.getByRole("button", { name: /Palace of Flowers/ }).click();
     await strip.getByRole("button", { name: /Open chapter/ }).click();
     await expect(page.getByLabel("Chapter", { exact: true })).toHaveValue(/.+/);
-    await expect(page.getByRole("heading", { name: /Palace of Flowers/ })).toBeAttached();
+    await expect(page.getByRole("heading", { name: /Palace of Flowers/, level: 2 })).toBeAttached();
   });
 
   test("by guide filters by chapter chip and folds a guide", async ({ page }) => {

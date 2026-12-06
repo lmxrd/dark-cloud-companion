@@ -31,7 +31,9 @@ test.describe("reference pages", () => {
   test("a chapter path opens that chapter", async ({ page }) => {
     await go(page, "/chapters/3");
     await expect(page).toHaveURL(/\/chapters\/3$/);
-    await expect(page.getByRole("heading", { name: /The Sage of the Stars/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /The Sage of the Stars/, level: 2 }),
+    ).toBeVisible();
   });
 });
 
@@ -196,7 +198,7 @@ test("the weapon map shows a type's tree and lights up a weapon's family", async
 });
 
 test("a weapon guide has a map and a detailed map", async ({ page }) => {
-  await go(page, `/guides/view?id=${builtinPlan("island-king/balanced").id}`);
+  await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
   const start = startWeapon("island-king/balanced");
   const views = page.getByRole("radiogroup", { name: "View" });
   await views.getByRole("radio", { name: "Map", exact: true }).click();

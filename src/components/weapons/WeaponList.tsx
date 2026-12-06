@@ -62,7 +62,7 @@ function useGuideWeapons(): Set<string> {
  * All weapons by owner and type, in build-up order by default. A table view compares the stats of
  * each type side by side; its column headers sort.
  */
-export function WeaponList() {
+export function WeaponList({ defaultView = "list" }: { defaultView?: "list" | "table" | "map" }) {
   const t = useTranslations();
   // Search, type, finals, sort, direction, view and stat level live in the query.
   const [q, setQ] = useQueryText("q");
@@ -71,7 +71,7 @@ export function WeaponList() {
   const finalsOnly = finals === "1";
   const [sort, setSort] = useQueryChoice<Sort>("sort", SORTS, "tier");
   const [dir, setDir] = useQueryChoice<SortDir>("dir", ["asc", "desc"], "asc");
-  const [view, setView] = useQueryChoice("view", ["list", "table", "map"], "list");
+  const [view, setView] = useQueryChoice("view", ["list", "table", "map"], defaultView);
   const [level, setLevel] = useQueryChoice("stats", ["max", "base"], "max");
   const inGuides = useGuideWeapons();
 

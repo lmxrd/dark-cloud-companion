@@ -1,6 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { useTranslations } from "@/i18n";
+import { floorDescription } from "@/lib/db/descriptions";
 import { floors } from "@/lib/db/data";
 import { FloorPage } from "@/components/db/pages/PlacePages";
 
@@ -8,10 +8,9 @@ export function getStaticPaths() {
   return floors.map((s) => ({ params: { id: s.id }, props: { section: s } }));
 }
 
-const t = useTranslations();
 const { section } = Astro.props;
 ---
 
-<Layout title={section.title} description={t("seo.floor", { name: section.title })} page={section.title}>
+<Layout title={section.title} description={floorDescription(section)} page={section.title}>
   <FloorPage section={section} />
 </Layout>

@@ -1,3 +1,4 @@
+import planIds from "@/data/plan-ids.json";
 import { GAME_PATH } from "./site";
 
 /**
@@ -24,5 +25,14 @@ export const stripRoot = (pathname: string) => strip(pathname, deployBase());
 /** A pathname as the app names its pages: without the deployment base and the game's path. */
 export const stripBase = (pathname: string) => strip(stripRoot(pathname), GAME_PATH);
 
-/** A guide's page, as the app names its pages ("/guides/view?id=…"). */
-export const guidePath = (id: string) => `/guides/view?id=${encodeURIComponent(id)}`;
+const catalogue = new Set<string>(planIds);
+
+/** Whether a guide is a built-in plan, which has a static page of its own (`/guides/<id>`). */
+export const hasGuidePage = (id: string) => catalogue.has(id);
+
+/**
+ * A guide's page, as the app names its pages: a built-in plan's own page ("/guides/island-king-42c60d"),
+ * the page for any other guide ("/guides/view?id=…").
+ */
+export const guidePath = (id: string) =>
+  catalogue.has(id) ? `/guides/${id}` : `/guides/view?id=${encodeURIComponent(id)}`;

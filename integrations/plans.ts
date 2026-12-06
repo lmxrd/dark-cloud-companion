@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PLANS_OUT = join(ROOT, "src/data/plans.json");
+/** Just the plans' ids, small enough for any page to know which guides have a page of their own. */
+const IDS_OUT = join(ROOT, "src/data/plan-ids.json");
 /** The committed plans, one JSON file per plan. */
 export const PLANS_DIR = join(ROOT, "data/generated/plans");
 
@@ -37,9 +39,17 @@ export function assemblePlans(log: (m: string) => void = console.log): void {
   );
   const versions = Object.fromEntries(guides.map((g) => [g.id, planVersion(g)]));
   const json = JSON.stringify({ guides, variants, versions }, null, 2) + "\n";
-  if (existsSync(PLANS_OUT) && readFileSync(PLANS_OUT, "utf8") === json) return;
+  const ids = JSON.stringify(guides.map((g) => g.id)) + "\n";
+  if (
+    existsSync(PLANS_OUT) &&
+    readFileSync(PLANS_OUT, "utf8") === json &&
+    existsSync(IDS_OUT) &&
+    readFileSync(IDS_OUT, "utf8") === ids
+  )
+    return;
   mkdirSync(dirname(PLANS_OUT), { recursive: true });
   writeFileSync(PLANS_OUT, json);
+  writeFileSync(IDS_OUT, ids);
   log(`predefined plans: ${guides.length} assembled into src/data/plans.json`);
 }
 

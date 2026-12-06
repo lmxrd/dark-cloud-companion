@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { enemyDescription } from "@/lib/db/descriptions";
 import { useTranslations } from "@/i18n";
 import { enemies } from "@/lib/db/data";
 import { EnemyPage } from "@/components/db/pages/EnemyPage";
@@ -12,6 +13,6 @@ const t = useTranslations();
 const { enemy } = Astro.props;
 ---
 
-<Layout title={enemy.name} description={t("seo.enemy", { name: enemy.name })} page={enemy.name}>
+<Layout title={t("seo.title.enemy", { name: enemy.name })} description={enemyDescription(enemy)} page={enemy.name}>
   <EnemyPage enemy={enemy} />
 </Layout>

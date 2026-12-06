@@ -14,7 +14,7 @@ const t = useTranslations();
 ---
 
 <Layout
-  title={`${t("dash.chapterNumber", { n: id })}: ${title}`}
+  title={t("seo.title.chapter", { n: id, name: title })}
   description={t("seo.chapter", { n: id, name: title })}
 >
   <Dashboard client:load path={`/chapters/${id}`} />

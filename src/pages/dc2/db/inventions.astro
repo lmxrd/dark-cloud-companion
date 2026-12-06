@@ -8,7 +8,7 @@ import { inventionRows, photoRows } from "@/lib/db/lists";
 const t = useTranslations();
 ---
 
-<Layout title={t("nav.inventions")} description={t("seo.inventions")}>
+<Layout title={t("seo.title.inventions")} description={t("seo.inventions")}>
   <PageHeader title={t("nav.inventions")} description={t("db.intro.inventions")} />
   <InventionsPage client:load inventions={inventionRows()} photos={photoRows()} />
 </Layout>

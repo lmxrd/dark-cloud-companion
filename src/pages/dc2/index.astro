@@ -1,8 +1,22 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { Dashboard } from "@/components/dashboard/Dashboard";
+import PageAbout from "@/components/seo/PageAbout.astro";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
 ---
 
 <Layout>
   <Dashboard client:load path="/" />
+  <PageAbout
+    heading={t("about.home.heading")}
+    paragraphs={[t("about.home.p1"), t("about.home.p2")]}
+    links={[
+      { label: t("about.links.guides"), href: "/guides" },
+      { label: t("about.links.planner"), href: "/tools/planner" },
+      { label: t("about.links.chart"), href: "/db/weapons/build-up-chart" },
+      { label: t("about.links.db"), href: "/db" },
+    ]}
+  />
 </Layout>

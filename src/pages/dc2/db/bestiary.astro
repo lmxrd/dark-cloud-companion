@@ -12,7 +12,7 @@ const dungeons = [...core.dungeons]
   .map((d) => ({ id: d.id, name: d.name }));
 ---
 
-<Layout title={t("bestiary.title")} description={t("seo.bestiary")}>
+<Layout title={t("seo.title.bestiary")} description={t("seo.bestiary")}>
   <PageHeader title={t("bestiary.title")} description={t("bestiary.intro")} />
   <BestiaryPage client:load rows={enemyRows()} dungeons={dungeons} />
 </Layout>

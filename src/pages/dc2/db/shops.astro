@@ -10,7 +10,7 @@ const t = useTranslations();
 const towns = core.towns.map((x) => ({ id: x.id, name: x.name }));
 ---
 
-<Layout title={t("shops.title")} description={t("seo.shops")}>
+<Layout title={t("seo.title.shops")} description={t("seo.shops")}>
   <PageHeader title={t("shops.title")} description={t("shops.intro")} />
   <ShopsPage client:load rows={shopRows()} towns={towns} />
 </Layout>

@@ -25,7 +25,7 @@ const pages = [
   "/db/trophies",
   "/db/weapons?view=table",
   "/db/weapons?type=sword&view=map",
-  `/guides/view?id=${builtinPlan("island-king/balanced").id}&view=detailed`,
+  `/guides/${builtinPlan("island-king/balanced").id}?view=detailed`,
   "/db/items/treasure-chest-key",
   "/db/bestiary/arthur",
   "/db/floors/frightening-forest",
