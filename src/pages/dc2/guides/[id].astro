@@ -1,0 +1,46 @@
+---
+// A built-in weapon plan's own page: rendered on the server, so search engines read its steps, and
+// interactive once loaded (Start this plan, the map views). Other guides are at /guides/view?id=.
+import Layout from "@/layouts/Layout.astro";
+import { GuideViewPage } from "@/components/guides/GuideViewPage";
+import { useTranslations } from "@/i18n";
+import { weaponGuides } from "@/lib/guide/builtin";
+import { planSummary } from "@/lib/guide/seo";
+import { num } from "@/lib/format";
+
+export function getStaticPaths() {
+  return weaponGuides.map((g) => ({ params: { id: g.id }, props: { guide: g } }));
+}
+
+const t = useTranslations();
+const { guide } = Astro.props;
+const s = planSummary(guide);
+const kind = s?.kind ? t(`guides.kind.${s.kind}` as const) : undefined;
+const how = s?.kind ? t(`seo.plan.${s.kind}` as const) : "";
+const title = s && kind ? t("seo.planTitle", { weapon: s.weapon, kind }) : guide.title;
+const facts = s && {
+  weapon: s.weapon,
+  how,
+  start: s.start,
+  n: s.weapons.length - 1,
+  chapter: s.doneBy ?? "",
+  abs: num(s.abs),
+  gilda: num(s.gilda),
+};
+const description = facts
+  ? t(s.doneBy ? "seo.plan" : "seo.planAnytime", facts)
+  : guide.description;
+const intro =
+  s &&
+  t("seo.planIntro", {
+    weapon: s.weapon,
+    character: t(`seo.character.${s.character}` as const),
+    start: s.start,
+    route: s.weapons.join(" → "),
+    kind: s.kind ? t(`seo.planIntro.${s.kind}` as const) : "",
+  });
+---
+
+<Layout title={title} description={description} page={title}>
+  <GuideViewPage client:load id={guide.id} heading={title} intro={intro} />
+</Layout>

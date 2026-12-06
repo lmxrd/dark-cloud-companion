@@ -6,11 +6,11 @@ export const en = {
   "app.short": "Georama Workshop",
   "app.tagline": "Dark Chronicle",
   // The game the pages are about, as page titles and descriptions name it (both regions' titles).
-  "app.game": "Dark Chronicle (Dark Cloud 2)",
-  "seo.homeTitle": "Dark Chronicle (Dark Cloud 2) companion",
+  "app.game": "Dark Cloud 2 (Dark Chronicle)",
+  "seo.homeTitle": "Dark Cloud 2 companion app: checklists, weapon build guides and database",
   "seo.siteTitle": "Game companions: checklists, planners and databases",
   "seo.site":
-    "Georama Workshop: free, unofficial game companions that work offline. For Dark Chronicle (Dark Cloud 2): chapter checklists, a weapon build planner and a full database.",
+    "Georama Workshop: free, unofficial game companions that work offline. For Dark Cloud 2 (Dark Chronicle): chapter checklists, a weapon build planner and a full database.",
   "site.intro":
     "Free companions for playing through a game: checklists, planners and a database, on your phone next to the console. They work offline, and what you track stays in your browser.",
   "site.dc2.name": "Dark Chronicle",
@@ -22,31 +22,82 @@ export const en = {
     "An unofficial fan project, not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The games, their names and their artwork belong to their owners.",
   "site.source": "Source code on GitHub",
   "seo.home":
-    "Free companion for Dark Chronicle (Dark Cloud 2): chapter checklists, a weapon build-up planner and a database of every weapon, item and enemy. Works offline.",
+    "Free companion for Dark Cloud 2 (Dark Chronicle): chapter checklists, a weapon build-up planner and a database of every weapon, item and enemy. Works offline.",
   "seo.overview":
-    "Your Dark Chronicle (Dark Cloud 2) playthrough at a glance: progress through every chapter, and what your weapon plans ask for against what the story pays.",
+    "Your Dark Cloud 2 (Dark Chronicle) playthrough at a glance: progress through every chapter, and what your weapon plans ask for against what the story pays.",
   "seo.byGuide":
-    "Your Dark Chronicle (Dark Cloud 2) guides one at a time, step by step: the main walkthrough and the weapon plans you follow.",
+    "Your Dark Cloud 2 (Dark Chronicle) guides one at a time, step by step: the main walkthrough and the weapon plans you follow.",
   "seo.chapter":
-    "Chapter {n} of Dark Chronicle (Dark Cloud 2), {name}, as a checklist: collectables, medals, floors and what can be missed.",
+    "Chapter {n} of Dark Cloud 2 (Dark Chronicle), {name}, as a checklist: collectables, medals, floors and what can be missed.",
   "seo.guides":
-    "Weapon build guides for Dark Chronicle (Dark Cloud 2): a step-by-step plan for every final weapon, the main walkthrough and your own guides.",
+    "Weapon build guides for Dark Cloud 2 (Dark Chronicle): a step-by-step plan for every final weapon, the main walkthrough and your own guides.",
   "seo.tools":
-    "Tools for Dark Chronicle (Dark Cloud 2): the weapon build planner, a shopping list and the synth sphere calculator.",
+    "Tools for Dark Cloud 2 (Dark Chronicle): the weapon build planner, a shopping list and the synth sphere calculator.",
   "seo.planner":
-    "Weapon build planner for Dark Chronicle (Dark Cloud 2): the best path from any weapon to any other, by least ABS, gilda or steps.",
+    "Weapon build planner for Dark Cloud 2 (Dark Chronicle): the best path from any weapon to any other, by least ABS, gilda or steps.",
   "seo.editor":
-    "Write or edit your own Dark Chronicle (Dark Cloud 2) guide step by step, from scratch or from an existing one, with each weapon build's stats and costs worked out for you.",
+    "Write or edit your own Dark Cloud 2 (Dark Chronicle) guide step by step, from scratch or from an existing one, with each weapon build's stats and costs worked out for you.",
   "seo.combine":
-    "Fit several Dark Chronicle (Dark Cloud 2) weapon plans together, chapter by chapter, with the grinding you accept.",
+    "Fit several Dark Cloud 2 (Dark Chronicle) weapon plans together, chapter by chapter, with the grinding you accept.",
   "seo.shopping":
-    "Shopping list for Dark Chronicle (Dark Cloud 2): add inventions, Georama parts, build steps or items and see what to buy at each shop.",
+    "Shopping list for Dark Cloud 2 (Dark Chronicle): add inventions, Georama parts, build steps or items and see what to buy at each shop.",
   "seo.spheres":
-    "Synth sphere calculator for Dark Chronicle (Dark Cloud 2): what a spectrumized weapon or a filled sphere passes on.",
+    "Synth sphere calculator for Dark Cloud 2 (Dark Chronicle): what a spectrumized weapon or a filled sphere passes on.",
   "seo.help":
     "How to use Georama Workshop: following guides, starting weapon plans, the planner, the database and your data.",
+  "seo.planTitle": "{weapon} build guide ({kind})",
+  "seo.plan":
+    "Step-by-step {weapon} build guide for Dark Cloud 2 (Dark Chronicle), {how}: from {start} in {n} build-ups, done by chapter {chapter}, with about {abs} ABS and {gilda} gilda.",
+  "seo.planAnytime":
+    "Step-by-step {weapon} build guide for Dark Cloud 2 (Dark Chronicle), {how}: from {start} in {n} build-ups, with about {abs} ABS and {gilda} gilda.",
+  "seo.plan.balanced": "following the story with what it pays",
+  "seo.plan.earliest": "as strong as possible as early as possible",
+  "seo.plan.gildaMax": "with the least grinding, for a finished game",
+  "seo.planIntro":
+    "How to build {weapon}, {character}'s weapon, in Dark Cloud 2 (Dark Chronicle): every level, synth sphere and build-up from {start}, on the route {route}. {kind} Start it to tick it off as you play.",
+  "seo.planIntro.balanced": "This plan follows the story, with the ABS and gilda it pays.",
+  "seo.planIntro.earliest":
+    "This plan makes the weapon as strong as it can be at every point of the story, with extra grinding early on.",
+  "seo.planIntro.gildaMax":
+    "This plan takes the least grinding and buys what it can, for a finished game.",
+  "seo.character.max": "Max",
+  "seo.character.monica": "Monica",
+  "seo.title.chapter": "Chapter {n} walkthrough: {name}",
+  "seo.title.guides": "Weapon build guides",
+  "seo.title.tools": "Tools: build planner, shopping list and sphere calculator",
+  "seo.title.planner": "Weapon build-up planner",
+  "seo.title.editor": "Build guide editor",
+  "seo.title.combine": "Combine weapon build plans",
+  "seo.title.spheres": "Synth sphere calculator",
+  "seo.title.overview": "Progress overview",
+  "seo.homeH1": "Dark Cloud 2 (Dark Chronicle) companion",
+  // What a page is for, at its foot (components/seo/PageAbout.astro).
+  "about.home.heading": "About this Dark Cloud 2 companion",
+  "about.home.p1":
+    "Georama Workshop is a free, unofficial companion app for Dark Cloud 2, known as Dark Chronicle in Europe and Japan. Tick off each chapter's collectables, Georama goals, photos, inventions and medals, follow step-by-step weapon build guides for Max's and Monica's final weapons, plan your own build-ups and look anything up in the database of every weapon, item, enemy and floor.",
+  "about.home.p2":
+    "It works offline on your phone next to the console, and your progress stays in your browser: no account needed.",
+  "about.planner.heading": "About the weapon build-up planner",
+  "about.planner.p1":
+    "The planner finds the cheapest way to build any weapon in Dark Cloud 2 (Dark Chronicle): the weapons to build up through, how far to level each one and which synth spheres to make, by the least ABS, gilda or steps.",
+  "about.planner.p2":
+    "With Follow the story, every step is placed in the earliest chapter it can be done, within the ABS and gilda the story has given by then. Save the result as a guide and tick it off as you play.",
+  "about.editor.heading": "About the build guide editor",
+  "about.editor.p1":
+    "Write your own Dark Cloud 2 (Dark Chronicle) weapon build guide step by step, from scratch or from one of the built-in plans. Each step's stats, synth spheres, ABS and gilda are worked out for you, and anything that would not work in the game is pointed out.",
+  "about.combine.heading": "About combining weapon plans",
+  "about.combine.p1":
+    "Building Max's and Monica's weapons at the same time? This fits two or more Dark Cloud 2 (Dark Chronicle) weapon plans together chapter by chapter, within the ABS and gilda the story pays and the grinding you accept.",
+  "about.shopping.heading": "About the shopping list",
+  "about.shopping.p1":
+    "Add the inventions, Georama parts, weapon build steps and items you want in Dark Cloud 2 (Dark Chronicle), and the list shows what to buy at each shop and what has to be found or dropped instead.",
+  "about.links.guides": "Weapon build guides",
+  "about.links.planner": "Build-up planner",
+  "about.links.chart": "Weapon build-up chart",
+  "about.links.db": "Database",
+  "about.links.shopping": "Shopping list",
   "seo.about":
-    "About Georama Workshop, an unofficial fan project for Dark Chronicle (Dark Cloud 2): credits, where the data comes from and your data.",
+    "About Georama Workshop, an unofficial fan project for Dark Cloud 2 (Dark Chronicle): credits, where the data comes from and your data.",
   "moved.label": "The site has moved",
   "moved.banner": "This site has moved to georamaworkshop.net. This copy gets no more updates.",
   "moved.bannerLink": "Move your progress",

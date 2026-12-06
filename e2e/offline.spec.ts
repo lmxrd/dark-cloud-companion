@@ -20,7 +20,9 @@ test("the app works offline after the first visit", async ({ page, context }) =>
   await go(page, "/");
   await context.setOffline(true);
   await reload(page);
-  await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Dark Cloud 2 (Dark Chronicle) companion", exact: true }),
+  ).toBeVisible();
   await go(page, "/guides");
   await expect(page.getByRole("heading", { name: "Guides", exact: true })).toBeVisible();
   await go(page, "/db/weapons/poison-wrench");

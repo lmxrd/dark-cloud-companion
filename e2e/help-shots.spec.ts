@@ -31,7 +31,7 @@ const shots: Shot[] = [
   },
   {
     name: "plan",
-    path: () => `/guides/view?id=${builtinPlan("island-king/balanced").id}`,
+    path: () => `/guides/${builtinPlan("island-king/balanced").id}`,
     from: (page) => page.locator("main"),
   },
 ];

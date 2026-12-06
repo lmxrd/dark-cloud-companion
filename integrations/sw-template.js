@@ -1,6 +1,6 @@
 const VERSION = "__VERSION__";
 const CACHE = `dcc-${VERSION}`;
-/** Pages of single database things, cached when opened or on request ("Save all for offline"). */
+/** Pages of single database things and built-in plans, cached when opened or on request ("Save all for offline"). */
 const PAGES_CACHE = `dcc-pages-${VERSION}`;
 const URLS = __URLS__;
 const PAGES = __PAGES__;

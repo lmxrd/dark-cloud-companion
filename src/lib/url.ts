@@ -9,6 +9,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
+/** Fired on the window when `navigate` moves to another URL (not for Back/Forward: that is `popstate`). */
+export const NAVIGATE_EVENT = "dcc:navigate";
 const notify = () => listeners.forEach((l) => l());
 if (typeof window !== "undefined") window.addEventListener("popstate", notify);
 
@@ -29,6 +31,7 @@ export function navigate(href: string | URL, { replace = false } = {}) {
   if (replace) history.replaceState(history.state, "", url);
   else history.pushState(null, "", url);
   notify();
+  window.dispatchEvent(new Event(NAVIGATE_EVENT));
 }
 
 /** Sets query parameters; `null`, `undefined` and `""` remove one. */
@@ -69,6 +72,16 @@ export function useQueryParam(key: string): string {
     () => new URLSearchParams(location.search).get(key) ?? "",
     () => "",
   );
+}
+
+/**
+ * Keeps the browser tab's title on the page shown when a tab changes the path without loading a page
+ * (the server rendered the title of the page first loaded). `title` is the full title (`pageTitle`).
+ */
+export function usePageTitle(title: string) {
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 }
 
 /** Reads a query parameter once, for client-only islands (they never render on the server). */

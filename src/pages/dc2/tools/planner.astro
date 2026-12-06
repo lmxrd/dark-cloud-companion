@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import PageAbout from "@/components/seo/PageAbout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { PlannerPage } from "@/components/planner/PlannerPage";
 import { useTranslations } from "@/i18n";
@@ -7,7 +8,8 @@ import { useTranslations } from "@/i18n";
 const t = useTranslations();
 ---
 
-<Layout title={t("planner.title")} description={t("seo.planner")}>
-  <PageHeader title={t("planner.title")} />
+<Layout title={t("seo.title.planner")} description={t("seo.planner")}>
+  <PageHeader title={t("seo.title.planner")} />
   <PlannerPage client:only="react" />
+  <PageAbout heading={t("about.planner.heading")} paragraphs={[t("about.planner.p1"), t("about.planner.p2")]} links={[{ label: t("about.links.guides"), href: "/guides" }, { label: t("about.links.chart"), href: "/db/weapons/build-up-chart" }]} />
 </Layout>

@@ -159,7 +159,7 @@ test.describe("a profile saved by the first release", () => {
     // The new version is the built-in plan, to start alongside.
     await page.getByRole("link", { name: "See the new version" }).click();
     await expect(page.getByRole("button", { name: "Start this plan" })).toBeVisible();
-    expect(new URL(page.url()).searchParams.get("id")).toBe(builtinPlan("island-king/balanced").id);
+    await expect(page).toHaveURL(new RegExp(`/guides/${builtinPlan("island-king/balanced").id}$`));
     // Loading again copies nothing more.
     await go(page, "/guides");
     expect((await activeProfile(page)).guides).toHaveLength(1);

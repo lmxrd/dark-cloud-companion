@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { builtinPlan, startWeapon } from "./plans";
-import { go, reload, targetPicker } from "./helpers";
+import { basePath, go, reload, targetPicker } from "./helpers";
 
 test.describe("reference pages", () => {
   test("items can be filtered by buyable / found-only", async ({ page }) => {
@@ -31,7 +31,9 @@ test.describe("reference pages", () => {
   test("a chapter path opens that chapter", async ({ page }) => {
     await go(page, "/chapters/3");
     await expect(page).toHaveURL(/\/chapters\/3$/);
-    await expect(page.getByRole("heading", { name: /The Sage of the Stars/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /The Sage of the Stars/, level: 2 }),
+    ).toBeVisible();
   });
 });
 
@@ -180,13 +182,13 @@ test("the synth sphere calculator shows what a filled sphere passes on", async (
 });
 
 test("the weapon map shows a type's tree and lights up a weapon's family", async ({ page }) => {
-  await go(page, "/db/weapons?type=sword&view=map");
+  await go(page, "/db/weapons/build-up-chart?type=sword");
   const map = page.getByRole("group", { name: "Monica · Swords" });
   const card = map.getByRole("link", { name: /^Chronicle Sword/ });
   await expect(card).toContainText("At 111/152");
   await card.click();
   // The first tap lights up its family; the page stays.
-  await expect(page).toHaveURL(/view=map/);
+  await expect(page).toHaveURL(/build-up-chart\?type=sword$/);
   await expect(page.getByRole("button", { name: "Show all" })).toBeVisible();
   await card.click();
   await expect(page.getByRole("heading", { name: "Chronicle Sword", level: 1 })).toBeVisible();
@@ -195,8 +197,58 @@ test("the weapon map shows a type's tree and lights up a weapon's family", async
   await expect(page.getByRole("link", { name: /^Ruler's Sword/ })).toBeVisible();
 });
 
+test("the weapon list's views lead to the build-up chart and back, keeping the filters", async ({
+  page,
+}) => {
+  await go(page, "/db/weapons?type=sword");
+  const views = page.getByRole("radiogroup", { name: "Compare" });
+  await views.getByRole("radio", { name: "Map" }).click();
+  await expect(page).toHaveURL(/\/db\/weapons\/build-up-chart\?type=sword$/);
+  await expect(
+    page.getByRole("heading", { name: "Weapon build-up chart", level: 1 }),
+  ).toBeVisible();
+  await page
+    .getByRole("radiogroup", { name: "Compare" })
+    .getByRole("radio", { name: "Table" })
+    .click();
+  await expect(page).toHaveURL(/\/db\/weapons\?type=sword&view=table$/);
+  await expect(page.getByRole("heading", { name: "Weapons", level: 1 })).toBeVisible();
+  // The list's old map address is the chart's page now.
+  await page.goto(`${basePath}/db/weapons?view=map&type=gun`);
+  await expect(page).toHaveURL(/\/db\/weapons\/build-up-chart\?type=gun$/);
+});
+
+test("the text about a page goes when a tab moves to another page", async ({ page }) => {
+  await go(page, "/tools/planner");
+  const about = page.getByRole("heading", { name: "About the weapon build-up planner" });
+  await expect(about).toBeVisible();
+  await page.getByRole("tab", { name: "Combine" }).click();
+  await expect(page).toHaveURL(/\/tools\/planner\/combine$/);
+  await expect(about).toBeHidden();
+  await page.goBack();
+  await expect(about).toBeVisible();
+});
+
+test("the browser tab's title follows tabs that change the page without loading it", async ({
+  page,
+}) => {
+  const suffix = " · Dark Cloud 2 (Dark Chronicle) · Georama Workshop";
+  await go(page, "/tools/planner");
+  await expect(page).toHaveTitle(`Weapon build-up planner${suffix}`);
+  await page.getByRole("tab", { name: "Combine" }).click();
+  await expect(page).toHaveTitle(`Combine weapon build plans${suffix}`);
+  await page.goBack();
+  await expect(page).toHaveTitle(`Weapon build-up planner${suffix}`);
+
+  await go(page, "/");
+  await page.getByRole("tab", { name: "Overview" }).click();
+  await expect(page).toHaveTitle(`Progress overview${suffix}`);
+  await page.goBack();
+  await expect(page).toHaveTitle(/^Dark Cloud 2 companion app/);
+});
+
 test("a weapon guide has a map and a detailed map", async ({ page }) => {
-  await go(page, `/guides/view?id=${builtinPlan("island-king/balanced").id}`);
+  await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
   const start = startWeapon("island-king/balanced");
   const views = page.getByRole("radiogroup", { name: "View" });
   await views.getByRole("radio", { name: "Map", exact: true }).click();

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import {
   activeProfile,
+  basePath,
   go,
   reload,
   startPicker,
@@ -93,12 +94,24 @@ test.describe("guides, planner and editor", () => {
     ).toBe(true);
   });
 
+  test("a built-in plan's old address leads to its own page, keeping the view", async ({
+    page,
+  }) => {
+    await page.goto(`${basePath}/guides/view?id=${islandKing.id}&view=map`);
+    await expect(page).toHaveURL(new RegExp(`${basePath}/guides/${islandKing.id}\\?view=map$`));
+    await expect(
+      page.getByRole("heading", { name: "Island King build guide (Balanced)", level: 1 }),
+    ).toBeVisible();
+  });
+
   test("a built-in plan is read-only and starting it makes a guide of your own", async ({
     page,
   }) => {
     await go(page, "/guides");
     await page.getByRole("link", { name: islandKing.title, exact: true }).click();
-    await expect(page.getByRole("heading", { name: islandKing.title, level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Island King build guide (Balanced)", level: 1 }),
+    ).toBeVisible();
     // The plan itself can't be ticked, switched on or duplicated.
     await expect(page.getByRole("checkbox")).toHaveCount(0);
     await expect(page.getByRole("switch")).toHaveCount(0);
@@ -122,7 +135,7 @@ test.describe("guides, planner and editor", () => {
     await expect(page.getByText("A newer version of this plan is available.")).toHaveCount(0);
 
     // Starting the plan again makes a second, numbered copy.
-    await go(page, `/guides/view?id=${islandKing.id}`);
+    await go(page, `/guides/${islandKing.id}`);
     await page.getByRole("button", { name: "Start this plan" }).click();
     await expect(
       page.getByRole("heading", { name: `${islandKing.title} (2)`, level: 1 }),
@@ -326,7 +339,9 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(row.getByRole("link", { name: /Gilda max/ })).toBeVisible();
     await expect(row.getByRole("link", { name: /Earliest/ })).toBeVisible();
     await row.getByRole("link", { name: /Balanced/ }).click();
-    await expect(page.getByRole("heading", { name: islandKing.title, level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Island King build guide (Balanced)", level: 1 }),
+    ).toBeVisible();
     // Each stage says when to do it, and a build-up lists the enemies it needs defeated first.
     await expect(page.getByText(/^Do this after .+ \(chapter \d\)$/).first()).toBeVisible();
     const { weapon, enemies } = firstKills("island-king/balanced");
@@ -355,7 +370,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   }) => {
     const flamingo = builtinPlan("flamingo/balanced");
     for (const plan of [islandKing, flamingo]) {
-      await go(page, `/guides/view?id=${plan.id}`);
+      await go(page, `/guides/${plan.id}`);
       await page.getByRole("button", { name: "Start this plan" }).click();
       await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
     }

@@ -1,6 +1,7 @@
 // Minimal offline support: after the build, write a service worker that precaches every output file
-// except the pages of single database things (`/db/<kind>/<id>`, about 1,500 of them): those are
-// cached when first opened, or all at once from Settings ("Save all for offline").
+// except the pages of single database things (`/db/<kind>/<id>`, about 1,500 of them) and of the
+// built-in plans (`/guides/<id>`, large: every step rendered): those are cached when first opened, or
+// all at once from Settings ("Save all for offline").
 import type { AstroIntegration } from "astro";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -31,8 +32,10 @@ function dropUnusedWasm(dir: string) {
 
 /** Files the app never fetches: og.png is for link previews and robots.txt for crawlers. */
 const NOT_CACHED = ["sw.js", "og.png", "robots.txt"];
-/** Pages of single database things, of any game (`dc2/db/<kind>/<id>`). */
-const isLazyPage = (file: string) => /^[^/]+\/db\/[^/]+\/.+\/index\.html$/.test(file);
+/** Pages of single database things and of built-in plans, of any game (`dc2/db/<kind>/<id>`, `dc2/guides/<id>`). */
+const isLazyPage = (file: string) =>
+  /^[^/]+\/db\/[^/]+\/.+\/index\.html$/.test(file) ||
+  /^[^/]+\/guides\/(?!view\/)[^/]+\/index\.html$/.test(file);
 
 /**
  * @param options.home The path of the page shown when a page is opened offline that is not saved ("/dc2").

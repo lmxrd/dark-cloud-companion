@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { personDescription } from "@/lib/db/descriptions";
 import { useTranslations } from "@/i18n";
 import { byId, misc } from "@/lib/db/data";
 import { PersonPage } from "@/components/db/pages/MorePages";
@@ -14,7 +15,7 @@ const t = useTranslations();
 const { npc } = Astro.props;
 ---
 
-<Layout title={npc.name} description={t("seo.person", { name: npc.name })} page={npc.name}>
+<Layout title={t("seo.title.person", { name: npc.name })} description={personDescription(npc)} page={npc.name}>
   <PersonPage npc={npc}>
     {
       byId.recruit.has(npc.id) && (

@@ -12,6 +12,6 @@ const t = useTranslations();
 const { fish } = Astro.props;
 ---
 
-<Layout title={fish.name} description={t("seo.fish", { name: fish.name })} page={fish.name}>
+<Layout title={t("seo.title.fish", { name: fish.name })} description={t("seo.fish", { name: fish.name })} page={fish.name}>
   <FishPage fish={fish} />
 </Layout>

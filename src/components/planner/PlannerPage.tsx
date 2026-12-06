@@ -4,7 +4,8 @@ import { $draft } from "@/lib/guide/draft";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { clearPlannerInputs } from "@/lib/store";
 import { stripBase, withBase } from "@/lib/base";
-import { navigate, useHref } from "@/lib/url";
+import { navigate, useHref, usePageTitle } from "@/lib/url";
+import { pageTitle } from "@/lib/pageTitle";
 import { CombineSection } from "./CombineSection";
 import { EditorSection } from "./EditorSection";
 import { GeneratorSection } from "./GeneratorSection";
@@ -32,6 +33,18 @@ export function PlannerPage() {
       ? "combine"
       : "generate";
   const setTab = (next: Tab) => navigate(withBase(PATHS[next]));
+  usePageTitle(
+    pageTitle(
+      t,
+      t(
+        tab === "create"
+          ? "seo.title.editor"
+          : tab === "combine"
+            ? "seo.title.combine"
+            : "seo.title.planner",
+      ),
+    ),
+  );
   const draft = useStore($draft);
 
   const tabs: { id: Tab; label: string }[] = [

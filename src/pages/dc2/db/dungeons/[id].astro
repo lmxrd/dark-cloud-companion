@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { dungeonDescription } from "@/lib/db/descriptions";
 import { useTranslations } from "@/i18n";
 import { core } from "@/lib/db/data";
 import { DungeonPage } from "@/components/db/pages/PlacePages";
@@ -12,6 +13,6 @@ const t = useTranslations();
 const { dungeon } = Astro.props;
 ---
 
-<Layout title={dungeon.name} description={t("seo.dungeon", { name: dungeon.name })} page={dungeon.name}>
+<Layout title={t("seo.title.dungeon", { name: dungeon.name })} description={dungeonDescription(dungeon)} page={dungeon.name}>
   <DungeonPage dungeon={dungeon} />
 </Layout>

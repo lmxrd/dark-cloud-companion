@@ -31,6 +31,7 @@ pnpm typecheck        # type check only: tsc for the TypeScript files, astro-che
 pnpm test             # unit tests (Vitest): logic, planner, game-data rules
 pnpm e2e              # end-to-end tests (Playwright, Chromium desktop and phone); builds and serves the site itself
 pnpm test:all         # check, test and e2e
+pnpm build && pnpm lighthouse   # Lighthouse CI on a few pages of the built site (lighthouserc.mjs)
 pnpm db:studio        # edit the game data (Drizzle Studio)
 pnpm db:generate      # write a migration after changing src/db/schema.ts
 pnpm db:migrate       # apply new migrations to drizzle/game.db
@@ -46,9 +47,9 @@ pnpm help:shots       # retake the help page's screenshots (src/assets/help/); c
 
 ## Before you open a pull request
 
-- Run `pnpm check` and `pnpm test`. Also run `pnpm e2e` when you changed UI, routing, stored data, the service worker or the planner.
+- Run `pnpm check` and `pnpm test`. Also run `pnpm e2e` when you changed UI, routing, stored data, the service worker or the planner, and `pnpm build && pnpm lighthouse` when you changed page markup, titles or descriptions, or colours. Lighthouse CI uses Playwright's Chromium and fails when a page's SEO score is below 100 or its accessibility below 95; performance and best practices only warn. The reports (HTML and JSON) are in `.lighthouseci/reports/`.
 - When a change alters what the help page (`/help`) describes or shows, update its text (`help.*` in `src/i18n/en.ts`) and retake its screenshots with `pnpm help:shots`.
-- CI (`.github/workflows/ci.yml`) runs the same checks as three jobs side by side (format, lint and types; unit tests; end-to-end tests); a newer push to a pull request cancels the run before it. The site is published by Netlify, which builds the `main` branch itself.
+- CI (`.github/workflows/ci.yml`) runs the same checks as four jobs side by side (format, lint and types; unit tests; end-to-end tests; Lighthouse, whose reports are kept as the run's `lighthouse-reports` artifact); a newer push to a pull request cancels the run before it. The site is published by Netlify, which builds the `main` branch itself.
 - A unit test that runs a story solve takes its time limit: give it a file of its own (as `src/lib/planner/plan-story.test.ts`), since Vitest runs files side by side and the tests in one file one after another.
 - In end-to-end tests open pages with `go()` and reload with `reload()` (`e2e/helpers.ts`): both wait until the page's islands answer clicks.
 - Keep a pull request to one change, and say in its description what you could not verify (for example, something not checked in the game).

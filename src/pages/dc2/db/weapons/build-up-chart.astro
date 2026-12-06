@@ -1,0 +1,23 @@
+---
+// The weapon list's map view as a page of its own: what people search for as a "build-up chart".
+import Layout from "@/layouts/Layout.astro";
+import PageAbout from "@/components/seo/PageAbout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { WeaponList } from "@/components/weapons/WeaponList";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
+---
+
+<Layout title={t("seo.title.chart")} description={t("seo.chart")} page={t("chart.heading")}>
+  <PageHeader title={t("chart.heading")} />
+  <WeaponList client:load chart />
+  <PageAbout
+    heading={t("chart.about.heading")}
+    paragraphs={[t("chart.about.p1"), t("chart.about.p2")]}
+    links={[
+      { label: t("about.links.guides"), href: "/guides" },
+      { label: t("about.links.planner"), href: "/tools/planner" },
+    ]}
+  />
+</Layout>

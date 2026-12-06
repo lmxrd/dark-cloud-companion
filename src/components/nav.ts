@@ -16,6 +16,8 @@ type NavChild = {
   href: string;
   /** A count shown next to it (e.g. shopping lines left). */
   badge?: number;
+  /** Marked on its own page only, not on the pages below it (My guides, not a built-in plan's page). */
+  exact?: boolean;
 };
 export type NavItem = {
   title: string;
@@ -37,7 +39,7 @@ export function mainNav(t: Translate): NavItem[] {
       icon: BookOpenIcon,
       children: [
         { title: t("nav.main"), href: guidePath(MAIN_GUIDE_ID) },
-        { title: t("guides.custom"), href: "/guides" },
+        { title: t("guides.custom"), href: "/guides", exact: true },
       ],
     },
     {
@@ -81,7 +83,9 @@ export const isActive = (href: string, pathname: string) => {
 export function activeChild(item: NavItem, pathname: string, search: string): string | undefined {
   pathname = dbNavPath(pathname);
   const path = (href: string) => href.split("?")[0];
-  const matches = (item.children ?? []).filter((c) => isActive(c.href, pathname));
+  const matches = (item.children ?? []).filter((c) =>
+    c.exact ? pathname.replace(/\/$/, "") === path(c.href) : isActive(c.href, pathname),
+  );
   if (!matches.length) return undefined;
   const longest = Math.max(...matches.map((c) => path(c.href).length));
   const params = new URLSearchParams(search);
@@ -161,7 +165,8 @@ export function crumbsFor(
           { label: t(`nav.${sub as (typeof TOOL_PAGES)[number]}` as const) },
         ]
       : [{ label, href: "/tools" }];
-  if (head === "guides" && sub === "view")
+  // A guide's page: /guides/view?id= for any guide, /guides/<id> for a built-in plan.
+  if (head === "guides" && sub)
     return [{ label, href: "/guides" }, { label: page ?? t("nav.guide") }];
   return [{ label }];
 }

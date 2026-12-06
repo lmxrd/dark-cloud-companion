@@ -1,6 +1,6 @@
 import { useProfile } from "@/lib/useAppStore";
 import { cn } from "cn";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { BookOpenIcon, StarIcon } from "lucide-react";
 import { withBase } from "@/lib/base";
 import { useQueryChoice, useQueryText } from "@/lib/url";
@@ -62,7 +62,24 @@ function useGuideWeapons(): Set<string> {
  * All weapons by owner and type, in build-up order by default. A table view compares the stats of
  * each type side by side; its column headers sort.
  */
-export function WeaponList() {
+type View = "list" | "table" | "map";
+const LIST_PATH = "/db/weapons";
+const CHART_PATH = "/db/weapons/build-up-chart";
+
+/** Goes to the page that shows a view: the build-up chart for the map, the list page for the others. */
+function openView(view: View) {
+  const query = new URLSearchParams(location.search);
+  if (view === "list" || view === "map") query.delete("view");
+  else query.set("view", view);
+  const rest = query.size ? `?${query}` : "";
+  location.assign(withBase(view === "map" ? CHART_PATH : LIST_PATH) + rest);
+}
+
+/**
+ * The weapon list (`/db/weapons`: list and table views, `?view=`) and the build-up chart
+ * (`/db/weapons/build-up-chart`, `chart`): the same island, and its view switch moves between the two.
+ */
+export function WeaponList({ chart = false }: { chart?: boolean }) {
   const t = useTranslations();
   // Search, type, finals, sort, direction, view and stat level live in the query.
   const [q, setQ] = useQueryText("q");
@@ -71,7 +88,19 @@ export function WeaponList() {
   const finalsOnly = finals === "1";
   const [sort, setSort] = useQueryChoice<Sort>("sort", SORTS, "tier");
   const [dir, setDir] = useQueryChoice<SortDir>("dir", ["asc", "desc"], "asc");
-  const [view, setView] = useQueryChoice("view", ["list", "table", "map"], "list");
+  const [listView] = useQueryChoice<View>("view", ["list", "table", "map"], "list");
+  const view: View = chart ? "map" : listView;
+  const setView = (v: View) => {
+    if (v !== view) openView(v);
+  };
+  // The list's old map view (`?view=map`) is the chart's page now.
+  useEffect(() => {
+    if (!chart && listView === "map") {
+      const query = new URLSearchParams(location.search);
+      query.delete("view");
+      location.replace(withBase(CHART_PATH) + (query.size ? `?${query}` : ""));
+    }
+  }, [chart, listView]);
   const [level, setLevel] = useQueryChoice("stats", ["max", "base"], "max");
   const inGuides = useGuideWeapons();
 

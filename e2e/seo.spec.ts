@@ -1,10 +1,11 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { basePath } from "./helpers";
+import { builtinPlan } from "./plans";
 import { SITE_ORIGIN } from "../src/lib/site";
 
 // What the pages tell search engines and link previews (Layout.astro), read from the built markup.
 const APP = "Georama Workshop";
-const GAME = "Dark Chronicle (Dark Cloud 2)";
+const GAME = "Dark Cloud 2 (Dark Chronicle)";
 
 async function head(request: APIRequestContext, path: string) {
   const html = await (await request.get(path)).text();
@@ -28,10 +29,15 @@ test("a page names itself, the game and the app, at the site's own address", asy
   request,
 }) => {
   const pages = [
-    [`${basePath}/db/weapons/`, "Weapons"],
-    [`${basePath}/db/weapons/island-king/`, "Island King"],
-    [`${basePath}/chapters/3/`, "Chapter 3: The Sage of the Stars"],
-    [`${basePath}/tools/planner/`, "Planner"],
+    [`${basePath}/db/weapons/`, "Weapon list and build-up chart"],
+    [`${basePath}/db/weapons/island-king/`, "Island King: build-ups and stats"],
+    [`${basePath}/db/weapons/build-up-chart/`, "Weapon build-up chart"],
+    [`${basePath}/chapters/3/`, "Chapter 3 walkthrough: The Sage of the Stars"],
+    [`${basePath}/tools/planner/`, "Weapon build-up planner"],
+    [
+      `${basePath}/guides/${builtinPlan("island-king/balanced").id}/`,
+      "Island King build guide (Balanced)",
+    ],
   ];
   for (const [path, name] of pages) {
     const page = await head(request, path);
@@ -50,7 +56,9 @@ test("a page names itself, the game and the app, at the site's own address", asy
 
 test("the game's home is titled for the game and describes the site", async ({ request }) => {
   const home = await head(request, `${basePath}/`);
-  expect(home.title).toBe(`${GAME} companion · ${APP}`);
+  expect(home.title).toBe(
+    `Dark Cloud 2 companion app: checklists, weapon build guides and database · ${APP}`,
+  );
   expect(home.previewTitle).toBe(home.title);
   expect(home.canonical).toBe(`${SITE_ORIGIN}${basePath}/`);
   expect(JSON.parse(home.site ?? "null")).toMatchObject({

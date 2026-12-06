@@ -87,7 +87,7 @@ test.describe("sidebar shell", () => {
 
   test("a guide page marks at most one Guides sub-item", async ({ page }) => {
     const sidebar = page.locator('[data-slot="sidebar"]');
-    await go(page, `/guides/view?id=${builtinPlan("grade-zero/balanced").id}`);
+    await go(page, `/guides/${builtinPlan("grade-zero/balanced").id}`);
     await expect(sidebar.locator('[data-slot="sidebar-menu-sub-button"][data-active]')).toHaveCount(
       0,
     );

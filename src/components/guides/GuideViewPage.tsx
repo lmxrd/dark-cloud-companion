@@ -2,8 +2,9 @@ import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { PageHeader } from "@/components/PageHeader";
 import { useChecks, useProfile } from "@/lib/useAppStore";
 import { cn } from "cn";
-import { guidePath, withBase } from "@/lib/base";
-import { useMemo, useState } from "react";
+import { guidePath, hasGuidePage, withBase } from "@/lib/base";
+import { Gate } from "@/components/Gate";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { queryParam, useQueryChoice, useQueryText } from "@/lib/url";
 import {
   PLAN_VIEWS,
@@ -40,6 +41,15 @@ import { deleteGuide, saveGuide, startPlan, toggleGuide } from "@/lib/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { num } from "@/lib/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
+
+const noop = () => () => {};
+/** False on the server and while hydrating: a server-rendered button does nothing until then. */
+const useHydrated = () =>
+  useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
 
 const pctOf = (p: { done: number; total: number }) =>
   p.total ? Math.round((p.done / p.total) * 100) : 0;
@@ -104,19 +114,44 @@ function GuideMenu({ guide }: { guide: Guide }) {
   );
 }
 
-/** One guide, all its steps: a build-up timeline for weapon builds, chapter groups otherwise. Client-only (`?id=`). */
-export function GuideViewPage() {
+/**
+ * One guide, all its steps: a build-up timeline for weapon builds, chapter groups otherwise. A built-in
+ * plan's own page (`/guides/<id>`) gives its `id` and renders on the server too; the page for any other
+ * guide (`/guides/view?id=`) is client-only and sends a built-in plan on to its own page.
+ */
+export function GuideViewPage({
+  id: pageId,
+  heading,
+  intro,
+}: {
+  id?: string;
+  /** The page's heading in searched words ("Island King build guide (Balanced)"), instead of the guide's title. */
+  heading?: string;
+  /** A paragraph saying what the plan is, for first-time readers and search engines. */
+  intro?: string;
+}) {
   const t = useTranslations();
   const profile = useProfile();
   const checks = useChecks();
-  // Client-only island: the URL is there from the first render.
-  const [id] = useState(() => queryParam("id") ?? "");
+  const hydrated = useHydrated();
+  // Client-only on /guides/view: the URL is there from the first render.
+  const [id] = useState(() => pageId ?? queryParam("id") ?? "");
+  // Offline, the plan's own page may not be saved: this page (always saved) shows it instead.
+  const moving = !pageId && hasGuidePage(id) && navigator.onLine;
+  useEffect(() => {
+    if (!moving) return;
+    const query = new URLSearchParams(location.search);
+    query.delete("id");
+    const rest = query.size ? `?${query}` : "";
+    location.replace(withBase(guidePath(id)) + rest + location.hash);
+  }, [moving, id]);
   const [needle, setNeedle] = useQueryText("q");
   const [view, setView] = useQueryChoice<PlanView>("view", PLAN_VIEWS, "steps");
   // Chapter groups the user opened or closed; the rest follow the default.
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const guide = id ? findGuide(id, profile.guides) : undefined;
   const groups = useMemo(() => (guide ? [...groupByChapter(guide.steps)] : []), [guide]);
+  if (moving) return null;
   if (!guide) return <p className="text-sm">{t("guides.notFound")}</p>;
 
   // A built-in plan is a catalogue entry: read here, followed and ticked in the copy Start makes.
@@ -188,17 +223,19 @@ export function GuideViewPage() {
     : undefined;
 
   return (
-    <div className="flex flex-col gap-4">
+    <Gate on={["url"]} className="flex flex-col gap-4">
       <PageHeader
         className="mb-0"
-        title={guide.title}
+        title={heading ?? guide.title}
         description={guide.description}
         actions={catalogue ? undefined : <GuideMenu guide={guide} />}
       />
+      {intro && <p className="max-w-prose">{intro}</p>}
 
       {catalogue && (
         <div className="bg-card flex flex-wrap items-center gap-3 rounded-lg border-2 p-3">
           <Button
+            disabled={!hydrated}
             onClick={async () => {
               const copy = await startPlan(guide.id);
               if (copy) location.href = viewHref(copy);
@@ -411,6 +448,6 @@ export function GuideViewPage() {
           })}
         </>
       )}
-    </div>
+    </Gate>
   );
 }

@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import PageAbout from "@/components/seo/PageAbout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { ShoppingPage } from "@/components/shopping/ShoppingPage";
 import { useTranslations } from "@/i18n";
@@ -10,4 +11,5 @@ const t = useTranslations();
 <Layout title={t("shopping.title")} description={t("seo.shopping")}>
   <PageHeader title={t("shopping.title")} />
   <ShoppingPage client:only="react" />
+  <PageAbout heading={t("about.shopping.heading")} paragraphs={[t("about.shopping.p1")]} links={[{ label: t("about.links.db"), href: "/db" }]} />
 </Layout>

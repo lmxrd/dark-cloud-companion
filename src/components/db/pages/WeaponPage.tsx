@@ -59,7 +59,9 @@ export function WeaponPage({
           <span
             className={cn(
               "-mx-2 rounded-full px-2",
-              w.character === "max" ? "bg-primary" : "bg-secondary",
+              w.character === "max"
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-secondary-foreground",
             )}
           >
             {t(`weapons.${w.character}` as const)}

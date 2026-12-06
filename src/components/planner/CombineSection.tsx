@@ -79,9 +79,9 @@ function ChapterBlock({ chapter, isLast }: { chapter: CombinedChapter; isLast: b
   return (
     <section aria-labelledby={id} className="bg-card flex flex-col rounded-lg border-2">
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 px-3 py-2">
-        <h4 id={id} className={heading}>
+        <h3 id={id} className={heading}>
           {t("combined.chapter", { n: chapter.chapter })}
-        </h4>
+        </h3>
         <p className="text-muted-foreground text-xs tabular-nums">
           {t("combined.spent", {
             abs: num(chapter.spentAbs),
@@ -283,9 +283,9 @@ export function CombineSection() {
 
       {saved.length > 0 && (
         <section aria-labelledby="combine-saved" className="flex flex-col gap-2">
-          <h3 id="combine-saved" className={heading}>
+          <h2 id="combine-saved" className={heading}>
             {t("combined.saved")}
-          </h3>
+          </h2>
           <ul className="bg-card divide-border/30 divide-y rounded-lg border-2">
             {saved.map((c) => (
               <li key={c.id} className="flex items-center gap-3 px-3 py-2">
@@ -329,9 +329,9 @@ export function CombineSection() {
       )}
 
       <section aria-labelledby="combine-pick" className="flex flex-col gap-2">
-        <h3 id="combine-pick" className={heading}>
+        <h2 id="combine-pick" className={heading}>
           {t("combined.pick")}
-        </h3>
+        </h2>
         <label className="bg-card focus-within:ring-ring flex h-10 items-center gap-2 rounded-md border-2 px-3 focus-within:ring-2">
           <SearchIcon className="text-muted-foreground size-4" aria-hidden />
           <input
@@ -393,9 +393,9 @@ export function CombineSection() {
       </section>
 
       <section aria-labelledby="combine-picked" className="flex flex-col gap-2">
-        <h3 id="combine-picked" className={heading}>
+        <h2 id="combine-picked" className={heading}>
           {t("combined.picked", { n: picked.length })}
-        </h3>
+        </h2>
         {picked.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t("combined.pickedNone")}</p>
         ) : (
@@ -455,9 +455,9 @@ export function CombineSection() {
         </p>
       ) : (
         <section aria-labelledby="combine-result" className="flex flex-col gap-3">
-          <h3 id="combine-result" className={heading}>
+          <h2 id="combine-result" className={heading}>
             {t("combined.result")}
-          </h3>
+          </h2>
           {current > chapters[0].chapter && (
             <p className="text-muted-foreground text-sm">
               {t("combined.fromChapter", { n: current })}
