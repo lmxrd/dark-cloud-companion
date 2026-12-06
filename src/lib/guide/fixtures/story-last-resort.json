@@ -93,7 +93,7 @@
       "title": "Trumpet Gun",
       "notes": "Grind about 80 ABS more than the story gives by this point. Farm about 46 gilda more than the story pays by this point.",
       "chapterId": "2",
-      "sectionId": "finishing-up-chapter-2",
+      "sectionId": "end-of-chapter-2",
       "entries": [],
       "build": {
         "weaponId": "trumpet-gun",
@@ -149,7 +149,7 @@
       "title": "Trumpet Gun → Grenade Launcher",
       "notes": "",
       "chapterId": "2",
-      "sectionId": "finishing-up-chapter-2",
+      "sectionId": "end-of-chapter-2",
       "entries": [],
       "buildUp": { "weaponId": "grenade-launcher" }
     },
@@ -158,7 +158,7 @@
       "title": "Grenade Launcher",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "build": {
         "weaponId": "grenade-launcher",
@@ -261,7 +261,7 @@
       "title": "Grenade Launcher → Dark Viper",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "buildUp": { "weaponId": "dark-viper" }
     },
@@ -270,7 +270,7 @@
       "title": "Dark Viper",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "build": {
         "weaponId": "dark-viper",
@@ -360,7 +360,7 @@
       "title": "Dark Viper → Soul Breaker",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "buildUp": { "weaponId": "soul-breaker" }
     },
@@ -369,7 +369,7 @@
       "title": "Soul Breaker",
       "notes": "",
       "chapterId": "5",
-      "sectionId": "heim-rada-rebuilding",
+      "sectionId": "rebuilding-heim-rada",
       "entries": [],
       "build": {
         "weaponId": "soul-breaker",

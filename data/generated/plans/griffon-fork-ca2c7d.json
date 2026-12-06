@@ -40,7 +40,7 @@
         "title": "Bone Rapier",
         "notes": "Grind about 7,338 ABS more than the story gives by this point. Farm about 3,856 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "bone-rapier",
@@ -416,7 +416,7 @@
         "title": "Bone Rapier → Evilcise",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "evilcise"
@@ -427,7 +427,7 @@
         "title": "Evilcise",
         "notes": "Grind about 2,864 ABS more than the story gives by this point. Farm about 2,730 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "evilcise",
@@ -593,7 +593,7 @@
         "title": "Evilcise → Drain Seeker",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "drain-seeker"
@@ -604,7 +604,7 @@
         "title": "Drain Seeker",
         "notes": "Grind about 8,080 ABS more than the story gives by this point. Farm about 7,970 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "drain-seeker",
@@ -991,7 +991,7 @@
         "title": "Drain Seeker → Sargatanas",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "sargatanas"

@@ -38,7 +38,7 @@
         "title": "Classic Gun",
         "notes": "Grind about 550 ABS more than the story gives by this point. Farm about 696 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "classic-gun",
@@ -235,7 +235,7 @@
         "title": "Classic Gun → Trumpet Gun",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "trumpet-gun"
@@ -246,7 +246,7 @@
         "title": "Trumpet Gun",
         "notes": "Grind about 2,204 ABS more than the story gives by this point. Farm about 2,530 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "trumpet-gun",
@@ -402,7 +402,7 @@
         "title": "Trumpet Gun → Grenade Launcher",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "grenade-launcher"
@@ -413,7 +413,7 @@
         "title": "Grenade Launcher",
         "notes": "Grind about 2,871 ABS more than the story gives by this point. Farm about 1,840 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "grenade-launcher",
@@ -526,7 +526,7 @@
         "title": "Grenade Launcher → Dark Viper",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "dark-viper"
@@ -537,7 +537,7 @@
         "title": "Dark Viper",
         "notes": "Grind about 12,706 ABS more than the story gives by this point. Farm about 9,540 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "dark-viper",
@@ -1044,7 +1044,7 @@
         "title": "Dark Viper → Soul Breaker",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "soul-breaker"

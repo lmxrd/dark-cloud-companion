@@ -137,7 +137,7 @@
         "title": "True Battle Wrench",
         "notes": "Grind about 246 ABS more than the story gives by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "true-battle-wrench",
@@ -185,7 +185,7 @@
         "title": "True Battle Wrench → Drill Wrench",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "drill-wrench"
@@ -401,7 +401,7 @@
         "title": "Smash Wrench",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "build": {
           "weaponId": "smash-wrench",
@@ -453,7 +453,7 @@
         "title": "Smash Wrench → Cubic Hammer",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "buildUp": {
           "weaponId": "cubic-hammer"
@@ -464,7 +464,7 @@
         "title": "Cubic Hammer",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "cubic-hammer",
@@ -545,7 +545,7 @@
         "title": "Cubic Hammer → Digi Hammer",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "buildUp": {
           "weaponId": "digi-hammer"
@@ -556,7 +556,7 @@
         "title": "Digi Hammer",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "digi-hammer",

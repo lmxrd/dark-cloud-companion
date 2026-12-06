@@ -38,7 +38,7 @@
         "title": "Battle Wrench",
         "notes": "Farm about 156 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "battle-wrench",
@@ -218,7 +218,7 @@
         "title": "Battle Wrench → True Battle Wrench",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "true-battle-wrench"
@@ -229,7 +229,7 @@
         "title": "True Battle Wrench",
         "notes": "Farm about 3,000 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "true-battle-wrench",
@@ -253,7 +253,7 @@
         "title": "True Battle Wrench → Drill Wrench",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "drill-wrench"
@@ -264,7 +264,7 @@
         "title": "Drill Wrench",
         "notes": "Grind about 870 ABS more than the story gives by this point. Farm about 2,740 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "drill-wrench",
@@ -430,7 +430,7 @@
         "title": "Drill Wrench → Smash Wrench",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "smash-wrench"
@@ -441,7 +441,7 @@
         "title": "Smash Wrench",
         "notes": "Grind about 4,480 ABS more than the story gives by this point. Farm about 4,630 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "smash-wrench",
@@ -691,7 +691,7 @@
         "title": "Smash Wrench → Stinger Wrench",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "stinger-wrench"
@@ -702,7 +702,7 @@
         "title": "Stinger Wrench",
         "notes": "Grind about 6,800 ABS more than the story gives by this point. Farm about 8,610 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "stinger-wrench",
@@ -1146,7 +1146,7 @@
         "title": "Stinger Wrench → Poison Wrench",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "poison-wrench"

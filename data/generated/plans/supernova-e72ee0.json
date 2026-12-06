@@ -38,7 +38,7 @@
         "title": "Classic Gun",
         "notes": "Grind about 354 ABS more than the story gives by this point. Farm about 3,876 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "classic-gun",
@@ -234,7 +234,7 @@
         "title": "Classic Gun → Trumpet Gun",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "trumpet-gun"
@@ -245,7 +245,7 @@
         "title": "Trumpet Gun",
         "notes": "Grind about 1,660 ABS more than the story gives by this point. Farm about 2,560 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "trumpet-gun",
@@ -396,7 +396,7 @@
         "title": "Trumpet Gun → Bell Trigger",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "bell-trigger"
@@ -407,7 +407,7 @@
         "title": "Bell Trigger",
         "notes": "Grind about 1,964 ABS more than the story gives by this point. Farm about 1,880 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "bell-trigger",
@@ -520,7 +520,7 @@
         "title": "Bell Trigger → Magic Gun",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "magic-gun"
@@ -531,7 +531,7 @@
         "title": "Magic Gun",
         "notes": "Grind about 2,835 ABS more than the story gives by this point. Farm about 2,670 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "magic-gun",
@@ -739,7 +739,7 @@
         "title": "Magic Gun → Question Shooter",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "question-shooter"
@@ -750,7 +750,7 @@
         "title": "Question Shooter",
         "notes": "Grind about 2,578 ABS more than the story gives by this point. Farm about 2,050 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "question-shooter",

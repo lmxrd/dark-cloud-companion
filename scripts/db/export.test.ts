@@ -100,7 +100,7 @@ describe("game-data export", () => {
     const weapon = (id: string) => data.weapons.weapons.find((w) => w.id === id)!;
     expect(weapon("battle-wrench").sources.startingEquipment).toEqual(["max"]);
     expect(weapon("swan").sources.sectionRewards).toEqual([
-      { sectionId: "bargas-valley-introducing-spheda", character: "max", quantity: 1 },
+      { sectionId: "first-round-of-spheda", character: "max", quantity: 1 },
     ]);
     expect(weapon("garayan-sword").sources.buildUpFrom).toContain("mardan-sword");
   });

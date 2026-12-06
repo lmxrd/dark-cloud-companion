@@ -38,7 +38,7 @@
         "title": "Baselard",
         "notes": "Grind about 3,846 ABS more than the story gives by this point. Farm about 5,686 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "baselard",
@@ -335,7 +335,7 @@
         "title": "Baselard → Broad Sword",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "broad-sword"
@@ -346,7 +346,7 @@
         "title": "Broad Sword",
         "notes": "Grind about 1,760 ABS more than the story gives by this point. Farm about 1,840 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "broad-sword",
@@ -454,7 +454,7 @@
         "title": "Broad Sword → Kitchen Knife",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "kitchen-knife"
@@ -465,7 +465,7 @@
         "title": "Kitchen Knife",
         "notes": "Grind about 1,984 ABS more than the story gives by this point. Farm about 2,690 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "kitchen-knife",
@@ -631,7 +631,7 @@
         "title": "Kitchen Knife → Serpent Slicer",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "serpent-slicer"
@@ -642,7 +642,7 @@
         "title": "Serpent Slicer",
         "notes": "Grind about 8,640 ABS more than the story gives by this point. Farm about 7,940 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "serpent-slicer",
@@ -1124,7 +1124,7 @@
         "title": "Serpent Slicer → Tsukikage",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "tsukikage"

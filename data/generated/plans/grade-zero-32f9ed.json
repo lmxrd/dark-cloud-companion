@@ -326,7 +326,7 @@
         "title": "Smash Wrench",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "build": {
           "weaponId": "smash-wrench",
@@ -396,7 +396,7 @@
         "title": "Smash Wrench → Stinger Wrench",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "buildUp": {
           "weaponId": "stinger-wrench"
@@ -470,7 +470,7 @@
         "title": "Stinger Wrench",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "stinger-wrench",
@@ -541,7 +541,7 @@
         "title": "Stinger Wrench → Poison Wrench",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "buildUp": {
           "weaponId": "poison-wrench"
@@ -552,7 +552,7 @@
         "title": "Poison Wrench",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "poison-wrench",

@@ -337,7 +337,7 @@
         "title": "Kitchen Knife",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "build": {
           "weaponId": "kitchen-knife",
@@ -402,7 +402,7 @@
         "title": "Kitchen Knife → Serpent Slicer",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "pau-and-shingala",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "buildUp": {
           "weaponId": "serpent-slicer"
@@ -413,7 +413,7 @@
         "title": "Serpent Slicer",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "serpent-slicer",
@@ -484,7 +484,7 @@
         "title": "Serpent Slicer → Tsukikage",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "buildUp": {
           "weaponId": "tsukikage"
@@ -495,7 +495,7 @@
         "title": "Tsukikage",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "tsukikage",

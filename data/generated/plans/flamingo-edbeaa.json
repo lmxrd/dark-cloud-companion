@@ -39,7 +39,7 @@
         "title": "Swan",
         "notes": "Grind about 11,466 ABS more than the story gives by this point. Farm about 6,766 gilda more than the story pays by this point.",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "swan",
@@ -335,7 +335,7 @@
         "title": "Swan → Flamingo",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "finishing-up-chapter-2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "buildUp": {
           "weaponId": "flamingo"
@@ -394,7 +394,7 @@
         "title": "Flamingo",
         "notes": "",
         "chapterId": "5",
-        "sectionId": "heim-rada-rebuilding",
+        "sectionId": "rebuilding-heim-rada",
         "entries": [],
         "build": {
           "weaponId": "flamingo",
