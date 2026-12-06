@@ -664,6 +664,10 @@ export const en = {
   "combined.items": "{n} items",
   "combined.stepCost": "{abs} ABS · {gilda} gilda",
   "combined.movedFrom": "from chapter {n}",
+  "combined.ahead": "Level weapons as soon as the story has paid for it",
+  "combined.aheadHint":
+    "A weapon can be levelled from the moment you hold it. Where a chapter leaves ABS over, the weapons you hold get the levels of their next step there, ahead of time. Side weapons, items and build-ups stay where they are, and it never adds grinding.",
+  "combined.aheadOf": "ahead of chapter {n}",
   "combined.nothing": "Nothing fits here yet. Carry on with the story.",
   "combined.grind":
     "That is about {what} more than the story has paid by the end of this chapter: grind it here.",

@@ -5,6 +5,7 @@ import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/base";
 import { chapterById } from "@/lib/data";
@@ -23,7 +24,7 @@ import { titleWith, type Guide, type Step } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { getWeapon } from "@/lib/planner/sources";
 import { saveCollection } from "@/lib/store";
-import { useQueryText } from "@/lib/url";
+import { useQueryChoice, useQueryText } from "@/lib/url";
 
 const num = (n: number) => Math.round(n).toLocaleString("en-US");
 /** The most grinding per chapter the buffer field takes (percent of what the story pays). */
@@ -109,6 +110,11 @@ function ChapterBlock({ chapter, isLast }: { chapter: CombinedChapter; isLast: b
                         {t("combined.movedFrom", { n: s.from })}
                       </span>
                     )}
+                    {s.ahead !== undefined && !s.done && (
+                      <span className="border-secondary rounded-full border px-1.5 text-[10px] font-semibold whitespace-nowrap">
+                        {t("combined.aheadOf", { n: s.ahead })}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -147,6 +153,8 @@ export function CombineSection() {
   const replaced = profile.guides.find((g) => g.collection?.id === replace)?.collection;
   const [name, setName] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  // Levels done as soon as the story has paid for them (`?ahead=off` to keep them with their steps).
+  const [ahead, setAhead] = useQueryChoice("ahead", ["on", "off"] as const, "on");
   const percent = Math.min(MAX_BUFFER, Math.max(0, Math.round(Number(bufferText) || 0)));
   const setBuffer = (text: string) => {
     setBufferText(text);
@@ -193,12 +201,13 @@ export function CombineSection() {
         ? { chapters: [], plans: [] }
         : combinePlans(picked, {
             buffer: percent / 100,
+            levelAhead: ahead === "on",
             current,
             // Only the user's own plans have progress; a built-in one starts fresh.
             isDone: (g, s) => g.kind === "custom" && isStepDone(g, s, checks),
             derive: derivedFor,
           }),
-    [picked, percent, current, checks],
+    [picked, percent, ahead, current, checks],
   );
   const chapters = combined.chapters;
   const defaultName =
@@ -361,6 +370,18 @@ export function CombineSection() {
         </span>
         <span className="text-muted-foreground min-w-0 flex-1 basis-64 text-xs">
           {t("combined.bufferHint")}
+        </span>
+      </label>
+
+      <label className="bg-card flex items-start gap-3 rounded-lg border-2 px-3 py-2 text-sm">
+        <Switch
+          checked={ahead === "on"}
+          onCheckedChange={(on) => setAhead(on ? "on" : "off")}
+          className="mt-0.5"
+        />
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-semibold">{t("combined.ahead")}</span>
+          <span className="text-muted-foreground text-xs">{t("combined.aheadHint")}</span>
         </span>
       </label>
 
