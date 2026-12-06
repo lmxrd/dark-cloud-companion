@@ -36,6 +36,7 @@ pnpm db:generate      # write a migration after changing src/db/schema.ts
 pnpm db:migrate       # apply new migrations to drizzle/game.db
 pnpm db:check         # broken links and cross-row rules in the game data
 pnpm db:export        # write src/gamedata/ from the database (dev, build, typecheck and test do this themselves)
+pnpm ticks:released   # add new tick ids to data/released-ticks.json (--check to preview)
 pnpm plans            # generate built-in plans (see below)
 pnpm plans:retouch    # tidy the committed plans' steps without solving them again (--check to preview)
 pnpm help:shots       # retake the help page's screenshots (src/assets/help/); commit them
@@ -61,6 +62,7 @@ All game data lives in one SQLite database, `drizzle/game.db`, which is committe
 - Only facts go in: names, numbers, recipes, locations. No guide prose or advice, and nothing that can be calculated from other data.
 - To change the schema, edit `src/db/schema.ts` (every column gets a doc comment), run `pnpm db:generate` and `pnpm db:migrate`, and commit the migration and `game.db` together. A test fails if they drift apart.
 - If two sources disagree, say which you followed and why in the pull request.
+- Progress is stored under ids from the data (a medal, a photo, an invention). `data/released-ticks.json` lists every id the app has been released with, and a test fails when one is missing from the app or from the list. Something new to tick: run `pnpm ticks:released` and commit the file. An id that changed or went away: add it to `TICK_RENAMES` or `TICK_RETIRED` in `src/lib/gamedata/ticks.ts`, so nobody loses a tick.
 
 ## Built-in plans
 

@@ -26,6 +26,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:check": "node scripts/db/check.ts",
     "db:export": "node scripts/db/export.ts",
+    "ticks:released": "vite-node --config vitest.config.ts scripts/released-ticks.ts",
     "test:all": "pnpm run check && pnpm test && pnpm e2e"
   },
   "dependencies": {
