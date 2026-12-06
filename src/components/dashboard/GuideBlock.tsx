@@ -1,8 +1,8 @@
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
-import { withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/base";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import type { PlacedStep } from "@/lib/guide/dashboard";
-import type { Guide } from "@/lib/guide/types";
+import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
 
 /** One guide's steps inside a view. `carried` steps come from earlier chapters. */
 export function GuideBlock({
@@ -20,12 +20,9 @@ export function GuideBlock({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      {guide.id !== "main" && (
+      {guide.id !== MAIN_GUIDE_ID && (
         <h3 className="text-sm font-medium">
-          <a
-            className="hover:underline"
-            href={withBase(`/guides/view?id=${encodeURIComponent(guide.id)}`)}
-          >
+          <a className="hover:underline" href={withBase(guidePath(guide.id))}>
             {guide.title}
           </a>
         </h3>

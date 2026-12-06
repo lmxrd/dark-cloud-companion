@@ -2,7 +2,7 @@ import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { PageHeader } from "@/components/PageHeader";
 import { useChecks, useProfile } from "@/lib/useAppStore";
 import { cn } from "cn";
-import { withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/base";
 import { useMemo, useState } from "react";
 import { queryParam, useQueryChoice, useQueryText } from "@/lib/url";
 import {
@@ -42,7 +42,7 @@ import { AddToListButton } from "@/components/shopping/AddToListButton";
 const pctOf = (p: { done: number; total: number }) =>
   p.total ? Math.round((p.done / p.total) * 100) : 0;
 const stepAnchor = (id: string) => `step-${id}`;
-const viewHref = (id: string) => withBase(`/guides/view?id=${encodeURIComponent(id)}`);
+const viewHref = (id: string) => withBase(guidePath(id));
 
 /**
  * The guide's actions: edit / duplicate / export / delete for own guides, duplicate for the

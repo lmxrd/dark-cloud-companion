@@ -10,7 +10,7 @@ import {
   PlusIcon,
   SearchIcon,
 } from "lucide-react";
-import { withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/base";
 import { editCombinedHref } from "@/lib/guide/combined";
 import { useContentTransfer } from "@/components/ContentTransfer";
 import { PageHeader } from "@/components/PageHeader";
@@ -35,7 +35,7 @@ import { getWeapon } from "@/lib/planner/sources";
 import { deriveBuild } from "@/lib/guide/derive";
 import { deleteGuides, moveCollection, moveGuide, toggleGuide, toggleGuides } from "@/lib/store";
 
-const viewHref = (g: Guide) => withBase(`/guides/view?id=${encodeURIComponent(g.id)}`);
+const viewHref = (g: Guide) => withBase(guidePath(g.id));
 
 /** The weapon a build guide ends in: its last build step's weapon or build-up target. */
 function targetOf(g: Guide): string | undefined {

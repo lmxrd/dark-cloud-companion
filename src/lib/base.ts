@@ -23,3 +23,6 @@ export const stripRoot = (pathname: string) => strip(pathname, deployBase());
 
 /** A pathname as the app names its pages: without the deployment base and the game's path. */
 export const stripBase = (pathname: string) => strip(stripRoot(pathname), GAME_PATH);
+
+/** A guide's page, as the app names its pages ("/guides/view?id=…"). */
+export const guidePath = (id: string) => `/guides/view?id=${encodeURIComponent(id)}`;

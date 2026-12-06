@@ -31,7 +31,14 @@ import {
   type SynthSource,
 } from "./sources";
 import { generateTemplates, progressionTemplates } from "./templates";
-import type { Acquire, Cost, Plan, SimulationResult } from "./types";
+import {
+  acquireChapter,
+  acquireGilda,
+  type Acquire,
+  type Cost,
+  type Plan,
+  type SimulationResult,
+} from "./types";
 import type { SolveStats } from "./highs";
 
 export type Goal =
@@ -456,8 +463,6 @@ export interface PlanResult {
 const enemyChapter = new Map(weaponData.killEnemies.map((e) => [e.name, e.chapter ?? 8]));
 
 /** Gilda needed to obtain a weapon through an acquire (an explicit start costs nothing). */
-export const acquireGilda = (a: Acquire) =>
-  a.kind === "shop" ? a.price : a.kind === "invent" ? a.gilda : 0;
 
 /** Player actions needed before the weapon can be worked on (an explicit start is already owned). */
 export const acquireSteps = (a: Acquire) => (a.kind === "have" ? 0 : 1);
@@ -897,7 +902,7 @@ export function storyChainInput(
   // A later part of a plan solved in parts starts where the part before ended.
   const startChapter = Math.max(
     alliesFrom(req.spBonus),
-    c.acquire.kind === "have" ? 1 : c.acquire.chapter,
+    acquireChapter(c.acquire),
     part?.chapter ?? 1,
     prog.fromChapter ?? 1,
   );

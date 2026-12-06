@@ -6,6 +6,13 @@ export type Acquire =
   | { kind: "shop"; shop: string; price: number; chapter: number }
   | { kind: "invent"; chapter: number; gilda: number };
 
+/** What having a weapon that way costs in gilda (nothing when it is already had, or not said). */
+export const acquireGilda = (a: Acquire | undefined): number =>
+  a?.kind === "shop" ? a.price : a?.kind === "invent" ? a.gilda : 0;
+
+/** The first chapter a weapon can be had that way (1 when it is already had). */
+export const acquireChapter = (a: Acquire): number => (a.kind === "have" ? 1 : a.chapter);
+
 export interface ItemUse {
   kind: "item";
   /** Synth item name (see `synthItems`). */

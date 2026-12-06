@@ -6,11 +6,9 @@ import { itemCandidates, type ItemFilter } from "./candidates";
 import { simulateRecipe, type SimOptions } from "./simulate";
 import { acquisitionOptions, getWeapon, weaponData, type SynthSource } from "./sources";
 import { solveChain, type Template } from "./solve";
-import type { Acquire, Recipe, Stage } from "./types";
+import { acquireChapter, acquireGilda, type Acquire, type Recipe, type Stage } from "./types";
 
 export const SPHERE_LEVELS = [5, 7, 10, 14];
-const priceOf = (a: Acquire) => (a.kind === "shop" ? a.price : a.kind === "invent" ? a.gilda : 0);
-const chapterOf = (a: Acquire) => (a.kind === "have" ? 1 : a.chapter);
 
 export interface TemplateOptions extends ItemFilter, SimOptions {
   /** Longest chain (in build-ups) used when a sphere weapon is itself built up from a cheaper one. */
@@ -25,8 +23,8 @@ const SHELL_LEVELS = [MIN_SPHERE_LEVEL];
 /** Cheapest acquisition available by `maxChapter`. */
 function cheapestAcquire(weaponId: string, maxChapter: number): Acquire | undefined {
   return acquisitionOptions(weaponId)
-    .filter((a) => chapterOf(a) <= maxChapter)
-    .sort((a, b) => priceOf(a) - priceOf(b) || chapterOf(a) - chapterOf(b))[0];
+    .filter((a) => acquireChapter(a) <= maxChapter)
+    .sort((a, b) => acquireGilda(a) - acquireGilda(b) || acquireChapter(a) - acquireChapter(b))[0];
 }
 
 /**
@@ -178,7 +176,10 @@ async function buildTemplates(opts: TemplateOptions): Promise<Template[]> {
         const lvl = simulateRecipe(base, opts);
         const synths = mode === "empty" ? [] : fillItems(lvl.state, w.id, items, mode);
         const stage: Stage = { weaponId: w.id, levelTo: level, synths };
-        const chapter = Math.max(chapterOf(acquire), ...synths.map((s) => itemChapter(s.name)));
+        const chapter = Math.max(
+          acquireChapter(acquire),
+          ...synths.map((s) => itemChapter(s.name)),
+        );
         const t = makeTemplate(
           `${w.id}+${level}:${mode}`,
           { acquire, stages: [stage] },
@@ -257,7 +258,7 @@ async function chainedTemplates(
           );
           const used = stages.flatMap((s) => s.synths).filter((s) => s.kind === "item");
           const chapter = Math.max(
-            chapterOf(acquire),
+            acquireChapter(acquire),
             ...used.map(
               (s) => items.find((i) => i.name === (s as { name: string }).name)?.fromChapter ?? 1,
             ),

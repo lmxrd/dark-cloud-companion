@@ -14,7 +14,15 @@ import {
 } from "@/lib/weapons/mechanics";
 import { STAT_KEYS, type AbilityId } from "@/lib/schemas";
 import { allyBonus, getWeapon, synthSourceByName } from "./sources";
-import type { Acquire, Cost, LogEntry, Plan, Recipe, SimulationResult, Stage } from "./types";
+import {
+  acquireGilda,
+  type Cost,
+  type LogEntry,
+  type Plan,
+  type Recipe,
+  type SimulationResult,
+  type Stage,
+} from "./types";
 
 export interface SimOptions {
   /** 1: the support ally for each weapon type is along (+1 SP per level where one exists; see allyBonus). */
@@ -29,9 +37,6 @@ interface Run {
   log: LogEntry[];
   errors: string[];
 }
-
-const acquireGilda = (a: Acquire) =>
-  a.kind === "shop" ? a.price : a.kind === "invent" ? a.gilda : 0;
 
 function runStages(
   run: Run,

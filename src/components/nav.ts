@@ -1,3 +1,4 @@
+import { guidePath } from "@/lib/base";
 import {
   BookOpenIcon,
   DatabaseIcon,
@@ -35,7 +36,7 @@ export function mainNav(t: Translate): NavItem[] {
       href: "/guides",
       icon: BookOpenIcon,
       children: [
-        { title: t("nav.main"), href: `/guides/view?id=${MAIN_GUIDE_ID}` },
+        { title: t("nav.main"), href: guidePath(MAIN_GUIDE_ID) },
         { title: t("guides.custom"), href: "/guides" },
       ],
     },

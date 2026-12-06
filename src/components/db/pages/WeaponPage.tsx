@@ -1,3 +1,4 @@
+import { guidePath } from "@/lib/base";
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
 import { STAT_KEYS } from "@/lib/schemas";
@@ -152,10 +153,7 @@ export function WeaponPage({
       <DetailSection
         title={t("db.inGuides")}
         rows={guides.map((g) => (
-          <Row
-            key={g.id}
-            title={<Ref href={`/guides/view?id=${encodeURIComponent(g.id)}`}>{g.title}</Ref>}
-          />
+          <Row key={g.id} title={<Ref href={guidePath(g.id)}>{g.title}</Ref>} />
         ))}
       />
 

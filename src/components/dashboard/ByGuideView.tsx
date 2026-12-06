@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDownIcon } from "lucide-react";
-import { withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/base";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
@@ -101,7 +101,7 @@ export function ByGuideView({
                 </button>
                 <a
                   className="min-w-0 flex-1 truncate hover:underline"
-                  href={withBase(`/guides/view?id=${encodeURIComponent(g.id)}`)}
+                  href={withBase(guidePath(g.id))}
                 >
                   {g.title}
                 </a>

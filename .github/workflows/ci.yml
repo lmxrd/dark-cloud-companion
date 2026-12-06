@@ -58,8 +58,6 @@ jobs:
         run: pnpm exec playwright install-deps chromium
       - name: End-to-end tests (builds the site first)
         run: pnpm e2e
-        env:
-          CI: "true"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

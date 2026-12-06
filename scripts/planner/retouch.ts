@@ -9,7 +9,7 @@
 // weapon and stats, no more ABS or gilda, no errors.
 import { writeFileSync } from "node:fs";
 import { assemblePlans } from "../../integrations/plans.ts";
-import { deriveBuild } from "../../src/lib/guide/derive.ts";
+import { deriveBuild, problems } from "../../src/lib/guide/derive.ts";
 import { dropIdleSteps } from "../../src/lib/guide/idle.ts";
 import { tidySpheres } from "../../src/lib/guide/tidy.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
@@ -19,10 +19,7 @@ const args = process.argv.slice(2);
 const check = args.includes("--check");
 const keys = args.filter((a) => a.includes("/"));
 
-const problems = (g: Guide) => {
-  const d = deriveBuild(g);
-  return d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0);
-};
+const problemsOf = (g: Guide) => problems(deriveBuild(g));
 const sideWeapons = (g: Guide) =>
   JSON.stringify(g.steps.map((s) => (s.build?.synths ?? []).filter((u) => u.kind === "sphere")));
 
@@ -40,7 +37,7 @@ for (const file of readPlanFiles()) {
     JSON.stringify(b.final) === JSON.stringify(a.final) &&
     b.total.abs <= a.total.abs + 0.5 &&
     b.total.gilda <= a.total.gilda;
-  if (!same || problems(after) > problems(before)) {
+  if (!same || problemsOf(after) > problemsOf(before)) {
     console.log(
       `  ${file.spec ?? before.id}: the retouched guide is not the same build; left as it is`,
     );

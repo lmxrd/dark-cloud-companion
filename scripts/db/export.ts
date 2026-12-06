@@ -47,7 +47,6 @@ const camel = (s: string) => s.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpp
 
 type Out = Record<string, unknown>;
 
-/** Rows as exported: camelCase keys, booleans as booleans, JSON parsed, empty values left out. */
 /**
  * Where each Georama goal's requirement is found, by goal id: the dungeon floor whose Geostone
  * reveals it, the floor whose Geostone gives the part it asks for, the point in the story where
@@ -155,6 +154,7 @@ function georamaGoalSections(db: DatabaseSync): {
   return { goals: found, tasks };
 }
 
+/** Rows as exported: camelCase keys, booleans as booleans, JSON parsed, empty values left out. */
 function rowsOf(db: DatabaseSync, sql: string): Out[] {
   return (db.prepare(sql).all() as Record<string, unknown>[]).map((row) => {
     const out: Out = {};

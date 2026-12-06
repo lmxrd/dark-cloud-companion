@@ -5,13 +5,13 @@
 // story's ABS and gilda by then (plus the grind allowance) cover them and the simulator still gives
 // a valid build that ends as strong. A sphere on a later weapon that is ready chapters before it moves
 // onto the weapon held then, the same way (stats carry over the build-ups in between).
-import { core } from "@/lib/gamedata";
+import { storyTotals } from "@/lib/planner/story";
 import { chapters } from "@/lib/data";
 import { stageResourceChapter } from "@/lib/planner/timeline";
 import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
 import type { SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
-import { deriveBuild, type DerivedBuild } from "./derive";
+import { deriveBuild, problems, type DerivedBuild } from "./derive";
 import { readyChapter } from "./prepare";
 import type { Guide, Step } from "./types";
 
@@ -28,18 +28,6 @@ export interface SplitBudget {
   /** The first chapter an ability's coin may be bought in (the planner's `coinsFrom`). */
   coinsFrom?: number;
 }
-
-/** ABS and gilda the story pays by the end of each chapter (index 1…8), clearing every section once. */
-const storyBy = (() => {
-  const abs = Array<number>(9).fill(0);
-  const gilda = Array<number>(9).fill(0);
-  for (const s of core.sections)
-    for (let c = s.chapterNumber; c <= 8; c++) {
-      abs[c] += s.abs ?? 0;
-      gilda[c] += s.gilda ?? 0;
-    }
-  return { abs, gilda };
-})();
 
 const chapterNumber = (id: string | undefined) =>
   chapters.find((c) => c.id === id)?.number ?? Number(id ?? 8);
@@ -67,9 +55,6 @@ function spentBy(guide: Guide, d: DerivedBuild) {
   return { abs, gilda };
 }
 
-const problems = (d: DerivedBuild) =>
-  d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0);
-
 /** The split guide ends at least as strong: same weapon, every stat and ability. */
 function endsAsStrong(a: DerivedBuild, b: DerivedBuild): boolean {
   if (!a.final || !b.final || a.final.weaponId !== b.final.weaponId) return false;
@@ -91,9 +76,10 @@ function fits(
   const paid = (by: number[], c: number) => by[c] - by[start];
   for (let c = from; c < to; c++)
     if (
-      after.abs[c] > Math.max(before.abs[c], paid(storyBy.abs, c) * (1 + budget.absGrindShare)) ||
+      after.abs[c] >
+        Math.max(before.abs[c], paid(storyTotals.abs, c) * (1 + budget.absGrindShare)) ||
       after.gilda[c] >
-        Math.max(before.gilda[c], paid(storyBy.gilda, c) * (1 + budget.gildaGrindShare))
+        Math.max(before.gilda[c], paid(storyTotals.gilda, c) * (1 + budget.gildaGrindShare))
     )
       return false;
   return true;

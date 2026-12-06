@@ -1,5 +1,5 @@
-// Solves one predefined plan (see plans.config.ts) into a built-in guide: the planner run (with the
-// Earliest chapter search), the placement on the story and the guide text. Used by predefined.ts and
+// Solves one predefined plan (see plans.config.ts) into a built-in guide: the planner run, the
+// placement on the story and the guide text. Used by predefined.ts and
 // the planner benches.
 import { planResultToGuide } from "../../src/lib/guide/fromPlan.ts";
 import { guide as guideSchema, type Guide } from "../../src/lib/guide/types.ts";

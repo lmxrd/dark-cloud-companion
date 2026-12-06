@@ -5,7 +5,7 @@ import { chapters } from "@/lib/data";
 import { enemyChapter, stageResourceChapter } from "@/lib/planner/timeline";
 import { getWeapon } from "@/lib/planner/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
-import type { Recipe } from "@/lib/planner/types";
+import { acquireChapter, type Recipe } from "@/lib/planner/types";
 import { deriveBuild } from "./derive";
 import type { Guide, Step } from "./types";
 
@@ -22,7 +22,7 @@ const chapterIdOf = (n: number) => chapters.find((c) => c.number === n)?.id ?? S
 
 /** The first chapter a side weapon can be made in: its purchase, items, spheres and build-up kills. */
 export function readyChapter(r: Recipe): number {
-  let ch = r.acquire.kind === "have" ? 1 : r.acquire.chapter;
+  let ch = acquireChapter(r.acquire);
   r.stages.forEach((st, i) => {
     ch = Math.max(ch, stageResourceChapter(st));
     if (i > 0)

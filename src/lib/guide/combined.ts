@@ -7,9 +7,9 @@
 import { storyTotals } from "@/lib/planner/story";
 import { unfilled } from "@/lib/planner/simulate";
 import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
-import type { Stage } from "@/lib/planner/types";
+import { acquireGilda, type Stage } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
-import { deriveBuild, type DerivedBuild } from "./derive";
+import { deriveBuild, problems, type DerivedBuild } from "./derive";
 import { isStoryPlan } from "./load";
 import { freeTitle, newGuideId } from "./ops";
 import type { Guide, Step } from "./types";
@@ -76,9 +76,6 @@ export const DEFAULT_BUFFER = 0.3;
 
 /** The story plans among `guides` (see `isStoryPlan`): what a combined plan is made of. */
 export const combinedPlans = (guides: Guide[]): Guide[] => guides.filter(isStoryPlan);
-
-const problems = (d: DerivedBuild) =>
-  d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0);
 
 /** `b` ends as the same weapon with every stat and ability `a` ends with, for no more ABS. */
 function asGood(a: DerivedBuild, b: DerivedBuild): boolean {
@@ -263,7 +260,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       guide,
       derived,
       next: 0,
-      acquire: a?.kind === "shop" ? a.price : a?.kind === "invent" ? a.gilda : 0,
+      acquire: acquireGilda(a),
       total: derived.total.abs,
       totalGilda: derived.total.gilda,
       placed: 0,

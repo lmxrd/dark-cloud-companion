@@ -1,7 +1,7 @@
 import { PlansLoad } from "./PlansLoad";
 import { useState } from "react";
 import { cn } from "cn";
-import { withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/base";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
 import { chapters } from "@/lib/data";
@@ -119,7 +119,7 @@ export function OverviewView({
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <a
                     className="truncate font-medium hover:underline"
-                    href={withBase(`/guides/view?id=${encodeURIComponent(g.id)}`)}
+                    href={withBase(guidePath(g.id))}
                   >
                     {g.title}
                   </a>

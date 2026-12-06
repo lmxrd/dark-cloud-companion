@@ -7,7 +7,6 @@
 // plan, simulated as a whole.
 import { freshState } from "@/lib/weapons/mechanics";
 import {
-  acquireGilda,
   acquireSteps,
   alliesFrom,
   planPath,
@@ -20,7 +19,7 @@ import {
 } from "./plan";
 import { simulatePlan } from "./simulate";
 import { getWeapon } from "./sources";
-import type { Stage } from "./types";
+import { acquireChapter, acquireGilda, type Stage } from "./types";
 
 /**
  * Ways to cut `route` into parts: each is the indices (ascending) of the weapons a new part starts
@@ -67,7 +66,7 @@ export async function planInParts(
     : undefined;
   const startChapter = Math.max(
     alliesFrom(req.spBonus),
-    startOption && startOption.acquire.kind !== "have" ? startOption.acquire.chapter : 1,
+    startOption ? acquireChapter(startOption.acquire) : 1,
     req.progression.fromChapter ?? 1,
   );
   const stagesTotal = storyStages(route, startChapter).stageUnlock.length;

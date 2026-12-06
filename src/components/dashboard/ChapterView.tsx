@@ -20,7 +20,7 @@ import {
 } from "@/lib/guide/dashboard";
 import { isStepDone } from "@/lib/guide/progress";
 import { derivedFor } from "@/lib/guide/useDerived";
-import type { Guide } from "@/lib/guide/types";
+import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
 import { setCurrentChapter } from "@/lib/store";
 import { setQuery, useQueryParam } from "@/lib/url";
 import type { Profile } from "@/lib/profiles";
@@ -72,7 +72,7 @@ export function ChapterView({
       // The main walkthrough lists everything per chapter already; other guides also show unfinished
       // earlier steps, except under a category chip, whose count covers this chapter only.
       const carried =
-        guide.id === "main" || category
+        guide.id === MAIN_GUIDE_ID || category
           ? []
           : carriedSteps(guide, chapterId, (s) => isStepDone(guide, s, checks));
       return { guide, placed: [...carried, ...here] };
