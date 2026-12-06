@@ -3,12 +3,11 @@ description: Node, pnpm and the project's dependencies (from the pnpm store cach
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v4
-      with:
-        version: 10
+    # pnpm's version is the one package.json names (packageManager), Node's the one in .nvmrc.
+    - uses: pnpm/action-setup@v6
     - uses: actions/setup-node@v4
       with:
-        node-version: 22
+        node-version-file: .nvmrc
         cache: pnpm
     - run: pnpm install --frozen-lockfile
       shell: bash

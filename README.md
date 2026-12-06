@@ -26,7 +26,7 @@ pnpm install
 pnpm dev
 ```
 
-Node ≥ 22.12 and pnpm 10. Setting up, the checks and how the game data and built-in plans are maintained: [CONTRIBUTING.md](CONTRIBUTING.md).
+Node 26 (the LTS release) and pnpm 12. Setting up, the checks and how the game data and built-in plans are maintained: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Deploying
 

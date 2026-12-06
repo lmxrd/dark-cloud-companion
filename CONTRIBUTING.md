@@ -6,7 +6,7 @@ Read [README.md](README.md) for what the app does. Before changing code, read [A
 
 ## Setup
 
-Node ≥ 22.12 and pnpm 10.
+Node 26 (the LTS release; `.nvmrc` names it for version managers, CI and Netlify) and pnpm 12 (`packageManager` in `package.json` names the exact version, and pnpm 11 or newer switches to it by itself).
 
 ```sh
 pnpm install
@@ -27,7 +27,7 @@ pnpm build            # static site in dist/ (also writes the service worker)
 pnpm preview          # serve dist/
 pnpm fmt              # format (oxfmt); pnpm fix also applies lint fixes
 pnpm check            # format check, lint (oxlint) and type check
-pnpm typecheck        # type check only
+pnpm typecheck        # type check only: tsc for the TypeScript files, astro-check for the .astro files
 pnpm test             # unit tests (Vitest): logic, planner, game-data rules
 pnpm e2e              # end-to-end tests (Playwright, Chromium desktop and phone); builds and serves the site itself
 pnpm test:all         # check, test and e2e

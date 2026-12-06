@@ -18,7 +18,7 @@
     "check": "pnpm run fmt:check && pnpm run lint && pnpm run typecheck",
     "fix": "pnpm run fmt && pnpm run lint:fix",
     "test": "vitest run",
-    "typecheck": "astro sync && tsc --noEmit -p .",
+    "typecheck": "astro sync && tsc --noEmit -p . && astro-check --minimumSeverity warning",
     "e2e": "playwright test",
     "help:shots": "HELP_SHOTS=1 playwright test e2e/help-shots.spec.ts --project=desktop",
     "db:studio": "drizzle-kit studio",
@@ -52,6 +52,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@libsql/client": "^0.18.0",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
@@ -65,9 +66,7 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^26.0.0"
   },
-  "allowScripts": {
-    "esbuild": true
-  }
+  "packageManager": "pnpm@12.26.0"
 }
