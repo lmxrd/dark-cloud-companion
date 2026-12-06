@@ -183,7 +183,7 @@ export const dungeons = sqliteTable(
 /**
  * What kind of part of a chapter a section is. Beside the story, the dungeon floors and the boss
  * fights there is what is done in between, named by what it is: taking photos, building a town
- * (georama), recruiting, fishing, collecting power-ups, and what is left to do before the chapter
+ * (georama), recruiting, fishing, collecting items, and what is left to do before the chapter
  * ends.
  */
 export const SECTION_TYPES = [
@@ -194,7 +194,7 @@ export const SECTION_TYPES = [
   "georama",
   "recruiting",
   "fishing",
-  "power-ups",
+  "items",
   "chapter-end",
 ] as const;
 export const CLEAR_GOALS = [

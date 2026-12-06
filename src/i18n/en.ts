@@ -174,7 +174,7 @@ export const en = {
   "section.kind.georama": "Georama",
   "section.kind.recruiting": "Recruiting",
   "section.kind.fishing": "Fishing",
-  "section.kind.power-ups": "Power-ups",
+  "section.kind.items": "Items",
   "section.kind.chapter-end": "Chapter end",
   "section.kind.story": "Story",
 

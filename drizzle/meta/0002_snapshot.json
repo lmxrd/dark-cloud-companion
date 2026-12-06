@@ -5349,7 +5349,7 @@
         },
         "sections_type": {
           "name": "sections_type",
-          "value": "\"sections\".\"type\" IN ('story', 'dungeon', 'boss', 'photos', 'georama', 'recruiting', 'fishing', 'power-ups', 'chapter-end')"
+          "value": "\"sections\".\"type\" IN ('story', 'dungeon', 'boss', 'photos', 'georama', 'recruiting', 'fishing', 'items', 'chapter-end')"
         },
         "sections_medal_clear_goal": {
           "name": "sections_medal_clear_goal",

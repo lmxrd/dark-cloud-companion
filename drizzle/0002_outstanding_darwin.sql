@@ -1,5 +1,5 @@
 -- The section type 'interlude' is split by what the section is: photos, georama, recruiting,
--- fishing and power-ups, with the rest of the interludes counted as story; the "Finishing up
+-- fishing and items, with the rest of the interludes counted as story; the "Finishing up
 -- Chapter N" sections become 'chapter-end'. The rows are given their new type as they are copied.
 PRAGMA foreign_keys=OFF;--> statement-breakpoint
 CREATE TABLE `__new_sections` (
@@ -21,7 +21,7 @@ CREATE TABLE `__new_sections` (
 	FOREIGN KEY (`dungeon_id`) REFERENCES `dungeons`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`closed_after_section_id`) REFERENCES `sections`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "sections_id" CHECK("__new_sections"."id" GLOB '[a-z0-9]*' AND "__new_sections"."id" NOT GLOB '*[^a-z0-9-]*'),
-	CONSTRAINT "sections_type" CHECK("__new_sections"."type" IN ('story', 'dungeon', 'boss', 'photos', 'georama', 'recruiting', 'fishing', 'power-ups', 'chapter-end')),
+	CONSTRAINT "sections_type" CHECK("__new_sections"."type" IN ('story', 'dungeon', 'boss', 'photos', 'georama', 'recruiting', 'fishing', 'items', 'chapter-end')),
 	CONSTRAINT "sections_medal_clear_goal" CHECK("__new_sections"."medal_clear_goal" IN ('items-only', 'ridepod-only', 'no-healing', 'max-close-range-weapon-only', 'max-gun-only', 'monica-sword-only', 'monica-magic-only', 'monster-transformation-only')),
 	CONSTRAINT "sections_restriction" CHECK("__new_sections"."restriction" IN ('white-seal', 'blue-seal', 'red-seal')),
 	CONSTRAINT "sections_time_limit_seconds" CHECK("__new_sections"."time_limit_seconds" >= 1),
@@ -36,7 +36,7 @@ INSERT INTO `__new_sections`("id", "chapter_number", "dungeon_id", "position", "
 		WHEN "id" IN ('carpenterion', 'balance-valley', 'restoring-lao-chaos-bistro', 'building-veniccio-up', 'heim-rada-rebuilding', 'rebuilding-the-moon-flower-palace', 'more-rebuilding', 'yet-more-rebuilding') THEN 'georama'
 		WHEN "id" = 'recruitment-drive' THEN 'recruiting'
 		WHEN "id" IN ('fishing-contest', 'finny-frenzy') THEN 'fishing'
-		WHEN "id" = 'collecting-power-ups' THEN 'power-ups'
+		WHEN "id" = 'collecting-power-ups' THEN 'items'
 		WHEN "id" LIKE 'finishing-up-chapter-%' THEN 'chapter-end'
 		WHEN "type" = 'interlude' THEN 'story'
 		ELSE "type"
