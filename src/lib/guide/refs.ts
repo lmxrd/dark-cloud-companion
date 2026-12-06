@@ -24,6 +24,8 @@ export function resolveEntry(e: Extract<Entry, { kind: "item" | "section" }>): R
 /** Tick ids an entry contributes to a step's progress. Text entries are per guide, references are global. */
 export function entryTickIds(guideId: string, stepId: string, e: Entry): string[] {
   if (e.kind === "text") return [`g:${guideId}:${stepId}:${e.id}`];
+  // One listed where it is to be left for now counts where it is taken.
+  if (e.kind === "item" && e.notYet) return [];
   const r = resolveEntry(e);
   if (r.kind === "item") return [r.item.id];
   if (r.kind === "section") return r.medals.map((m) => m.id);

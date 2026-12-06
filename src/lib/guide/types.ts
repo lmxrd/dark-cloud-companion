@@ -21,6 +21,8 @@ export const itemEntry = z.object({
   kind: z.literal("item"),
   /** Id of the referenced item, e.g. a checklist item id. */
   ref: z.string().min(1),
+  /** Listed where it is already there but is to be left for later: shown with a warning, not ticked. */
+  notYet: z.literal(true).optional(),
 });
 
 /** Reference to a section: shows its facts and its medal/prize checkboxes. */

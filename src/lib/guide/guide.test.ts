@@ -17,7 +17,7 @@ describe("main walkthrough", () => {
   test("references every checklist item exactly once", () => {
     const refs = mainWalkthrough.steps
       .flatMap((s) => s.entries)
-      .flatMap((e) => (e.kind === "item" ? [e.ref] : []));
+      .flatMap((e) => (e.kind === "item" && !e.notYet ? [e.ref] : []));
     expect(refs).toHaveLength(checklist.length);
     expect(new Set(refs)).toEqual(new Set(checklist.map((i) => i.id)));
   });
