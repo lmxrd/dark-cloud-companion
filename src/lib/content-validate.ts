@@ -45,12 +45,12 @@ export function validateGuide(g: Guide): string[] {
     stepIds.add(s.id);
     if (s.chapterId && !chapterById.has(s.chapterId))
       errors.push(`${at}: unknown chapter "${s.chapterId}"`);
-    if (s.sectionId) {
-      const sec = sectionById.get(s.sectionId);
-      if (!sec) errors.push(`${at}: unknown section "${s.sectionId}"`);
-      else if (s.chapterId && sec.chapterId !== s.chapterId)
-        errors.push(`${at}: section "${s.sectionId}" is not in ${s.chapterId}`);
-    }
+    // The section a step is first possible in is only shown beside it. One the app no longer has
+    // (sections have been renamed since plans were first saved) is no reason to refuse a guide or
+    // a profile backup: the step is then shown without it.
+    const sec = s.sectionId ? sectionById.get(s.sectionId) : undefined;
+    if (sec && s.chapterId && sec.chapterId !== s.chapterId)
+      errors.push(`${at}: section "${s.sectionId}" is not in ${s.chapterId}`);
     const textIds = new Set<string>();
     for (const e of s.entries) {
       if (e.kind === "text") {
