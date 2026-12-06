@@ -49,12 +49,8 @@ export default function pwa({ home }) {
         dropUnusedWasm(join(root, "_astro"));
         const all = walk(root)
           .map((f) => relative(root, f).split(sep).join("/"))
-          // og.png is for link previews, robots.txt for crawlers and _redirects for the host: the
-          // app fetches none of them.
-          .filter(
-            (f) =>
-              !["sw.js", "og.png", "robots.txt", "_redirects"].includes(f) && !f.endsWith(".map"),
-          );
+          // og.png is for link previews and robots.txt for crawlers: the app fetches neither.
+          .filter((f) => !["sw.js", "og.png", "robots.txt"].includes(f) && !f.endsWith(".map"));
         // Pages of single database things, of any game (`dc2/db/<kind>/<id>`).
         const lazy = (f) => /^[^/]+\/db\/[^/]+\/.+\/index\.html$/.test(f);
         const files = all.filter((f) => !lazy(f));

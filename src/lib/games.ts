@@ -5,6 +5,6 @@ export const GAMES: readonly { id: "dc2"; path: string }[] = [{ id: "dc2", path:
 
 /**
  * Whether the site's root is a front page that lists the games. With one game there is nothing to
- * choose, and the root leads straight to it (`src/pages/index.astro`, `public/_redirects`).
+ * choose, and the root leads straight to it (`src/pages/index.astro`).
  */
 export const FRONT_PAGE = GAMES.length > 1;
