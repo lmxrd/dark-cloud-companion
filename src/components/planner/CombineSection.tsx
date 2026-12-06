@@ -61,6 +61,15 @@ function ChapterBlock({ chapter, isLast }: { chapter: CombinedChapter; isLast: b
   const grind = parts.length > 1 ? t("combined.and", { a: parts[0], b: parts[1] }) : parts[0];
   // A work step says how far it takes the weapon and with what (a split step is told apart by it).
   const workText = (step: Step) => {
+    // A side weapon made ahead: bought and levelled here, filled and synthed with its step.
+    if (step.prepare)
+      return t("combined.made", {
+        what: step.prepare.recipes
+          .map((r) => r.stages.at(-1)!)
+          .map((s) => `${getWeapon(s.weaponId).name} +${s.levelTo}`)
+          .join(", "),
+        weapon: getWeapon(step.prepare.weaponId).name,
+      });
     if (!step.build) return step.title;
     const spheres = step.build.synths.flatMap((u) =>
       u.kind === "sphere" ? [getWeapon(u.recipe.stages.at(-1)!.weaponId).name] : [],
@@ -155,6 +164,8 @@ export function CombineSection() {
   const [search, setSearch] = useState("");
   // Levels done as soon as the story has paid for them (`?ahead=off` to keep them with their steps).
   const [ahead, setAhead] = useQueryChoice("ahead", ["on", "off"] as const, "on");
+  // Side weapons bought and levelled in a chapter that can't pay for all of them (`?make=off`).
+  const [make, setMake] = useQueryChoice("make", ["on", "off"] as const, "on");
   const percent = Math.min(MAX_BUFFER, Math.max(0, Math.round(Number(bufferText) || 0)));
   const setBuffer = (text: string) => {
     setBufferText(text);
@@ -202,12 +213,13 @@ export function CombineSection() {
         : combinePlans(picked, {
             buffer: percent / 100,
             levelAhead: ahead === "on",
+            makeAhead: make === "on",
             current,
             // Only the user's own plans have progress; a built-in one starts fresh.
             isDone: (g, s) => g.kind === "custom" && isStepDone(g, s, checks),
             derive: derivedFor,
           }),
-    [picked, percent, ahead, current, checks],
+    [picked, percent, ahead, make, current, checks],
   );
   const chapters = combined.chapters;
   const defaultName =
@@ -382,6 +394,18 @@ export function CombineSection() {
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="font-semibold">{t("combined.ahead")}</span>
           <span className="text-muted-foreground text-xs">{t("combined.aheadHint")}</span>
+        </span>
+      </label>
+
+      <label className="bg-card flex items-start gap-3 rounded-lg border-2 px-3 py-2 text-sm">
+        <Switch
+          checked={make === "on"}
+          onCheckedChange={(on) => setMake(on ? "on" : "off")}
+          className="mt-0.5"
+        />
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-semibold">{t("combined.make")}</span>
+          <span className="text-muted-foreground text-xs">{t("combined.makeHint")}</span>
         </span>
       </label>
 

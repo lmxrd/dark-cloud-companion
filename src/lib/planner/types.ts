@@ -21,6 +21,12 @@ export interface SphereUse {
    * there, so here it only costs the SP to synth it.
    */
   prepared?: boolean;
+  /**
+   * With `prepared`: the side weapon was only bought and levelled earlier (the prepare step has it
+   * without what its last stage takes, see `unfilled`). Those items go into it here, and are
+   * counted here.
+   */
+  itemsHere?: boolean;
 }
 
 export type SynthUse = ItemUse | SphereUse;

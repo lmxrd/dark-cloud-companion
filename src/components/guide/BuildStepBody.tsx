@@ -61,7 +61,15 @@ export function acquireText(t: Translate, a: Acquire) {
 type Group =
   | { kind: "item"; name: string; count: number }
   /** `first`: the position of its first sphere among the stage's spheres. */
-  | { kind: "sphere"; recipe: Recipe; count: number; first: number; prepared: boolean };
+  | {
+      kind: "sphere";
+      recipe: Recipe;
+      count: number;
+      first: number;
+      prepared: boolean;
+      /** Bought and levelled earlier: what goes into it last is added now. */
+      itemsHere: boolean;
+    };
 
 /** Merges identical sphere recipes so "3 × Heavy Hammer +5" reads as one line. */
 function groupSynths(stage: Stage): Group[] {
@@ -74,11 +82,24 @@ function groupSynths(stage: Stage): Group[] {
     }
     const key = JSON.stringify(s.recipe);
     const prepared = !!s.prepared;
+    const itemsHere = prepared && !!s.itemsHere;
     const same = groups.find(
-      (g) => g.kind === "sphere" && g.prepared === prepared && JSON.stringify(g.recipe) === key,
+      (g) =>
+        g.kind === "sphere" &&
+        g.prepared === prepared &&
+        g.itemsHere === itemsHere &&
+        JSON.stringify(g.recipe) === key,
     );
     if (same) same.count++;
-    else groups.push({ kind: "sphere", recipe: s.recipe, count: 1, first: sphere, prepared });
+    else
+      groups.push({
+        kind: "sphere",
+        recipe: s.recipe,
+        count: 1,
+        first: sphere,
+        prepared,
+        itemsHere,
+      });
     sphere++;
   }
   return groups;
@@ -335,7 +356,7 @@ export function BuildStepBody({
               {g.kind === "sphere" && g.prepared ? (
                 <span className="text-muted-foreground text-xs">
                   {" "}
-                  · {t("planner.step.prepared")}
+                  · {t(g.itemsHere ? "planner.step.levelledEarlier" : "planner.step.prepared")}
                 </span>
               ) : (
                 <AllyNote
@@ -352,6 +373,12 @@ export function BuildStepBody({
                   <GainsText gains={passed.gains} du={passed.du} abilities={passed.abilities} />
                 </span>
               </p>
+            )}
+            {g.kind === "sphere" && g.itemsHere && (
+              <ItemTable
+                className="my-0.5 text-xs"
+                items={[...stageItems(last(g.recipe))].map(([name, n]) => [name, n * g.count])}
+              />
             )}
             {g.kind === "sphere" && !g.prepared && (
               <>

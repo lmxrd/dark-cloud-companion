@@ -5,6 +5,7 @@
 // one that doesn't fit yet waits for a later chapter, and a work step that only fits in part is
 // split, so the weapon still gets somewhere in the chapter.
 import { storyTotals } from "@/lib/planner/story";
+import { unfilled } from "@/lib/planner/simulate";
 import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
 import type { Stage } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
@@ -62,6 +63,12 @@ export interface CombinedOptions {
    * the chapter its plan has the levels in (see `levelAhead`). Off unless asked for.
    */
   levelAhead?: boolean;
+  /**
+   * A side weapon whose step doesn't fit yet is bought and levelled in the chapter, in a prepare
+   * step, when that much fits; its items and the synthing wait with the step (see `madeAhead`).
+   * Off unless asked for.
+   */
+  makeAhead?: boolean;
 }
 
 /** The grinding buffer a combined plan starts with: what a Balanced plan allows itself. */
@@ -97,6 +104,98 @@ interface Working {
   totalGilda: number;
   placed: number;
   gilda: number;
+}
+
+const keyOf = (r: unknown) => JSON.stringify(r);
+
+/**
+ * The plan with the first side weapon of its step at `index` that isn't made yet bought and
+ * levelled ahead: a prepare step before the step holds it without what goes into it last, and the
+ * step's sphere takes those items when it is synthed (`itemsHere`). Nothing when the step has no
+ * such side weapon, when the side weapon takes no items last (then it is no smaller than the part
+ * `partOf` gives), or when the simulator doesn't give as good a build at the same cost.
+ */
+function madeAhead(
+  p: Working,
+  index: number,
+  derive: (g: Guide) => DerivedBuild,
+): { guide: Guide; derived: DerivedBuild; prep: Step } | null {
+  const s = p.guide.steps[index];
+  const at = s?.build?.synths.findIndex((x) => x.kind === "sphere" && !x.prepared) ?? -1;
+  if (!s?.build || at < 0) return null;
+  const sphere = s.build.synths[at];
+  if (sphere.kind !== "sphere") return null;
+  const bare = unfilled(sphere.recipe);
+  if (keyOf(bare) === keyOf(sphere.recipe)) return null;
+  const side = bare.stages[bare.stages.length - 1];
+  const taken = new Set(p.guide.steps.map((x) => x.id));
+  let id = `make-${side.weaponId}-${s.build.weaponId}`;
+  for (let n = 2; taken.has(id); n++) id = `make-${side.weaponId}-${s.build.weaponId}-${n}`;
+  const main = getWeapon(s.build.weaponId).name;
+  const prep: Step = {
+    id,
+    title: `${getWeapon(side.weaponId).name} +${side.levelTo} for ${main}`,
+    notes: "",
+    ...(s.chapterId ? { chapterId: s.chapterId } : {}),
+    ...(s.sinceChapterId ? { sinceChapterId: s.sinceChapterId } : {}),
+    entries: [],
+    prepare: { weaponId: s.build.weaponId, recipes: [bare] },
+  };
+  const synths = s.build.synths.map((x, n) =>
+    n === at ? { ...sphere, prepared: true, itemsHere: true } : x,
+  );
+  const steps = [...p.guide.steps];
+  steps.splice(index, 1, prep, { ...s, build: { ...s.build, synths } });
+  const guide: Guide = { ...p.guide, steps };
+  const derived = derive(guide);
+  if (problems(derived) || !asGood(p.derived, derived)) return null;
+  if (derived.total.gilda > p.derived.total.gilda + 0.5) return null;
+  return { guide, derived, prep };
+}
+
+/**
+ * A plan fitted before with side weapons made ahead, as it was before that: each prepare step that
+ * only buys and levels a side weapon (and isn't done yet) gives it back to the step that synths
+ * it, so the plans are fitted from the same start every time. The same guide when it has none.
+ */
+function rejoined(guide: Guide, isDone: (s: Step) => boolean): Guide {
+  let steps = guide.steps;
+  for (const prep of guide.steps) {
+    if (!prep.prepare || isDone(prep)) continue;
+    const left = [...prep.prepare.recipes];
+    let changed = false;
+    let next = steps;
+    for (const r of prep.prepare.recipes) {
+      const from = next.indexOf(next.find((x) => x.id === prep.id)!);
+      const user = next.findIndex(
+        (x, n) =>
+          n > from &&
+          !isDone(x) &&
+          !!x.build?.synths.some(
+            (u) => u.kind === "sphere" && u.itemsHere && keyOf(unfilled(u.recipe)) === keyOf(r),
+          ),
+      );
+      if (user < 0) continue;
+      const step = next[user];
+      let given = false;
+      const synths = step.build!.synths.map((u) => {
+        if (given || u.kind !== "sphere" || !u.itemsHere) return u;
+        if (keyOf(unfilled(u.recipe)) !== keyOf(r)) return u;
+        given = true;
+        return { kind: "sphere" as const, recipe: u.recipe };
+      });
+      next = next.map((x, n) => (n === user ? { ...step, build: { ...step.build!, synths } } : x));
+      left.splice(left.indexOf(r), 1);
+      changed = true;
+    }
+    if (!changed) continue;
+    steps = left.length
+      ? next.map((x) =>
+          x.id === prep.id ? { ...prep, prepare: { ...prep.prepare!, recipes: left } } : x,
+        )
+      : next.filter((x) => x.id !== prep.id);
+  }
+  return steps === guide.steps ? guide : { ...guide, steps };
 }
 
 /**
@@ -156,11 +255,12 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
   // (A plan combined before keeps the chapter each step can be done from in `sinceChapterId`.)
   const chapterOf = (s: Step) => Math.min(8, Math.max(1, Number(s.sinceChapterId ?? s.chapterId)));
   const plans = combinedPlans(guides).map((source): Working => {
-    const derived = derive(source);
+    const guide = rejoined(source, (s) => opts.isDone?.(source, s) ?? false);
+    const derived = derive(guide);
     const a = source.build!.acquire;
     return {
       source,
-      guide: source,
+      guide,
       derived,
       next: 0,
       acquire: a?.kind === "shop" ? a.price : a?.kind === "invent" ? a.gilda : 0,
@@ -297,6 +397,21 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
     const canPlace = c >= current && c < last;
     /** Plans that can take nothing more in this chapter. */
     const full = new Set<Working>();
+    /**
+     * The first side weapon of the plan's next step, which doesn't fit, is bought and levelled
+     * here, if that much does: the prepare step is placed, and the step stays next.
+     */
+    const makeOne = (p: Working): boolean => {
+      const made = madeAhead(p, p.next, derive);
+      const c = made?.derived.steps.get(made.prep.id)?.cost;
+      const gilda = (c?.gilda ?? 0) + (p.next === 0 ? p.acquire : 0);
+      if (!made || !c || c.abs > absLimit - spentAbs || gilda > gildaLimit - spentGilda)
+        return false;
+      p.guide = made.guide;
+      p.derived = made.derived;
+      place(p);
+      return true;
+    };
     for (;;) {
       const open = plans.filter((p) => due(p) && !full.has(p));
       if (!open.length) break;
@@ -337,6 +452,17 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
           p.derived = before.derived;
           full.add(p);
         }
+      }
+    }
+    // What is left when no step and no part of one fits any more goes to side weapons made ahead,
+    // the plan furthest behind first: they never take what a step could have had here.
+    if (opts.makeAhead && canPlace) {
+      const done = new Set<Working>();
+      for (;;) {
+        const open = plans.filter((p) => due(p) && !done.has(p) && !isDone(p, nextOf(p)!));
+        if (!open.length) break;
+        const p = open.sort(byShare)[0];
+        if (!makeOne(p)) done.add(p);
       }
     }
     chapters.push({
@@ -407,7 +533,8 @@ function levelAhead(
     const entry = chapters[cj].steps[at];
     const index = p.guide.steps.indexOf(entry.step);
     const build = entry.step.build;
-    const before = p.guide.steps[index - 1];
+    // (A side weapon made ahead in between is no work on the weapon in hand.)
+    const before = p.guide.steps.slice(0, index).findLast((x) => !x.prepare);
     if (!build || entry.done || !before) return false;
     if ((before.buildUp ?? before.build)?.weaponId !== build.weaponId) return false;
     const held = p.derived.steps.get(entry.step.id)?.start?.level;

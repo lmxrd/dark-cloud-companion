@@ -8,6 +8,8 @@ import { mainWalkthrough } from "./main";
 import { startedCopy } from "./ops";
 import { guide as guideSchema, type Guide } from "./types";
 import { synthSourceByName } from "@/lib/planner/sources";
+import { unfilled } from "@/lib/planner/simulate";
+import { stepItems } from "./buildItems";
 import type { SynthUse } from "@/lib/planner/types";
 
 const plan = (target: string) =>
@@ -398,6 +400,149 @@ describe("levelling ahead", () => {
     copies.forEach(({ guide, source }) =>
       expect([...chapterOf(again, guide)]).toEqual([...chapterOf(ahead, source)]),
     );
+  });
+});
+
+describe("side weapons made ahead", () => {
+  const sets = { two: [plan("island-king"), plan("love")], five };
+  const made = (c: CombinedPlan) =>
+    c.chapters.flatMap((ch) =>
+      ch.steps.filter((s) => s.step.prepare).map((s) => ({ ...s, chapter: ch.chapter })),
+    );
+  const chapterOf = (c: CombinedPlan, g: Guide, id: string) =>
+    c.chapters.find((ch) => ch.steps.some((s) => s.guide === g && s.step.id === id))!.chapter;
+  const itemsOf = (g: Guide) => {
+    const all = new Map<string, number>();
+    for (const s of g.steps) stepItems(s, all);
+    return [...all].sort();
+  };
+
+  test("a side weapon a chapter can't pay for in full is bought and levelled there", () => {
+    for (const [name, set] of Object.entries(sets)) {
+      const plain = combinePlans(set, { buffer: 0.3 });
+      const c = combinePlans(set, { buffer: 0.3, makeAhead: true });
+      const early = made(c);
+      expect(early.length, name).toBeGreaterThan(0);
+      for (const s of early) {
+        const g = fitted(c, s.guide);
+        const [recipe] = s.step.prepare!.recipes;
+        // Bought and levelled, nothing in it yet; the step that synths it adds its items, later.
+        expect(recipe.stages.at(-1)!.synths).toEqual([]);
+        expect(s.abs).toBeGreaterThan(0);
+        const user = g.steps.find((x) =>
+          x.build?.synths.some(
+            (u) =>
+              u.kind === "sphere" &&
+              u.itemsHere &&
+              JSON.stringify(unfilled(u.recipe)) === JSON.stringify(recipe),
+          ),
+        )!;
+        expect(user.build!.weaponId).toBe(s.step.prepare!.weaponId);
+        expect(chapterOf(c, s.guide, user.id)).toBeGreaterThan(s.chapter);
+        expect(deriveBuild(g).steps.get(user.id)!.cost.gilda).toBeGreaterThan(0);
+      }
+      // It takes only what no step could use: every step of the plans is where it was.
+      for (const g of set)
+        for (const step of fitted(plain, g).steps)
+          expect(chapterOf(c, g, step.id), `${name} ${step.id}`).toBe(chapterOf(plain, g, step.id));
+      // Within the story and the buffer, as before.
+      for (const ch of c.chapters.slice(0, -1)) {
+        expect(ch.spentAbs).toBeLessThanOrEqual(ch.storyAbs * 1.3 + 1);
+        expect(ch.spentGilda).toBeLessThanOrEqual(ch.storyGilda * 1.3 + 1);
+      }
+      for (const g of set) {
+        // The same build with the same items at the same cost.
+        const before = deriveBuild(g);
+        const after = deriveBuild(fitted(c, g));
+        expect([...after.errors, ...[...after.steps.values()].flatMap((x) => x.errors)]).toEqual(
+          [],
+        );
+        // (The abilities in any order: a coin placed later adds its ability later.)
+        const sorted = (f: typeof before.final) =>
+          f && { ...f, abilities: [...f.abilities].sort() };
+        expect(sorted(after.final)).toEqual(sorted(before.final));
+        expect([after.total.abs, after.total.gilda]).toEqual([
+          before.total.abs,
+          before.total.gilda,
+        ]);
+        expect(itemsOf(fitted(c, g))).toEqual(itemsOf(g));
+      }
+    }
+  });
+
+  test("the weapon that got least of a chapter gets the side weapon", () => {
+    // Of the five on 30%, Supernova only has its Classic Gun's levels in chapter 2 (the gilda is
+    // gone when its turn comes); what is left pays for its True Battle Wrench, without the items.
+    const c = combinePlans(five, { buffer: 0.3, makeAhead: true });
+    const early = made(c).filter((s) => s.chapter === 2);
+    expect(early.map((s) => [s.guide, s.step.prepare!.recipes[0].stages.at(-1)!.weaponId])).toEqual(
+      [[plan("supernova"), "true-battle-wrench"]],
+    );
+  });
+
+  test("a prepared side weapon without its prepare step, or the other way round, is an error", () => {
+    const c = combinePlans(sets.two, { buffer: 0.3, makeAhead: true });
+    const [prep] = made(c);
+    const g = fitted(c, prep.guide);
+    const errors = (x: Guide) => {
+      const d = deriveBuild(x);
+      return [...d.errors, ...[...d.steps.values()].flatMap((s) => s.errors)];
+    };
+    expect(errors({ ...g, steps: g.steps.filter((s) => s.id !== prep.step.id) })).toEqual([
+      expect.stringMatching(/no earlier step prepares it/),
+    ]);
+    const unmarked = g.steps.map((s) =>
+      s.build
+        ? {
+            ...s,
+            build: {
+              ...s.build,
+              synths: s.build.synths.map((u) =>
+                u.kind === "sphere" ? { kind: "sphere" as const, recipe: u.recipe } : u,
+              ),
+            },
+          }
+        : s,
+    );
+    expect(errors({ ...g, steps: unmarked })).toEqual([
+      expect.stringMatching(/never used as spheres/),
+    ]);
+  });
+
+  test("saved and fitted again, the plans are where they were; one already made stays made", () => {
+    const opts = { buffer: 0.3, makeAhead: true };
+    const c = combinePlans(sets.two, opts);
+    let n = 0;
+    const copies = combinedCopies(c, { name: "Two", taken: [], newId: () => `id-${n++}` });
+    for (const { guide } of copies) expect(guideSchema.safeParse(guide).success).toBe(true);
+    const where = (x: CombinedPlan, g: Guide) =>
+      x.chapters.flatMap((ch) =>
+        ch.steps.filter((s) => s.guide === g).map((s) => `${s.step.id}@${ch.chapter}`),
+      );
+    const again = combinePlans(
+      copies.map((x) => x.guide),
+      opts,
+    );
+    copies.forEach(({ guide, source }) => expect(where(again, guide)).toEqual(where(c, source)));
+    // Without the option the side weapon goes back into its step, as the plan had it.
+    const back = combinePlans(
+      copies.map((x) => x.guide),
+      { buffer: 0.3 },
+    );
+    expect(made(back)).toEqual([]);
+    expect(back.chapters.map((ch) => [ch.spentAbs, ch.spentGilda])).toEqual(
+      combinePlans(sets.two, { buffer: 0.3 }).chapters.map((ch) => [ch.spentAbs, ch.spentGilda]),
+    );
+    // Ticked, it was bought and levelled: it stays a step of its own, in its chapter.
+    const [prep] = made(c);
+    const owner = copies.find((x) => x.source === prep.guide)!.guide;
+    const kept = combinePlans(
+      copies.map((x) => x.guide),
+      { buffer: 0.3, isDone: (g, s) => g === owner && s.id === prep.step.id },
+    );
+    expect(made(kept).map((s) => [s.step.id, s.chapter, s.done])).toEqual([
+      [prep.step.id, prep.chapter, true],
+    ]);
   });
 });
 

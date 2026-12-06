@@ -668,6 +668,10 @@ export const en = {
   "combined.aheadHint":
     "A weapon can be levelled from the moment you hold it. Where a chapter leaves ABS over, the weapons you hold get the levels of their next step there, ahead of time. Side weapons, items and build-ups stay where they are, and it never adds grinding.",
   "combined.aheadOf": "ahead of chapter {n}",
+  "combined.make": "Buy and level side weapons ahead",
+  "combined.makeHint":
+    "A side weapon that a chapter can't pay for in full is bought and levelled there when that much fits. Its items and the synthing follow with its step, in a later chapter. Only what no step could use goes to it.",
+  "combined.made": "{what}: buy and level, for {weapon}",
   "combined.nothing": "Nothing fits here yet. Carry on with the story.",
   "combined.grind":
     "That is about {what} more than the story has paid by the end of this chapter: grind it here.",
@@ -949,6 +953,7 @@ export const en = {
     "Stat after this stage / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires.",
   "planner.step.prepare": "How to prepare it",
   "planner.step.prepared": "made earlier",
+  "planner.step.levelledEarlier": "bought and levelled earlier, takes these now",
   "planner.step.prepareFor":
     "Level these side weapons now and keep them: {weapon} synths them as spheres later.",
   "planner.step.make": "Make one {weapon} +{level}",

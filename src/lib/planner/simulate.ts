@@ -105,6 +105,12 @@ function runStages(
           run.cost.abs += sub.cost.abs;
           run.cost.gilda += sub.cost.gilda;
           run.cost.steps += sub.cost.steps;
+        } else if (use.itemsHere) {
+          // Bought and levelled earlier: what goes into it last is bought and synthed now.
+          const made = simulateRecipe(unfilled(use.recipe), opts, depth + 1).cost;
+          run.cost.abs += sub.cost.abs - made.abs;
+          run.cost.gilda += sub.cost.gilda - made.gilda;
+          run.cost.steps += sub.cost.steps - made.steps;
         }
         run.cost.steps += 1;
         run.log.push(...sub.log);
@@ -175,6 +181,15 @@ function runStages(
     runOne(stage, i);
     onStage?.(i, "end");
   });
+}
+
+/**
+ * A side weapon without what its last stage takes: bought, levelled and built up, not filled. What
+ * a prepare step holds when the items go in later (`itemsHere` on the sphere).
+ */
+export function unfilled(recipe: Recipe): Recipe {
+  const last = recipe.stages[recipe.stages.length - 1];
+  return { ...recipe, stages: [...recipe.stages.slice(0, -1), { ...last, synths: [] }] };
 }
 
 export function simulateRecipe(
