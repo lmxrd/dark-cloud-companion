@@ -124,6 +124,15 @@ export function StepCard({
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
   const section = step.sectionId ? sectionById.get(step.sectionId) : undefined;
   const showCounter = step.entries.length > 0 && progress.total > 0;
+  // A weapon build step says what kind of work it is, not the kind of the section it is first
+  // possible in.
+  const buildKind = step.build
+    ? "synth"
+    : step.buildUp
+      ? "buildUp"
+      : step.prepare
+        ? "prepare"
+        : undefined;
   // The step header carries the section kind; entries of other sections keep their own badge.
   const headerSection =
     section ??
@@ -180,14 +189,20 @@ export function StepCard({
             })}
           </Badge>
         )}
-        {headerSection && (
+        {buildKind ? (
           <Badge variant="outline" className="ml-auto">
-            {t(`section.kind.${headerSection.kind}` as const)}
+            {t(`step.kind.${buildKind}` as const)}
           </Badge>
+        ) : (
+          headerSection && (
+            <Badge variant="outline" className="ml-auto">
+              {t(`section.kind.${headerSection.kind}` as const)}
+            </Badge>
+          )
         )}
         {showCounter && (
           <span
-            className={`text-muted-foreground text-xs font-normal tabular-nums ${headerSection ? "" : "ml-auto"}`}
+            className={`text-muted-foreground text-xs font-normal tabular-nums ${buildKind || headerSection ? "" : "ml-auto"}`}
           >
             {t("step.progress", { done: progress.done, total: progress.total })}
           </span>

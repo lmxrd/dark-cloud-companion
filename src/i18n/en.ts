@@ -632,6 +632,9 @@ export const en = {
   "step.progress": "{done} / {total}",
   "step.carried": "Carried over from chapter {n}",
   "step.since": "Can be done since chapter {n}",
+  "step.kind.synth": "Synth",
+  "step.kind.buildUp": "Build-up",
+  "step.kind.prepare": "Prepare",
   "combined.intro":
     "Following several weapons at once? Each plan is made as if it had the story's ABS and gilda to itself. Pick the plans to follow together and how much grinding you accept, and see what the story pays for chapter by chapter. Saving makes a copy of each plan with its steps in those chapters.",
   "combined.pick": "Plans to combine",

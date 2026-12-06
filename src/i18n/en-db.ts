@@ -89,6 +89,8 @@ export const enDb = {
   "db.otherRecipe": "Other recipe",
   "db.with": "with",
   "db.where": "Where",
+  "db.when": "When",
+  "db.how": "How",
   "db.needs": "Needs",
   "db.missable": "Missable",
   "db.optional": "Optional",
