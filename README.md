@@ -1,6 +1,6 @@
-# Dark Chronicles Companion
+# Dark Chronicle Companion
 
-An unofficial companion web app for **Dark Chronicles (Dark Cloud 2)**, made to be used on a phone while playing. It is a static site: everything you track stays in your browser, and it works offline once loaded.
+An unofficial companion web app for **Dark Chronicle (Dark Cloud 2)**, made to be used on a phone while playing. It is a static site: everything you track stays in your browser, and it works offline once loaded.
 
 It is published at <https://lmxrd.github.io/dark-cloud-companion/>.
 
@@ -40,4 +40,4 @@ Node ≥ 22.12 and pnpm 10. Setting up, the checks and how the game data and bui
 
 ## Credits and legal
 
-Unofficial fan project, not affiliated with Level-5 or Sony Interactive Entertainment. Dark Cloud 2 / Dark Chronicles is © Level-5 / Sony Interactive Entertainment. The game data was cross-checked against the _Dark Cloud 2 Walkthrough_ v1.20 by Sky Render and the _Dark Cloud 2 Weapon FAQ_ v3.1 by JungleJim; none of their prose is reproduced. Licence: see [LICENSE](LICENSE).
+Unofficial fan project, not affiliated with Level-5 or Sony Interactive Entertainment. Dark Cloud 2 / Dark Chronicle is © Level-5 / Sony Interactive Entertainment. The game data was cross-checked against the _Dark Cloud 2 Walkthrough_ v1.20 by Sky Render and the _Dark Cloud 2 Weapon FAQ_ v3.1 by JungleJim; none of their prose is reproduced. Licence: see [LICENSE](LICENSE).

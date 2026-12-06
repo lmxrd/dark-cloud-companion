@@ -5,7 +5,7 @@ export const CONTENT_VERSION = 3;
 
 /** Shareable guides only (no progress). Distinct from a profile export, which also carries ticks. */
 export const contentFile = z.object({
-  app: z.literal("dark-chronicles-companion"),
+  app: z.literal("dark-chronicle-companion"),
   kind: z.literal("content"),
   version: z.literal(CONTENT_VERSION),
   guides: z.array(guide.extend({ kind: z.literal("custom") })).max(200),
@@ -14,7 +14,7 @@ export type ContentFile = z.infer<typeof contentFile>;
 
 export function buildContentExport(guides: Guide[]): ContentFile {
   return {
-    app: "dark-chronicles-companion",
+    app: "dark-chronicle-companion",
     kind: "content",
     version: CONTENT_VERSION,
     guides: guides.filter((g) => g.kind === "custom") as ContentFile["guides"],

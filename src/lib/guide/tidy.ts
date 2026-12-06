@@ -36,7 +36,8 @@ interface Copies {
 function copiesIn(synths: SynthUse[], spBonus: number): Copies[] {
   const groups = new Map<string, Copies>();
   synths.forEach((s, i) => {
-    if (s.kind !== "sphere") return;
+    // (A side weapon bought and levelled in an earlier step keeps its items: that step has it.)
+    if (s.kind !== "sphere" || s.itemsHere) return;
     const last = s.recipe.stages[s.recipe.stages.length - 1];
     // A sphere inside the side weapon's last stage makes it a different weapon: left alone.
     const stages = [

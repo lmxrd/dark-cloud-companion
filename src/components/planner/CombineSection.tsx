@@ -5,6 +5,7 @@ import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/base";
 import { chapterById } from "@/lib/data";
@@ -13,6 +14,7 @@ import {
   combinedCopies,
   combinePlans,
   DEFAULT_BUFFER,
+  editCombinedHref,
   type CombinedChapter,
   type CombinedStep,
 } from "@/lib/guide/combined";
@@ -23,7 +25,7 @@ import { titleWith, type Guide, type Step } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { getWeapon } from "@/lib/planner/sources";
 import { saveCollection } from "@/lib/store";
-import { useQueryText } from "@/lib/url";
+import { useQueryChoice, useQueryText } from "@/lib/url";
 
 const num = (n: number) => Math.round(n).toLocaleString("en-US");
 /** The most grinding per chapter the buffer field takes (percent of what the story pays). */
@@ -60,6 +62,15 @@ function ChapterBlock({ chapter, isLast }: { chapter: CombinedChapter; isLast: b
   const grind = parts.length > 1 ? t("combined.and", { a: parts[0], b: parts[1] }) : parts[0];
   // A work step says how far it takes the weapon and with what (a split step is told apart by it).
   const workText = (step: Step) => {
+    // A side weapon made ahead: bought and levelled here, filled and synthed with its step.
+    if (step.prepare)
+      return t("combined.made", {
+        what: step.prepare.recipes
+          .map((r) => r.stages.at(-1)!)
+          .map((s) => `${getWeapon(s.weaponId).name} +${s.levelTo}`)
+          .join(", "),
+        weapon: getWeapon(step.prepare.weaponId).name,
+      });
     if (!step.build) return step.title;
     const spheres = step.build.synths.flatMap((u) =>
       u.kind === "sphere" ? [getWeapon(u.recipe.stages.at(-1)!.weaponId).name] : [],
@@ -109,6 +120,11 @@ function ChapterBlock({ chapter, isLast }: { chapter: CombinedChapter; isLast: b
                         {t("combined.movedFrom", { n: s.from })}
                       </span>
                     )}
+                    {s.ahead !== undefined && !s.done && (
+                      <span className="border-secondary rounded-full border px-1.5 text-[10px] font-semibold whitespace-nowrap">
+                        {t("combined.aheadOf", { n: s.ahead })}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -147,6 +163,9 @@ export function CombineSection() {
   const replaced = profile.guides.find((g) => g.collection?.id === replace)?.collection;
   const [name, setName] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  // What a chapter leaves over goes to work that would come later: levels of the weapons held,
+  // and a side weapon bought and levelled (`?ahead=off` to keep everything with its step).
+  const [ahead, setAhead] = useQueryChoice("ahead", ["on", "off"] as const, "on");
   const percent = Math.min(MAX_BUFFER, Math.max(0, Math.round(Number(bufferText) || 0)));
   const setBuffer = (text: string) => {
     setBufferText(text);
@@ -155,6 +174,17 @@ export function CombineSection() {
   };
 
   const own = useMemo(() => profile.guides.filter(isStoryPlan), [profile.guides]);
+  // The combined plans saved so far, to edit: each collection with its plans, in My guides' order.
+  const saved = useMemo(() => {
+    const byId = new Map<string, { id: string; name: string; guides: Guide[] }>();
+    for (const g of profile.guides) {
+      if (!g.collection) continue;
+      const c = byId.get(g.collection.id) ?? { ...g.collection, guides: [] };
+      c.guides.push(g);
+      byId.set(g.collection.id, c);
+    }
+    return [...byId.values()].filter((c) => c.guides.every(isStoryPlan));
+  }, [profile.guides]);
   const builtin = useMemo(
     () => weaponGuides.filter(isStoryPlan).sort((a, b) => a.title.localeCompare(b.title)),
     [],
@@ -193,12 +223,14 @@ export function CombineSection() {
         ? { chapters: [], plans: [] }
         : combinePlans(picked, {
             buffer: percent / 100,
+            levelAhead: ahead === "on",
+            makeAhead: ahead === "on",
             current,
             // Only the user's own plans have progress; a built-in one starts fresh.
             isDone: (g, s) => g.kind === "custom" && isStepDone(g, s, checks),
             derive: derivedFor,
           }),
-    [picked, percent, current, checks],
+    [picked, percent, ahead, current, checks],
   );
   const chapters = combined.chapters;
   const defaultName =
@@ -244,6 +276,9 @@ export function CombineSection() {
           .filter((g) => !replaced || g.collection?.id !== replaced.id)
           .map((g) => g.title),
         versionOf: (g) => planVersion(g.id),
+        // An edited combined plan stays the collection it was.
+        ...(replaced ? { collectionId: replaced.id } : {}),
+        fit: { buffer: percent / 100, ahead: ahead === "on" },
       }),
       replaced ? { replace: replaced.id } : {},
     );
@@ -254,6 +289,53 @@ export function CombineSection() {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <p className="text-muted-foreground text-sm">{t("combined.intro")}</p>
+
+      {saved.length > 0 && (
+        <section aria-labelledby="combine-saved" className="flex flex-col gap-2">
+          <h3 id="combine-saved" className={heading}>
+            {t("combined.saved")}
+          </h3>
+          <ul className="bg-card divide-border/30 divide-y rounded-lg border-2">
+            {saved.map((c) => (
+              <li key={c.id} className="flex items-center gap-3 px-3 py-2">
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-semibold">{c.name}</span>
+                  <span className="text-muted-foreground truncate text-xs">
+                    {t("combined.savedCount", { n: c.guides.length })} ·{" "}
+                    {c.guides.map(targetName).join(", ")}
+                  </span>
+                </span>
+                {replaced?.id === c.id ? (
+                  <span className="bg-accent text-accent-foreground rounded-full border-2 px-2.5 py-0.5 text-xs font-semibold">
+                    {t("combined.editingNow")}
+                  </span>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    nativeButton={false}
+                    aria-label={t("combined.editNamed", { name: c.name })}
+                    render={<a href={withBase(editCombinedHref(c.guides))} />}
+                  >
+                    {t("combined.edit")}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {replaced && (
+            <p className="text-sm">
+              {t("combined.editing", { name: replaced.name })}{" "}
+              <a
+                href={withBase("/tools/planner/combine")}
+                className="font-semibold whitespace-nowrap underline"
+              >
+                {t("combined.new")} →
+              </a>
+            </p>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="combine-pick" className="flex flex-col gap-2">
         <h3 id="combine-pick" className={heading}>
@@ -361,6 +443,18 @@ export function CombineSection() {
         </span>
         <span className="text-muted-foreground min-w-0 flex-1 basis-64 text-xs">
           {t("combined.bufferHint")}
+        </span>
+      </label>
+
+      <label className="bg-card flex items-start gap-3 rounded-lg border-2 px-3 py-2 text-sm">
+        <Switch
+          checked={ahead === "on"}
+          onCheckedChange={(on) => setAhead(on ? "on" : "off")}
+          className="mt-0.5"
+        />
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-semibold">{t("combined.ahead")}</span>
+          <span className="text-muted-foreground text-xs">{t("combined.aheadHint")}</span>
         </span>
       </label>
 

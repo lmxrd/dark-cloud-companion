@@ -11,6 +11,7 @@ import {
   SearchIcon,
 } from "lucide-react";
 import { withBase } from "@/lib/base";
+import { editCombinedHref } from "@/lib/guide/combined";
 import { useContentTransfer } from "@/components/ContentTransfer";
 import { PageHeader } from "@/components/PageHeader";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
@@ -204,15 +205,7 @@ function CollectionBlock({
               <MoreHorizontalIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuItem
-                render={
-                  <a
-                    href={withBase(
-                      `/tools/planner/combine?plans=${ids.join(",")}&replace=${encodeURIComponent(guides[0].collection!.id)}`,
-                    )}
-                  />
-                }
-              >
+              <DropdownMenuItem render={<a href={withBase(editCombinedHref(guides))} />}>
                 {t("combined.again")}
               </DropdownMenuItem>
               <DropdownMenuItem

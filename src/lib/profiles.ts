@@ -212,7 +212,7 @@ export const initialState = (): AppState => {
 
 /** Export file wrapper (profiles including their progress). */
 export const exportFile = z.object({
-  app: z.literal("dark-chronicles-companion"),
+  app: z.literal("dark-chronicle-companion"),
   version: z.literal(STATE_VERSION),
   profiles: z.array(profile).min(1),
 });

@@ -2,7 +2,7 @@ import { enDb } from "./en-db";
 
 export const en = {
   ...enDb,
-  "app.name": "Dark Chronicles Companion",
+  "app.name": "Dark Chronicle Companion",
   "app.short": "Dark Chronicle",
   "app.tagline": "Companion",
   "nav.dashboard": "Dashboard",
@@ -664,6 +664,11 @@ export const en = {
   "combined.items": "{n} items",
   "combined.stepCost": "{abs} ABS · {gilda} gilda",
   "combined.movedFrom": "from chapter {n}",
+  "combined.ahead": "Use what a chapter leaves over",
+  "combined.aheadHint":
+    "Where a chapter has ABS or gilda left that no step can use, it goes to work that would come later. The weapons you hold get the levels of their next step, with ABS the story has paid, never by grinding. And a side weapon the chapter can't pay for in full is bought and levelled; its items and the synthing follow with its step. No other step moves.",
+  "combined.aheadOf": "ahead of chapter {n}",
+  "combined.made": "{what}: buy and level, for {weapon}",
   "combined.nothing": "Nothing fits here yet. Carry on with the story.",
   "combined.grind":
     "That is about {what} more than the story has paid by the end of this chapter: grind it here.",
@@ -674,12 +679,20 @@ export const en = {
   "combined.name": "Combined: {weapons}",
   "combined.nameLabel": "Name of the collection",
   "combined.saveHint":
-    "Saving adds these plans to My guides as one collection. A plan of yours that is on the dashboard is replaced there by its copy; switch the rest on under My guides. To fit them again later, choose Combine again on the collection.",
+    "Saving adds these plans to My guides as one collection. A plan of yours that is on the dashboard is replaced there by its copy; switch the rest on under My guides. To change it later, pick it under Your combined plans here, or choose Edit combined plan on the collection.",
   "combined.save": "Save as a collection",
-  "combined.replace": "Save in its place",
+  "combined.replace": "Save changes",
   "combined.replaceHint":
-    "Saving puts these plans in the place of the collection they came from, with your progress and its place on the dashboard.",
-  "combined.again": "Combine again",
+    "Saving changes this combined plan where it is: the plans as fitted now take the place of its plans, with your progress and their place on the dashboard.",
+  "combined.again": "Edit combined plan",
+  "combined.saved": "Your combined plans",
+  "combined.savedCount": "{n} plans",
+  "combined.edit": "Edit",
+  "combined.editNamed": "Edit {name}",
+  "combined.editing":
+    "Editing {name}: add or take out plans, change the grinding or the name, and save. It stays one combined plan, with your progress.",
+  "combined.editingNow": "editing",
+  "combined.new": "Make a new one instead",
   "combined.open": "Fit these plans together",
   "combined.count": "Combined plan · {n} plans",
   "combined.switch": "Show all on dashboard: {name}",
@@ -709,7 +722,7 @@ export const en = {
   "step.collapseNamed": "Hide step: {title}",
   "help.title": "How to use the app",
   "help.intro":
-    "A companion for a playthrough of Dark Chronicles: it tracks what you have collected, walks you through weapon builds and answers questions about the game.",
+    "A companion for a playthrough of Dark Chronicle: it tracks what you have collected, walks you through weapon builds and answers questions about the game.",
   "help.contents": "On this page",
   "help.track.title": "Track a playthrough",
   "help.track.p1":
@@ -755,7 +768,7 @@ export const en = {
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
-    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To fit a collection again later (after ticking steps off, or with other grinding), open its menu under My guides and choose Combine again: the result takes the old collection's place.",
+    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans in the Planner fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on, and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To change a collection later (after ticking steps off, with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold and to a side weapon bought and levelled ahead of its step.",
   "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",
@@ -806,7 +819,7 @@ export const en = {
   "guides.startHelp": "How plans work",
   "about.title": "About & credits",
   "about.intro":
-    "Dark Chronicles Companion is an unofficial fan project for Dark Chronicles (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
+    "Dark Chronicle Companion is an unofficial fan project for Dark Chronicle (Dark Cloud 2). It is not affiliated with or endorsed by Level-5 or Sony Interactive Entertainment. The game, its names and its artwork belong to their owners.",
   "about.dataTitle": "Where the data comes from",
   "about.data":
     "The game data in this app comes from two fan guides. The checklists, floor details, items and Georama requirements are from the Dark Cloud 2 Walkthrough v1.20 by Sky Render. The weapon stats, build-ups and spectrumizing are from the Weapon FAQ v3.1 by JungleJim.",
@@ -945,6 +958,7 @@ export const en = {
     "Stat after this stage / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires.",
   "planner.step.prepare": "How to prepare it",
   "planner.step.prepared": "made earlier",
+  "planner.step.levelledEarlier": "bought and levelled earlier, takes these now",
   "planner.step.prepareFor":
     "Level these side weapons now and keep them: {weapon} synths them as spheres later.",
   "planner.step.make": "Make one {weapon} +{level}",

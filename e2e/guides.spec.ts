@@ -139,7 +139,7 @@ test.describe("guides, planner and editor", () => {
     ]);
     const path = await download.path();
     const file = JSON.parse(readFileSync(path, "utf8"));
-    expect(file).toMatchObject({ app: "dark-chronicles-companion", kind: "content", version: 3 });
+    expect(file).toMatchObject({ app: "dark-chronicle-companion", kind: "content", version: 3 });
     expect(file.guides.map((g: { title: string }) => g.title)).toContain("Round trip");
 
     await page.locator('input[type="file"]').setInputFiles(path);
@@ -464,6 +464,27 @@ test.describe("several weapon plans together", () => {
     await expect(chapter(3).getByText("from chapter 2").first()).toBeVisible();
     await expect(chapter(7)).toBeVisible();
 
+    // What a chapter leaves over is used ahead, behind one switch (kept in the URL). Levels are done
+    // as soon as the story has paid for them, marked with the chapter the plan has them in.
+    const ahead = page.getByRole("switch", { name: /Use what a chapter leaves over/ });
+    await expect(ahead).toBeChecked();
+    await expect(chapter(3).getByText("ahead of chapter 4").first()).toBeVisible();
+    await ahead.click();
+    await expect(page).toHaveURL(/ahead=off/);
+    await expect(page.getByText(/ahead of chapter/)).toHaveCount(0);
+    await ahead.click();
+    await expect(page).not.toHaveURL(/ahead=/);
+    // On 30% chapter 2 can't pay for another whole side weapon, but one is bought and levelled
+    // there; the same switch keeps it with its step.
+    await buffer.fill("30");
+    await expect(chapter(2)).toContainText("Bone Rapier +5: buy and level, for");
+    await ahead.click();
+    await expect(page).toHaveURL(/ahead=off/);
+    await expect(page.getByText(/buy and level, for/)).toHaveCount(0);
+    await ahead.click();
+    await expect(page).not.toHaveURL(/ahead=/);
+    await buffer.fill("0");
+
     // The grinding the player accepts brings steps forward.
     await buffer.fill("100");
     await expect(page).toHaveURL(/buffer=100/);
@@ -512,28 +533,42 @@ test.describe("several weapon plans together", () => {
     await expect(page.getByRole("heading", { name: love.title, level: 1 })).toBeVisible();
     await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
 
-    // Combine again: the collection's plans fitted anew, with a tick made meanwhile, saved in its place.
+    // Editing the combined plan: its plans fitted anew as it was saved (no grinding), with a tick
+    // made meanwhile, and saved where it is.
     await page.getByRole("checkbox", { name: love.steps[0].title, exact: true }).first().click();
     await go(page, "/guides");
     await page.getByRole("button", { name: "More actions: My two weapons" }).click();
-    await page.getByRole("menuitem", { name: "Combine again" }).click();
+    await page.getByRole("menuitem", { name: "Edit combined plan" }).click();
     await expect(page).toHaveURL(/replace=/);
     await expect(page.getByRole("region", { name: /^Picked/ }).getByRole("button")).toHaveText([
       islandKing.title,
       love.title,
     ]);
     await expect(page.getByLabel("Name of the collection")).toHaveValue("My two weapons");
+    await expect(page.getByLabel("Grinding I accept per chapter")).toHaveValue("0");
+    const mine = page.getByRole("region", { name: "Your combined plans" });
+    await expect(mine).toContainText("My two weapons");
+    await expect(mine).toContainText("Editing My two weapons");
     await page.getByLabel("Grinding I accept per chapter").fill("100");
-    await page.getByRole("button", { name: "Save in its place" }).click();
+    await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
     p = await activeProfile(page);
-    // Still two plans in one collection, on the dashboard, with the same titles and the tick.
+    // Still two plans in the same collection, on the dashboard, with the same titles and the tick.
     expect(p.guides.map((g: { title: string }) => g.title)).toEqual([islandKing.title, love.title]);
     expect(p.activeGuides).toHaveLength(3);
     const loveAgain = p.guides.find((g: { title: string }) => g.title === love.title);
     expect(loveAgain.id).not.toBe(saved.id);
+    expect(loveAgain.collection.id).toBe(saved.collection.id);
+    expect(loveAgain.collection.fit).toEqual({ buffer: 1, ahead: true });
     const ticks = Object.keys(p.checks);
     expect(ticks).toHaveLength(1);
     expect(ticks[0].startsWith(`g:${loveAgain.id}:`)).toBe(true);
+
+    // The Combine tab lists it, to edit from there: it opens with what it was saved with.
+    await go(page, "/tools/planner/combine");
+    await page.getByRole("button", { name: "Edit My two weapons" }).click();
+    await expect(page).toHaveURL(/replace=.*buffer=100/);
+    await expect(page.getByLabel("Grinding I accept per chapter")).toHaveValue("100");
+    await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
   });
 });

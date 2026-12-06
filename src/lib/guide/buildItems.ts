@@ -9,13 +9,16 @@ export function recipeItems(recipe: Recipe, into = new Map<string, number>()): M
 
 /**
  * Every item a build stage uses, the side weapons' sphere contents included (they are made as part
- * of the stage), except spheres prepared in an earlier step. Free of game data, so any component
+ * of the stage), except spheres prepared in an earlier step (of one only bought and levelled there,
+ * `itemsHere`, what goes into it last). Free of game data, so any component
  * can call it.
  */
 export function stageItems(stage: Stage, into = new Map<string, number>()): Map<string, number> {
   for (const s of stage.synths) {
     if (s.kind === "item") into.set(s.name, (into.get(s.name) ?? 0) + s.count);
     else if (!s.prepared) recipeItems(s.recipe, into);
+    // Bought and levelled earlier: what its last stage takes goes in now.
+    else if (s.itemsHere) stageItems(s.recipe.stages[s.recipe.stages.length - 1], into);
   }
   return into;
 }

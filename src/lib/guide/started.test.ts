@@ -179,7 +179,7 @@ describe("a profile saved by the first release", () => {
 
   test("an export from that release is imported with the copies made", async () => {
     const { profile, planId, stepIds } = releasedProfile();
-    const file = { app: "dark-chronicles-companion", version: STATE_VERSION, profiles: [profile] };
+    const file = { app: "dark-chronicle-companion", version: STATE_VERSION, profiles: [profile] };
     const read = await readProfileImport(JSON.stringify(file));
     if (typeof read === "string") throw new Error(read);
     const imported = read.file.profiles[0];

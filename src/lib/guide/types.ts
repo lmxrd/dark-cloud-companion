@@ -124,7 +124,22 @@ export const guide = z.object({
    * of a combined plan). My guides lists a collection as one group with one switch.
    */
   collection: z
-    .object({ id: z.string().min(1), name: z.string().min(1).max(TITLE_MAX) })
+    .object({
+      id: z.string().min(1),
+      name: z.string().min(1).max(TITLE_MAX),
+      /**
+       * How the plans were fitted together (see `combinePlans`): what the Combine tab starts from
+       * when the combined plan is edited. Absent on collections saved before it was kept.
+       */
+      fit: z
+        .object({
+          /** Grinding accepted per chapter, as a share of what the story pays (0.3 = 30%). */
+          buffer: z.number().min(0).max(10),
+          /** What a chapter leaves over is used ahead (`levelAhead` and `makeAhead` together). */
+          ahead: z.boolean().default(true),
+        })
+        .optional(),
+    })
     .optional(),
   /** Context for build steps (absent for guides without any). */
   build: buildStart.optional(),

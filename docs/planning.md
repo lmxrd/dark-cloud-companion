@@ -618,18 +618,56 @@ somewhere in a chapter that can't pay for a whole step. A step is only placed on
 Parts that land in the same chapter are merged into one step again. What doesn't fit waits for a
 later chapter; the last chapter any plan has a step in takes everything left, and what the story
 doesn't pay by then is the grinding. Steps already done stay in their own chapter, and nothing
-still to do is placed in a chapter the player has left.
+still to do is placed in a chapter the player has left. A step made of work from two chapters (a
+part that waited and the step after it on the same weapon) is marked with the earlier one.
+
+**Using what a chapter leaves over.** The tab has one switch for it, "Use what a chapter leaves
+over" (on unless the URL has `?ahead=off`; an experiment), which turns on the two things described
+here and further down: levelling ahead (`levelAhead`) with the ABS no step used, and side weapons
+made ahead (`makeAhead`) with what is left when no step fits. They were two switches at first, but
+both answer the same question for the player, so the tab asks it once; `combinePlans` still takes
+them one by one.
+
+**Levelling ahead** (`levelAhead`) is a second pass over the fitted plans.
+A plan has a weapon's levels in the chapter of the step they belong to, but a weapon can be
+levelled from the moment it is held. So where a chapter ends with ABS the story has paid and no
+step has used, the weapons held there get the levels of their next step, taking turns a level at
+a time (the one with the fewest levels ahead in the chapter first), as a step of their own marked
+with the chapter the plan has them in ("ahead of chapter 4"). Only levels move: side weapons,
+items and build-ups stay in their chapters, so no other step is placed differently. It uses only
+what the story has paid by every chapter up to the levels' own, never the grinding buffer, and no
+chapter the player has left. Measured on the built-in Balanced plans: one plan alone gets 2 to 5
+such steps (3,000 to 8,900 ABS), two together about 7 and three about 7, which puts the weapon in
+hand some 6 to 10 levels higher over the story's chapter ends per plan; four of the 55 pairs get a
+level in chapter 2 (there the gilda for side weapons runs out, not the ABS), and five plans or
+more get none at all, since every chapter is spent on the steps due in it. The levels give SP
+sooner and attack only where the weapon is not at its maximum already (+3 to +7 attack per plan,
+summed over the chapter ends).
 
 Saving makes a copy of each plan with its steps (split ones too) in those chapters, all in one
 collection (`collection` on a guide): My guides lists a collection as one group with one switch.
 A copy of one of the user's own plans takes over its step ticks and its place on the dashboard
-(the plan it was made from is switched off, not deleted). A collection can be fitted again:
-"Combine again" in its menu opens the tab with the collection's plans and saving puts the new
-copies in its place, ticks kept. A step that was moved to a later chapter remembers its own
-(`sinceChapterId`), so the second fit starts from where each step can be done, not from where the
-first fit left it. One thing is deliberately not done: the making of a single side weapon is never
-spread over two chapters (its levels in one, the synthing in the next); the parts above are small
-enough, and it would need a new kind of step.
+(the plan it was made from is switched off, not deleted). A saved combined plan can be edited:
+"Edit combined plan" in its menu, or its row under "Your combined plans" on the tab, opens the tab
+with the collection's plans and the fit it was saved with (`collection.fit`: the grinding and the
+switch; `editCombinedHref`), plans can be added or taken out, and saving puts the new
+copies in its place, in the same collection, ticks kept. A step that was moved to a later chapter
+remembers its own (`sinceChapterId`), so the second fit starts from where each step can be done,
+not from where the first fit left it.
+
+**Side weapons made ahead** (`makeAhead`, with the same switch). The making of a side weapon was at first never
+spread over two chapters. Now, when no step and no part of one fits a chapter any more, what is
+left goes to the first side weapon of a plan's next step, the plan furthest behind first: it is
+bought and levelled there, in a prepare step that holds it without what its last stage takes
+(`unfilled`), and the step's sphere is marked `prepared` and `itemsHere`: the items are bought and
+synthed onto it with the step, in a later chapter, and the simulator counts them there. About half
+of a side weapon's gilda is its price and half its items, so this fits where the whole doesn't:
+with Island King and Love on 30%, chapter 2 has 791 gilda left and a Bone Rapier costs 940 or 980,
+500 of it the weapon. Because it only takes what is left, every step is where it was without it.
+Measured on the built-in Balanced plans on 30%: 17 of the 55 pairs and 14 of 35 triples get one
+side weapon made ahead, all in chapter 2, and of five plans the one that only had levels there
+(Supernova) gets one; eight or more get none. Fitting the plans again first gives each such side
+weapon back to its step (`rejoined`), unless its prepare step is ticked.
 
 Two coarser ways of sharing were tried first. Whole steps by turns, the plan furthest behind
 first, starved plans with large steps: of eight Balanced plans, Last Resort was at 29% of its ABS

@@ -69,7 +69,7 @@ describe("content export/import", () => {
     expect(parseContentImport("nope")).toMatchObject({ ok: false });
     expect(parseContentImport("{}")).toMatchObject({ ok: false });
     const r = parseContentImport(
-      JSON.stringify({ app: "dark-chronicles-companion", version: 2, profiles: [] }),
+      JSON.stringify({ app: "dark-chronicle-companion", version: 2, profiles: [] }),
     );
     expect(r).toMatchObject({ ok: false });
     if (!r.ok) expect(r.error).toMatch(/profile export/i);
