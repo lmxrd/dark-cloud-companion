@@ -37,6 +37,7 @@ import {
 import { dbHref, productHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { LinkList, SectionRef, sourceRows, WhenRow } from "../sources";
+import { STAT_BY_NAME, STAT_NAMES } from "../stats";
 import { requirementText } from "../text";
 
 type T = ReturnType<typeof useTranslations>;
@@ -99,21 +100,7 @@ export function RidepodPartPage({ part: p, actions }: { part: RidepodPart; actio
   const t = useTranslations();
   const inv = inventionMaking({ ridepodPartId: p.id });
   const w = p.weapon;
-  const stats = w
-    ? (
-        [
-          ["attack", "stat.at"],
-          ["flame", "stat.fl"],
-          ["chill", "stat.ch"],
-          ["lightning", "stat.li"],
-          ["cyclone", "stat.cy"],
-          ["smash", "stat.sm"],
-          ["exorcism", "stat.ex"],
-          ["beast", "stat.be"],
-          ["scale", "stat.sc"],
-        ] as const
-      ).filter(([k]) => (w as Record<string, unknown>)[k])
-    : [];
+  const stats = w ? STAT_NAMES.filter((k) => w[k]) : [];
   return (
     <DetailPage>
       <Hero
@@ -130,9 +117,9 @@ export function RidepodPartPage({ part: p, actions }: { part: RidepodPart; actio
       >
         {stats.length > 0 && (
           <Chips>
-            {stats.map(([k, key]) => (
+            {stats.map((k) => (
               <Chip key={k}>
-                {t(key)} {(w as unknown as Record<string, number>)[k]}
+                {t(`stat.${STAT_BY_NAME[k]}` as const)} {w![k]}
               </Chip>
             ))}
           </Chips>

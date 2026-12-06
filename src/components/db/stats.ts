@@ -13,6 +13,20 @@ export const STAT_COLUMN: Record<StatKey, string> = {
   sc: "Scale",
 };
 
+/** The stats as the data names them (a Ridepod weapon's fields, an effect's element), with the app's key. */
+export const STAT_BY_NAME = {
+  attack: "at",
+  flame: "fl",
+  chill: "ch",
+  lightning: "li",
+  cyclone: "cy",
+  smash: "sm",
+  exorcism: "ex",
+  beast: "be",
+  scale: "sc",
+} as const satisfies Record<string, StatKey>;
+export const STAT_NAMES = Object.keys(STAT_BY_NAME) as (keyof typeof STAT_BY_NAME)[];
+
 /** A row's stats with a column prefix (`base`, `max`, `synth`). */
 export const statsOf = (row: object, prefix: string): Record<StatKey, number> =>
   Object.fromEntries(

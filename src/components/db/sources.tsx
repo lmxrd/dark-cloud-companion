@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Sources } from "@/lib/gamedata/types";
 import { useTranslations } from "@/i18n";
 import { byId, chapterOf, collectables, floorBefore, names } from "@/lib/db/data";
-import { dbHref, FLOOR_TYPES, sectionHref } from "@/lib/db/routes";
+import { chapterHref, dbHref, dbListHref, FLOOR_TYPES, sectionHref } from "@/lib/db/routes";
 import { Detail, Ref, Row } from "./kit";
 
 /** A link to a section: its floor page, or its chapter. */
@@ -31,7 +31,7 @@ export function WhenRow({ sectionId, more = [] }: { sectionId: string; more?: st
       {t("db.after")} <SectionRef id={before.id} />
     </>
   ) : (
-    <Ref href={`/chapters/${s.chapterNumber}`}>{t("db.chapterStart", { n: s.chapterNumber })}</Ref>
+    <Ref href={chapterHref(s.chapterNumber)}>{t("db.chapterStart", { n: s.chapterNumber })}</Ref>
   );
   const detail = [
     (floor || before) && chapter,
@@ -214,7 +214,7 @@ export function sourceRows(t: ReturnType<typeof useTranslations>, s: Sources): R
       <Row
         key={`contest-${p.contestId}-${p.classId ?? 0}-${p.place}-${p.prizeSet}`}
         tag={t("db.src.contest")}
-        title={<Ref href="/db/fishing?tab=contests">{c?.name ?? p.contestId}</Ref>}
+        title={<Ref href={`${dbListHref("fishing")}?tab=contests`}>{c?.name ?? p.contestId}</Ref>}
         aside={p.quantity > 1 && `×${p.quantity}`}
       >
         <Detail>
@@ -247,7 +247,9 @@ export function sourceRows(t: ReturnType<typeof useTranslations>, s: Sources): R
       <Row
         key={`photo-${l}`}
         tag={t("db.src.photo")}
-        title={<Ref href="/db/inventions?tab=photos">{t("db.photoLevel", { n: l })}</Ref>}
+        title={
+          <Ref href={`${dbListHref("inventions")}?tab=photos`}>{t("db.photoLevel", { n: l })}</Ref>
+        }
       >
         {level && <Detail>{t("db.photoPoints", { n: level.minimumPoints })}</Detail>}
       </Row>,

@@ -21,7 +21,7 @@ import {
   shopsInTown,
   weaponsInDungeon,
 } from "@/lib/db/data";
-import { dbHref, productHref } from "@/lib/db/routes";
+import { chapterHref, dbHref, productHref } from "@/lib/db/routes";
 import {
   Chip,
   Chips,
@@ -312,7 +312,7 @@ export function FloorPage({ section: s }: { section: Section }) {
     <DetailPage>
       <Hero
         kinds={[
-          <Ref href={`/chapters/${s.chapterNumber}`}>
+          <Ref href={chapterHref(s.chapterNumber)}>
             {t("reference.chapterShort", { n: s.chapterNumber })}
           </Ref>,
           s.dungeonId && (
@@ -337,7 +337,7 @@ export function FloorPage({ section: s }: { section: Section }) {
         ]}
         actions={
           <a
-            href={withBase(`/chapters/${s.chapterNumber}`)}
+            href={withBase(chapterHref(s.chapterNumber))}
             className="bg-card shadow-sticker-sm rounded-md border-2 px-3 py-1.5 text-sm font-semibold"
           >
             {t("db.trackInChapter", { n: s.chapterNumber })}

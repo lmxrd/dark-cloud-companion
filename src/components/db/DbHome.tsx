@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ChevronRightIcon } from "lucide-react";
 import { useChecks } from "@/lib/useAppStore";
 import { useTranslations, type MessageKey } from "@/i18n";
@@ -65,11 +65,8 @@ type Tile = { list: DbList; meta: string; progress?: Progress };
 /** The database home: a search across everything, and the lists grouped by what you're after. */
 export function DbHome() {
   const t = useTranslations();
-  const checks = useChecks();
-  // Ticks come from localStorage: count them only after mounting so the first render matches the server.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const shown = mounted ? checks : {};
+  // (No ticks on the server and while hydrating: `useChecks` sees to that.)
+  const shown = useChecks();
   const index = useIndex();
   const [q, setQ] = useQueryText("q", 150);
   const needle = q.trim().toLowerCase();

@@ -12,7 +12,7 @@ import { enemyFirstSection } from "@/lib/planner/timeline";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
-import { dbHref, type DbKind } from "@/lib/db/routes";
+import { chapterHref, dbHref, type DbKind } from "@/lib/db/routes";
 import { names } from "@/lib/gamedata";
 import type { Acquire, Recipe, Stage } from "@/lib/planner/types";
 
@@ -42,9 +42,7 @@ function fill(text: string, link: ReactNode): ReactNode {
 const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{name(id)}</Ref>;
 /** A section's name as a link to its floor's page, or to its chapter. */
 const sectionLink = (s: { id: string; kind: string; chapterId: string; title: string }) => (
-  <Ref href={s.kind === "story" ? `/chapters/${s.chapterId}` : dbHref("floor", s.id)}>
-    {s.title}
-  </Ref>
+  <Ref href={s.kind === "story" ? chapterHref(s.chapterId) : dbHref("floor", s.id)}>{s.title}</Ref>
 );
 
 /** A name as a link to the thing's page, or as it is when it has none. */

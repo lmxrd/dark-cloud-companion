@@ -55,6 +55,9 @@ export const dbHref = (kind: DbKind, id: string | number) =>
 export const monsterFormHref = (classId: string, formId: string) =>
   `${dbHref("monsterClass", classId)}/${encodeURIComponent(formId)}`;
 
+/** A chapter's page: the dashboard's chapter view on it. */
+export const chapterHref = (chapter: number | string) => `/chapters/${chapter}`;
+
 /** Section types that have a floor page; the other sections link to their chapter. */
 export const FLOOR_TYPES = ["dungeon", "boss"] as const;
 
@@ -62,7 +65,7 @@ export const FLOOR_TYPES = ["dungeon", "boss"] as const;
 export const sectionHref = (section: { id: string; type: string; chapterNumber: number }) =>
   (FLOOR_TYPES as readonly string[]).includes(section.type)
     ? dbHref("floor", section.id)
-    : `/chapters/${section.chapterNumber}`;
+    : chapterHref(section.chapterNumber);
 
 /** A product (shop stock, prize, reward): exactly one of these ids is set. */
 export const productHref = (p: {
