@@ -143,7 +143,9 @@ export function StepCard({
       return r.kind === "section" ? r.section : undefined;
     }, undefined);
   // The card says what it is: the kind of work of a weapon build step, "Dungeon" or "Boss" for a
-  // floor, and otherwise the one kind of thing it lists (nothing when it lists several).
+  // floor (the card with its facts), and otherwise the one kind of thing it lists (nothing when
+  // it lists several).
+  const hasFacts = step.entries.some((e) => e.kind === "section");
   const groups = new Set(
     step.entries.flatMap((e) => {
       if (e.kind !== "item") return [];
@@ -153,7 +155,7 @@ export function StepCard({
   );
   const headerLabel = buildKind
     ? t(`step.kind.${buildKind}` as const)
-    : headerSection && headerSection.kind !== "story"
+    : headerSection && headerSection.kind !== "story" && hasFacts
       ? t(`section.kind.${headerSection.kind}` as const)
       : groups.size === 1
         ? t(`step.group.${[...groups][0]}` as const)

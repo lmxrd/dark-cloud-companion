@@ -71,7 +71,10 @@ export interface Core {
 
 // ─── collectables.json: everything that can be ticked off ────────────────────────────────────────
 
-export type Photo = Select<typeof db.photos>;
+export type Photo = Select<typeof db.photos> & {
+  /** The enemy it is a photo of (a scoop taken while that enemy is about). */
+  enemyId?: string;
+};
 export type Invention = Select<typeof db.inventions> & {
   /** Photo ids per recipe; the first is the main recipe. */
   recipes: string[][];

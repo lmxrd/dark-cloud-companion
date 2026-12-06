@@ -56,6 +56,8 @@ export interface ChecklistItem {
   recipe?: RecipePart[];
   /** Where exactly, or what it takes. */
   notes?: string[];
+  /** Filed under a dungeon floor or boss fight, but only to be had once it is cleared. */
+  after?: true;
   /** A recruit: the person, for their page and what recruiting them takes. */
   npcId?: string;
   /** Georama goals that ask for a number of one part (for the shopping list). */
@@ -245,6 +247,17 @@ const badgeItems: ChecklistItem[] = collectables.monsterClasses.map((c) => ({
   ...notesOf(c.notes),
 }));
 
+// Of what is filed under a dungeon floor or boss fight, this is there for the taking during it: a
+// scoop of one of its enemies, a photo that can be lost or has no town (it is in the dungeon), and
+// a monster badge (earned from an enemy there). The rest comes once the floor is cleared.
+const floorIds = new Set(sections.filter((s) => s.kind !== "story").map((s) => s.id));
+const duringFloor = new Set([
+  ...collectables.photos
+    .filter((p) => p.enemyId || p.missable || p.onlyChance || (p.type === "idea" && !p.townId))
+    .map((p) => tick.photo(p.id)),
+  ...collectables.monsterClasses.map((c) => tick.badge(c.id)),
+]);
+
 export const checklist: ChecklistItem[] = [
   ...photoItems,
   ...inventionItems,
@@ -252,7 +265,9 @@ export const checklist: ChecklistItem[] = [
   ...recruitItems,
   ...georamaItems,
   ...badgeItems,
-];
+].map((i) =>
+  i.sectionId && floorIds.has(i.sectionId) && !duringFloor.has(i.id) ? { ...i, after: true } : i,
+);
 
 export const chapterById = new Map(chapters.map((c) => [c.id, c]));
 export const sectionById = new Map(sections.map((s) => [s.id, s]));

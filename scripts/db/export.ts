@@ -322,7 +322,12 @@ export function buildGameData(db: DatabaseSync) {
   const goals = groupBy(rowsOf(db, "SELECT * FROM georama_goals ORDER BY id"), "taskId");
   const goalSections = georamaGoalSections(db);
   const collectables: Collectables = {
-    photos: rowsOf(db, "SELECT * FROM photos ORDER BY chapter_number, id") as never,
+    photos: rowsOf(
+      db,
+      // (With the enemy a scoop is a photo of, if any.)
+      `SELECT photos.*, (SELECT id FROM enemies WHERE photo_id = photos.id) AS enemy_id
+         FROM photos ORDER BY chapter_number, id`,
+    ) as never,
     inventions: rowsOf(db, "SELECT * FROM inventions ORDER BY chapter_number, id").map((inv) => {
       const byRecipe = groupBy(ideas.get(inv.id) ?? [], "recipe");
       return {

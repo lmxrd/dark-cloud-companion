@@ -1,7 +1,8 @@
 // The built-in main walkthrough, generated from the game data (no source prose): per chapter the
 // items not tied to a section, then each section in play order. A dungeon floor or boss fight is
-// one step with its facts, medals and what is found there; what is done between the floors is a
-// step for each kind of thing (photos, Georama goals, power-ups, recruits, monster badges).
+// a step with its facts, medals and what is there during it, followed by a step for each kind of
+// thing that comes once it is cleared; what is done between the floors is a step for each kind of
+// thing too (recruits, Georama goals, photos, power-ups, monster badges).
 import {
   chapters,
   ITEM_GROUP_OF,
@@ -65,13 +66,24 @@ export function buildMainWalkthrough(): Guide {
         chapterId: chapter.id,
         sectionId: section.id,
       };
-      // A dungeon floor or boss fight is one card: its facts and medals, then what is found there.
+      // A dungeon floor or boss fight is a card with its facts, its medals and what is there for
+      // the taking during it; what comes once it is cleared follows, a card for each kind.
       if (section.kind !== "story") {
         steps.push({
           ...step,
           id: `sec-${section.id}`,
-          entries: [{ kind: "section" as const, ref: section.id }, ...itemEntries(here)],
+          entries: [
+            { kind: "section" as const, ref: section.id },
+            ...itemEntries(here.filter((i) => !i.after)),
+          ],
         });
+        for (const [group, list] of byGroup(here.filter((i) => i.after)))
+          steps.push({
+            ...step,
+            id: `sec-${section.id}-after-${group}`,
+            title: `After ${section.title}`,
+            entries: itemEntries(list),
+          });
         continue;
       }
       // What is done between the floors is a card for each kind of thing, named by the kind.
