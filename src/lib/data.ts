@@ -13,7 +13,7 @@ export const CHECKLIST_CATEGORIES = [
   "georama",
   "badge",
 ] as const;
-export type ChecklistCategory = (typeof CHECKLIST_CATEGORIES)[number];
+type ChecklistCategory = (typeof CHECKLIST_CATEGORIES)[number];
 
 /**
  * What a card of the walkthrough lists, in the order the cards of one section come: recruits
@@ -33,7 +33,7 @@ export const ITEM_GROUP_OF: Record<ChecklistCategory, ItemGroup> = {
 };
 
 /** A recipe ingredient: a photo, by id and name. */
-export interface RecipePart {
+interface RecipePart {
   id: string;
   name: string;
   /** It is a scoop (a photo of something that happens), not an idea. */
@@ -69,8 +69,8 @@ export interface ChecklistItem {
   georamaPart?: { name: string; qty: number };
 }
 
-export type SectionKind = (typeof core.sections)[number]["type"];
-export type ClearGoal = NonNullable<(typeof core.sections)[number]["medalClearGoal"]>;
+type SectionKind = (typeof core.sections)[number]["type"];
+type ClearGoal = NonNullable<(typeof core.sections)[number]["medalClearGoal"]>;
 
 export interface Section {
   id: string;
@@ -105,7 +105,7 @@ export interface Chapter {
   notes?: string[];
 }
 
-export const POSTGAME_CHAPTER = 8;
+const POSTGAME_CHAPTER = 8;
 const chapterKey = (n: number) => String(n);
 
 export const sections: Section[] = core.sections.map((s) => {
@@ -137,6 +137,10 @@ export const chapters: Chapter[] = core.chapters.map((c) => ({
   sectionIds: sections.filter((s) => s.chapterId === chapterKey(c.number)).map((s) => s.id),
   ...(c.notes?.length ? { notes: c.notes } : {}),
 }));
+
+/** A chapter's title with its number ("3. …"); the post-game's is its title alone. */
+export const chapterLabel = (c: Chapter): string =>
+  c.phase === "main" ? `${c.number}. ${c.title}` : c.title;
 
 // ---------- checklist ----------
 
@@ -301,10 +305,10 @@ export const itemsOf = (chapterId: string) => checklist.filter((i) => i.chapterI
 
 // ---------- medals ----------
 
-export const MEDAL_KINDS = ["time-attack", "clear-goal", "fishing", "spheda"] as const;
-export type MedalKind = (typeof MEDAL_KINDS)[number];
+const MEDAL_KINDS = ["time-attack", "clear-goal", "fishing", "spheda"] as const;
+type MedalKind = (typeof MEDAL_KINDS)[number];
 
-export interface MedalItem {
+interface MedalItem {
   id: string;
   sectionId: string;
   kind: MedalKind;
@@ -313,7 +317,7 @@ export interface MedalItem {
 }
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-export const rewardName = (r: Reward) => {
+const rewardName = (r: Reward) => {
   const name =
     (r.itemId && names.items[r.itemId]) ||
     (r.weaponId && names.weapons[r.weaponId]) ||

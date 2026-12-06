@@ -7,9 +7,9 @@
 import { storyTotals } from "@/lib/planner/story";
 import { unfilled } from "@/lib/planner/simulate";
 import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
-import type { Stage } from "@/lib/planner/types";
+import { acquireGilda, type Stage } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
-import { deriveBuild, type DerivedBuild } from "./derive";
+import { deriveBuild, problems, type DerivedBuild } from "./derive";
 import { isStoryPlan } from "./load";
 import { freeTitle, newGuideId } from "./ops";
 import type { Guide, Step } from "./types";
@@ -51,7 +51,7 @@ export interface CombinedPlan {
   plans: { source: Guide; guide: Guide }[];
 }
 
-export interface CombinedOptions {
+interface CombinedOptions {
   /** Grinding the player accepts in every chapter, as a share of what the story pays (0.3 = 30%). */
   buffer: number;
   /** The chapter the player is in: steps not done yet are never placed before it. */
@@ -76,9 +76,6 @@ export const DEFAULT_BUFFER = 0.3;
 
 /** The story plans among `guides` (see `isStoryPlan`): what a combined plan is made of. */
 export const combinedPlans = (guides: Guide[]): Guide[] => guides.filter(isStoryPlan);
-
-const problems = (d: DerivedBuild) =>
-  d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0);
 
 /** `b` ends as the same weapon with every stat and ability `a` ends with, for no more ABS. */
 function asGood(a: DerivedBuild, b: DerivedBuild): boolean {
@@ -263,7 +260,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       guide,
       derived,
       next: 0,
-      acquire: a?.kind === "shop" ? a.price : a?.kind === "invent" ? a.gilda : 0,
+      acquire: acquireGilda(a),
       total: derived.total.abs,
       totalGilda: derived.total.gilda,
       placed: 0,
@@ -644,7 +641,7 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
 }
 
 /** How a collection's plans were fitted together: kept with it, for editing it later. */
-export type CollectionFit = NonNullable<NonNullable<Guide["collection"]>["fit"]>;
+type CollectionFit = NonNullable<NonNullable<Guide["collection"]>["fit"]>;
 
 /**
  * The Combine tab's address for editing a saved combined plan (without the site's base path): its
@@ -667,7 +664,7 @@ export function editCombinedHref(guides: Guide[]): string {
 /** A plan's own note on grinding ("Grind about 454 ABS more than the story gives by this point."). */
 const OWN_GRINDING = /(?:Grind|Farm) about [\d,]+ (?:ABS|gilda) more than [^.]*\.\s*/g;
 
-export interface CombinedCopy {
+interface CombinedCopy {
   /** The plan as saved: a guide of the user's own in the collection. */
   guide: Guide;
   /** The plan it was made from. */

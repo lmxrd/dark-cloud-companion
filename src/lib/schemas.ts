@@ -64,7 +64,7 @@ export const weapon = z.object({
 });
 export type Weapon = z.infer<typeof weapon>;
 
-export const synthItem = z.object({
+const synthItem = z.object({
   name: z.string(),
   category: z.string(),
   /** Stat points gained when spectrumized; du is durability. */

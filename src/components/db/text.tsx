@@ -5,6 +5,8 @@ import type { Item, Recruit } from "@/lib/gamedata/types";
 import { names } from "@/lib/gamedata";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
 import { Ref } from "./kit";
+import { STAT_BY_NAME } from "./stats";
+import { num } from "@/lib/format";
 
 type Effect = Item["effects"][number];
 
@@ -24,7 +26,7 @@ export function effectText(t: Translate, e: Effect): string {
       break;
     case "damage":
       parts.push(e.amount ? t("db.effect.damageN", { n: e.amount }) : t("db.effect.damage"));
-      if (e.element) parts.push(t(`stat.${shortStat(e.element)}` as const));
+      if (e.element) parts.push(t(`stat.${STAT_BY_NAME[e.element]}` as const));
       break;
     default:
       parts.push(t(`db.effect.${e.effect}` as const));
@@ -34,19 +36,6 @@ export function effectText(t: Translate, e: Effect): string {
   if (e.floor) parts.push(t(`db.hazard.${e.floor}` as const));
   return parts.join(" · ");
 }
-
-const SHORT = {
-  flame: "fl",
-  chill: "ch",
-  lightning: "li",
-  cyclone: "cy",
-  smash: "sm",
-  exorcism: "ex",
-  beast: "be",
-  scale: "sc",
-} as const;
-/** The app's stat key for an element name. */
-export const shortStat = (element: keyof typeof SHORT) => SHORT[element];
 
 /** What recruiting someone takes, with links to the things it names. */
 export function requirementText(t: Translate, r: Recruit["requirements"][number]): ReactNode {
@@ -88,7 +77,7 @@ export function requirementText(t: Translate, r: Recruit["requirements"][number]
         </>
       );
     case "pay-gilda":
-      return t("people.req.pay", { n: (r.quantity ?? 0).toLocaleString("en") });
+      return t("people.req.pay", { n: num(r.quantity ?? 0) });
     case "win-spheda":
       return t("people.req.spheda", { n: r.quantity ?? "?" }) + (r.text ? ` (${r.text})` : "");
     case "beat-time":

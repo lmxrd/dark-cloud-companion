@@ -27,9 +27,9 @@ const variantSchema = z.object({
   itemPool: z.enum(["cheap", "crystals", "all"]).optional(),
   /**
    * For the `progression` flow (see docs/planning.md and ProgressionOptions in
-   * src/lib/planner/plan.ts): a story style preset (default `balanced`), and overrides of its settings.
+   * src/lib/planner/plan.ts): the least level before each build-up (default 4). The other story
+   * rules are fixed (STORY_RULES).
    */
-  /** Least level before each build-up (default 4). The other story rules are fixed (STORY_RULES). */
   buildUpLevel: z.number().optional(),
   /** A fixed build-up route (first weapon … target) instead of searching for one. */
   route: z.array(z.string()).optional(),
@@ -84,7 +84,7 @@ const configSchema = z.object({
 
 /** What plans.config.ts must satisfy (editor-checked), before defaults are filled in. */
 export type PlansConfigInput = z.input<typeof configSchema>;
-export type PlansConfig = z.output<typeof configSchema>;
+type PlansConfig = z.output<typeof configSchema>;
 
 /** Runtime check of the config — the static type does not catch everything (e.g. a bad merge). */
 export function parsePlansConfig(config: unknown): PlansConfig {

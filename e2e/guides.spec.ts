@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { activeProfile, go, reload, startPicker, targetPicker, typeTabs } from "./helpers";
+import {
+  activeProfile,
+  go,
+  reload,
+  startPicker,
+  targetPicker,
+  typeTabs,
+  testProfile,
+} from "./helpers";
 import { builtinPlan, firstKills } from "./plans";
 
 const islandKing = builtinPlan("island-king/balanced");
@@ -158,56 +166,42 @@ test.describe("guides, planner and editor", () => {
 test("remembered planner inputs that point at unknown weapons are ignored instead of breaking the page", async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    const id = "p1";
-    const stats = Object.fromEntries(
-      ["at", "fl", "ch", "li", "cy", "sm", "ex", "be", "sc"].map((k) => [k, 0]),
-    );
-    localStorage.setItem(
-      "dcc:state",
-      JSON.stringify({
-        version: 3,
-        activeProfile: id,
-        profiles: {
-          [id]: {
-            id,
-            name: "Broken planner",
-            createdAt: 1,
-            checks: {},
-            view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
-            activeGuides: ["main"],
-            guides: [],
-            dashboard: { view: "chapter", currentChapter: null },
-            shopping: { goals: [], have: {}, invent: [], group: "stops" },
-            planner: {
-              targetId: "no-such-weapon",
-              objective: "abs",
-              maxChapter: 3,
-              budget: "",
-              abilities: [],
-              itemPool: "cheap",
-              solveTime: "quick",
-              story: false,
-              abilitySource: "spheres",
-              customStart: false,
-              endStats: stats,
-              endLevel: 0,
-              start: {
-                weaponId: "gone-weapon",
-                level: 0,
-                abs: 0,
-                stats,
-                du: 0,
-                sp: 0,
-                abilities: [],
-                spBonus: 1,
-              },
-            },
+  const stats = Object.fromEntries(
+    ["at", "fl", "ch", "li", "cy", "sm", "ex", "be", "sc"].map((k) => [k, 0]),
+  );
+  const state = {
+    version: 3,
+    activeProfile: "p1",
+    profiles: {
+      p1: testProfile("p1", "Broken planner", {
+        planner: {
+          targetId: "no-such-weapon",
+          objective: "abs",
+          maxChapter: 3,
+          budget: "",
+          abilities: [],
+          itemPool: "cheap",
+          solveTime: "quick",
+          story: false,
+          abilitySource: "spheres",
+          customStart: false,
+          endStats: stats,
+          endLevel: 0,
+          start: {
+            weaponId: "gone-weapon",
+            level: 0,
+            abs: 0,
+            stats,
+            du: 0,
+            sp: 0,
+            abilities: [],
+            spBonus: 1,
           },
         },
       }),
-    );
-  });
+    },
+  };
+  await page.addInitScript((s) => localStorage.setItem("dcc:state", JSON.stringify(s)), state);
   await go(page, "/tools/planner");
   await expect(targetPicker(page)).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);

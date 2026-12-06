@@ -18,12 +18,12 @@
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { ROOT } from "../../integrations/plans.ts";
-import { cutLayouts } from "../../src/lib/planner/parts.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig, type PlanSpec } from "./plans-config.ts";
 import { readPlanFiles } from "./plan-files.ts";
-import { planOne } from "./plan-one.ts";
+import { layoutsOf, planOne } from "./plan-one.ts";
 import { compareScores, scorePlan, type PlanScore } from "./plan-score.ts";
+import { num } from "../../src/lib/format.ts";
 
 /** One run of a plan at a limit. */
 interface Row {
@@ -45,9 +45,6 @@ const arg = (name: string) => {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
-/** A plan's runs, as predefined.ts has them. */
-const layoutsOf = (spec: PlanSpec): (number[] | undefined)[] =>
-  spec.flow === "progression" && spec.route ? cutLayouts(spec.route) : [undefined];
 
 async function worker(limit: number, id: string, run: number) {
   const spec = specs.find((s) => s.id === id)!;
@@ -132,7 +129,6 @@ const valid = (r: Row): r is Row & { score: PlanScore } => !!r.score && !r.score
 const costOf = (s: PlanScore) => s.cost ?? s.abs;
 
 function report(rows: Row[], limits: number[], plans: PlanSpec[]) {
-  const num = (n: number) => Math.round(n).toLocaleString("en");
   const cell = (s: string) => s.padStart(40);
   console.log(`\n${"plan".padEnd(28)}${limits.map((l) => cell(`${l} s`)).join("")}`);
   console.log(

@@ -145,7 +145,7 @@ export function packFills(
 }
 
 /** A side weapon to fill: its SP, and its room under each stat cap. */
-export interface Holder {
+interface Holder {
   sp: number;
   room: Stats;
 }

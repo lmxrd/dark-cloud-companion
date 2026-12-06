@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { activeProfile, go } from "./helpers";
+import { activeProfile, go, readState, testProfile } from "./helpers";
 import { builtinPlan, releasedPlan } from "./plans";
 
 const KEY = "dcc:state";
@@ -62,6 +62,30 @@ test.describe("stored data problems", () => {
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe(newer);
   });
 
+  test("what another tab saved is taken over, not written back", async ({ page }) => {
+    await go(page, "/");
+    await tickSomething(page);
+    const box = page.getByRole("checkbox", { name: /Brave Little Linda/ }).first();
+    await expect(box).toBeChecked();
+    // The other tab's state: without the tick, and in a text of its own (indented).
+    const state = await readState(page);
+    state.profiles[state.activeProfile].checks = {};
+    const other = JSON.stringify(state, null, 1);
+    await page.evaluate(
+      ([key, v]) => {
+        localStorage.setItem(key, v);
+        window.dispatchEvent(new StorageEvent("storage", { key, newValue: v }));
+      },
+      [KEY, other],
+    );
+    await expect(box).not.toBeChecked();
+    expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe(other);
+    // This tab still saves its own changes.
+    await tickSomething(page);
+    await expect(box).toBeChecked();
+    expect(Object.keys((await activeProfile(page)).checks)).toHaveLength(1);
+  });
+
   test("a failed save is reported", async ({ page }) => {
     await page.addInitScript(() => {
       Storage.prototype.setItem = () => {
@@ -74,17 +98,7 @@ test.describe("stored data problems", () => {
   });
 
   test("a missing active profile is repaired, keeping the profiles", async ({ page }) => {
-    const p = {
-      id: "p1",
-      name: "Kept",
-      createdAt: 1,
-      checks: {},
-      view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
-      activeGuides: ["main"],
-      guides: [],
-      dashboard: { view: "chapter", currentChapter: null },
-      shopping: { goals: [], have: {}, invent: [], group: "stops" },
-    };
+    const p = testProfile("p1", "Kept");
     await seed(page, JSON.stringify({ version: 3, activeProfile: "gone", profiles: { p1: p } }));
     await go(page, "/settings");
     await expect(page.getByRole("button", { name: "Switch to Kept" })).toBeVisible();
@@ -101,15 +115,9 @@ test.describe("a profile saved by the first release", () => {
     version: 3,
     activeProfile: "p1",
     profiles: {
-      p1: {
-        id: "p1",
-        name: "Playthrough 1",
-        createdAt: 1,
+      p1: testProfile("p1", "Playthrough 1", {
         checks: Object.fromEntries(done.map((s) => [`g:${released.id}:${s.id}`, true])),
-        view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
         activeGuides: ["main", released.id],
-        guides: [],
-        dashboard: { view: "chapter", currentChapter: null },
         shopping: {
           goals: [
             { id: "g1", kind: "build", guideId: released.id, stepIds: [released.steps[2].id] },
@@ -118,7 +126,7 @@ test.describe("a profile saved by the first release", () => {
           invent: [],
           group: "stops",
         },
-      },
+      }),
     },
   });
 

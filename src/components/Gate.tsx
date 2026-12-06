@@ -3,7 +3,7 @@ import { useReady } from "@/lib/useAppStore";
 
 const noop = () => () => {};
 /** False on the server and while hydrating, true afterwards. */
-export const useHydrated = () =>
+const useHydrated = () =>
   useSyncExternalStore(
     noop,
     () => true,

@@ -11,6 +11,7 @@ import { names } from "../../src/lib/gamedata/index.ts";
 import { getWeapon } from "../../src/lib/planner/sources.ts";
 import type { Recipe, SynthUse } from "../../src/lib/planner/types.ts";
 import { readPlanFiles, type PlanFile } from "./plan-files.ts";
+import { num } from "../../src/lib/format.ts";
 
 type Sphere = Extract<SynthUse, { kind: "sphere" }>;
 const isSphere = (s: SynthUse): s is Sphere => s.kind === "sphere";
@@ -56,7 +57,7 @@ function tree(guide: Guide): string {
       return;
     }
     const abs = d.steps.get(step.id)?.cost.abs ?? 0;
-    const cost = abs ? ` · ${abs.toLocaleString("en")} ABS` : "";
+    const cost = abs ? ` · ${num(abs)} ABS` : "";
     const lines: string[] = [];
     if (step.prepare) {
       out.push(`${pre}Prepare side weapons${cost}`);
@@ -89,7 +90,7 @@ function summary(guide: Guide): string {
   );
   const finish = Math.max(0, ...guide.steps.map((s) => Number(s.chapterId ?? 0)));
   const errors = d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0);
-  return `${spheres.length} spheres (most in a step ${Math.max(0, ...perStep)}) · ${Math.round(d.total.abs).toLocaleString("en")} ABS · ${d.total.gilda.toLocaleString("en")} gilda · finishes ch ${finish}${errors ? ` · ${errors} ERRORS` : ""}`;
+  return `${spheres.length} spheres (most in a step ${Math.max(0, ...perStep)}) · ${num(d.total.abs)} ABS · ${num(d.total.gilda)} gilda · finishes ch ${finish}${errors ? ` · ${errors} ERRORS` : ""}`;
 }
 
 const args = process.argv.slice(2);

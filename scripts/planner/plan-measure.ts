@@ -8,6 +8,7 @@ import type { Guide } from "../../src/lib/guide/types.ts";
 import { ABS_PER_FLOOR } from "../../src/lib/planner/plan.ts";
 import { synthSourceByName } from "../../src/lib/planner/sources.ts";
 import { storyTotals } from "../../src/lib/planner/story.ts";
+import { acquireGilda } from "../../src/lib/planner/types.ts";
 import { STAT_KEYS, type AbilityId } from "../../src/lib/schemas.ts";
 
 /** The chapters a plan's strength is listed for: where the plans differ (all end the same). */
@@ -48,8 +49,7 @@ export function measurePlan(guide: Guide, wanted: readonly AbilityId[] = []): Pl
   const work = guide.steps.filter((s) => s.build);
   const final = work.at(-1)?.build!.weaponId;
   const chapter = (s: { chapterId?: string }) => Number(s.chapterId ?? 8);
-  const a = guide.build?.acquire;
-  const start = a?.kind === "shop" ? a.price : a?.kind === "invent" ? a.gilda : 0;
+  const start = acquireGilda(guide.build?.acquire);
 
   const abs = Array<number>(9).fill(0);
   const gilda = Array<number>(9).fill(0);

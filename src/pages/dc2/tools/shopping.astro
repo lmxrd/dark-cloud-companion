@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
 import { ShoppingPage } from "@/components/shopping/ShoppingPage";
 import { useTranslations } from "@/i18n";
 
@@ -7,6 +8,6 @@ const t = useTranslations();
 ---
 
 <Layout title={t("shopping.title")} description={t("seo.shopping")}>
-  <h1 class="mb-4 text-2xl font-semibold">{t("shopping.title")}</h1>
+  <PageHeader title={t("shopping.title")} />
   <ShoppingPage client:only="react" />
 </Layout>

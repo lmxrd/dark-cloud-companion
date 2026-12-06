@@ -21,6 +21,7 @@ import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "
 import { LinkList, SectionRef, sourceRows } from "../sources";
 import { effectText } from "../text";
 import { statGains } from "../stats";
+import { num } from "@/lib/format";
 
 /** An item: what it does, every way to get it and everything it's used for. */
 export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode }) {
@@ -194,7 +195,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
           shop.kind === "buyable"
             ? {
                 label: t("db.cheapest"),
-                value: t("items.gilda", { n: shop.price.toLocaleString("en") }),
+                value: t("items.gilda", { n: num(shop.price) }),
               }
             : { label: t("db.cheapest"), value: t("items.foundOnly") },
           shop.kind === "buyable" && {

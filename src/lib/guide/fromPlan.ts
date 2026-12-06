@@ -8,8 +8,10 @@ import type { WeaponState } from "@/lib/weapons/mechanics";
 import { prepareSpheresEarly } from "./prepare";
 import { tidySpheres } from "./tidy";
 import { dropIdleSteps } from "./idle";
+import { newGuideId } from "./ops";
 import { splitStepsEarly, type SplitBudget } from "./split";
-import { newId, type BuildStart, type Guide, type Step } from "./types";
+import type { BuildStart, Guide, Step } from "./types";
+import { num } from "@/lib/format";
 
 const chapterIdOf = (n: number) => chapters.find((c) => c.number === n)?.id;
 
@@ -111,9 +113,9 @@ export function planResultToGuide(args: {
         title: getWeapon(stage.weaponId).name,
         notes: [
           placed?.grindAbs &&
-            `Grind about ${placed.grindAbs.toLocaleString("en")} ABS more than the story gives by this point.`,
+            `Grind about ${num(placed.grindAbs)} ABS more than the story gives by this point.`,
           placed?.grindGilda &&
-            `Farm about ${placed.grindGilda.toLocaleString("en")} gilda more than the story pays by this point.`,
+            `Farm about ${num(placed.grindGilda)} gilda more than the story pays by this point.`,
         ]
           .filter(Boolean)
           .join(" "),
@@ -139,7 +141,7 @@ export function planResultToGuide(args: {
     });
   });
   const guide: Guide = {
-    id: args.id ?? `g-${Date.now().toString(36)}-${newId()}`,
+    id: args.id ?? newGuideId(),
     title: args.title,
     ...(args.description ? { description: args.description } : {}),
     kind: args.kind ?? "custom",
@@ -154,42 +156,4 @@ export function planResultToGuide(args: {
   const prepared = args.prepareSpheres ? prepareSpheresEarly(tidied) : tidied;
   // Last: the split may have moved work into a step that had none.
   return dropIdleSteps(prepared);
-}
-
-/**
- * Continues a build guide with a freshly generated plan. The plan starts from the weapon the base guide ends with,
- * so its first stage is merged into the base's last build step; the remaining stages are appended.
- */
-export function appendPlanToGuide(base: Guide, generated: Guide, title: string): Guide {
-  const lastIdx = base.steps.findLastIndex((s) => s.build || s.buildUp);
-  const genIdx = generated.steps.findIndex((s) => s.build);
-  if (lastIdx < 0 || genIdx < 0) throw new Error("both guides need build steps");
-  const steps = structuredClone(base.steps);
-  const last = steps[lastIdx];
-  const genStage = generated.steps[genIdx].build!;
-  // A base ending in work on the plan's start weapon takes the plan's first stage into that step;
-  // a base ending in a build-up (into the plan's start weapon) is simply continued.
-  const merge = !!last.build && last.build.weaponId === genStage.weaponId;
-  if (merge)
-    steps[lastIdx] = {
-      ...last,
-      build: {
-        weaponId: last.build!.weaponId,
-        levelTo: Math.max(last.build!.levelTo, genStage.levelTo),
-        synths: [...last.build!.synths, ...genStage.synths],
-      },
-    };
-  const rest = generated.steps
-    .slice(merge ? genIdx + 1 : genIdx)
-    .filter((s) => s.build || s.buildUp);
-  const now = Date.now();
-  return {
-    ...structuredClone(base),
-    id: `g-${now.toString(36)}-${newId()}`,
-    title,
-    kind: "custom",
-    steps: [...steps, ...rest.map((s, i) => ({ ...s, id: `p${i + 1}-${s.id}` }))],
-    createdAt: now,
-    updatedAt: now,
-  };
 }

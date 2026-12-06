@@ -3,7 +3,7 @@
  * shown, list filters) live in the path or the query, not in component state.
  *
  * Pages are prerendered, so the server render never sees the query: islands render their defaults
- * first and pick the URL up right after hydration. `<UrlGate>` hides them until then on visits that
+ * first and pick the URL up right after hydration. `<Gate>` hides them until then on visits that
  * carry a query (see the inline script in `Layout.astro`), so the defaults never flash.
  */
 import { useEffect, useState, useSyncExternalStore } from "react";

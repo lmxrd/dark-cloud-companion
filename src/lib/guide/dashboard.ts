@@ -7,7 +7,7 @@ import type { Guide, Step } from "./types";
 const checklistById = new Map(checklist.map((i) => [i.id, i]));
 const medalIds = new Set(allMedals.map((m) => m.id));
 
-export const MAIN_CHAPTERS = chapters.filter((c) => c.phase === "main");
+const MAIN_CHAPTERS = chapters.filter((c) => c.phase === "main");
 
 export interface PlacedStep {
   step: Step;
@@ -59,7 +59,7 @@ export const chapterProgressOfGuides = (
 ) => unionProgress(guides, (g) => stepsInChapter(g, chapterId).map((x) => x.step), checks);
 
 /** A step of a weapon build: its chapter says from when it can be done, not when it must be. */
-export const isBuildStep = (s: Step): boolean => !!(s.build || s.buildUp || s.prepare);
+const isBuildStep = (s: Step): boolean => !!(s.build || s.buildUp || s.prepare);
 
 /**
  * First main chapter that isn't finished in the switched-on guides (the first chapter when no guide

@@ -11,6 +11,7 @@ import { getWeapon, synthSources, weaponData } from "@/lib/planner/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import type { Recipe } from "@/lib/planner/types";
 import { attackTransfer, MIN_SPHERE_LEVEL, SPECTRUMIZE_KEEP } from "@/lib/weapons/mechanics";
+import { num } from "@/lib/format";
 
 /** Items that add stats (coins and other ability items are left out). */
 const statItems = synthSources
@@ -215,7 +216,7 @@ export function SphereCalculator() {
         </div>
         <p className={cn("text-sm tabular-nums", spLeft < 0 && "text-destructive")}>
           {t("sphere.sp", { used: spUsed, total: levelled.sp })} ·{" "}
-          {t("sphere.absCost", { n: Math.round(made.cost.abs).toLocaleString("en-US") })}
+          {t("sphere.absCost", { n: num(made.cost.abs) })}
         </p>
         {made.errors.length > 0 && (
           <ul className="text-destructive list-disc pl-5 text-xs">

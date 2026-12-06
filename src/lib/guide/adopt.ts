@@ -27,7 +27,7 @@ export function foreignGuideIds(p: Profile): Set<string> {
 }
 
 /** A built-in plan's content to copy and its version (the released one where there is one). */
-export type PlanSource = (id: string) => { guide: Guide; version: string } | undefined;
+type PlanSource = (id: string) => { guide: Guide; version: string } | undefined;
 
 /**
  * Copies every built-in plan the profile was using in place into its own guides, moving the ticks,

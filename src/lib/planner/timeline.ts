@@ -6,13 +6,12 @@
 import { core, names } from "@/lib/gamedata";
 import { weapons as weaponsFile } from "@/lib/gamedata/weapons";
 import { getWeapon, itemFirstChapter, weaponData } from "./sources";
-import type { Acquire, Recipe, Stage } from "./types";
+import { acquireChapter, acquireGilda, type Acquire, type Recipe, type Stage } from "./types";
 
 export const enemyChapter = new Map(weaponData.killEnemies.map((e) => [e.name, e.chapter ?? 8]));
 
 function recipeChapter(r: Recipe): number {
-  const acq = r.acquire.kind === "have" ? 1 : r.acquire.chapter;
-  let ch = acq;
+  let ch = acquireChapter(r.acquire);
   for (const s of r.stages) ch = Math.max(ch, stageResourceChapter(s));
   return ch;
 }
@@ -31,7 +30,7 @@ export function stageResourceChapter(stage: Stage): number {
  * `story`: a stage waits until the story has provided its ABS and gilda; grinding only when the
  * story runs out.
  */
-export type Flow = "earliest" | "story";
+type Flow = "earliest" | "story";
 
 /** Sections in play order. */
 const sections = core.sections;
@@ -192,13 +191,12 @@ export function placeResult(
   startChapter = 1,
 ): PlacedStage[] {
   const stages = result.plan?.stages ?? [];
-  const a = result.acquire;
-  const acquireGilda = a?.kind === "shop" ? a.price : a?.kind === "invent" ? a.gilda : 0;
+  const startGilda = acquireGilda(result.acquire);
   const kills = (w: string) => getWeapon(w).requiresKills;
   return placeStages(
     stages.map((_, j) => {
       const c = result.simulation?.stages?.[j]?.cost;
-      return { abs: c?.abs ?? 0, gilda: (c?.gilda ?? 0) + (j === 0 ? acquireGilda : 0) };
+      return { abs: c?.abs ?? 0, gilda: (c?.gilda ?? 0) + (j === 0 ? startGilda : 0) };
     }),
     stages.map((st, j) =>
       Math.max(
@@ -208,7 +206,7 @@ export function placeResult(
           : 0,
       ),
     ),
-    a,
+    result.acquire,
     flow,
     result.stageChapters,
     startChapter,

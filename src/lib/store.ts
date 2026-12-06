@@ -39,7 +39,7 @@ export const $profile = computed($state, (s) => s.profiles[s.activeProfile]);
 export const $checks = computed($profile, (p) => p.checks);
 
 /** Something is wrong with what is stored in this browser; the app shows a banner for it. */
-export type StorageProblem =
+type StorageProblem =
   /**
    * Stored data (`partial`: some of its profiles) couldn't be read. It is kept as a backup in this
    * browser (`backupKey`); when even that failed, it is kept in place and nothing is saved over it.
@@ -57,8 +57,14 @@ let writable = true;
 /** Stored data that couldn't be read, kept here too so it can be downloaded without a backup. */
 let unreadable: string | null = null;
 
+/**
+ * True while this tab takes over what another tab stored. That state is already in storage:
+ * writing it back would put it over anything the other tab has saved since.
+ */
+let receiving = false;
+
 function persist(s: AppState) {
-  if (!writable) return;
+  if (!writable || receiving) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
     if ($storageProblem.get()?.kind === "save-failed") $storageProblem.set(null);
@@ -148,12 +154,24 @@ if (typeof window !== "undefined") {
       $storageProblem.set({ kind: "newer" });
       return;
     }
-    // (A tab still running the first release may write plans followed in place.)
-    if (!next.problem)
-      adopted(next.state).then(
-        (s) => $state.set(s),
-        () => $state.set(next.state),
-      );
+    if (next.problem) return;
+    const receive = (s: AppState) => {
+      receiving = true;
+      try {
+        $state.set(s);
+      } finally {
+        receiving = false;
+      }
+    };
+    // (A tab still running the first release may write plans followed in place: the copies made
+    // for them here are new, and saved.)
+    adopted(next.state).then(
+      (s) => {
+        receive(s);
+        if (s !== next.state) persist(s);
+      },
+      () => receive(next.state),
+    );
   });
 }
 
@@ -259,12 +277,7 @@ export async function completeShoppingGoal(goalId: string): Promise<() => void> 
 }
 
 export function toggleGuide(id: string, on: boolean) {
-  updateProfile((p) => ({
-    ...p,
-    activeGuides: on
-      ? [...new Set([...p.activeGuides, id])]
-      : p.activeGuides.filter((g) => g !== id),
-  }));
+  toggleGuides([id], on);
 }
 
 /**
@@ -315,11 +328,19 @@ export function saveCollection(
     const at = p.guides.findIndex((g) => gone.includes(g.id));
     const kept = p.guides.filter((g) => !gone.includes(g.id));
     const before = at < 0 ? kept.length : at;
+    // A shopping goal on a plan of the collection replaced follows the plan to its new copy.
+    const copyOf = new Map(copies.map((c) => [c.source.id, c.guide.id]));
+    const goals = p.shopping.goals.flatMap((g) => {
+      if (g.kind !== "build" || !gone.includes(g.guideId)) return [g];
+      const copy = copyOf.get(g.guideId);
+      return copy ? [{ ...g, guideId: copy }] : [];
+    });
     return {
       ...p,
       guides: [...kept.slice(0, before), ...copies.map((c) => c.guide), ...kept.slice(before)],
       activeGuides: active.filter((id) => !gone.includes(id)),
       checks,
+      shopping: { ...p.shopping, goals },
     };
   });
 }
@@ -370,7 +391,7 @@ export function deleteGuide(id: string) {
   deleteGuides([id]);
 }
 
-/** Deletes several of the user's guides (a collection) with their progress. */
+/** Deletes several of the user's guides (a collection) with their progress and their shopping goals. */
 export function deleteGuides(ids: string[]) {
   updateProfile((p) => ({
     ...p,
@@ -380,6 +401,11 @@ export function deleteGuides(ids: string[]) {
     checks: Object.fromEntries(
       Object.entries(p.checks).filter(([k]) => !ids.some((id) => k.startsWith(`g:${id}:`))),
     ) as typeof p.checks,
+    // A goal on a guide that is gone could never be resolved again.
+    shopping: {
+      ...p.shopping,
+      goals: p.shopping.goals.filter((g) => g.kind !== "build" || !ids.includes(g.guideId)),
+    },
   }));
 }
 
@@ -464,7 +490,7 @@ export interface ProfileImport {
 
 /**
  * Reads and validates a profile export without changing anything. Returns an error message, or the
- * import to confirm. Accepts exports of the current and the previous format.
+ * import to confirm.
  */
 export async function readProfileImport(json: string): Promise<string | ProfileImport> {
   let data: unknown;

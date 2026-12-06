@@ -8,10 +8,10 @@ import { renamedTicks } from "@/lib/gamedata/ticks";
 export const STORAGE_KEY = "dcc:state";
 export const STATE_VERSION = 3;
 
-export const dashboardView = z.enum(["chapter", "overview", "byGuide"]);
+const dashboardView = z.enum(["chapter", "overview", "byGuide"]);
 export type DashboardView = z.infer<typeof dashboardView>;
 
-export const viewSettings = z.object({
+const viewSettings = z.object({
   hideDone: z.boolean(),
   hidePostgame: z.boolean(),
   /** Show section facts (enemies, totals, medals) inside steps. */
@@ -21,7 +21,7 @@ export const viewSettings = z.object({
 });
 
 /** The planner's last inputs, remembered per profile. */
-export const plannerInputs = z.object({
+const plannerInputs = z.object({
   targetId: z.string(),
   objective: z.enum(["abs", "gilda", "steps"]),
   maxChapter: z.number().int().min(1).max(8),
@@ -49,7 +49,7 @@ export const plannerInputs = z.object({
 export type PlannerInputs = z.infer<typeof plannerInputs>;
 
 /** One thing the player wants to make; the shopping list is derived from these (see `src/lib/shopping.ts`). */
-export const shoppingGoal = z.discriminatedUnion("kind", [
+const shoppingGoal = z.discriminatedUnion("kind", [
   z.object({
     id: z.string(),
     kind: z.enum(["item", "invention", "georama"]),
@@ -118,6 +118,16 @@ export const appState = z.object({
 });
 export type AppState = z.infer<typeof appState>;
 
+/** The letters on a profile's avatar: the first of its name's first two words. */
+export const initialsOf = (name: string): string =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase() || "?";
+
 export function createProfile(name: string, now = Date.now()): Profile {
   return {
     id:
@@ -157,9 +167,9 @@ export function isUntouched(p: Profile): boolean {
  * Why stored data could not be used as is: none of it could be read (`corrupt`), only some of the
  * profiles could (`partial`), or it is from a newer version of the app (`newer`).
  */
-export type LoadProblem = "corrupt" | "partial" | "newer";
+type LoadProblem = "corrupt" | "partial" | "newer";
 
-export interface LoadResult {
+interface LoadResult {
   state: AppState;
   /** Set when the stored data was not used; the caller must not lose it. */
   problem?: LoadProblem;
@@ -230,7 +240,7 @@ export const initialState = (): AppState => {
 };
 
 /** Export file wrapper (profiles including their progress). */
-export const exportFile = z.object({
+const exportFile = z.object({
   app: z.literal("dark-chronicle-companion"),
   version: z.literal(STATE_VERSION),
   profiles: z.array(profile).min(1),

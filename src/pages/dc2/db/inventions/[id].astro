@@ -6,6 +6,7 @@ import { InventionPage } from "@/components/db/pages/MorePages";
 import { TickToggle } from "@/components/db/TickToggle";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { tick } from "@/lib/gamedata/ticks";
+
 export function getStaticPaths() {
   return collectables.inventions.map((v) => ({ params: { id: v.id }, props: { invention: v } }));
 }
@@ -15,5 +16,10 @@ const { invention } = Astro.props;
 ---
 
 <Layout title={invention.name} description={t("seo.invention", { name: invention.name })} page={invention.name}>
-  <InventionPage invention={invention}><Fragment slot="actions"><TickToggle client:load tickId={tick.invention(invention.id)} label={t("db.invented")} /><AddToListButton client:load size="sm" goal={{ kind: "invention", name: invention.name }} /></Fragment></InventionPage>
+  <InventionPage invention={invention}>
+    <Fragment slot="actions">
+      <TickToggle client:load tickId={tick.invention(invention.id)} label={t("db.invented")} />
+      <AddToListButton client:load size="sm" goal={{ kind: "invention", name: invention.name }} />
+    </Fragment>
+  </InventionPage>
 </Layout>

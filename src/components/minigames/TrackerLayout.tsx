@@ -5,6 +5,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { useTranslations } from "@/i18n";
 import { useReady } from "@/lib/useAppStore";
 import { Gate } from "@/components/Gate";
+import { ProgressBar } from "@/components/ui/progress-bar";
 
 export type Count = { done: number; total: number };
 
@@ -89,16 +90,7 @@ export function TrackerLayout({
             <span className="font-heading text-2xl font-extrabold tabular-nums">
               {x.done} <span className="text-muted-foreground text-base">/ {x.total}</span>
             </span>
-            <div
-              className="bg-muted h-2.5 overflow-hidden rounded-full border-2"
-              role="progressbar"
-              aria-label={x.label}
-              aria-valuenow={pct(x)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="bg-primary h-full" style={{ width: `${pct(x)}%` }} />
-            </div>
+            <ProgressBar label={x.label} percent={pct(x)} className="h-2.5 border-2" />
           </div>
         ))}
       </section>

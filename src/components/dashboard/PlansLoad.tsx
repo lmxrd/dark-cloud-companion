@@ -5,8 +5,7 @@ import { withBase } from "@/lib/base";
 import { isStoryPlan, plansLoad } from "@/lib/guide/load";
 import type { Guide } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
-
-const num = (n: number) => Math.round(n).toLocaleString("en-US");
+import { num } from "@/lib/format";
 
 /** A cost next to what the story pays, and its share of it (marked when it is more). */
 function Share({ need, story }: { need: number; story: number }) {

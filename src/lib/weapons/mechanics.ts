@@ -3,7 +3,7 @@
 import { STAT_KEYS, type AbilityId, type StatKey, type Stats, type Weapon } from "@/lib/schemas";
 
 export const MAX_LEVEL = 99;
-export const MAX_SP = 999;
+const MAX_SP = 999;
 /** Spectrumizing keeps this share of every stat except At (and Du, which is kept at the same rate). */
 export const SPECTRUMIZE_KEEP = 0.6;
 /** Spectrumizing a weapon below this level yields an unstable, near-useless sphere. */
@@ -60,7 +60,7 @@ export const absBetween = (base: number, from: number, to: number) =>
 // ---------- abilities ----------
 
 /** Adding an ability cancels its opposite instead; abilities without opposites don't stack. */
-export function addAbility(current: AbilityId[], ability: AbilityId): AbilityId[] {
+function addAbility(current: AbilityId[], ability: AbilityId): AbilityId[] {
   const opposite = OPPOSITES[ability];
   if (opposite && current.includes(opposite)) return current.filter((a) => a !== opposite);
   return current.includes(ability) ? current : [...current, ability];
@@ -72,7 +72,7 @@ export const addAbilities = (current: AbilityId[], abilities: AbilityId[]) =>
 // ---------- leveling ----------
 
 /** At gained on level-up: +2 (or +3 for weapons with kill requirements) for the first five levels, then +1. */
-export function attackPerLevel(weapon: Weapon, levelBefore: number): number {
+function attackPerLevel(weapon: Weapon, levelBefore: number): number {
   if (levelBefore >= 5) return 1;
   return weapon.requiresKills.length > 0 ? 3 : 2;
 }

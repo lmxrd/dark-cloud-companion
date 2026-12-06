@@ -1,10 +1,10 @@
 import { PlansLoad } from "./PlansLoad";
 import { useState } from "react";
 import { cn } from "cn";
-import { withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/base";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { chapters } from "@/lib/data";
+import { chapters, chapterLabel } from "@/lib/data";
 import {
   CATEGORY_ORDER,
   chapterCategoryProgress,
@@ -12,6 +12,7 @@ import {
 } from "@/lib/guide/dashboard";
 import { guideProgress, isStepDone } from "@/lib/guide/progress";
 import type { Guide } from "@/lib/guide/types";
+import { ProgressBar } from "@/components/ui/progress-bar";
 
 /** A strip with one segment per chapter (tap to inspect) plus one progress row per switched-on guide. */
 export function OverviewView({
@@ -28,8 +29,6 @@ export function OverviewView({
   const t = useTranslations();
   const [picked, setPicked] = useState<string | null>(null);
   const selectedId = picked ?? currentId;
-  const label = (c: (typeof chapters)[number]) =>
-    c.phase === "main" ? `${c.number}. ${c.title}` : c.title;
   const progressOf = (id: string) => {
     const p = chapterProgressOfGuides(guides, id, checks);
     return { ...p, pct: p.total ? Math.round((p.done / p.total) * 100) : 0 };
@@ -51,9 +50,9 @@ export function OverviewView({
               <li key={c.id}>
                 <button
                   type="button"
-                  aria-label={`${label(c)}: ${t("step.progress", { done: p.done, total: p.total })}`}
+                  aria-label={`${chapterLabel(c)}: ${t("step.progress", { done: p.done, total: p.total })}`}
                   aria-pressed={isSelected}
-                  title={label(c)}
+                  title={chapterLabel(c)}
                   onClick={() => setPicked(c.id)}
                   className={cn(
                     "bg-card relative grid aspect-square w-full place-items-center overflow-hidden rounded-md border-2 outline-offset-2 transition-[translate,box-shadow]",
@@ -82,7 +81,7 @@ export function OverviewView({
         </ul>
         <div className="bg-card flex items-center justify-between gap-3 rounded-lg border-2 px-3 py-2 text-sm">
           <div className="min-w-0">
-            <div className="truncate font-medium">{label(selected)}</div>
+            <div className="truncate font-medium">{chapterLabel(selected)}</div>
             <div className="text-muted-foreground text-xs tabular-nums">
               {selected.id === currentId && <span>{t("dash.isCurrent")} · </span>}
               {sp.total > 0 ? t("step.progress", { done: sp.done, total: sp.total }) : "–"}
@@ -119,7 +118,7 @@ export function OverviewView({
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <a
                     className="truncate font-medium hover:underline"
-                    href={withBase(`/guides/view?id=${encodeURIComponent(g.id)}`)}
+                    href={withBase(guidePath(g.id))}
                   >
                     {g.title}
                   </a>
@@ -127,16 +126,7 @@ export function OverviewView({
                     {t("step.progress", { done: p.done, total: p.total })}
                   </span>
                 </div>
-                <div
-                  className="bg-muted h-1.5 overflow-hidden rounded-full"
-                  role="progressbar"
-                  aria-label={g.title}
-                  aria-valuenow={pct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
-                  <div className="bg-primary h-full" style={{ width: `${pct}%` }} />
-                </div>
+                <ProgressBar label={g.title} percent={pct} className="h-1.5" />
                 <p className="text-muted-foreground truncate text-xs">
                   {next ? `${t("dash.nextSteps")}: ${next.title}` : t("dash.allDone")}
                 </p>
@@ -222,8 +212,8 @@ function CollectableMatrix({
                   <button
                     type="button"
                     onClick={() => onChapter(c.id)}
-                    title={c.phase === "main" ? `${c.number}. ${c.title}` : c.title}
-                    aria-label={`${t("dash.openChapter")}: ${c.phase === "main" ? `${c.number}. ${c.title}` : c.title}`}
+                    title={chapterLabel(c)}
+                    aria-label={`${t("dash.openChapter")}: ${chapterLabel(c)}`}
                     className="min-h-8 w-full rounded px-1 text-left hover:underline"
                   >
                     {c.phase === "main" ? c.number : t("chapter.postgameShort")}

@@ -2,10 +2,11 @@ import { describe, expect, test } from "vitest";
 import { buildContentExport, mergeGuides } from "./content-file";
 import { parseContentImport } from "./content-transfer";
 import { deriveBuild } from "@/lib/guide/derive";
-import { planResultToGuide } from "@/lib/guide/fromPlan";
+import { planResultToGuide, stateToBuildStart } from "@/lib/guide/fromPlan";
 import type { Guide } from "@/lib/guide/types";
 import { planPath } from "@/lib/planner/plan";
 import { getWeapon } from "@/lib/planner/sources";
+import type { Recipe } from "@/lib/planner/types";
 import { freshState } from "@/lib/weapons/mechanics";
 
 async function sampleBuildGuide(): Promise<Guide> {
@@ -107,6 +108,45 @@ describe("content export/import", () => {
     const { build: _drop, ...noStart } = structuredClone(guide);
     expect(run(noStart as Guide)).toMatchObject({ ok: false });
   }, 60000);
+
+  test("rejects sphere recipes the simulator could not read", () => {
+    const sphere = (recipe: unknown): Guide => ({
+      ...sampleTextGuide(),
+      build: stateToBuildStart(freshState(getWeapon("battle-wrench")), 1),
+      steps: [
+        {
+          id: "s1",
+          title: "",
+          notes: "",
+          entries: [],
+          build: {
+            weaponId: "battle-wrench",
+            levelTo: 1,
+            synths: [{ kind: "sphere", recipe: recipe as Recipe }],
+          },
+        },
+      ],
+    });
+    const run = (g: Guide) => parseContentImport(JSON.stringify(buildContentExport([g])));
+    const stage = { weaponId: "battle-wrench", levelTo: 1, synths: [] };
+    expect(run(sphere({ acquire: { kind: "have" }, stages: [stage] }))).toMatchObject({ ok: true });
+    // No way to get the side weapon, a stage without its list of synths, and no stages at all.
+    expect(run(sphere({ stages: [stage] }))).toMatchObject({ ok: false });
+    expect(run(sphere({ acquire: { kind: "shop" }, stages: [stage] }))).toMatchObject({
+      ok: false,
+    });
+    expect(
+      run(
+        sphere({ acquire: { kind: "have" }, stages: [{ weaponId: "battle-wrench", levelTo: 1 }] }),
+      ),
+    ).toMatchObject({ ok: false });
+    const prepared = sphere({ acquire: { kind: "have" }, stages: [stage] });
+    prepared.steps[0].prepare = {
+      weaponId: "battle-wrench",
+      recipes: [{ acquire: { kind: "have" }, stages: [] }],
+    };
+    expect(run(prepared)).toMatchObject({ ok: false });
+  });
 });
 
 describe("mergeGuides", () => {

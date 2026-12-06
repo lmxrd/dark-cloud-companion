@@ -1,5 +1,5 @@
-// Solves one predefined plan (see plans.config.ts) into a built-in guide: the planner run (with the
-// Earliest chapter search), the placement on the story and the guide text. Used by predefined.ts and
+// Solves one predefined plan (see plans.config.ts) into a built-in guide: the planner run, the
+// placement on the story and the guide text. Used by predefined.ts and
 // the planner benches.
 import { planResultToGuide } from "../../src/lib/guide/fromPlan.ts";
 import { guide as guideSchema, type Guide } from "../../src/lib/guide/types.ts";
@@ -10,12 +10,13 @@ import {
   type SavedSolution,
   type SolveLog,
 } from "../../src/lib/planner/plan.ts";
-import { planInParts } from "../../src/lib/planner/parts.ts";
+import { cutLayouts, planInParts } from "../../src/lib/planner/parts.ts";
 import { placeResult, storyGilda } from "../../src/lib/planner/timeline.ts";
 import { names } from "../../src/lib/gamedata/index.ts";
 import { getWeapon } from "../../src/lib/planner/sources.ts";
 import { freshState } from "../../src/lib/weapons/mechanics.ts";
 import type { PlanSpec } from "./plans-config.ts";
+import { num } from "../../src/lib/format.ts";
 
 /** One exact solve in the log: margin, limit, when the first plan came, the gap at the end. */
 const solveText = (s: SolveLog) => {
@@ -29,6 +30,10 @@ const solveText = (s: SolveLog) => {
   ];
   return `\n      solve (margin ${s.margin}): ${s.status} · ${parts.join(" · ")}`;
 };
+
+/** A plan's runs: one for each way of cutting its route into parts, or the one solve. */
+export const layoutsOf = (spec: PlanSpec): (number[] | undefined)[] =>
+  spec.flow === "progression" && spec.route ? cutLayouts(spec.route) : [undefined];
 
 /** Solves one configured plan into a guide; `timeLimitSec` bounds each exact solve (wall clock). */
 export async function planOne(
@@ -99,8 +104,8 @@ export async function planOne(
       : []),
     `optimal start (${startName})`,
     `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
-    grind ? `${grind.toLocaleString("en")} ABS to grind` : "no ABS grinding",
-    ...(farm ? [`${farm.toLocaleString("en")} gilda to farm`] : []),
+    grind ? `${num(grind)} ABS to grind` : "no ABS grinding",
+    ...(farm ? [`${num(farm)} gilda to farm`] : []),
   ].join(" · ");
   // Gilda max is outside the story: everything is unlocked, as in chapter 8, so every step is a
   // chapter 8 step (the description still says what the story would have paid by then).

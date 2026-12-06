@@ -5,7 +5,7 @@ import type { Entry } from "./types";
 
 const itemById = new Map(checklist.map((i) => [i.id, i]));
 
-export type ResolvedEntry =
+type ResolvedEntry =
   | { kind: "item"; ref: string; item: ChecklistItem }
   | { kind: "section"; ref: string; section: Section; medals: ReturnType<typeof medalItems> }
   | { kind: "missing"; ref: string };

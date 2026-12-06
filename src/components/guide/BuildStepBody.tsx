@@ -12,9 +12,10 @@ import { enemyFirstSection } from "@/lib/planner/timeline";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
-import { dbHref, type DbKind } from "@/lib/db/routes";
+import { chapterHref, dbHref, type DbKind } from "@/lib/db/routes";
 import { names } from "@/lib/gamedata";
 import type { Acquire, Recipe, Stage } from "@/lib/planner/types";
+import { num } from "@/lib/format";
 
 const name = (id: string) => getWeapon(id).name;
 
@@ -42,9 +43,7 @@ function fill(text: string, link: ReactNode): ReactNode {
 const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{name(id)}</Ref>;
 /** A section's name as a link to its floor's page, or to its chapter. */
 const sectionLink = (s: { id: string; kind: string; chapterId: string; title: string }) => (
-  <Ref href={s.kind === "story" ? `/chapters/${s.chapterId}` : dbHref("floor", s.id)}>
-    {s.title}
-  </Ref>
+  <Ref href={s.kind === "story" ? chapterHref(s.chapterId) : dbHref("floor", s.id)}>{s.title}</Ref>
 );
 
 /** A name as a link to the thing's page, or as it is when it has none. */
@@ -112,7 +111,7 @@ function AbilityLink({ id }: { id: string }) {
 }
 
 /** "At +24 · Fl +12 · …" for the stats a sphere passes on (only those it adds). */
-export function GainsText({
+function GainsText({
   gains,
   du = 0,
   abilities = [],
@@ -180,7 +179,7 @@ function ItemTable({
   );
 }
 
-export function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: number }) {
+function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: number }) {
   const t = useTranslations();
   // SP per stage: what its items use, out of what the weapon has after levelling.
   const snaps = simulateRecipe(recipe, { spBonus }).log.filter(
@@ -404,8 +403,8 @@ export function BuildStepBody({
         <>
           <p className="text-muted-foreground text-xs">
             {t("planner.step.cost", {
-              abs: Math.round(derived.cost.abs).toLocaleString("en-US"),
-              gilda: Math.round(derived.cost.gilda).toLocaleString("en-US"),
+              abs: num(derived.cost.abs),
+              gilda: num(derived.cost.gilda),
             })}{" "}
             · {t("planner.after", { level: derived.level, sp: derived.sp })}
           </p>
@@ -562,8 +561,8 @@ function PrepareBody({
       {derived && (
         <p className="text-muted-foreground text-xs">
           {t("planner.step.cost", {
-            abs: Math.round(derived.cost.abs).toLocaleString("en-US"),
-            gilda: Math.round(derived.cost.gilda).toLocaleString("en-US"),
+            abs: num(derived.cost.abs),
+            gilda: num(derived.cost.gilda),
           })}
         </p>
       )}

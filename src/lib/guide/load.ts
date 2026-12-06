@@ -2,9 +2,10 @@
 // is made as if it had the whole story's ABS and gilda to itself; followed together they share it.
 import { storyTotals } from "@/lib/planner/story";
 import { deriveBuild, type DerivedBuild } from "./derive";
+import { acquireGilda } from "@/lib/planner/types";
 import type { Guide } from "./types";
 
-export interface ChapterLoad {
+interface ChapterLoad {
   chapter: number;
   /** ABS and gilda the plans' steps up to this chapter cost, all together. */
   abs: number;
@@ -34,9 +35,7 @@ export function plansLoad(
   for (const g of guides.filter(isStoryPlan)) {
     const d = derive(g);
     // The start weapon is paid for with the first step.
-    const acquire = g.build!.acquire;
-    let extra =
-      acquire?.kind === "shop" ? acquire.price : acquire?.kind === "invent" ? acquire.gilda : 0;
+    let extra = acquireGilda(g.build!.acquire);
     for (const s of g.steps) {
       const c = Number(s.chapterId);
       if (!(c >= 1 && c <= 8)) continue;

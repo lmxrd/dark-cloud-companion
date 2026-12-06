@@ -29,17 +29,13 @@ import { join } from "node:path";
 import { assemblePlans, PLANS_DIR, ROOT } from "../../integrations/plans.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig, type PlanSpec } from "./plans-config.ts";
-import { planOne } from "./plan-one.ts";
+import { layoutsOf, planOne } from "./plan-one.ts";
 import { newGuideId, planPath, readPlanFiles, type PlanFile } from "./plan-files.ts";
 import { compareScores, scoreAll, scoreText } from "./plan-score.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
-import { cutLayouts } from "../../src/lib/planner/parts.ts";
 import type { SavedSolution } from "../../src/lib/planner/plan.ts";
 
 const specs = expandPlans(parsePlansConfig(plansConfig));
-/** A plan's runs: one for each way of cutting its route into parts, or the one solve. */
-const layoutsOf = (spec: PlanSpec): (number[] | undefined)[] =>
-  spec.flow === "progression" && spec.route ? cutLayouts(spec.route) : [undefined];
 const layoutText = (spec: PlanSpec, cuts: number[] | undefined) =>
   !cuts ? "" : cuts.length ? ` cut at ${cuts.map((i) => spec.route![i]).join(", ")}` : " uncut";
 const fileFor = (key: string) => readPlanFiles().find((p) => p.spec === key);

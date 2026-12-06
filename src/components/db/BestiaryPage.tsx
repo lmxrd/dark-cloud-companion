@@ -17,6 +17,7 @@ import {
   Detail,
   type SortDir,
 } from "./kit";
+import { num } from "@/lib/format";
 
 const TYPES = ["all", "normal", "sub-boss", "boss", "mimic"] as const;
 type TypeFilter = (typeof TYPES)[number];
@@ -110,13 +111,11 @@ export function BestiaryPage({
               aside={
                 <>
                   {!!e.abs && (
-                    <span className="font-semibold">
-                      {t("bestiary.abs", { n: e.abs.toLocaleString("en") })}
-                    </span>
+                    <span className="font-semibold">{t("bestiary.abs", { n: num(e.abs) })}</span>
                   )}
                   {!!e.gilda && (
                     <span className="text-muted-foreground">
-                      {t("items.gilda", { n: e.gilda.toLocaleString("en") })}
+                      {t("items.gilda", { n: num(e.gilda) })}
                     </span>
                   )}
                 </>
@@ -126,7 +125,7 @@ export function BestiaryPage({
                 {[
                   e.type !== "normal" && t(`bestiary.type.${e.type as "boss"}` as const),
                   e.className,
-                  e.hp != null && `${t("db.hp")} ${e.hp.toLocaleString("en")}`,
+                  e.hp != null && `${t("db.hp")} ${num(e.hp)}`,
                   e.chapter && t("reference.chapterShort", { n: e.chapter }),
                 ]
                   .filter(Boolean)

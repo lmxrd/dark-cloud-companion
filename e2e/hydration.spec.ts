@@ -1,26 +1,22 @@
 import { expect, test } from "@playwright/test";
-import { go } from "./helpers";
+import { go, testProfile } from "./helpers";
 import { builtinPlan } from "./plans";
 
 const weaponGuide = builtinPlan("grade-zero/balanced").id;
 
 /** A profile with progress, so islands render something different from the server's defaults. */
-const profile = (id: string, name: string) => ({
-  id,
-  name,
-  createdAt: 1,
-  checks: {
-    "photo:brave-little-linda": true,
-    "part:cannonball-arm": true,
-    "badge:flora": true,
-    "weapon:turkey": true,
-  },
-  view: { hideDone: true, hidePostgame: false, showFacts: false, buyableOnly: true },
-  activeGuides: ["main", weaponGuide],
-  guides: [],
-  dashboard: { view: "chapter", currentChapter: "2" },
-  shopping: { goals: [], have: {}, invent: [], group: "stops" },
-});
+const profile = (id: string, name: string) =>
+  testProfile(id, name, {
+    checks: {
+      "photo:brave-little-linda": true,
+      "part:cannonball-arm": true,
+      "badge:flora": true,
+      "weapon:turkey": true,
+    },
+    view: { hideDone: true, hidePostgame: false, showFacts: false, buyableOnly: true },
+    activeGuides: ["main", weaponGuide],
+    dashboard: { view: "chapter", currentChapter: "2" },
+  });
 
 const pages = [
   "/",

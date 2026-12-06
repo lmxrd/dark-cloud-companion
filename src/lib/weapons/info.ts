@@ -1,16 +1,11 @@
 import { weaponData, weaponById } from "@/lib/planner/sources";
 import type { Weapon } from "@/lib/schemas";
-import { absToReach } from "./mechanics";
 
-export const buildsFrom = (id: string): Weapon[] =>
+const buildsFrom = (id: string): Weapon[] =>
   weaponData.weapons.filter((w) => w.buildsUpTo.includes(id));
 
-export const buildsInto = (id: string): Weapon[] =>
+const buildsInto = (id: string): Weapon[] =>
   (weaponById.get(id)?.buildsUpTo ?? []).map((t) => weaponById.get(t)!).filter(Boolean);
-
-/** Total ABS to reach each of the given levels. */
-export const absTable = (w: Weapon, levels = [1, 5, 10, 20, 30, 50, 99]) =>
-  levels.map((l) => ({ level: l, abs: absToReach(w.baseAbs, l) }));
 
 /**
  * Line order: each weapon line from its first weapon onwards, depth first, so a weapon comes right

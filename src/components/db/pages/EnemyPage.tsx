@@ -4,9 +4,10 @@ import { byId, killRequiredBy, monsterUnlocksWithEnemy, names, trophiesFor } fro
 import { dbHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { SectionRef } from "../sources";
+import { num } from "@/lib/format";
 
 /** Damage taken per weapon kind and attribute, as the enemy table has them. */
-export const EFFECTIVENESS = [
+const EFFECTIVENESS = [
   ["effectivenessWrench", "wrench"],
   ["effectivenessSword", "sword"],
   ["effectivenessGun", "gun"],
@@ -27,12 +28,12 @@ type DamageKey = (typeof EFFECTIVENESS)[number][1];
 const STAT_DAMAGE = ["fl", "ch", "li", "cy", "sm", "ex", "be", "sc"] as const;
 type StatDamage = (typeof STAT_DAMAGE)[number];
 const isStat = (k: DamageKey): k is StatDamage => (STAT_DAMAGE as readonly string[]).includes(k);
-export const damageLabel = (t: ReturnType<typeof useTranslations>, key: DamageKey) =>
+const damageLabel = (t: ReturnType<typeof useTranslations>, key: DamageKey) =>
   isStat(key)
     ? t(`stat.${key}` as const)
     : t(`bestiary.damage.${key as Exclude<DamageKey, StatDamage>}` as const);
 
-const fmt = (n: number | null | undefined) => (n == null ? "?" : n.toLocaleString("en"));
+const fmt = (n: number | null | undefined) => (n == null ? "?" : num(n));
 
 /** An enemy: stats, what hurts it, which build-ups need it killed, drops and where it is. */
 export function EnemyPage({ enemy: e }: { enemy: Enemy }) {

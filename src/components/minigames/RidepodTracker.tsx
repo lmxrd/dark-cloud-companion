@@ -7,6 +7,7 @@ import { tick } from "@/lib/gamedata/ticks";
 import { useTranslations } from "@/i18n";
 import { setChecked } from "@/lib/store";
 import { Ref } from "@/components/db/kit";
+import { STAT_BY_NAME, STAT_NAMES } from "@/components/db/stats";
 import { dbHref } from "@/lib/db/routes";
 import { joined } from "@/components/sentence";
 
@@ -50,18 +51,6 @@ const recipeLinks = (recipe: string[]) =>
 /** ABS price at Cedric's (or G-Parts), when it can be bought. */
 const price = (sources: RidepodPart["sources"]) => sources.shops?.[0]?.price;
 
-const WEAPON_STATS = [
-  "attack",
-  "flame",
-  "chill",
-  "lightning",
-  "cyclone",
-  "smash",
-  "exorcism",
-  "beast",
-  "scale",
-] as const;
-
 export function RidepodTracker() {
   const t = useTranslations();
   const checks = useChecks();
@@ -100,7 +89,9 @@ export function RidepodTracker() {
           const cost = price(p.sources);
           const extra = [
             p.legs ? t("ridepod.speedValue", { n: p.legs.speed }) : undefined,
-            ...WEAPON_STATS.flatMap((k) => (p.weapon?.[k] ? [`${p.weapon[k]} ${k}`] : [])),
+            ...STAT_NAMES.flatMap((k) =>
+              p.weapon?.[k] ? [`${p.weapon[k]} ${t(`stat.${STAT_BY_NAME[k]}` as const)}`] : [],
+            ),
             cost !== undefined ? t("ridepod.buy", { abs: cost }) : undefined,
           ].filter(Boolean);
           return (

@@ -3,7 +3,7 @@
 import type { Stats } from "@/lib/schemas";
 import { simulatePlan, simulateRecipe, unfilled } from "@/lib/planner/simulate";
 import { getWeapon, weaponById } from "@/lib/planner/sources";
-import type { Cost, Stage } from "@/lib/planner/types";
+import { acquireGilda, type Cost, type Stage } from "@/lib/planner/types";
 import { buildUpRequirements, type WeaponState } from "@/lib/weapons/mechanics";
 import type { BuildStart, Guide } from "./types";
 
@@ -56,6 +56,10 @@ export interface DerivedBuild {
   errors: string[];
   final?: WeaponState;
 }
+
+/** How many errors a derived build has, its steps' included: none when the plan works. */
+export const problems = (d: DerivedBuild): number =>
+  d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0);
 
 const noCost: Cost = { abs: 0, gilda: 0, steps: 0 };
 
@@ -232,13 +236,11 @@ export function deriveBuild(guide: Guide): DerivedBuild {
   // The simulator starts from an already-owned weapon; obtaining it (shop purchase, invention)
   // is part of the guide's cost when the start says how it was acquired.
   const acquire = guide.build.acquire;
-  const acquireGilda =
-    acquire?.kind === "shop" ? acquire.price : acquire?.kind === "invent" ? acquire.gilda : 0;
   return {
     steps,
     total: {
       abs: sim.cost.abs + prepCost.abs,
-      gilda: sim.cost.gilda + prepCost.gilda + acquireGilda,
+      gilda: sim.cost.gilda + prepCost.gilda + acquireGilda(acquire),
       steps: sim.cost.steps + prepCost.steps + (acquire && acquire.kind !== "have" ? 1 : 0),
     },
     errors: [

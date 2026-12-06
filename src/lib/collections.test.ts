@@ -6,7 +6,7 @@ import { deriveBuild } from "./guide/derive";
 import { startedCopy } from "./guide/ops";
 import { stepTickId, type Guide } from "./guide/types";
 import { createProfile, STATE_VERSION, type Profile } from "./profiles";
-import { $profile, $state, saveCollection } from "./store";
+import { $profile, $state, deleteGuides, saveCollection } from "./store";
 
 const plan = (target: string) =>
   weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === "balanced")!;
@@ -74,6 +74,34 @@ describe("saving a combined plan", () => {
       expect(Object.keys(p.checks).some((k) => k.startsWith(`g:${old.id}:`))).toBe(false);
     // Titles are taken from the plans, not numbered up each time.
     expect(now.map((g) => g.title)).toEqual(first.map((g) => g.title));
+  });
+
+  test("a shopping goal follows its plan when the collection is fitted again, and goes with a deleted guide", () => {
+    saveCollection(copiesOf([mine, plan("love")], "Two"));
+    const first = $profile.get().guides.filter((g) => g.collection);
+    const id = first[0].collection!.id;
+    const goalOn = (g: Guide) => ({
+      id: `goal-${g.id}`,
+      kind: "build" as const,
+      guideId: g.id,
+      stepIds: [g.steps[0].id],
+    });
+    const item = { id: "i", kind: "item" as const, name: "Gunpowder", qty: 1 };
+    const p0 = $profile.get();
+    use({ ...p0, shopping: { ...p0.shopping, goals: [item, goalOn(mine), goalOn(first[0])] } });
+    const again = copiesOf(first, "Two", 1, id);
+    saveCollection(again, { replace: id });
+    const goals = () => $profile.get().shopping.goals;
+    expect(goals().map((g) => (g.kind === "build" ? g.guideId : g.name))).toEqual([
+      "Gunpowder",
+      mine.id,
+      again[0].guide.id,
+    ]);
+    deleteGuides(again.map((c) => c.guide.id));
+    expect(goals().map((g) => (g.kind === "build" ? g.guideId : g.name))).toEqual([
+      "Gunpowder",
+      mine.id,
+    ]);
   });
 
   test("fitting again starts from when a step can be done, not from where it was put", () => {

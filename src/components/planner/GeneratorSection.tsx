@@ -56,7 +56,6 @@ function defaultTargetOf(type: WeaponType): string {
 
 const isZero = (s: Stats) => STAT_KEYS.every((k) => s[k] === 0);
 
-/** Remembered inputs moved to another target, as if it had been picked in the form. */
 /**
  * The chapter the planner starts at for a target: the earliest it can be built in, but not before
  * chapter 2, when Conda's Goods opens (the everyday items for most stats are sold there).
@@ -76,6 +75,7 @@ const SOLVE_SECONDS: Record<SolveTime, number> = {
   excellent: 120,
 };
 
+/** Remembered inputs moved to another target, as if it had been picked in the form. */
 function retarget(inputs: PlannerInputs, id: string): PlannerInputs {
   const w = getWeapon(id);
   const keepStart = inputs.customStart && ancestorsOf(id).has(inputs.start.weaponId);

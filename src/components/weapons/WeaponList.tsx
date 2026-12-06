@@ -1,6 +1,6 @@
 import { useProfile } from "@/lib/useAppStore";
 import { cn } from "cn";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { BookOpenIcon, StarIcon } from "lucide-react";
 import { withBase } from "@/lib/base";
 import { useQueryChoice, useQueryText } from "@/lib/url";
@@ -44,12 +44,9 @@ const sorter = (sort: Sort, level: "base" | "max") => (a: Weapon, b: Weapon) => 
 
 /** Weapons that a switched-on guide builds or builds into. */
 function useGuideWeapons(): Set<string> {
+  // (On the server and while hydrating this is a new profile's, which builds nothing.)
   const { guides, activeGuides } = useProfile();
-  // Guide switches live in localStorage: mark nothing until mounted (matches the server render).
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
   return useMemo(() => {
-    if (!mounted) return new Set();
     const ids = new Set<string>();
     for (const g of allGuides(guides))
       if (activeGuides.includes(g.id))
@@ -58,7 +55,7 @@ function useGuideWeapons(): Set<string> {
           if (s.buildUp) ids.add(s.buildUp.weaponId);
         }
     return ids;
-  }, [mounted, guides, activeGuides]);
+  }, [guides, activeGuides]);
 }
 
 /**

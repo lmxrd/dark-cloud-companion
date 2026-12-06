@@ -10,7 +10,7 @@ import { sphedaMedals } from "@/lib/reference";
 import { setChecked } from "@/lib/store";
 import { TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { Ref } from "@/components/db/kit";
-import { dbHref } from "@/lib/db/routes";
+import { chapterHref, dbHref } from "@/lib/db/routes";
 
 export function SphedaTracker() {
   const t = useTranslations();
@@ -53,7 +53,7 @@ export function SphedaTracker() {
             ))}
             <a
               className="text-muted-foreground block px-2 py-1.5 text-xs underline"
-              href={withBase(`/chapters/${c.id}`)}
+              href={withBase(chapterHref(c.id))}
             >
               {t("spheda.openChapter")}
             </a>

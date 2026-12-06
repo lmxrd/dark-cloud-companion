@@ -37,7 +37,9 @@ import {
 import { dbHref, productHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { LinkList, SectionRef, sourceRows, WhenRow } from "../sources";
+import { STAT_BY_NAME, STAT_NAMES } from "../stats";
 import { requirementText } from "../text";
+import { num } from "@/lib/format";
 
 type T = ReturnType<typeof useTranslations>;
 
@@ -66,7 +68,7 @@ const productName = (p: {
         : names.ridepodCores[p.ridepodCoreId ?? ""];
 
 /** When a shop or listing can be bought, in words. */
-export function availabilityText(
+function availabilityText(
   t: T,
   a: {
     fromChapterNumber?: number;
@@ -99,21 +101,7 @@ export function RidepodPartPage({ part: p, actions }: { part: RidepodPart; actio
   const t = useTranslations();
   const inv = inventionMaking({ ridepodPartId: p.id });
   const w = p.weapon;
-  const stats = w
-    ? (
-        [
-          ["attack", "stat.at"],
-          ["flame", "stat.fl"],
-          ["chill", "stat.ch"],
-          ["lightning", "stat.li"],
-          ["cyclone", "stat.cy"],
-          ["smash", "stat.sm"],
-          ["exorcism", "stat.ex"],
-          ["beast", "stat.be"],
-          ["scale", "stat.sc"],
-        ] as const
-      ).filter(([k]) => (w as Record<string, unknown>)[k])
-    : [];
+  const stats = w ? STAT_NAMES.filter((k) => w[k]) : [];
   return (
     <DetailPage>
       <Hero
@@ -130,9 +118,9 @@ export function RidepodPartPage({ part: p, actions }: { part: RidepodPart; actio
       >
         {stats.length > 0 && (
           <Chips>
-            {stats.map(([k, key]) => (
+            {stats.map((k) => (
               <Chip key={k}>
-                {t(key)} {(w as unknown as Record<string, number>)[k]}
+                {t(`stat.${STAT_BY_NAME[k]}` as const)} {w![k]}
               </Chip>
             ))}
           </Chips>
@@ -203,9 +191,7 @@ export function RidepodCorePage({ core: c, actions }: { core: RidepodCore; actio
 export function ShopPage({ shop: s }: { shop: Shop }) {
   const t = useTranslations();
   const price = (n: number | undefined) =>
-    n == null
-      ? t("shops.varies")
-      : t(`shops.currency.${s.currency}` as const, { n: n.toLocaleString("en") });
+    n == null ? t("shops.varies") : t(`shops.currency.${s.currency}` as const, { n: num(n) });
   const kind = (x: Shop["stock"][number]) =>
     x.weaponId ? "weapon" : x.ridepodPartId || x.ridepodCoreId ? "ridepod" : "item";
   const groups = (["item", "weapon", "ridepod"] as const)

@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/base";
 import { chapterById } from "@/lib/data";
-import { planVariant, planVersion, weaponGuides } from "@/lib/guide/builtin";
+import { buildTarget, PLAN_KINDS, planKind, planVersion, weaponGuides } from "@/lib/guide/builtin";
 import {
   combinedCopies,
   combinePlans,
@@ -26,27 +26,22 @@ import { derivedFor } from "@/lib/guide/useDerived";
 import { getWeapon } from "@/lib/planner/sources";
 import { saveCollection } from "@/lib/store";
 import { useQueryChoice, useQueryText } from "@/lib/url";
+import { num } from "@/lib/format";
 
-const num = (n: number) => Math.round(n).toLocaleString("en-US");
 /** The most grinding per chapter the buffer field takes (percent of what the story pays). */
 const MAX_BUFFER = 300;
 const DEFAULT_PERCENT = String(Math.round(DEFAULT_BUFFER * 100));
 const heading = "font-heading text-base font-extrabold tracking-tight";
 
-/** The weapon a plan ends in. */
-function targetOf(g: Guide): string | undefined {
-  const last = g.steps.findLast((s) => s.build || s.buildUp);
-  return last?.buildUp?.weaponId ?? last?.build?.weaponId;
-}
 const targetName = (g: Guide): string => {
-  const id = targetOf(g);
+  const id = buildTarget(g);
   return id ? getWeapon(id).name : g.title;
 };
 
-/** The weapon types in the weapon list's order, and the built-in plan kinds in theirs. */
+/** The weapon types in the weapon list's order. */
 const TYPE_ORDER = ["wrench", "gun", "club", "sword", "armband"];
-const KIND_KEY = { balanced: "balanced", earliest: "earliest", "gilda-max": "gildaMax" } as const;
-const KIND_ORDER = Object.keys(KIND_KEY);
+/** Where a built-in plan's kind comes among the kinds. */
+const kindOrder = (g: Guide) => PLAN_KINDS.indexOf(planKind(g.id)!);
 
 /** One chapter of the combined plan: what to do there, plan by plan, and whether to move on. */
 function ChapterBlock({ chapter, isLast }: { chapter: CombinedChapter; isLast: boolean }) {
@@ -240,17 +235,13 @@ export function CombineSection() {
   const rows = useMemo(() => {
     const byWeapon = new Map<string, { own: Guide[]; builtin: Guide[] }>();
     const at = (g: Guide) => {
-      const id = targetOf(g) ?? g.id;
+      const id = buildTarget(g) ?? g.id;
       if (!byWeapon.has(id)) byWeapon.set(id, { own: [], builtin: [] });
       return byWeapon.get(id)!;
     };
     for (const g of own) at(g).own.push(g);
     for (const g of builtin) at(g).builtin.push(g);
-    for (const r of byWeapon.values())
-      r.builtin.sort(
-        (a, b) =>
-          KIND_ORDER.indexOf(planVariant(a.id) ?? "") - KIND_ORDER.indexOf(planVariant(b.id) ?? ""),
-      );
+    for (const r of byWeapon.values()) r.builtin.sort((a, b) => kindOrder(a) - kindOrder(b));
     const type = (id: string) => TYPE_ORDER.indexOf(getWeapon(id).type);
     return [...byWeapon]
       .map(([id, plans]) => ({ weapon: getWeapon(id), ...plans }))
@@ -372,7 +363,7 @@ export function CombineSection() {
                 {/* The weapon's plans as pills under its name: the user's own first, then the built-in kinds. */}
                 <span className="flex flex-wrap gap-1.5 pl-6">
                   {[...mine, ...kinds].map((g) => {
-                    const kind = KIND_KEY[planVariant(g.id) as keyof typeof KIND_KEY];
+                    const kind = planKind(g.id);
                     const yours = g.kind === "custom";
                     return (
                       <button

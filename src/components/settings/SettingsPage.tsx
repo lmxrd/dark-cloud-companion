@@ -18,7 +18,7 @@ import { withBase } from "@/lib/base";
 import { chapterById } from "@/lib/data";
 import { allGuides } from "@/lib/guide/builtin";
 import { firstIncompleteChapter, unionProgress } from "@/lib/guide/dashboard";
-import type { Profile } from "@/lib/profiles";
+import { initialsOf, type Profile } from "@/lib/profiles";
 import {
   addProfile,
   buildExport,
@@ -30,26 +30,7 @@ import {
   switchProfile,
 } from "@/lib/store";
 import { readThemePref, setThemePref, type ThemePref } from "@/lib/theme";
-
-function download(filename: string, data: unknown) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-  );
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase() || "?";
+import { downloadJson } from "@/lib/download";
 
 /** Current chapter and overall progress of a profile's switched-on guides. */
 function summaryOf(p: Profile) {
@@ -111,7 +92,7 @@ function ProfileCard({
               active ? "bg-secondary text-secondary-foreground" : "bg-muted",
             )}
           >
-            {initials(profile.name)}
+            {initialsOf(profile.name)}
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-semibold">{profile.name}</span>
@@ -141,7 +122,7 @@ function ProfileCard({
               {t("profiles.rename")}
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => download(`dcc-${profile.name}.json`, buildExport([profile.id]))}
+              onClick={() => downloadJson(`dcc-${profile.name}.json`, buildExport([profile.id]))}
             >
               {t("profiles.exportOne")}
             </DropdownMenuItem>
@@ -325,7 +306,7 @@ export function SettingsPage() {
           <button
             type="button"
             className={rowClass}
-            onClick={() => download("dcc-all-profiles.json", buildExport())}
+            onClick={() => downloadJson("dcc-all-profiles.json", buildExport())}
           >
             {t("settings.exportAll")}
             <ChevronRightIcon className="text-muted-foreground size-4" aria-hidden />

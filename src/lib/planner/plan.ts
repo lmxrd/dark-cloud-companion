@@ -31,7 +31,14 @@ import {
   type SynthSource,
 } from "./sources";
 import { generateTemplates, progressionTemplates } from "./templates";
-import type { Acquire, Cost, Plan, SimulationResult } from "./types";
+import {
+  acquireChapter,
+  acquireGilda,
+  type Acquire,
+  type Cost,
+  type Plan,
+  type SimulationResult,
+} from "./types";
 import type { SolveStats } from "./highs";
 
 export type Goal =
@@ -70,8 +77,6 @@ export interface PlanRequest {
    * solver only has to improve on it instead of first finding a plan.
    */
   warmStart?: SavedSolution;
-  /** Sphere recipes to choose from; built on the fly (and cached) when not given. */
-  templates?: Template[];
   /** Which bought items may be synthed (default `all`); see {@link ItemPool}. */
   itemPool?: ItemPool;
   /** Follow the story: see {@link ProgressionOptions}. */
@@ -85,7 +90,7 @@ export interface PlanRequest {
  * later one (`PlanRequest.route` is that stretch) and starts from the weapon as the parts before
  * left it; all but the last only reach their end weapon.
  */
-export interface PlanPart {
+interface PlanPart {
   /** The whole route, and the index in it of this part's first weapon. */
   route: string[];
   index: number;
@@ -199,7 +204,7 @@ export const ABS_PER_FLOOR: number[] = (() => {
   return perSection;
 })();
 /** Gilda a gilda-paying floor or fight pays on average in each chapter (index 1…8). */
-export const GILDA_PER_FLOOR: number[] = (() => {
+const GILDA_PER_FLOOR: number[] = (() => {
   const perSection = Array<number>(9).fill(0);
   for (let c = 1; c <= 8; c++) {
     const paying = core.sections.filter((s) => s.chapterNumber === c && (s.gilda ?? 0) > 0);
@@ -264,7 +269,7 @@ export const STORY_RULES = {
 } as const satisfies Partial<ProgressionOptions>;
 
 /** What a story plan may choose: the least level before each build-up (4 or 5). */
-export interface StoryChoices {
+interface StoryChoices {
   buildUpLevel?: number;
   /**
    * The Earliest plans, as strong as possible as early as possible: every step in the chapter it
@@ -279,16 +284,16 @@ export interface StoryChoices {
 /** "As much as it takes": a grind allowance far beyond any plan's needs. */
 export const UNLIMITED_GRIND = 1000;
 /** The rising stat floor: 30% on the first weapon to 80% on the one before the final, minimum 10 points lower. */
-export const RISING_FLOOR = { from: 0.3, to: 0.8, gap: 0.1 };
+const RISING_FLOOR = { from: 0.3, to: 0.8, gap: 0.1 };
 /** The Earliest plans' delay cost: a chapter's delay outweighs any plan's whole ABS. */
-export const EARLIEST_DELAY_COST = 1_000_000;
+const EARLIEST_DELAY_COST = 1_000_000;
 /**
  * The Earliest plans' cost per sphere. With no limit on ABS and no cap on spheres, the cost is all
  * that weighs a side weapon against a handful of items: at the story's 500, ABS late in the game
  * (cheap by effort) turned into piles of small spheres (Island King's last step: 17 side weapons
  * instead of 3 and 57 Knight Boots, 13,000 more ABS for the same effort).
  */
-export const EARLIEST_SPHERE_COST = 1500;
+const EARLIEST_SPHERE_COST = 1500;
 
 /** The story rules with a plan's choices. */
 export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
@@ -403,7 +408,7 @@ export interface PlanProgress {
   total: number;
 }
 
-export interface ChainOutcome {
+interface ChainOutcome {
   chain: string[];
   cost?: Cost;
   /** LP lower bound used for ranking. */
@@ -458,8 +463,6 @@ export interface PlanResult {
 const enemyChapter = new Map(weaponData.killEnemies.map((e) => [e.name, e.chapter ?? 8]));
 
 /** Gilda needed to obtain a weapon through an acquire (an explicit start costs nothing). */
-export const acquireGilda = (a: Acquire) =>
-  a.kind === "shop" ? a.price : a.kind === "invent" ? a.gilda : 0;
 
 /** Player actions needed before the weapon can be worked on (an explicit start is already owned). */
 export const acquireSteps = (a: Acquire) => (a.kind === "have" ? 0 : 1);
@@ -472,7 +475,7 @@ function acquireOffset(a: Acquire, objective: Objective): number {
   return acquireSteps(a);
 }
 
-export interface StartOption {
+interface StartOption {
   weaponId: string;
   /** How the weapon is obtained: bought or invented. */
   acquire: Acquire;
@@ -690,7 +693,7 @@ function addAbilities(
     const coin = coinFor(a);
     const when = coinChapter(a);
     // A coin can cancel an opposite ability first, so up to two coins per ability may be needed.
-    if (!coin || !when || when.chapter > maxChapter || (coinsUsed.get(a) ?? 0) >= 2) {
+    if (!coin || !when || when > maxChapter || (coinsUsed.get(a) ?? 0) >= 2) {
       missing.push(a);
       continue;
     }
@@ -826,15 +829,8 @@ function startCandidates(req: PlanRequest): Candidate[] {
         acquire: o.acquire,
       }))
     : [{ state: req.start, acquire: { kind: "have" as const } }];
-  return (
-    all
-      // A start that cannot be paid for out of the budget can never yield a plan.
-      .filter((c) => req.maxGilda === undefined || acquireGilda(c.acquire) <= req.maxGilda)
-      // Following the story, the main weapon is one you can have early on.
-      .filter(
-        (c) => startBy === undefined || c.acquire.kind === "have" || c.acquire.chapter <= startBy,
-      )
-  );
+  // A start that cannot be paid for out of the budget can never yield a plan.
+  return all.filter((c) => req.maxGilda === undefined || acquireGilda(c.acquire) <= req.maxGilda);
 }
 
 /** The starts and chains to rank: the given route alone, or the chains found from each start. */
@@ -906,7 +902,7 @@ export function storyChainInput(
   // A later part of a plan solved in parts starts where the part before ended.
   const startChapter = Math.max(
     alliesFrom(req.spBonus),
-    c.acquire.kind === "have" ? 1 : c.acquire.chapter,
+    acquireChapter(c.acquire),
     part?.chapter ?? 1,
     prog.fromChapter ?? 1,
   );
@@ -1045,7 +1041,6 @@ async function solveExact(
   for (const [n, extraOrMargin] of tries.entries()) {
     // Following the story, the retry also keeps a few SP free for topping up the final stats.
     const extra = prog ? (n > 0 ? 4 : 0) : extraOrMargin;
-    if (prog && n > 0 && !sim?.errors.length && !finalShort(sim!.state, finalStats)) break;
     const exactInput = {
       ...chainBase,
       ...(chainBase.maxGilda !== undefined
@@ -1107,7 +1102,7 @@ async function solveExact(
               0,
               req.maxGilda -
                 acquireGilda(candidate.acquire) -
-                (r.plan ? simulatePlan(candidate.state, r.plan, simOpts).cost.gilda : 0),
+                simulatePlan(candidate.state, r.plan, simOpts).cost.gilda,
             ),
       );
       plan = withCoins.plan;
@@ -1182,11 +1177,9 @@ export async function planPath(
     pool: req.itemPool,
   };
   const prog = req.progression;
-  let templates =
-    req.templates ??
-    (await (prog
-      ? progressionTemplates({ ...templateOpts, shells: true })
-      : generateTemplates(templateOpts)));
+  let templates = await (prog
+    ? progressionTemplates({ ...templateOpts, shells: true })
+    : generateTemplates(templateOpts));
   // Following the story, abilities are chosen inside the model: spheres that would cancel a wanted
   // ability are never an option.
   if (prog && wanted.length)
@@ -1244,7 +1237,7 @@ export async function planPath(
         r.value === undefined
           ? undefined
           : r.value + acquireOffset(candidate.acquire, req.objective),
-      status: r.status === "optimal" ? "optimal" : r.status,
+      status: r.status,
     });
   }
   ranked.sort((a, b) => (a.bound ?? Infinity) - (b.bound ?? Infinity));

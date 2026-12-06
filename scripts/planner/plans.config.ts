@@ -1,5 +1,5 @@
-// The predefined plans: what gets generated into data/generated/plans/ at build time (see
-// scripts/planner/predefined.ts and integrations/plans.ts). One built-in guide is generated per
+// The predefined plans: what `pnpm plans` generates into data/generated/plans/ (see
+// scripts/planner/predefined.ts; builds only assemble the files, integrations/plans.ts). One built-in guide is generated per
 // target × variant — this is the file to edit.
 //
 //   targets    Weapon ids to plan for; the entry "finals" expands to every final-tier weapon

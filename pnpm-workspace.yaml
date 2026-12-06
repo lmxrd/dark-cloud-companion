@@ -1,2 +1,6 @@
 # Do not install a release until it is a day old (in minutes).
 minimumReleaseAge: 1440
+
+# The dependencies that may run their build scripts.
+allowBuilds:
+  esbuild: true

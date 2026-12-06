@@ -8,16 +8,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/i18n";
-import { chapters, checklist, sectionsOf, sections } from "@/lib/data";
+import { chapters, checklist, sectionsOf, sections, chapterLabel } from "@/lib/data";
 import { deriveBuild, startToState } from "@/lib/guide/derive";
+import { stateToBuildStart } from "@/lib/guide/fromPlan";
 import { emptyStep } from "@/lib/guide/ops";
 import { resolveEntry } from "@/lib/guide/refs";
-import { newId, type BuildStart, type Entry, type Guide, type Step } from "@/lib/guide/types";
+import { newId, type Entry, type Guide, type Step } from "@/lib/guide/types";
 import { getWeapon, itemAvailability, synthSources } from "@/lib/planner/sources";
 import type { Stage } from "@/lib/planner/types";
 import { loadTemplates } from "@/lib/planner/client";
 import type { Template } from "@/lib/planner/solve";
-import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
+import { freshState } from "@/lib/weapons/mechanics";
+import { num } from "@/lib/format";
 
 const itemSources = synthSources.filter(
   (s) => s.ability || Object.keys(s.gains).some((k) => k !== "du"),
@@ -29,19 +31,6 @@ function move<T>(list: T[], from: number, to: number): T[] {
   next.splice(to, 0, next.splice(from, 1)[0]);
   return next;
 }
-
-const toState = (b: BuildStart): WeaponState => startToState(b);
-const toStart = (s: WeaponState, spBonus: number, acquire?: BuildStart["acquire"]): BuildStart => ({
-  weaponId: s.weaponId,
-  level: s.level,
-  abs: s.abs,
-  stats: { ...s.stats },
-  du: s.du,
-  sp: s.sp,
-  abilities: [...s.abilities],
-  spBonus: spBonus ? 1 : 0,
-  ...(acquire ? { acquire } : {}),
-});
 
 // ---------------- entries ----------------
 
@@ -282,8 +271,8 @@ function SphereAdder({ spBonus, onAdd }: { spBonus: number; onAdd: (t: Template)
               {t("editor.sphereChoice", {
                 weapon: getWeapon(x.weaponId).name,
                 level: x.level,
-                abs: Math.round(x.abs).toLocaleString("en-US"),
-                gilda: Math.round(x.gilda).toLocaleString("en-US"),
+                abs: num(x.abs),
+                gilda: num(x.gilda),
                 chapter: t("guides.stepChapter", { n: x.chapter }),
               })}
             </Button>
@@ -481,7 +470,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
 
   const addBuild = () => {
     const w = getWeapon("battle-wrench");
-    update({ build: toStart(freshState(w), 1) });
+    update({ build: stateToBuildStart(freshState(w), 1) });
   };
 
   return (
@@ -519,7 +508,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                 value={draft.build.weaponId}
                 onChange={(id) =>
                   update({
-                    build: toStart(
+                    build: stateToBuildStart(
                       freshState(getWeapon(id)),
                       draft.build!.spBonus,
                       draft.build!.acquire,
@@ -529,9 +518,9 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
               />
             </Label>
             <StartSpecs
-              state={toState(draft.build)}
+              state={startToState(draft.build)}
               onChange={(s) =>
-                update({ build: toStart(s, draft.build!.spBonus, draft.build!.acquire) })
+                update({ build: stateToBuildStart(s, draft.build!.spBonus, draft.build!.acquire) })
               }
             />
             <Label className="flex items-center gap-2 text-sm">
@@ -614,8 +603,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                     <option value="">{t("editor.anyChapter")}</option>
                     {chapters.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.phase === "main" ? `${c.number}. ` : ""}
-                        {c.title}
+                        {chapterLabel(c)}
                       </option>
                     ))}
                   </select>

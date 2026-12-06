@@ -4,15 +4,30 @@ import { chapterById, sectionById } from "@/lib/data";
 import { knownItemIds, knownSectionIds } from "@/lib/guide/refs";
 import type { Guide } from "@/lib/guide/types";
 import { synthSourceByName, weaponById } from "@/lib/planner/sources";
-import type { Recipe, Stage } from "@/lib/planner/types";
+import type { Acquire, Recipe, Stage } from "@/lib/planner/types";
 
+const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+/** How a side weapon is had: the simulator reads its kind and what it costs. */
+const validAcquire = (a: Acquire | undefined) =>
+  !!a &&
+  (a.kind === "have" ||
+    (a.kind === "shop" && isNumber(a.price)) ||
+    (a.kind === "invent" && isNumber(a.gilda)));
+
+// A step's own stage has been through the guide schema; the stages inside sphere recipes have not,
+// so their shape is checked here too: the simulator reads every one of them.
 function checkStage(stage: Stage, path: string, errors: string[], depth = 0) {
   if (depth > 3) {
     errors.push(`${path}: sphere recipes nested too deeply`);
     return;
   }
+  if (!stage || !isNumber(stage.levelTo) || !Array.isArray(stage.synths)) {
+    errors.push(`${path}: not a build stage`);
+    return;
+  }
   if (!weaponById.has(stage.weaponId)) errors.push(`${path}: unknown weapon "${stage.weaponId}"`);
-  for (const s of stage.synths ?? []) {
+  for (const s of stage.synths) {
     if (s.kind === "item") {
       if (!synthSourceByName.has(s.name)) errors.push(`${path}: unknown item "${s.name}"`);
       if (!Number.isFinite(s.count) || s.count < 1) errors.push(`${path}: bad item count`);
@@ -29,6 +44,7 @@ function checkRecipe(r: Recipe, path: string, errors: string[], depth: number) {
     errors.push(`${path}: recipe has no stages`);
     return;
   }
+  if (!validAcquire(r.acquire)) errors.push(`${path}: side weapon without a way to get it`);
   r.stages.forEach((s, i) => checkStage(s, `${path} stage ${i + 1}`, errors, depth));
 }
 
@@ -62,7 +78,7 @@ export function validateGuide(g: Guide): string[] {
         errors.push(`${at}: unknown section "${e.ref}"`);
     }
     if (s.build) checkStage(s.build, at, errors);
-    for (const r of s.prepare?.recipes ?? []) for (const st of r.stages) checkStage(st, at, errors);
+    for (const r of s.prepare?.recipes ?? []) checkRecipe(r, `${at} side weapon`, errors, 1);
     if (s.prepare && !weaponById.has(s.prepare.weaponId))
       errors.push(`${at}: unknown weapon "${s.prepare.weaponId}"`);
     if (s.buildUp && !weaponById.has(s.buildUp.weaponId))

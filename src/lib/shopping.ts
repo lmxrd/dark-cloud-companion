@@ -33,7 +33,7 @@ export const georamaParts: Recipe[] = georama.parts
   .map((p) => ({ name: p.name, components: components(p.items) }));
 
 /** Names differ in spelling between sources ("Super-Alloy Body" / "Super Alloy Body"): compare loosely. */
-export const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
 const inventionByKey = new Map(inventions.map((i) => [nameKey(i.name), i]));
 export const findInvention = (name: string) => inventionByKey.get(nameKey(name));
 export const georamaPartByName = new Map(georamaParts.map((p) => [p.name, p]));
@@ -48,7 +48,7 @@ export const itemNames: string[] = [
   ]),
 ].sort((a, b) => a.localeCompare(b));
 
-export type ItemInfo =
+type ItemInfo =
   | { kind: "buyable"; price: number; fromChapter: number; shops: string[] }
   | { kind: "found" };
 
@@ -59,7 +59,7 @@ export function itemInfo(name: string): ItemInfo {
     : { kind: "found" };
 }
 
-export interface Ingredient {
+interface Ingredient {
   name: string;
   qty: number;
 }
@@ -75,7 +75,7 @@ export function goalSteps(goal: Extract<ShoppingGoal, { kind: "build" }>, findGu
 }
 
 /** What one goal needs, before "invent instead" expansion. `null` when the goal no longer resolves. */
-export function goalRecipe(goal: ShoppingGoal, findGuide: FindGuide): Ingredient[] | null {
+function goalRecipe(goal: ShoppingGoal, findGuide: FindGuide): Ingredient[] | null {
   if (goal.kind !== "build") {
     if (goal.kind === "item") return [{ name: goal.name, qty: goal.qty }];
     const src =
@@ -90,7 +90,7 @@ export function goalRecipe(goal: ShoppingGoal, findGuide: FindGuide): Ingredient
   return [...out].map(([name, qty]) => ({ name, qty }));
 }
 
-export interface LineSource {
+interface LineSource {
   goalId: string;
   /** Set when the item is needed to invent a component ("via Bomb"). */
   via?: string;
@@ -132,7 +132,7 @@ export interface ShoppingLine {
   inventable: boolean;
 }
 
-export interface ShopStop {
+interface ShopStop {
   shop: string;
   lines: ShoppingLine[];
   /** Gilda still to spend in this shop. */
@@ -141,7 +141,7 @@ export interface ShopStop {
   open: boolean;
 }
 
-export interface ShoppingList {
+interface ShoppingList {
   lines: ShoppingLine[];
   /** Shops in visiting order: each covers the most remaining items (greedy set cover). */
   stops: ShopStop[];
