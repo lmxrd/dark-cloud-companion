@@ -49,6 +49,19 @@ describe("planner inputs", () => {
   });
 });
 
+describe("view settings", () => {
+  test('a profile saved before "Hide floors with only medals" reads it as off', () => {
+    const p = createProfile("p");
+    const { hideMedalOnly: _drop, ...oldView } = p.view;
+    const state = {
+      version: 3,
+      activeProfile: p.id,
+      profiles: { [p.id]: { ...p, view: oldView } },
+    };
+    expect(parseState(JSON.stringify(state)).profiles[p.id]?.view.hideMedalOnly).toBe(false);
+  });
+});
+
 describe("Steve's build", () => {
   test("is optional, round-trips through state and is dropped when it doesn't parse", () => {
     const p = createProfile("p");

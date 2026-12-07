@@ -55,6 +55,62 @@ describe("the cards a view shows", () => {
     expect(titles(shown)).toContain("After Steve's Battle");
   });
 
+  test("with hide completed, hiding floors with only medals leaves out those cards and joins their neighbours", () => {
+    const placed = chapter("1");
+    const medalOnly = (step: Step) =>
+      step.entries.length > 0 && step.entries.every((e) => e.kind === "section");
+    const before = placed.filter((p) => medalOnly(p.step));
+    expect(before.length).toBeGreaterThan(0);
+    const medalOnlyOn = { ...all, hideDone: true, hideMedalOnly: true };
+    // Without "Hide completed" the setting does nothing.
+    expect(shownSteps(mainWalkthrough, placed, {}, { ...all, hideMedalOnly: true })).toHaveLength(
+      shownSteps(mainWalkthrough, placed, {}, all).length,
+    );
+    const shown = shownSteps(mainWalkthrough, placed, {}, medalOnlyOn);
+    expect(shown.some((p) => medalOnly(p.step))).toBe(false);
+    expect(shown.length).toBeLessThan(placed.length);
+    // Nothing that can be ticked besides medals is lost.
+    const items = (ps: { step: Step }[]) =>
+      ps
+        .flatMap((p) => p.step.entries)
+        .filter((e) => e.kind === "item")
+        .map((e) => (e.kind === "item" ? e.ref : ""))
+        .sort();
+    expect(items(shown)).toEqual(items(placed));
+    // Floors with a scoop, a photo or a badge to take stay.
+    const floorWithItem = placed.find(
+      (p) => p.step.entries.some((e) => e.kind === "section") && !medalOnly(p.step),
+    );
+    if (floorWithItem) expect(titles(shown)).toContain(floorWithItem.step.title);
+    // The medals chip still shows every floor's medals.
+    const medals = { ...medalOnlyOn, category: "medal" as const };
+    expect(shownSteps(mainWalkthrough, placed, {}, medals).length).toBe(
+      shownSteps(
+        mainWalkthrough,
+        placed,
+        {},
+        { ...all, hideDone: true, category: "medal" as const },
+      ).length,
+    );
+  });
+
+  test("a floor whose other entries are all ticked counts as one with only medals", () => {
+    const placed = chapter("1");
+    const floor = placed.find(
+      (p) =>
+        p.step.entries.some((e) => e.kind === "section") &&
+        p.step.entries.some((e) => e.kind === "item"),
+    )!;
+    expect(floor).toBeDefined();
+    const ids = floor.step.entries.flatMap((e) => (e.kind === "item" ? [e.ref] : []));
+    const f = { ...all, hideDone: true, hideMedalOnly: true };
+    const ticked = Object.fromEntries(ids.map((id) => [id, true as const]));
+    expect(titles(shownSteps(mainWalkthrough, placed, ticked, f))).not.toContain(floor.step.title);
+    // One left to tick keeps it.
+    const allButOne = Object.fromEntries(ids.slice(1).map((id) => [id, true as const]));
+    expect(titles(shownSteps(mainWalkthrough, placed, allButOne, f))).toContain(floor.step.title);
+  });
+
   test("under a category chip the cards left next to each other are one card", () => {
     const chip = { ...all, category: "powerup" as const };
     const shown = shownSteps(mainWalkthrough, chapter("1"), {}, chip);

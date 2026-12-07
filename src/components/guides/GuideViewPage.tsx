@@ -165,6 +165,7 @@ export function GuideViewPage({
   const filters: StepFilters = {
     hideDone: profile.view.hideDone,
     hidePostgame: profile.view.hidePostgame,
+    hideMedalOnly: profile.view.hideMedalOnly,
     showFacts: profile.view.showFacts,
     buyableOnly: profile.view.buyableOnly,
     needle: needle.trim().toLowerCase(),

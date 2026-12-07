@@ -9,6 +9,8 @@ import { MAIN_GUIDE_ID, textTickId, type Entry, type Guide, type Step } from "./
 export interface StepFilters {
   hideDone: boolean;
   hidePostgame: boolean;
+  /** With `hideDone`: leave out floor cards with nothing left to tick but the floor's medals. */
+  hideMedalOnly?: boolean;
   showFacts: boolean;
   /** Warn about build steps that use items which can't be bought. */
   buyableOnly: boolean;
@@ -49,9 +51,19 @@ export function visibleEntries(
 /**
  * Whether a step's card is shown, given its entries that survive the filters: a step whose entries
  * are all hidden is too, unless it has something else to show (a weapon build, notes); a category
- * chip shows matching entries only, never steps without any.
+ * chip shows matching entries only, never steps without any. With `hideDone` and `hideMedalOnly`
+ * a floor card with nothing left to tick but its medals is not shown either.
  */
 export function cardShown(step: Step, visible: Entry[], f: StepFilters): boolean {
+  if (
+    f.hideDone &&
+    f.hideMedalOnly &&
+    f.category !== "medal" &&
+    visible.length > 0 &&
+    visible.every((e) => e.kind === "section") &&
+    !(step.build || step.buildUp || step.prepare || step.notes)
+  )
+    return false;
   if (visible.length > 0) return true;
   if (f.category) return false;
   return step.entries.length === 0 || !!(step.build || step.buildUp || step.prepare || step.notes);
