@@ -95,7 +95,7 @@ function resplit(synths: SynthUse[], g: Copies): SynthUse[] | undefined {
 }
 
 /** No errors, and at every step the weapon is at least what it was: stats, durability, abilities. */
-function asStrong(now: DerivedBuild, before: DerivedBuild): boolean {
+export function asStrong(now: DerivedBuild, before: DerivedBuild): boolean {
   if (now.errors.length) return false;
   for (const [id, st] of now.steps) {
     if (st.errors.length) return false;

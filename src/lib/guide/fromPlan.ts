@@ -8,6 +8,7 @@ import type { WeaponState } from "@/lib/weapons/mechanics";
 import { prepareSpheresEarly } from "./prepare";
 import { tidySpheres } from "./tidy";
 import { dropIdleSteps } from "./idle";
+import { levelsForItems } from "./levels";
 import { newGuideId } from "./ops";
 import { splitStepsEarly, type SplitBudget } from "./split";
 import type { BuildStart, Guide, Step } from "./types";
@@ -56,7 +57,11 @@ export function planResultToGuide(args: {
   prepareSpheres?: boolean;
   /** Story plans: do what can be done earlier on a weapon in an earlier step (`splitStepsEarly`). */
   splitEarly?: SplitBudget;
-  /** Share the items of a step's copies of one side weapon out the tidy way (`tidySpheres`). */
+  /**
+   * Share the items of a step's copies of one side weapon out the tidy way (`tidySpheres`), and
+   * level side weapons instead of buying items for their build-ups where that is cheaper
+   * (`levelsForItems`).
+   */
   tidySpheres?: boolean;
 }): Guide {
   const { result } = args;
@@ -152,7 +157,7 @@ export function planResultToGuide(args: {
   };
   const split = args.splitEarly ? splitStepsEarly(guide, args.splitEarly) : guide;
   // After the split, which can bring copies of one side weapon together in a step.
-  const tidied = args.tidySpheres ? tidySpheres(split) : split;
+  const tidied = args.tidySpheres ? levelsForItems(tidySpheres(split)) : split;
   const prepared = args.prepareSpheres ? prepareSpheresEarly(tidied) : tidied;
   // Last: the split may have moved work into a step that had none.
   return dropIdleSteps(prepared);

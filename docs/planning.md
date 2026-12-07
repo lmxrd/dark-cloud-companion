@@ -81,8 +81,10 @@ plan you can follow while playing:
   from clearing each floor and fight once, plus a grind allowance (30%). No ally-dependent work
   before chapter 2, when the allies can be recruited.
 - **Items.** Everyday +2 items by default (Conda's Goods, and Antidote Drink for Scale, as the
-  weapon guide's recipes use, plus Knight Boots for Attack: no cheaper item gives Attack, and
-  without one it can only come from more side weapons); "crystals" adds the +3 crystals.
+  weapon guide's recipes use, plus Power Crystal for Attack: no cheaper item gives Attack, and
+  without one it can only come from more side weapons); "crystals" adds the +3 crystals. Knight
+  Boots are Power Crystal's twin (+2 Attack, 200 gilda, chapter 3), but clothing does not stack in
+  the inventory: of twins, the item that stacks is kept (`stacks` on a synth source).
 - **Spheres are shells.** The model chooses what goes into each side weapon (to its SP), with an
   exact bound on the 60% transfer, so spheres carry what the main weapon needs. A copy's room
   under a stat cap is counted in whole items (room for 19 points and +2 items is 18): counted over
@@ -430,8 +432,19 @@ different mix of the same items. A story plan is for building a weapon while pla
 - **No empty steps.** A work step that levels nothing and synths nothing (left when the split by
   chapter moved its work elsewhere, or solved that way) is dropped when the build is the same
   without it (`dropIdleSteps`). A build-up straight after a build-up needs no work step between.
-- **Knight Boots** for Attack on the last weapon. Island King: 14% less ABS, 6 spheres on the last
-  two weapons instead of 14. The plans use 0–107 boots (LEGEND and Supernova the most). Attack
+- **Levels, not items, for a side weapon's own build-up** where that is cheaper (`levelsForItems`,
+  `src/lib/guide/levels.ts`). A side weapon built up from a cheaper one can meet that build-up
+  with items or with levels, and the solver is offered both (True Battle Wrench from Battle Wrench
+  +1 and 2 Attack items, or from Battle Wrench +3), but a story solve stops within 500 units of its
+  bound (`STORY_GAP`) and a choice worth less than that can be left the dearer way. Five-Star
+  Armlet's Balanced plan bought 2 Knight Boots in chapter 3 where 80 ABS cost less than half as
+  much by the plan's own weights (163 units against 368). On the finished guide the items before a
+  side weapon's build-up are swapped for levels (to +7 at most) when the build is as strong at every
+  step and the plan's weighted cost (`weightedCost`: ABS by effort, gilda by worth, in each step's
+  chapter) is lower. Over the committed plans in December 2026 that was this one case.
+- **Power Crystals** (Knight Boots until December 2026; the measurements here were made with
+  them) for Attack on the last weapon. Island King: 14% less ABS, 6 spheres on the last
+  two weapons instead of 14. The plans use 0–107 of them (LEGEND and Supernova the most). Attack
   items inside side weapons were dropped: a sphere passes on a quarter of the side weapon's Attack
   unless it is the stronger weapon; on the way the main weapon is already at its Attack maximum,
   and at the end it is far stronger than any side weapon one can buy (150 Attack at most).

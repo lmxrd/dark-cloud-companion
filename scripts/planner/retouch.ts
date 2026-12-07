@@ -1,16 +1,19 @@
 // Applies the guide-level finishing touches to the committed plans without solving them again:
 // what `planResultToGuide` does after the solve (work steps without work dropped, the copies of
-// one side weapon sharing their items tidily). For when that finishing improves: the plans' builds
+// one side weapon sharing their items tidily, side weapons levelled instead of given items for
+// their build-ups where that is cheaper). For when that finishing improves: the plans' builds
 // stay as they are, only how they are written down changes.
 //   pnpm plans:retouch            every committed plan
 //   pnpm plans:retouch <key>…     these plans
 //   --check                       say what would change, write nothing
 // A plan is only rewritten when the simulator gives the same build as before: the same end
-// weapon and stats, no more ABS or gilda, no errors.
+// weapon and stats, no errors, and no more ABS or gilda (or, where side weapons are levelled
+// instead of given items, less by the story's weights: a little more ABS for less gilda).
 import { writeFileSync } from "node:fs";
 import { assemblePlans } from "../../integrations/plans.ts";
 import { deriveBuild, problems } from "../../src/lib/guide/derive.ts";
 import { dropIdleSteps } from "../../src/lib/guide/idle.ts";
+import { levelsForItems, weightedCost } from "../../src/lib/guide/levels.ts";
 import { tidySpheres } from "../../src/lib/guide/tidy.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
 import { planPath, readPlanFiles } from "./plan-files.ts";
@@ -29,14 +32,14 @@ for (const file of readPlanFiles()) {
   const before = file.guide;
   // (Plans that follow the story are the ones whose side weapons were tidied when they were made.)
   const story = before.steps.some((s) => s.sectionId);
-  const after = dropIdleSteps(story ? tidySpheres(before) : before);
+  const after = dropIdleSteps(story ? levelsForItems(tidySpheres(before)) : before);
   if (JSON.stringify(after) === JSON.stringify(before)) continue;
   const a = deriveBuild(before);
   const b = deriveBuild(after);
   const same =
     JSON.stringify(b.final) === JSON.stringify(a.final) &&
-    b.total.abs <= a.total.abs + 0.5 &&
-    b.total.gilda <= a.total.gilda;
+    ((b.total.abs <= a.total.abs + 0.5 && b.total.gilda <= a.total.gilda) ||
+      weightedCost(after, b) < weightedCost(before, a));
   if (!same || problemsOf(after) > problemsOf(before)) {
     console.log(
       `  ${file.spec ?? before.id}: the retouched guide is not the same build; left as it is`,
@@ -48,7 +51,9 @@ for (const file of readPlanFiles()) {
   console.log(
     `  ${file.spec ?? before.id}: ${[
       steps ? `${steps} step${steps > 1 ? "s" : ""} without work dropped` : "",
-      sideWeapons(after) !== sideWeapons(before) ? "side weapons' items shared out again" : "",
+      sideWeapons(after) !== sideWeapons(before)
+        ? "side weapons' items shared out again or levels for items"
+        : "",
     ]
       .filter(Boolean)
       .join(", ")}`,
