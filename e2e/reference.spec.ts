@@ -136,7 +136,9 @@ test.describe("trackers", () => {
     // 110 + 10 + 40 + 15 = 175: Super Core, after Improved Core, Core II and Core III.
     await expect(build.getByRole("definition").first()).toHaveText("Super Core");
     await expect(build).toContainText("7,800 XP");
-    await expect(page).toHaveURL(/arm=cannonball-arm-iv/);
+    // The build is kept in the profile.
+    await reload(page);
+    await expect(build.getByRole("definition").first()).toHaveText("Super Core");
   });
 
   test("monster classes have Badge and Mastered toggles and a form tree", async ({ page }) => {

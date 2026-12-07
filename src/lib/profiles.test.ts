@@ -49,6 +49,30 @@ describe("planner inputs", () => {
   });
 });
 
+describe("Steve's build", () => {
+  test("is optional, round-trips through state and is dropped when it doesn't parse", () => {
+    const p = createProfile("p");
+    expect(p.ridepod).toBeUndefined();
+    const ridepod = {
+      arm: "samurai-arm-iv",
+      body: "drum-can-body",
+      legs: "jet-hover",
+      pack: "energy-pack",
+      kits: 4,
+      core: "core-ii",
+    };
+    const state = { version: 3, activeProfile: p.id, profiles: { [p.id]: { ...p, ridepod } } };
+    expect(parseState(JSON.stringify(state)).profiles[p.id]?.ridepod).toEqual(ridepod);
+    const bad = {
+      ...state,
+      profiles: { [p.id]: { ...p, ridepod: { ...ridepod, kits: -1 } } },
+    };
+    const read = parseState(JSON.stringify(bad)).profiles[p.id];
+    expect(read?.name).toBe("p");
+    expect(read?.ridepod).toBeUndefined();
+  });
+});
+
 describe("loadState", () => {
   const valid = () => {
     const p = createProfile("Alpha");

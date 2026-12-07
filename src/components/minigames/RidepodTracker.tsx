@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CheckIcon } from "lucide-react";
 import { cn } from "cn";
-import { useChecks } from "@/lib/useAppStore";
+import { useChecks, useProfile } from "@/lib/useAppStore";
 import { TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { collectables, names, type Invention, type RidepodPart } from "@/lib/gamedata";
 import { ridepod } from "@/lib/gamedata/ridepod";
@@ -11,7 +11,8 @@ import { Ref } from "@/components/db/kit";
 import { STAT_BY_NAME, STAT_NAMES } from "@/components/db/stats";
 import { dbHref } from "@/lib/db/routes";
 import { joined } from "@/components/sentence";
-import { setQuery, useQueryParam } from "@/lib/url";
+import { setRidepodBuild } from "@/lib/store";
+import type { RidepodBuildInputs } from "@/lib/profiles";
 import { num } from "@/lib/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { selectClass } from "@/components/planner/WeaponSelect";
@@ -76,37 +77,24 @@ const byTier = (a: RidepodPart, b: RidepodPart) =>
   (a.weapon?.tier ?? 0) - (b.weapon?.tier ?? 0) ||
   a.capacity - b.capacity;
 
-/** The query parameter of each slot. */
-const SLOT_PARAM: Record<Slot, string> = { arm: "arm", body: "body", legs: "legs", pack: "pack" };
-
 const badgeClass = "rounded-full border-2 px-2 py-0.5 text-[11px] font-bold";
 
-/** The build: a part per slot, the Shield Kits and the core Steve has, all in the URL. */
+/** Steve's build, kept in the profile: a part per slot, the Shield Kits and the core he has. */
 function useBuild() {
-  const raw = {
-    arm: useQueryParam(SLOT_PARAM.arm),
-    body: useQueryParam(SLOT_PARAM.body),
-    legs: useQueryParam(SLOT_PARAM.legs),
-    pack: useQueryParam(SLOT_PARAM.pack),
-  };
+  const saved = useProfile().ridepod;
   const chosen = Object.fromEntries(
     SLOTS.map((s) => {
-      const p = ridepodPart(raw[s]);
+      const p = ridepodPart(saved?.[s] ?? "");
       return [s, p && slotOf(p) === s ? p.id : startingParts[s]];
     }),
   ) as Record<Slot, string>;
-  const kitsRaw = Number.parseInt(useQueryParam("kits"), 10);
-  const kits = Number.isFinite(kitsRaw) ? Math.min(Math.max(kitsRaw, 0), maxShieldKits) : 0;
-  const haveRaw = useQueryParam("core");
-  const have = cores.some((c) => c.id === haveRaw) ? haveRaw : cores[0]!.id;
-  // Defaults stay out of the URL.
-  const choose = (p: RidepodPart) => {
-    const s = slotOf(p);
-    setQuery({ [SLOT_PARAM[s]]: p.id === startingParts[s] ? null : p.id }, { replace: true });
-  };
-  const setKits = (n: number) => setQuery({ kits: n > 0 ? String(n) : null }, { replace: true });
-  const setHave = (id: string) =>
-    setQuery({ core: id === cores[0]!.id ? null : id }, { replace: true });
+  const kits = Math.min(Math.max(saved?.kits ?? 0, 0), maxShieldKits);
+  const have = cores.some((c) => c.id === saved?.core) ? saved!.core : cores[0]!.id;
+  const save = (patch: Partial<RidepodBuildInputs>) =>
+    setRidepodBuild({ ...chosen, kits, core: have }, patch);
+  const choose = (p: RidepodPart) => save({ [slotOf(p)]: p.id });
+  const setKits = (n: number) => save({ kits: Math.min(Math.max(n, 0), maxShieldKits) });
+  const setHave = (core: string) => save({ core });
   return { chosen, kits, have, choose, setKits, setHave };
 }
 

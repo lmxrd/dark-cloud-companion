@@ -48,6 +48,17 @@ const plannerInputs = z.object({
 
 export type PlannerInputs = z.infer<typeof plannerInputs>;
 
+/** Steve's build on the Ridepod page: a part per slot, the Shield Kits and the core Steve has. */
+const ridepodBuild = z.object({
+  arm: z.string(),
+  body: z.string(),
+  legs: z.string(),
+  pack: z.string(),
+  kits: z.number().int().min(0).max(99),
+  core: z.string(),
+});
+export type RidepodBuildInputs = z.infer<typeof ridepodBuild>;
+
 /** One thing the player wants to make; the shopping list is derived from these (see `src/lib/shopping.ts`). */
 const shoppingGoal = z.discriminatedUnion("kind", [
   z.object({
@@ -102,6 +113,11 @@ export const profile = z.object({
   walkthroughAfter: z.array(z.string()).optional().catch(undefined),
   /** Remembered planner inputs are only a convenience: inputs that don't parse are dropped. */
   planner: plannerInputs.optional().catch(undefined),
+  /**
+   * Steve's build is only a convenience too: one that doesn't parse is dropped. Part and core ids
+   * the game data no longer has fall back to Steve's starting parts when shown.
+   */
+  ridepod: ridepodBuild.optional().catch(undefined),
   dashboard: z.object({
     view: dashboardView,
     /** Chapter shown by the dashboard's chapter view ("1"…"8"); null follows progress. */
