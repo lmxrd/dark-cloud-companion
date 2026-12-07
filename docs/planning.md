@@ -287,6 +287,27 @@ not counted in the story's budget. Abilities a weapon on the route brings need n
 nothing; that holds for a part of a route too (a plan solved in parts): an early part does not ask
 for an ability that a weapon later on the route brings.
 
+The Earliest plans charge the other abilities 13,000 a chapter. Their weapons end every step at
+their maximum with next to no SP spare (LEGEND Earliest: 0–2 SP left after most steps, Balanced
+30–100), so a side weapon bringing an ability (5 SP) takes the place of stats, and at 5,000 the
+abilities came later than in the Balanced plans: Stop in chapter 6 instead of 5 in seven of ten,
+Absorb, Wealth and Durable in 6 for some. LEGEND Earliest, solved as generated (cut at Smash Wrench
+and Heavy Hammer), one run each (December 2026; strength as above, the weapon held at the end of
+chapters 2–6):
+
+| Charge | Stop in chapter | ABS    | Effort (floors) | Strength, ch. 2 / 3 / 4 / 5 / 6 |
+| ------ | --------------- | ------ | --------------- | ------------------------------- |
+| 5,000  | 6               | 74,024 | 106             | 880 / 880 / 969 / 1,010 / 1,200 |
+| 10,000 | 5               | 64,070 | 86              | 600 / 600 / 929 / 1,010 / 1,138 |
+| 13,000 | 5               | 71,384 | 99              | 880 / 880 / 954 / 1,010 / 1,141 |
+| 20,000 | 5               | 81,142 | 123             | 880 / 880 / 965 / 1,010 / 1,106 |
+
+Runs of one plan differ by several thousand ABS, so read the table for its direction: from about
+10,000 on Stop comes in chapter 5, and the weapon gives up a few percent of its stats in chapter
+6 for it. 13,000 kept chapters 2 and 3 as strong as at 5,000 (10,000's weaker start is more
+likely that run than its charge), and 20,000 costs the most ABS and leaves the weakest weapon in
+chapter 6. ABS Up and Wealth stay at 20,000 in both variants.
+
 ### Ability coins
 
 A wanted ability's coin is an item the solver may synth, weighed against the side weapons that

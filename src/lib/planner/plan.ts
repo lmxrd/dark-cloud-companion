@@ -296,6 +296,16 @@ const EARLIEST_DELAY_COST = 1_000_000;
  * instead of 3 and 57 Knight Boots, 13,000 more ABS for the same effort).
  */
 const EARLIEST_SPHERE_COST = 1500;
+/**
+ * The Earliest plans' charge per chapter for the wanted abilities other than ABS Up and Wealth.
+ * Their weapons end every step at their maximum with next to no SP spare (Balanced keeps 30–100),
+ * so an ability's side weapon (5 SP) takes the place of stats, and at the story's 5,000 the
+ * abilities came a chapter later than in the Balanced plans (Stop in chapter 6 in seven of ten).
+ * Earlier, but not so dear that the stats around them give way (LEGEND Earliest, December 2026:
+ * 10,000 and up brought Stop to chapter 5, 20,000 left the weakest weapon in chapter 6; see
+ * docs/planning.md, "Early abilities").
+ */
+const EARLIEST_ABILITY_COST = 13000;
 
 /** An item that gives Attack and nothing else (Power Crystal, Knight Boots). */
 export const attackOnly = (s: SynthSource) =>
@@ -330,6 +340,7 @@ export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
           minStatFloor: 0,
           maxSpheresPerStage: 0,
           sphereCost: EARLIEST_SPHERE_COST,
+          abilityCost: EARLIEST_ABILITY_COST,
           coinsFrom: 1,
         }
       : {}),

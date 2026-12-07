@@ -140,6 +140,18 @@ describe("an ability's coin", () => {
   });
 });
 
+describe("the charge for a late ability", () => {
+  test("is higher for an Earliest plan, but below ABS Up's and Wealth's", () => {
+    // Earliest weapons have next to no SP spare: at the story's charge the other abilities waited a
+    // chapter for the stats; at the key abilities' they cost a tenth more ABS and a weaker weapon.
+    const earliest = storyOptions({ earliestSteps: true });
+    expect(storyOptions().abilityCost).toBe(STORY_RULES.abilityCost);
+    expect(earliest.abilityCost).toBeGreaterThan(STORY_RULES.abilityCost);
+    expect(earliest.abilityCost).toBeLessThan(STORY_RULES.keyAbilityCost);
+    expect(earliest.keyAbilityCost).toBe(STORY_RULES.keyAbilityCost);
+  });
+});
+
 describe("items straight on a weapon on the way", () => {
   test("cost more than the stat-floor points an everyday item brings", () => {
     // Otherwise a loose item is the cheap way to the floor while a later sphere has room for it:
