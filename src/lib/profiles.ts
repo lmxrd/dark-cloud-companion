@@ -50,6 +50,24 @@ const plannerInputs = z.object({
 
 export type PlannerInputs = z.infer<typeof plannerInputs>;
 
+/** Steve's build on the Ridepod page: a part per slot, the Shield Kits and the core Steve has. */
+const ridepodBuild = z.object({
+  arm: z.string(),
+  body: z.string(),
+  legs: z.string(),
+  pack: z.string(),
+  kits: z.number().int().min(0).max(99),
+  core: z.string(),
+});
+export type RidepodBuildInputs = z.infer<typeof ridepodBuild>;
+
+/** A monster badge's progress: its level and the forms it has evolved into, in order. */
+const badgeProgress = z.object({
+  level: z.number().int().min(1).max(99),
+  forms: z.array(z.string()),
+});
+export type BadgeProgressInputs = z.infer<typeof badgeProgress>;
+
 /** One thing the player wants to make; the shopping list is derived from these (see `src/lib/shopping.ts`). */
 const shoppingGoal = z.discriminatedUnion("kind", [
   z.object({
@@ -104,6 +122,26 @@ export const profile = z.object({
   walkthroughAfter: z.array(z.string()).optional().catch(undefined),
   /** Remembered planner inputs are only a convenience: inputs that don't parse are dropped. */
   planner: plannerInputs.optional().catch(undefined),
+  /**
+   * Steve's build is only a convenience too: one that doesn't parse is dropped. Part and core ids
+   * the game data no longer has fall back to Steve's starting parts when shown.
+   */
+  ridepod: ridepodBuild.optional().catch(undefined),
+  /**
+   * Monster badges' levels and evolutions, by class id; a class that doesn't parse is dropped. Owning
+   * a badge and mastering its class are ticks (`badge:`, `mastered:`), set along with these.
+   */
+  monsters: z
+    .record(z.string(), badgeProgress.optional().catch(undefined))
+    .transform(
+      (r) =>
+        Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)) as Record<
+          string,
+          BadgeProgressInputs
+        >,
+    )
+    .optional()
+    .catch(undefined),
   dashboard: z.object({
     view: dashboardView,
     /** Chapter shown by the dashboard's chapter view ("1"…"8"); null follows progress. */

@@ -15,14 +15,24 @@ export interface TrackerGroup {
   /** Plain name for the jump chip. */
   label: string;
   subtitle?: ReactNode;
-  count: Count;
+  /** Ticked of total; without one the group shows no count or bar. */
+  count?: Count;
   /** Open on first visit (finished groups still start closed). */
   defaultOpen?: boolean;
   children: ReactNode;
 }
 
+/** Opens a group (unless it is open) and scrolls to it, naming it in the hash so a reload returns there. */
+export function openGroup(id: string) {
+  const el = document.getElementById(`group-${id}`);
+  const trigger = el?.querySelector<HTMLButtonElement>("button[aria-expanded]");
+  if (trigger?.getAttribute("aria-expanded") === "false") trigger.click();
+  history.replaceState(history.state, "", `#${encodeURIComponent(id)}`);
+  requestAnimationFrame(() => el?.scrollIntoView({ behavior: "smooth", block: "start" }));
+}
+
 const pct = (c: Count) => (c.total ? Math.round((c.done / c.total) * 100) : 0);
-const finished = (c: Count) => c.total > 0 && c.done === c.total;
+const finished = (c: Count | undefined) => !!c && c.total > 0 && c.done === c.total;
 
 /**
  * The shared tracker page: a hero with the totals, sticky chips that jump to a group, and the groups
@@ -35,7 +45,7 @@ export function TrackerLayout({
   groups,
 }: {
   intro?: ReactNode;
-  totals: ({ label: string } & Count)[];
+  totals?: ({ label: string } & Count)[];
   /** Extra content between the hero and the groups (e.g. a selector). */
   before?: ReactNode;
   groups: TrackerGroup[];
@@ -78,22 +88,24 @@ export function TrackerLayout({
     <Gate on={["url", "state"]} className="flex flex-col gap-4">
       {intro && <p className="text-muted-foreground text-sm">{intro}</p>}
 
-      <section
-        aria-label={t("tracker.progress")}
-        className="bg-card shadow-sticker grid gap-4 rounded-xl border-2 p-4 grid-cols-2"
-      >
-        {totals.map((x) => (
-          <div key={x.label} className="flex flex-col gap-1.5">
-            <span className="text-muted-foreground text-[11px] font-bold tracking-wider uppercase">
-              {x.label}
-            </span>
-            <span className="font-heading text-2xl font-extrabold tabular-nums">
-              {x.done} <span className="text-muted-foreground text-base">/ {x.total}</span>
-            </span>
-            <ProgressBar label={x.label} percent={pct(x)} className="h-2.5 border-2" />
-          </div>
-        ))}
-      </section>
+      {totals && totals.length > 0 && (
+        <section
+          aria-label={t("tracker.progress")}
+          className="bg-card shadow-sticker grid gap-4 rounded-xl border-2 p-4 grid-cols-2"
+        >
+          {totals.map((x) => (
+            <div key={x.label} className="flex flex-col gap-1.5">
+              <span className="text-muted-foreground text-[11px] font-bold tracking-wider uppercase">
+                {x.label}
+              </span>
+              <span className="font-heading text-2xl font-extrabold tabular-nums">
+                {x.done} <span className="text-muted-foreground text-base">/ {x.total}</span>
+              </span>
+              <ProgressBar label={x.label} percent={pct(x)} className="h-2.5 border-2" />
+            </div>
+          ))}
+        </section>
+      )}
 
       {before}
 
@@ -114,7 +126,8 @@ export function TrackerLayout({
                     : "border-border/40 text-muted-foreground hover:border-border",
                 )}
               >
-                {g.label} {g.count.done}/{g.count.total}
+                {g.label}
+                {g.count && ` ${g.count.done}/${g.count.total}`}
               </button>
             </li>
           ))}
@@ -137,17 +150,21 @@ export function TrackerLayout({
                   <span className="text-muted-foreground block text-xs">{g.subtitle}</span>
                 )}
               </span>
-              <span className="text-muted-foreground text-sm tabular-nums">
-                {g.count.done} / {g.count.total}
-              </span>
+              {g.count && (
+                <span className="text-muted-foreground text-sm tabular-nums">
+                  {g.count.done} / {g.count.total}
+                </span>
+              )}
               <ChevronDownIcon
                 className={cn("size-4 shrink-0 transition-transform", open[g.id] && "rotate-180")}
                 aria-hidden
               />
             </span>
-            <span aria-hidden className="bg-muted h-1 w-full overflow-hidden rounded-full">
-              <span className="bg-primary block h-full" style={{ width: `${pct(g.count)}%` }} />
-            </span>
+            {g.count && (
+              <span aria-hidden className="bg-muted h-1 w-full overflow-hidden rounded-full">
+                <span className="bg-primary block h-full" style={{ width: `${pct(g.count)}%` }} />
+              </span>
+            )}
           </CollapsibleTrigger>
           <CollapsibleContent className="border-t-2 px-1 py-1">{g.children}</CollapsibleContent>
         </Collapsible>

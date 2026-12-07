@@ -63,7 +63,7 @@ export function SphedaTracker() {
     ];
   });
   // Open the first chapter that still has prizes to win.
-  const firstOpen = groups.find((g) => g.count.done < g.count.total);
+  const firstOpen = groups.find((g) => g.count && g.count.done < g.count.total);
   if (firstOpen) firstOpen.defaultOpen = true;
 
   return (
