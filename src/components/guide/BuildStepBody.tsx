@@ -280,7 +280,6 @@ export function BuildStepBody({
         derived && (
           <StatsPanel
             when="stage"
-            open
             weapon={weapon}
             stats={derived.stats}
             du={derived.du}
@@ -488,7 +487,6 @@ const STATS_TEXT = {
  */
 function StatsPanel({
   when,
-  open = false,
   weapon,
   stats,
   du,
@@ -496,7 +494,6 @@ function StatsPanel({
   requirements,
 }: {
   when: keyof typeof STATS_TEXT;
-  open?: boolean;
   weapon: ReturnType<typeof getWeapon>;
   stats: Stats;
   du?: number;
@@ -504,11 +501,8 @@ function StatsPanel({
   requirements?: Stats;
 }) {
   const t = useTranslations();
-  return (
-    <details className="group" open={open}>
-      <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
-        {t(STATS_TEXT[when].summary)}
-      </summary>
+  const body = (
+    <>
       <p className="text-muted-foreground mt-1 text-[0.7rem]">
         {t(requirements ? STATS_TEXT[when].legendNeeds : STATS_TEXT[when].legend)}
       </p>
@@ -582,6 +576,23 @@ function StatsPanel({
             ))
           : t("planner.step.noAbilities")}
       </p>
+    </>
+  );
+  // After one synth it is one look among several, folded away; a stage's or a build-up's is the
+  // step's own and always shown.
+  if (when !== "synth")
+    return (
+      <section>
+        <h4 className="text-muted-foreground py-1 text-xs">{t(STATS_TEXT[when].summary)}</h4>
+        {body}
+      </section>
+    );
+  return (
+    <details>
+      <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
+        {t(STATS_TEXT[when].summary)}
+      </summary>
+      {body}
     </details>
   );
 }
@@ -721,7 +732,6 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
         from && (
           <StatsPanel
             when="buildUp"
-            open
             weapon={from}
             stats={derived.stats}
             du={derived.du}
