@@ -434,9 +434,10 @@ different mix of the same items. A story plan is for building a weapon while pla
   without it (`dropIdleSteps`). A build-up straight after a build-up needs no work step between.
 - **Levels, not items, for a side weapon's own build-up** where that is cheaper (`levelsForItems`,
   `src/lib/guide/levels.ts`). A side weapon built up from a cheaper one can meet that build-up
-  with items or with levels, and the solver is offered both (True Battle Wrench from Battle Wrench
-  +1 and 2 Attack items, or from Battle Wrench +3), but a story solve stops within 500 units of its
-  bound (`STORY_GAP`) and a choice worth less than that can be left the dearer way. Five-Star
+  with items or with levels, and the solver was offered both (True Battle Wrench from Battle Wrench
+  +1 and 2 Attack items, or from Battle Wrench +3; story solves now only get the second, see Power
+  Crystals below), but a story solve stops within 500 units of its bound (`STORY_GAP`) and a
+  choice worth less than that can be left the dearer way. Five-Star
   Armlet's Balanced plan bought 2 Knight Boots in chapter 3 where 80 ABS cost less than half as
   much by the plan's own weights (163 units against 368). On the finished guide the items before a
   side weapon's build-up are swapped for levels (to +7 at most) when the build is as strong at every
@@ -447,7 +448,12 @@ different mix of the same items. A story plan is for building a weapon while pla
   two weapons instead of 14. The plans use 0–107 of them (LEGEND and Supernova the most). Attack
   items inside side weapons were dropped: a sphere passes on a quarter of the side weapon's Attack
   unless it is the stronger weapon; on the way the main weapon is already at its Attack maximum,
-  and at the end it is far stronger than any side weapon one can buy (150 Attack at most).
+  and at the end it is far stronger than any side weapon one can buy (150 Attack at most). Since
+  December 2026 that holds for a side weapon's whole recipe, not only what it carries: recipes
+  that meet a side weapon's own build-up with Attack items (`usesAttackItems`) are left out of
+  story solves, and the build-up is met with levels (Battle Wrench +3 into a True Battle Wrench,
+  as the weapon guide makes it). Across the committed Balanced and Earliest plans, Attack items
+  went anywhere but the last weapon's last step only once (the case below).
 
 All of the December 2026 rules together, over the ten Balanced plans with a route:
 

@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { freshState } from "@/lib/weapons/mechanics";
 import { itemCandidates } from "./candidates";
-import { planPath } from "./plan";
+import { planPath, usesAttackItems } from "./plan";
 import { getWeapon } from "./sources";
 
 // A solve that finds no plan in its time is tried again with four times as long (a busy machine,
@@ -42,9 +42,13 @@ describe("following the story", () => {
       const cheap = new Set(itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) => i.name));
       for (const s of r.plan!.stages)
         for (const u of s.synths) if (u.kind === "item") expect(cheap.has(u.name)).toBe(true);
-      // Items for Attack alone (Power Crystal) only go on the last weapon.
+      // Items for Attack alone (Power Crystal) only go on the last weapon: never on a weapon
+      // before it, nor into any side weapon.
       for (const s of r.plan!.stages.filter((s) => s.weaponId !== r.plan!.stages.at(-1)!.weaponId))
         expect(s.synths.some((u) => u.kind === "item" && u.name === "Power Crystal")).toBe(false);
+      for (const s of r.plan!.stages)
+        for (const u of s.synths)
+          if (u.kind === "sphere") expect(usesAttackItems(u.recipe)).toBe(false);
     },
     SLOW,
   );

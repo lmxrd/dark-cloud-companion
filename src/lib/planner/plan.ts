@@ -27,6 +27,7 @@ import {
   getWeapon,
   allyBonus,
   supportAllyByType,
+  synthSourceByName,
   weaponData,
   type SynthSource,
 } from "./sources";
@@ -37,6 +38,7 @@ import {
   type Acquire,
   type Cost,
   type Plan,
+  type Recipe,
   type SimulationResult,
 } from "./types";
 import type { SolveStats } from "./highs";
@@ -294,6 +296,19 @@ const EARLIEST_DELAY_COST = 1_000_000;
  * instead of 3 and 57 Knight Boots, 13,000 more ABS for the same effort).
  */
 const EARLIEST_SPHERE_COST = 1500;
+
+/** An item that gives Attack and nothing else (Power Crystal, Knight Boots). */
+export const attackOnly = (s: SynthSource) =>
+  (s.gains.at ?? 0) > 0 && STAT_KEYS.every((k) => k === "at" || !s.gains[k]) && !s.gains.du;
+
+/** Whether a side weapon's recipe synths an item for Attack alone at any stage. */
+export const usesAttackItems = (r: Recipe) =>
+  r.stages.some((st) =>
+    st.synths.some((u) => {
+      const source = u.kind === "item" ? synthSourceByName.get(u.name) : undefined;
+      return !!source && attackOnly(source);
+    }),
+  );
 
 /** The story rules with a plan's choices. */
 export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
@@ -1180,6 +1195,11 @@ export async function planPath(
   let templates = await (prog
     ? progressionTemplates({ ...templateOpts, shells: true })
     : generateTemplates(templateOpts));
+  // Following the story, items for Attack alone go on the last weapon only (see `addSynths`), and
+  // not into side weapons either: a side weapon built up from a cheaper one meets that build-up with
+  // levels (True Battle Wrench from Battle Wrench +3, as the weapon guide makes it), not with Power
+  // Crystals. The sets of chapters before Attack items are sold have those recipes.
+  if (prog) templates = templates.filter((t) => !usesAttackItems(t.recipe));
   // Following the story, abilities are chosen inside the model: spheres that would cancel a wanted
   // ability are never an option.
   if (prog && wanted.length)
