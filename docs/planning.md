@@ -507,6 +507,23 @@ cheaper by effort, but the weapon is then finished after the game. `finishBy` (a
 is the last chapter any stage may be in; the early-stats term counts chapters to it. The built-in
 Balanced plans finish by chapter 7, Flamingo by 5.
 
+### Where in a chapter a step goes
+
+The solver plans by chapter: a side weapon counts from the chapter it can first be had in. Much
+becomes available partway through a chapter, though, so a guide's steps are placed at the section
+after which what they use can be had. An invention counts once its idea photos are taken (the
+recipe available earliest) and its materials are sold. A shop listing counts once its shop opens
+(its own section, the shop's, or its owner's recruit), and an item once it is sold or won at
+Spheda. A side weapon's own build-ups wait for their kills, as the main weapon's do (`acquireIndex`,
+`itemFirstIndex` in `sources.ts`; `stageResourceIndex`, `recipeIndex` in `timeline.ts`). Dark Viper
+can be invented only after Puppet Shingala, the 11th of chapter 4's 21 sections, and Cubic Hammer
+after Bat Den. Ruler's Sword waits for the photo at the end of chapter 5, and Twin Buster for the
+Sun Chamber at the end of chapter 7. `placeResult` places each stage from there, and after the
+guide passes (which only know chapters) `placeOnSections` (`guide/sections.ts`) moves each step on
+to where what it uses can be had. It never moves a step earlier, before the step ahead of it, or
+out of its chapter. `pnpm plans:retouch` applies it to the committed plans. Georama tasks behind
+a photo (Work Equipment needs one in Luna Lab) are not counted beyond the photo's own section.
+
 ### Uneven levels are expected
 
 Each level costs more ABS than the last and later weapons cost more per level (Baselard 16 ABS per

@@ -205,7 +205,8 @@ export const synthSourceByName = new Map(synthSources.map((s) => [s.name, s]));
  * chapters before a shop sells them, as `coinChapter` counts them).
  */
 export function itemFirstChapter(name: string): number {
-  const shop = synthSourceByName.get(name)?.fromChapter;
+  // (Invention materials too, which are no synth sources.)
+  const shop = shopItems.get(name)?.fromChapter;
   const item = itemsFile.items.find((i) => i.name === name);
   const prizes = (item?.sources.sphedaPrizes ?? [])
     .map((p) => sectionChapter.get(p.sectionId))
@@ -215,6 +216,82 @@ export function itemFirstChapter(name: string): number {
 
 /** Chapter in which a photo (invention ingredient) first becomes available. */
 const photoChapter = new Map(collectables.photos.map((p) => [p.id, p.chapterNumber]));
+
+// ---------- when in a chapter ----------
+// The solver plans by chapter, but things become available at a point in the story: Dark Viper can
+// be invented only once Puppet Shingala has been photographed, halfway through chapter 4. These give
+// that point, as the index in play order of the section after which something can be had, for
+// placing a plan's steps on the story (`timeline.ts`).
+
+/** Index in play order of every section. */
+export const sectionIndex = new Map(core.sections.map((s, i) => [s.id, i]));
+const chapterStarts = new Map<number, number>();
+core.sections.forEach((s, i) => {
+  if (!chapterStarts.has(s.chapterNumber)) chapterStarts.set(s.chapterNumber, i);
+});
+/** Index of the first section of a chapter (the last section of all for one past the story). */
+export const chapterStartIndex = (n: number): number =>
+  chapterStarts.get(Math.min(Math.max(n, 1), 8)) ?? core.sections.length - 1;
+const sectionAt = (id: string | undefined) => (id === undefined ? undefined : sectionIndex.get(id));
+const recruitSection = new Map(collectables.recruits.map((r) => [r.npcId, r.sectionId]));
+
+/** Index of the section after which a shop listing can first be bought (its chapter's start if no section says). */
+function listingIndex(l: NonNullable<Sources["shops"]>[number]): number {
+  const shop = shopById.get(l.shopId);
+  const recruit = l.afterRecruitNpcId ?? shop?.afterRecruitNpcId;
+  return Math.max(
+    chapterStartIndex(listingChapter(l)),
+    sectionAt(l.afterSectionId) ?? sectionAt(shop?.afterSectionId) ?? 0,
+    sectionAt(recruit ? recruitSection.get(recruit) : undefined) ?? 0,
+  );
+}
+
+/** Index of the section after which an item can first be had: sold (for gilda) or won at Spheda. */
+export function itemFirstIndex(name: string): number {
+  const item = itemsFile.items.find((i) => i.name === name);
+  const sold = (item?.sources.shops ?? [])
+    .filter((l) => l.price !== undefined && gildaShop(l.shopId))
+    .map(listingIndex);
+  const prizes = (item?.sources.sphedaPrizes ?? [])
+    .map((p) => sectionAt(p.sectionId))
+    .filter((i): i is number => i !== undefined);
+  // (As `itemFirstChapter`: an item neither sold nor a prize is counted as there from the start.)
+  const found = [...sold, ...prizes];
+  return Math.max(chapterStartIndex(itemFirstChapter(name)), found.length ? Math.min(...found) : 0);
+}
+
+/** Index of the section after which a photo has been taken (its chapter's start if it has none). */
+const photoIndex = new Map(
+  collectables.photos.map((p) => [
+    p.id,
+    Math.max(chapterStartIndex(p.chapterNumber), sectionAt(p.sectionId) ?? 0),
+  ]),
+);
+
+/**
+ * Index of the section after which a weapon can be had the way `acquire` says: a shop listing once
+ * it is sold, an invention once its idea photos are taken (the recipe available earliest) and its
+ * materials sold. Never before the chapter `acquire` names.
+ */
+export function acquireIndex(weaponId: string, acquire: Acquire): number {
+  if (acquire.kind === "have") return 0;
+  let at = chapterStartIndex(acquire.chapter);
+  if (acquire.kind === "shop") {
+    const listings = (weaponSources(weaponId).shops ?? []).filter(
+      (l) => l.price !== undefined && names.shops[l.shopId] === acquire.shop,
+    );
+    if (listings.length) at = Math.max(at, Math.min(...listings.map(listingIndex)));
+    return at;
+  }
+  const inv = collectables.inventions.find((i) => i.weaponId === weaponId);
+  if (!inv) return at;
+  for (const m of inv.items) at = Math.max(at, itemFirstIndex(names.items[m.itemId]));
+  const recipes = inv.recipes.map((r) =>
+    Math.max(...r.map((id) => photoIndex.get(id) ?? chapterStartIndex(8))),
+  );
+  if (recipes.length) at = Math.max(at, Math.min(...recipes));
+  return at;
+}
 
 /** Cheapest reliable ways to obtain a weapon at +0 (shop or invention). Dungeon/event drops are excluded. */
 export function acquisitionOptions(weaponId: string): Acquire[] {

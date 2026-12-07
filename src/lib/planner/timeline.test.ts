@@ -81,3 +81,43 @@ describe("kill requirements on the story", () => {
     expect(core.sections[at].chapterNumber).toBe(7);
   });
 });
+
+describe("when in a chapter things can be had", () => {
+  const section = (i: number) => core.sections[i].id;
+  it("an invention once its idea photos are taken, not from its chapter's start", async () => {
+    const { acquireIndex, acquisitionOptions } = await import("./sources");
+    const invent = (w: string) => acquisitionOptions(w).find((a) => a.kind === "invent")!;
+    // Dark Viper needs the Puppet Shingala scoop, Cubic Hammer the Work Equipment idea in Luna Lab.
+    expect(section(acquireIndex("dark-viper", invent("dark-viper")))).toBe("puppet-shingala");
+    expect(section(acquireIndex("cubic-hammer", invent("cubic-hammer")))).toBe("bat-den");
+  });
+
+  it("a side weapon invented in the stage waits for it", async () => {
+    const { acquisitionOptions } = await import("./sources");
+    const { stageUnlockIndex } = await import("./timeline");
+    const at = stageUnlockIndex(
+      {
+        weaponId: "sax",
+        levelTo: 4,
+        synths: [
+          {
+            kind: "sphere",
+            recipe: {
+              acquire: acquisitionOptions("dark-viper").find((a) => a.kind === "invent")!,
+              stages: [{ weaponId: "dark-viper", levelTo: 5, synths: [] }],
+            },
+          },
+        ],
+      },
+      undefined,
+      () => [],
+    );
+    expect(section(at)).toBe("puppet-shingala");
+  });
+
+  it("invention materials count from when they are sold", async () => {
+    const { itemFirstChapter } = await import("./sources");
+    // Gold Bar, for Cubic Hammer, is sold by Borneo from chapter 2 (and won at Spheda later).
+    expect(itemFirstChapter("Gold Bar")).toBe(2);
+  });
+});

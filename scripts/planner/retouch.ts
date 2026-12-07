@@ -1,7 +1,8 @@
 // Applies the guide-level finishing touches to the committed plans without solving them again:
 // what `planResultToGuide` does after the solve (work steps without work dropped, the copies of
 // one side weapon sharing their items tidily, side weapons levelled instead of given items for
-// their build-ups where that is cheaper). For when that finishing improves: the plans' builds
+// their build-ups where that is cheaper, each step at the point in its chapter where what it uses
+// can be had). For when that finishing improves: the plans' builds
 // stay as they are, only how they are written down changes.
 //   pnpm plans:retouch            every committed plan
 //   pnpm plans:retouch <key>…     these plans
@@ -14,6 +15,7 @@ import { assemblePlans } from "../../integrations/plans.ts";
 import { deriveBuild, problems } from "../../src/lib/guide/derive.ts";
 import { dropIdleSteps } from "../../src/lib/guide/idle.ts";
 import { levelsForItems, weightedCost } from "../../src/lib/guide/levels.ts";
+import { placeOnSections } from "../../src/lib/guide/sections.ts";
 import { tidySpheres } from "../../src/lib/guide/tidy.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
 import { planPath, readPlanFiles } from "./plan-files.ts";
@@ -32,7 +34,9 @@ for (const file of readPlanFiles()) {
   const before = file.guide;
   // (Plans that follow the story are the ones whose side weapons were tidied when they were made.)
   const story = before.steps.some((s) => s.sectionId);
-  const after = dropIdleSteps(story ? levelsForItems(tidySpheres(before)) : before);
+  const after = placeOnSections(
+    dropIdleSteps(story ? levelsForItems(tidySpheres(before)) : before),
+  );
   if (JSON.stringify(after) === JSON.stringify(before)) continue;
   const a = deriveBuild(before);
   const b = deriveBuild(after);
@@ -53,6 +57,10 @@ for (const file of readPlanFiles()) {
       steps ? `${steps} step${steps > 1 ? "s" : ""} without work dropped` : "",
       sideWeapons(after) !== sideWeapons(before)
         ? "side weapons' items shared out again or levels for items"
+        : "",
+      JSON.stringify(after.steps.map((s) => s.sectionId)) !==
+      JSON.stringify(before.steps.map((s) => s.sectionId))
+        ? "steps placed later in their chapter"
         : "",
     ]
       .filter(Boolean)

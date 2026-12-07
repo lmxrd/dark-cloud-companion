@@ -5,7 +5,7 @@
 // stage still lacks has to be ground out.
 import { core, names } from "@/lib/gamedata";
 import { weapons as weaponsFile } from "@/lib/gamedata/weapons";
-import { getWeapon, itemFirstChapter, weaponData } from "./sources";
+import { acquireIndex, getWeapon, itemFirstChapter, itemFirstIndex, weaponData } from "./sources";
 import { acquireChapter, acquireGilda, type Acquire, type Recipe, type Stage } from "./types";
 
 export const enemyChapter = new Map(weaponData.killEnemies.map((e) => [e.name, e.chapter ?? 8]));
@@ -78,6 +78,30 @@ function killIndex(enemyName: string): number {
 }
 
 /**
+ * Index of the section after which a side weapon's recipe can be made: the weapon had, every stage's
+ * items and spheres, and the enemies each build-up in it needs defeated met.
+ */
+export function recipeIndex(r: Recipe): number {
+  let i = acquireIndex(r.stages[0]?.weaponId ?? "", r.acquire);
+  r.stages.forEach((s, n) => {
+    i = Math.max(i, stageResourceIndex(s));
+    if (n > 0) for (const e of getWeapon(s.weaponId).requiresKills) i = Math.max(i, killIndex(e));
+  });
+  return i;
+}
+
+/**
+ * Index of the section after which everything a stage synths can be had: as `stageResourceChapter`,
+ * but to the point in the chapter (an invention once its photos are taken, a shop once it opens).
+ */
+export function stageResourceIndex(stage: Stage): number {
+  let i = 0;
+  for (const u of stage.synths)
+    i = Math.max(i, u.kind === "item" ? itemFirstIndex(u.name) : recipeIndex(u.recipe));
+  return i;
+}
+
+/**
  * Where a build-up into `weaponId` happens: after the section of the work before it, and once every
  * enemy the weapon needs defeated has been met.
  */
@@ -98,13 +122,16 @@ export function enemyFirstSection(enemyName: string): string | undefined {
   return found.length ? sections[Math.min(...found)].id : undefined;
 }
 
-/** The earliest section index at which a stage's items, sphere weapons and the next build-up's kills are all available. */
+/**
+ * The earliest section index at which a stage's items, sphere weapons and the next build-up's kills
+ * are all available.
+ */
 export function stageUnlockIndex(
   stage: Stage,
   next: Stage | undefined,
   killsOf: (weaponId: string) => string[],
 ): number {
-  let i = fromChapter(stageResourceChapter(stage));
+  let i = Math.max(fromChapter(stageResourceChapter(stage)), stageResourceIndex(stage));
   if (next && next.weaponId !== stage.weaponId)
     for (const e of killsOf(next.weaponId)) i = Math.max(i, killIndex(e));
   return i;
@@ -201,6 +228,8 @@ export function placeResult(
     stages.map((st, j) =>
       Math.max(
         stageUnlockIndex(st, undefined, kills),
+        // The first weapon once it can be had (a shop that opens, an invention's photos).
+        j === 0 && result.acquire ? acquireIndex(st.weaponId, result.acquire) : 0,
         j > 0 && stages[j - 1].weaponId !== st.weaponId
           ? stageUnlockIndex(stages[j - 1], st, kills)
           : 0,

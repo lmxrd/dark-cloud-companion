@@ -9,6 +9,7 @@ import { prepareSpheresEarly } from "./prepare";
 import { tidySpheres } from "./tidy";
 import { dropIdleSteps } from "./idle";
 import { levelsForItems } from "./levels";
+import { placeOnSections } from "./sections";
 import { newGuideId } from "./ops";
 import { splitStepsEarly, type SplitBudget } from "./split";
 import type { BuildStart, Guide, Step } from "./types";
@@ -159,6 +160,7 @@ export function planResultToGuide(args: {
   // After the split, which can bring copies of one side weapon together in a step.
   const tidied = args.tidySpheres ? levelsForItems(tidySpheres(split)) : split;
   const prepared = args.prepareSpheres ? prepareSpheresEarly(tidied) : tidied;
-  // Last: the split may have moved work into a step that had none.
-  return dropIdleSteps(prepared);
+  // The split may have moved work into a step that had none; then each step to the point in its
+  // chapter where what it uses can be had (the passes before only know chapters).
+  return placeOnSections(dropIdleSteps(prepared));
 }
