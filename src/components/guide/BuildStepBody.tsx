@@ -253,6 +253,7 @@ export function BuildStepBody({
         <StatsPanel
           when="synth"
           weapon={weapon}
+          sp={after.sp}
           stats={after.stats}
           du={after.du}
           abilities={after.abilities}
@@ -281,6 +282,7 @@ export function BuildStepBody({
           <StatsPanel
             when="stage"
             weapon={weapon}
+            sp={derived.sp}
             stats={derived.stats}
             du={derived.du}
             abilities={derived.abilities}
@@ -488,6 +490,7 @@ const STATS_TEXT = {
 function StatsPanel({
   when,
   weapon,
+  sp,
   stats,
   du,
   abilities,
@@ -495,6 +498,8 @@ function StatsPanel({
 }: {
   when: keyof typeof STATS_TEXT;
   weapon: ReturnType<typeof getWeapon>;
+  /** SP the weapon has left to synth with. */
+  sp: number;
   stats: Stats;
   du?: number;
   abilities: string[];
@@ -566,6 +571,10 @@ function StatsPanel({
         })}
       </div>
       <p className="mt-1.5 text-xs">
+        <span className="text-muted-foreground">{t("planner.step.spLeft")}: </span>
+        <span className="font-semibold tabular-nums">{sp}</span>
+      </p>
+      <p className="mt-0.5 text-xs">
         <span className="text-muted-foreground">{t("planner.abilities")}: </span>
         {abilities.length > 0
           ? abilities.map((a, i) => (
@@ -733,6 +742,7 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
           <StatsPanel
             when="buildUp"
             weapon={from}
+            sp={derived.sp}
             stats={derived.stats}
             du={derived.du}
             abilities={derived.abilities}

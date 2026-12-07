@@ -1168,6 +1168,7 @@ export const en = {
   "planner.step.items": "Synth straight onto {weapon} ({sp} SP):",
   "planner.step.stats": "Stats after this stage",
   "planner.step.statsSynth": "Stats after this synth",
+  "planner.step.spLeft": "SP left",
   "planner.step.statsSynthLegend": "Stat after this synth / the weapon's maximum.",
   "planner.step.statsSynthLegendNeeds":
     "Stat after this synth / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires.",
