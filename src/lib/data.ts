@@ -18,14 +18,22 @@ type ChecklistCategory = (typeof CHECKLIST_CATEGORIES)[number];
 /**
  * What a card of the walkthrough lists, in the order the cards of one section come: recruits
  * first (Georama goals need them as residents), then Georama goals (photos are often of what was
- * built), photos with the inventions they make possible, power-ups and monster badges.
+ * built), photos (scoops and ideas), the inventions they make possible, power-ups and monster
+ * badges.
  */
-export const ITEM_GROUPS = ["recruiting", "georama", "photos", "powerups", "badges"] as const;
+export const ITEM_GROUPS = [
+  "recruiting",
+  "georama",
+  "photos",
+  "inventions",
+  "powerups",
+  "badges",
+] as const;
 export type ItemGroup = (typeof ITEM_GROUPS)[number];
 export const ITEM_GROUP_OF: Record<ChecklistCategory, ItemGroup> = {
   scoop: "photos",
   idea: "photos",
-  invention: "photos",
+  invention: "inventions",
   georama: "georama",
   powerup: "powerups",
   recruit: "recruiting",

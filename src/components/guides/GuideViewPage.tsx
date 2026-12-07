@@ -34,6 +34,7 @@ import { MAIN_GUIDE_ID } from "@/lib/guide/types";
 import { findGuide, isCataloguePlan, newerPlan } from "@/lib/guide/builtin";
 import { duplicateGuide, groupByChapter } from "@/lib/guide/ops";
 import { isStepDone, stepsProgress } from "@/lib/guide/progress";
+import { shownSteps } from "@/lib/guide/shown";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { stepTickId, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
@@ -430,7 +431,7 @@ export function GuideViewPage({
                   {guide.id === MAIN_GUIDE_ID && chapterId && !needle && (
                     <ChapterNotes chapterId={chapterId} />
                   )}
-                  {placed.map(({ step, index }) => (
+                  {shownSteps(guide, placed, checks, filters).map(({ step, index }) => (
                     <div key={step.id} id={stepAnchor(step.id)} className="scroll-mt-20">
                       <StepCard
                         guide={guide}

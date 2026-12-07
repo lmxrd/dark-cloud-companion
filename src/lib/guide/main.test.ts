@@ -1,7 +1,7 @@
 // The main walkthrough's layout: a card for each moment, everything listed once, and nothing
 // listed before it can be had.
 import { describe, expect, test } from "vitest";
-import { checklist, ITEM_GROUP_OF, ITEM_GROUPS, sectionById } from "@/lib/data";
+import { checklist, ITEM_GROUP_OF, ITEM_GROUPS, sectionById, sectionsOf } from "@/lib/data";
 import { collectables, core } from "@/lib/gamedata";
 import { tick } from "@/lib/gamedata/ticks";
 import { mainWalkthrough } from "./main";
@@ -10,6 +10,9 @@ const byId = new Map(checklist.map((i) => [i.id, i]));
 /** The items a card lists to be ticked (not those it only warns to leave for now). */
 const itemsOf = (step: (typeof mainWalkthrough.steps)[number]) =>
   step.entries.flatMap((e) => (e.kind === "item" && !e.notYet ? [byId.get(e.ref)!] : []));
+/** A dungeon floor's or boss fight's own card (the one with its facts). */
+const isFloor = (step: (typeof mainWalkthrough.steps)[number]) =>
+  step.entries.some((e) => e.kind === "section");
 const at = new Map(mainWalkthrough.steps.map((s, i) => [s.id, i]));
 /** The card an item is listed on. */
 const cardOf = new Map(mainWalkthrough.steps.flatMap((s) => itemsOf(s).map((i) => [i.id, s])));
@@ -27,33 +30,46 @@ describe("the main walkthrough", () => {
     );
     expect(early.map((e) => e.ref)).toEqual(checklist.filter((i) => i.thereFrom).map((i) => i.id));
     for (const { step, ref } of early) {
-      expect(step.sectionId, ref).toBe(byId.get(ref)!.thereFrom);
+      // (The card is named after every moment it covers.)
+      expect(step.title, ref).toContain(sectionById.get(byId.get(ref)!.thereFrom!)!.title);
       expect(at.get(step.id)!, ref).toBeLessThan(at.get(cardOf.get(ref)!.id)!);
     }
   });
 
   test("a floor's card holds what is there during it, and the card after it the rest", () => {
-    for (const step of mainWalkthrough.steps) {
-      const section = step.sectionId ? sectionById.get(step.sectionId) : undefined;
-      const facts = step.entries.some((e) => e.kind === "section");
-      if (!section || section.kind === "story") {
-        expect(facts, step.id).toBe(false);
-        continue;
-      }
-      // A floor has its own card, and at most one card after it, right behind.
-      if (facts)
-        expect(
-          itemsOf(step).some((i) => i.after),
-          step.id,
-        ).toBe(false);
-      else {
-        expect(step.id).toBe(`sec-${section.id}-after`);
-        expect(
-          itemsOf(step).every((i) => i.after),
-          step.id,
-        ).toBe(true);
-        expect(at.get(step.id)).toBe(at.get(`sec-${section.id}`)! + 1);
-      }
+    // A floor has its own card, with its facts and nothing that comes once it is cleared.
+    for (const step of mainWalkthrough.steps.filter(isFloor)) {
+      expect(step.id).toBe(`sec-${step.sectionId}`);
+      expect(sectionById.get(step.sectionId!)!.kind, step.id).not.toBe("story");
+      expect(step.entries.filter((e) => e.kind === "section")).toEqual([
+        { kind: "section", ref: step.sectionId },
+      ]);
+      expect(
+        itemsOf(step).some((i) => i.after),
+        step.id,
+      ).toBe(false);
+    }
+    // What comes once it is cleared is on the card right behind it.
+    for (const item of checklist.filter((i) => i.after))
+      expect(at.get(cardOf.get(item.id)!.id), item.name).toBe(at.get(`sec-${item.sectionId}`)! + 1);
+  });
+
+  test("everything between two floors is one card, named after the moments it covers", () => {
+    const { steps } = mainWalkthrough;
+    for (const [i, step] of steps.entries()) {
+      if (isFloor(step)) continue;
+      const next = steps[i + 1];
+      if (next && next.chapterId === step.chapterId) expect(isFloor(next), step.id).toBe(true);
+      // The floor before it and each point in the story it has things of.
+      const floor =
+        i > 0 && isFloor(steps[i - 1]) ? sectionById.get(steps[i - 1].sectionId!) : null;
+      const after = floor && itemsOf(step).some((item) => item.sectionId === floor.id);
+      const story = sectionsOf(step.chapterId!).filter(
+        (s) => s.kind === "story" && itemsOf(step).some((item) => item.sectionId === s.id),
+      );
+      const moments = [...(after ? [`After ${floor.title}`] : []), ...story.map((s) => s.title)];
+      for (const moment of moments) expect(step.title, step.id).toContain(moment);
+      expect(step.title.split(" · ").length, step.title).toBe(Math.max(moments.length, 1));
     }
   });
 

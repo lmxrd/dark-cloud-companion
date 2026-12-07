@@ -2,7 +2,9 @@ import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { guidePath, withBase } from "@/lib/base";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import type { PlacedStep } from "@/lib/guide/dashboard";
+import { shownSteps } from "@/lib/guide/shown";
 import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
+import { useChecks } from "@/lib/useAppStore";
 
 /** One guide's steps inside a view. `carried` steps come from earlier chapters. */
 export function GuideBlock({
@@ -18,6 +20,7 @@ export function GuideBlock({
   filters: StepFilters;
   chapterNumber: number | undefined;
 }) {
+  const checks = useChecks();
   return (
     <section className="flex flex-col gap-2">
       {guide.id !== MAIN_GUIDE_ID && (
@@ -27,7 +30,7 @@ export function GuideBlock({
           </a>
         </h3>
       )}
-      {placed.map(({ step, index, from }) => (
+      {shownSteps(guide, placed, checks, filters).map(({ step, index, from }) => (
         <StepCard
           key={step.id}
           guide={guide}
