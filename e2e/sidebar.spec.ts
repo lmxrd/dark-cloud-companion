@@ -10,6 +10,21 @@ test.describe("sidebar shell", () => {
     await expect(page.getByRole("heading", { name: "Spheda", level: 1 })).toBeVisible();
   });
 
+  test("a medium-sized window never scrolls sideways, with the sidebar open or closed", async ({
+    page,
+  }) => {
+    // The dashboard's category chips scroll in a row of their own; they once widened the page.
+    await page.setViewportSize({ width: 900, height: 800 });
+    const overflow = () =>
+      page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    for (const path of ["/", `/guides/${builtinPlan("island-king/balanced").id}`]) {
+      await go(page, path);
+      expect(await overflow(), path).toBeLessThanOrEqual(0);
+      await page.locator("header").getByRole("button", { name: "Toggle Sidebar" }).click();
+      expect(await overflow(), `${path}, sidebar closed`).toBeLessThanOrEqual(0);
+    }
+  });
+
   test("the collapsed rail opens sub-pages through the section dropdown", async ({ page }) => {
     await go(page, "/");
     // The header trigger (not the identically-labelled drag rail) toggles the sidebar.
