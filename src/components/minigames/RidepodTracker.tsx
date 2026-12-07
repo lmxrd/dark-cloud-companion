@@ -28,6 +28,7 @@ import {
   xpPrice,
   type Slot,
 } from "@/lib/ridepod";
+import type { MaterialCost } from "@/lib/ridepod-materials";
 
 const categories = ["short", "long", "armor", "legs", "pack"] as const;
 type Category = (typeof categories)[number];
@@ -104,7 +105,12 @@ function useBuild() {
   return { chosen, kits, have, choose, setKits, setHave };
 }
 
-export function RidepodTracker() {
+export function RidepodTracker({
+  materialCosts,
+}: {
+  /** What each inventable part's materials cost, worked out at build time. */
+  materialCosts: Record<string, MaterialCost>;
+}) {
   const t = useTranslations();
   const checks = useChecks();
   const { chosen, kits, have, choose, setKits, setHave } = useBuild();
@@ -189,6 +195,7 @@ export function RidepodTracker() {
                 )}
               </span>
             )}
+            {inv && materialCosts[p.id] && <MaterialsLine cost={materialCosts[p.id]!} />}
           </>
         }
       />
@@ -469,5 +476,29 @@ function SelectRow({
       {aside ? <span className="shrink-0 text-right text-xs tabular-nums">{aside}</span> : null}
       {action ? <span className="shrink-0">{action}</span> : null}
     </div>
+  );
+}
+
+/** What the materials cost to buy, and which ones no shop sells. */
+function MaterialsLine({ cost }: { cost: MaterialCost }) {
+  const t = useTranslations();
+  const notSold = joined(
+    cost.notSold.map((id) => <Ref href={dbHref("item", id)}>{names.items[id] ?? id}</Ref>),
+    ", ",
+  );
+  return (
+    <span className="block">
+      {cost.notSold.length === 0 ? (
+        t("ridepod.materialsCost", { gilda: num(cost.gilda) })
+      ) : cost.gilda > 0 ? (
+        <>
+          {t("ridepod.materialsCostSome", { gilda: num(cost.gilda) })} {notSold}
+        </>
+      ) : (
+        <>
+          {t("ridepod.materialsNotSold")} {notSold}
+        </>
+      )}
+    </span>
   );
 }

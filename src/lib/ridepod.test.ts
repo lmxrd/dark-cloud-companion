@@ -43,3 +43,11 @@ describe("ridepodBuild", () => {
     expect(ridepodBuild(["barrel-cannon", "roller-foot"]).partsXp).toBe(400 + 700);
   });
 });
+
+describe("ridepodMaterialCosts", () => {
+  it("adds up the gilda for an invention's materials at the cheapest shop", async () => {
+    const { ridepodMaterialCosts } = await import("./ridepod-materials");
+    // Drum Can Body: 4 Glass Material (20), 5 Rolling Log (20), 40 Scrap of Metal (10).
+    expect(ridepodMaterialCosts()["drum-can-body"]).toEqual({ gilda: 580, notSold: [] });
+  });
+});
