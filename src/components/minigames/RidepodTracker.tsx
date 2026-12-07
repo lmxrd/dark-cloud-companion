@@ -67,9 +67,14 @@ const recipeLinks = (recipe: string[]) =>
     " + ",
   );
 
-/** Lowest tier first, then by capacity. */
+/** Leg kinds in the order shown: feet, wheels, then the ones that fly. */
+const LEG_KINDS = ["legs", "wheels", "airborne"] as const;
+
+/** Legs by kind, then lowest tier first, then by capacity. */
 const byTier = (a: RidepodPart, b: RidepodPart) =>
-  (a.weapon?.tier ?? 0) - (b.weapon?.tier ?? 0) || a.capacity - b.capacity;
+  LEG_KINDS.indexOf(a.legs?.subType ?? "legs") - LEG_KINDS.indexOf(b.legs?.subType ?? "legs") ||
+  (a.weapon?.tier ?? 0) - (b.weapon?.tier ?? 0) ||
+  a.capacity - b.capacity;
 
 /** The query parameter of each slot. */
 const SLOT_PARAM: Record<Slot, string> = { arm: "arm", body: "body", legs: "legs", pack: "pack" };
@@ -206,8 +211,12 @@ export function RidepodTracker({
     ...categories.map((cat): TrackerGroup => {
       const parts = ridepod.parts.filter((p) => categoryOf(p) === cat).sort(byTier);
       const inUse = parts.find((p) => chosenIds.has(p.id));
-      // Arms come in series of four (Cannonball Arm to Cannonball Arm IV): a heading for each.
-      const series = Map.groupBy(parts, (p) => p.weapon?.subType ?? "");
+      // A heading for each arm series (Cannonball Arm to Cannonball Arm IV) and each kind of legs.
+      const series = Map.groupBy(parts, (p) => p.weapon?.subType ?? p.legs?.subType ?? "");
+      const heading = (sub: string) =>
+        (LEG_KINDS as readonly string[]).includes(sub) && cat === "legs"
+          ? t(`ridepod.legKind.${sub as (typeof LEG_KINDS)[number]}` as const)
+          : (names.ridepodParts[sub] ?? sub);
       return {
         id: cat,
         label: t(`ridepod.cat.${cat}` as const),
@@ -216,9 +225,9 @@ export function RidepodTracker({
         defaultOpen: cat === "short",
         children: [...series].map(([sub, members]) =>
           sub ? (
-            <div key={sub} role="group" aria-label={names.ridepodParts[sub] ?? sub}>
+            <div key={sub} role="group" aria-label={heading(sub)}>
               <h3 className="text-muted-foreground px-2 pt-2 pb-0.5 text-[11px] font-bold tracking-wider uppercase">
-                {names.ridepodParts[sub] ?? sub}
+                {heading(sub)}
               </h3>
               {members.map(partRow)}
             </div>
