@@ -264,6 +264,9 @@ export function BuildStepBody({
             du={derived.du}
             abilities={derived.abilities}
             requirements={derived.requirements}
+            before={derived.start}
+            carried={derived.start && stageAdds(derived.start, derived)}
+            passed={derived.spheres.flatMap((s) => s.abilities)}
           />
         )
       }
@@ -419,6 +422,26 @@ export function BuildStepBody({
 }
 
 /**
+ * What a stage adds to its weapon: the levelling (from the stage's start to its first synth, or to
+ * its end) and all that its synths pass on, in full even where a stat at its maximum takes less.
+ */
+function stageAdds(
+  start: { stats: Stats; du: number },
+  derived: DerivedStep,
+): Partial<Stats> & { du?: number } {
+  const levelled = derived.synths[0]?.before ?? {
+    stats: derived.stats,
+    du: derived.du ?? start.du,
+  };
+  const adds: Partial<Stats> & { du?: number } = { du: levelled.du - start.du };
+  for (const k of STAT_KEYS) adds[k] = levelled.stats[k] - start.stats[k];
+  for (const m of derived.synths)
+    for (const [k, v] of Object.entries(m.carried) as [keyof typeof adds, number][])
+      adds[k] = (adds[k] ?? 0) + v;
+  return adds;
+}
+
+/**
  * A step's body with the weapon's stats beside it on a wide card, and after it on a narrow one.
  * The card's own width decides (a container query), not the screen's.
  */
@@ -426,7 +449,7 @@ function WithStats({ stats, children }: { stats: ReactNode; children: ReactNode 
   if (!stats) return <div className="flex flex-col gap-2 text-sm">{children}</div>;
   return (
     <div className="@container">
-      <div className="grid gap-x-5 gap-y-2 text-sm @xl:grid-cols-[minmax(0,1fr)_minmax(0,17rem)]">
+      <div className="grid gap-x-5 gap-y-2 text-sm @xl:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
         <div className="flex min-w-0 flex-col gap-2">{children}</div>
         <div className="min-w-0 @xl:border-l @xl:pl-5">{stats}</div>
       </div>
@@ -525,9 +548,16 @@ function StatsPanel({
               key={key}
               className={cn("flex flex-col gap-0.5", need > value && "text-destructive")}
             >
-              <span className="flex justify-between gap-1">
+              {/* With what was added (`before`), the numbers get a line of their own under the
+                  label, in every cell alike; otherwise they share the label's. */}
+              <span
+                className={cn(
+                  "flex justify-between gap-x-1",
+                  before ? "flex-col" : "items-baseline",
+                )}
+              >
                 <span className="truncate">{label}</span>
-                <span className="tabular-nums">
+                <span className="self-end whitespace-nowrap tabular-nums">
                   {/* After a synth: before, what it carries, and what the stat is now. */}
                   {carries !== 0 && (
                     <>

@@ -1152,9 +1152,10 @@ export const en = {
   "planner.step.itemName": "Item",
   "planner.step.aSphere": "Synth sphere",
   "planner.step.noAbilities": "none",
-  "planner.step.statsLegend": "Stat after this stage / the weapon's maximum.",
+  "planner.step.statsLegend":
+    "Stat when this stage begins, what levelling and synths add (blue) → the stat after it / the weapon's maximum. A stat at its maximum takes no more.",
   "planner.step.statsLegendNeeds":
-    "Stat after this stage / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires.",
+    "Stat when this stage begins, what levelling and synths add (blue) → the stat after it / the weapon's maximum. A stat at its maximum takes no more. “Needs” (the tick on the bar) is what the next weapon requires.",
   "planner.step.prepare": "How to prepare it",
   "planner.step.prepared": "made earlier",
   "planner.step.levelledEarlier": "bought and levelled earlier, takes these now",
