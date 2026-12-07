@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CheckIcon } from "lucide-react";
 import { cn } from "cn";
 import { useChecks, useProfile } from "@/lib/useAppStore";
-import { TrackerLayout, type TrackerGroup } from "./TrackerLayout";
+import { openGroup, TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { collectables, names, type Invention, type RidepodPart } from "@/lib/gamedata";
 import { ridepod } from "@/lib/gamedata/ridepod";
 import { tick } from "@/lib/gamedata/ticks";
@@ -268,14 +268,6 @@ export function RidepodTracker({
     },
   ];
 
-  const jumpTo = (cat: Category) => {
-    const el = document.getElementById(`group-${cat}`);
-    const trigger = el?.querySelector<HTMLButtonElement>("button[aria-expanded]");
-    if (trigger?.getAttribute("aria-expanded") === "false") trigger.click();
-    history.replaceState(history.state, "", `#${cat}`);
-    requestAnimationFrame(() => el?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  };
-
   const totalXp = build.coresXp + build.kitsXp;
   const room = build.core ?? cores.at(-1)!;
 
@@ -307,7 +299,7 @@ export function RidepodTracker({
                     </span>
                     <button
                       type="button"
-                      onClick={() => jumpTo(categoryOf(p))}
+                      onClick={() => openGroup(categoryOf(p))}
                       className="hover:bg-muted rounded-md border-2 px-2 py-1 text-xs font-semibold"
                       aria-label={t("ridepod.changeSlot", {
                         slot: t(`ridepod.slot.${s}` as const),

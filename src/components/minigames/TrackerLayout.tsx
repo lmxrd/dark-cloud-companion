@@ -22,6 +22,15 @@ export interface TrackerGroup {
   children: ReactNode;
 }
 
+/** Opens a group (unless it is open) and scrolls to it, naming it in the hash so a reload returns there. */
+export function openGroup(id: string) {
+  const el = document.getElementById(`group-${id}`);
+  const trigger = el?.querySelector<HTMLButtonElement>("button[aria-expanded]");
+  if (trigger?.getAttribute("aria-expanded") === "false") trigger.click();
+  history.replaceState(history.state, "", `#${encodeURIComponent(id)}`);
+  requestAnimationFrame(() => el?.scrollIntoView({ behavior: "smooth", block: "start" }));
+}
+
 const pct = (c: Count) => (c.total ? Math.round((c.done / c.total) * 100) : 0);
 const finished = (c: Count | undefined) => !!c && c.total > 0 && c.done === c.total;
 

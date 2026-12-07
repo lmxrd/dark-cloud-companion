@@ -91,7 +91,7 @@ export const enDb = {
   "seo.bestiary":
     "Every enemy in Dark Cloud 2 (Dark Chronicle): stats, weaknesses, drops and where they appear.",
   "seo.monsters":
-    "Monica's monster transformations in Dark Cloud 2 (Dark Chronicle): every class and form, with a badge and mastery tracker.",
+    "Monica's monster transformations in Dark Cloud 2 (Dark Chronicle): every class and form, and each badge's level, evolutions and rewards.",
   "seo.fishing":
     "Fishing in Dark Cloud 2 (Dark Chronicle): every fish, the tackle, breeding, the rod and the contests.",
   "seo.shops":

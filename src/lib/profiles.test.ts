@@ -73,6 +73,21 @@ describe("Steve's build", () => {
   });
 });
 
+describe("monster badges", () => {
+  test("are optional, round-trip, and a class that doesn't parse is dropped alone", () => {
+    const p = createProfile("p");
+    expect(p.monsters).toBeUndefined();
+    const monsters = {
+      aquatic: { level: 40, forms: ["geron"] },
+      beast: { level: 0, forms: [] },
+    };
+    const state = { version: 3, activeProfile: p.id, profiles: { [p.id]: { ...p, monsters } } };
+    expect(parseState(JSON.stringify(state)).profiles[p.id]?.monsters).toEqual({
+      aquatic: { level: 40, forms: ["geron"] },
+    });
+  });
+});
+
 describe("loadState", () => {
   const valid = () => {
     const p = createProfile("Alpha");

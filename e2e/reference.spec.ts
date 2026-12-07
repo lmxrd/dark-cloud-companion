@@ -141,15 +141,39 @@ test.describe("trackers", () => {
     await expect(build.getByRole("definition").first()).toHaveText("Super Core");
   });
 
-  test("monster classes have Badge and Mastered toggles and a form tree", async ({ page }) => {
+  test("a monster badge is owned, levelled, evolved along one branch and mastered", async ({
+    page,
+  }) => {
     await go(page, "/db/monsters");
-    const flora = page.locator("#group-flora");
-    await expect(flora.getByRole("list", { name: "Forms" })).toContainText("Mandora");
-    await flora.getByRole("checkbox", { name: /Badge owned/ }).check();
+    const aquatic = page.locator("#group-aquatic");
+    await expect(aquatic.getByRole("list", { name: "Forms" })).toContainText("Mariner");
+    await aquatic.getByRole("button", { name: "I have the badge" }).click();
     await expect(page.getByRole("progressbar", { name: "Badges" })).toHaveAttribute(
       "aria-valuenow",
       "10",
     );
+    const level = aquatic.getByLabel("Level");
+    await level.fill("30");
+    await aquatic.getByRole("button", { name: "Evolve into Geron" }).click();
+    // Level 30: the level-51 forms aren't open yet.
+    await expect(aquatic.getByRole("button", { name: "From level 51" }).first()).toBeDisabled();
+    await expect(page.getByRole("region", { name: "Closest to evolving" })).toContainText(
+      "ABS to level 51",
+    );
+    await level.fill("60");
+    await aquatic.getByRole("button", { name: "Evolve into Gamal" }).click();
+    await expect(aquatic.getByText("Moon Goyone: path not taken")).toBeAttached();
+    await expect(aquatic).toContainText(/Received:\s*Aquatic Monster Drop \(Lv\. 51\)/);
+    await level.fill("76");
+    await aquatic.getByRole("button", { name: "Evolve into Putos" }).click();
+    await expect(page.getByRole("progressbar", { name: "Mastered" })).toHaveAttribute(
+      "aria-valuenow",
+      "10",
+    );
+    await expect(page.getByText("5 gemstones received")).toBeVisible();
+    // Kept in the profile.
+    await reload(page);
+    await expect(page.locator("#group-aquatic")).toContainText("Mastered as Putos");
   });
 
   test("Spheda clubs can be marked as owned", async ({ page }) => {

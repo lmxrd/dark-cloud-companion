@@ -59,6 +59,13 @@ const ridepodBuild = z.object({
 });
 export type RidepodBuildInputs = z.infer<typeof ridepodBuild>;
 
+/** A monster badge's progress: its level and the forms it has evolved into, in order. */
+const badgeProgress = z.object({
+  level: z.number().int().min(1).max(99),
+  forms: z.array(z.string()),
+});
+export type BadgeProgressInputs = z.infer<typeof badgeProgress>;
+
 /** One thing the player wants to make; the shopping list is derived from these (see `src/lib/shopping.ts`). */
 const shoppingGoal = z.discriminatedUnion("kind", [
   z.object({
@@ -118,6 +125,21 @@ export const profile = z.object({
    * the game data no longer has fall back to Steve's starting parts when shown.
    */
   ridepod: ridepodBuild.optional().catch(undefined),
+  /**
+   * Monster badges' levels and evolutions, by class id; a class that doesn't parse is dropped. Owning
+   * a badge and mastering its class are ticks (`badge:`, `mastered:`), set along with these.
+   */
+  monsters: z
+    .record(z.string(), badgeProgress.optional().catch(undefined))
+    .transform(
+      (r) =>
+        Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)) as Record<
+          string,
+          BadgeProgressInputs
+        >,
+    )
+    .optional()
+    .catch(undefined),
   dashboard: z.object({
     view: dashboardView,
     /** Chapter shown by the dashboard's chapter view ("1"…"8"); null follows progress. */
