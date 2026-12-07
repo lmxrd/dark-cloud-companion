@@ -100,7 +100,8 @@ export function AppShell({
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <AppSidebar pathname={pathname} />
-      <SidebarInset>
+      {/* min-w-0: a row that scrolls sideways (the category chips) must not widen the page. */}
+      <SidebarInset className="min-w-0">
         <MovedBanner />
         <AppHeader pathname={pathname} page={page} parents={parents} />
         {/* On phones, leave room for the fixed tab bar and the home indicator below it. */}

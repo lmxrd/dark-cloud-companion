@@ -206,6 +206,31 @@ export function setChecked(id: string, checked: boolean) {
   });
 }
 
+/**
+ * Ticks one synth of a work step (`synthTicks`). A step counts as done when it is ticked itself, so
+ * ticking its last synth ticks the step, and unticking a synth of a ticked step unticks the step
+ * and keeps its other synths ticked (they showed as done with it).
+ */
+export function setSynthChecked(
+  stepTick: string,
+  synthTick: string,
+  synths: string[],
+  checked: boolean,
+) {
+  updateProfile((p) => {
+    const checks = { ...p.checks };
+    if (checked) {
+      checks[synthTick] = true;
+      if (synths.every((id) => checks[id])) checks[stepTick] = true;
+    } else {
+      if (checks[stepTick]) for (const id of synths) checks[id] = true;
+      delete checks[stepTick];
+      delete checks[synthTick];
+    }
+    return { ...p, checks };
+  });
+}
+
 export function setView(patch: Partial<ViewSettings>) {
   updateProfile((p) => ({ ...p, view: { ...p.view, ...patch } }));
 }

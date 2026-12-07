@@ -66,10 +66,32 @@ export interface Cost {
   steps: number;
 }
 
+/** The weapon right after one synth (see `LogEntry`). */
+export interface AfterSynth {
+  /** Position of the synth in its stage's `synths`. */
+  at: number;
+  sp: number;
+  stats: Stats;
+  du: number;
+  abilities: string[];
+  /** The weapon just before the synth. */
+  before: { stats: Stats; du: number };
+  /** What the synth carries (its gains), even where a stat at its maximum takes less of it. */
+  carried: Partial<Stats> & { du?: number };
+}
+
 export type LogEntry =
   | { type: "acquire"; weaponId: string; acquire: Acquire; depth: number }
   | { type: "level"; weaponId: string; from: number; to: number; abs: number; depth: number }
-  | { type: "item"; name: string; count: number; sp: number; gilda: number; depth: number }
+  | {
+      type: "item";
+      name: string;
+      count: number;
+      sp: number;
+      gilda: number;
+      after: AfterSynth;
+      depth: number;
+    }
   | {
       type: "sphere";
       weaponId: string;
@@ -80,6 +102,7 @@ export type LogEntry =
       du: number;
       /** Abilities it passes on. */
       abilities: AbilityId[];
+      after: AfterSynth;
       depth: number;
     }
   | { type: "buildup"; from: string; to: string; depth: number }
