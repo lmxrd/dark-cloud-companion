@@ -16,7 +16,8 @@ const recruitOf = new Map(collectables.recruits.map((r) => [r.npcId, r]));
 
 /**
  * A collectable (scoop, idea, invention, power-up, …) with its badges and details. `inSection` is
- * the section whose card the row is listed in: its name is not repeated on its own items. `notYet`:
+ * the section whose card the row is listed in and `cardTitle` that card's title: the name of that
+ * section, or of one the title names (a card can cover several), is not repeated on its items. `notYet`:
  * listed where it is already there but is to be left until its own section, with a warning and
  * nothing to tick.
  */
@@ -24,11 +25,13 @@ export function ItemRow({
   item,
   checks,
   inSection,
+  cardTitle,
   notYet,
 }: {
   item: ChecklistItem;
   checks: Record<string, true>;
   inSection?: string;
+  cardTitle?: string;
   notYet?: boolean;
 }) {
   const t = useTranslations();
@@ -48,7 +51,11 @@ export function ItemRow({
     : undefined;
   const notes = [
     ...(item.notes ?? []),
-    section && !notYet && section.id !== inSection && !item.notes?.includes(section.title)
+    section &&
+    !notYet &&
+    section.id !== inSection &&
+    !cardTitle?.includes(section.title) &&
+    !item.notes?.includes(section.title)
       ? section.title
       : undefined,
   ].filter((n): n is string => !!n);

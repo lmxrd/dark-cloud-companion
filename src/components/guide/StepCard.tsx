@@ -207,7 +207,7 @@ export function StepCard({
         {showWhere && chapter && (
           <Badge variant="outline" title={chapterLabel(chapter)}>
             {chapter.phase === "main" ? chapter.number : chapter.title}
-            {section && !step.title.endsWith(section.title) ? ` › ${section.title}` : ""}
+            {section && !step.title.includes(section.title) ? ` › ${section.title}` : ""}
           </Badge>
         )}
         {carriedFrom !== undefined && (
@@ -283,6 +283,7 @@ export function StepCard({
                     item={r.item}
                     checks={checks}
                     inSection={headerSection?.id}
+                    cardTitle={step.title}
                     notYet={e.kind === "item" && e.notYet}
                   />
                 </Fragment>
