@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { useTranslations } from "@/i18n";
 import { chapters, chapterLabel } from "@/lib/data";
 import { guideProgress, isStepDone } from "@/lib/guide/progress";
+import { shownSteps } from "@/lib/guide/shown";
 import type { Guide } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { setQuery, useQueryParam } from "@/lib/url";
@@ -75,10 +76,15 @@ export function ByGuideView({
       {guides.map((g, gi) => {
         const p = guideProgress(g, checks);
         const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
-        const pool = g.steps
-          .map((step, index) => ({ step, index }))
-          .filter((x) => !chapterId || x.step.chapterId === chapterId)
-          .filter((x) => !isStepDone(g, x.step, checks));
+        const pool = shownSteps(
+          g,
+          g.steps
+            .map((step, index) => ({ step, index }))
+            .filter((x) => !chapterId || x.step.chapterId === chapterId)
+            .filter((x) => !isStepDone(g, x.step, checks)),
+          checks,
+          filters,
+        );
         const limit = shown[g.id] ?? PAGE;
         const derived = derivedFor(g);
         const open = opened[g.id] ?? gi === 0;
