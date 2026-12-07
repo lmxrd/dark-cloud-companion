@@ -3,7 +3,7 @@
 // a card with its facts, medals and what is there during it. Everything between two floors is one
 // card: what comes once the floor before is cleared and what is done at each point in the story
 // up to the next floor. A card lists its items by kind (recruits, Georama goals, photos,
-// power-ups, monster badges), which the card shows as groups.
+// inventions, power-ups, monster badges), which the card shows as groups.
 import {
   CHECKLIST_CATEGORIES,
   chapters,

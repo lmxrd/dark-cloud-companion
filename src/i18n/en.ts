@@ -777,6 +777,7 @@ export const en = {
   "step.kind.buildUp": "Build-up",
   "step.kind.prepare": "Prepare",
   "step.group.photos": "Photos",
+  "step.group.inventions": "Inventions",
   "step.group.georama": "Georama",
   "step.group.powerups": "Power-ups",
   "step.group.recruiting": "Recruiting",
