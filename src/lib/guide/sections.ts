@@ -8,21 +8,33 @@ import { chapters } from "@/lib/data";
 import { core } from "@/lib/gamedata";
 import { chapterStartIndex, itemFirstIndex, sectionIndex } from "@/lib/planner/sources";
 import { recipeIndex } from "@/lib/planner/timeline";
+import type { SynthUse } from "@/lib/planner/types";
 import type { Guide, Step } from "./types";
 
 const chapterNumber = (id: string | undefined) =>
   chapters.find((c) => c.id === id)?.number ?? Number(id ?? 8);
 
+/**
+ * Index of the section after which a synth can be done: its item on sale, its side weapon made.
+ * A side weapon made ahead of time is placed with its prepare step: 0 here.
+ */
+export function synthIndex(u: SynthUse): number {
+  if (u.kind === "item") return itemFirstIndex(u.name);
+  return u.prepared ? 0 : recipeIndex(u.recipe);
+}
+
 /** Index of the section after which everything a step uses can be had. */
 function needIndex(step: Step): number {
   let i = 0;
   for (const r of step.prepare?.recipes ?? []) i = Math.max(i, recipeIndex(r));
-  for (const u of step.build?.synths ?? []) {
-    // (A side weapon made ahead of time is placed with its prepare step.)
-    if (u.kind === "sphere" && u.prepared) continue;
-    i = Math.max(i, u.kind === "item" ? itemFirstIndex(u.name) : recipeIndex(u.recipe));
-  }
+  for (const u of step.build?.synths ?? []) i = Math.max(i, synthIndex(u));
   return i;
+}
+
+/** Index of the section a step is placed after: its own, else its chapter's first. */
+export function stepIndex(step: Step): number {
+  const start = chapterStartIndex(chapterNumber(step.chapterId));
+  return step.sectionId !== undefined ? (sectionIndex.get(step.sectionId) ?? start) : start;
 }
 
 /**
@@ -35,9 +47,8 @@ export function placeOnSections(guide: Guide): Guide {
   let changed = false;
   const steps = guide.steps.map((step) => {
     const chapter = chapterNumber(step.chapterId);
-    const start = chapterStartIndex(chapter);
     const end = chapter >= 8 ? core.sections.length - 1 : chapterStartIndex(chapter + 1) - 1;
-    const own = step.sectionId !== undefined ? (sectionIndex.get(step.sectionId) ?? start) : start;
+    const own = stepIndex(step);
     const placed = Math.min(end, Math.max(own, at, needIndex(step)));
     at = Math.max(at, placed);
     // A step without a section stays without one while its chapter's start is right for it.

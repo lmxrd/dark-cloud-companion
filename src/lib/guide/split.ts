@@ -5,14 +5,16 @@
 // story's ABS and gilda by then (plus the grind allowance) cover them and the simulator still gives
 // a valid build that ends as strong. A sphere on a later weapon that is ready chapters before it moves
 // onto the weapon held then, the same way (stats carry over the build-ups in between).
+import { core } from "@/lib/gamedata";
 import { storyTotals } from "@/lib/planner/story";
 import { chapters } from "@/lib/data";
 import { stageResourceChapter } from "@/lib/planner/timeline";
-import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
+import { chapterStartIndex, getWeapon, synthSourceByName } from "@/lib/planner/sources";
 import type { SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
 import { deriveBuild, problems, type DerivedBuild } from "./derive";
 import { readyChapter } from "./prepare";
+import { stepIndex, synthIndex } from "./sections";
 import type { Guide, Step } from "./types";
 
 export interface SplitBudget {
@@ -264,4 +266,109 @@ function sphereEarlier(
     }
   }
   return undefined;
+}
+
+/** ABS and gilda the story has paid by the end of each section (in play order). */
+const paidUpTo = (() => {
+  const abs: number[] = [];
+  const gilda: number[] = [];
+  core.sections.forEach((s, i) => {
+    abs[i] = (abs[i - 1] ?? 0) + (s.abs ?? 0);
+    gilda[i] = (gilda[i - 1] ?? 0) + (s.gilda ?? 0);
+  });
+  return { abs, gilda };
+})();
+
+/** ABS and gilda spent by the steps placed at or before section `at`. */
+function spentAt(guide: Guide, d: DerivedBuild, at: number) {
+  let abs = 0;
+  let gilda = 0;
+  for (const s of guide.steps) {
+    if (stepIndex(s) > at) continue;
+    const cost = d.steps.get(s.id)?.cost;
+    abs += cost?.abs ?? 0;
+    gilda += cost?.gilda ?? 0;
+  }
+  return { abs, gilda };
+}
+
+/**
+ * Splits each work step of a story guide within its chapter: the parts that can be had at an
+ * earlier point of the chapter (a side weapon invented halfway through, while the step waits for
+ * one invented at its end) go into a new step on the same weapon there, levelled just enough for
+ * their SP, when the story's ABS and gilda by then (plus the grind allowance) cover them and the
+ * simulator still gives a valid build that ends as strong. The earliest such point is tried
+ * first, and what is left is split again from there. Steps must already be placed on their
+ * sections (`placeOnSections`); a guide without sections is returned as it is.
+ */
+export function splitWithinChapters(guide: Guide, budget: SplitBudget): Guide {
+  if (!guide.build || !guide.steps.some((s) => s.sectionId)) return guide;
+  let current = guide;
+  let derived = deriveBuild(current);
+  if (problems(derived)) return guide;
+  const used = new Set(guide.steps.map((s) => s.id));
+  const uniqueId = (base: string) => {
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    return id;
+  };
+  const first = budget.fromChapter && budget.fromChapter > 1 ? budget.fromChapter : 1;
+  const before = first > 1 ? chapterStartIndex(first) - 1 : -1;
+  const paid = (by: number[], at: number) => by[at] - (before >= 0 ? by[before] : 0);
+
+  for (let i = 0; i < current.steps.length; i++) {
+    const s = current.steps[i];
+    if (!s.build || !s.sectionId) continue;
+    const C = chapterNumber(s.chapterId);
+    // From chapter 2 (allies along), and only once the weapon is held in this chapter.
+    if (C < 2) continue;
+    const at = stepIndex(s);
+    const prev = current.steps[i - 1];
+    const from = Math.max(
+      chapterStartIndex(C),
+      prev && chapterNumber(prev.chapterId) === C ? stepIndex(prev) : 0,
+    );
+    const points = [...new Set(s.build.synths.map((u) => Math.max(from, synthIndex(u))))]
+      .filter((e) => e < at)
+      .sort((a, b) => a - b);
+    for (const e of points) {
+      const early = s.build.synths.filter((u) => synthIndex(u) <= e);
+      const late = s.build.synths.filter((u) => synthIndex(u) > e);
+      if (!early.length || !late.length) continue;
+      const was = spentAt(current, derived, e);
+      const share = { abs: budget.absGrindShare, gilda: budget.gildaGrindShare };
+      let accepted: { guide: Guide; derived: DerivedBuild } | undefined;
+      const held = derived.steps.get(s.id)?.start?.level ?? 0;
+      for (let level = held; level <= s.build.levelTo && !accepted; level++) {
+        const step: Step = {
+          id: uniqueId(`${s.build.weaponId}+${level}`),
+          title: getWeapon(s.build.weaponId).name,
+          notes: "",
+          chapterId: s.chapterId,
+          sectionId: core.sections[e].id,
+          entries: [],
+          build: { weaponId: s.build.weaponId, levelTo: level, synths: early },
+        };
+        const rest: Step = { ...s, build: { ...s.build, synths: late } };
+        const steps = [...current.steps];
+        steps.splice(i, 1, step, rest);
+        const candidate: Guide = { ...current, steps };
+        const d = deriveBuild(candidate);
+        if (problems(d) || !endsAsStrong(derived, d)) continue;
+        // Within what the story (plus grinding) has paid by then, or no worse than before. (Up to
+        // the step it came from, nothing else is spent: its weapon is the one held.)
+        const now = spentAt(candidate, d, e);
+        const fits = (k: "abs" | "gilda") =>
+          now[k] <= Math.max(was[k], paid(paidUpTo[k], e) * (1 + share[k]));
+        if (fits("abs") && fits("gilda")) accepted = { guide: candidate, derived: d };
+      }
+      if (!accepted) continue;
+      used.add(accepted.guide.steps[i].id);
+      current = accepted.guide;
+      derived = accepted.derived;
+      // The rest of the step is next (at i + 1), split again from this point on.
+      break;
+    }
+  }
+  return current;
 }

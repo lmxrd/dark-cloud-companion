@@ -11,7 +11,7 @@ import { dropIdleSteps } from "./idle";
 import { levelsForItems } from "./levels";
 import { placeOnSections } from "./sections";
 import { newGuideId } from "./ops";
-import { splitStepsEarly, type SplitBudget } from "./split";
+import { splitStepsEarly, splitWithinChapters, type SplitBudget } from "./split";
 import type { BuildStart, Guide, Step } from "./types";
 import { num } from "@/lib/format";
 
@@ -162,5 +162,7 @@ export function planResultToGuide(args: {
   const prepared = args.prepareSpheres ? prepareSpheresEarly(tidied) : tidied;
   // The split may have moved work into a step that had none; then each step to the point in its
   // chapter where what it uses can be had (the passes before only know chapters).
-  return placeOnSections(dropIdleSteps(prepared));
+  const placed = placeOnSections(dropIdleSteps(prepared));
+  // And what of a step can be had earlier in its chapter than the rest, into a step there.
+  return args.splitEarly ? splitWithinChapters(placed, args.splitEarly) : placed;
 }

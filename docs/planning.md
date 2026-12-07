@@ -521,7 +521,21 @@ after Bat Den. Ruler's Sword waits for the photo at the end of chapter 5, and Tw
 Sun Chamber at the end of chapter 7. `placeResult` places each stage from there, and after the
 guide passes (which only know chapters) `placeOnSections` (`guide/sections.ts`) moves each step on
 to where what it uses can be had. It never moves a step earlier, before the step ahead of it, or
-out of its chapter. `pnpm plans:retouch` applies it to the committed plans. Georama tasks behind
+out of its chapter. Then `splitWithinChapters` (`guide/split.ts`) does within a chapter what
+`splitStepsEarly` does across chapters. The parts of a step that can be had at an earlier point
+of its chapter go into a step on the same weapon there, levelled just enough for their SP. That
+happens when the story's ABS and gilda by then, plus the grind allowance, cover them, and the
+simulator gives a valid build that ends as strong. A step that waits for Ruler's Sword at the end
+of chapter 5 then synths its other spheres at the chapter's start. `pnpm plans:retouch` applies both to the
+committed plans.
+
+The solver itself still plans by chapter. Points within a chapter in the model (a time slot per
+point where a side weapon or item becomes available) were considered and left out. About 70
+things become available partway through their chapter, three to six in each. The model gives a
+weapon one stage per chapter, so slots alone would only move where that stage is done; doing a
+weapon's early work earlier would also need more stages per weapon. The slots and the stages
+would multiply the binary choices of solves that already need their time limits, for what the
+guide passes do after the solve at no cost. Georama tasks behind
 a photo (Work Equipment needs one in Luna Lab) are not counted beyond the photo's own section.
 
 ### Uneven levels are expected

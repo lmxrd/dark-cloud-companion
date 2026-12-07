@@ -4,6 +4,8 @@ import type { Recipe } from "@/lib/planner/types";
 import { freshState } from "@/lib/weapons/mechanics";
 import { stateToBuildStart } from "./fromPlan";
 import { placeOnSections } from "./sections";
+import { splitWithinChapters } from "./split";
+import { deriveBuild, problems } from "./derive";
 import type { Guide, Step } from "./types";
 
 const viper: Recipe = {
@@ -65,5 +67,44 @@ describe("steps placed where in their chapter what they use can be had", () => {
   test("guides without sections are left as they are", () => {
     const g = guide([step("viper", "4", undefined, viper)]);
     expect(placeOnSections(g)).toBe(g);
+  });
+});
+
+describe("a step split within its chapter", () => {
+  const invented = (w: string): Recipe => ({
+    acquire: acquisitionOptions(w).find((a) => a.kind === "invent")!,
+    stages: [{ weaponId: w, levelTo: 5, synths: [] }],
+  });
+  test("a Cubic Hammer sphere is synthed after Bat Den, not with the Dark Viper after Puppet Shingala", () => {
+    const g: Guide = {
+      ...guide([
+        step("start", "4", "arriving-in-veniccio"),
+        {
+          ...step("both", "4", "puppet-shingala"),
+          build: {
+            weaponId: "sax",
+            levelTo: 2,
+            synths: [
+              { kind: "sphere", recipe: invented("cubic-hammer") },
+              { kind: "sphere", recipe: invented("dark-viper") },
+            ],
+          },
+        },
+      ]),
+      build: stateToBuildStart({ ...freshState(getWeapon("sax")), sp: 30 }, 1, { kind: "have" }),
+    };
+    expect(problems(deriveBuild(g))).toBe(0);
+    const split = splitWithinChapters(g, { absGrindShare: 0.3, gildaGrindShare: 0.3 });
+    expect(problems(deriveBuild(split))).toBe(0);
+    expect(
+      split.steps.map((s) => [
+        s.sectionId,
+        s.build!.synths.map((u) => (u.kind === "sphere" ? u.recipe.stages[0].weaponId : u.name)),
+      ]),
+    ).toEqual([
+      ["arriving-in-veniccio", []],
+      ["bat-den", ["cubic-hammer"]],
+      ["puppet-shingala", ["dark-viper"]],
+    ]);
   });
 });
