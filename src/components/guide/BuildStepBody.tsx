@@ -1,4 +1,4 @@
-import { STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
+import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
 import { recipeItems, stageItems, stepItems } from "@/lib/guide/buildItems";
 import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
@@ -65,41 +65,6 @@ export function acquireText(t: Translate, a: Acquire) {
 function AbilityLink({ id }: { id: string }) {
   const t = useTranslations();
   return <Ref href={dbHref("ability", id)}>{t(`ability.${id as AbilityId}` as const)}</Ref>;
-}
-
-/** "At +24 · Fl +12 · …" for the stats a sphere passes on (only those it adds). */
-function GainsText({
-  gains,
-  du = 0,
-  abilities = [],
-}: {
-  gains: Partial<Record<StatKey, number>>;
-  /** Durability passed on, listed after the stats. */
-  du?: number;
-  /** Abilities passed on too, listed last. */
-  abilities?: string[];
-}) {
-  const t = useTranslations();
-  const stat = (k: StatKey) =>
-    (gains[k] ?? 0) > 0 ? [`${t(`stat.short.${k}` as const)} +${gains[k]}`] : [];
-  // Durability goes after Attack, as on the weapon's stats.
-  const parts: ReactNode[] = [
-    ...stat("at"),
-    ...(du > 0 ? [`${t("stat.short.du")} +${du}`] : []),
-    ...STAT_KEYS.filter((k) => k !== "at").flatMap(stat),
-    ...abilities.map((a) => <AbilityLink key={a} id={a} />),
-  ];
-  if (!parts.length) return <>–</>;
-  return (
-    <>
-      {parts.map((part, i) => (
-        <Fragment key={i}>
-          {i > 0 && " · "}
-          {part}
-        </Fragment>
-      ))}
-    </>
-  );
 }
 
 /** A compact amount | item table, most first. */
@@ -246,7 +211,10 @@ export function BuildStepBody({
   const ticks = guideId ? synthTicks(guideId, step.id, stage) : { spheres: [] };
   const allTicks = [...(ticks.items ? [ticks.items] : []), ...ticks.spheres];
   // The weapon right after a line of synths (`last`: its last synth's position).
-  const statsAfter = (last: number) => {
+  // The weapon after a line of synths (from its first to its last synth, by position), with what
+  // the line added.
+  const statsAfter = (start: number, last: number, passed: string[] = []) => {
+    const first = derived?.synths.find((a) => a.at === start);
     const after = derived?.synths.find((a) => a.at === last);
     return (
       after && (
@@ -258,6 +226,8 @@ export function BuildStepBody({
           du={after.du}
           abilities={after.abilities}
           requirements={derived?.requirements}
+          before={first?.before}
+          passed={passed}
         />
       )
     );
@@ -348,7 +318,10 @@ export function BuildStepBody({
                 }}
               />
             </div>
-            {statsAfter(Math.max(...items.map((g) => g.last)))}
+            {statsAfter(
+              Math.min(...items.map((g) => g.start)),
+              Math.max(...items.map((g) => g.last)),
+            )}
           </div>,
         )}
       {spheres.map((g, i) => {
@@ -381,14 +354,6 @@ export function BuildStepBody({
                     />
                   )}
                 </p>
-                {passed && (
-                  <p className="text-muted-foreground text-xs">
-                    {t(g.count > 1 ? "planner.step.passesOnEach" : "planner.step.passesOn")}{" "}
-                    <span className="text-foreground tabular-nums">
-                      <GainsText gains={passed.gains} du={passed.du} abilities={passed.abilities} />
-                    </span>
-                  </p>
-                )}
                 {g.kind === "sphere" && g.itemsHere && (
                   <ItemTable
                     className="my-0.5 text-xs"
@@ -406,7 +371,7 @@ export function BuildStepBody({
                     <SphereMaterials recipe={g.recipe} count={g.count} />
                   </>
                 )}
-                {statsAfter(g.last)}
+                {statsAfter(g.start, g.last, passed?.abilities)}
               </div>,
             )}
           </Fragment>
@@ -495,6 +460,8 @@ function StatsPanel({
   du,
   abilities,
   requirements,
+  before,
+  passed = [],
 }: {
   when: keyof typeof STATS_TEXT;
   weapon: ReturnType<typeof getWeapon>;
@@ -504,6 +471,10 @@ function StatsPanel({
   du?: number;
   abilities: string[];
   requirements?: Stats;
+  /** After a synth: the weapon before it, so what it added shows (in blue). */
+  before?: { stats: Stats; du: number };
+  /** Abilities the synth passed on, marked in the list. */
+  passed?: string[];
 }) {
   const t = useTranslations();
   const body = (
@@ -517,6 +488,7 @@ function StatsPanel({
             key: k as string,
             label: t(`stat.${k}` as const),
             value: stats[k],
+            from: before?.stats[k] ?? stats[k],
             of: weapon.maxStats[k],
             need: requirements?.[k] ?? 0,
           },
@@ -528,14 +500,17 @@ function StatsPanel({
                   key: "du",
                   label: t("stat.du"),
                   value: du,
+                  from: before?.du ?? du,
                   of: weapon.maxDu,
                   need: 0,
                 },
               ]
             : []),
-        ]).map(({ key, label, value, of, need }) => {
+        ]).map(({ key, label, value, from, of, need }) => {
           const max = of || 1;
-          const pct = (n: number) => `${Math.min(100, (100 * n) / max)}%`;
+          const share = (n: number) => Math.min(100, (100 * n) / max);
+          const pct = (n: number) => `${share(n)}%`;
+          const gain = value - from;
           return (
             <div
               key={key}
@@ -545,15 +520,25 @@ function StatsPanel({
                 <span className="truncate">{label}</span>
                 <span className="tabular-nums">
                   <span className="font-semibold">{value}</span>
+                  {gain > 0 && <span className="text-gain font-semibold"> +{gain}</span>}
                   <span className="text-muted-foreground"> / {of}</span>
                 </span>
               </span>
-              {/* The bar fills to the stat; a tick marks what the next weapon needs. */}
+              {/* The bar fills to the stat, what the synth added in blue; a tick marks what the
+                  next weapon needs. */}
               <span aria-hidden className="bg-muted relative h-1 rounded-full">
-                <span
-                  className="bg-primary block h-full rounded-full"
-                  style={{ width: pct(value) }}
-                />
+                <span className="absolute inset-0 overflow-hidden rounded-full">
+                  <span
+                    className="bg-primary absolute inset-y-0 left-0"
+                    style={{ width: pct(from) }}
+                  />
+                  {gain > 0 && (
+                    <span
+                      className="bg-gain absolute inset-y-0"
+                      style={{ left: pct(from), width: `${share(value) - share(from)}%` }}
+                    />
+                  )}
+                </span>
                 {need > 0 && (
                   <span
                     className="bg-foreground absolute -top-0.5 h-2 w-0.5 -translate-x-1/2"
@@ -580,7 +565,13 @@ function StatsPanel({
           ? abilities.map((a, i) => (
               <Fragment key={a}>
                 {i > 0 && ", "}
-                <AbilityLink id={a} />
+                {passed.includes(a) ? (
+                  <span className="text-gain font-semibold">
+                    <AbilityLink id={a} />
+                  </span>
+                ) : (
+                  <AbilityLink id={a} />
+                )}
               </Fragment>
             ))
           : t("planner.step.noAbilities")}

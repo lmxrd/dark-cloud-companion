@@ -17,6 +17,7 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
+  --color-gain: var(--gain);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
@@ -73,6 +74,8 @@
   --chart-3: #ffd45e;
   --chart-4: #5c524a;
   --chart-5: #14110f;
+  /* What a synth adds to a stat (the stats tables): blue, dark enough to read as text. */
+  --gain: #2c66ad;
   --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #14110f;
@@ -113,6 +116,7 @@
   --chart-3: #ffd45e;
   --chart-4: #a89f93;
   --chart-5: #f1ebe0;
+  --gain: #6aa0e0;
   --sidebar: #1c202b;
   --sidebar-foreground: #f1ebe0;
   --sidebar-primary: #e5604c;

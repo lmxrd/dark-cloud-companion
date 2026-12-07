@@ -1145,10 +1145,8 @@ export const en = {
   "planner.step.whenChapter": "Do this in chapter {n}",
   "planner.step.metAt": "first met in {section} (chapter {n})",
   "planner.step.needs": "needs {n}",
-  "planner.step.passesOn": "Passes on:",
   "planner.step.spUsed": "{used} / {total} SP",
   "planner.step.withAlly": "with {ally} along (+1 SP per level)",
-  "planner.step.passesOnEach": "Each passes on:",
   "planner.step.allItems": "Items for this step (spheres included)",
   "planner.step.amount": "Amount",
   "planner.step.itemName": "Item",
@@ -1169,9 +1167,10 @@ export const en = {
   "planner.step.stats": "Stats after this stage",
   "planner.step.statsSynth": "Stats after this synth",
   "planner.step.spLeft": "SP left",
-  "planner.step.statsSynthLegend": "Stat after this synth / the weapon's maximum.",
+  "planner.step.statsSynthLegend":
+    "Stat after this synth, what it added in blue / the weapon's maximum. Abilities it passed on are in blue too.",
   "planner.step.statsSynthLegendNeeds":
-    "Stat after this synth / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires.",
+    "Stat after this synth, what it added in blue / the weapon's maximum. Abilities it passed on are in blue too. “Needs” (the tick on the bar) is what the next weapon requires.",
   "planner.step.statsBuildUp": "Stats at the build-up",
   "planner.step.statsBuildUpLegend": "Stat at the build-up / the weapon's maximum.",
   "planner.step.statsBuildUpLegendNeeds":

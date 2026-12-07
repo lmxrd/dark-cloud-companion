@@ -16,6 +16,7 @@ import { STAT_KEYS, type AbilityId } from "@/lib/schemas";
 import { allyBonus, getWeapon, synthSourceByName } from "./sources";
 import {
   acquireGilda,
+  type AfterSynth,
   type Cost,
   type LogEntry,
   type Plan,
@@ -68,14 +69,16 @@ function runStages(
       );
     }
 
-    const after = (at: number) => ({
+    const after = (at: number, before: AfterSynth["before"]) => ({
       at,
+      before,
       sp: run.state.sp,
       stats: { ...run.state.stats },
       du: run.state.du,
       abilities: [...run.state.abilities],
     });
     for (const [at, use] of stage.synths.entries()) {
+      const before = { stats: { ...run.state.stats }, du: run.state.du };
       if (use.kind === "item") {
         const src = synthSourceByName.get(use.name);
         if (!src) {
@@ -107,7 +110,7 @@ function runStages(
           count: use.count,
           sp: use.count,
           gilda,
-          after: after(at),
+          after: after(at, before),
           depth,
         });
       } else {
@@ -146,7 +149,7 @@ function runStages(
           gains: sphere.gains,
           du: sphere.du,
           abilities: [...passed],
-          after: after(at),
+          after: after(at, before),
           depth,
         });
       }

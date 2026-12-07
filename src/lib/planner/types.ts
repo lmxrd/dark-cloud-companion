@@ -74,6 +74,8 @@ export interface AfterSynth {
   stats: Stats;
   du: number;
   abilities: string[];
+  /** The weapon just before the synth. */
+  before: { stats: Stats; du: number };
 }
 
 export type LogEntry =
