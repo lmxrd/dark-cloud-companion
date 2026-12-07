@@ -12,7 +12,7 @@ It is published at <https://georamaworkshop.net/>.
   - **Planner** – an optimal weapon build from any start weapon to any end weapon (existing or custom), by least ABS, gilda or steps, with limits on chapter, gilda and items, and optionally following the story. Save the result as a guide or edit it.
   - **Shopping list** – add inventions, Georama parts, build steps or items and get one list of what to buy, grouped by shop.
   - **Synth sphere calculator** – what a filled sphere passes on.
-- **Database** – a page for every weapon, item, enemy, monster, Ridepod part, shop, person, fish, invention, photo, Georama part, town, dungeon, floor and ability, linked to each other; lists to browse and compare them, and build-up maps; the Ridepod, Monster and Spheda trackers; and a search across everything.
+- **Database** – a page for every weapon, item, enemy, monster, Ridepod part, shop, person, fish, invention, photo, Georama part, town, dungeon, floor and ability, linked to each other; lists to browse and compare them, and build-up maps; the Ridepod build calculator (the core a set of parts needs and the XP it costs) and the Monster and Spheda trackers; and a search across everything.
 - **Profiles** – several playthroughs side by side, with JSON export and import.
 
 ## Offline and your data

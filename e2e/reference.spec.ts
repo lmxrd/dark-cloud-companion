@@ -114,23 +114,29 @@ test("the database home finds anything by name", async ({ page }) => {
 });
 
 test.describe("trackers", () => {
-  test("the jump chips open a group and the hero counts ticks", async ({ page }) => {
+  test("the jump chips open a group, and choosing parts names the core they need", async ({
+    page,
+  }) => {
     await go(page, "/db/ridepod");
-    const parts = page.getByRole("progressbar", { name: "Parts built" });
-    await expect(parts).toHaveAttribute("aria-valuenow", "0");
+    const build = page.getByRole("region", { name: "Steve's build" });
+    await expect(build).toContainText("Core needed");
+    await expect(build.getByRole("definition").first()).toHaveText("Core");
     await page
       .getByRole("navigation", { name: "Jump to a group" })
       .getByRole("button", { name: /^Legs/ })
       .click();
-    const legs = page.locator("#group-legs");
-    const box = legs.getByRole("checkbox").first();
-    await box.click();
-    await expect(box).toBeChecked();
-    await expect(
-      page
-        .getByRole("navigation", { name: "Jump to a group" })
-        .getByRole("button", { name: /^Legs 1\// }),
-    ).toBeVisible();
+    await page.locator("#group-legs").getByRole("button", { name: "Use Jet Hover" }).click();
+    const arms = page.locator("#group-short");
+    await expect(arms.getByRole("group", { name: "Cannonball Arm" })).toBeVisible();
+    await arms.getByRole("button", { name: "Use Cannonball Arm IV" }).click();
+    await expect(arms.getByRole("button", { name: "Use Cannonball Arm IV" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // 110 + 10 + 40 + 15 = 175: Super Core, after Improved Core, Core II and Core III.
+    await expect(build.getByRole("definition").first()).toHaveText("Super Core");
+    await expect(build).toContainText("7,800 XP");
+    await expect(page).toHaveURL(/arm=cannonball-arm-iv/);
   });
 
   test("monster classes have Badge and Mastered toggles and a form tree", async ({ page }) => {

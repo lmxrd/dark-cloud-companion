@@ -107,7 +107,7 @@ export const enDb = {
     "Every invention and photo idea in Dark Cloud 2 (Dark Chronicle), with a tracker for the ones you have.",
   "seo.trophies": "Every trophy in Dark Cloud 2 (Dark Chronicle) and what it takes.",
   "seo.ridepod":
-    "Every Ridepod part and core in Dark Cloud 2 (Dark Chronicle), with a tracker for the ones you have.",
+    "Every Ridepod part and core in Dark Cloud 2 (Dark Chronicle), and which core carries the parts you choose for how much XP.",
   "seo.spheda":
     "Spheda in Dark Cloud 2 (Dark Chronicle): every course and prize, with a medal tracker.",
   "seo.monsterClass":
