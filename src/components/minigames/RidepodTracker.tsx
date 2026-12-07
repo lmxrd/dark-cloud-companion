@@ -15,6 +15,7 @@ import { setQuery, useQueryParam } from "@/lib/url";
 import { num } from "@/lib/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { selectClass } from "@/components/planner/WeaponSelect";
+import { AddToListButton } from "@/components/shopping/AddToListButton";
 import {
   cores,
   maxShieldKits,
@@ -139,6 +140,9 @@ export function RidepodTracker() {
         selected={chosenIds.has(p.id)}
         onSelect={() => choose(p)}
         selectLabel={t("ridepod.use", { name: p.name })}
+        action={
+          inv && <AddToListButton name={p.name} goal={{ kind: "invention", name: inv.name }} />
+        }
         label={<Ref href={dbHref("ridepodPart", p.id)}>{p.name}</Ref>}
         badges={
           <>
@@ -424,6 +428,7 @@ function SelectRow({
   badges,
   detail,
   aside,
+  action,
 }: {
   selected: boolean;
   onSelect: () => void;
@@ -432,6 +437,8 @@ function SelectRow({
   badges?: ReactNode;
   detail?: ReactNode;
   aside?: ReactNode;
+  /** A button at the end of the row (add to the shopping list). */
+  action?: ReactNode;
 }) {
   return (
     <div
@@ -460,6 +467,7 @@ function SelectRow({
         {detail ? <span className="text-muted-foreground text-xs">{detail}</span> : null}
       </span>
       {aside ? <span className="shrink-0 text-right text-xs tabular-nums">{aside}</span> : null}
+      {action ? <span className="shrink-0">{action}</span> : null}
     </div>
   );
 }

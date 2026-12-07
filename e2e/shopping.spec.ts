@@ -113,6 +113,10 @@ test.describe("shopping list", () => {
     await go(page, "/db/items");
     await page.getByRole("button", { name: "Add Gunpowder to shopping list" }).click();
 
+    // A Ridepod part is added as its invention.
+    await go(page, "/db/ridepod");
+    await page.getByRole("button", { name: "Add Cannonball Arm II to shopping list" }).click();
+
     // A Georama goal that asks for a number of one part (Sindain: 15 River Parts placed).
     await go(page, "/chapters/2");
     await page.getByRole("button", { name: "Add 15× River to shopping list" }).click();
@@ -130,6 +134,9 @@ test.describe("shopping list", () => {
     const kinds = p.shopping.goals.map((g: { kind: string }) => g.kind);
     expect(kinds).toContain("georama");
     expect(kinds).toContain("build");
+    expect(p.shopping.goals).toContainEqual(
+      expect.objectContaining({ kind: "invention", name: "Cannonball Arm II" }),
+    );
     // The sidebar shows how many lines are left.
     await expect(
       page.locator('[data-sidebar="menu-badge"]').filter({ hasText: /^\d+$/ }),
