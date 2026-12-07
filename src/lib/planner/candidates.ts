@@ -3,18 +3,20 @@ import { synthSources, type SynthSource } from "./sources";
 
 /**
  * Which bought items may be synthed: `cheap` = the everyday items worth +2 to a stat (as the weapon
- * guide's recipes use) and Knight Boots for Attack, `crystals` = those plus the crystals (+3),
- * `all` = anything sold, gems included.
+ * guide's recipes use) and Power Crystals for Attack, `crystals` = those plus the other crystals
+ * (+3), `all` = anything sold, gems included.
  */
 export type ItemPool = "cheap" | "crystals" | "all";
 /** The everyday +2 items: Conda's Goods (Scrap of Metal, the 20-gilda goods) and Antidote Drink for Scale, as in the weapon guide. */
 const CHEAP_PRICE = 40;
 /**
- * The one everyday item for Attack (+2, 200 gilda). No cheaper item gives Attack, and without one a
- * plan's Attack can only come from more side weapons, levelled for the quarter of their Attack a
- * sphere passes on (Island King: about eight more, most with nothing else left to carry).
+ * The one everyday item for Attack (+2, 200 gilda, Star Items from chapter 3). No cheaper item gives
+ * Attack, and without one a plan's Attack can only come from more side weapons, levelled for the
+ * quarter of their Attack a sphere passes on (Island King: about eight more, most with nothing else
+ * left to carry). Knight Boots are its twin (the same Attack and price, Mina's Apparel from chapter
+ * 3), but clothing does not stack: a last weapon that takes 80 of them needs 80 inventory slots.
  */
-const ATTACK_ITEM = "Knight Boots";
+const ATTACK_ITEM = "Power Crystal";
 
 export interface ItemFilter {
   /** Only items sold by this chapter (shop-sold items only unless `allowFound`). */
@@ -51,8 +53,14 @@ export function itemCandidates(filter: ItemFilter): SynthSource[] {
       // Only an item available as early can replace another (story plans use items by chapter).
       if ((b.fromChapter ?? 1) > (a.fromChapter ?? 1)) return false;
       const geq = gb.every((g, n) => g >= ga[n]);
-      const strictlyBetter = gb.some((g, n) => g > ga[n]) || price(b) < price(a);
-      return geq && price(b) <= price(a) && (strictlyBetter || j < i);
+      const strictlyBetter =
+        gb.some((g, n) => g > ga[n]) ||
+        price(b) < price(a) ||
+        // An item that stacks beats its twin that doesn't (Power Crystal, Knight Boots).
+        (a.stacks === false && b.stacks !== false);
+      // Of twins (the same in every way) the first stays: the solver can't tell them apart.
+      const twin = a.stacks === b.stacks;
+      return geq && price(b) <= price(a) && (strictlyBetter || (twin && j < i));
     });
   });
 }

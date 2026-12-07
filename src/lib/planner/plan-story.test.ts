@@ -42,9 +42,9 @@ describe("following the story", () => {
       const cheap = new Set(itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) => i.name));
       for (const s of r.plan!.stages)
         for (const u of s.synths) if (u.kind === "item") expect(cheap.has(u.name)).toBe(true);
-      // Items for Attack alone (Knight Boots) only go on the last weapon.
+      // Items for Attack alone (Power Crystal) only go on the last weapon.
       for (const s of r.plan!.stages.filter((s) => s.weaponId !== r.plan!.stages.at(-1)!.weaponId))
-        expect(s.synths.some((u) => u.kind === "item" && u.name === "Knight Boots")).toBe(false);
+        expect(s.synths.some((u) => u.kind === "item" && u.name === "Power Crystal")).toBe(false);
     },
     SLOW,
   );

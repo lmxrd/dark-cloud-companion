@@ -314,14 +314,22 @@ describe("a given route", () => {
 });
 
 describe("item pools", () => {
-  test("cheap is the everyday +2 items (Conda's Goods, Antidote Drink, Knight Boots for Attack); crystals adds the crystals", () => {
+  test("cheap is the everyday +2 items (Conda's Goods, Antidote Drink, Power Crystal for Attack); crystals adds the crystals", () => {
     const cheap = itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) => i.name);
     expect(cheap).toEqual(expect.arrayContaining(["Scrap of Metal", "Antidote Drink"]));
-    // Attack has no cheaper item: without Knight Boots it could only come from more side weapons.
-    expect(cheap).toContain("Knight Boots");
+    // Attack has no cheaper item: without one it could only come from more side weapons.
+    expect(cheap).toContain("Power Crystal");
     expect(cheap).toHaveLength(9);
-    expect(cheap.some((n) => n.endsWith("Crystal"))).toBe(false);
+    expect(cheap.filter((n) => n.endsWith("Crystal"))).toEqual(["Power Crystal"]);
     const crystals = itemCandidates({ maxChapter: 8, pool: "crystals" }).map((i) => i.name);
     expect(crystals).toContain("Flame Crystal");
+  });
+
+  test("of twins, the item that stacks stays: Power Crystal, not Knight Boots (clothing)", () => {
+    for (const pool of ["cheap", "crystals", "all"] as const) {
+      const names = itemCandidates({ maxChapter: 8, pool }).map((i) => i.name);
+      expect(names).toContain("Power Crystal");
+      expect(names).not.toContain("Knight Boots");
+    }
   });
 });

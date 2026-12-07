@@ -29,7 +29,7 @@ const plannerInputs = z.object({
   maxChapter: z.number().int().min(1).max(8),
   budget: z.string(),
   abilities: z.array(abilityId),
-  /** Which bought items the planner may use: everyday +2 items, or those plus crystals (and Knight Boots). */
+  /** Which bought items the planner may use: everyday +2 items (and Power Crystal for Attack), or those plus the other crystals. */
   itemPool: z.enum(["cheap", "crystals"]),
   /** How long the planner may work on each route (see SOLVE_SECONDS in the planner page). */
   solveTime: z.enum(["quick", "thorough", "best", "excellent"]),

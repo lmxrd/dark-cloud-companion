@@ -576,7 +576,7 @@ export const en = {
   "planner.solveTime.best": "Best ({n} s per route: can take several minutes)",
   "planner.solveTime.excellent": "Excellent ({n} s per route: can take 10+ minutes)",
   "planner.itemPool": "Items to synth",
-  "planner.itemPool.cheap": "Everyday items (+2: Conda's Goods, Antidote Drink, Knight Boots)",
+  "planner.itemPool.cheap": "Everyday items (+2: Conda's Goods, Antidote Drink, Power Crystal)",
   "planner.itemPool.crystals": "Also crystals (+3)",
   "planner.specs.reset": "Reset to a fresh weapon",
   "planner.specs.min": "Min",
