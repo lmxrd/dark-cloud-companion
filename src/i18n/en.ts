@@ -272,6 +272,9 @@ export const en = {
   "view.facts": "Section facts",
   "view.hideDone": "Hide completed",
   "view.hidePostgame": "Hide post-game",
+  "view.hideMedalOnly": "Hide floors with only medals",
+  "view.hideMedalOnlyHint":
+    "Leaves out dungeon floors and boss fights with nothing left to tick but their medals.",
   "missable.badge": "Missable",
   "ghost.badge": "Ghost (night)",
   "postgame.badge": "Post-game",

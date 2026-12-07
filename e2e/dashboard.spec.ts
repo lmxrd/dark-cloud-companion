@@ -37,6 +37,32 @@ test.describe("dashboard and progress", () => {
     await expect(step).toHaveCount(0);
   });
 
+  test("Hide floors with only medals leaves out floors with nothing else left to tick", async ({
+    page,
+  }) => {
+    await go(page, "/chapters/1");
+    const floor = (name: string) => page.getByRole("link", { name, exact: true });
+    await expect(floor("Battle with Rats")).toBeVisible();
+    await page.getByRole("button", { name: "View" }).click();
+    const medalOnly = page.getByRole("switch", { name: "Hide floors with only medals" });
+    // It works with "Hide completed" only.
+    await expect(medalOnly).toBeDisabled();
+    await page.getByRole("switch", { name: "Hide completed" }).click();
+    await medalOnly.click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("switch", { name: "Hide floors with only medals" })).toHaveCount(0);
+    await expect(floor("Battle with Rats")).toHaveCount(0);
+    // A floor with a photo to take stays.
+    await expect(floor("Brave Little Linda").first()).toBeVisible();
+    expect((await activeProfile(page)).view.hideMedalOnly).toBe(true);
+    // Once the photo is taken, only the medals are left: the floor goes too.
+    await page
+      .getByRole("checkbox", { name: /Brave Little Linda/ })
+      .first()
+      .click();
+    await expect(floor("Brave Little Linda")).toHaveCount(0);
+  });
+
   test("progress is shown only for switched-on guides", async ({ page }) => {
     await go(page, "/guides");
     await page.getByRole("switch", { name: "Show on dashboard: Main walkthrough" }).click();

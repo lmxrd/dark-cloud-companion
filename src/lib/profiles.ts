@@ -14,6 +14,8 @@ export type DashboardView = z.infer<typeof dashboardView>;
 const viewSettings = z.object({
   hideDone: z.boolean(),
   hidePostgame: z.boolean(),
+  /** Leave out floors with nothing to tick but their medals (added later: missing reads as off). */
+  hideMedalOnly: z.boolean().default(false),
   /** Show section facts (enemies, totals, medals) inside steps. */
   showFacts: z.boolean(),
   /** Planning and build steps only use items that can be bought; found-only items are flagged. */
@@ -136,7 +138,13 @@ export function createProfile(name: string, now = Date.now()): Profile {
     name,
     createdAt: now,
     checks: {},
-    view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
+    view: {
+      hideDone: false,
+      hidePostgame: false,
+      hideMedalOnly: false,
+      showFacts: true,
+      buyableOnly: true,
+    },
     activeGuides: [MAIN_GUIDE_ID],
     guides: [],
     dashboard: { view: "chapter", currentChapter: null },
