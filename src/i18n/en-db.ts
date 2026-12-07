@@ -91,7 +91,7 @@ export const enDb = {
   "seo.bestiary":
     "Every enemy in Dark Cloud 2 (Dark Chronicle): stats, weaknesses, drops and where they appear.",
   "seo.monsters":
-    "Monica's monster transformations in Dark Cloud 2 (Dark Chronicle): every class and form, with a badge and mastery tracker.",
+    "Monica's monster transformations in Dark Cloud 2 (Dark Chronicle): every class and form, and each badge's level, evolutions and rewards.",
   "seo.fishing":
     "Fishing in Dark Cloud 2 (Dark Chronicle): every fish, the tackle, breeding, the rod and the contests.",
   "seo.shops":
@@ -107,7 +107,7 @@ export const enDb = {
     "Every invention and photo idea in Dark Cloud 2 (Dark Chronicle), with a tracker for the ones you have.",
   "seo.trophies": "Every trophy in Dark Cloud 2 (Dark Chronicle) and what it takes.",
   "seo.ridepod":
-    "Every Ridepod part and core in Dark Cloud 2 (Dark Chronicle), with a tracker for the ones you have.",
+    "Every Ridepod part and core in Dark Cloud 2 (Dark Chronicle), and which core carries the parts you choose for how much XP.",
   "seo.spheda":
     "Spheda in Dark Cloud 2 (Dark Chronicle): every course and prize, with a medal tracker.",
   "seo.monsterClass":

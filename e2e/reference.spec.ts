@@ -114,34 +114,66 @@ test("the database home finds anything by name", async ({ page }) => {
 });
 
 test.describe("trackers", () => {
-  test("the jump chips open a group and the hero counts ticks", async ({ page }) => {
+  test("the jump chips open a group, and choosing parts names the core they need", async ({
+    page,
+  }) => {
     await go(page, "/db/ridepod");
-    const parts = page.getByRole("progressbar", { name: "Parts built" });
-    await expect(parts).toHaveAttribute("aria-valuenow", "0");
+    const build = page.getByRole("region", { name: "Steve's build" });
+    await expect(build).toContainText("Core needed");
+    await expect(build.getByRole("definition").first()).toHaveText("Core");
     await page
       .getByRole("navigation", { name: "Jump to a group" })
       .getByRole("button", { name: /^Legs/ })
       .click();
-    const legs = page.locator("#group-legs");
-    const box = legs.getByRole("checkbox").first();
-    await box.click();
-    await expect(box).toBeChecked();
-    await expect(
-      page
-        .getByRole("navigation", { name: "Jump to a group" })
-        .getByRole("button", { name: /^Legs 1\// }),
-    ).toBeVisible();
+    await page.locator("#group-legs").getByRole("button", { name: "Use Jet Hover" }).click();
+    const arms = page.locator("#group-short");
+    await expect(arms.getByRole("group", { name: "Cannonball Arm" })).toBeVisible();
+    await arms.getByRole("button", { name: "Use Cannonball Arm IV" }).click();
+    await expect(arms.getByRole("button", { name: "Use Cannonball Arm IV" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // 110 + 10 + 40 + 15 = 175: Super Core, after Improved Core, Core II and Core III.
+    await expect(build.getByRole("definition").first()).toHaveText("Super Core");
+    await expect(build).toContainText("7,800 XP");
+    // The build is kept in the profile.
+    await reload(page);
+    await expect(build.getByRole("definition").first()).toHaveText("Super Core");
   });
 
-  test("monster classes have Badge and Mastered toggles and a form tree", async ({ page }) => {
+  test("a monster badge is owned, levelled, evolved along one branch and mastered", async ({
+    page,
+  }) => {
     await go(page, "/db/monsters");
-    const flora = page.locator("#group-flora");
-    await expect(flora.getByRole("list", { name: "Forms" })).toContainText("Mandora");
-    await flora.getByRole("checkbox", { name: /Badge owned/ }).check();
+    const aquatic = page.locator("#group-aquatic");
+    await expect(aquatic.getByRole("list", { name: "Forms" })).toContainText("Mariner");
+    await aquatic.getByRole("button", { name: "I have the badge" }).click();
     await expect(page.getByRole("progressbar", { name: "Badges" })).toHaveAttribute(
       "aria-valuenow",
       "10",
     );
+    const level = aquatic.getByLabel("Level");
+    await level.fill("30");
+    await aquatic.getByRole("button", { name: "Evolve into Geron" }).click();
+    // Level 30: the level-51 forms aren't open yet.
+    await expect(aquatic.getByRole("button", { name: "From level 51" }).first()).toBeDisabled();
+    await expect(page.getByRole("region", { name: "Closest to evolving" })).toContainText(
+      "ABS to level 51",
+    );
+    await level.fill("60");
+    await aquatic.getByRole("button", { name: "Evolve into Gamal" }).click();
+    await expect(aquatic.getByText("Moon Goyone: path not taken")).toBeAttached();
+    await expect(aquatic).toContainText(/Received:\s*Aquatic Monster Drop \(Lv\. 51\)/);
+    await level.fill("76");
+    await aquatic.getByRole("button", { name: "Evolve into Putos" }).click();
+    await expect(page.getByRole("progressbar", { name: "Mastered" })).toHaveAttribute(
+      "aria-valuenow",
+      "10",
+    );
+    await expect(page.getByText("5 gemstones received")).toBeVisible();
+    // Kept in the profile.
+    await reload(page);
+    await expect(page.locator("#group-aquatic")).toContainText("Mastered as Putos");
   });
 
   test("Spheda clubs can be marked as owned", async ({ page }) => {

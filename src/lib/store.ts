@@ -19,6 +19,8 @@ import {
   type AppState,
   type ExportFile,
   type PlannerInputs,
+  type RidepodBuildInputs,
+  type BadgeProgressInputs,
   type Profile,
   type Shopping,
   type ViewSettings,
@@ -216,6 +218,30 @@ export function setCurrentChapter(chapterId: string | null) {
 /** Remembers the planner's inputs in the active profile. */
 export function setPlannerInputs(inputs: PlannerInputs) {
   updateProfile((p) => ({ ...p, planner: inputs }));
+}
+
+/** Changes part of Steve's build on the Ridepod page; `base` is the build shown before the change. */
+export function setRidepodBuild(base: RidepodBuildInputs, patch: Partial<RidepodBuildInputs>) {
+  updateProfile((p) => ({ ...p, ridepod: { ...base, ...p.ridepod, ...patch } }));
+}
+
+/**
+ * Saves a monster badge's level and evolutions, and sets or clears ticks with it in the same change
+ * (owning the badge, mastering its class).
+ */
+export function setBadgeProgress(
+  classId: string,
+  progress: BadgeProgressInputs,
+  ticks: Record<string, boolean> = {},
+) {
+  updateProfile((p) => {
+    const checks = { ...p.checks };
+    for (const [id, on] of Object.entries(ticks)) {
+      if (on) checks[id] = true;
+      else delete checks[id];
+    }
+    return { ...p, checks, monsters: { ...p.monsters, [classId]: progress } };
+  });
 }
 
 /** Forgets the planner's remembered inputs (a way out if they ever cause trouble). */
