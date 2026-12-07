@@ -1,20 +1,16 @@
 import type { Recipe, Stage } from "@/lib/planner/types";
 import { stepTickId } from "./types";
 
-/**
- * One line of what a work step synths onto its weapon (`start` and `last`: its first and last
- * synth's position in the stage's `synths`).
- */
+/** One line of what a work step synths onto its weapon (`at`: its synths' positions in the stage's `synths`). */
 export type SynthGroup =
-  | { kind: "item"; name: string; count: number; start: number; last: number }
+  | { kind: "item"; name: string; count: number; at: number[] }
   /** `first`: the position of its first sphere among the stage's spheres. */
   | {
       kind: "sphere";
       recipe: Recipe;
       count: number;
       first: number;
-      start: number;
-      last: number;
+      at: number[];
       prepared: boolean;
       /** Bought and levelled earlier: what goes into it last is added now. */
       itemsHere: boolean;
@@ -26,7 +22,7 @@ export function groupSynths(stage: Stage): SynthGroup[] {
   let sphere = 0;
   for (const [at, s] of stage.synths.entries()) {
     if (s.kind === "item") {
-      groups.push({ kind: "item", name: s.name, count: s.count, start: at, last: at });
+      groups.push({ kind: "item", name: s.name, count: s.count, at: [at] });
       continue;
     }
     const key = JSON.stringify(s.recipe);
@@ -41,15 +37,14 @@ export function groupSynths(stage: Stage): SynthGroup[] {
     );
     if (same) {
       same.count++;
-      same.last = at;
+      same.at.push(at);
     } else
       groups.push({
         kind: "sphere",
         recipe: s.recipe,
         count: 1,
         first: sphere,
-        start: at,
-        last: at,
+        at: [at],
         prepared,
         itemsHere,
       });

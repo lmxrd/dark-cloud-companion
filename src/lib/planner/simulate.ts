@@ -69,9 +69,10 @@ function runStages(
       );
     }
 
-    const after = (at: number, before: AfterSynth["before"]) => ({
+    const after = (at: number, before: AfterSynth["before"], carried: AfterSynth["carried"]) => ({
       at,
       before,
+      carried,
       sp: run.state.sp,
       stats: { ...run.state.stats },
       du: run.state.du,
@@ -110,7 +111,7 @@ function runStages(
           count: use.count,
           sp: use.count,
           gilda,
-          after: after(at, before),
+          after: after(at, before, gains),
           depth,
         });
       } else {
@@ -149,7 +150,7 @@ function runStages(
           gains: sphere.gains,
           du: sphere.du,
           abilities: [...passed],
-          after: after(at, before),
+          after: after(at, before, { ...sphere.gains, du: sphere.du }),
           depth,
         });
       }

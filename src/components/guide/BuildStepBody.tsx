@@ -213,9 +213,15 @@ export function BuildStepBody({
   // The weapon right after a line of synths (`last`: its last synth's position).
   // The weapon after a line of synths (from its first to its last synth, by position), with what
   // the line added.
-  const statsAfter = (start: number, last: number, passed: string[] = []) => {
-    const first = derived?.synths.find((a) => a.at === start);
-    const after = derived?.synths.find((a) => a.at === last);
+  const statsAfter = (at: number[], passed: string[] = []) => {
+    const made = (derived?.synths ?? []).filter((a) => at.includes(a.at));
+    const first = made[0];
+    const after = made.at(-1);
+    // What the line carries in all: what its synths would add were no stat at its maximum.
+    const carried: Partial<Stats> & { du?: number } = {};
+    for (const m of made)
+      for (const [k, v] of Object.entries(m.carried) as [keyof typeof carried, number][])
+        carried[k] = (carried[k] ?? 0) + v;
     return (
       after && (
         <StatsPanel
@@ -227,6 +233,7 @@ export function BuildStepBody({
           abilities={after.abilities}
           requirements={derived?.requirements}
           before={first?.before}
+          carried={carried}
           passed={passed}
         />
       )
@@ -318,10 +325,7 @@ export function BuildStepBody({
                 }}
               />
             </div>
-            {statsAfter(
-              Math.min(...items.map((g) => g.start)),
-              Math.max(...items.map((g) => g.last)),
-            )}
+            {statsAfter(items.flatMap((g) => g.at))}
           </div>,
         )}
       {spheres.map((g, i) => {
@@ -371,7 +375,7 @@ export function BuildStepBody({
                     <SphereMaterials recipe={g.recipe} count={g.count} />
                   </>
                 )}
-                {statsAfter(g.start, g.last, passed?.abilities)}
+                {statsAfter(g.at, passed?.abilities)}
               </div>,
             )}
           </Fragment>
@@ -461,6 +465,7 @@ function StatsPanel({
   abilities,
   requirements,
   before,
+  carried = {},
   passed = [],
 }: {
   when: keyof typeof STATS_TEXT;
@@ -473,6 +478,8 @@ function StatsPanel({
   requirements?: Stats;
   /** After a synth: the weapon before it, so what it added shows (in blue). */
   before?: { stats: Stats; du: number };
+  /** After a synth: what it carries, shown in full even where a stat at its maximum took less. */
+  carried?: Partial<Stats> & { du?: number };
   /** Abilities the synth passed on, marked in the list. */
   passed?: string[];
 }) {
@@ -489,6 +496,7 @@ function StatsPanel({
             label: t(`stat.${k}` as const),
             value: stats[k],
             from: before?.stats[k] ?? stats[k],
+            carries: carried[k] ?? 0,
             of: weapon.maxStats[k],
             need: requirements?.[k] ?? 0,
           },
@@ -501,12 +509,13 @@ function StatsPanel({
                   label: t("stat.du"),
                   value: du,
                   from: before?.du ?? du,
+                  carries: carried.du ?? 0,
                   of: weapon.maxDu,
                   need: 0,
                 },
               ]
             : []),
-        ]).map(({ key, label, value, from, of, need }) => {
+        ]).map(({ key, label, value, from, carries, of, need }) => {
           const max = of || 1;
           const share = (n: number) => Math.min(100, (100 * n) / max);
           const pct = (n: number) => `${share(n)}%`;
@@ -519,8 +528,17 @@ function StatsPanel({
               <span className="flex justify-between gap-1">
                 <span className="truncate">{label}</span>
                 <span className="tabular-nums">
+                  {/* After a synth: before, what it carries, and what the stat is now. */}
+                  {carries !== 0 && (
+                    <>
+                      <span className="text-muted-foreground">{from} </span>
+                      <span className="text-gain font-semibold">
+                        {carries > 0 ? `+${carries}` : `−${-carries}`}
+                      </span>
+                      <span className="text-muted-foreground"> → </span>
+                    </>
+                  )}
                   <span className="font-semibold">{value}</span>
-                  {gain > 0 && <span className="text-gain font-semibold"> +{gain}</span>}
                   <span className="text-muted-foreground"> / {of}</span>
                 </span>
               </span>

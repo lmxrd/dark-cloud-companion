@@ -1168,9 +1168,9 @@ export const en = {
   "planner.step.statsSynth": "Stats after this synth",
   "planner.step.spLeft": "SP left",
   "planner.step.statsSynthLegend":
-    "Stat after this synth, what it added in blue / the weapon's maximum. Abilities it passed on are in blue too.",
+    "Stat before this synth, what it passes on (blue) → the stat after it / the weapon's maximum. A stat at its maximum takes no more. Abilities it passes on are blue too.",
   "planner.step.statsSynthLegendNeeds":
-    "Stat after this synth, what it added in blue / the weapon's maximum. Abilities it passed on are in blue too. “Needs” (the tick on the bar) is what the next weapon requires.",
+    "Stat before this synth, what it passes on (blue) → the stat after it / the weapon's maximum. A stat at its maximum takes no more. Abilities it passes on are blue too. “Needs” (the tick on the bar) is what the next weapon requires.",
   "planner.step.statsBuildUp": "Stats at the build-up",
   "planner.step.statsBuildUpLegend": "Stat at the build-up / the weapon's maximum.",
   "planner.step.statsBuildUpLegendNeeds":

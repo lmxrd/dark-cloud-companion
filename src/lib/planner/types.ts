@@ -76,6 +76,8 @@ export interface AfterSynth {
   abilities: string[];
   /** The weapon just before the synth. */
   before: { stats: Stats; du: number };
+  /** What the synth carries (its gains), even where a stat at its maximum takes less of it. */
+  carried: Partial<Stats> & { du?: number };
 }
 
 export type LogEntry =
