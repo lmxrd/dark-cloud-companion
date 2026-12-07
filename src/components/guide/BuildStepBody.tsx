@@ -275,7 +275,21 @@ export function BuildStepBody({
       body
     );
   return (
-    <div className="flex flex-col gap-2 text-sm">
+    <WithStats
+      stats={
+        derived && (
+          <StatsPanel
+            when="stage"
+            open
+            weapon={weapon}
+            stats={derived.stats}
+            du={derived.du}
+            abilities={derived.abilities}
+            requirements={derived.requirements}
+          />
+        )
+      }
+    >
       <When step={step} />
       {stage.levelTo > 0 && (
         <p>
@@ -412,15 +426,6 @@ export function BuildStepBody({
             })}{" "}
             · {t("planner.after", { level: derived.level, sp: derived.sp })}
           </p>
-          <StatsPanel
-            when="stage"
-            open
-            weapon={weapon}
-            stats={derived.stats}
-            du={derived.du}
-            abilities={derived.abilities}
-            requirements={derived.requirements}
-          />
           {next && (
             <p className="font-medium">
               {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(next.id))}
@@ -439,6 +444,22 @@ export function BuildStepBody({
           )}
         </>
       )}
+    </WithStats>
+  );
+}
+
+/**
+ * A step's body with the weapon's stats beside it on a wide card, and after it on a narrow one.
+ * The card's own width decides (a container query), not the screen's.
+ */
+function WithStats({ stats, children }: { stats: ReactNode; children: ReactNode }) {
+  if (!stats) return <div className="flex flex-col gap-2 text-sm">{children}</div>;
+  return (
+    <div className="@container">
+      <div className="grid gap-x-5 gap-y-2 text-sm @xl:grid-cols-[minmax(0,1fr)_minmax(0,17rem)]">
+        <div className="flex min-w-0 flex-col gap-2">{children}</div>
+        <div className="min-w-0 @xl:border-l @xl:pl-5">{stats}</div>
+      </div>
     </div>
   );
 }
@@ -491,7 +512,7 @@ function StatsPanel({
       <p className="text-muted-foreground mt-1 text-[0.7rem]">
         {t(requirements ? STATS_TEXT[when].legendNeeds : STATS_TEXT[when].legend)}
       </p>
-      <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
         {STAT_KEYS.flatMap((k) => [
           {
             key: k as string,
@@ -694,7 +715,22 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
   const target = getWeapon(step.buildUp!.weaponId);
   const from = derived?.fromWeaponId ? getWeapon(derived.fromWeaponId) : undefined;
   return (
-    <div className="flex flex-col gap-2 text-sm">
+    <WithStats
+      stats={
+        derived &&
+        from && (
+          <StatsPanel
+            when="buildUp"
+            open
+            weapon={from}
+            stats={derived.stats}
+            du={derived.du}
+            abilities={derived.abilities}
+            requirements={derived.requirements}
+          />
+        )
+      }
+    >
       <When step={step} />
       <div>
         <p className="font-medium">
@@ -709,17 +745,6 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
           </p>
         )}
       </div>
-      {derived && from && (
-        <StatsPanel
-          when="buildUp"
-          open
-          weapon={from}
-          stats={derived.stats}
-          du={derived.du}
-          abilities={derived.abilities}
-          requirements={derived.requirements}
-        />
-      )}
       <KillList weapon={target} />
       {derived && derived.errors.length > 0 && (
         <div className="text-destructive text-xs">
@@ -731,7 +756,7 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
           </ul>
         </div>
       )}
-    </div>
+    </WithStats>
   );
 }
 
