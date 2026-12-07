@@ -919,6 +919,7 @@ export const en = {
   "load.of": "{need} of {story}",
   "step.problems": "Problems with this step",
   "step.markDone": "Mark step as done",
+  "step.synthDone": "Done: {synth}",
   "section.boss": "Boss: {name}",
   "section.bossLabel": "Boss",
   "section.carriesKey": "Carries the key",
@@ -994,7 +995,8 @@ export const en = {
     "Read it. A plan can be shown as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
   "help.plans.step3":
     "Press Start this plan. That makes your own copy under My guides and puts it on the dashboard.",
-  "help.plans.step4": "Tick the steps off in your copy as you do them.",
+  "help.plans.step4":
+    "Tick the steps off in your copy as you do them. A step with several synths has a tick for each, for a step done in parts.",
   "help.plans.shotStart": "A plan's page, with the Start this plan button above its steps.",
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
@@ -1152,7 +1154,6 @@ export const en = {
   "planner.step.itemName": "Item",
   "planner.step.aSphere": "Synth sphere",
   "planner.step.noAbilities": "none",
-  "planner.step.requirements": "{weapon} needs (stat now / required):",
   "planner.step.statsLegend": "Stat after this stage / the weapon's maximum.",
   "planner.step.statsLegendNeeds":
     "Stat after this stage / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires.",
@@ -1166,6 +1167,15 @@ export const en = {
   "planner.step.synths": "Items to synth",
   "planner.step.items": "Synth straight onto {weapon} ({sp} SP):",
   "planner.step.stats": "Stats after this stage",
+  "planner.step.statsSynth": "Stats after this synth",
+  "planner.step.statsSynthLegend": "Stat after this synth / the weapon's maximum.",
+  "planner.step.statsSynthLegendNeeds":
+    "Stat after this synth / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires.",
+  "planner.step.statsBuildUp": "Stats at the build-up",
+  "planner.step.statsBuildUpLegend": "Stat at the build-up / the weapon's maximum.",
+  "planner.step.statsBuildUpLegendNeeds":
+    "Stat at the build-up / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires.",
+  "planner.step.buildUpFrom": "From {weapon} at +{level}",
   "planner.step.acquire": "Get {weapon}",
   "planner.acquire.shop": "buy at {shop} for {price} gilda",
   "planner.acquire.invent": "invent it (about {gilda} gilda in materials)",

@@ -68,7 +68,14 @@ function runStages(
       );
     }
 
-    for (const use of stage.synths) {
+    const after = (at: number) => ({
+      at,
+      sp: run.state.sp,
+      stats: { ...run.state.stats },
+      du: run.state.du,
+      abilities: [...run.state.abilities],
+    });
+    for (const [at, use] of stage.synths.entries()) {
       if (use.kind === "item") {
         const src = synthSourceByName.get(use.name);
         if (!src) {
@@ -100,6 +107,7 @@ function runStages(
           count: use.count,
           sp: use.count,
           gilda,
+          after: after(at),
           depth,
         });
       } else {
@@ -138,6 +146,7 @@ function runStages(
           gains: sphere.gains,
           du: sphere.du,
           abilities: [...passed],
+          after: after(at),
           depth,
         });
       }

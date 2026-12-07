@@ -3,7 +3,7 @@
 import type { Stats } from "@/lib/schemas";
 import { simulatePlan, simulateRecipe, unfilled } from "@/lib/planner/simulate";
 import { getWeapon, weaponById } from "@/lib/planner/sources";
-import { acquireGilda, type Cost, type Stage } from "@/lib/planner/types";
+import { acquireGilda, type AfterSynth, type Cost, type Stage } from "@/lib/planner/types";
 import { buildUpRequirements, type WeaponState } from "@/lib/weapons/mechanics";
 import type { BuildStart, Guide } from "./types";
 
@@ -45,6 +45,10 @@ export interface DerivedStep {
     du: number;
     abilities: string[];
   }[];
+  /** Work steps: the weapon right after each synth, in the order they are made. */
+  synths: AfterSynth[];
+  /** Build-up steps: the weapon built up from (its level is `level`). */
+  fromWeaponId?: string;
   cost: Cost;
   errors: string[];
 }
@@ -105,8 +109,10 @@ export function deriveBuild(guide: Guide): DerivedBuild {
   const snapshots = sim.log.filter((l) => l.type === "state" && l.depth === 0);
   // The spheres synthed onto the main weapon, per stage (a stage's log ends with its snapshot).
   const spheresByStage: DerivedStep["spheres"][] = [[]];
+  const synthsByStage: AfterSynth[][] = [[]];
   for (const l of sim.log) {
     if (l.depth !== 0) continue;
+    if (l.type === "item" || l.type === "sphere") synthsByStage.at(-1)!.push(l.after);
     if (l.type === "sphere")
       spheresByStage.at(-1)!.push({
         weaponId: l.weaponId,
@@ -115,7 +121,10 @@ export function deriveBuild(guide: Guide): DerivedBuild {
         du: l.du,
         abilities: l.abilities,
       });
-    if (l.type === "state") spheresByStage.push([]);
+    if (l.type === "state") {
+      spheresByStage.push([]);
+      synthsByStage.push([]);
+    }
   }
   const snapAt = (i: number) => {
     const snap = snapshots[i];
@@ -151,6 +160,7 @@ export function deriveBuild(guide: Guide): DerivedBuild {
         ...(upgrade ? { requirements: buildUpRequirements(getWeapon(upgrade)) } : {}),
         ...(upgrade && !explicit ? { nextWeaponId: upgrade } : {}),
         spheres: spheresByStage[at] ?? [],
+        synths: synthsByStage[at] ?? [],
         cost: sim.stages?.[at]?.cost ?? { ...noCost },
         errors: explicit ? errors.filter((e) => !isBuildUpError(e)) : errors,
       });
@@ -168,7 +178,9 @@ export function deriveBuild(guide: Guide): DerivedBuild {
       }),
       requirements: buildUpRequirements(getWeapon(target)),
       nextWeaponId: target,
+      fromWeaponId: lastStage >= 0 ? stages[lastStage].weaponId : guide.build!.weaponId,
       spheres: [],
+      synths: [],
       cost: { abs: 0, gilda: 0, steps: 1 },
       errors: [
         ...(ownErrors.get(s.id) ?? []),
@@ -227,6 +239,7 @@ export function deriveBuild(guide: Guide): DerivedBuild {
         abilities: [...guide.build.abilities],
       }),
       spheres: [],
+      synths: [],
       cost,
       errors,
     });

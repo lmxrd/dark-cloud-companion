@@ -193,6 +193,7 @@ export function StepCard({
                 derived={derived}
                 buyableOnly={filters.buyableOnly}
                 spBonus={guide.build?.spBonus ?? 1}
+                guideId={ownTick ? guide.id : undefined}
               />
               {/* Only saved guides: the shopping list follows the guide by id. */}
               {!readOnly && stepNeedsItems(step) && findGuide(guide.id, profile.guides) && (

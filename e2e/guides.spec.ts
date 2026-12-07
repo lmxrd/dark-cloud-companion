@@ -143,6 +143,47 @@ test.describe("guides, planner and editor", () => {
     expect((await activeProfile(page)).guides).toHaveLength(2);
   });
 
+  test("a work step's synths are ticked one by one, and the last one finishes the step", async ({
+    page,
+  }) => {
+    const plan = builtinPlan("dark-cloud/earliest");
+    const step = plan.steps[0];
+    await go(page, `/guides/${plan.id}`);
+    // Not on a plan that is only read.
+    await expect(page.getByRole("checkbox", { name: /^Done: / })).toHaveCount(0);
+    await page.getByRole("button", { name: "Start this plan" }).click();
+    const copyId = new URL(page.url()).searchParams.get("id")!;
+    const stepTick = page.getByRole("checkbox", { name: step.title, exact: true });
+    await expect(stepTick).not.toBeChecked();
+
+    // The first step synths items and several spheres onto its weapon: one tick each.
+    const { synths: used } = step.build as unknown as { synths: { kind: string }[] };
+    const sphereCount = used.filter((s) => s.kind === "sphere").length;
+    expect(sphereCount).toBeGreaterThan(1);
+    const synths = page.getByRole("checkbox", { name: /^Done: Synth / });
+    const first = synths.first();
+    await first.click();
+    await expect(first).toBeChecked();
+    await expect(stepTick).not.toBeChecked();
+    const own = (p: { checks: Record<string, true> }) =>
+      Object.keys(p.checks).filter((k) => k.startsWith(`g:${copyId}:${step.id}`));
+    expect(own(await activeProfile(page))).toEqual([`g:${copyId}:${step.id}:synth-items`]);
+
+    // Kept on reload.
+    await reload(page);
+    await expect(synths.first()).toBeChecked();
+
+    // Ticking the step shows every synth done; unticking one leaves the others done.
+    await stepTick.click();
+    await expect(stepTick).toBeChecked();
+    await expect(synths.nth(2)).toBeChecked();
+    await synths.nth(1).click();
+    await expect(stepTick).not.toBeChecked();
+    await expect(synths.nth(1)).not.toBeChecked();
+    await expect(synths.nth(0)).toBeChecked();
+    await expect(synths.nth(2)).toBeChecked();
+  });
+
   test("export and import round-trips; importing the same file again changes nothing", async ({
     page,
   }) => {
