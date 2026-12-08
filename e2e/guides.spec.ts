@@ -55,6 +55,13 @@ test.describe("guides, planner and editor", () => {
     await go(page, "/tools/planner");
     const startIn = page.getByLabel("Start in");
     const finishBy = page.getByLabel("Finish by");
+    // Grade Zero can't be reached before chapter 7: the earlier chapters can't be picked.
+    await targetPicker(page).selectOption({ label: "Grade Zero" });
+    await expect(finishBy).toHaveValue("7");
+    await expect(
+      finishBy.getByRole("option", { name: "Chapter 6 (too early for Grade Zero)" }),
+    ).toBeDisabled();
+    await targetPicker(page).selectOption({ label: "Smash Wrench" });
     await expect(startIn).toHaveValue("1");
     await finishBy.selectOption("7");
     await startIn.selectOption("5");
@@ -298,8 +305,8 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await targetPicker(page).selectOption({ label: "Supernova" });
     // A custom start point only offers weapons that can build up into the Supernova (guns).
     await page
-      .getByRole("region", { name: "Start point" })
-      .getByLabel("Choose the start point")
+      .getByRole("region", { name: "Start weapon" })
+      .getByLabel("Start from")
       .selectOption("custom");
     await expect(startPicker(page).getByRole("option", { name: "Steal Gun" })).toHaveCount(1);
     await expect(startPicker(page).getByRole("option", { name: "Grade Zero" })).toHaveCount(0);
@@ -310,7 +317,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   }) => {
     await go(page, "/tools/planner");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
-    const startSection = page.getByRole("region", { name: "Start point" });
+    const startSection = page.getByRole("region", { name: "Start weapon" });
     const targetSection = page.getByRole("region", { name: "Target weapon" });
     // Selecting a target prefills its maximum stats; Min goes back to the weapon's base stats.
     await expect(targetSection.getByLabel(/^Flame ≤/)).toHaveValue("60");
@@ -320,7 +327,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(targetSection.getByLabel(/^Flame ≤/)).toHaveValue("60");
 
     // Custom start weapon: a Battle Wrench that is already leveled and has a few stats.
-    await startSection.getByLabel("Choose the start point").selectOption("custom");
+    await startSection.getByLabel("Start from").selectOption("custom");
     await startSection.getByLabel("Level", { exact: true }).fill("3");
     await startSection.getByLabel("Attack", { exact: true }).fill("14");
     await startSection.getByLabel("Poison", { exact: true }).check();

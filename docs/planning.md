@@ -950,7 +950,8 @@ rules give and kept. A later run compares against them the same way.
 ABS, weighted by effort, within the gilda the story pays) or "Free build" (the cheapest build with
 what is sold by a chapter; only here "Optimise for" (ABS, gilda, steps) and a gilda budget). The
 chapters: "Start in" and "Finish by" when following the story (the content the plan may use is
-up to its finishing chapter), "Use what's available by" for a free build. Then the items to synth
+up to its finishing chapter), "Use what's available by" for a free build; a chapter before the
+target can be reached from the start weapon (`earliestChapter`) can't be picked. Then the items to synth
 (everyday, crystals, gems; gems make it a chapter 8 plan, both chapters included) and the search
 time (Quick 15 s, Thorough 30 s, Best 60 s, Excellent 120 s per route; twice that when following
 the story). It starts at chapter 2 or later (Conda's Goods).

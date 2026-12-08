@@ -149,8 +149,14 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   const [maxChapter, setMaxChapter] = useState(
     () => saved0?.maxChapter ?? defaultChapter(defaultStart(initialTarget), initialTarget),
   );
-  // The content the plan may use: with gems, chapter 8.
-  const chapter = gems ? GEMS_CHAPTER : maxChapter;
+  // The first chapter the target can be reached in from the start weapon (the optimal search starts
+  // from the line's first weapon at the latest): an earlier one can't be picked.
+  const minChapter = useMemo(
+    () => earliestChapter(customStart ? start.weaponId : defaultStart(targetId), targetId),
+    [customStart, start.weaponId, targetId],
+  );
+  // The content the plan may use: with gems, chapter 8; never before the target can be reached.
+  const chapter = gems ? GEMS_CHAPTER : Math.max(maxChapter, minChapter);
   const [budget, setBudget] = useState(saved0?.budget ?? "");
   // Switched off, the budget field keeps its number greyed out; only a switched-on budget is saved.
   const [budgetOn, setBudgetOn] = useState(!!saved0?.budget?.trim());
@@ -376,7 +382,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   const summary = [
     target.name,
     goalLabel,
-    customStart ? t("planner.startPoint.custom") : t("planner.startPoint.optimal"),
+    customStart ? t("planner.startPoint.customShort") : t("planner.startPoint.optimalShort"),
     story ? t("planner.mode.storyShort") : t(`planner.objShort.${objective}` as const),
     ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
     t(story ? "planner.finishByShort" : "planner.chapterShort", { n: chapter }),
@@ -391,8 +397,10 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
         onChange={(e) => setMaxChapter(Number(e.target.value))}
       >
         {CHAPTERS.map((n) => (
-          <option key={n} value={n}>
-            {t("planner.chapterOption", { n })}
+          <option key={n} value={n} disabled={n < minChapter}>
+            {n < minChapter
+              ? t("planner.chapterTooEarly", { n, weapon: target.name })
+              : t("planner.chapterOption", { n })}
           </option>
         ))}
       </select>
