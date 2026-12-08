@@ -602,13 +602,11 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
 });
 
 test.describe("several weapon plans together", () => {
-  test("plans are combined in the Planner and saved as a collection under My guides", async ({
+  test("plans are combined under Guides and saved as a collection under My guides", async ({
     page,
   }) => {
     const love = builtinPlan("love/balanced");
-    await go(page, "/tools/planner");
-    await page.getByRole("tab", { name: "Combine plans" }).click();
-    await expect(page).toHaveURL(/\/tools\/planner\/combine$/);
+    await go(page, "/guides/combine");
     await expect(page.getByText("Pick two or more weapon plans")).toBeVisible();
 
     // One row per final weapon with its plans as pills under the name; the search narrows the
@@ -751,8 +749,8 @@ test.describe("several weapon plans together", () => {
     expect(ticks).toHaveLength(1);
     expect(ticks[0].startsWith(`g:${loveAgain.id}:`)).toBe(true);
 
-    // The Combine tab lists it, to edit from there: it opens with what it was saved with.
-    await go(page, "/tools/planner/combine");
+    // Combine plans lists it, to edit from there: it opens with what it was saved with.
+    await go(page, "/guides/combine");
     await page.getByRole("button", { name: "Edit My two weapons" }).click();
     await expect(page).toHaveURL(/replace=.*buffer=100/);
     await expect(page.getByLabel("Grinding I accept per chapter")).toHaveValue("100");

@@ -24,6 +24,7 @@ import { isStepDone } from "@/lib/guide/progress";
 import { titleWith, type Guide, type Step } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { getWeapon } from "@/lib/planner/sources";
+import { COMBINE_PATH } from "@/lib/guide/paths";
 import { saveCollection } from "@/lib/store";
 import { useQueryChoice, useQueryText } from "@/lib/url";
 import { num } from "@/lib/format";
@@ -279,8 +280,6 @@ export function CombineSection() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <p className="text-muted-foreground text-sm">{t("combined.intro")}</p>
-
       {saved.length > 0 && (
         <section aria-labelledby="combine-saved" className="flex flex-col gap-2">
           <h2 id="combine-saved" className={heading}>
@@ -318,7 +317,7 @@ export function CombineSection() {
             <p className="text-sm">
               {t("combined.editing", { name: replaced.name })}{" "}
               <a
-                href={withBase("/tools/planner/combine")}
+                href={withBase(COMBINE_PATH)}
                 className="font-semibold whitespace-nowrap underline"
               >
                 {t("combined.new")} →

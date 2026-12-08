@@ -35,7 +35,7 @@ const pages = [
   "/settings",
   "/about",
   "/help",
-  "/tools/planner/combine",
+  "/guides/combine",
 ];
 
 test.describe("phone layout", () => {

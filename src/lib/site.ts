@@ -20,6 +20,8 @@ export const NOINDEX = [
   `${GAME_PATH}/guides/view`,
   // The guide editor's old address, which sends the browser on to /guides/edit.
   `${GAME_PATH}/tools/planner/editor`,
+  // Combine plans' old address, which sends the browser on to /guides/combine.
+  `${GAME_PATH}/tools/planner/combine`,
   "/moving",
   "/404",
 ];

@@ -4,8 +4,7 @@ import { guide as guideSchema, type Guide } from "./types";
 /** The guide open in the guide editor. */
 export const $draft = atom<{ guide: Guide; persisted: boolean } | null>(null);
 
-/** The editor's address: `?new` shows the creation form, `?edit=<id>` opens a guide. */
-export const EDITOR_PATH = "/guides/edit";
+export { EDITOR_PATH } from "./paths";
 
 const HANDOVER_KEY = "dcc:editor-draft";
 

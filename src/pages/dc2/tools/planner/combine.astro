@@ -1,16 +1,11 @@
 ---
-// The planner's Combine tab (PlannerPage reads the tab from the path).
-import Layout from "@/layouts/Layout.astro";
-import PageAbout from "@/components/seo/PageAbout.astro";
-import { PageHeader } from "@/components/PageHeader";
-import { PlannerPage } from "@/components/planner/PlannerPage";
+// Combine plans was a tab of the planner; it is under Guides now (/guides/combine). Links to the
+// old address (?plans=, ?replace=, saved ones on dashboards) still lead there, query and all.
+import Redirect from "@/components/Redirect.astro";
 import { useTranslations } from "@/i18n";
+import { COMBINE_PATH } from "@/lib/guide/paths";
 
 const t = useTranslations();
 ---
 
-<Layout title={t("seo.title.combine")} description={t("seo.combine")}>
-  <PageHeader title={t("seo.title.planner")} />
-  <PlannerPage client:only="react" />
-  <PageAbout heading={t("about.combine.heading")} paragraphs={[t("about.combine.p1")]} links={[{ label: t("about.links.guides"), href: "/guides" }]} />
-</Layout>
+<Redirect to={COMBINE_PATH} title={t("nav.combine")} />

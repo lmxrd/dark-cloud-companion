@@ -7,6 +7,10 @@ const t = useTranslations();
 describe("crumbsFor", () => {
   it("names the dashboard", () => {
     expect(crumbsFor(t, "/")).toEqual([{ label: "Dashboard" }]);
+    expect(crumbsFor(t, "/guides/combine/")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "Combine plans" },
+    ]);
   });
 
   it("puts the database before its lists", () => {
@@ -79,11 +83,14 @@ describe("mainNav", () => {
       "/tools/shopping",
       "/tools/spheres",
     ]);
-    for (const path of ["/tools", "/tools/planner", "/tools/planner/combine", "/tools/spheres"])
+    for (const path of ["/tools", "/tools/planner", "/tools/spheres"])
       expect(isSectionActive(tools, path)).toBe(true);
     // The guide editor is under Guides.
     expect(isSectionActive(guides, "/guides/edit")).toBe(true);
     expect(isSectionActive(tools, "/guides/edit")).toBe(false);
+    // So is combining plans.
+    expect(isSectionActive(guides, "/guides/combine")).toBe(true);
+    expect(isSectionActive(tools, "/guides/combine")).toBe(false);
   });
 
   it("marks the database active on its home and every page under it", () => {

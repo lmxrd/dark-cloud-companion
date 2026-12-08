@@ -4,6 +4,7 @@
 // quick calculation over the plans as they are, not a new solve: steps stay in their plan's order,
 // one that doesn't fit yet waits for a later chapter, and a work step that only fits in part is
 // split, so the weapon still gets somewhere in the chapter.
+import { COMBINE_PATH } from "./paths";
 import { storyTotals } from "@/lib/planner/story";
 import { unfilled } from "@/lib/planner/simulate";
 import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
@@ -649,7 +650,7 @@ type CollectionFit = NonNullable<NonNullable<Guide["collection"]>["fit"]>;
  */
 export function editCombinedHref(guides: Guide[]): string {
   const collection = guides[0]?.collection;
-  if (!collection) return "/tools/planner/combine";
+  if (!collection) return COMBINE_PATH;
   const fit = collection.fit;
   const percent = Math.round((fit?.buffer ?? DEFAULT_BUFFER) * 100);
   const query = [
@@ -658,7 +659,7 @@ export function editCombinedHref(guides: Guide[]): string {
     ...(percent !== Math.round(DEFAULT_BUFFER * 100) ? [`buffer=${percent}`] : []),
     ...(fit && !fit.ahead ? ["ahead=off"] : []),
   ];
-  return `/tools/planner/combine?${query.join("&")}`;
+  return `${COMBINE_PATH}?${query.join("&")}`;
 }
 
 /** A plan's own note on grinding ("Grind about 454 ABS more than the story gives by this point."). */

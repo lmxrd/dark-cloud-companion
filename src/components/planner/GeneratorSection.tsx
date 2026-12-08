@@ -424,10 +424,7 @@ export function GeneratorSection() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="text-muted-foreground flex flex-col gap-1 text-sm">
-        <p>{t("planner.intro")}</p>
-        <p>{t("planner.intro2")}</p>
-      </div>
+      <p className="text-muted-foreground text-sm">{t("planner.intro2")}</p>
 
       {/* The target across the page (its stats and abilities side by side where there is room),
           the start weapon and the options beside each other under it. */}

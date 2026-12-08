@@ -1,3 +1,4 @@
+import { COMBINE_PATH } from "@/lib/guide/paths";
 import { useMemo } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
@@ -48,7 +49,7 @@ export function PlansLoad({ guides }: { guides: Guide[] }) {
       {plans.length > 1 && (
         <p className="text-sm">
           <a
-            href={withBase(`/tools/planner/combine?plans=${plans.map((g) => g.id).join(",")}`)}
+            href={withBase(`${COMBINE_PATH}?plans=${plans.map((g) => g.id).join(",")}`)}
             className="font-semibold underline"
           >
             {t("combined.open")} →

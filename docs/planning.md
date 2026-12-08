@@ -683,7 +683,7 @@ next to what the story has paid by then (`plansLoad` in `src/lib/guide/load.ts`,
 club) come to 385% of the story's ABS and 451% of its gilda by chapter 2, 126–163% in chapters
 3–6 and 112% and 144% by chapter 7.
 
-**Combining plans** (the Planner's Combine tab, `/tools/planner/combine`; `combinePlans` in
+**Combining plans** (Combine plans under Guides, `/guides/combine`; `combinePlans` in
 `src/lib/guide/combined.ts`) fits two or more weapon plans together, the user's own or built-in
 ones (picked into a list; the same plan may be in it more than once). It is a quick calculation
 over the plans as they are, not a solve. Chapter by chapter, what the story has paid plus the
@@ -704,7 +704,7 @@ part that waited and the step after it on the same weapon) is marked with the ea
 over" (on unless the URL has `?ahead=off`; an experiment), which turns on the two things described
 here and further down: levelling ahead (`levelAhead`) with the ABS no step used, and side weapons
 made ahead (`makeAhead`) with what is left when no step fits. They were two switches at first, but
-both answer the same question for the player, so the tab asks it once; `combinePlans` still takes
+both answer the same question for the player, so the page asks it once; `combinePlans` still takes
 them one by one.
 
 **Levelling ahead** (`levelAhead`) is a second pass over the fitted plans.
@@ -727,7 +727,7 @@ Saving makes a copy of each plan with its steps (split ones too) in those chapte
 collection (`collection` on a guide): My guides lists a collection as one group with one switch.
 A copy of one of the user's own plans takes over its step ticks and its place on the dashboard
 (the plan it was made from is switched off, not deleted). A saved combined plan can be edited:
-"Edit combined plan" in its menu, or its row under "Your combined plans" on the tab, opens the tab
+"Edit combined plan" in its menu, or its row under "Your combined plans" on the page, opens the page
 with the collection's plans and the fit it was saved with (`collection.fit`: the grinding and the
 switch; `editCombinedHref`), plans can be added or taken out, and saving puts the new
 copies in its place, in the same collection, ticks kept. A step that was moved to a later chapter
