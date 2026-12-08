@@ -47,12 +47,6 @@ export function AbilityPicker({
   onChange: (a: AbilityId[]) => void;
 }) {
   const t = useTranslations();
-  const has = (a: AbilityId) => abilities.includes(a);
-  const setPair = (pair: [AbilityId, AbilityId], pick: AbilityId | null) =>
-    onChange([...abilities.filter((a) => !pair.includes(a)), ...(pick ? [pick] : [])]);
-  const toggle = (a: AbilityId, on: boolean) =>
-    onChange(on ? [...abilities, a] : abilities.filter((x) => x !== a));
-
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="sr-only">{t("planner.wantAbilities")}</legend>
@@ -74,10 +68,44 @@ export function AbilityPicker({
           </Button>
         </div>
       </div>
+      <AbilityTiles
+        id="target"
+        abilities={abilities}
+        onChange={onChange}
+        singlesLabel={t("planner.abilitiesAlso")}
+      />
+      <p className="text-muted-foreground text-xs">{t("planner.abilitiesHint")}</p>
+    </fieldset>
+  );
+}
+
+/**
+ * The abilities as tiles: each opposing pair a three-way switch (left, none, right), the standalone
+ * abilities four toggle tiles. `id` keeps the radio groups of two pickers on one page apart.
+ */
+export function AbilityTiles({
+  id,
+  abilities,
+  onChange,
+  singlesLabel,
+}: {
+  id: string;
+  abilities: AbilityId[];
+  onChange: (a: AbilityId[]) => void;
+  singlesLabel?: string;
+}) {
+  const t = useTranslations();
+  const has = (a: AbilityId) => abilities.includes(a);
+  const setPair = (pair: [AbilityId, AbilityId], pick: AbilityId | null) =>
+    onChange([...abilities.filter((a) => !pair.includes(a)), ...(pick ? [pick] : [])]);
+  const toggle = (a: AbilityId, on: boolean) =>
+    onChange(on ? [...abilities, a] : abilities.filter((x) => x !== a));
+  return (
+    <>
       <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
         {PAIRS.map((pair) => {
           const [left, right] = pair;
-          const name = `ability-${left}-${right}`;
+          const name = `${id}-ability-${left}-${right}`;
           const options: { value: AbilityId | null; label: string; aria?: string }[] = [
             { value: left, label: t(`ability.${left}` as const) },
             {
@@ -125,7 +153,7 @@ export function AbilityPicker({
           );
         })}
       </div>
-      <span className="text-muted-foreground mt-1 text-xs">{t("planner.abilitiesAlso")}</span>
+      {singlesLabel && <span className="text-muted-foreground mt-1 text-xs">{singlesLabel}</span>}
       <div className="grid grid-cols-4 gap-1.5">
         {SINGLES.map((a) => (
           <label
@@ -143,8 +171,7 @@ export function AbilityPicker({
           </label>
         ))}
       </div>
-      <p className="text-muted-foreground text-xs">{t("planner.abilitiesHint")}</p>
-    </fieldset>
+    </>
   );
 }
 
