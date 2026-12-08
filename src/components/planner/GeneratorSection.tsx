@@ -152,6 +152,9 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   // The content the plan may use: with gems, chapter 8.
   const chapter = gems ? GEMS_CHAPTER : maxChapter;
   const [budget, setBudget] = useState(saved0?.budget ?? "");
+  // Switched off, the budget field keeps its number greyed out; only a switched-on budget is saved.
+  const [budgetOn, setBudgetOn] = useState(!!saved0?.budget?.trim());
+  const gildaCap = !story && budgetOn && budget.trim() ? Math.max(0, Number(budget)) : undefined;
   // Following the story, ABS and gilda are weighed by the effort of earning them and the story pays
   // its own gilda: "Optimise for" and the budget are for a free build only.
   const goalObjective: Objective = story ? "abs" : objective;
@@ -176,7 +179,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       targetId,
       objective,
       maxChapter,
-      budget,
+      budget: budgetOn ? budget : "",
       abilities,
       abilitySource,
       itemSets,
@@ -193,6 +196,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     objective,
     maxChapter,
     budget,
+    budgetOn,
     abilities,
     abilitySource,
     itemSets,
@@ -301,7 +305,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
           goal: { kind: "stats", stats: endStats, level: endLevel },
           maxChapter: chapter,
           spBonus: support ? 1 : 0,
-          maxGilda: !story && budget.trim() ? Math.max(0, Number(budget)) : undefined,
+          maxGilda: gildaCap,
           abilities,
           abilitySource,
           itemSets,
@@ -602,17 +606,22 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
                     ))}
                   </select>
                 </Label>
-                <Label className="flex flex-col items-start gap-1">
-                  {t("planner.budget")}
+                <div className="flex flex-col gap-1.5">
+                  <Label className="flex items-center gap-2 text-sm">
+                    <Switch checked={budgetOn} onCheckedChange={setBudgetOn} />
+                    {t("planner.budget")}
+                  </Label>
                   <Input
                     type="number"
                     inputMode="numeric"
                     min={0}
+                    aria-label={t("planner.budgetAmount")}
                     placeholder={t("planner.budgetPlaceholder")}
+                    disabled={!budgetOn}
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
                   />
-                </Label>
+                </div>
               </>
             )}
             <Label className="flex w-full flex-col items-start gap-1">

@@ -567,8 +567,9 @@ export const en = {
     "Not added because no side weapon or coin for it is available yet: {list}.",
   "planner.statsShort":
     "This plan ends a little short of the target in: {list}. No plan was found that reaches it fully.",
-  "planner.budget": "Gilda budget (optional)",
-  "planner.budgetPlaceholder": "No limit",
+  "planner.budget": "Limit the gilda",
+  "planner.budgetAmount": "Most gilda to spend",
+  "planner.budgetPlaceholder": "Gilda",
   "planner.mode": "How to plan",
   "planner.mode.story": "Follow the story",
   "planner.mode.storyShort": "following the story",
