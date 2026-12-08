@@ -945,13 +945,17 @@ rules give and kept. A later run compares against them the same way.
 ## The planner page
 
 `/tools/planner` runs the same planner in a worker: target and start, required stats, abilities
-(with a help popup), the items to synth (everyday, crystals, gems; gems make it a chapter 8 plan,
-"Start the plan in" included), solve time (Quick 15 s,
-Thorough 30 s, Best 60 s, Excellent 120 s per route; twice that when following the story), and
-"Follow the story" (the story rules, at least +4 before each build-up). It starts at chapter 2 or
-later (Conda's Goods).
+(with a help popup), then the options. "How to plan" comes first, as it decides what the rest mean:
+"Follow the story" (the default; the story rules, at least +4 before each build-up: always least
+ABS, weighted by effort, within the gilda the story pays) or "Free build" (the cheapest build with
+what is sold by a chapter; only here "Optimise for" (ABS, gilda, steps) and a gilda budget). The
+chapters: "Start in" and "Finish by" when following the story (the content the plan may use is
+up to its finishing chapter), "Use what's available by" for a free build. Then the items to synth
+(everyday, crystals, gems; gems make it a chapter 8 plan, both chapters included) and the search
+time (Quick 15 s, Thorough 30 s, Best 60 s, Excellent 120 s per route; twice that when following
+the story). It starts at chapter 2 or later (Conda's Goods).
 
-**A plan from a later chapter.** With "Follow the story", "Start the plan in" makes a plan for a
+**A plan from a later chapter.** With "Follow the story", "Start in" makes a plan for a
 weapon taken up part-way through the game (`ProgressionOptions.fromChapter`). Nothing is placed
 before that chapter, the start weapon may be bought or invented as late as that, and the plan has
 only what the story pays from that chapter on, with the 30% grinding on that: what the story paid

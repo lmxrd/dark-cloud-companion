@@ -18,6 +18,7 @@ test.describe("guides, planner and editor", () => {
   test("generate a weapon build, save it as a guide and see it in My guides", async ({ page }) => {
     await go(page, "/tools/planner");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
+    await page.getByRole("button", { name: "Free build" }).click();
     await page.getByRole("button", { name: "Generate plan" }).click();
     await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
     // With maxed target specs, building up the whole line from the root is still the cheapest
@@ -37,28 +38,40 @@ test.describe("guides, planner and editor", () => {
   test("the planner remembers its inputs", async ({ page }) => {
     await go(page, "/tools/planner");
     await targetPicker(page).selectOption({ label: "LEGEND" });
+    // Following the story is the default; "Optimise for" is for a free build only.
+    await expect(page.getByLabel("Optimise for")).toHaveCount(0);
+    await page.getByRole("button", { name: "Free build" }).click();
     await page.getByLabel("Optimise for").selectOption("gilda");
     await reload(page);
     await expect(targetPicker(page)).toHaveValue("legend");
+    await expect(page.getByRole("button", { name: "Free build" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await expect(page.getByLabel("Optimise for")).toHaveValue("gilda");
   });
 
-  test("a story plan can start in a later chapter, no later than its content", async ({ page }) => {
+  test("a story plan can start in a later chapter, no later than it finishes", async ({ page }) => {
     await go(page, "/tools/planner");
-    const startIn = page.getByLabel("Start the plan in");
-    await expect(startIn).toHaveCount(0);
-    await page.getByRole("switch", { name: /Follow the story/ }).click();
+    const startIn = page.getByLabel("Start in");
+    const finishBy = page.getByLabel("Finish by");
     await expect(startIn).toHaveValue("1");
-    await page.getByLabel("Content available up to").selectOption("7");
+    await finishBy.selectOption("7");
     await startIn.selectOption("5");
-    await expect(page.getByText(/· from chapter 5$/)).toBeVisible();
+    await expect(page.getByText(/· from chapter 5 · finished by chapter 7$/)).toBeVisible();
     await expect.poll(async () => (await activeProfile(page)).planner.fromChapter).toBe(5);
     await reload(page);
-    await expect(page.getByLabel("Start the plan in")).toHaveValue("5");
-    // With content up to chapter 3 only, the plan starts there at the latest.
-    await page.getByLabel("Content available up to").selectOption("3");
-    await expect(page.getByLabel("Start the plan in")).toHaveValue("3");
-    await expect(page.getByLabel("Start the plan in").getByRole("option")).toHaveCount(3);
+    await expect(page.getByLabel("Start in")).toHaveValue("5");
+    // Finishing by chapter 3, the plan starts there at the latest.
+    await page.getByLabel("Finish by").selectOption("3");
+    await expect(page.getByLabel("Start in")).toHaveValue("3");
+    await expect(page.getByLabel("Start in").getByRole("option")).toHaveCount(3);
+    // A free build has no start chapter, only the content it may use; gems make it chapter 8.
+    await page.getByRole("button", { name: "Free build" }).click();
+    await expect(page.getByLabel("Start in")).toHaveCount(0);
+    await page.getByRole("checkbox", { name: /^Gems/ }).click();
+    await expect(page.getByLabel("Use what's available by")).toHaveValue("8");
+    await expect(page.getByLabel("Use what's available by")).toBeDisabled();
   });
 
   test("create a guide by hand: text step, checklist items and a referenced collectable", async ({
@@ -316,6 +329,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await targetSection.getByRole("button", { name: "Min", exact: true }).click();
     await targetSection.getByLabel(/^Flame ≤/).fill("30");
     await targetSection.getByLabel("Dark", { exact: true }).check();
+    await page.getByRole("button", { name: "Free build" }).click();
     await page.getByRole("button", { name: "Generate plan" }).click();
     await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
 

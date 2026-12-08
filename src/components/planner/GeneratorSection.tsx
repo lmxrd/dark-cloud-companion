@@ -1,5 +1,6 @@
 import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { useEffect, useMemo, useState } from "react";
+import { cn } from "cn";
 import { withBase } from "@/lib/base";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -61,6 +62,8 @@ const isZero = (s: Stats) => STAT_KEYS.every((k) => s[k] === 0);
  * chapter 2, when Conda's Goods opens (the everyday items for most stats are sold there).
  */
 const defaultChapter = (start: string, id: string) => Math.max(2, earliestChapter(start, id));
+
+const CHAPTERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
 type SolveTime = "quick" | "thorough" | "best" | "excellent";
 /**
@@ -132,7 +135,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       return next.length ? ITEM_SETS.filter((x) => next.includes(x)) : cur;
     });
   const [solveTime, setSolveTime] = useState<SolveTime>(saved0?.solveTime ?? "quick");
-  const [story, setStory] = useState(saved0?.story ?? false);
+  // Following the story is the default: it is how the built-in plans work.
+  const [story, setStory] = useState(saved0?.story ?? true);
   const [fromChapter, setFromChapter] = useState(saved0?.fromChapter ?? 1);
   const [customStart, setCustomStart] = useState(saved0?.customStart ?? false);
   const [start, setStart] = useState<WeaponState>(() =>
@@ -148,6 +152,9 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   // The content the plan may use: with gems, chapter 8.
   const chapter = gems ? GEMS_CHAPTER : maxChapter;
   const [budget, setBudget] = useState(saved0?.budget ?? "");
+  // Following the story, ABS and gilda are weighed by the effort of earning them and the story pays
+  // its own gilda: "Optimise for" and the budget are for a free build only.
+  const goalObjective: Objective = story ? "abs" : objective;
   const [progress, setProgress] = useState<PlanProgress | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
@@ -290,11 +297,11 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
           // cheapest start; a custom start is used exactly as given.
           optimalStart: !customStart,
           targetId,
-          objective,
+          objective: goalObjective,
           goal: { kind: "stats", stats: endStats, level: endLevel },
           maxChapter: chapter,
           spBonus: support ? 1 : 0,
-          maxGilda: budget.trim() ? Math.max(0, Number(budget)) : undefined,
+          maxGilda: !story && budget.trim() ? Math.max(0, Number(budget)) : undefined,
           abilities,
           abilitySource,
           itemSets,
@@ -328,14 +335,17 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   /** The generated build as a guide. */
   const draft = useMemo(() => {
     if (result?.status !== "ok" || !used) return null;
-    const title = `${target.name} — ${t(`planner.obj.${objective}` as const)}`;
+    const kind = result.stageChapters
+      ? t("planner.mode.story")
+      : t(`planner.obj.${goalObjective}` as const);
+    const title = `${target.name} — ${kind}`;
     return planResultToGuide({
       title,
       description: [
-        t(`planner.obj.${objective}` as const),
+        kind,
         used.goalLabel,
-        t("planner.chapterOption", { n: chapter }),
         ...(used.fromChapter > 1 ? [t("planner.fromChapterShort", { n: used.fromChapter })] : []),
+        t(result.stageChapters ? "planner.finishByShort" : "planner.chapterShort", { n: chapter }),
       ].join(" · "),
       result,
       start: used.start,
@@ -363,10 +373,27 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     target.name,
     goalLabel,
     customStart ? t("planner.startPoint.custom") : t("planner.startPoint.optimal"),
-    t(`planner.objShort.${objective}` as const),
-    t("planner.chapterOption", { n: chapter }),
+    story ? t("planner.mode.storyShort") : t(`planner.objShort.${objective}` as const),
     ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
+    t(story ? "planner.finishByShort" : "planner.chapterShort", { n: chapter }),
   ].join(" · ");
+  const chapterSelect = (label: string) => (
+    <Label className="flex flex-col items-start gap-1">
+      {label}
+      <select
+        className={selectClass}
+        value={chapter}
+        disabled={gems}
+        onChange={(e) => setMaxChapter(Number(e.target.value))}
+      >
+        {CHAPTERS.map((n) => (
+          <option key={n} value={n}>
+            {t("planner.chapterOption", { n })}
+          </option>
+        ))}
+      </select>
+    </Label>
+  );
   const panel = "bg-card flex min-w-0 flex-col gap-4 rounded-xl border-2 p-4";
 
   return (
@@ -471,46 +498,70 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
             <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.optionsSection")}
             </h2>
-            <Label className="flex flex-col items-start gap-1">
-              {t("planner.objective")}
-              <select
-                className={selectClass}
-                value={objective}
-                onChange={(e) => setObjective(e.target.value as Objective)}
+            <div className="flex flex-col gap-1.5">
+              <span id="planner-mode" className="text-sm font-medium">
+                {t("planner.mode")}
+              </span>
+              <div
+                role="group"
+                aria-labelledby="planner-mode"
+                className="bg-muted/60 flex rounded-lg border-2 p-0.5"
               >
-                {(["abs", "gilda", "steps"] as const).map((o) => (
-                  <option key={o} value={o}>
-                    {t(`planner.obj.${o}` as const)}
-                  </option>
+                {([true, false] as const).map((on) => (
+                  <button
+                    key={String(on)}
+                    type="button"
+                    aria-pressed={story === on}
+                    onClick={() => setStory(on)}
+                    className={cn(
+                      "flex-1 rounded-[5px] border-2 px-3 py-1.5 text-sm font-semibold",
+                      story === on
+                        ? "bg-card shadow-sticker-sm"
+                        : "text-muted-foreground border-transparent",
+                    )}
+                  >
+                    {t(on ? "planner.mode.story" : "planner.mode.free")}
+                  </button>
                 ))}
-              </select>
-            </Label>
-            <Label className="flex flex-col items-start gap-1">
-              {t("planner.chapter")}
-              <select
-                className={selectClass}
-                value={chapter}
-                disabled={gems}
-                onChange={(e) => setMaxChapter(Number(e.target.value))}
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <option key={n} value={n}>
-                    {t("planner.chapterOption", { n })}
-                  </option>
-                ))}
-              </select>
-            </Label>
-            <Label className="flex flex-col items-start gap-1">
-              {t("planner.budget")}
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={0}
-                placeholder={t("planner.budgetPlaceholder")}
-                value={budget}
-                onChange={(e) => setBudget(e.target.value)}
-              />
-            </Label>
+              </div>
+              <span className="text-muted-foreground text-xs">
+                {t(story ? "planner.mode.storyHint" : "planner.mode.freeHint")}
+              </span>
+            </div>
+            {story ? (
+              <div className="flex flex-col gap-1.5">
+                <div className="grid grid-cols-2 gap-3">
+                  <Label className="flex flex-col items-start gap-1">
+                    {t("planner.fromChapter")}
+                    <select
+                      className={selectClass}
+                      value={startIn}
+                      disabled={gems}
+                      onChange={(e) => setFromChapter(Number(e.target.value))}
+                    >
+                      {CHAPTERS.filter((n) => n <= chapter).map((n) => (
+                        <option key={n} value={n}>
+                          {n === 1
+                            ? t("planner.fromChapter.start")
+                            : t("planner.chapterOption", { n })}
+                        </option>
+                      ))}
+                    </select>
+                  </Label>
+                  {chapterSelect(t("planner.finishBy"))}
+                </div>
+                <span className="text-muted-foreground text-xs">
+                  {gems ? t("planner.gemsChapter") : t("planner.chaptersHint")}
+                </span>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                {chapterSelect(t("planner.chapter"))}
+                {gems && (
+                  <span className="text-muted-foreground text-xs">{t("planner.gemsChapter")}</span>
+                )}
+              </div>
+            )}
             <fieldset className="flex w-full flex-col gap-2">
               <legend className="mb-1 text-sm font-medium">{t("planner.items")}</legend>
               {ITEM_SETS.map((set) => (
@@ -535,38 +586,34 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
                 </p>
               )}
             </fieldset>
-            <Label className="flex items-start gap-2 text-sm">
-              <Switch checked={story} onCheckedChange={setStory} />
-              <span className="flex flex-col gap-0.5">
-                {t("planner.story")}
-                <span className="text-muted-foreground text-xs font-normal">
-                  {t("planner.storyHint")}
-                </span>
-              </span>
-            </Label>
-            {story && (
-              <Label className="flex w-full flex-col items-start gap-1">
-                {t("planner.fromChapter")}
-                <select
-                  className={selectClass}
-                  value={startIn}
-                  disabled={gems}
-                  onChange={(e) => setFromChapter(Number(e.target.value))}
-                >
-                  {[1, 2, 3, 4, 5, 6, 7, 8]
-                    .filter((n) => n <= chapter)
-                    .map((n) => (
-                      <option key={n} value={n}>
-                        {n === 1
-                          ? t("planner.fromChapter.start")
-                          : t("planner.chapterOption", { n })}
+            {!story && (
+              <>
+                <Label className="flex flex-col items-start gap-1">
+                  {t("planner.objective")}
+                  <select
+                    className={selectClass}
+                    value={objective}
+                    onChange={(e) => setObjective(e.target.value as Objective)}
+                  >
+                    {(["abs", "gilda", "steps"] as const).map((o) => (
+                      <option key={o} value={o}>
+                        {t(`planner.obj.${o}` as const)}
                       </option>
                     ))}
-                </select>
-                <span className="text-muted-foreground text-xs font-normal">
-                  {t("planner.fromChapterHint")}
-                </span>
-              </Label>
+                  </select>
+                </Label>
+                <Label className="flex flex-col items-start gap-1">
+                  {t("planner.budget")}
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    placeholder={t("planner.budgetPlaceholder")}
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                  />
+                </Label>
+              </>
             )}
             <Label className="flex w-full flex-col items-start gap-1">
               {t("planner.solveTime")}

@@ -48,6 +48,7 @@ test("the planner still runs offline (solver bundled)", async ({ page, context }
   await reload(page);
   await targetPicker(page).selectOption({ label: "Drill Wrench" });
   await page.getByRole("button", { name: "Min", exact: true }).click();
+  await page.getByRole("button", { name: "Free build" }).click();
   await page.getByRole("button", { name: "Generate plan" }).click();
   await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
 });

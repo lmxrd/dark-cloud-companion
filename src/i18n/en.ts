@@ -535,7 +535,7 @@ export const en = {
   "planner.intro":
     "Pick a target weapon and where you are now. The planner works out the whole build at once: the weapons to build up through, how far to level each one, and which side weapons and items to synth, for the least ABS, gilda or steps.",
   "planner.intro2":
-    "It searches through a very large number of combinations, in your browser, so a plan can take from a few seconds to several minutes, and with a short solve time it may find none. The built-in plans in Guides are made the same way, solved for much longer.",
+    "It searches through a very large number of combinations, in your browser, so a plan can take from a few seconds to several minutes, and with a short search time it may find none. The built-in plans in Guides are made the same way, solved for much longer.",
   "planner.target": "Target weapon",
   "planner.objective": "Optimise for",
   "planner.obj.abs": "Least ABS",
@@ -543,7 +543,13 @@ export const en = {
   "planner.obj.steps": "Fewest steps",
   "planner.goal.reach": "Just build up to the target",
   "planner.goal.max": "Maxed stats",
-  "planner.chapter": "Content available up to",
+  "planner.chapter": "Use what's available by",
+  "planner.chapterShort": "by chapter {n}",
+  "planner.finishBy": "Finish by",
+  "planner.finishByShort": "finished by chapter {n}",
+  "planner.chaptersHint":
+    "Start later for a weapon you take up part-way through the game: nothing is planned before then, and the plan only counts on the ABS and gilda the story gives from then on.",
+  "planner.gemsChapter": "Gems are sold from chapter 8, so this is a chapter 8 plan.",
   "planner.chapterOption": "Chapter {n}",
   "planner.support":
     "Support ally bonus (+1 SP per level: Cedric for wrenches, Milane for swords, Gerald for guns)",
@@ -563,15 +569,18 @@ export const en = {
     "This plan ends a little short of the target in: {list}. No plan was found that reaches it fully.",
   "planner.budget": "Gilda budget (optional)",
   "planner.budgetPlaceholder": "No limit",
-  "planner.story": "Follow the story",
-  "planner.storyHint":
+  "planner.mode": "How to plan",
+  "planner.mode.story": "Follow the story",
+  "planner.mode.storyShort": "following the story",
+  "planner.mode.storyHint":
     "Like the built-in guides: each step in the earliest chapter it can be done, within the ABS and gilda the story has given by then, with spheres instead of over-levelling.",
-  "planner.fromChapter": "Start the plan in",
+  "planner.mode.free": "Free build",
+  "planner.mode.freeHint":
+    "The cheapest way to the weapon with everything sold by the chapter you pick, whenever you get it: no chapter for each step, and no story limit on ABS or gilda.",
+  "planner.fromChapter": "Start in",
   "planner.fromChapter.start": "The beginning",
-  "planner.fromChapterHint":
-    "For a weapon you start on part-way through the game: nothing is planned before that chapter, and the plan only counts on the ABS and gilda the story gives from then on.",
   "planner.fromChapterShort": "from chapter {n}",
-  "planner.solveTime": "Solve time",
+  "planner.solveTime": "Search time",
   "planner.solveTime.quick": "Quick ({n} s per route)",
   "planner.solveTime.thorough": "Thorough ({n} s per route)",
   "planner.solveTime.best": "Best ({n} s per route: can take several minutes)",
@@ -586,7 +595,7 @@ export const en = {
   "planner.items.gemsHint":
     "Up to +15 to several stats for 10,000 gilda or more, sold from chapter 8: a plan with gems is a chapter 8 plan.",
   "planner.items.slow":
-    "More items make the search much larger: a solve takes longer and may end without a plan. If it does, try a longer solve time.",
+    "More items make the search much larger: a solve takes longer and may end without a plan. If it does, try a longer search time.",
   "planner.specs.reset": "Reset to a fresh weapon",
   "planner.specs.min": "Min",
   "planner.specs.max": "Max",
@@ -616,7 +625,7 @@ export const en = {
   "planner.cancel": "Cancel",
   "planner.noPath": "No build-up path to that weapon with the content available by that chapter.",
   "planner.infeasible":
-    "No valid plan found with the available content. Try a later chapter, allow crystals, a longer solve time, or relax the goal.",
+    "No valid plan found with the available content. Try a later chapter, a longer search time, or relax the goal.",
   "planner.error": "The planner failed: {message}",
   "planner.workerFailed":
     "the planner couldn't start (a file may be missing offline). Check your connection and try again.",
@@ -1013,7 +1022,7 @@ export const en = {
   "help.own.plannerLabel": "The Planner",
   "help.own.editorLabel": "The editor",
   "help.own.planner":
-    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. Tick the items it may synth: everyday items, crystals or gems (more items make a solve slower). With Follow the story, each step is placed in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter the plan starts in, and it counts only on what the story gives from then on. Save as guide puts the result under My guides.",
+    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. Tick the items it may synth: everyday items, crystals or gems (more items make a search slower). Follow the story, the default, places each step in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Free build finds the cheapest build with what is sold by a chapter, for the least ABS, gilda or steps. Save as guide puts the result under My guides.",
   "help.own.editor":
     "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it.",
   "help.own.sharing":
