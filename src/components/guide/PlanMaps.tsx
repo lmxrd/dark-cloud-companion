@@ -126,12 +126,12 @@ export function PlanStepMap({
                               aria-hidden
                               className="block h-[7px] rounded-full border"
                               style={{
-                                background: `linear-gradient(90deg, var(--secondary) ${(100 * a) / m}%, var(--accent) ${(100 * a) / m}% ${(100 * b) / m}%, transparent ${(100 * b) / m}%)`,
+                                background: `linear-gradient(90deg, var(--primary) ${(100 * a) / m}%, var(--gain) ${(100 * a) / m}% ${(100 * b) / m}%, var(--muted) ${(100 * b) / m}%)`,
                               }}
                             />
                           </td>
                           <td className={cn("w-7 text-right", b > a && "font-extrabold")}>{b}</td>
-                          <td className="text-muted-foreground w-8 text-right text-[10px]">
+                          <td className="text-gain w-8 text-right text-[10px] font-semibold">
                             {b > a ? `+${b - a}` : ""}
                           </td>
                         </tr>
