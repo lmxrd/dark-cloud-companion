@@ -6,23 +6,28 @@ import { chapterById } from "@/lib/data";
 import { dbHref } from "@/lib/db/routes";
 import { num } from "@/lib/format";
 import type { DerivedBuild } from "@/lib/guide/derive";
-import { planUse } from "@/lib/guide/summary";
+import { planUse, type ChapterUse } from "@/lib/guide/summary";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 
-/** Items as "Name ×n" links, separated by commas. */
-function ItemList({ items }: { items: [string, number][] }) {
+/** Things as "Name ×n" links, separated by commas; "None" when there are none. */
+function CountList({
+  entries,
+  link,
+}: {
+  entries: [string, number][];
+  link: (key: string) => ReactNode;
+}) {
   const t = useTranslations();
+  if (!entries.length)
+    return <span className="text-muted-foreground">{t("plan.summary.none")}</span>;
   return (
     <>
-      {items.map(([name, n], i) => (
-        <Fragment key={name}>
+      {entries.map(([key, n], i) => (
+        <Fragment key={key}>
           {i > 0 && ", "}
           <span className="whitespace-nowrap">
-            <Named kind="item" id={itemIdByName.get(name)}>
-              {name}
-            </Named>{" "}
-            {t("plan.summary.count", { n })}
+            {link(key)} {t("plan.summary.count", { n })}
           </span>
         </Fragment>
       ))}
@@ -30,18 +35,32 @@ function ItemList({ items }: { items: [string, number][] }) {
   );
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+const itemLink = (name: string) => (
+  <Named kind="item" id={itemIdByName.get(name)}>
+    {name}
+  </Named>
+);
+const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{getWeapon(id).name}</Ref>;
+
+/** A chapter's (or the total's) row: ABS, gilda, side weapons and synth items. */
+function Cells({ use }: { use: Omit<ChapterUse, "chapter"> }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
+    <>
+      <td className="py-1 pr-3 text-right">{num(use.abs)}</td>
+      <td className="py-1 pr-3 text-right">{num(use.gilda)}</td>
+      <td className="min-w-40 py-1 pr-3 font-normal">
+        <CountList entries={use.sideWeapons} link={weaponLink} />
+      </td>
+      <td className="min-w-48 py-1 font-normal">
+        <CountList entries={use.items} link={itemLink} />
+      </td>
+    </>
   );
 }
 
 /**
- * A weapon plan at a glance, above its steps: the coins and side weapons it uses, and the ABS,
- * gilda and synth items of each chapter and in all.
+ * A weapon plan at a glance, above its steps: the ABS, gilda, side weapons and synth items (coins
+ * too) of each chapter and in all.
  */
 export function PlanSummary({ guide, derived }: { guide: Guide; derived: DerivedBuild }) {
   const t = useTranslations();
@@ -54,7 +73,6 @@ export function PlanSummary({ guide, derived }: { guide: Guide; derived: Derived
         ? t("guides.chapterShort", { n: c.number })
         : c.title;
   };
-  const none = <span className="text-muted-foreground">{t("plan.summary.none")}</span>;
 
   return (
     <section
@@ -64,38 +82,6 @@ export function PlanSummary({ guide, derived }: { guide: Guide; derived: Derived
       <h2 id="plan-summary" className="font-heading font-extrabold">
         {t("plan.summary")}
       </h2>
-      <dl className="grid gap-3 sm:grid-cols-2">
-        <Fact label={t("plan.summary.coins")}>
-          {use.coins.length
-            ? use.coins.map((c, i) => (
-                <Fragment key={i}>
-                  {i > 0 && ", "}
-                  <span className="whitespace-nowrap">
-                    <Named kind="item" id={itemIdByName.get(c.name)}>
-                      {c.name}
-                    </Named>
-                    {c.count > 1 && ` ${t("plan.summary.count", { n: c.count })}`}{" "}
-                    {t("plan.summary.in", { chapters: chapter(c.chapter) })}
-                  </span>
-                </Fragment>
-              ))
-            : none}
-        </Fact>
-        <Fact label={t("plan.summary.sideWeapons")}>
-          {use.sideWeapons.length
-            ? use.sideWeapons.map((s, i) => (
-                <Fragment key={s.weaponId}>
-                  {i > 0 && ", "}
-                  <span className="whitespace-nowrap">
-                    <Ref href={dbHref("weapon", s.weaponId)}>{getWeapon(s.weaponId).name}</Ref>{" "}
-                    {t("plan.summary.count", { n: s.count })}{" "}
-                    {t("plan.summary.in", { chapters: s.chapters.map(chapter).join(", ") })}
-                  </span>
-                </Fragment>
-              ))
-            : none}
-        </Fact>
-      </dl>
       <div className="overflow-x-auto">
         <table className="w-full text-sm tabular-nums">
           <thead className="text-muted-foreground text-xs">
@@ -103,6 +89,7 @@ export function PlanSummary({ guide, derived }: { guide: Guide; derived: Derived
               <th className="pr-3 text-left font-medium">{t("plan.summary.chapter")}</th>
               <th className="pr-3 text-right font-medium">{t("plan.summary.abs")}</th>
               <th className="pr-3 text-right font-medium">{t("plan.summary.gilda")}</th>
+              <th className="pr-3 text-left font-medium">{t("plan.summary.sideWeapons")}</th>
               <th className="text-left font-medium">{t("plan.summary.items")}</th>
             </tr>
           </thead>
@@ -110,20 +97,12 @@ export function PlanSummary({ guide, derived }: { guide: Guide; derived: Derived
             {use.chapters.map((c) => (
               <tr key={c.chapter ?? "anytime"} className="border-t align-top">
                 <td className="py-1 pr-3 whitespace-nowrap">{chapter(c.chapter)}</td>
-                <td className="py-1 pr-3 text-right">{num(c.abs)}</td>
-                <td className="py-1 pr-3 text-right">{num(c.gilda)}</td>
-                <td className="min-w-48 py-1">
-                  {c.items.length ? <ItemList items={c.items} /> : none}
-                </td>
+                <Cells use={c} />
               </tr>
             ))}
             <tr className="border-t-2 align-top font-semibold">
               <td className="py-1 pr-3">{t("plan.summary.total")}</td>
-              <td className="py-1 pr-3 text-right">{num(use.total.abs)}</td>
-              <td className="py-1 pr-3 text-right">{num(use.total.gilda)}</td>
-              <td className="min-w-48 py-1 font-normal">
-                {use.total.items.length ? <ItemList items={use.total.items} /> : none}
-              </td>
+              <Cells use={use.total} />
             </tr>
           </tbody>
         </table>
