@@ -100,7 +100,8 @@ export function measurePlan(guide: Guide, wanted: readonly AbilityId[] = []): Pl
   return {
     errors: d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0),
     abs: Math.round(d.total.abs),
-    gilda: Math.round(d.total.gilda + start),
+    // The derived total already has the start weapon's price in it (the steps' costs do not).
+    gilda: Math.round(d.total.gilda),
     effort,
     grind: Math.round(grind),
     farm: Math.round(farm),

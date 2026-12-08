@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import flamingoRaw from "../../src/lib/guide/fixtures/story-flamingo.json";
 import { deriveBuild } from "../../src/lib/guide/derive";
 import type { Guide } from "../../src/lib/guide/types";
+import { acquireGilda } from "../../src/lib/planner/types";
 import { measurePlan, STRENGTH_CHAPTERS } from "./plan-measure";
 import { plansConfig } from "./plans.config";
 import { expandPlans, parsePlansConfig } from "./plans-config";
@@ -18,8 +19,19 @@ test("a plan's measure is what the simulator derives from its steps", () => {
   const d = deriveBuild(flamingo);
   expect(m.errors).toBe(0);
   expect(m.abs).toBe(Math.round(d.total.abs));
-  // The start weapon's price is part of the plan's gilda.
-  expect(m.gilda).toBeGreaterThanOrEqual(Math.round(d.total.gilda));
+  // The start weapon's price is part of the plan's gilda, once.
+  expect(m.gilda).toBe(Math.round(d.total.gilda));
+  // A bought start weapon's price is counted once too.
+  const bought: Guide = {
+    ...flamingo,
+    build: { ...flamingo.build!, acquire: { kind: "shop", shop: "Test", price: 300, chapter: 1 } },
+  };
+  const db = deriveBuild(bought);
+  const steps = bought.steps.reduce((n, s) => n + (db.steps.get(s.id)?.cost.gilda ?? 0), 0);
+  expect(measurePlan(bought, wanted).gilda).toBe(
+    Math.round(steps + acquireGilda(bought.build!.acquire)),
+  );
+  expect(measurePlan(bought, wanted).gilda).toBe(m.gilda + 300);
   expect(m.finish).toBe(5);
   expect(m.effort).toBeGreaterThan(0);
   expect(m.grind).toBeGreaterThanOrEqual(0);
