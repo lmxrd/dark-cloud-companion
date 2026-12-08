@@ -378,11 +378,27 @@ export function GuidesPage() {
           </ul>
         )}
         {guides.length === 0 && (
-          <div className="flex flex-col items-start gap-3 rounded-lg border-2 border-dashed p-4">
+          <div className="flex flex-col gap-3 rounded-lg border-2 border-dashed p-4">
             <p className="text-muted-foreground text-sm">{t("guides.customEmpty")}</p>
-            <Button nativeButton={false} render={<a href={withBase("/tools/planner")} />}>
-              {t("guides.openPlanner")}
-            </Button>
+            <ul className="flex flex-col gap-3">
+              {(
+                [
+                  ["guides.way.start", "guides.way.startAction", "#guides-builds"],
+                  ["guides.way.plan", "guides.openPlanner", withBase("/tools/planner")],
+                  ["guides.way.write", "guides.way.writeAction", withBase(EDITOR_PATH)],
+                ] as const
+              ).map(([text, action, href]) => (
+                <li
+                  key={text}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+                >
+                  <p className="min-w-0 flex-1 basis-60 text-sm">{t(text)}</p>
+                  <Button variant="outline" nativeButton={false} render={<a href={href} />}>
+                    {t(action)}
+                  </Button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
         <p className="text-muted-foreground text-xs">{t("transfer.hint")}</p>

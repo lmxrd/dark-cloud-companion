@@ -1147,7 +1147,15 @@ export const en = {
   "guides.intro":
     "Switch guides on to see their steps on the dashboard, in the order they have here. The main walkthrough is on by default; start a weapon build to get your own copy of it, alongside the guides you make yourself.",
   "guides.custom": "My guides",
-  "guides.customEmpty": "Start one of the weapon builds below, or build a weapon in the Planner.",
+  "guides.customEmpty": "No guides of your own yet. There are three ways to get one:",
+  "guides.way.start":
+    "Follow a ready-made weapon build: pick a Balanced, Earliest or Gilda max plan below and start it to get your own copy to tick off.",
+  "guides.way.startAction": "See the weapon builds",
+  "guides.way.plan":
+    "Have a build worked out for the weapon you want, from where you are now, and save it as a guide.",
+  "guides.way.write":
+    "Write your own guide: steps with notes and checklists, from scratch or from a copy of another guide.",
+  "guides.way.writeAction": "Open the guide editor",
   "guides.start": "Start this plan",
   "guides.startHint":
     "Starting makes your own copy to follow and tick off. Your copy stays as it is when the plans in the app are updated.",
