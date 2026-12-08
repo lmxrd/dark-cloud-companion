@@ -1,6 +1,5 @@
 import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { useEffect, useMemo, useState } from "react";
-import { cn } from "cn";
 import { withBase } from "@/lib/base";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -162,8 +161,6 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  // Phones and tablets show one step at a time; wide screens show all three.
-  const [step, setStep] = useState(0);
 
   // Remember the inputs whenever they change.
   useEffect(() => {
@@ -370,12 +367,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     t("planner.chapterOption", { n: chapter }),
     ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
   ].join(" · ");
-  const steps = [t("planner.stepTarget"), t("planner.stepStart"), t("planner.stepOptions")];
-  const panel = (i: number) =>
-    cn(
-      "bg-card flex min-w-0 flex-col gap-4 rounded-xl border-2 p-4",
-      step !== i && "max-lg:hidden",
-    );
+  const panel = "bg-card flex min-w-0 flex-col gap-4 rounded-xl border-2 p-4";
 
   return (
     <div className="flex flex-col gap-4">
@@ -384,34 +376,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
         <p>{t("planner.intro2")}</p>
       </div>
 
-      {/* Not a locked wizard: every step can be opened directly. */}
-      <nav aria-label={t("planner.steps")} className="lg:hidden">
-        <ol className="grid grid-cols-3 gap-1.5">
-          {steps.map((label, i) => (
-            <li key={label}>
-              <button
-                type="button"
-                aria-current={step === i ? "step" : undefined}
-                onClick={() => setStep(i)}
-                className={cn(
-                  "flex w-full items-center justify-center gap-1.5 rounded-md border-2 px-2 py-1.5 text-xs font-semibold",
-                  step === i
-                    ? "bg-accent text-accent-foreground shadow-sticker-sm"
-                    : "text-muted-foreground border-border/40",
-                )}
-              >
-                <span className="bg-background grid size-5 place-items-center rounded-full border-2 text-[10px]">
-                  {i + 1}
-                </span>
-                {label}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-        <section className={panel(0)} aria-label={t("planner.target")}>
+        <section className={panel} aria-label={t("planner.target")}>
           <h2 className="font-heading font-extrabold tracking-tight">{t("planner.target")}</h2>
           <WeaponTypeTabs value={typeTab} onChange={changeType} />
           <Label className="flex flex-col items-start gap-1">
@@ -464,7 +430,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
         </section>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <section className={panel(1)} aria-label={t("planner.startSection")}>
+          <section className={panel} aria-label={t("planner.startSection")}>
             <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.startSection")}
             </h2>
@@ -501,7 +467,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
             </Label>
           </section>
 
-          <section className={panel(2)} aria-label={t("planner.optionsSection")}>
+          <section className={panel} aria-label={t("planner.optionsSection")}>
             <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.optionsSection")}
             </h2>
