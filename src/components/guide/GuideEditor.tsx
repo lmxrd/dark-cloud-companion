@@ -4,6 +4,16 @@ import { BuildStepBody } from "@/components/guide/BuildStepBody";
 import { StartSpecs } from "@/components/planner/StartSpecs";
 import { WeaponSelect, selectClass } from "@/components/planner/WeaponSelect";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDownIcon } from "lucide-react";
+import { allGuides } from "@/lib/guide/builtin";
+import { editableCopy, isBlankGuide } from "@/lib/guide/editable";
+import { useProfile } from "@/lib/useAppStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -591,10 +601,29 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
     return new Set(w ? getWeapon(w).buildsUpTo : []);
   };
 
-  // A guide file (as Download or a guide's Export writes it) loaded into the editor in place of what
-  // is there: its title, description, build and steps; the guide being edited stays this one.
+  // Import replaces what is in the editor with a copy of an existing guide or a guide file (as
+  // Download or a guide's Export writes it): its title, description, build and steps. The guide being
+  // edited stays this one. Anything already written is only replaced once confirmed.
+  const profile = useProfile();
   const fileRef = useRef<HTMLInputElement>(null);
   const [importMessage, setImportMessage] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [pickedId, setPickedId] = useState("");
+  const replaceWith = (g: Guide): boolean => {
+    if (!isBlankGuide(draft) && !confirm(t("editor.replaceConfirm", { title: g.title })))
+      return false;
+    const { from: _f, ...rest } = draft;
+    setDraft({
+      ...rest,
+      title: g.title,
+      description: g.description,
+      build: g.build,
+      steps: g.steps,
+      ...(g.from ? { from: g.from } : {}),
+    });
+    setSaved(false);
+    return true;
+  };
   const importFile = async (file: File | undefined) => {
     if (!file) return;
     // The validator pulls in weapon/item data, so load it only when importing.
@@ -604,13 +633,21 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
     if (!parsed.ok) return setImportMessage(t("transfer.failed", { error: parsed.error }));
     const [g, ...more] = parsed.file.guides;
     if (!g) return setImportMessage(t("editor.importEmpty"));
-    update({ title: g.title, description: g.description, build: g.build, steps: g.steps });
+    const { from: _f, ...content } = g;
+    if (!replaceWith(content)) return;
     setImportMessage(
       t(more.length ? "editor.importedFirst" : "editor.imported", {
         title: g.title,
         n: more.length + 1,
       }),
     );
+  };
+  const importGuide = () => {
+    const g = allGuides(profile.guides).find((x) => x.id === pickedId);
+    if (!g || !replaceWith(editableCopy(g, profile.guides))) return;
+    setPicking(false);
+    setPickedId("");
+    setImportMessage(t("editor.imported", { title: g.title }));
   };
 
   const addBuild = () => {
@@ -620,33 +657,72 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
-          {t("editor.import")}
-        </Button>
-        <span className="text-muted-foreground text-xs">{t("editor.importHint")}</span>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/json"
-          hidden
-          onChange={(e) => importFile(e.target.files?.[0])}
-        />
+      <div className="grid gap-3">
+        <div className="flex items-end gap-2">
+          <Label className="flex flex-1 flex-col items-start gap-1">
+            {t("editor.title")}
+            <Input
+              value={draft.title}
+              maxLength={200}
+              placeholder={t("editor.titlePlaceholder")}
+              className="text-base font-medium"
+              onChange={(e) => update({ title: e.target.value })}
+            />
+          </Label>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>
+              {t("editor.import")}
+              <ChevronDownIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onClick={() => setPicking(true)}>
+                {t("editor.importGuide")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => fileRef.current?.click()}>
+                {t("editor.importFile")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json"
+            hidden
+            aria-label={t("editor.importFile")}
+            onChange={(e) => importFile(e.target.files?.[0])}
+          />
+        </div>
+        {picking && (
+          <div className="flex flex-wrap items-end gap-2 rounded-md border p-3">
+            <Label className="flex min-w-0 flex-1 flex-col items-start gap-1 text-sm">
+              {t("editor.importGuide")}
+              <select
+                className={`${selectClass} w-full`}
+                value={pickedId}
+                onChange={(e) => setPickedId(e.target.value)}
+              >
+                <option value="">{t("editor.pickGuide")}</option>
+                {allGuides(profile.guides).map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.title}
+                  </option>
+                ))}
+              </select>
+            </Label>
+            <Button disabled={!pickedId} onClick={importGuide}>
+              {t("editor.importAction")}
+            </Button>
+            <Button variant="ghost" onClick={() => setPicking(false)}>
+              {t("editor.cancel")}
+            </Button>
+            <p className="text-muted-foreground w-full text-xs">{t("editor.importHint")}</p>
+          </div>
+        )}
         {importMessage && (
-          <p className="w-full text-sm whitespace-pre-line" role="status">
+          <p className="text-sm whitespace-pre-line" role="status">
             {importMessage}
           </p>
         )}
-      </div>
-      <div className="grid gap-3">
-        <Label className="flex flex-col items-start gap-1">
-          {t("editor.title")}
-          <Input
-            value={draft.title}
-            maxLength={200}
-            onChange={(e) => update({ title: e.target.value })}
-          />
-        </Label>
         <Label className="flex flex-col items-start gap-1">
           {t("editor.description")}
           <Input

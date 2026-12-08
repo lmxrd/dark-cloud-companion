@@ -90,7 +90,6 @@ test.describe("guides, planner and editor", () => {
   }) => {
     await go(page, "/guides/edit?new");
     await page.getByLabel("Guide title").fill("My e2e guide");
-    await page.getByRole("button", { name: "Create" }).click();
     await page.getByLabel("Step title").fill("Photos in town");
     await page.getByPlaceholder("Add item (paste several lines to add several)").fill("Clock");
     await page.getByRole("button", { name: "Add", exact: true }).first().click();
@@ -121,7 +120,6 @@ test.describe("guides, planner and editor", () => {
   test("a step's sub-steps: written in the editor, ticked on the dashboard", async ({ page }) => {
     await go(page, "/guides/edit?new");
     await page.getByLabel("Guide title").fill("With sub-steps");
-    await page.getByRole("button", { name: "Create" }).click();
     await page.getByLabel("Step title", { exact: true }).fill("Palm Brinks");
     await page.getByRole("button", { name: "Add sub-step" }).click();
     await page.getByLabel("Sub-step title").fill("Talk to Cedric");
@@ -174,10 +172,36 @@ test.describe("guides, planner and editor", () => {
     await expect(page.getByRole("heading", { name: "Guide editor", level: 1 })).toBeVisible();
   });
 
+  test("the editor opens ready to write in and imports a copy of an existing guide", async ({
+    page,
+  }) => {
+    await go(page, "/guides/edit");
+    await expect(page.getByLabel("Guide title")).toHaveValue("");
+    await expect(page.getByRole("button", { name: "Save guide" })).toBeDisabled();
+    await page.getByLabel("Guide title").fill("Mine");
+    const pick = async () => {
+      await page.getByRole("button", { name: "Import" }).click();
+      await page.getByRole("menuitem", { name: "From an existing guide" }).click();
+      await page
+        .getByLabel("From an existing guide")
+        .selectOption({ label: "Dark Cloud — Gilda max" });
+    };
+
+    // Declining the confirmation keeps what is there.
+    await pick();
+    page.once("dialog", (d) => d.dismiss());
+    await page.getByRole("button", { name: "Import", exact: true }).last().click();
+    await expect(page.getByLabel("Guide title")).toHaveValue("Mine");
+
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Import", exact: true }).last().click();
+    await expect(page.getByLabel("Guide title")).toHaveValue(/Dark Cloud — Gilda max/);
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+  });
+
   test("the editor downloads a guide and loads an edited file back in", async ({ page }) => {
     await go(page, "/guides/edit?new");
     await page.getByLabel("Guide title").fill("Hand edited");
-    await page.getByRole("button", { name: "Create" }).click();
     await page.getByLabel("Step title").fill("First step");
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -190,6 +214,10 @@ test.describe("guides, planner and editor", () => {
     // Edited by hand and loaded back: the editor shows it, unsaved until Save.
     file.guides[0].title = "Edited by hand";
     file.guides[0].steps[0].title = "Renamed step";
+    // The editor has content, so loading the file over it asks first.
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Import" }).click();
+    await page.getByRole("menuitem", { name: "From a file" }).click();
     await page.locator('input[type="file"]').setInputFiles({
       name: "guide.json",
       mimeType: "application/json",
@@ -299,7 +327,6 @@ test.describe("guides, planner and editor", () => {
   }) => {
     await go(page, "/guides/edit?new");
     await page.getByLabel("Guide title").fill("Round trip");
-    await page.getByRole("button", { name: "Create" }).click();
     await page.getByRole("button", { name: "Save guide" }).click();
     await go(page, "/guides");
     const [download] = await Promise.all([

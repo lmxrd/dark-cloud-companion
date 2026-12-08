@@ -489,9 +489,17 @@ export const en = {
   "editor.substepTitle": "Sub-step title",
   "editor.addSubstep": "Add sub-step",
   "editor.download": "Download",
-  "editor.import": "Import from a file",
+  "editor.titlePlaceholder": "Name your guide",
+  "editor.import": "Import",
+  "editor.importGuide": "From an existing guide",
+  "editor.importFile": "From a file",
+  "editor.pickGuide": "Choose a guide…",
+  "editor.importAction": "Import",
+  "editor.cancel": "Cancel",
   "editor.importHint":
-    "Loads a guide file (from Download or a guide's Export) in place of what is here. Nothing is kept until you save.",
+    "A copy of the guide replaces what is in the editor. Nothing is kept until you save.",
+  "editor.replaceConfirm":
+    'Replace everything in the editor with "{title}"? What is here now is lost unless it is saved.',
   "editor.imported": 'Loaded "{title}". Save to keep it.',
   "editor.importedFirst":
     'The file holds {n} guides: the first, "{title}", is loaded. Save to keep it.',
@@ -501,9 +509,6 @@ export const en = {
   "editor.discard": "Discard changes",
   "editor.unsaved": "Unsaved changes",
   "editor.new": "New guide",
-  "editor.startFrom": "Start from an existing guide",
-  "editor.blank": "Blank guide",
-  "editor.create": "Create",
   "editor.addStep": "Add text step",
   "editor.addBuildStep": "Add weapon step",
   "editor.addBuildUpStep": "Add build-up step",
@@ -1040,7 +1045,7 @@ export const en = {
   "help.own.planner":
     "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. Tick the items it may synth: everyday items, crystals or gems (more items make a search slower). Follow the story, the default, places each step in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Free build finds the cheapest build with the items and shops there are by a chapter, any build-up open, for the least ABS, gilda or steps. Save as guide puts the result under My guides.",
   "help.own.editor":
-    "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it. Download saves the guide in the editor as a file you can edit in any text editor, and Import from a file loads it back in.",
+    "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it, ready to write in. Import fills it with a copy of an existing guide or a guide file, in place of what is there. Download saves the guide in the editor as a file you can edit in any text editor, and Import → From a file loads it back in.",
   "help.own.sharing":
     "exports your guides as files and imports guides others made. An export holds the guide, never your progress.",
   "help.own.sharingLabel": "Sharing",
