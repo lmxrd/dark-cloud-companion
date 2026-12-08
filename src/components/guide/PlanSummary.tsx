@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { Named, itemIdByName } from "@/components/guide/BuildStepBody";
 import { useTranslations } from "@/i18n";
@@ -130,9 +131,48 @@ function Cells({ use }: { use: Omit<ChapterUse, "chapter"> }) {
   );
 }
 
+/** On a narrow screen, a chapter (or the total) as a block: its costs on one line, then the lists. */
+function Block({
+  title,
+  use,
+  total,
+}: {
+  title: string;
+  use: Omit<ChapterUse, "chapter">;
+  total?: boolean;
+}) {
+  const t = useTranslations();
+  return (
+    <li className={total ? "border-t-2 pt-2" : "border-t pt-2"}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h3 className="font-semibold">{title}</h3>
+        <span className={cn("tabular-nums", !total && "text-muted-foreground text-xs")}>
+          {t("planner.totalAbs", { n: num(use.abs) })} ·{" "}
+          {t("planner.totalGilda", { n: num(use.gilda) })}
+        </span>
+      </div>
+      <dl className="mt-1 flex flex-col gap-1.5 text-sm">
+        <div>
+          <dt className="text-muted-foreground text-xs">{t("plan.summary.sideWeapons")}</dt>
+          <dd>
+            <SideWeapons entries={use.sideWeapons} />
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground text-xs">{t("plan.summary.items")}</dt>
+          <dd>
+            <Items entries={use.items} />
+          </dd>
+        </div>
+      </dl>
+    </li>
+  );
+}
+
 /**
  * A weapon plan at a glance, above its steps: the ABS, gilda, side weapons and synth items (coins
- * too) of each chapter and in all.
+ * too) of each chapter and in all. A table where there is room for it (by the summary's own width),
+ * a block per chapter where there is not.
  */
 export function PlanSummary({ guide, derived }: { guide: Guide; derived: DerivedBuild }) {
   const t = useTranslations();
@@ -149,12 +189,18 @@ export function PlanSummary({ guide, derived }: { guide: Guide; derived: Derived
   return (
     <section
       aria-labelledby="plan-summary"
-      className="bg-card flex flex-col gap-3 rounded-lg border-2 p-3"
+      className="bg-card @container flex flex-col gap-3 rounded-lg border-2 p-3"
     >
       <h2 id="plan-summary" className="font-heading font-extrabold">
         {t("plan.summary")}
       </h2>
-      <div className="overflow-x-auto">
+      <ol className="flex flex-col gap-2 @2xl:hidden">
+        {use.chapters.map((c) => (
+          <Block key={c.chapter ?? "anytime"} title={chapter(c.chapter)} use={c} />
+        ))}
+        <Block title={t("plan.summary.total")} use={use.total} total />
+      </ol>
+      <div className="hidden overflow-x-auto @2xl:block">
         <table className="w-full text-sm tabular-nums">
           <thead className="text-muted-foreground text-xs">
             <tr>
