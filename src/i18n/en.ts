@@ -1024,7 +1024,7 @@ export const en = {
   "help.plans.step1":
     "On the Guides page, find the weapon under Weapon builds and open one of its plans.",
   "help.plans.step2":
-    "Read it. At the top, Plan at a glance lists the ABS, gilda, side weapons and synth items (coins too) it takes in each chapter and in all. A plan can be shown as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
+    "Read it. At the top, Plan at a glance lists the ABS, gilda, side weapons (by type) and synth items (by kind, coins apart) it takes in each chapter and in all. A plan can be shown as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
   "help.plans.step3":
     "Press Start this plan. That makes your own copy under My guides and puts it on the dashboard.",
   "help.plans.step4":

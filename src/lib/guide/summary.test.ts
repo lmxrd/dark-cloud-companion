@@ -4,6 +4,7 @@ import { stepItems } from "./buildItems";
 import { weaponGuides } from "./builtin";
 import { deriveBuild } from "./derive";
 import { planUse } from "./summary";
+import { itemGroup } from "@/lib/planner/candidates";
 
 describe("planUse", () => {
   it.each(weaponGuides.map((g) => [g.id, g] as const))("adds up %s", (_, guide) => {
@@ -39,5 +40,20 @@ describe("planUse", () => {
       0,
     );
     expect(sideCount).toBe(made);
+  });
+});
+
+describe("itemGroup", () => {
+  it("puts coins apart from the item sets", () => {
+    expect(itemGroup("Dark Coin")).toBe("coins");
+    expect(itemGroup("Power Crystal")).toBe("everyday");
+    expect(itemGroup("Flame Crystal")).toBe("crystals");
+    expect(itemGroup("Not an item")).toBe("other");
+  });
+
+  it("knows every item the built-in plans synth", () => {
+    for (const g of weaponGuides)
+      for (const s of g.steps)
+        for (const name of stepItems(s).keys()) expect(itemGroup(name), name).not.toBe("other");
   });
 });

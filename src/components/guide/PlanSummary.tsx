@@ -9,6 +9,7 @@ import type { DerivedBuild } from "@/lib/guide/derive";
 import { planUse, type ChapterUse } from "@/lib/guide/summary";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
+import { ITEM_GROUPS, itemGroup } from "@/lib/planner/candidates";
 import { weaponType } from "@/lib/schemas";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 
@@ -72,6 +73,28 @@ function SideWeapons({ entries }: { entries: [string, number][] }) {
   );
 }
 
+/** Synth items a line per kind (`ITEM_GROUPS`: everyday items, crystals, gems, other, coins). */
+function Items({ entries }: { entries: [string, number][] }) {
+  const t = useTranslations();
+  const groups = ITEM_GROUPS.map((group) => ({
+    group,
+    entries: entries.filter(([name]) => itemGroup(name) === group),
+  })).filter((g) => g.entries.length);
+  if (!groups.length) return <CountList entries={[]} link={itemLink} />;
+  return (
+    <ul className="flex flex-col gap-1">
+      {groups.map(({ group, entries }) => (
+        <li key={group}>
+          <span className="text-muted-foreground text-xs font-medium">
+            {t(`plan.summary.group.${group}` as const)}:
+          </span>{" "}
+          <CountList entries={entries} link={itemLink} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** A chapter's (or the total's) row: ABS, gilda, side weapons and synth items. */
 function Cells({ use }: { use: Omit<ChapterUse, "chapter"> }) {
   return (
@@ -82,7 +105,7 @@ function Cells({ use }: { use: Omit<ChapterUse, "chapter"> }) {
         <SideWeapons entries={use.sideWeapons} />
       </td>
       <td className="min-w-48 py-1 font-normal">
-        <CountList entries={use.items} link={itemLink} />
+        <Items entries={use.items} />
       </td>
     </>
   );

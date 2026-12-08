@@ -57,6 +57,18 @@ export function inItemSets(name: string, sets: readonly ItemSet[]): boolean {
   return s.price !== undefined && own.some((set) => inSet(s, set));
 }
 
+/** The kinds of synth item a plan is summed up by: its item sets, then coins (the rest: other). */
+export const ITEM_GROUPS = [...ITEM_SETS, "other", "coins"] as const;
+export type ItemGroup = (typeof ITEM_GROUPS)[number];
+
+/** Which of `ITEM_GROUPS` an item is in (the first set that has it: Power Crystal is everyday). */
+export function itemGroup(name: string): ItemGroup {
+  const s = synthSources.find((x) => x.name === name);
+  if (!s) return "other";
+  if (s.ability) return "coins";
+  return ITEM_SETS.find((set) => inSet(s, set)) ?? "other";
+}
+
 /** Items that can be synthed at this point, with dominated ones removed (never worse in any stat, never cheaper). */
 export function itemCandidates(filter: ItemFilter): SynthSource[] {
   const sets = filter.sets?.length ? filter.sets : (["everyday"] as const);
