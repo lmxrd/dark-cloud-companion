@@ -545,8 +545,8 @@ export const en = {
   "planner.obj.steps": "Fewest steps",
   "planner.goal.reach": "Just build up to the target",
   "planner.goal.max": "Maxed stats",
-  "planner.chapter": "Use what's available by",
-  "planner.chapterShort": "by chapter {n}",
+  "planner.chapter": "Items and shops available by",
+  "planner.chapterShort": "shops by chapter {n}",
   "planner.finishBy": "Finish by",
   "planner.finishByShort": "finished by chapter {n}",
   "planner.chaptersHint":
@@ -580,7 +580,7 @@ export const en = {
     "Like the built-in guides: each step in the earliest chapter it can be done, within the ABS and gilda the story has given by then, with spheres instead of over-levelling.",
   "planner.mode.free": "Free build",
   "planner.mode.freeHint":
-    "The cheapest way to the weapon with everything sold by the chapter you pick, whenever you get it: no chapter for each step, and no story limit on ABS or gilda.",
+    "The cheapest way to the weapon with the items and shops there are by the chapter you pick: every build-up is open, no step has a chapter, and there is no story limit on ABS or gilda.",
   "planner.fromChapter": "Start in",
   "planner.fromChapter.start": "The beginning",
   "planner.fromChapterShort": "from chapter {n}",
@@ -1026,7 +1026,7 @@ export const en = {
   "help.own.plannerLabel": "The Planner",
   "help.own.editorLabel": "The editor",
   "help.own.planner":
-    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. Tick the items it may synth: everyday items, crystals or gems (more items make a search slower). Follow the story, the default, places each step in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Free build finds the cheapest build with what is sold by a chapter, for the least ABS, gilda or steps. Save as guide puts the result under My guides.",
+    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. Tick the items it may synth: everyday items, crystals or gems (more items make a search slower). Follow the story, the default, places each step in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Free build finds the cheapest build with the items and shops there are by a chapter, any build-up open, for the least ABS, gilda or steps. Save as guide puts the result under My guides.",
   "help.own.editor":
     "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it.",
   "help.own.sharing":

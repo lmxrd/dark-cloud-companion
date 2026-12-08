@@ -76,9 +76,13 @@ test.describe("guides, planner and editor", () => {
     // A free build has no start chapter, only the content it may use; gems make it chapter 8.
     await page.getByRole("button", { name: "Free build" }).click();
     await expect(page.getByLabel("Start in")).toHaveCount(0);
+    // Its chapter only limits items and shops, so even Grade Zero can use chapter 1's.
+    await targetPicker(page).selectOption({ label: "Grade Zero" });
+    await page.getByLabel("Items and shops available by").selectOption("1");
+    await expect(page.getByText(/· shops by chapter 1$/)).toBeVisible();
     await page.getByRole("checkbox", { name: /^Gems/ }).click();
-    await expect(page.getByLabel("Use what's available by")).toHaveValue("8");
-    await expect(page.getByLabel("Use what's available by")).toBeDisabled();
+    await expect(page.getByLabel("Items and shops available by")).toHaveValue("8");
+    await expect(page.getByLabel("Items and shops available by")).toBeDisabled();
   });
 
   test("create a guide by hand: text step, checklist items and a referenced collectable", async ({

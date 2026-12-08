@@ -149,12 +149,14 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   const [maxChapter, setMaxChapter] = useState(
     () => saved0?.maxChapter ?? defaultChapter(defaultStart(initialTarget), initialTarget),
   );
-  // The first chapter the target can be reached in from the start weapon (the optimal search starts
-  // from the line's first weapon at the latest): an earlier one can't be picked.
-  const minChapter = useMemo(
+  // Following the story, the first chapter the target can be reached in from the start weapon (the
+  // optimal search starts from the line's first weapon at the latest): an earlier one can't be
+  // picked. A free build's chapter only says which items and shops to use, so any chapter will do.
+  const earliest = useMemo(
     () => earliestChapter(customStart ? start.weaponId : defaultStart(targetId), targetId),
     [customStart, start.weaponId, targetId],
   );
+  const minChapter = story ? earliest : 1;
   // The content the plan may use: with gems, chapter 8; never before the target can be reached.
   const chapter = gems ? GEMS_CHAPTER : Math.max(maxChapter, minChapter);
   const [budget, setBudget] = useState(saved0?.budget ?? "");

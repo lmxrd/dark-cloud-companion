@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { freshState } from "@/lib/weapons/mechanics";
 import { EVERYDAY_ITEMS, ITEM_SETS, itemCandidates, type ItemSet } from "./candidates";
-import { findChains, isRoute, planPath, startOptions } from "./plan";
+import { findChains, isRoute, killsBy, planPath, startOptions, STORY_DEFAULTS } from "./plan";
 import { getWeapon, itemAvailability } from "./sources";
 
 const start = (id: string) => freshState(getWeapon(id));
@@ -49,16 +49,24 @@ describe("planPath", () => {
     expect(r.simulation!.cost.abs).toBeLessThan(24160);
   }, 60000);
 
-  test("no plan when a required enemy cannot be reached yet", async () => {
+  test("outside the story the chapter limits items and shops only: kills don't block a build-up", async () => {
+    // Grade Zero's build-ups need kills from chapter 7 (see findChains above).
     const r = await planPath({
       start: start("battle-wrench"),
-      targetId: "legend",
+      targetId: "grade-zero",
       objective: "abs",
       goal: { kind: "reach" },
-      maxChapter: 4,
+      maxChapter: 5,
       spBonus: 1,
     });
-    expect(r.status).toBe("no-path");
+    expect(r.status).toBe("ok");
+    expect(r.simulation!.errors).toEqual([]);
+    expect(r.simulation!.state.weaponId).toBe("grade-zero");
+  }, 60000);
+
+  test("following the story the chapter limits kills too", () => {
+    expect(killsBy({ maxChapter: 5 })).toBe(8);
+    expect(killsBy({ maxChapter: 5, progression: STORY_DEFAULTS })).toBe(5);
   });
 });
 

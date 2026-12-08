@@ -55,7 +55,10 @@ export interface PlanRequest {
   targetId: string;
   objective: Objective;
   goal: Goal;
-  /** Content available up to and including this chapter (shops, items, enemy kills). */
+  /**
+   * Content available up to and including this chapter: shops and items, and, following the
+   * story, enemy kills (outside the story every build-up is open, see {@link killsBy}).
+   */
   maxChapter: number;
   /** Extra SP per level from the matching support character. */
   spBonus: number;
@@ -858,14 +861,22 @@ function startCandidates(req: PlanRequest): Candidate[] {
   return all.filter((c) => req.maxGilda === undefined || acquireGilda(c.acquire) <= req.maxGilda);
 }
 
+/**
+ * The chapter whose kills the build-ups may require: following the story the plan's own chapter;
+ * outside it `maxChapter` only says which shops and items to use, and every build-up is open.
+ */
+export const killsBy = (req: Pick<PlanRequest, "maxChapter" | "progression">): number =>
+  req.progression ? req.maxChapter : 8;
+
 /** The starts and chains to rank: the given route alone, or the chains found from each start. */
 function chainsToRank(req: PlanRequest, candidates: Candidate[]) {
   const starts = req.optimalStart ? candidates : candidates.slice(0, 1);
-  if (!req.route) return rankChains(starts, req.targetId, req.maxChapter, !!req.optimalStart);
+  const kills = killsBy(req);
+  if (!req.route) return rankChains(starts, req.targetId, kills, !!req.optimalStart);
   // A given route is checked on its own: searched for among the chains it could fall outside
   // their caps (40 found, 12 kept per start) and be dropped without a word.
   const routeStart = starts.find((c) => c.state.weaponId === req.route![0]);
-  return routeStart && isRoute(req.route, req.targetId, req.maxChapter)
+  return routeStart && isRoute(req.route, req.targetId, kills)
     ? [{ candidate: routeStart, chain: req.route }]
     : [];
 }
