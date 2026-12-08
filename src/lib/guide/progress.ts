@@ -1,16 +1,27 @@
 import { entryTickIds } from "./refs";
-import { stepTickId, type Guide, type Step } from "./types";
+import { stepTickId, substepTickId, type Guide, type Step, type Substep } from "./types";
+
+/** Whether a step has a tick of its own: a weapon build step, or one with nothing else to tick. */
+export const hasOwnTick = (step: Step) =>
+  !!(step.build || step.buildUp || step.prepare) ||
+  (step.entries.length === 0 && !step.substeps?.length);
+
+/** A sub-step's ticks: its checklist's, or its own when it has none. */
+export const substepTickIds = (guide: Guide, step: Step, sub: Substep): string[] =>
+  sub.entries.length
+    ? sub.entries.flatMap((e) => entryTickIds(guide.id, step.id, e))
+    : [substepTickId(guide.id, step.id, sub.id)];
 
 /**
  * Tick ids that make up a step's progress: every entry's ticks (text entries are per guide; item and section
- * entries use the data item's own ticks), plus the step's own tick when it has a build or no entries at all.
+ * entries use the data item's own ticks), its sub-steps' ticks, and the step's own tick (`hasOwnTick`).
  */
 export function stepTickIds(guide: Guide, step: Step): string[] {
-  const own =
-    step.build || step.buildUp || step.prepare || step.entries.length === 0
-      ? [stepTickId(guide.id, step.id)]
-      : [];
-  return [...step.entries.flatMap((e) => entryTickIds(guide.id, step.id, e)), ...own];
+  return [
+    ...step.entries.flatMap((e) => entryTickIds(guide.id, step.id, e)),
+    ...(step.substeps ?? []).flatMap((sub) => substepTickIds(guide, step, sub)),
+    ...(hasOwnTick(step) ? [stepTickId(guide.id, step.id)] : []),
+  ];
 }
 
 export interface Progress {

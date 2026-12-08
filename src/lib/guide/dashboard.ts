@@ -90,7 +90,7 @@ export function openMissable(
   const out: typeof checklist = [];
   for (const g of guides)
     for (const s of g.steps)
-      for (const e of s.entries) {
+      for (const e of [...s.entries, ...(s.substeps ?? []).flatMap((x) => x.entries)]) {
         if (e.kind !== "item" || seen.has(e.ref)) continue;
         seen.add(e.ref);
         const item = checklist.find((i) => i.id === e.ref);

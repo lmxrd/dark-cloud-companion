@@ -4,7 +4,15 @@
 import type { ChapterCategory } from "./dashboard";
 import { joinBetweenFloors } from "./main";
 import { resolveEntry } from "./refs";
-import { MAIN_GUIDE_ID, textTickId, type Entry, type Guide, type Step } from "./types";
+import {
+  MAIN_GUIDE_ID,
+  substepTickId,
+  textTickId,
+  type Entry,
+  type Guide,
+  type Step,
+  type Substep,
+} from "./types";
 
 export interface StepFilters {
   hideDone: boolean;
@@ -24,8 +32,9 @@ export function visibleEntries(
   step: Step,
   checks: Record<string, true>,
   f: StepFilters,
+  entries: Entry[] = step.entries,
 ): Entry[] {
-  return step.entries.filter((e) => {
+  return entries.filter((e) => {
     if (f.category && e.kind === "text") return false;
     if (e.kind === "text") {
       if (f.hideDone && checks[textTickId(guide.id, step.id, e.id)]) return false;
@@ -46,13 +55,49 @@ export function visibleEntries(
   });
 }
 
+/** A sub-step a view shows, with its checklist entries that survive the filters. */
+export interface ShownSubstep {
+  sub: Substep;
+  entries: Entry[];
+}
+
+/**
+ * The sub-steps that survive the view filters: one with a checklist while any of its entries do;
+ * one without, unless it is ticked and finished ones are hidden, or the search doesn't match its
+ * title or notes. A category chip shows only sub-steps with matching entries.
+ */
+export function visibleSubsteps(
+  guide: Guide,
+  step: Step,
+  checks: Record<string, true>,
+  f: StepFilters,
+): ShownSubstep[] {
+  return (step.substeps ?? []).flatMap((sub) => {
+    if (sub.entries.length) {
+      const entries = visibleEntries(guide, step, checks, f, sub.entries);
+      return entries.length ? [{ sub, entries }] : [];
+    }
+    if (f.category) return [];
+    if (f.hideDone && checks[substepTickId(guide.id, step.id, sub.id)]) return [];
+    const text = `${sub.title}\n${sub.notes}`.toLowerCase();
+    return !f.needle || text.includes(f.needle) ? [{ sub, entries: [] }] : [];
+  });
+}
+
 /**
  * Whether a step's card is shown, given its entries that survive the filters: a step whose entries
  * are all hidden is too, unless it has something else to show (a weapon build, notes); a category
  * chip shows matching entries only, never steps without any. With `hideDone` and `hideMedalOnly`
  * a floor card with nothing left to tick but its medals is not shown either.
  */
-export function cardShown(step: Step, visible: Entry[], f: StepFilters): boolean {
+export function cardShown(
+  step: Step,
+  visible: Entry[],
+  f: StepFilters,
+  /** How many of its sub-steps are shown (`visibleSubsteps`). */
+  substeps = 0,
+): boolean {
+  if (substeps > 0) return true;
   if (
     f.hideDone &&
     f.hideMedalOnly &&
@@ -64,7 +109,10 @@ export function cardShown(step: Step, visible: Entry[], f: StepFilters): boolean
     return false;
   if (visible.length > 0) return true;
   if (f.category) return false;
-  return step.entries.length === 0 || !!(step.build || step.buildUp || step.prepare || step.notes);
+  return (
+    (step.entries.length === 0 && !step.substeps?.length) ||
+    !!(step.build || step.buildUp || step.prepare || step.notes)
+  );
 }
 
 /**
@@ -80,7 +128,12 @@ export function shownSteps<T extends { step: Step }>(
   f: StepFilters,
 ): T[] {
   const shown = placed.filter((p) =>
-    cardShown(p.step, visibleEntries(guide, p.step, checks, f), f),
+    cardShown(
+      p.step,
+      visibleEntries(guide, p.step, checks, f),
+      f,
+      visibleSubsteps(guide, p.step, checks, f).length,
+    ),
   );
   return guide.id === MAIN_GUIDE_ID ? joinBetweenFloors(shown) : shown;
 }

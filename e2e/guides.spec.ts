@@ -118,6 +118,42 @@ test.describe("guides, planner and editor", () => {
     ).toBe(true);
   });
 
+  test("a step's sub-steps: written in the editor, ticked on the dashboard", async ({ page }) => {
+    await go(page, "/tools/planner/editor?new");
+    await page.getByLabel("Guide title").fill("With sub-steps");
+    await page.getByRole("button", { name: "Create" }).click();
+    await page.getByLabel("Step title", { exact: true }).fill("Palm Brinks");
+    await page.getByRole("button", { name: "Add sub-step" }).click();
+    await page.getByLabel("Sub-step title").fill("Talk to Cedric");
+    await page.getByRole("button", { name: "Add sub-step" }).click();
+    const second = page.getByRole("region", { name: "Sub-step 2" });
+    await second.getByLabel("Sub-step title").fill("Before leaving");
+    await second
+      .getByPlaceholder("Add item (paste several lines to add several)")
+      .fill("Buy bread");
+    await second.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Save guide" }).click();
+    const g = (await activeProfile(page)).guides.find(
+      (x: { title: string }) => x.title === "With sub-steps",
+    );
+    expect(g.steps[0].substeps.map((x: { title: string }) => x.title)).toEqual([
+      "Talk to Cedric",
+      "Before leaving",
+    ]);
+
+    await go(page, "/guides");
+    await page.getByRole("switch", { name: "Show on dashboard: With sub-steps" }).click();
+    await go(page, "/");
+    await page.getByRole("tab", { name: "By guide" }).click();
+    await page.getByRole("button", { name: "Show guide" }).click();
+    const heading = (done: number) =>
+      page.getByRole("heading", { name: new RegExp(`With sub-steps ${done} / 2`) });
+    await expect(heading(0)).toBeVisible();
+    await page.getByRole("checkbox", { name: "Talk to Cedric" }).click();
+    await page.getByRole("checkbox", { name: "Buy bread" }).click();
+    await expect(heading(2)).toBeVisible();
+  });
+
   test("the editor downloads a guide and loads an edited file back in", async ({ page }) => {
     await go(page, "/tools/planner/editor?new");
     await page.getByLabel("Guide title").fill("Hand edited");

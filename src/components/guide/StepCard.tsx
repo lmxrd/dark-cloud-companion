@@ -9,14 +9,21 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "@/i18n";
 import { chapterById, sectionById, chapterLabel } from "@/lib/data";
 import type { DerivedStep } from "@/lib/guide/derive";
-import { stepProgress } from "@/lib/guide/progress";
+import { hasOwnTick, stepProgress, substepTickIds } from "@/lib/guide/progress";
 import { Ref } from "@/components/db/kit";
 import { ITEM_GROUP_OF, type ItemGroup } from "@/lib/data";
 import { dbHref } from "@/lib/db/routes";
 import { resolveEntry } from "@/lib/guide/refs";
 import type { Section } from "@/lib/data";
-import { cardShown, visibleEntries, type StepFilters } from "@/lib/guide/shown";
-import { stepTickId, textTickId, type Guide, type Step } from "@/lib/guide/types";
+import { cardShown, visibleEntries, visibleSubsteps, type StepFilters } from "@/lib/guide/shown";
+import {
+  stepTickId,
+  substepTickId,
+  textTickId,
+  type Entry,
+  type Guide,
+  type Step,
+} from "@/lib/guide/types";
 import { setChecked } from "@/lib/store";
 import { BuildStepBody } from "./BuildStepBody";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
@@ -59,6 +66,10 @@ export function StepCard({
     () => visibleEntries(guide, step, checks, filters),
     [guide, step, checks, filters],
   );
+  const substeps = useMemo(
+    () => visibleSubsteps(guide, step, checks, filters),
+    [guide, step, checks, filters],
+  );
   const progress = stepProgress(guide, step, checks);
   const complete = progress.total > 0 && progress.done === progress.total;
   // Finished steps start folded; ticking the last item of an open step doesn't fold it under you.
@@ -70,15 +81,12 @@ export function StepCard({
     if (ready && collapseDone && complete) setFolded(true);
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
-  if (!cardShown(step, entries, filters)) return null;
+  if (!cardShown(step, entries, filters, substeps.length)) return null;
 
-  const ownTick =
-    !readOnly && (step.build || step.buildUp || step.prepare || step.entries.length === 0)
-      ? stepTickId(guide.id, step.id)
-      : undefined;
+  const ownTick = !readOnly && hasOwnTick(step) ? stepTickId(guide.id, step.id) : undefined;
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
   const section = step.sectionId ? sectionById.get(step.sectionId) : undefined;
-  const showCounter = step.entries.length > 0 && progress.total > 0;
+  const showCounter = (step.entries.length > 0 || !!step.substeps?.length) && progress.total > 0;
   // A weapon build step says what kind of work it is, not the kind of the section it is first
   // possible in.
   const buildKind = step.build
@@ -127,6 +135,57 @@ export function StepCard({
         ? dbHref("weapon", weaponId)
         : undefined;
   const linkedTitle = titleHref ? <Ref href={titleHref}>{step.title}</Ref> : title;
+
+  const renderEntries = (list: Entry[], withGroups: boolean) =>
+    list.map((e, i) => {
+      if (e.kind === "text") {
+        const id = textTickId(guide.id, step.id, e.id);
+        return (
+          <CheckRow
+            key={`t${e.id}`}
+            dense
+            checked={!!checks[id]}
+            onChange={(v) => setChecked(id, v)}
+            label={e.text}
+          />
+        );
+      }
+      const r = resolveEntry(e);
+      if (r.kind === "item") {
+        // A card with several kinds of things names each kind where it starts.
+        const group = ITEM_GROUP_OF[r.item.category];
+        const heading = withGroups && groups.size > 1 && group !== shownGroup;
+        shownGroup = group;
+        return (
+          <Fragment key={`i${e.ref}${e.kind === "item" && e.notYet ? "-not-yet" : ""}`}>
+            {heading && (
+              <h4 className="text-muted-foreground px-2 pt-2 text-[11px] font-bold tracking-wider uppercase first:pt-1">
+                {t(`step.group.${group}` as const)}
+              </h4>
+            )}
+            <ItemRow
+              item={r.item}
+              checks={checks}
+              inSection={headerSection?.id}
+              cardTitle={step.title}
+              notYet={e.kind === "item" && e.notYet}
+            />
+          </Fragment>
+        );
+      }
+      if (r.kind === "section")
+        return (
+          <SectionFacts
+            key={`s${e.ref}-${i}`}
+            section={r.section}
+            medals={r.medals}
+            checks={checks}
+            showFacts={filters.showFacts}
+            showKind={r.section.id !== headerSection?.id}
+          />
+        );
+      return null;
+    });
 
   return (
     <Card size="sm" className="gap-0 py-0 shadow-none">
@@ -205,54 +264,36 @@ export function StepCard({
               )}
             </div>
           )}
-          {entries.map((e, i) => {
-            if (e.kind === "text") {
-              const id = textTickId(guide.id, step.id, e.id);
-              return (
-                <CheckRow
-                  key={`t${e.id}`}
-                  dense
-                  checked={!!checks[id]}
-                  onChange={(v) => setChecked(id, v)}
-                  label={e.text}
-                />
-              );
-            }
-            const r = resolveEntry(e);
-            if (r.kind === "item") {
-              // A card with several kinds of things names each kind where it starts.
-              const group = ITEM_GROUP_OF[r.item.category];
-              const heading = groups.size > 1 && group !== shownGroup;
-              shownGroup = group;
-              return (
-                <Fragment key={`i${e.ref}${e.kind === "item" && e.notYet ? "-not-yet" : ""}`}>
-                  {heading && (
-                    <h4 className="text-muted-foreground px-2 pt-2 text-[11px] font-bold tracking-wider uppercase first:pt-1">
-                      {t(`step.group.${group}` as const)}
-                    </h4>
+          {renderEntries(entries, true)}
+          {substeps.map(({ sub, entries: subEntries }) => {
+            const ids = substepTickIds(guide, step, sub);
+            const own = sub.entries.length ? undefined : substepTickId(guide.id, step.id, sub.id);
+            const done = ids.filter((id) => checks[id]).length;
+            return (
+              <div key={sub.id} className="mx-1 mb-1 flex flex-col gap-0.5 border-l-2 pl-2">
+                <div className="flex items-center gap-2 px-1 pt-1">
+                  {own && !readOnly && (
+                    <Checkbox
+                      checked={!!checks[own]}
+                      onCheckedChange={(v) => setChecked(own, v === true)}
+                      aria-label={sub.title || t("step.markDone")}
+                    />
                   )}
-                  <ItemRow
-                    item={r.item}
-                    checks={checks}
-                    inSection={headerSection?.id}
-                    cardTitle={step.title}
-                    notYet={e.kind === "item" && e.notYet}
-                  />
-                </Fragment>
-              );
-            }
-            if (r.kind === "section")
-              return (
-                <SectionFacts
-                  key={`s${e.ref}-${i}`}
-                  section={r.section}
-                  medals={r.medals}
-                  checks={checks}
-                  showFacts={filters.showFacts}
-                  showKind={r.section.id !== headerSection?.id}
-                />
-              );
-            return null;
+                  <span
+                    className={`text-sm font-medium ${done === ids.length ? "text-muted-foreground" : ""}`}
+                  >
+                    {sub.title}
+                  </span>
+                  {!own && (
+                    <span className="text-muted-foreground ml-auto text-xs tabular-nums">
+                      {t("step.progress", { done, total: ids.length })}
+                    </span>
+                  )}
+                </div>
+                {sub.notes && <p className="px-1 text-sm whitespace-pre-wrap">{sub.notes}</p>}
+                {renderEntries(subEntries, false)}
+              </div>
+            );
           })}
         </CardContent>
       )}

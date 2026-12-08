@@ -485,6 +485,9 @@ export const en = {
   "planner.saved": "Saved to My guides.",
   "editor.title": "Guide title",
   "editor.description": "Description (optional)",
+  "editor.substep": "Sub-step {n}",
+  "editor.substepTitle": "Sub-step title",
+  "editor.addSubstep": "Add sub-step",
   "editor.download": "Download",
   "editor.import": "Import from a file",
   "editor.importHint":

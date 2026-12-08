@@ -44,6 +44,19 @@ const stage = z.custom<Stage>(
     Array.isArray((v as Stage).synths),
 );
 
+/**
+ * A sub-step of a step: text and a checklist only (never weapon work, which stays one step per
+ * stage). Ticked like the step's own entries; one without entries has a tick of its own.
+ */
+export const substep = z.object({
+  id: z.string().min(1),
+  title: z.string().max(200),
+  /** Free text shown as written (never interpreted as markup). */
+  notes: z.string().max(20000),
+  entries: z.array(entry).max(300),
+});
+export type Substep = z.infer<typeof substep>;
+
 export const step = z.object({
   id: z.string().min(1),
   title: z.string().max(200),
@@ -58,6 +71,8 @@ export const step = z.object({
    */
   sinceChapterId: z.string().optional(),
   entries: z.array(entry).max(300),
+  /** Sub-steps, after the step's own checklist (optional; guides from before them have none). */
+  substeps: z.array(substep).max(100).optional(),
   /** Present when this step is a stage of the guide's weapon build (work on one weapon). */
   build: stage.optional(),
   /**
@@ -163,6 +178,8 @@ export const titleWith = (title: string, suffix: string) =>
 export const stepTickId = (guideId: string, stepId: string) => `g:${guideId}:${stepId}`;
 export const textTickId = (guideId: string, stepId: string, entryId: string) =>
   `g:${guideId}:${stepId}:${entryId}`;
+/** A sub-step's own tick (one without a checklist); its id is unique among the step's ids. */
+export const substepTickId = textTickId;
 
 export function newId(): string {
   return Math.random().toString(36).slice(2, 10);

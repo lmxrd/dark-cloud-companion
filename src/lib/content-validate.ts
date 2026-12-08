@@ -2,7 +2,7 @@
 // sure everything a page will look up (weapons, items, chapters, sections, referenced data) actually exists.
 import { chapterById, sectionById } from "@/lib/data";
 import { knownItemIds, knownSectionIds } from "@/lib/guide/refs";
-import type { Guide } from "@/lib/guide/types";
+import type { Entry, Guide } from "@/lib/guide/types";
 import { synthSourceByName, weaponById } from "@/lib/planner/sources";
 import type { Acquire, Recipe, Stage } from "@/lib/planner/types";
 
@@ -67,16 +67,26 @@ export function validateGuide(g: Guide): string[] {
     const sec = s.sectionId ? sectionById.get(s.sectionId) : undefined;
     if (sec && s.chapterId && sec.chapterId !== s.chapterId)
       errors.push(`${at}: section "${s.sectionId}" is not in ${s.chapterId}`);
+    // Checklist lines and sub-steps are ticked by their id within the step: no two may share one.
     const textIds = new Set<string>();
-    for (const e of s.entries) {
-      if (e.kind === "text") {
-        if (textIds.has(e.id)) errors.push(`${at}: duplicate checklist id`);
-        textIds.add(e.id);
-      } else if (e.kind === "item" && !knownItemIds.has(e.ref))
-        errors.push(`${at}: unknown item "${e.ref}"`);
-      else if (e.kind === "section" && !knownSectionIds.has(e.ref))
-        errors.push(`${at}: unknown section "${e.ref}"`);
-    }
+    const own = (id: string, where: string) => {
+      if (textIds.has(id)) errors.push(`${where}: duplicate checklist id`);
+      textIds.add(id);
+    };
+    const checkEntries = (entries: Entry[], where: string) => {
+      for (const e of entries) {
+        if (e.kind === "text") own(e.id, where);
+        else if (e.kind === "item" && !knownItemIds.has(e.ref))
+          errors.push(`${where}: unknown item "${e.ref}"`);
+        else if (e.kind === "section" && !knownSectionIds.has(e.ref))
+          errors.push(`${where}: unknown section "${e.ref}"`);
+      }
+    };
+    checkEntries(s.entries, at);
+    (s.substeps ?? []).forEach((sub, n) => {
+      own(sub.id, `${at} sub-step ${n + 1}`);
+      checkEntries(sub.entries, `${at} sub-step ${n + 1}`);
+    });
     if (s.build) checkStage(s.build, at, errors);
     for (const r of s.prepare?.recipes ?? []) checkRecipe(r, `${at} side weapon`, errors, 1);
     if (s.prepare && !weaponById.has(s.prepare.weaponId))

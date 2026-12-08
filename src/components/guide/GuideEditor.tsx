@@ -13,7 +13,7 @@ import { deriveBuild, startToState } from "@/lib/guide/derive";
 import { stateToBuildStart } from "@/lib/guide/fromPlan";
 import { emptyStep } from "@/lib/guide/ops";
 import { resolveEntry } from "@/lib/guide/refs";
-import { newId, type Entry, type Guide, type Step } from "@/lib/guide/types";
+import { newId, type Entry, type Guide, type Step, type Substep } from "@/lib/guide/types";
 import { getWeapon, itemAvailability, synthSources } from "@/lib/planner/sources";
 import type { Stage } from "@/lib/planner/types";
 import { ITEM_SETS } from "@/lib/planner/candidates";
@@ -190,6 +190,128 @@ function AddEntries({ chapterId, onAdd }: { chapterId?: string; onAdd: (e: Entry
           </option>
         ))}
       </select>
+    </div>
+  );
+}
+
+/** A checklist: its entries, each editable and movable, and the ways to add more. */
+function ChecklistEditor({
+  entries,
+  chapterId,
+  legend,
+  onChange,
+}: {
+  entries: Entry[];
+  chapterId?: string;
+  legend: string;
+  onChange: (entries: Entry[]) => void;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="text-muted-foreground mb-1 text-xs">{legend}</legend>
+      {entries.map((e, n) => (
+        <EntryRow
+          key={e.kind === "text" ? e.id : `${e.kind}:${e.ref}:${n}`}
+          entry={e}
+          first={n === 0}
+          last={n === entries.length - 1}
+          onChange={(next) => onChange(entries.map((x, m) => (m === n ? next : x)))}
+          onRemove={() => onChange(entries.filter((_, m) => m !== n))}
+          onMove={(d) => onChange(move(entries, n, n + d))}
+        />
+      ))}
+      <AddEntries
+        chapterId={chapterId}
+        onAdd={(add) => onChange([...entries, ...add].slice(0, 300))}
+      />
+    </fieldset>
+  );
+}
+
+/** A step's sub-steps: a title, notes and a checklist each, movable within the step. */
+function SubstepsEditor({
+  substeps,
+  chapterId,
+  onChange,
+}: {
+  substeps: Substep[];
+  chapterId?: string;
+  onChange: (substeps: Substep[]) => void;
+}) {
+  const t = useTranslations();
+  const set = (n: number, sub: Substep) => onChange(substeps.map((x, m) => (m === n ? sub : x)));
+  return (
+    <div className="flex flex-col gap-3">
+      {substeps.map((sub, n) => (
+        <section
+          key={sub.id}
+          aria-label={t("editor.substep", { n: n + 1 })}
+          className="flex flex-col gap-2 border-l-2 pl-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-medium">{t("editor.substep", { n: n + 1 })}</span>
+            <span className="flex gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={n === 0}
+                onClick={() => onChange(move(substeps, n, n - 1))}
+                aria-label={t("editor.moveUp")}
+              >
+                ↑
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={n === substeps.length - 1}
+                onClick={() => onChange(move(substeps, n, n + 1))}
+                aria-label={t("editor.moveDown")}
+              >
+                ↓
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onChange(substeps.filter((_, m) => m !== n))}
+              >
+                {t("editor.remove")}
+              </Button>
+            </span>
+          </div>
+          <Label className="flex flex-col items-start gap-1 text-xs">
+            {t("editor.substepTitle")}
+            <Input
+              value={sub.title}
+              maxLength={200}
+              onChange={(e) => set(n, { ...sub, title: e.target.value })}
+            />
+          </Label>
+          <Label className="flex flex-col items-start gap-1 text-xs">
+            {t("editor.notes")}
+            <textarea
+              className="bg-background min-h-16 w-full rounded-md border px-3 py-2 text-sm"
+              maxLength={20000}
+              value={sub.notes}
+              onChange={(e) => set(n, { ...sub, notes: e.target.value })}
+            />
+          </Label>
+          <ChecklistEditor
+            entries={sub.entries}
+            chapterId={chapterId}
+            legend={t("editor.entries")}
+            onChange={(entries) => set(n, { ...sub, entries })}
+          />
+        </section>
+      ))}
+      <Button
+        size="sm"
+        variant="outline"
+        className="w-fit"
+        disabled={substeps.length >= 100}
+        onClick={() => onChange([...substeps, { id: newId(), title: "", notes: "", entries: [] }])}
+      >
+        {t("editor.addSubstep")}
+      </Button>
     </div>
   );
 }
@@ -708,32 +830,20 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                   <BuildStepBody step={s} derived={derived.steps.get(s.id)} />
                 </>
               )}
-              <fieldset className="flex flex-col gap-2">
-                <legend className="text-muted-foreground mb-1 text-xs">
-                  {t("editor.entries")}
-                </legend>
-                {s.entries.map((e, n) => (
-                  <EntryRow
-                    key={e.kind === "text" ? e.id : `${e.kind}:${e.ref}:${n}`}
-                    entry={e}
-                    first={n === 0}
-                    last={n === s.entries.length - 1}
-                    onChange={(next) =>
-                      setStep(i, { ...s, entries: s.entries.map((x, m) => (m === n ? next : x)) })
-                    }
-                    onRemove={() =>
-                      setStep(i, { ...s, entries: s.entries.filter((_, m) => m !== n) })
-                    }
-                    onMove={(d) => setStep(i, { ...s, entries: move(s.entries, n, n + d) })}
-                  />
-                ))}
-                <AddEntries
-                  chapterId={s.chapterId}
-                  onAdd={(add) =>
-                    setStep(i, { ...s, entries: [...s.entries, ...add].slice(0, 300) })
-                  }
-                />
-              </fieldset>
+              <ChecklistEditor
+                entries={s.entries}
+                chapterId={s.chapterId}
+                legend={t("editor.entries")}
+                onChange={(entries) => setStep(i, { ...s, entries })}
+              />
+              {/* Sub-steps are text and checklists only: weapon work stays one step per stage. */}
+              <SubstepsEditor
+                substeps={s.substeps ?? []}
+                chapterId={s.chapterId}
+                onChange={(substeps) =>
+                  setStep(i, { ...s, substeps: substeps.length ? substeps : undefined })
+                }
+              />
             </CardContent>
           </Card>
         );
