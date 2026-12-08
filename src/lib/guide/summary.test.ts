@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { acquireGilda } from "@/lib/planner/types";
 import { stepItems } from "./buildItems";
-import { weaponGuides } from "./builtin";
+import { planVariant, weaponGuides } from "./builtin";
 import { deriveBuild } from "./derive";
-import { planUse } from "./summary";
+import { combinedUse, planUse, type Use } from "./summary";
+import { combinePlans } from "./combined";
 import { itemGroup } from "@/lib/planner/candidates";
 
 describe("planUse", () => {
@@ -56,5 +57,53 @@ describe("itemGroup", () => {
     for (const g of weaponGuides)
       for (const s of g.steps)
         for (const name of stepItems(s).keys()) expect(itemGroup(name), name).not.toBe("other");
+  });
+});
+
+describe("combinedUse", () => {
+  const plan = (target: string) =>
+    weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === "balanced")!;
+  const guides = ["island-king", "griffon-fork", "love"].map(plan);
+  const add = (uses: Use[]) => {
+    const items = new Map<string, number>();
+    const sides = new Map<string, number>();
+    for (const u of uses) {
+      for (const [k, n] of u.items) items.set(k, (items.get(k) ?? 0) + n);
+      for (const [k, n] of u.sideWeapons) sides.set(k, (sides.get(k) ?? 0) + n);
+    }
+    return {
+      abs: uses.reduce((n, u) => n + u.abs, 0),
+      gilda: uses.reduce((n, u) => n + u.gilda, 0),
+      items,
+      sides,
+    };
+  };
+  const same = (a: ReturnType<typeof add>, b: Use, slack: number) => {
+    expect(Math.abs(a.abs - b.abs)).toBeLessThanOrEqual(slack);
+    expect(Math.abs(a.gilda - b.gilda)).toBeLessThanOrEqual(slack);
+    expect(a.items).toEqual(new Map(b.items));
+    expect(a.sides).toEqual(new Map(b.sideWeapons));
+  };
+
+  it.each([
+    ["without", {}],
+    ["with", { levelAhead: true, makeAhead: true }],
+  ] as const)("adds up, %s what a chapter leaves over", (_, extra) => {
+    const combined = combinePlans(guides, { buffer: 0.3, ...extra });
+    const use = combinedUse(combined);
+    // A chapter's total is its plans', the total is the chapters' and the plans'.
+    for (const c of use.chapters) same(add(c.plans.map((p) => p.use)), c.total, c.plans.length);
+    same(add(use.chapters.map((c) => c.total)), use.total, use.chapters.length);
+    same(add(use.plans.map((p) => p.use)), use.total, use.plans.length);
+    expect(use.plans.map((p) => p.guide)).toEqual(guides);
+    // Each plan uses what it uses on its own, wherever its steps are placed (a step made ahead
+    // only moves items between chapters), and costs what it costs on its own.
+    for (const p of use.plans) {
+      const own = planUse(p.guide, deriveBuild(p.guide)).total;
+      expect(new Map(p.use.items)).toEqual(new Map(own.items));
+      expect(new Map(p.use.sideWeapons)).toEqual(new Map(own.sideWeapons));
+      expect(Math.abs(p.use.abs - own.abs)).toBeLessThanOrEqual(use.chapters.length);
+      expect(Math.abs(p.use.gilda - own.gilda)).toBeLessThanOrEqual(use.chapters.length);
+    }
   });
 });

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CombinedSummary } from "@/components/guides/CombinedSummary";
 import { PlusIcon, SearchIcon, UserIcon, XIcon } from "lucide-react";
 import { cn } from "cn";
 import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
@@ -462,6 +463,7 @@ export function CombineSection() {
               {t("combined.fromChapter", { n: current })}
             </p>
           )}
+          <CombinedSummary combined={combined} />
           {chapters.map((c, i) => (
             <ChapterBlock key={c.chapter} chapter={c} isLast={i === chapters.length - 1} />
           ))}

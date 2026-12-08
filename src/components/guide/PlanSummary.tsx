@@ -7,7 +7,7 @@ import { chapterById } from "@/lib/data";
 import { dbHref } from "@/lib/db/routes";
 import { num } from "@/lib/format";
 import type { DerivedBuild } from "@/lib/guide/derive";
-import { planUse, type ChapterUse } from "@/lib/guide/summary";
+import { planUse, type Use } from "@/lib/guide/summary";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 import { ITEM_GROUPS, itemGroup, type ItemGroup } from "@/lib/planner/candidates";
@@ -116,7 +116,7 @@ function Items({ entries }: { entries: [string, number][] }) {
 }
 
 /** A chapter's (or the total's) row: ABS, gilda, side weapons and synth items. */
-function Cells({ use }: { use: Omit<ChapterUse, "chapter"> }) {
+export function Cells({ use }: { use: Use }) {
   return (
     <>
       <td className="py-1 pr-3 text-right">{num(use.abs)}</td>
@@ -131,22 +131,34 @@ function Cells({ use }: { use: Omit<ChapterUse, "chapter"> }) {
   );
 }
 
-/** On a narrow screen, a chapter (or the total) as a block: its costs on one line, then the lists. */
-function Block({
+/**
+ * On a narrow screen, a chapter (or a plan in it, or a total) as a block: its title and costs on
+ * one line, then the lists. `strong` marks a total.
+ */
+export function UseBlock({
   title,
   use,
-  total,
+  strong,
+  as: Heading = "h3",
+  className,
+  small,
 }: {
-  title: string;
-  use: Omit<ChapterUse, "chapter">;
-  total?: boolean;
+  title: ReactNode;
+  use: Use;
+  strong?: boolean;
+  as?: "h3" | "h4";
+  className?: string;
+  /** For a title under another heading (a plan in a chapter). */
+  small?: boolean;
 }) {
   const t = useTranslations();
   return (
-    <li className={total ? "border-t-2 pt-2" : "border-t pt-2"}>
+    <div className={className}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h3 className="font-semibold">{title}</h3>
-        <span className={cn("tabular-nums", !total && "text-muted-foreground text-xs")}>
+        <Heading className={cn("flex items-center gap-1.5 font-semibold", small && "text-sm")}>
+          {title}
+        </Heading>
+        <span className={cn("tabular-nums", !strong && "text-muted-foreground text-xs")}>
           {t("planner.totalAbs", { n: num(use.abs) })} ·{" "}
           {t("planner.totalGilda", { n: num(use.gilda) })}
         </span>
@@ -165,7 +177,7 @@ function Block({
           </dd>
         </div>
       </dl>
-    </li>
+    </div>
   );
 }
 
@@ -196,9 +208,13 @@ export function PlanSummary({ guide, derived }: { guide: Guide; derived: Derived
       </h2>
       <ol className="flex flex-col gap-2 @2xl:hidden">
         {use.chapters.map((c) => (
-          <Block key={c.chapter ?? "anytime"} title={chapter(c.chapter)} use={c} />
+          <li key={c.chapter ?? "anytime"} className="border-t pt-2">
+            <UseBlock title={chapter(c.chapter)} use={c} />
+          </li>
         ))}
-        <Block title={t("plan.summary.total")} use={use.total} total />
+        <li className="border-t-2 pt-2">
+          <UseBlock title={t("plan.summary.total")} use={use.total} strong />
+        </li>
       </ol>
       <div className="hidden overflow-x-auto @2xl:block">
         <table className="w-full text-sm tabular-nums">

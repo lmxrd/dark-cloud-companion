@@ -1,13 +1,14 @@
-// A weapon plan at a glance: what it costs and what it uses, chapter by chapter and in all, for the
-// summary at the top of a plan's page. Counted from the guide's steps and the simulator's costs.
+// Weapon plans at a glance: what they cost and what they use, chapter by chapter and in all. For
+// the summary at the top of a plan's page (`planUse`) and of the Combine plans result
+// (`combinedUse`). Counted from the steps, with the costs the simulator gives them.
 import { acquireGilda, type Recipe } from "@/lib/planner/types";
 import { stepItems } from "./buildItems";
+import type { CombinedPlan } from "./combined";
 import type { DerivedBuild } from "./derive";
-import type { Guide } from "./types";
+import type { Guide, Step } from "./types";
 
-/** One chapter's share of a plan (`chapter` undefined: steps with no chapter). */
-export interface ChapterUse {
-  chapter?: string;
+/** What some steps cost and use. */
+export interface Use {
   abs: number;
   gilda: number;
   /** Synth items by name (ability coins too), most first. */
@@ -16,38 +17,29 @@ export interface ChapterUse {
   sideWeapons: [string, number][];
 }
 
-export interface PlanUse {
-  chapters: ChapterUse[];
-  total: Omit<ChapterUse, "chapter">;
+/** One chapter's share of a plan (`chapter` undefined: steps with no chapter). */
+export interface ChapterUse extends Use {
+  chapter?: string;
 }
 
-const sorted = (m: Map<string, number>): [string, number][] =>
-  [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+export interface PlanUse {
+  chapters: ChapterUse[];
+  total: Use;
+}
+
 const sideWeapon = (r: Recipe) => r.stages[r.stages.length - 1].weaponId;
 
-export function planUse(guide: Guide, derived: DerivedBuild): PlanUse {
-  const byChapter = new Map<
-    string | undefined,
-    { abs: number; gilda: number; items: Map<string, number>; sides: Map<string, number> }
-  >();
-  const totalItems = new Map<string, number>();
-  const totalSides = new Map<string, number>();
-  // The start weapon is paid for with the first step.
-  let startGilda = acquireGilda(guide.build?.acquire);
+/** Adds steps up into a `Use`. */
+class Tally {
+  abs = 0;
+  gilda = 0;
+  items = new Map<string, number>();
+  sides = new Map<string, number>();
 
-  for (const step of guide.steps) {
-    const chapter = step.chapterId;
-    let c = byChapter.get(chapter);
-    if (!c) byChapter.set(chapter, (c = { abs: 0, gilda: 0, items: new Map(), sides: new Map() }));
-    const cost = derived.steps.get(step.id)?.cost;
-    c.abs += cost?.abs ?? 0;
-    c.gilda += (cost?.gilda ?? 0) + startGilda;
-    startGilda = 0;
-
-    for (const [name, n] of stepItems(step)) {
-      c.items.set(name, (c.items.get(name) ?? 0) + n);
-      totalItems.set(name, (totalItems.get(name) ?? 0) + n);
-    }
+  add(step: Step, cost: { abs: number; gilda: number }): this {
+    this.abs += cost.abs;
+    this.gilda += cost.gilda;
+    for (const [name, n] of stepItems(step)) this.items.set(name, (this.items.get(name) ?? 0) + n);
     // Side weapons are counted where they are made: a prepared sphere in its prepare step.
     const made = [
       ...(step.prepare?.recipes ?? []),
@@ -55,27 +47,78 @@ export function planUse(guide: Guide, derived: DerivedBuild): PlanUse {
         s.kind === "sphere" && !s.prepared ? [s.recipe] : [],
       ),
     ];
-    for (const r of made) {
-      const id = sideWeapon(r);
-      c.sides.set(id, (c.sides.get(id) ?? 0) + 1);
-      totalSides.set(id, (totalSides.get(id) ?? 0) + 1);
-    }
+    for (const r of made) this.sides.set(sideWeapon(r), (this.sides.get(sideWeapon(r)) ?? 0) + 1);
+    return this;
   }
 
-  const chapters = [...byChapter].map(([chapter, c]) => ({
-    chapter,
-    abs: Math.round(c.abs),
-    gilda: Math.round(c.gilda),
-    items: sorted(c.items),
-    sideWeapons: [...c.sides],
-  }));
+  use(): Use {
+    return {
+      abs: Math.round(this.abs),
+      gilda: Math.round(this.gilda),
+      items: [...this.items].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+      sideWeapons: [...this.sides],
+    };
+  }
+}
+
+/** A plan by chapter: the start weapon's price is paid with the first step. */
+export function planUse(guide: Guide, derived: DerivedBuild): PlanUse {
+  const byChapter = new Map<string | undefined, Tally>();
+  const total = new Tally();
+  let startGilda = acquireGilda(guide.build?.acquire);
+  for (const step of guide.steps) {
+    const c = byChapter.get(step.chapterId) ?? new Tally();
+    byChapter.set(step.chapterId, c);
+    const cost = derived.steps.get(step.id)?.cost;
+    const paid = { abs: cost?.abs ?? 0, gilda: (cost?.gilda ?? 0) + startGilda };
+    startGilda = 0;
+    c.add(step, paid);
+    total.add(step, paid);
+  }
+  return {
+    chapters: [...byChapter].map(([chapter, c]) => ({ chapter, ...c.use() })),
+    total: total.use(),
+  };
+}
+
+/** Plans followed together: each chapter plan by plan and in all, then each plan and all in all. */
+export interface CombinedUse {
+  chapters: { chapter: number; plans: { guide: Guide; use: Use }[]; total: Use }[];
+  plans: { guide: Guide; use: Use }[];
+  total: Use;
+}
+
+/**
+ * The combined plan by chapter, from the costs it gives each step (a plan's first step has the
+ * start weapon's price). Plans are told apart as the chapter blocks of the Combine plans page tell
+ * them apart (a plan given twice is one); chapters with nothing to do are left out.
+ */
+export function combinedUse(combined: CombinedPlan): CombinedUse {
+  const plans = new Map<Guide, Tally>(combined.plans.map((p) => [p.source, new Tally()]));
+  const total = new Tally();
+  const chapters = combined.chapters
+    .filter((c) => c.steps.length > 0)
+    .map((c) => {
+      const own = new Map<Guide, Tally>();
+      const all = new Tally();
+      for (const s of c.steps) {
+        const tally = own.get(s.guide) ?? new Tally();
+        own.set(s.guide, tally);
+        if (!plans.has(s.guide)) plans.set(s.guide, new Tally());
+        for (const t of [tally, all, plans.get(s.guide)!, total]) t.add(s.step, s);
+      }
+      return {
+        chapter: c.chapter,
+        // In the order the plans were given, the same in every chapter.
+        plans: [...plans.keys()]
+          .filter((g) => own.has(g))
+          .map((guide) => ({ guide, use: own.get(guide)!.use() })),
+        total: all.use(),
+      };
+    });
   return {
     chapters,
-    total: {
-      abs: chapters.reduce((n, c) => n + c.abs, 0),
-      gilda: chapters.reduce((n, c) => n + c.gilda, 0),
-      items: sorted(totalItems),
-      sideWeapons: [...totalSides],
-    },
+    plans: [...plans].map(([guide, t]) => ({ guide, use: t.use() })),
+    total: total.use(),
   };
 }
