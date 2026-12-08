@@ -595,7 +595,7 @@ export const enDb = {
   "plan.view.map": "Map",
   "plan.view.detailed": "Detailed map",
   "plan.mapHint":
-    "One card per step: each stat when the step starts and when it ends (bars run to the weapon's maximum; the lighter part is what the step adds). Tap a weapon to open its step.",
+    "One card per step: each stat when the step starts and when it ends (bars run to the weapon's maximum; the blue part is what the step adds). Tap a weapon to open its step.",
   "plan.detailedHint":
     "Everything synthed in each step: items put straight on the weapon, and each sphere with how to get its weapon, the items to synth into it and what it passes on. The cart buttons add items to the shopping list.",
   "plan.buildsUp": "builds up into",
@@ -617,7 +617,7 @@ export const enDb = {
   "plan.summary.items": "Synth items",
   "plan.summary.total": "Total",
   "plan.summary.count": "×{n}",
-  "plan.summary.group.everyday": "Everyday",
+  "plan.summary.group.everyday": "Everyday items",
   "plan.summary.group.crystals": "Crystals",
   "plan.summary.group.gems": "Gems",
   "plan.summary.group.other": "Other",

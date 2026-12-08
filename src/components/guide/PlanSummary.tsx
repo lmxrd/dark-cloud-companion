@@ -9,7 +9,15 @@ import type { DerivedBuild } from "@/lib/guide/derive";
 import { planUse, type ChapterUse } from "@/lib/guide/summary";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
-import { ITEM_GROUPS, itemGroup } from "@/lib/planner/candidates";
+import { ITEM_GROUPS, itemGroup, type ItemGroup } from "@/lib/planner/candidates";
+import {
+  BoxIcon,
+  CoinsIcon,
+  DiamondIcon,
+  ShoppingBasketIcon,
+  SparklesIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { weaponType } from "@/lib/schemas";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 
@@ -45,54 +53,65 @@ const itemLink = (name: string) => (
 );
 const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{getWeapon(id).name}</Ref>;
 
-/** Side weapons a line per weapon type (in the game's order), each line led by the type's icon. */
-function SideWeapons({ entries }: { entries: [string, number][] }) {
-  const t = useTranslations();
-  const groups = weaponType.options
-    .map((type) => ({ type, entries: entries.filter(([id]) => getWeapon(id).type === type) }))
-    .filter((g) => g.entries.length);
-  if (!groups.length) return <CountList entries={[]} link={weaponLink} />;
+/** Lines of things, each led by an icon whose name is its tooltip and is read out. */
+function IconLines({
+  lines,
+  link,
+}: {
+  lines: { key: string; Icon: LucideIcon; label: string; entries: [string, number][] }[];
+  link: (key: string) => ReactNode;
+}) {
+  if (!lines.length) return <CountList entries={[]} link={link} />;
   return (
     <ul className="flex flex-col gap-0.5">
-      {groups.map(({ type, entries }) => {
-        const Icon = TYPE_ICON[type];
-        const label = t(`weapon.type.${type}` as const);
-        return (
-          <li key={type} className="flex gap-1.5">
-            <span title={label} className="text-muted-foreground mt-0.5 shrink-0">
-              <Icon className="size-3.5" aria-hidden />
-              <span className="sr-only">{label}:</span>
-            </span>
-            <span>
-              <CountList entries={entries} link={weaponLink} />
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/** Synth items a line per kind (`ITEM_GROUPS`: everyday items, crystals, gems, other, coins). */
-function Items({ entries }: { entries: [string, number][] }) {
-  const t = useTranslations();
-  const groups = ITEM_GROUPS.map((group) => ({
-    group,
-    entries: entries.filter(([name]) => itemGroup(name) === group),
-  })).filter((g) => g.entries.length);
-  if (!groups.length) return <CountList entries={[]} link={itemLink} />;
-  return (
-    <ul className="flex flex-col gap-1">
-      {groups.map(({ group, entries }) => (
-        <li key={group}>
-          <span className="text-muted-foreground text-xs font-medium">
-            {t(`plan.summary.group.${group}` as const)}:
-          </span>{" "}
-          <CountList entries={entries} link={itemLink} />
+      {lines.map(({ key, Icon, label, entries }) => (
+        <li key={key} className="flex gap-1.5">
+          <span title={label} className="text-muted-foreground mt-0.5 shrink-0">
+            <Icon className="size-3.5" aria-hidden />
+            <span className="sr-only">{label}:</span>
+          </span>
+          <span>
+            <CountList entries={entries} link={link} />
+          </span>
         </li>
       ))}
     </ul>
   );
+}
+
+/** Side weapons a line per weapon type (in the game's order), led by the type's icon. */
+function SideWeapons({ entries }: { entries: [string, number][] }) {
+  const t = useTranslations();
+  const lines = weaponType.options
+    .map((type) => ({
+      key: type,
+      Icon: TYPE_ICON[type],
+      label: t(`weapon.type.${type}` as const),
+      entries: entries.filter(([id]) => getWeapon(id).type === type),
+    }))
+    .filter((l) => l.entries.length);
+  return <IconLines lines={lines} link={weaponLink} />;
+}
+
+/** The icon of each kind of synth item (gems' is not GemIcon: that is the armbands'). */
+const GROUP_ICON: Record<ItemGroup, LucideIcon> = {
+  everyday: ShoppingBasketIcon,
+  crystals: SparklesIcon,
+  gems: DiamondIcon,
+  other: BoxIcon,
+  coins: CoinsIcon,
+};
+
+/** Synth items a line per kind (`ITEM_GROUPS`: everyday items, crystals, gems, other, coins). */
+function Items({ entries }: { entries: [string, number][] }) {
+  const t = useTranslations();
+  const lines = ITEM_GROUPS.map((group) => ({
+    key: group,
+    Icon: GROUP_ICON[group],
+    label: t(`plan.summary.group.${group}` as const),
+    entries: entries.filter(([name]) => itemGroup(name) === group),
+  })).filter((l) => l.entries.length);
+  return <IconLines lines={lines} link={itemLink} />;
 }
 
 /** A chapter's (or the total's) row: ABS, gilda, side weapons and synth items. */
