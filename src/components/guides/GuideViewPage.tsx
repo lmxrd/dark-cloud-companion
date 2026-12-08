@@ -1,3 +1,4 @@
+import { EDITOR_PATH } from "@/lib/guide/draft";
 import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { PageHeader } from "@/components/PageHeader";
 import { useChecks, useProfile } from "@/lib/useAppStore";
@@ -75,7 +76,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         {mine && (
-          <DropdownMenuItem render={<a href={withBase(`/tools/planner/editor?edit=${q}`)} />}>
+          <DropdownMenuItem render={<a href={withBase(`${EDITOR_PATH}?edit=${q}`)} />}>
             {t("guides.edit")}
           </DropdownMenuItem>
         )}
@@ -83,7 +84,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
           onClick={() => {
             const copy = duplicateGuide(guide);
             saveGuide(copy);
-            location.href = withBase(`/tools/planner/editor?edit=${encodeURIComponent(copy.id)}`);
+            location.href = withBase(`${EDITOR_PATH}?edit=${encodeURIComponent(copy.id)}`);
           }}
         >
           {t("guides.duplicate")}

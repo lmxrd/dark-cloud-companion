@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { STAT_KEYS, type AbilityId, type Stats, type Weapon, type WeaponType } from "@/lib/schemas";
 import { startToState } from "@/lib/guide/derive";
-import { $draft } from "@/lib/guide/draft";
+import { EDITOR_PATH, handOverDraft } from "@/lib/guide/draft";
 import { planResultToGuide, stateToBuildStart } from "@/lib/guide/fromPlan";
 import { GEMS_CHAPTER, ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
 import { WORKER_FAILED, cancelPlanner, loadTemplates, runPlanner } from "@/lib/planner/client";
@@ -99,7 +99,7 @@ function retarget(inputs: PlannerInputs, id: string): PlannerInputs {
  * specs, optional abilities, a start point and the limits; the result can be opened in the editor or
  * saved as a guide.
  */
-export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void }) {
+export function GeneratorSection() {
   const t = useTranslations();
   // The last inputs are remembered per profile; ignore ones that point at weapons that no longer exist.
   const remembered = $profile.get().planner;
@@ -750,8 +750,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
             <Button
               variant="outline"
               onClick={() => {
-                $draft.set({ guide: draft, persisted: false });
-                onOpenEditor();
+                handOverDraft(draft);
+                location.href = withBase(`${EDITOR_PATH}?draft`);
               }}
             >
               {t("planner.openInEditor")}

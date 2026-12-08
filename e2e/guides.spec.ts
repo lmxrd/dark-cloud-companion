@@ -88,7 +88,7 @@ test.describe("guides, planner and editor", () => {
   test("create a guide by hand: text step, checklist items and a referenced collectable", async ({
     page,
   }) => {
-    await go(page, "/tools/planner/editor?new");
+    await go(page, "/guides/edit?new");
     await page.getByLabel("Guide title").fill("My e2e guide");
     await page.getByRole("button", { name: "Create" }).click();
     await page.getByLabel("Step title").fill("Photos in town");
@@ -119,7 +119,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("a step's sub-steps: written in the editor, ticked on the dashboard", async ({ page }) => {
-    await go(page, "/tools/planner/editor?new");
+    await go(page, "/guides/edit?new");
     await page.getByLabel("Guide title").fill("With sub-steps");
     await page.getByRole("button", { name: "Create" }).click();
     await page.getByLabel("Step title", { exact: true }).fill("Palm Brinks");
@@ -154,8 +154,28 @@ test.describe("guides, planner and editor", () => {
     await expect(heading(2)).toBeVisible();
   });
 
+  test("a generated build opens in the guide editor, unsaved", async ({ page }) => {
+    await go(page, "/tools/planner");
+    await targetPicker(page).selectOption({ label: "Smash Wrench" });
+    await page.getByRole("button", { name: "Free build" }).click();
+    await page.getByRole("button", { name: "Generate plan" }).click();
+    await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
+    await page.getByRole("button", { name: "Open in editor" }).click();
+    await expect(page).toHaveURL(/\/guides\/edit\/?\?draft$/);
+    await expect(page.getByLabel("Guide title")).toHaveValue(/Smash Wrench/);
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+    const titles = (await activeProfile(page)).guides.map((g: { title: string }) => g.title);
+    expect(titles.some((x: string) => x.includes("Smash Wrench"))).toBe(false);
+  });
+
+  test("the editor's old address under the planner leads to it under Guides", async ({ page }) => {
+    await page.goto(`${basePath}/tools/planner/editor?new`);
+    await expect(page).toHaveURL(new RegExp(`${basePath}/guides/edit/\\?new$`));
+    await expect(page.getByRole("heading", { name: "Guide editor", level: 1 })).toBeVisible();
+  });
+
   test("the editor downloads a guide and loads an edited file back in", async ({ page }) => {
-    await go(page, "/tools/planner/editor?new");
+    await go(page, "/guides/edit?new");
     await page.getByLabel("Guide title").fill("Hand edited");
     await page.getByRole("button", { name: "Create" }).click();
     await page.getByLabel("Step title").fill("First step");
@@ -277,7 +297,7 @@ test.describe("guides, planner and editor", () => {
   test("export and import round-trips; importing the same file again changes nothing", async ({
     page,
   }) => {
-    await go(page, "/tools/planner/editor?new");
+    await go(page, "/guides/edit?new");
     await page.getByLabel("Guide title").fill("Round trip");
     await page.getByRole("button", { name: "Create" }).click();
     await page.getByRole("button", { name: "Save guide" }).click();

@@ -8,11 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/i18n";
 import { allGuides, builtinGuideById, cataloguePlan } from "@/lib/guide/builtin";
-import { $draft } from "@/lib/guide/draft";
+import { $draft, takeHandedOverDraft } from "@/lib/guide/draft";
 import { duplicateGuide, emptyGuide, startedCopy } from "@/lib/guide/ops";
 import type { Guide } from "@/lib/guide/types";
 import { saveGuide } from "@/lib/store";
-import { selectClass } from "./WeaponSelect";
+import { selectClass } from "@/components/planner/WeaponSelect";
 
 /**
  * An editable copy of a guide. A built-in plan's copy remembers the plan and version it came from,
@@ -34,9 +34,15 @@ export function EditorSection() {
   const [templateId, setTemplateId] = useState("");
   const [savedMessage, setSavedMessage] = useState(false);
 
-  // ?edit=<id> opens one of the user's guides; ?new shows the creation form.
+  // ?edit=<id> opens one of the user's guides; ?draft a guide handed over (a generated plan);
+  // ?new shows the creation form.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
+    if (params.has("draft")) {
+      const handed = takeHandedOverDraft();
+      if (handed) $draft.set({ guide: handed, persisted: false });
+      return;
+    }
     const id = params.get("edit");
     if (!id) return;
     const own = profile.guides.find((g) => g.id === id);

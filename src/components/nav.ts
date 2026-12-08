@@ -40,6 +40,7 @@ export function mainNav(t: Translate): NavItem[] {
       children: [
         { title: t("nav.main"), href: guidePath(MAIN_GUIDE_ID) },
         { title: t("guides.custom"), href: "/guides", exact: true },
+        { title: t("nav.editor"), href: "/guides/edit" },
       ],
     },
     {
@@ -165,6 +166,8 @@ export function crumbsFor(
           { label: t(`nav.${sub as (typeof TOOL_PAGES)[number]}` as const) },
         ]
       : [{ label, href: "/tools" }];
+  if (head === "guides" && sub === "edit")
+    return [{ label, href: "/guides" }, { label: t("nav.editor") }];
   // A guide's page: /guides/view?id= for any guide, /guides/<id> for a built-in plan.
   if (head === "guides" && sub)
     return [{ label, href: "/guides" }, { label: page ?? t("nav.guide") }];

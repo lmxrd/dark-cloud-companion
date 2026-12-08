@@ -1,16 +1,27 @@
 ---
-// The planner's guide editor tab (PlannerPage reads the tab from the path).
-import Layout from "@/layouts/Layout.astro";
-import PageAbout from "@/components/seo/PageAbout.astro";
-import { PageHeader } from "@/components/PageHeader";
-import { PlannerPage } from "@/components/planner/PlannerPage";
+// The guide editor was a tab of the planner; it is under Guides now (/guides/edit). Links to the
+// old address (?new, ?edit=<id>) still lead there, query and all.
 import { useTranslations } from "@/i18n";
+import { withBase } from "@/lib/base";
+import { EDITOR_PATH } from "@/lib/guide/draft";
+import { canonicalUrl, GAME_PATH } from "@/lib/site";
 
 const t = useTranslations();
+const to = withBase(EDITOR_PATH);
 ---
 
-<Layout title={t("seo.title.editor")} description={t("seo.editor")}>
-  <PageHeader title={t("seo.title.planner")} />
-  <PlannerPage client:only="react" />
-  <PageAbout heading={t("about.editor.heading")} paragraphs={[t("about.editor.p1")]} links={[{ label: t("about.links.guides"), href: "/guides" }, { label: t("about.links.planner"), href: "/tools/planner" }]} />
-</Layout>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{t("nav.editor")}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonicalUrl(`${GAME_PATH}${EDITOR_PATH}`)} />
+    <script is:inline define:vars={{ to }}>
+      location.replace(to + "/" + location.search + location.hash);
+    </script>
+    <meta http-equiv="refresh" content={`0;url=${to}/`} />
+  </head>
+  <body>
+    <a href={`${to}/`}>{t("nav.editor")}</a>
+  </body>
+</html>

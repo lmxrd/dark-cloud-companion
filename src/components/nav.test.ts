@@ -79,8 +79,11 @@ describe("mainNav", () => {
       "/tools/shopping",
       "/tools/spheres",
     ]);
-    for (const path of ["/tools", "/tools/planner", "/tools/planner/editor", "/tools/spheres"])
+    for (const path of ["/tools", "/tools/planner", "/tools/planner/combine", "/tools/spheres"])
       expect(isSectionActive(tools, path)).toBe(true);
+    // The guide editor is under Guides.
+    expect(isSectionActive(guides, "/guides/edit")).toBe(true);
+    expect(isSectionActive(tools, "/guides/edit")).toBe(false);
   });
 
   it("marks the database active on its home and every page under it", () => {

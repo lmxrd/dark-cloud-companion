@@ -15,7 +15,14 @@ export const GAME_PATH = "/dc2";
  * Pages that are personal, or empty without saved data: kept out of search engines and the sitemap.
  * Paths from the site's root: without the deployment base and without a trailing slash.
  */
-export const NOINDEX = [`${GAME_PATH}/settings`, `${GAME_PATH}/guides/view`, "/moving", "/404"];
+export const NOINDEX = [
+  `${GAME_PATH}/settings`,
+  `${GAME_PATH}/guides/view`,
+  // The guide editor's old address, which sends the browser on to /guides/edit.
+  `${GAME_PATH}/tools/planner/editor`,
+  "/moving",
+  "/404",
+];
 
 const trim = (pathname: string) => pathname.replace(/\/+$/, "") || "/";
 

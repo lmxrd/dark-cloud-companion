@@ -1,3 +1,4 @@
+import { EDITOR_PATH } from "@/lib/guide/draft";
 import { useChecks, useProfile } from "@/lib/useAppStore";
 import { cn } from "cn";
 import { useMemo } from "react";
@@ -315,10 +316,7 @@ export function GuidesPage() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button
-              nativeButton={false}
-              render={<a href={withBase("/tools/planner/editor?new")} />}
-            >
+            <Button nativeButton={false} render={<a href={withBase(`${EDITOR_PATH}?new`)} />}>
               <PlusIcon />
               {t("guides.new")}
             </Button>

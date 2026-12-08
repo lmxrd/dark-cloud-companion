@@ -66,7 +66,7 @@ export const en = {
   "seo.title.guides": "Weapon build guides",
   "seo.title.tools": "Tools: build planner, shopping list and sphere calculator",
   "seo.title.planner": "Weapon build-up planner",
-  "seo.title.editor": "Build guide editor",
+  "seo.title.editor": "Guide editor",
   "seo.title.combine": "Combine weapon build plans",
   "seo.title.spheres": "Synth sphere calculator",
   "seo.title.overview": "Progress overview",
@@ -82,9 +82,9 @@ export const en = {
     "The planner finds the cheapest way to build any weapon in Dark Cloud 2 (Dark Chronicle): the weapons to build up through, how far to level each one and which synth spheres to make, by the least ABS, gilda or steps.",
   "about.planner.p2":
     "With Follow the story, every step is placed in the earliest chapter it can be done, within the ABS and gilda the story has given by then. Save the result as a guide and tick it off as you play.",
-  "about.editor.heading": "About the build guide editor",
+  "about.editor.heading": "About the guide editor",
   "about.editor.p1":
-    "Write your own Dark Cloud 2 (Dark Chronicle) weapon build guide step by step, from scratch or from one of the built-in plans. Each step's stats, synth spheres, ABS and gilda are worked out for you, and anything that would not work in the game is pointed out.",
+    "Write your own Dark Cloud 2 (Dark Chronicle) guide step by step, with sub-steps and checklists of the game's collectables, from scratch or from one of the built-in plans. A guide can hold a weapon build: each step's stats, synth spheres, ABS and gilda are worked out for you, and anything that would not work in the game is pointed out.",
   "about.combine.heading": "About combining weapon plans",
   "about.combine.p1":
     "Building Max's and Monica's weapons at the same time? This fits two or more Dark Cloud 2 (Dark Chronicle) weapon plans together chapter by chapter, within the ABS and gilda the story pays and the grinding you accept.",
@@ -151,6 +151,7 @@ export const en = {
   "nav.dashboard": "Dashboard",
   "nav.guides": "Guides",
   "nav.guide": "Guide",
+  "nav.editor": "Guide editor",
   "nav.main": "Main walkthrough",
   "nav.planner": "Planner",
   "nav.weapons": "Weapons",
@@ -461,7 +462,6 @@ export const en = {
   "shopping.saveAndAdd": "Save and add to shopping list",
 
   "planner.tab.generate": "Generate a build",
-  "planner.tab.create": "Create or edit",
   "planner.tab.combine": "Combine plans",
   "planner.startSection": "Start weapon",
   "planner.startPoint": "Start from",
