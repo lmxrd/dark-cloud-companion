@@ -1,6 +1,5 @@
 import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { useEffect, useMemo, useState } from "react";
-import { cn } from "cn";
 import { withBase } from "@/lib/base";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -32,6 +31,7 @@ import { queryParam, setQuery } from "@/lib/url";
 import { AbilityPicker } from "./AbilityPicker";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { PlanPreview } from "./PlanPreview";
+import { Segmented } from "./Segmented";
 import { StartSpecs } from "./StartSpecs";
 import { selectClass, WeaponSelect } from "./WeaponSelect";
 import { TargetSpecs } from "./TargetSpecs";
@@ -473,17 +473,15 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
             <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.startSection")}
             </h2>
-            <Label className="flex w-full flex-col items-start gap-1">
-              {t("planner.startPoint")}
-              <select
-                className={selectClass}
-                value={customStart ? "custom" : "optimal"}
-                onChange={(e) => chooseStartPoint(e.target.value as "optimal" | "custom")}
-              >
-                <option value="optimal">{t("planner.startPoint.optimal")}</option>
-                <option value="custom">{t("planner.startPoint.custom")}</option>
-              </select>
-            </Label>
+            <Segmented
+              label={t("planner.startPoint")}
+              value={customStart ? "custom" : "optimal"}
+              options={[
+                { value: "optimal", label: t("planner.startPoint.optimal") },
+                { value: "custom", label: t("planner.startPoint.custom") },
+              ]}
+              onChange={chooseStartPoint}
+            />
             {customStart ? (
               <div className="flex flex-col gap-3">
                 <Label className="flex w-full flex-col items-start gap-1">
@@ -511,31 +509,15 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
               {t("planner.optionsSection")}
             </h2>
             <div className="flex flex-col gap-1.5">
-              <span id="planner-mode" className="text-sm font-medium">
-                {t("planner.mode")}
-              </span>
-              <div
-                role="group"
-                aria-labelledby="planner-mode"
-                className="bg-muted/60 flex rounded-lg border-2 p-0.5"
-              >
-                {([true, false] as const).map((on) => (
-                  <button
-                    key={String(on)}
-                    type="button"
-                    aria-pressed={story === on}
-                    onClick={() => setStory(on)}
-                    className={cn(
-                      "flex-1 rounded-[5px] border-2 px-3 py-1.5 text-sm font-semibold",
-                      story === on
-                        ? "bg-card shadow-sticker-sm"
-                        : "text-muted-foreground border-transparent",
-                    )}
-                  >
-                    {t(on ? "planner.mode.story" : "planner.mode.free")}
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                label={t("planner.mode")}
+                value={story}
+                options={[
+                  { value: true, label: t("planner.mode.story") },
+                  { value: false, label: t("planner.mode.free") },
+                ]}
+                onChange={setStory}
+              />
               <span className="text-muted-foreground text-xs">
                 {t(story ? "planner.mode.storyHint" : "planner.mode.freeHint")}
               </span>

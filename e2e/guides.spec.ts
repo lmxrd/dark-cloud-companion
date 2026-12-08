@@ -306,8 +306,8 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     // A custom start point only offers weapons that can build up into the Supernova (guns).
     await page
       .getByRole("region", { name: "Start weapon" })
-      .getByLabel("Start from")
-      .selectOption("custom");
+      .getByRole("button", { name: "Custom", exact: true })
+      .click();
     await expect(startPicker(page).getByRole("option", { name: "Steal Gun" })).toHaveCount(1);
     await expect(startPicker(page).getByRole("option", { name: "Grade Zero" })).toHaveCount(0);
   });
@@ -327,7 +327,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(targetSection.getByLabel(/^Flame ≤/)).toHaveValue("60");
 
     // Custom start weapon: a Battle Wrench that is already leveled and has a few stats.
-    await startSection.getByLabel("Start from").selectOption("custom");
+    await startSection.getByRole("button", { name: "Custom", exact: true }).click();
     await startSection.getByLabel("Level", { exact: true }).fill("3");
     await startSection.getByLabel("Attack", { exact: true }).fill("14");
     await startSection.getByLabel("Poison", { exact: true }).check();
