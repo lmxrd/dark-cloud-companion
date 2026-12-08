@@ -949,7 +949,7 @@ rules give and kept. A later run compares against them the same way.
 "Follow the story" (the default; the story rules, at least +4 before each build-up: always least
 ABS, weighted by effort, within the gilda the story pays) or "Free build" (the cheapest build with
 the items and shops there are by a chapter; only here "Optimise for" (ABS, gilda, steps) and a
-gilda budget). The chapters: "Start in" and "Finish by" when following the story (the content the
+gilda budget). The finished weapon can be given a least durability (`finalDu`): only then does the model track durability (+1 a level, what items add, kept through build-ups up to each weapon's maximum; what spheres add is left out, so the model's durability is a lower bound of the simulator's). The chapters: "Start in" and "Finish by" when following the story (the content the
 plan may use, kills included, is up to its finishing chapter; a chapter before the target can be
 reached from the start weapon, `earliestChapter`, can't be picked), "Items and shops available
 by" for a free build: there the chapter limits items, shops, side weapons and coins only, and every

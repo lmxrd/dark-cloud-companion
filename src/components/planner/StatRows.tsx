@@ -1,4 +1,3 @@
-import { Children } from "react";
 import { STAT_KEYS, type StatKey, type Stats } from "@/lib/schemas";
 import { useTranslations } from "@/i18n";
 
@@ -28,7 +27,7 @@ export function NumberRow({
 }) {
   const pct = max ? Math.round((Math.min(value, max) / max) * 100) : 0;
   return (
-    <label className="grid grid-cols-[minmax(0,1fr)_4rem_2.5rem] items-center gap-x-2 gap-y-1 py-1 text-sm">
+    <label className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-x-2 gap-y-1 py-1 text-sm @md:grid-cols-[minmax(0,1fr)_4rem_2.5rem]">
       <span className="truncate font-semibold">{label}</span>
       <input
         type="number"
@@ -42,11 +41,12 @@ export function NumberRow({
         }
         className="bg-card focus-visible:ring-ring w-full rounded-md border-2 px-1.5 py-0.5 text-right font-bold tabular-nums outline-none focus-visible:ring-2"
       />
-      <span className="text-muted-foreground text-xs tabular-nums">
+      {/* The maximum is in the field's own limit and the bar; written out where there is room. */}
+      <span className="text-muted-foreground hidden text-xs tabular-nums @md:inline">
         {max !== undefined && `/${max}`}
       </span>
       {max !== undefined && (
-        <span aria-hidden className="bg-muted col-span-3 h-0.5 overflow-hidden rounded-full">
+        <span aria-hidden className="bg-muted col-span-full h-0.5 overflow-hidden rounded-full">
           <span className="bg-primary block h-full" style={{ width: `${pct}%` }} />
         </span>
       )}
@@ -55,39 +55,28 @@ export function NumberRow({
 }
 
 /**
- * Rows in two columns where there is room, filled down the first column, then the second; one
- * column in a narrow space (a phone).
+ * The stats in two columns as the game's weapon screen shows them, row by row: Attack and
+ * Durability, Flame and Chill, Lightning and Cyclone, Smash and Exorcism, Beast and Scale. `durability`
+ * is the Durability row; the rows in `before` (level, SP) go on top, side by side.
  */
-export function TwoColumns({ children }: { children: React.ReactNode }) {
-  const rows = Math.ceil(Children.count(children) / 2);
-  return (
-    <div className="@container">
-      <div
-        className="grid gap-x-5 @md:grid-flow-col @md:grid-cols-2"
-        style={{ gridTemplateRows: `repeat(${rows}, auto)` }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
-/** The nine stats as rows, each against the weapon's maximum. */
-export function statRows({
+export function StatGrid({
   stats,
   max,
   onChange,
   ariaLabel,
-  t,
+  durability,
+  before,
 }: {
   stats: Stats;
   max: Stats;
   onChange: (s: Stats) => void;
   /** The input's accessible name (default: the stat's name). */
   ariaLabel?: (k: StatKey, label: string) => string;
-  t: ReturnType<typeof useTranslations>;
+  durability: React.ReactNode;
+  before?: React.ReactNode;
 }) {
-  return STAT_KEYS.map((k) => {
+  const t = useTranslations();
+  const row = (k: StatKey) => {
     const label = t(`stat.${k}` as const);
     return (
       <NumberRow
@@ -99,5 +88,14 @@ export function statRows({
         onChange={(n) => onChange({ ...stats, [k]: n })}
       />
     );
-  });
+  };
+  const [at, ...rest] = STAT_KEYS;
+  return (
+    <div className="@container grid grid-cols-2 gap-x-3 @md:gap-x-5">
+      {before && <div className="col-span-2 grid grid-cols-subgrid">{before}</div>}
+      {row(at)}
+      {durability}
+      {rest.map(row)}
+    </div>
+  );
 }

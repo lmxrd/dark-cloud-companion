@@ -42,6 +42,8 @@ const plannerInputs = z.object({
   /** Minimum stats and level required for the finished weapon; the UI prefills the target's max stats. */
   endStats: stats,
   endLevel: z.number().int().min(0).max(99),
+  /** Least durability on the finished weapon (0 or missing: none). */
+  endDu: z.number().int().min(0).max(999).optional(),
   /** Start weapon and specs (also holds the support-character bonus). */
   start: buildStart.omit({ acquire: true }),
 });

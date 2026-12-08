@@ -64,6 +64,24 @@ describe("planPath", () => {
     expect(r.simulation!.state.weaponId).toBe("grade-zero");
   }, 60000);
 
+  test("a least durability is met: durability is modelled only when asked for", async () => {
+    const goal = { kind: "stats" as const, stats: {}, level: 0 };
+    const common = {
+      start: start("battle-wrench"),
+      targetId: "smash-wrench",
+      objective: "abs" as const,
+      maxChapter: 3,
+      spBonus: 1,
+    };
+    const plain = await planPath({ ...common, goal });
+    const durable = await planPath({ ...common, goal: { ...goal, du: 25 } });
+    expect(plain.status).toBe("ok");
+    expect(durable.status).toBe("ok");
+    expect(plain.simulation!.state.du).toBeLessThan(25);
+    expect(durable.simulation!.errors).toEqual([]);
+    expect(durable.simulation!.state.du).toBeGreaterThanOrEqual(25);
+  }, 60000);
+
   test("following the story the chapter limits kills too", () => {
     expect(killsBy({ maxChapter: 5 })).toBe(8);
     expect(killsBy({ maxChapter: 5, progression: STORY_DEFAULTS })).toBe(5);

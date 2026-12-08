@@ -46,7 +46,7 @@ import type { SolveStats } from "./highs";
 export type Goal =
   | { kind: "reach" }
   | { kind: "max" }
-  | { kind: "stats"; stats: Partial<Stats>; level?: number };
+  | { kind: "stats"; stats: Partial<Stats>; level?: number; du?: number };
 
 export interface PlanRequest {
   start: WeaponState;
@@ -1229,7 +1229,11 @@ export async function planPath(
     req.goal.kind === "max"
       ? { finalStats: target.maxStats }
       : req.goal.kind === "stats"
-        ? { finalStats: req.goal.stats, finalLevel: req.goal.level ?? 0 }
+        ? {
+            finalStats: req.goal.stats,
+            finalLevel: req.goal.level ?? 0,
+            ...(req.goal.du ? { finalDu: req.goal.du } : {}),
+          }
         : {};
   const base = {
     start: req.start,

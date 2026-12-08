@@ -86,6 +86,12 @@ export interface SolveInput {
   /** When set, a final stage is modelled in which these stats must be reached on the last weapon. */
   finalStats?: Partial<Stats>;
   finalLevel?: number;
+  /**
+   * Least durability on the last weapon. Durability is then modelled: +1 a level, what items add,
+   * kept through build-ups up to each weapon's maximum (spheres' durability is left out, so the
+   * model's is a lower bound of the simulator's).
+   */
+  finalDu?: number;
   /** Highest level the model may level a weapon to (bounds model size). */
   maxLevel?: number;
   /** SP to leave unspent on the weapon when the last modelled stage ends (for ability coins added afterwards). */
@@ -303,7 +309,8 @@ interface Build {
 
 function newBuild(input: SolveInput): Build {
   const { chain, objective, items } = input;
-  const hasFinal = input.finalStats !== undefined || input.finalLevel !== undefined;
+  const hasFinal =
+    input.finalStats !== undefined || input.finalLevel !== undefined || !!input.finalDu;
   const nStages = hasFinal ? chain.length : chain.length - 1;
 
   const upper = new Map<string, number>();
@@ -521,7 +528,28 @@ function addStage(build: Build, j: number) {
     }
   }
 
+  if (input.finalDu) addDurability(build, j, ls, cont, w.maxDu);
   addSynths(build, j);
+}
+
+/**
+ * Durability, only when a least one is asked for: vDu[j] ≤ vDu[j−1] + the levels gained in the
+ * stage + what its items add, at most the weapon's maximum; the last stage holds the goal.
+ */
+function addDurability(build: Build, j: number, ls: number, cont: boolean, maxDu: number) {
+  const { input, row, coef, upper, nStages } = build;
+  const d = `vDu${j}`;
+  const c = `cDu${j}`;
+  row(c, { max: (j === 0 ? input.start.du : 0) - (cont ? 0 : ls) });
+  coef(c, d, 1);
+  if (j > 0) coef(c, `vDu${j - 1}`, -1);
+  coef(c, `vL${j}`, -1);
+  if (cont) coef(c, `vL${j - 1}`, 1);
+  upper.set(d, maxDu);
+  if (j === nStages - 1) {
+    row(`cDuFin${j}`, { min: Math.min(input.finalDu!, maxDu) });
+    coef(`cDuFin${j}`, d, 1);
+  }
 }
 
 /** The items and spheres a stage can take: what each costs, the SP it uses and the stats it adds. */
@@ -555,6 +583,7 @@ function addSynths(build: Build, j: number) {
     if (build.budget) coef("cBudget", v, it.price ?? 0);
     spend[j].push({ v, amount: 1 });
     for (const k of STAT_KEYS) coef(`cSt${j}_${k}`, v, -itemGain(it, k));
+    if (input.finalDu && it.gains.du) coef(`cDu${j}`, v, -it.gains.du);
   });
 
   templates.forEach((t, ti) => {

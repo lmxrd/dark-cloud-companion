@@ -2,24 +2,28 @@ import { cn } from "cn";
 import { STAT_KEYS, type Stats } from "@/lib/schemas";
 import { useTranslations } from "@/i18n";
 import { getWeapon } from "@/lib/planner/sources";
-import { NumberRow, statRows, TwoColumns } from "./StatRows";
+import { NumberRow, StatGrid } from "./StatRows";
 
 /**
- * Required specs for the finished weapon: a Min / Max / Custom preset control over the stats and the
- * level as compact rows in two columns (each stat with a bar against the weapon's maximum).
+ * Required specs for the finished weapon: a Min / Max / Custom preset control over the stats, then
+ * durability and level, as compact rows in two columns (each with a bar against the maximum).
  */
 export function TargetSpecs({
   weaponId,
   stats,
   level,
+  du,
   onStats,
   onLevel,
+  onDu,
 }: {
   weaponId: string;
   stats: Stats;
   level: number;
+  du: number;
   onStats: (s: Stats) => void;
   onLevel: (n: number) => void;
+  onDu: (n: number) => void;
 }) {
   const t = useTranslations();
   const weapon = getWeapon(weaponId);
@@ -64,16 +68,24 @@ export function TargetSpecs({
           </span>
         </div>
       </div>
-      <TwoColumns>
-        {statRows({
-          stats,
-          max,
-          onChange: onStats,
-          ariaLabel: (k, label) => `${label} ≤ ${max[k]}`,
-          t,
-        })}
-        <NumberRow label={t("planner.targetLevel")} value={level} cap={99} onChange={onLevel} />
-      </TwoColumns>
+      <StatGrid
+        stats={stats}
+        max={max}
+        onChange={onStats}
+        ariaLabel={(k, label) => `${label} ≤ ${max[k]}`}
+        durability={
+          <NumberRow
+            label={t("planner.durability")}
+            value={du}
+            max={weapon.maxDu}
+            ariaLabel={`${t("planner.durability")} ≤ ${weapon.maxDu}`}
+            onChange={onDu}
+          />
+        }
+        before={
+          <NumberRow label={t("planner.targetLevel")} value={level} cap={99} onChange={onLevel} />
+        }
+      />
       <p className="text-muted-foreground text-xs">{t("planner.targetSpecsHint")}</p>
     </div>
   );

@@ -88,6 +88,7 @@ function retarget(inputs: PlannerInputs, id: string): PlannerInputs {
     targetId: id,
     endStats: { ...w.maxStats },
     endLevel: 0,
+    endDu: 0,
     customStart: keepStart,
     maxChapter: defaultChapter(defaultStart(id), id),
   };
@@ -120,6 +121,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     saved0 && !isZero(saved0.endStats) ? saved0.endStats : { ...getWeapon(initialTarget).maxStats },
   );
   const [endLevel, setEndLevel] = useState(saved0?.endLevel ?? 0);
+  const [endDu, setEndDu] = useState(saved0?.endDu ?? 0);
   const [abilities, setAbilities] = useState<AbilityId[]>(saved0?.abilities ?? []);
   const [abilitySource, setAbilitySource] = useState<AbilitySource>(
     saved0?.abilitySource ?? "spheres",
@@ -199,6 +201,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       customStart,
       endStats,
       endLevel,
+      ...(endDu ? { endDu } : {}),
       start: startPart,
     });
   }, [
@@ -216,6 +219,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     customStart,
     endStats,
     endLevel,
+    endDu,
     start,
     support,
   ]);
@@ -254,6 +258,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     setTargetId(id);
     setEndStats({ ...getWeapon(id).maxStats });
     setEndLevel(0);
+    setEndDu(0);
     const from = defaultStart(id);
     if (!ancestorsOf(id).has(start.weaponId)) setStart(freshState(getWeapon(from)));
     setMaxChapter(defaultChapter(from, id));
@@ -312,7 +317,12 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
           optimalStart: !customStart,
           targetId,
           objective: goalObjective,
-          goal: { kind: "stats", stats: endStats, level: endLevel },
+          goal: {
+            kind: "stats",
+            stats: endStats,
+            level: endLevel,
+            ...(endDu ? { du: endDu } : {}),
+          },
           maxChapter: chapter,
           spBonus: support ? 1 : 0,
           maxGilda: gildaCap,
@@ -456,6 +466,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
               weaponId={targetId}
               stats={endStats}
               level={endLevel}
+              du={endDu}
+              onDu={setEndDu}
               onStats={setEndStats}
               onLevel={setEndLevel}
             />

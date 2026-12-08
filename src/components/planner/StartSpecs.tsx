@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { getWeapon } from "@/lib/planner/sources";
 import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
 import { AbilityTiles } from "./AbilityPicker";
-import { NumberRow, statRows, TwoColumns } from "./StatRows";
+import { NumberRow, StatGrid } from "./StatRows";
 
 /**
  * Editable current specs of the start weapon (level, durability, SP, stats, abilities), in the same
@@ -33,32 +33,35 @@ export function StartSpecs({
             {t("planner.specs.reset")}
           </Button>
         </div>
-        <TwoColumns>
-          <NumberRow
-            label={t("planner.level")}
-            value={state.level}
-            cap={99}
-            onChange={(n) => onChange({ ...state, level: n })}
-          />
-          <NumberRow
-            label={t("planner.durability")}
-            value={state.du}
-            max={weapon.maxDu}
-            onChange={(n) => onChange({ ...state, du: n })}
-          />
-          <NumberRow
-            label={t("planner.sp")}
-            value={state.sp}
-            cap={999}
-            onChange={(n) => onChange({ ...state, sp: n })}
-          />
-          {statRows({
-            stats: state.stats,
-            max: weapon.maxStats,
-            onChange: (stats) => onChange({ ...state, stats }),
-            t,
-          })}
-        </TwoColumns>
+        <StatGrid
+          stats={state.stats}
+          max={weapon.maxStats}
+          onChange={(stats) => onChange({ ...state, stats })}
+          durability={
+            <NumberRow
+              label={t("planner.durability")}
+              value={state.du}
+              max={weapon.maxDu}
+              onChange={(n) => onChange({ ...state, du: n })}
+            />
+          }
+          before={
+            <>
+              <NumberRow
+                label={t("planner.level")}
+                value={state.level}
+                cap={99}
+                onChange={(n) => onChange({ ...state, level: n })}
+              />
+              <NumberRow
+                label={t("planner.sp")}
+                value={state.sp}
+                cap={999}
+                onChange={(n) => onChange({ ...state, sp: n })}
+              />
+            </>
+          }
+        />
       </div>
       <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-1 text-sm font-semibold">{t("planner.abilities")}</legend>

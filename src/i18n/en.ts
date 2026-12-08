@@ -477,7 +477,7 @@ export const en = {
   "planner.spTier": "{n} SP per level",
   "planner.weaponType": "Weapon type",
   "planner.targetSpecsHint":
-    "The finished weapon will have at least these stats and this level. Leave stats at 0 to only require the build-up itself.",
+    "The finished weapon will have at least these stats, this durability and this level. Leave them at 0 to only require the build-up itself.",
   "planner.targetLevel": "Level",
   "planner.customGoal": "Custom specs",
   "planner.openInEditor": "Open in editor",
