@@ -734,7 +734,10 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
       </div>
 
       <section className="flex flex-col gap-3 rounded-md border p-3">
-        <h3 className="font-medium">{t("editor.build")}</h3>
+        <div className="flex flex-col gap-1">
+          <h3 className="font-medium">{t("editor.build")}</h3>
+          <p className="text-muted-foreground text-sm">{t("editor.buildHint")}</p>
+        </div>
         {!draft.build ? (
           <Button variant="outline" className="w-fit" onClick={addBuild}>
             {t("editor.addBuild")}

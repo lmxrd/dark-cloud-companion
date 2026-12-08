@@ -11,7 +11,7 @@ const t = useTranslations();
 ---
 
 <Layout title={t("seo.title.editor")} description={t("seo.editor")}>
-  <PageHeader title={t("nav.editor")} />
+  <PageHeader title={t("nav.editor")} description={t("editor.intro")} />
   <GuideEditorPage client:only="react" />
   <PageAbout heading={t("about.editor.heading")} paragraphs={[t("about.editor.p1")]} links={[{ label: t("about.links.guides"), href: "/guides" }, { label: t("about.links.planner"), href: "/tools/planner" }]} />
 </Layout>

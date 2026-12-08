@@ -68,7 +68,6 @@ export function SphedaTracker() {
 
   return (
     <TrackerLayout
-      intro={t("spheda.intro")}
       totals={[
         { label: t("spheda.medals"), done, total: sphedaMedals.length },
         { label: t("spheda.clubsOwned"), done: owned, total: clubs.length },

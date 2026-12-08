@@ -9,6 +9,6 @@ const t = useTranslations();
 ---
 
 <Layout title={t("seo.title.ridepod")} description={t("seo.ridepod")}>
-  <PageHeader title={t("ridepod.title")} />
+  <PageHeader title={t("ridepod.title")} description={t("ridepod.intro")} />
   <RidepodTracker client:load materialCosts={ridepodMaterialCosts()} />
 </Layout>

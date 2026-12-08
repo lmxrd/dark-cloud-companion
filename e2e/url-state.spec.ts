@@ -58,12 +58,12 @@ test.describe("navigation state in the URL", () => {
     await expect(page.getByLabel("Search weapons")).toHaveValue("blade");
   });
 
-  test("the planner's editor tab is a path", async ({ page }) => {
+  test("the planner's combine tab is a path", async ({ page }) => {
     await go(page, "/tools/planner");
-    await page.getByRole("tab", { name: /Create/ }).click();
-    await expect(page).toHaveURL(/\/tools\/planner\/editor$/);
+    await page.getByRole("tab", { name: /Combine/ }).click();
+    await expect(page).toHaveURL(/\/tools\/planner\/combine$/);
     await reload(page);
-    await expect(page.getByRole("tab", { name: /Create/ })).toHaveAttribute(
+    await expect(page.getByRole("tab", { name: /Combine/ })).toHaveAttribute(
       "aria-selected",
       "true",
     );

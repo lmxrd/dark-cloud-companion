@@ -8,6 +8,6 @@ const t = useTranslations();
 ---
 
 <Layout title={t("seo.title.weapons")} description={t("seo.weapons")}>
-  <PageHeader title={t("weapons.title")} />
+  <PageHeader title={t("weapons.title")} description={t("db.intro.weapons")} />
   <WeaponList client:load />
 </Layout>

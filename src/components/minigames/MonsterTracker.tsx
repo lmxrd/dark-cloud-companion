@@ -102,7 +102,6 @@ export function MonsterTracker() {
 
   return (
     <TrackerLayout
-      intro={t("monsters.intro")}
       totals={[
         {
           label: t("monsters.badges"),

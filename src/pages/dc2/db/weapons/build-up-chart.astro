@@ -10,7 +10,7 @@ const t = useTranslations();
 ---
 
 <Layout title={t("seo.title.chart")} description={t("seo.chart")} page={t("chart.heading")}>
-  <PageHeader title={t("chart.heading")} />
+  <PageHeader title={t("chart.heading")} description={t("db.intro.chart")} />
   <WeaponList client:load chart />
   <PageAbout
     heading={t("chart.about.heading")}

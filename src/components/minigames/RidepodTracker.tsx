@@ -273,7 +273,6 @@ export function RidepodTracker({
 
   return (
     <TrackerLayout
-      intro={t("ridepod.intro")}
       before={
         <>
           <section

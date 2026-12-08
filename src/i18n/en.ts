@@ -489,6 +489,10 @@ export const en = {
   "editor.substepTitle": "Sub-step title",
   "editor.addSubstep": "Add sub-step",
   "editor.download": "Download",
+  "editor.intro":
+    "Write your own guide: steps with notes, checklists and sub-steps, and if you like a weapon build whose stats and costs are worked out for you.",
+  "editor.buildHint":
+    "Follow one weapon through the guide: choose what it starts as, then add steps that level it, synth into it and build it up. Each step's stats, ABS and gilda are worked out, and anything that would not work in the game is pointed out. Leave it out for a guide of text and checklists only.",
   "editor.titlePlaceholder": "Name your guide",
   "editor.import": "Import",
   "editor.importGuide": "From an existing guide",

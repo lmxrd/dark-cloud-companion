@@ -577,6 +577,10 @@ export const enDb = {
   "db.intro.places": "Towns, their dungeons and every floor.",
   "db.intro.abilities":
     "What each ability does, the weapons with it and the coins that pass it on.",
+  "db.intro.weapons":
+    "Every weapon with its stats, abilities and build-ups. Switch to the map to see what builds up into what.",
+  "db.intro.chart":
+    "Every weapon family by tier, left to right. Select a weapon to see where it comes from and what it builds into.",
   "db.intro.trophies": "Every trophy and what it takes, lowest tier first.",
 
   // Weapon builds table
