@@ -6,7 +6,7 @@ import { AbilityTiles } from "./AbilityPicker";
 import { NumberTile, StatTiles } from "./StatTiles";
 
 /**
- * Editable current specs of the start weapon (level, ABS, SP, stats, abilities), in the same tiles
+ * Editable current specs of the start weapon (level, durability, SP, stats, abilities), in the same tiles
  * as the target weapon's.
  */
 export function StartSpecs({
@@ -28,9 +28,10 @@ export function StartSpecs({
           onChange={(n) => onChange({ ...state, level: Math.min(n, 99) })}
         />
         <NumberTile
-          label={t("planner.absStored")}
-          value={state.abs}
-          onChange={(n) => onChange({ ...state, abs: n })}
+          label={t("planner.durability")}
+          value={state.du}
+          max={weapon.maxDu}
+          onChange={(n) => onChange({ ...state, du: Math.min(n, weapon.maxDu) })}
         />
         <NumberTile
           label={t("planner.sp")}

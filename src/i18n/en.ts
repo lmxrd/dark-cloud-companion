@@ -616,7 +616,7 @@ export const en = {
   "planner.specs.minHint": "Fill in the weapon's base stats",
   "planner.specs.maxHint": "Fill in the weapon's maximum stats",
   "planner.level": "Level",
-  "planner.absStored": "ABS toward next level",
+  "planner.durability": "Durability",
   "planner.sp": "SP",
   "planner.abilities": "Abilities",
   "planner.generate": "Generate plan",

@@ -141,7 +141,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   const [customStart, setCustomStart] = useState(saved0?.customStart ?? false);
   const [start, setStart] = useState<WeaponState>(() =>
     saved0?.customStart
-      ? startToState(saved0.start)
+      ? // ABS toward the next level isn't asked for any more: a remembered amount is dropped.
+        { ...startToState(saved0.start), abs: 0 }
       : freshState(getWeapon(defaultStart(initialTarget))),
   );
   const [support, setSupport] = useState(saved0 ? saved0.start.spBonus === 1 : true);
