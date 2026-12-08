@@ -617,6 +617,7 @@ export const en = {
   "planner.specs.maxHint": "Fill in the weapon's maximum stats",
   "planner.level": "Level",
   "planner.durability": "Durability",
+  "planner.startStats": "Its stats now",
   "planner.sp": "SP",
   "planner.abilities": "Abilities",
   "planner.generate": "Generate plan",

@@ -478,8 +478,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
           </div>
         </section>
 
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-          <section className={panel} aria-label={t("planner.startSection")}>
+        <div className="flex flex-col gap-4">
+          <section className={cn(panel, "@container")} aria-label={t("planner.startSection")}>
             <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.startSection")}
             </h2>
@@ -514,132 +514,141 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
             </Label>
           </section>
 
-          <section className={panel} aria-label={t("planner.optionsSection")}>
+          <section className={cn(panel, "@container")} aria-label={t("planner.optionsSection")}>
             <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.optionsSection")}
             </h2>
-            <div className="flex flex-col gap-1.5">
-              <Segmented
-                label={t("planner.mode")}
-                value={story}
-                options={[
-                  { value: true, label: t("planner.mode.story") },
-                  { value: false, label: t("planner.mode.free") },
-                ]}
-                onChange={setStory}
-              />
-              <span className="text-muted-foreground text-xs">
-                {t(story ? "planner.mode.storyHint" : "planner.mode.freeHint")}
-              </span>
-            </div>
-            {story ? (
-              <div className="flex flex-col gap-1.5">
-                <div className="grid grid-cols-2 gap-3">
-                  <Label className="flex flex-col items-start gap-1">
-                    {t("planner.fromChapter")}
-                    <select
-                      className={selectClass}
-                      value={startIn}
-                      disabled={gems}
-                      onChange={(e) => setFromChapter(Number(e.target.value))}
-                    >
-                      {CHAPTERS.filter((n) => n <= chapter).map((n) => (
-                        <option key={n} value={n}>
-                          {n === 1
-                            ? t("planner.fromChapter.start")
-                            : t("planner.chapterOption", { n })}
-                        </option>
-                      ))}
-                    </select>
-                  </Label>
-                  {chapterSelect(t("planner.finishBy"))}
+            {/* How to plan and its chapters on the left, what it may use and how long on the right. */}
+            <div className="grid gap-x-8 gap-y-4 @3xl:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <Segmented
+                    label={t("planner.mode")}
+                    value={story}
+                    options={[
+                      { value: true, label: t("planner.mode.story") },
+                      { value: false, label: t("planner.mode.free") },
+                    ]}
+                    onChange={setStory}
+                  />
+                  <span className="text-muted-foreground text-xs">
+                    {t(story ? "planner.mode.storyHint" : "planner.mode.freeHint")}
+                  </span>
                 </div>
-                <span className="text-muted-foreground text-xs">
-                  {gems ? t("planner.gemsChapter") : t("planner.chaptersHint")}
-                </span>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-1.5">
-                {chapterSelect(t("planner.chapter"))}
-                {gems && (
-                  <span className="text-muted-foreground text-xs">{t("planner.gemsChapter")}</span>
+                {story ? (
+                  <div className="flex flex-col gap-1.5">
+                    <div className="grid grid-cols-2 gap-3">
+                      <Label className="flex flex-col items-start gap-1">
+                        {t("planner.fromChapter")}
+                        <select
+                          className={selectClass}
+                          value={startIn}
+                          disabled={gems}
+                          onChange={(e) => setFromChapter(Number(e.target.value))}
+                        >
+                          {CHAPTERS.filter((n) => n <= chapter).map((n) => (
+                            <option key={n} value={n}>
+                              {n === 1
+                                ? t("planner.fromChapter.start")
+                                : t("planner.chapterOption", { n })}
+                            </option>
+                          ))}
+                        </select>
+                      </Label>
+                      {chapterSelect(t("planner.finishBy"))}
+                    </div>
+                    <span className="text-muted-foreground text-xs">
+                      {gems ? t("planner.gemsChapter") : t("planner.chaptersHint")}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-1.5">
+                    {chapterSelect(t("planner.chapter"))}
+                    {gems && (
+                      <span className="text-muted-foreground text-xs">
+                        {t("planner.gemsChapter")}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {!story && (
+                  <>
+                    <Label className="flex flex-col items-start gap-1">
+                      {t("planner.objective")}
+                      <select
+                        className={selectClass}
+                        value={objective}
+                        onChange={(e) => setObjective(e.target.value as Objective)}
+                      >
+                        {(["abs", "gilda", "steps"] as const).map((o) => (
+                          <option key={o} value={o}>
+                            {t(`planner.obj.${o}` as const)}
+                          </option>
+                        ))}
+                      </select>
+                    </Label>
+                    <div className="flex flex-col gap-1.5">
+                      <Label className="flex items-center gap-2 text-sm">
+                        <Switch checked={budgetOn} onCheckedChange={setBudgetOn} />
+                        {t("planner.budget")}
+                      </Label>
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        aria-label={t("planner.budgetAmount")}
+                        placeholder={t("planner.budgetPlaceholder")}
+                        disabled={!budgetOn}
+                        value={budget}
+                        onChange={(e) => setBudget(e.target.value)}
+                      />
+                    </div>
+                  </>
                 )}
               </div>
-            )}
-            <fieldset className="flex w-full flex-col gap-2">
-              <legend className="mb-1 text-sm font-medium">{t("planner.items")}</legend>
-              {ITEM_SETS.map((set) => (
-                <Label key={set} className="flex items-start gap-2 text-sm">
-                  <Checkbox
-                    className="mt-0.5"
-                    checked={itemSets.includes(set)}
-                    disabled={itemSets.length === 1 && itemSets[0] === set}
-                    onCheckedChange={(on) => toggleSet(set, on)}
-                  />
-                  <span className="flex flex-col gap-0.5">
-                    {t(`planner.items.${set}` as const)}
-                    <span className="text-muted-foreground text-xs font-normal">
-                      {t(`planner.items.${set}Hint` as const)}
-                    </span>
-                  </span>
-                </Label>
-              ))}
-              {itemSets.some((x) => x !== "everyday") && (
-                <p className="text-xs text-amber-700 dark:text-amber-400" role="note">
-                  {t("planner.items.slow")}
-                </p>
-              )}
-            </fieldset>
-            {!story && (
-              <>
-                <Label className="flex flex-col items-start gap-1">
-                  {t("planner.objective")}
+              <div className="flex min-w-0 flex-col gap-4">
+                <fieldset className="flex w-full flex-col gap-2">
+                  <legend className="mb-1 text-sm font-medium">{t("planner.items")}</legend>
+                  {ITEM_SETS.map((set) => (
+                    <Label key={set} className="flex items-start gap-2 text-sm">
+                      <Checkbox
+                        className="mt-0.5"
+                        checked={itemSets.includes(set)}
+                        disabled={itemSets.length === 1 && itemSets[0] === set}
+                        onCheckedChange={(on) => toggleSet(set, on)}
+                      />
+                      <span className="flex flex-col gap-0.5">
+                        {t(`planner.items.${set}` as const)}
+                        <span className="text-muted-foreground text-xs font-normal">
+                          {t(`planner.items.${set}Hint` as const)}
+                        </span>
+                      </span>
+                    </Label>
+                  ))}
+                  {itemSets.some((x) => x !== "everyday") && (
+                    <p className="text-xs text-amber-700 dark:text-amber-400" role="note">
+                      {t("planner.items.slow")}
+                    </p>
+                  )}
+                </fieldset>
+                <Label className="flex w-full flex-col items-start gap-1">
+                  {t("planner.solveTime")}
                   <select
                     className={selectClass}
-                    value={objective}
-                    onChange={(e) => setObjective(e.target.value as Objective)}
+                    value={solveTime}
+                    onChange={(e) => setSolveTime(e.target.value as SolveTime)}
                   >
-                    {(["abs", "gilda", "steps"] as const).map((o) => (
-                      <option key={o} value={o}>
-                        {t(`planner.obj.${o}` as const)}
+                    {(["quick", "thorough", "best", "excellent"] as const).map((v) => (
+                      <option key={v} value={v}>
+                        {t(`planner.solveTime.${v}` as const, {
+                          n: SOLVE_SECONDS[v] * (story ? 2 : 1),
+                        })}
                       </option>
                     ))}
                   </select>
                 </Label>
-                <div className="flex flex-col gap-1.5">
-                  <Label className="flex items-center gap-2 text-sm">
-                    <Switch checked={budgetOn} onCheckedChange={setBudgetOn} />
-                    {t("planner.budget")}
-                  </Label>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    aria-label={t("planner.budgetAmount")}
-                    placeholder={t("planner.budgetPlaceholder")}
-                    disabled={!budgetOn}
-                    value={budget}
-                    onChange={(e) => setBudget(e.target.value)}
-                  />
-                </div>
-              </>
-            )}
-            <Label className="flex w-full flex-col items-start gap-1">
-              {t("planner.solveTime")}
-              <select
-                className={selectClass}
-                value={solveTime}
-                onChange={(e) => setSolveTime(e.target.value as SolveTime)}
-              >
-                {(["quick", "thorough", "best", "excellent"] as const).map((v) => (
-                  <option key={v} value={v}>
-                    {t(`planner.solveTime.${v}` as const, {
-                      n: SOLVE_SECONDS[v] * (story ? 2 : 1),
-                    })}
-                  </option>
-                ))}
-              </select>
-            </Label>
+              </div>
+            </div>
           </section>
         </div>
       </div>

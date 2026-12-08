@@ -20,34 +20,47 @@ export function StartSpecs({
   const weapon = getWeapon(state.weaponId);
 
   return (
-    <div className="flex flex-col gap-3">
-      <TwoColumns>
-        <NumberRow
-          label={t("planner.level")}
-          value={state.level}
-          cap={99}
-          onChange={(n) => onChange({ ...state, level: n })}
-        />
-        <NumberRow
-          label={t("planner.durability")}
-          value={state.du}
-          max={weapon.maxDu}
-          onChange={(n) => onChange({ ...state, du: n })}
-        />
-        <NumberRow
-          label={t("planner.sp")}
-          value={state.sp}
-          cap={999}
-          onChange={(n) => onChange({ ...state, sp: n })}
-        />
-        {statRows({
-          stats: state.stats,
-          max: weapon.maxStats,
-          onChange: (stats) => onChange({ ...state, stats }),
-          t,
-        })}
-      </TwoColumns>
-      <fieldset className="flex flex-col gap-2">
+    <div className="grid gap-x-8 gap-y-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-semibold">{t("planner.startStats")}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={() => onChange(freshState(weapon))}
+          >
+            {t("planner.specs.reset")}
+          </Button>
+        </div>
+        <TwoColumns>
+          <NumberRow
+            label={t("planner.level")}
+            value={state.level}
+            cap={99}
+            onChange={(n) => onChange({ ...state, level: n })}
+          />
+          <NumberRow
+            label={t("planner.durability")}
+            value={state.du}
+            max={weapon.maxDu}
+            onChange={(n) => onChange({ ...state, du: n })}
+          />
+          <NumberRow
+            label={t("planner.sp")}
+            value={state.sp}
+            cap={999}
+            onChange={(n) => onChange({ ...state, sp: n })}
+          />
+          {statRows({
+            stats: state.stats,
+            max: weapon.maxStats,
+            onChange: (stats) => onChange({ ...state, stats }),
+            t,
+          })}
+        </TwoColumns>
+      </div>
+      <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-1 text-sm font-semibold">{t("planner.abilities")}</legend>
         <AbilityTiles
           id="start"
@@ -55,16 +68,6 @@ export function StartSpecs({
           onChange={(abilities) => onChange({ ...state, abilities })}
         />
       </fieldset>
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onChange(freshState(weapon))}
-        >
-          {t("planner.specs.reset")}
-        </Button>
-      </div>
     </div>
   );
 }
