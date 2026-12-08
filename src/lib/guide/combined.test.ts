@@ -100,15 +100,25 @@ describe("a combined plan", () => {
 
   test("a step that takes in work of an earlier chapter says from when it could be done", () => {
     // Love's Bandit Brassard has a step in chapter 2 and one in chapter 3; on 30% grinding both
-    // land in chapter 3, as one step. It is marked as moved, and saved with the earlier chapter.
+    // land in chapter 3. They stay two steps, so each says truly from when it can be done: the
+    // first is marked as moved, and saved with the earlier chapter.
     const g = plan("love");
     const own = g.steps.filter((s) => s.build?.weaponId === "bandit-brassard");
     expect(own.map((s) => s.chapterId)).toEqual(["2", "3"]);
-    const merged = loose.chapters
+    const placed = loose.chapters
       .flatMap((ch) => ch.steps.map((s) => ({ ...s, chapter: ch.chapter })))
       .filter((s) => s.guide === g && s.step.build?.weaponId === "bandit-brassard");
-    expect(merged.map((s) => [s.chapter, s.from])).toEqual([[3, 2]]);
-    expect(merged[0].step.sinceChapterId).toBe("2");
+    expect(placed.map((s) => [s.chapter, s.from])).toEqual([
+      [3, 2],
+      [3, 3],
+    ]);
+    let n = 0;
+    const copy = combinedCopies(loose, { name: "Five", taken: [], newId: () => `id-${n++}` }).find(
+      (x) => x.source === g,
+    )!.guide;
+    const saved = (id: string) => copy.steps.find((s) => s.id === id)!;
+    expect(saved(placed[0].step.id).sinceChapterId).toBe("2");
+    expect(saved(placed[1].step.id).sinceChapterId).toBeUndefined();
   });
 
   test("a grinding buffer brings steps forward", () => {
@@ -410,8 +420,6 @@ describe("levelling ahead", () => {
 });
 
 describe("side weapons made ahead", () => {
-  // (A pair that makes a side weapon ahead and comes out the same when fitted again: some pairs
-  // don't yet, as a merged step can be split differently the second time.)
   const sets = { two: [plan("island-king"), plan("griffon-fork")], five };
   const made = (c: CombinedPlan) =>
     c.chapters.flatMap((ch) =>
@@ -553,6 +561,41 @@ describe("side weapons made ahead", () => {
       [prep.step.id, prep.chapter, true],
     ]);
   });
+});
+
+describe("a saved combined plan fitted again", () => {
+  test("comes out the same, for every pair of plans and every way of fitting", () => {
+    // What "Edit combined plan" does: the saved copies fitted again with the fit they were saved
+    // with. Two of a plan's steps joined into one would claim the later one's work can be done
+    // as early as the first, and fitted again it was pulled there.
+    const all = weaponGuides.filter((g) => planVariant(g.id) === "balanced");
+    const where = (x: CombinedPlan, g: Guide) =>
+      x.chapters.flatMap((ch) =>
+        ch.steps.filter((s) => s.guide === g).map((s) => `${s.step.id}@${ch.chapter}`),
+      );
+    const fits = [
+      { buffer: 0 },
+      { buffer: 0.3 },
+      { buffer: 0.3, makeAhead: true },
+      { buffer: 0.3, levelAhead: true, makeAhead: true },
+    ];
+    for (let i = 0; i < all.length; i++)
+      for (let j = i + 1; j < all.length; j++)
+        for (const fit of fits) {
+          const c = combinePlans([all[i], all[j]], fit);
+          let n = 0;
+          const copies = combinedCopies(c, { name: "Two", taken: [], newId: () => `id-${n++}` });
+          const again = combinePlans(
+            copies.map((x) => x.guide),
+            fit,
+          );
+          for (const { guide, source } of copies)
+            expect(where(again, guide), `${source.title} ${JSON.stringify(fit)}`).toEqual(
+              where(c, source),
+            );
+        }
+    // (Some 220 fits: more than the default time when the tests run side by side.)
+  }, 60_000);
 });
 
 describe("saving a combined plan", () => {

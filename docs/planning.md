@@ -650,8 +650,13 @@ somewhere in a chapter that can't pay for a whole step. A step is only placed on
 Parts that land in the same chapter are merged into one step again. What doesn't fit waits for a
 later chapter; the last chapter any plan has a step in takes everything left, and what the story
 doesn't pay by then is the grinding. Steps already done stay in their own chapter, and nothing
-still to do is placed in a chapter the player has left. A step made of work from two chapters (a
-part that waited and the step after it on the same weapon) is marked with the earlier one.
+still to do is placed in a chapter the player has left. A step that waited is marked with the
+chapter it could be done from. Work on one weapon in the same chapter is one step again: the parts
+of a step, and two of the plan's steps that can be done from the same chapter (not two the plan has
+at different points of one chapter). Two steps that can be done from different chapters stay two
+(since December 2026): joined, the step would claim that all of its work can be done from the
+earlier one's chapter, and a saved combined plan fitted again ("Edit combined plan") pulled the
+later work there. A saved plan fitted again with the same fit now comes out the same.
 
 **Using what a chapter leaves over.** The tab has one switch for it, "Use what a chapter leaves
 over" (on unless the URL has `?ahead=off`; an experiment), which turns on the two things described

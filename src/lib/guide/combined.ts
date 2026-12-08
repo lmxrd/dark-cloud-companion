@@ -574,6 +574,7 @@ function levelAhead(
         abs: rest?.abs ?? 0,
         gilda: rest?.gilda ?? 0,
       };
+      p.origin.set(made.part.id, p.origin.get(made.rest.id) ?? made.rest.id);
       place({ guide: p.source, step: made.part, from, abs, gilda: 0, done: false, ...ahead });
       return true;
     }
@@ -598,7 +599,8 @@ function levelAhead(
 
 /**
  * Work on one weapon that ended up in the same chapter is one step again: the parts of a step
- * that was split twice, or two of the plan's steps that now fall together. Steps already done are
+ * that was split, or two of the plan's steps that can be done from the same chapter (see below).
+ * Steps already done are
  * left as they are, and levels done ahead stay a step of their own (they are not what the plan asks
  * for in this chapter), joined only with each other. A step that takes in work of an earlier
  * chapter says so (`from`, and `sinceChapterId` when it is saved). Kept only when the simulator
@@ -617,13 +619,19 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
       const b = list[j];
       if (!b || b.done || b.step.build?.weaponId !== a.step.build.weaponId) continue;
       if (a.ahead !== b.ahead) continue;
-      // Work from two of the plan's own steps that it already has apart in one chapter stays apart
-      // (parts split off them while fitting included): a step split within its chapter
-      // (`splitWithinChapters`), done where its part can first be had.
-      const ownOf = (id: string) => p.source.steps.find((x) => x.id === (p.origin.get(id) ?? id));
-      const ownA = ownOf(a.step.id);
-      const ownB = ownOf(b.step.id);
-      if (ownA && ownB && ownA !== ownB && ownA.chapterId === ownB.chapterId) continue;
+      // The parts of one of the plan's own steps are joined (`origin`); two of its steps only when
+      // both can be done from the same chapter. Otherwise the step would claim that all its work
+      // can be done from the earlier one's chapter (a step of chapter 2 joined into one of chapter
+      // 3), and a saved combined plan fitted again would pull the later work there. Nor two steps
+      // the plan has at different points of one chapter (`splitWithinChapters`, `sectionId`).
+      const originOf = (id: string) => p.origin.get(id) ?? id;
+      if (originOf(a.step.id) !== originOf(b.step.id)) {
+        if (a.from !== b.from) continue;
+        const section = (id: string) =>
+          p.source.steps.find((x) => x.id === originOf(id))?.sectionId;
+        const [sa, sb] = [section(a.step.id), section(b.step.id)];
+        if (sa && sb && sa !== sb) continue;
+      }
       // The later step keeps its id (and its place in the story): the earlier one joins it.
       // A step that is whole again has its synths in the plan's own order (its parts may have
       // been taken in another, see `split`).

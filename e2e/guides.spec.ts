@@ -293,7 +293,8 @@ test.describe("guides, planner and editor", () => {
     // Start makes the copy, then goes to its page: wait for that before reading the copy's id.
     await expect(page).toHaveURL(/[?&]id=/);
     const copyId = new URL(page.url()).searchParams.get("id")!;
-    const stepTick = page.getByRole("checkbox", { name: step.title, exact: true });
+    // (The plan has more than one step on its first weapon: this one is the first.)
+    const stepTick = page.getByRole("checkbox", { name: step.title, exact: true }).first();
     await expect(stepTick).not.toBeChecked();
 
     // The first step synths items and two spheres onto its weapon: one tick each.
@@ -602,6 +603,22 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
 });
 
 test.describe("several weapon plans together", () => {
+  test("a side weapon a chapter can't pay for in full is bought and levelled there", async ({
+    page,
+  }) => {
+    // Island King and Griffon Fork on 30%: chapter 2 can't pay for another whole side weapon, but
+    // one is bought and levelled there; the switch for what a chapter leaves over keeps it with
+    // its step.
+    const griffonFork = builtinPlan("griffon-fork/balanced");
+    await go(page, `/guides/combine?plans=${islandKing.id},${griffonFork.id}`);
+    const chapter2 = page.getByRole("region", { name: "Chapter 2", exact: true });
+    await expect(chapter2).toContainText(/\+\d+: buy and level, for/);
+    const ahead = page.getByRole("switch", { name: /Use what a chapter leaves over/ });
+    await ahead.click();
+    await expect(page).toHaveURL(/ahead=off/);
+    await expect(page.getByText(/buy and level, for/)).toHaveCount(0);
+  });
+
   test("plans are combined under Guides and saved as a collection under My guides", async ({
     page,
   }) => {
@@ -659,17 +676,6 @@ test.describe("several weapon plans together", () => {
     await expect(page.getByText(/ahead of chapter/)).toHaveCount(0);
     await ahead.click();
     await expect(page).not.toHaveURL(/ahead=/);
-    // On 30% chapter 2 can't pay for another whole side weapon, but one is bought and levelled
-    // there; the same switch keeps it with its step.
-    await buffer.fill("30");
-    await expect(chapter(2)).toContainText("Bone Rapier +5: buy and level, for");
-    await ahead.click();
-    await expect(page).toHaveURL(/ahead=off/);
-    await expect(page.getByText(/buy and level, for/)).toHaveCount(0);
-    await ahead.click();
-    await expect(page).not.toHaveURL(/ahead=/);
-    await buffer.fill("0");
-
     // The grinding the player accepts brings steps forward.
     await buffer.fill("100");
     await expect(page).toHaveURL(/buffer=100/);
