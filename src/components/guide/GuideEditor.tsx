@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { downloadGuides, fileSafe } from "@/components/ContentTransfer";
 import { BuildStepBody } from "@/components/guide/BuildStepBody";
 import { StartSpecs } from "@/components/planner/StartSpecs";
 import { WeaponSelect, selectClass } from "@/components/planner/WeaponSelect";
@@ -468,6 +469,28 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
     return new Set(w ? getWeapon(w).buildsUpTo : []);
   };
 
+  // A guide file (as Download or a guide's Export writes it) loaded into the editor in place of what
+  // is there: its title, description, build and steps; the guide being edited stays this one.
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    // The validator pulls in weapon/item data, so load it only when importing.
+    const { parseContentImport } = await import("@/lib/content-transfer");
+    const parsed = parseContentImport(await file.text());
+    if (fileRef.current) fileRef.current.value = "";
+    if (!parsed.ok) return setImportMessage(t("transfer.failed", { error: parsed.error }));
+    const [g, ...more] = parsed.file.guides;
+    if (!g) return setImportMessage(t("editor.importEmpty"));
+    update({ title: g.title, description: g.description, build: g.build, steps: g.steps });
+    setImportMessage(
+      t(more.length ? "editor.importedFirst" : "editor.imported", {
+        title: g.title,
+        n: more.length + 1,
+      }),
+    );
+  };
+
   const addBuild = () => {
     const w = getWeapon("battle-wrench");
     update({ build: stateToBuildStart(freshState(w), 1) });
@@ -475,6 +498,24 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
+          {t("editor.import")}
+        </Button>
+        <span className="text-muted-foreground text-xs">{t("editor.importHint")}</span>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json"
+          hidden
+          onChange={(e) => importFile(e.target.files?.[0])}
+        />
+        {importMessage && (
+          <p className="w-full text-sm whitespace-pre-line" role="status">
+            {importMessage}
+          </p>
+        )}
+      </div>
       <div className="grid gap-3">
         <Label className="flex flex-col items-start gap-1">
           {t("editor.title")}
@@ -758,6 +799,13 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
           disabled={!draft.title.trim()}
         >
           {t("editor.save")}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => downloadGuides(`dcc-guide-${fileSafe(draft.title)}.json`, [draft])}
+          disabled={!draft.title.trim()}
+        >
+          {t("editor.download")}
         </Button>
         <Button
           variant="ghost"

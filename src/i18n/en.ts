@@ -485,6 +485,14 @@ export const en = {
   "planner.saved": "Saved to My guides.",
   "editor.title": "Guide title",
   "editor.description": "Description (optional)",
+  "editor.download": "Download",
+  "editor.import": "Import from a file",
+  "editor.importHint":
+    "Loads a guide file (from Download or a guide's Export) in place of what is here. Nothing is kept until you save.",
+  "editor.imported": 'Loaded "{title}". Save to keep it.',
+  "editor.importedFirst":
+    'The file holds {n} guides: the first, "{title}", is loaded. Save to keep it.',
+  "editor.importEmpty": "The file holds no guide.",
   "editor.save": "Save guide",
   "editor.saved": "Saved.",
   "editor.discard": "Discard changes",
@@ -1029,7 +1037,7 @@ export const en = {
   "help.own.planner":
     "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. Tick the items it may synth: everyday items, crystals or gems (more items make a search slower). Follow the story, the default, places each step in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Free build finds the cheapest build with the items and shops there are by a chapter, any build-up open, for the least ABS, gilda or steps. Save as guide puts the result under My guides.",
   "help.own.editor":
-    "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it.",
+    "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it. Download saves the guide in the editor as a file you can edit in any text editor, and Import from a file loads it back in.",
   "help.own.sharing":
     "exports your guides as files and imports guides others made. An export holds the guide, never your progress.",
   "help.own.sharingLabel": "Sharing",

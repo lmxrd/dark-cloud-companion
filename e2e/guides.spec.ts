@@ -118,6 +118,36 @@ test.describe("guides, planner and editor", () => {
     ).toBe(true);
   });
 
+  test("the editor downloads a guide and loads an edited file back in", async ({ page }) => {
+    await go(page, "/tools/planner/editor?new");
+    await page.getByLabel("Guide title").fill("Hand edited");
+    await page.getByRole("button", { name: "Create" }).click();
+    await page.getByLabel("Step title").fill("First step");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Download", exact: true }).click(),
+    ]);
+    const file = JSON.parse(readFileSync(await download.path(), "utf8"));
+    expect(file.guides).toHaveLength(1);
+    expect(file.guides[0].steps[0].title).toBe("First step");
+
+    // Edited by hand and loaded back: the editor shows it, unsaved until Save.
+    file.guides[0].title = "Edited by hand";
+    file.guides[0].steps[0].title = "Renamed step";
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "guide.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(file)),
+    });
+    await expect(page.getByText('Loaded "Edited by hand". Save to keep it.')).toBeVisible();
+    await expect(page.getByLabel("Guide title")).toHaveValue("Edited by hand");
+    await expect(page.getByLabel("Step title")).toHaveValue("Renamed step");
+    await page.getByRole("button", { name: "Save guide" }).click();
+    const p = await activeProfile(page);
+    expect(p.guides.map((g: { title: string }) => g.title)).toContain("Edited by hand");
+    expect(p.guides.map((g: { title: string }) => g.title)).not.toContain("Hand edited");
+  });
+
   test("a built-in plan's old address leads to its own page, keeping the view", async ({
     page,
   }) => {
