@@ -17,6 +17,7 @@ import { Segments } from "@/components/db/kit";
 import { MoreHorizontalIcon, PlayIcon, StarIcon } from "lucide-react";
 import { downloadGuides, fileSafe } from "@/components/ContentTransfer";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
+import { PlanSummary } from "@/components/guide/PlanSummary";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -290,23 +291,24 @@ export function GuideViewPage({
         </div>
       )}
 
-      {(guide.build || remaining.length > 0) && (
-        <div className="flex flex-wrap items-center gap-3">
-          {guide.build && (
-            <p className="text-muted-foreground text-sm">
-              {t("planner.totalAbs", { n: num(derived.total.abs) })} ·{" "}
-              {t("planner.totalGilda", {
-                n: num(derived.total.gilda),
-              })}
-            </p>
-          )}
-          {remaining.length > 0 && (
-            <AddToListButton
-              size="sm"
-              label={t("shopping.addRemaining")}
-              goal={{ kind: "build", guideId: guide.id, stepIds: remaining }}
-            />
-          )}
+      {isBuild && guide.build ? (
+        <PlanSummary guide={guide} derived={derived} />
+      ) : (
+        guide.build && (
+          <p className="text-muted-foreground text-sm">
+            {t("planner.totalAbs", { n: num(derived.total.abs) })} ·{" "}
+            {t("planner.totalGilda", { n: num(derived.total.gilda) })}
+          </p>
+        )
+      )}
+
+      {remaining.length > 0 && (
+        <div>
+          <AddToListButton
+            size="sm"
+            label={t("shopping.addRemaining")}
+            goal={{ kind: "build", guideId: guide.id, stepIds: remaining }}
+          />
         </div>
       )}
 

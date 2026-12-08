@@ -1024,12 +1024,13 @@ export const en = {
   "help.plans.step1":
     "On the Guides page, find the weapon under Weapon builds and open one of its plans.",
   "help.plans.step2":
-    "Read it. A plan can be shown as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
+    "Read it. At the top, Plan at a glance lists the coins and side weapons it uses, and the ABS, gilda and synth items it takes in each chapter and in all. A plan can be shown as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
   "help.plans.step3":
     "Press Start this plan. That makes your own copy under My guides and puts it on the dashboard.",
   "help.plans.step4":
     "Tick the steps off in your copy as you do them. A step with several synths has a tick for each, for a step done in parts.",
-  "help.plans.shotStart": "A plan's page, with the Start this plan button above its steps.",
+  "help.plans.shotStart":
+    "A plan's page: the Start this plan button, and the plan at a glance above its steps.",
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
