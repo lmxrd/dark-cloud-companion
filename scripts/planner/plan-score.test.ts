@@ -12,8 +12,12 @@ import { planOne } from "./plan-one";
 const SLOW = 300_000;
 
 const specs = expandPlans(parsePlansConfig(plansConfig));
-// Flamingo Balanced, frozen as the solver gave it (see src/lib/guide/split.test.ts).
-const flamingo = flamingoRaw as unknown as Guide;
+// Flamingo Balanced, frozen as the solver gave it (see src/lib/guide/split.test.ts), with Flour
+// (from before the everyday items were a fixed set) as its twin Unknown Bone.
+const withFlour = flamingoRaw as unknown as Guide;
+const flamingo = JSON.parse(
+  JSON.stringify(withFlour).replaceAll('"Flour"', '"Unknown Bone"'),
+) as Guide;
 const flamingoSpec = specs.find((s) => s.id === "flamingo/balanced")!;
 
 describe("scoring generated plans", () => {
@@ -24,6 +28,17 @@ describe("scoring generated plans", () => {
     expect(score.cost).toBeGreaterThan(0);
     const other = specs.find((s) => s.id === "legend/balanced")!;
     expect(scorePlan(flamingo, other).problems.length).toBeGreaterThan(0);
+  });
+
+  test("an item outside the plan's item sets makes it invalid; coins are allowed", () => {
+    expect(scorePlan(withFlour, flamingoSpec).problems).toContain(
+      "uses Flour, not in its item sets",
+    );
+    const gildaMax = specs.find((s) => s.id === "flamingo/gilda-max")!;
+    expect(gildaMax.itemSets).toEqual(["crystals", "gems"]);
+    expect(scorePlan(flamingo, gildaMax).problems).toContain(
+      "uses Scrap of Metal, not in its item sets",
+    );
   });
 
   test("valid beats invalid, then the earlier finish, then less effort, then less ABS", () => {

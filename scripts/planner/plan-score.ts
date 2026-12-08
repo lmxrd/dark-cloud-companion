@@ -4,6 +4,8 @@
 import { floorShares, mainItemCostAt } from "../../src/lib/planner/solve.ts";
 import { deriveBuild } from "../../src/lib/guide/derive.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
+import { stepItems } from "../../src/lib/guide/buildItems.ts";
+import { inItemSets } from "../../src/lib/planner/candidates.ts";
 import { coinFor, getWeapon, synthSourceByName } from "../../src/lib/planner/sources.ts";
 import {
   ABS_PER_FLOOR,
@@ -197,6 +199,12 @@ export function scorePlan(guide: Guide, spec: PlanSpec, solution?: SavedSolution
     }
     for (const a of spec.abilities) if (!final.abilities.includes(a)) problems.push(`no ${a}`);
   }
+  // Only the items the plan may synth (its item sets, `itemSetsFor`), sphere contents included: a
+  // plan from before a set changed is replaced by any valid run, not kept for a tie.
+  const used = new Map<string, number>();
+  for (const s of guide.steps) stepItems(s, used);
+  for (const name of used.keys())
+    if (!inItemSets(name, spec.itemSets)) problems.push(`uses ${name}, not in its item sets`);
   const chapters = guide.steps.map((s) => Number(s.chapterId ?? 8));
   const effort = guide.steps.reduce((n, s, i) => {
     const abs = d.steps.get(s.id)?.cost.abs ?? 0;

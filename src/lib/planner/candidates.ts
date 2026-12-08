@@ -45,6 +45,18 @@ const inSet = (s: SynthSource, set: ItemSet) =>
       ? s.name.endsWith(" Crystal")
       : s.category === "Gems" && s.price !== undefined;
 
+/**
+ * Whether a plan with these item sets may synth this item: one of the sets' items, or an ability's
+ * coin (coins are chosen for the abilities, not from the sets). Unknown names are not allowed.
+ */
+export function inItemSets(name: string, sets: readonly ItemSet[]): boolean {
+  const s = synthSources.find((x) => x.name === name);
+  if (!s) return false;
+  if (s.ability) return true;
+  const own = sets.length ? sets : (["everyday"] as const);
+  return s.price !== undefined && own.some((set) => inSet(s, set));
+}
+
 /** Items that can be synthed at this point, with dominated ones removed (never worse in any stat, never cheaper). */
 export function itemCandidates(filter: ItemFilter): SynthSource[] {
   const sets = filter.sets?.length ? filter.sets : (["everyday"] as const);

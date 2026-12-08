@@ -850,7 +850,10 @@ pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts --all
 ```
 
 Review regenerated plans in the app before committing them; `src/lib/guide/plans.test.ts` checks
-that every plan is simulator-valid and reaches its goal.
+that every plan is simulator-valid and reaches its goal. When runs are compared with the committed
+plan (`plan-score.ts`), a plan that synths an item outside its item sets (`itemSetsFor`; coins
+excepted, sphere contents included) counts as invalid, so a set that changes replaces the plans
+made with the old one at the next run instead of keeping them on a tie.
 
 ### The time limit of a part
 
