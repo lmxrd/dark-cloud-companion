@@ -4,7 +4,7 @@
   "guide": {
     "id": "love-eb327c",
     "title": "Love — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Magic Brassard) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 928,593 gilda to farm",
+    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Magic Brassard) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 927,083 gilda to farm",
     "kind": "builtin",
     "build": {
       "weaponId": "magic-brassard",
@@ -297,13 +297,7 @@
                   {
                     "weaponId": "bone-rapier",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 21
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -321,13 +315,7 @@
                   {
                     "weaponId": "antique-sword",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -345,13 +333,7 @@
                   {
                     "weaponId": "pocklekul",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 22
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -368,13 +350,7 @@
                   {
                     "weaponId": "soul-breaker",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -392,13 +368,7 @@
                   {
                     "weaponId": "cubic-hammer",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -415,13 +385,7 @@
                   {
                     "weaponId": "dark-viper",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }

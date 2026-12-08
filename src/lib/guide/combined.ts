@@ -102,6 +102,8 @@ interface Working {
   totalGilda: number;
   placed: number;
   gilda: number;
+  /** For each part split off a step while fitting, the id of the plan's own step it came from. */
+  origin: Map<string, string>;
 }
 
 const keyOf = (r: unknown) => JSON.stringify(r);
@@ -266,6 +268,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       totalGilda: derived.total.gilda,
       placed: 0,
       gilda: 0,
+      origin: new Map(),
     };
   });
   const all = plans.flatMap((p) => p.guide.steps);
@@ -318,6 +321,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
           const part = tryPart(synths, k, level);
           if (!part) continue;
           if (part.fits) {
+            p.origin.set(part.part.id, p.origin.get(s.id) ?? s.id);
             p.guide = part.guide;
             p.derived = part.derived;
             return true;
@@ -613,6 +617,13 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
       const b = list[j];
       if (!b || b.done || b.step.build?.weaponId !== a.step.build.weaponId) continue;
       if (a.ahead !== b.ahead) continue;
+      // Work from two of the plan's own steps that it already has apart in one chapter stays apart
+      // (parts split off them while fitting included): a step split within its chapter
+      // (`splitWithinChapters`), done where its part can first be had.
+      const ownOf = (id: string) => p.source.steps.find((x) => x.id === (p.origin.get(id) ?? id));
+      const ownA = ownOf(a.step.id);
+      const ownB = ownOf(b.step.id);
+      if (ownA && ownB && ownA !== ownB && ownA.chapterId === ownB.chapterId) continue;
       // The later step keeps its id (and its place in the story): the earlier one joins it.
       // A step that is whole again has its synths in the plan's own order (its parts may have
       // been taken in another, see `split`).

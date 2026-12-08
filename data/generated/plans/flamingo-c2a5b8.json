@@ -4,7 +4,7 @@
   "guide": {
     "id": "flamingo-c2a5b8",
     "title": "Flamingo — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Swan) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 164,443 gilda to farm",
+    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Swan) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 162,683 gilda to farm",
     "kind": "builtin",
     "build": {
       "weaponId": "swan",
@@ -47,17 +47,17 @@
             {
               "kind": "item",
               "name": "Diamond",
-              "count": 2
+              "count": 7
             },
             {
               "kind": "item",
-              "name": "Emerald",
+              "name": "Pearl",
               "count": 1
             },
             {
               "kind": "item",
               "name": "Turquoise",
-              "count": 2
+              "count": 1
             }
           ]
         }
@@ -85,7 +85,12 @@
             {
               "kind": "item",
               "name": "Diamond",
-              "count": 8
+              "count": 3
+            },
+            {
+              "kind": "item",
+              "name": "Ruby",
+              "count": 1
             },
             {
               "kind": "sphere",
@@ -100,13 +105,7 @@
                   {
                     "weaponId": "bone-rapier",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 21
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -124,13 +123,7 @@
                   {
                     "weaponId": "antique-sword",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -147,13 +140,7 @@
                   {
                     "weaponId": "rulers-sword",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -171,18 +158,7 @@
                   {
                     "weaponId": "kuberas-hand",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 17
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 4
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -200,13 +176,7 @@
                   {
                     "weaponId": "pocklekul",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 22
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -223,13 +193,7 @@
                   {
                     "weaponId": "soul-breaker",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -247,13 +211,7 @@
                   {
                     "weaponId": "cubic-hammer",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -282,21 +240,22 @@
     ],
     "values": {
       "vA0": 2368,
-      "vX0|item:Diamond": 2,
-      "vX0|item:Emerald": 1,
-      "vX0|item:Turquoise": 2,
+      "vX0|item:Diamond": 7,
+      "vX0|item:Pearl": 1,
+      "vX0|item:Turquoise": 1,
       "vA1": 2320,
-      "vX1|item:Diamond": 8,
+      "vX1|item:Diamond": 3,
+      "vX1|item:Ruby": 1,
       "vL0": 8,
-      "vE0_at": 29,
-      "vE0_fl": 20,
-      "vE0_ch": 20,
-      "vE0_li": 20,
-      "vE0_cy": 20,
+      "vE0_at": 43,
+      "vE0_fl": 30,
+      "vE0_ch": 45,
+      "vE0_li": 45,
+      "vE0_cy": 43,
       "vE0_sm": 20,
-      "vE0_ex": 20,
-      "vE0_be": 19,
-      "vE0_sc": 20,
+      "vE0_ex": 45,
+      "vE0_be": 44,
+      "vE0_sc": 45,
       "vL1": 7,
       "vE1_at": 61,
       "vE1_fl": 60,

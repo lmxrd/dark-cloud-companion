@@ -4,7 +4,7 @@
   "guide": {
     "id": "legend-e22c5f",
     "title": "LEGEND — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Battle Wrench) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 802,793 gilda to farm",
+    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Battle Wrench) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 801,033 gilda to farm",
     "kind": "builtin",
     "build": {
       "weaponId": "battle-wrench",
@@ -34,18 +34,18 @@
     },
     "steps": [
       {
-        "id": "battle-wrench+10",
+        "id": "battle-wrench+11",
         "title": "Battle Wrench",
         "notes": "",
         "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "battle-wrench",
-          "levelTo": 10,
+          "levelTo": 11,
           "synths": [
             {
               "kind": "item",
-              "name": "Emerald",
+              "name": "Diamond",
               "count": 1
             }
           ]
@@ -62,23 +62,18 @@
         }
       },
       {
-        "id": "true-battle-wrench+11",
+        "id": "true-battle-wrench+10",
         "title": "True Battle Wrench",
         "notes": "",
         "chapterId": "8",
         "entries": [],
         "build": {
           "weaponId": "true-battle-wrench",
-          "levelTo": 11,
+          "levelTo": 10,
           "synths": [
             {
               "kind": "item",
-              "name": "Diamond",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Topaz",
+              "name": "Emerald",
               "count": 1
             }
           ]
@@ -108,6 +103,11 @@
               "kind": "item",
               "name": "Diamond",
               "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Topaz",
+              "count": 1
             }
           ]
         }
@@ -135,7 +135,7 @@
             {
               "kind": "item",
               "name": "Peridot",
-              "count": 3
+              "count": 2
             },
             {
               "kind": "item",
@@ -173,7 +173,17 @@
             {
               "kind": "item",
               "name": "Diamond",
-              "count": 6
+              "count": 4
+            },
+            {
+              "kind": "item",
+              "name": "Peridot",
+              "count": 3
+            },
+            {
+              "kind": "item",
+              "name": "Sapphire",
+              "count": 1
             },
             {
               "kind": "item",
@@ -211,7 +221,7 @@
             {
               "kind": "item",
               "name": "Peridot",
-              "count": 3
+              "count": 2
             },
             {
               "kind": "item",
@@ -243,18 +253,13 @@
           "synths": [
             {
               "kind": "item",
+              "name": "Diamond",
+              "count": 2
+            },
+            {
+              "kind": "item",
               "name": "Peridot",
-              "count": 3
-            },
-            {
-              "kind": "item",
-              "name": "Sapphire",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Topaz",
-              "count": 1
+              "count": 2
             },
             {
               "kind": "item",
@@ -292,12 +297,22 @@
             {
               "kind": "item",
               "name": "Peridot",
-              "count": 13
+              "count": 12
+            },
+            {
+              "kind": "item",
+              "name": "Sapphire",
+              "count": 1
             },
             {
               "kind": "item",
               "name": "Topaz",
               "count": 9
+            },
+            {
+              "kind": "item",
+              "name": "Turquoise",
+              "count": 1
             },
             {
               "kind": "sphere",
@@ -312,13 +327,7 @@
                   {
                     "weaponId": "bone-rapier",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 21
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -336,13 +345,7 @@
                   {
                     "weaponId": "antique-sword",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -359,13 +362,7 @@
                   {
                     "weaponId": "rulers-sword",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -383,18 +380,7 @@
                   {
                     "weaponId": "kuberas-hand",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 17
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 4
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -412,13 +398,7 @@
                   {
                     "weaponId": "pocklekul",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 22
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -435,13 +415,7 @@
                   {
                     "weaponId": "soul-breaker",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -458,13 +432,7 @@
                   {
                     "weaponId": "dark-viper",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -488,91 +456,94 @@
       "legend"
     ],
     "values": {
-      "vA0": 896,
-      "vX0|item:Emerald": 1,
-      "vA1": 1072,
-      "vX1|item:Diamond": 1,
-      "vX1|item:Topaz": 1,
+      "vA0": 1072,
+      "vX0|item:Diamond": 1,
+      "vA1": 896,
+      "vX1|item:Emerald": 1,
       "vA2": 512,
       "vX2|item:Diamond": 1,
+      "vX2|item:Topaz": 1,
       "vA3": 320,
-      "vX3|item:Peridot": 3,
+      "vX3|item:Peridot": 2,
       "vX3|item:Ruby": 1,
       "vX3|item:Topaz": 3,
-      "vX4|item:Diamond": 6,
+      "vX4|item:Diamond": 4,
+      "vX4|item:Peridot": 3,
+      "vX4|item:Sapphire": 1,
       "vX4|item:Topaz": 3,
       "vX5|item:Diamond": 1,
-      "vX5|item:Peridot": 3,
+      "vX5|item:Peridot": 2,
       "vX5|item:Topaz": 1,
-      "vX6|item:Peridot": 3,
-      "vX6|item:Sapphire": 1,
-      "vX6|item:Topaz": 1,
+      "vX6|item:Diamond": 2,
+      "vX6|item:Peridot": 2,
       "vX6|item:Turquoise": 1,
       "vX7|item:Amethyst": 27,
-      "vX7|item:Peridot": 13,
+      "vX7|item:Peridot": 12,
+      "vX7|item:Sapphire": 1,
       "vX7|item:Topaz": 9,
-      "vL0": 10,
-      "vG0": 15,
-      "vE0_at": 20,
-      "vE0_fl": 8,
-      "vE0_sm": 5,
-      "vE0_ex": 6,
-      "vE0_be": 8,
-      "vL1": 11,
-      "vE1_at": 20,
-      "vE1_fl": 13,
-      "vE1_ch": 15,
+      "vX7|item:Turquoise": 1,
+      "vL0": 11,
+      "vG0": 5,
+      "vE0_at": 18,
+      "vE0_fl": 7,
+      "vE0_li": 5,
+      "vE0_sm": 15,
+      "vE0_ex": 5,
+      "vE0_be": 5,
+      "vE0_sc": 5,
+      "vL1": 10,
+      "vE1_at": 19,
+      "vE1_fl": 17,
       "vE1_li": 5,
-      "vE1_cy": 15,
       "vE1_sm": 15,
-      "vE1_ex": 11,
-      "vE1_be": 13,
-      "vE1_sc": 15,
+      "vE1_ex": 8,
+      "vE1_be": 15,
+      "vE1_sc": 5,
       "vL2": 5,
       "vG2": 10,
-      "vE2_at": 34,
-      "vE2_fl": 18,
+      "vE2_at": 35,
+      "vE2_fl": 22,
       "vE2_ch": 15,
       "vE2_li": 9,
-      "vE2_cy": 20,
+      "vE2_cy": 15,
       "vE2_sm": 25,
-      "vE2_ex": 16,
+      "vE2_ex": 13,
       "vE2_be": 18,
       "vE2_sc": 20,
       "vL3": 2,
       "vG3": 4,
-      "vE3_at": 56,
-      "vE3_fl": 58,
+      "vE3_at": 52,
+      "vE3_fl": 55,
       "vE3_ch": 45,
-      "vE3_cy": 50,
+      "vE3_cy": 45,
       "vE3_sm": 42,
-      "vE3_ex": 40,
-      "vE3_be": 42,
+      "vE3_ex": 29,
+      "vE3_be": 34,
       "vE3_sc": 50,
-      "vE4_at": 91,
-      "vE4_fl": 88,
+      "vE4_at": 92,
+      "vE4_fl": 104,
       "vE4_ch": 99,
       "vE4_cy": 110,
-      "vE4_sm": 106,
-      "vE4_ex": 70,
-      "vE4_be": 72,
-      "vE4_sc": 110,
-      "vE5_at": 120,
-      "vE5_fl": 117,
+      "vE4_sm": 86,
+      "vE4_ex": 78,
+      "vE4_be": 78,
+      "vE4_sc": 100,
+      "vE5_at": 115,
+      "vE5_fl": 123,
       "vE5_ch": 122,
       "vE5_cy": 125,
-      "vE5_sm": 124,
+      "vE5_sm": 104,
       "vE5_ex": 99,
-      "vE5_be": 101,
-      "vE5_sc": 125,
+      "vE5_be": 99,
+      "vE5_sc": 115,
       "vE6_at": 150,
-      "vE6_fl": 146,
+      "vE6_fl": 149,
       "vE6_ch": 145,
-      "vE6_cy": 145,
+      "vE6_cy": 135,
       "vE6_sm": 135,
       "vE6_ex": 135,
       "vE6_be": 135,
-      "vE6_sc": 145,
+      "vE6_sc": 135,
       "vE7_at": 500,
       "vE7_fl": 250,
       "vE7_ch": 250,

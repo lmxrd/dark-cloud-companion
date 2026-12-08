@@ -4,7 +4,7 @@
   "guide": {
     "id": "flamingo-bf6a8a",
     "title": "Flamingo — Balanced",
-    "description": "Balanced · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Turkey) · done after Heim Rada Rebuilding (chapter 5) · no ABS grinding",
+    "description": "Balanced · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Turkey) · done after End of chapter 5 (chapter 5) · no ABS grinding",
     "kind": "builtin",
     "build": {
       "weaponId": "turkey",
@@ -33,15 +33,15 @@
     },
     "steps": [
       {
-        "id": "turkey+6",
+        "id": "turkey+4",
         "title": "Turkey",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "bat-den",
+        "sectionId": "arriving-in-veniccio",
         "entries": [],
         "build": {
           "weaponId": "turkey",
-          "levelTo": 6,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "item",
@@ -70,17 +70,22 @@
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 12
+                        "count": 13
                       },
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 7
+                        "name": "Unknown Bone",
+                        "count": 5
                       },
                       {
                         "kind": "item",
                         "name": "Glass Material",
                         "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 1
                       }
                     ]
                   }
@@ -104,28 +109,32 @@
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 10
+                        "count": 15
                       },
                       {
                         "kind": "item",
                         "name": "Glass Material",
                         "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Flour",
-                        "count": 2
                       }
                     ]
                   }
                 ]
               }
-            },
+            }
+          ]
+        }
+      },
+      {
+        "id": "turkey+6",
+        "title": "Turkey",
+        "notes": "",
+        "chapterId": "4",
+        "sectionId": "sea-of-atrocity",
+        "entries": [],
+        "build": {
+          "weaponId": "turkey",
+          "levelTo": 6,
+          "synths": [
             {
               "kind": "sphere",
               "recipe": {
@@ -142,17 +151,22 @@
                       {
                         "kind": "item",
                         "name": "Rolling Log",
-                        "count": 12
+                        "count": 13
                       },
                       {
                         "kind": "item",
-                        "name": "Flour",
-                        "count": 10
+                        "name": "Unknown Bone",
+                        "count": 7
                       },
                       {
                         "kind": "item",
                         "name": "Sturdy Cloth",
-                        "count": 5
+                        "count": 6
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 1
                       }
                     ]
                   }
@@ -167,7 +181,7 @@
         "title": "Turkey → Flamingo",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "bat-den",
+        "sectionId": "sea-of-atrocity",
         "entries": [],
         "buildUp": {
           "weaponId": "flamingo"
@@ -178,6 +192,7 @@
         "title": "Flamingo",
         "notes": "",
         "chapterId": "4",
+        "sectionId": "sea-of-atrocity",
         "entries": [],
         "build": {
           "weaponId": "flamingo",
@@ -186,16 +201,11 @@
             {
               "kind": "item",
               "name": "Antidote Drink",
-              "count": 4
+              "count": 5
             },
             {
               "kind": "item",
               "name": "Glass Material",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Rolling Log",
               "count": 1
             },
             {
@@ -207,7 +217,7 @@
         }
       },
       {
-        "id": "flamingo+5",
+        "id": "flamingo+4",
         "title": "Flamingo",
         "notes": "",
         "chapterId": "5",
@@ -215,7 +225,7 @@
         "entries": [],
         "build": {
           "weaponId": "flamingo",
-          "levelTo": 5,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "sphere",
@@ -234,12 +244,7 @@
                       {
                         "kind": "item",
                         "name": "Rolling Log",
-                        "count": 12
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 5
+                        "count": 15
                       },
                       {
                         "kind": "item",
@@ -248,8 +253,8 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 1
+                        "name": "Antidote Drink",
+                        "count": 3
                       }
                     ]
                   }
@@ -279,7 +284,21 @@
                   }
                 ]
               }
-            },
+            }
+          ]
+        }
+      },
+      {
+        "id": "flamingo+5",
+        "title": "Flamingo",
+        "notes": "",
+        "chapterId": "5",
+        "sectionId": "end-of-chapter-5",
+        "entries": [],
+        "build": {
+          "weaponId": "flamingo",
+          "levelTo": 5,
+          "synths": [
             {
               "kind": "sphere",
               "recipe": {
@@ -319,36 +338,35 @@
       "vX0|item:Dark Coin": 1,
       "vX0|item:Indestructible Coin": 1,
       "vY0|sphere:bone-rapier+5:empty": 1,
-      "vQ0|sphere:bone-rapier+5:empty|item:Antidote Drink": 12,
+      "vQ0|sphere:bone-rapier+5:empty|item:Antidote Drink": 13,
       "vQ0|sphere:bone-rapier+5:empty|item:Glass Material": 2,
-      "vQ0|sphere:bone-rapier+5:empty|item:Scrap of Metal": 7,
+      "vQ0|sphere:bone-rapier+5:empty|item:Scrap of Metal": 1,
+      "vQ0|sphere:bone-rapier+5:empty|item:Unknown Bone": 5,
       "vY0|sphere:kuberas-hand+5:empty": 1,
-      "vQ0|sphere:kuberas-hand+5:empty|item:Flour": 2,
       "vQ0|sphere:kuberas-hand+5:empty|item:Glass Material": 6,
-      "vQ0|sphere:kuberas-hand+5:empty|item:Rolling Log": 3,
-      "vQ0|sphere:kuberas-hand+5:empty|item:Scrap of Metal": 10,
+      "vQ0|sphere:kuberas-hand+5:empty|item:Scrap of Metal": 15,
       "vY0|sphere:dark-viper+5:empty": 1,
-      "vQ0|sphere:dark-viper+5:empty|item:Flour": 10,
-      "vQ0|sphere:dark-viper+5:empty|item:Rolling Log": 12,
-      "vQ0|sphere:dark-viper+5:empty|item:Sturdy Cloth": 5,
+      "vQ0|sphere:dark-viper+5:empty|item:Rolling Log": 13,
+      "vQ0|sphere:dark-viper+5:empty|item:Scrap of Metal": 1,
+      "vQ0|sphere:dark-viper+5:empty|item:Sturdy Cloth": 6,
+      "vQ0|sphere:dark-viper+5:empty|item:Unknown Bone": 7,
       "vW1_fl": 7,
       "vW1_cy": 74,
       "vW1_ex": 64,
-      "vX1|item:Antidote Drink": 4,
+      "vX1|item:Antidote Drink": 5,
       "vX1|item:Glass Material": 1,
-      "vX1|item:Rolling Log": 1,
       "vX1|item:Sturdy Cloth": 1,
       "vY1|sphere:pocklekul+5:empty": 1,
-      "vQ1|sphere:pocklekul+5:empty|item:Rolling Log": 10,
+      "vQ1|sphere:pocklekul+5:empty|item:Antidote Drink": 20,
       "vQ1|sphere:pocklekul+5:empty|item:Scrap of Metal": 2,
-      "vQ1|sphere:pocklekul+5:empty|item:Sturdy Cloth": 10,
       "vY1|sphere:antique-sword+5:empty": 1,
-      "vQ1|sphere:antique-sword+5:empty|item:Antidote Drink": 25,
-      "vQ1|sphere:antique-sword+5:empty|item:Scrap of Metal": 2,
+      "vQ1|sphere:antique-sword+5:empty|item:Antidote Drink": 2,
+      "vQ1|sphere:antique-sword+5:empty|item:Sturdy Cloth": 25,
       "vY1|sphere:rulers-sword+5:empty": 1,
-      "vQ1|sphere:rulers-sword+5:empty|item:Antidote Drink": 7,
-      "vQ1|sphere:rulers-sword+5:empty|item:Rolling Log": 2,
-      "vQ1|sphere:rulers-sword+5:empty|item:Sturdy Cloth": 18,
+      "vQ1|sphere:rulers-sword+5:empty|item:Antidote Drink": 8,
+      "vQ1|sphere:rulers-sword+5:empty|item:Rolling Log": 15,
+      "vQ1|sphere:rulers-sword+5:empty|item:Scrap of Metal": 2,
+      "vQ1|sphere:rulers-sword+5:empty|item:Sturdy Cloth": 2,
       "vZ0_4": 1,
       "vZ1_5": 1,
       "vN0": 187,
@@ -356,8 +374,8 @@
       "vU1_5": 278,
       "vB0_4": 5576,
       "vB1_5": 7168,
-      "vH0_4": 6290,
-      "vH1_5": 8480,
+      "vH0_4": 6310,
+      "vH1_5": 8460,
       "vC_poison": 4,
       "vC_stop": 5,
       "vC_abs_up": 5,
@@ -374,19 +392,19 @@
       "vT0|sphere:bone-rapier+5:empty|ch": 3,
       "vT0|sphere:kuberas-hand+5:empty|ch": 7,
       "vE0_li": 26,
-      "vT0|sphere:bone-rapier+5:empty|li": 8,
-      "vT0|sphere:kuberas-hand+5:empty|li": 12,
+      "vT0|sphere:bone-rapier+5:empty|li": 1,
+      "vT0|sphere:kuberas-hand+5:empty|li": 18,
+      "vT0|sphere:dark-viper+5:empty|li": 1,
       "vE0_cy": 37,
-      "vE0_sm": 44,
-      "vT0|sphere:kuberas-hand+5:empty|sm": 3,
-      "vT0|sphere:dark-viper+5:empty|sm": 14,
+      "vE0_sm": 42,
+      "vT0|sphere:dark-viper+5:empty|sm": 15,
       "vE0_ex": 14,
-      "vT0|sphere:kuberas-hand+5:empty|ex": 2,
-      "vT0|sphere:dark-viper+5:empty|ex": 12,
-      "vE0_be": 24,
-      "vT0|sphere:dark-viper+5:empty|be": 6,
-      "vE0_sc": 14,
-      "vT0|sphere:bone-rapier+5:empty|sc": 14,
+      "vT0|sphere:bone-rapier+5:empty|ex": 6,
+      "vT0|sphere:dark-viper+5:empty|ex": 8,
+      "vE0_be": 25,
+      "vT0|sphere:dark-viper+5:empty|be": 7,
+      "vE0_sc": 15,
+      "vT0|sphere:bone-rapier+5:empty|sc": 15,
       "vL1": 5,
       "vA1": 1280,
       "vE1_at": 61,
@@ -394,18 +412,18 @@
       "vE1_ch": 60,
       "vE1_li": 60,
       "vT1|sphere:pocklekul+5:empty|li": 2,
-      "vT1|sphere:antique-sword+5:empty|li": 2,
+      "vT1|sphere:rulers-sword+5:empty|li": 2,
       "vE1_cy": 60,
       "vE1_sm": 60,
-      "vT1|sphere:pocklekul+5:empty|sm": 12,
-      "vT1|sphere:rulers-sword+5:empty|sm": 2,
+      "vT1|sphere:rulers-sword+5:empty|sm": 18,
       "vE1_ex": 60,
       "vE1_be": 60,
-      "vT1|sphere:pocklekul+5:empty|be": 12,
-      "vT1|sphere:rulers-sword+5:empty|be": 21,
+      "vT1|sphere:antique-sword+5:empty|be": 30,
+      "vT1|sphere:rulers-sword+5:empty|be": 2,
       "vE1_sc": 60,
-      "vT1|sphere:antique-sword+5:empty|sc": 30,
-      "vT1|sphere:rulers-sword+5:empty|sc": 8,
+      "vT1|sphere:pocklekul+5:empty|sc": 24,
+      "vT1|sphere:antique-sword+5:empty|sc": 2,
+      "vT1|sphere:rulers-sword+5:empty|sc": 9,
       "vF_poison_0": 1,
       "vF_stop_1": 1,
       "vF_abs_up_1": 1,
