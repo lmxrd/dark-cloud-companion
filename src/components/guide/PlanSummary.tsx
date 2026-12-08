@@ -9,6 +9,8 @@ import type { DerivedBuild } from "@/lib/guide/derive";
 import { planUse, type ChapterUse } from "@/lib/guide/summary";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
+import { weaponType } from "@/lib/schemas";
+import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 
 /** Things as "Name ×n" links, separated by commas; "None" when there are none. */
 function CountList({
@@ -42,6 +44,34 @@ const itemLink = (name: string) => (
 );
 const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{getWeapon(id).name}</Ref>;
 
+/** Side weapons a line per weapon type (in the game's order), each line led by the type's icon. */
+function SideWeapons({ entries }: { entries: [string, number][] }) {
+  const t = useTranslations();
+  const groups = weaponType.options
+    .map((type) => ({ type, entries: entries.filter(([id]) => getWeapon(id).type === type) }))
+    .filter((g) => g.entries.length);
+  if (!groups.length) return <CountList entries={[]} link={weaponLink} />;
+  return (
+    <ul className="flex flex-col gap-0.5">
+      {groups.map(({ type, entries }) => {
+        const Icon = TYPE_ICON[type];
+        const label = t(`weapon.type.${type}` as const);
+        return (
+          <li key={type} className="flex gap-1.5">
+            <span title={label} className="text-muted-foreground mt-0.5 shrink-0">
+              <Icon className="size-3.5" aria-hidden />
+              <span className="sr-only">{label}:</span>
+            </span>
+            <span>
+              <CountList entries={entries} link={weaponLink} />
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** A chapter's (or the total's) row: ABS, gilda, side weapons and synth items. */
 function Cells({ use }: { use: Omit<ChapterUse, "chapter"> }) {
   return (
@@ -49,7 +79,7 @@ function Cells({ use }: { use: Omit<ChapterUse, "chapter"> }) {
       <td className="py-1 pr-3 text-right">{num(use.abs)}</td>
       <td className="py-1 pr-3 text-right">{num(use.gilda)}</td>
       <td className="min-w-40 py-1 pr-3 font-normal">
-        <CountList entries={use.sideWeapons} link={weaponLink} />
+        <SideWeapons entries={use.sideWeapons} />
       </td>
       <td className="min-w-48 py-1 font-normal">
         <CountList entries={use.items} link={itemLink} />
