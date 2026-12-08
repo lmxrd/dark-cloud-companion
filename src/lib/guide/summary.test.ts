@@ -46,7 +46,8 @@ describe("planUse", () => {
 describe("itemGroup", () => {
   it("puts coins apart from the item sets", () => {
     expect(itemGroup("Dark Coin")).toBe("coins");
-    expect(itemGroup("Power Crystal")).toBe("everyday");
+    expect(itemGroup("Power Crystal")).toBe("crystals");
+    expect(itemGroup("Gunpowder")).toBe("everyday");
     expect(itemGroup("Flame Crystal")).toBe("crystals");
     expect(itemGroup("Not an item")).toBe("other");
   });

@@ -61,12 +61,15 @@ export function inItemSets(name: string, sets: readonly ItemSet[]): boolean {
 export const ITEM_GROUPS = [...ITEM_SETS, "other", "coins"] as const;
 export type ItemGroup = (typeof ITEM_GROUPS)[number];
 
-/** Which of `ITEM_GROUPS` an item is in (the first set that has it: Power Crystal is everyday). */
+/**
+ * Which of `ITEM_GROUPS` an item is in. A crystal is a crystal even where it is in the everyday
+ * items too (Power Crystal, the everyday item for Attack).
+ */
 export function itemGroup(name: string): ItemGroup {
   const s = synthSources.find((x) => x.name === name);
   if (!s) return "other";
   if (s.ability) return "coins";
-  return ITEM_SETS.find((set) => inSet(s, set)) ?? "other";
+  return (["crystals", "gems", "everyday"] as const).find((set) => inSet(s, set)) ?? "other";
 }
 
 /** Items that can be synthed at this point, with dominated ones removed (never worse in any stat, never cheaper). */
