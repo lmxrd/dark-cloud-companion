@@ -290,6 +290,8 @@ test.describe("guides, planner and editor", () => {
     // Not on a plan that is only read.
     await expect(page.getByRole("checkbox", { name: /^Done: / })).toHaveCount(0);
     await page.getByRole("button", { name: "Start this plan" }).click();
+    // Start makes the copy, then goes to its page: wait for that before reading the copy's id.
+    await expect(page).toHaveURL(/[?&]id=/);
     const copyId = new URL(page.url()).searchParams.get("id")!;
     const stepTick = page.getByRole("checkbox", { name: step.title, exact: true });
     await expect(stepTick).not.toBeChecked();
