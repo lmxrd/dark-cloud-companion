@@ -191,7 +191,6 @@ export function StepCard({
               <BuildStepBody
                 step={step}
                 derived={derived}
-                buyableOnly={filters.buyableOnly}
                 spBonus={guide.build?.spBonus ?? 1}
                 guideId={ownTick ? guide.id : undefined}
               />

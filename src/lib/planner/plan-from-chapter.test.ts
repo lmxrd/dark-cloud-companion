@@ -35,7 +35,6 @@ describe("a story plan that starts in a later chapter", () => {
         goal: { kind: "max" },
         maxChapter: 8,
         spBonus: 1,
-        itemPool: "cheap",
         route: ["battle-wrench", "true-battle-wrench", "drill-wrench", "smash-wrench"],
         progression: from5,
         timeLimitSec: 20,

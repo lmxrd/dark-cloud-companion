@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useProfile } from "@/lib/useAppStore";
 import { BuildStepBody } from "@/components/guide/BuildStepBody";
 import { StartSpecs } from "@/components/planner/StartSpecs";
 import { WeaponSelect, selectClass } from "@/components/planner/WeaponSelect";
@@ -16,6 +15,7 @@ import { resolveEntry } from "@/lib/guide/refs";
 import { newId, type Entry, type Guide, type Step } from "@/lib/guide/types";
 import { getWeapon, itemAvailability, synthSources } from "@/lib/planner/sources";
 import type { Stage } from "@/lib/planner/types";
+import { ITEM_SETS } from "@/lib/planner/candidates";
 import { loadTemplates } from "@/lib/planner/client";
 import type { Template } from "@/lib/planner/solve";
 import { freshState } from "@/lib/weapons/mechanics";
@@ -198,7 +198,6 @@ function AddEntries({ chapterId, onAdd }: { chapterId?: string; onAdd: (e: Entry
 /** Adds a sphere weapon (a side weapon prepared and spectrumized onto this one) from the planner's templates. */
 function SphereAdder({ spBonus, onAdd }: { spBonus: number; onAdd: (t: Template) => void }) {
   const t = useTranslations();
-  const { view } = useProfile();
   const [open, setOpen] = useState(false);
   const [maxChapter, setMaxChapter] = useState(8);
   const [templates, setTemplates] = useState<Template[] | null>(null);
@@ -210,14 +209,15 @@ function SphereAdder({ spBonus, onAdd }: { spBonus: number; onAdd: (t: Template)
     let cancelled = false;
     setLoading(true);
     setTemplates(null);
-    loadTemplates({ maxChapter, spBonus, allowFound: !view.buyableOnly })
+    // Writing a guide by hand: spheres from any item that can be bought.
+    loadTemplates({ maxChapter, spBonus, sets: ITEM_SETS })
       .then((list) => !cancelled && setTemplates(list))
       .catch(() => !cancelled && setTemplates([]))
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
-  }, [open, maxChapter, spBonus, view.buyableOnly]);
+  }, [open, maxChapter, spBonus]);
 
   const needle = q.trim().toLowerCase();
   const shown = (templates ?? [])

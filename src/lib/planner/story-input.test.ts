@@ -118,7 +118,7 @@ describe("a story plan from a later chapter", () => {
 
 describe("an ability's coin", () => {
   const coin = coinFor("dark")!;
-  const scrap = itemCandidates({ maxChapter: 8, pool: "cheap" })[0];
+  const scrap = itemCandidates({ maxChapter: 8 }).find((i) => i.name === "Scrap of Metal")!;
   const chapters = (progression: PlanRequest["progression"]) =>
     storyChainInput(
       request({ progression }),
@@ -157,7 +157,7 @@ describe("items straight on a weapon on the way", () => {
     // Otherwise a loose item is the cheap way to the floor while a later sphere has room for it:
     // it is for what nothing else can do (a build-up's requirement, the lower floor).
     const most = Math.max(
-      ...itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) =>
+      ...itemCandidates({ maxChapter: 8 }).map((i) =>
         STAT_KEYS.reduce((n, k) => n + (i.gains[k] ?? 0), 0),
       ),
     );

@@ -18,8 +18,6 @@ const viewSettings = z.object({
   hideMedalOnly: z.boolean().default(false),
   /** Show section facts (enemies, totals, medals) inside steps. */
   showFacts: z.boolean(),
-  /** Planning and build steps only use items that can be bought; found-only items are flagged. */
-  buyableOnly: z.boolean(),
 });
 
 /** The planner's last inputs, remembered per profile. */
@@ -29,8 +27,8 @@ const plannerInputs = z.object({
   maxChapter: z.number().int().min(1).max(8),
   budget: z.string(),
   abilities: z.array(abilityId),
-  /** Which bought items the planner may use: everyday +2 items (and Power Crystal for Attack), or those plus the other crystals. */
-  itemPool: z.enum(["cheap", "crystals"]),
+  /** Which sets of bought items the planner may use (see ItemSet; added later: missing reads as the everyday items). */
+  itemSets: z.array(z.enum(["everyday", "crystals", "gems"])).optional(),
   /** How long the planner may work on each route (see SOLVE_SECONDS in the planner page). */
   solveTime: z.enum(["quick", "thorough", "best", "excellent"]),
   /** Plan like the built-in guides: each step in a chapter, within what the story pays by then. */
@@ -181,7 +179,6 @@ export function createProfile(name: string, now = Date.now()): Profile {
       hidePostgame: false,
       hideMedalOnly: false,
       showFacts: true,
-      buyableOnly: true,
     },
     activeGuides: [MAIN_GUIDE_ID],
     guides: [],

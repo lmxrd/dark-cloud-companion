@@ -49,10 +49,22 @@ describe("the built-in plans' configuration", () => {
     expect(spec("island-king/balanced").progression.startBy).toBe(2);
   });
 
-  test("Gilda max is outside the story: everything on sale in chapter 8, any gilda", () => {
+  test("Gilda max is outside the story: crystals and gems in chapter 8, any gilda", () => {
     for (const id of finalWeaponIds) {
       const s = spec(`${id}/gilda-max`);
-      expect([s.flow, s.maxChapter, s.itemPool, s.anyGilda], id).toEqual(["story", 8, "all", true]);
+      expect([s.flow, s.maxChapter, s.itemSets, s.anyGilda], id).toEqual([
+        "story",
+        8,
+        ["crystals", "gems"],
+        true,
+      ]);
     }
+  });
+
+  test("Balanced and Earliest use the everyday items", () => {
+    for (const id of finalWeaponIds)
+      for (const v of ["balanced", "earliest"])
+        if (specs.some((s) => s.id === `${id}/${v}`))
+          expect(spec(`${id}/${v}`).itemSets, `${id}/${v}`).toEqual(["everyday"]);
   });
 });

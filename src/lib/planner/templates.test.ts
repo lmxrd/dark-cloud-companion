@@ -5,7 +5,6 @@ describe("generateTemplates", () => {
   test("maxAuxBuildUps: 0 returns only direct sphere weapons, never chained ones", async () => {
     const templates = await generateTemplates({
       maxChapter: 8,
-      allowFound: true,
       spBonus: 1,
       maxAuxBuildUps: 0,
     });
@@ -15,7 +14,7 @@ describe("generateTemplates", () => {
   }, 30000);
 
   test("chained templates appear with the default option set", async () => {
-    const templates = await generateTemplates({ maxChapter: 8, allowFound: true, spBonus: 1 });
+    const templates = await generateTemplates({ maxChapter: 8, spBonus: 1 });
     expect(templates.some((t) => t.id.includes(">"))).toBe(true);
   }, 30000);
 });

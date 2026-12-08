@@ -35,7 +35,6 @@ describe("planInParts", () => {
     goal: { kind: "max" as const },
     maxChapter: 8,
     spBonus: 1,
-    itemPool: "cheap" as const,
     abilities: ["poison" as const, "steal" as const],
     route,
     progression: storyOptions({ risingFloor: true }),

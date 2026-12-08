@@ -10,7 +10,7 @@ import { planPath } from "../../src/lib/planner/plan.ts";
 import { getWeapon } from "../../src/lib/planner/sources.ts";
 import { generateTemplates } from "../../src/lib/planner/templates.ts";
 
-const OPTS = { maxChapter: 8, allowFound: false, spBonus: 1 } as const;
+const OPTS = { maxChapter: 8, spBonus: 1 } as const;
 
 /** The generator's "optimal start point": the first root weapon that builds up into the target. */
 function defaultStart(targetId: string): string {
@@ -37,7 +37,6 @@ async function profile() {
       goal: { kind: "max" },
       maxChapter: OPTS.maxChapter,
       spBonus: OPTS.spBonus,
-      allowFound: OPTS.allowFound,
     });
     const sec = (performance.now() - t0) / 1000;
     total += sec;

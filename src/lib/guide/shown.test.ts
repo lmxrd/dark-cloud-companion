@@ -11,7 +11,6 @@ const all: StepFilters = {
   hideDone: false,
   hidePostgame: false,
   showFacts: true,
-  buyableOnly: true,
   needle: "",
 };
 const chapter = (id: string) =>

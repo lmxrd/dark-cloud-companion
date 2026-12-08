@@ -12,8 +12,6 @@ export interface StepFilters {
   /** With `hideDone`: leave out floor cards with nothing left to tick but the floor's medals. */
   hideMedalOnly?: boolean;
   showFacts: boolean;
-  /** Warn about build steps that use items which can't be bought. */
-  buyableOnly: boolean;
   /** Lowercased search text; entries that don't match are hidden. */
   needle: string;
   /** Show only collectables of this category, or only section medals ("medal"). */

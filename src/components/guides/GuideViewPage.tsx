@@ -167,7 +167,6 @@ export function GuideViewPage({
     hidePostgame: profile.view.hidePostgame,
     hideMedalOnly: profile.view.hideMedalOnly,
     showFacts: profile.view.showFacts,
-    buyableOnly: profile.view.buyableOnly,
     needle: needle.trim().toLowerCase(),
   };
   // A weapon build reads as a timeline of work and build-up steps.

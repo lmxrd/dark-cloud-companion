@@ -21,7 +21,6 @@ describe("following the story", () => {
         goal: { kind: "max" as const },
         maxChapter: 8,
         spBonus: 1,
-        itemPool: "cheap" as const,
         route: ["battle-wrench", "true-battle-wrench", "drill-wrench", "smash-wrench"],
         progression: STORY_DEFAULTS,
         timeLimitSec: 20,

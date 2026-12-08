@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { itemCandidates } from "./candidates";
+import { ITEM_SETS, itemCandidates } from "./candidates";
 import { itemAvailability, synthSources } from "./sources";
 
 describe("buyable vs found-only items", () => {
@@ -20,18 +20,12 @@ describe("buyable vs found-only items", () => {
     for (const s of synthSources)
       expect(s.price !== undefined).toBe(itemAvailability(s.name).kind === "buyable");
   });
-
-  test("the planner only gets found-only items when they are allowed", () => {
-    const strict = itemCandidates({ maxChapter: 8 });
-    expect(strict.every((i) => itemAvailability(i.name).kind === "buyable")).toBe(true);
-    const loose = itemCandidates({ maxChapter: 8, allowFound: true });
-    expect(loose.some((i) => itemAvailability(i.name).kind === "found")).toBe(true);
-    // Moon/Sun Stone stay out either way (not obtainable as a normal item).
-    expect(loose.some((i) => /^(Moon|Sun) Stone$/.test(i.name))).toBe(false);
-  });
 });
 
 test("a later item never knocks out an earlier one (story plans use items by chapter)", () => {
-  const all = itemCandidates({ maxChapter: 8, pool: "all" });
-  for (const name of ["Tasty Water", "Thick Hide"]) expect(all.map((i) => i.name)).toContain(name);
+  // Power Crystal (Attack, chapter 3) and the gems (chapter 8, Attack among their stats) would
+  // dominate nothing earlier: the earlier crystals all stay.
+  const all = itemCandidates({ maxChapter: 8, sets: ITEM_SETS }).map((i) => i.name);
+  for (const name of ["Flame Crystal", "Chill Crystal", "Power Crystal"])
+    expect(all).toContain(name);
 });

@@ -23,7 +23,6 @@ describe("following the story", () => {
         goal: { kind: "max" },
         maxChapter: 8,
         spBonus: 1,
-        itemPool: "cheap",
         progression: {
           grindShare: 0.2,
           delayCost: 10000,
@@ -39,7 +38,7 @@ describe("following the story", () => {
       expect(chapters).toHaveLength(r.plan!.stages.length);
       expect([...chapters].sort((a, b) => a - b)).toEqual(chapters);
       for (const s of r.plan!.stages.slice(0, -1)) expect(s.levelTo).toBeLessThanOrEqual(10);
-      const cheap = new Set(itemCandidates({ maxChapter: 8, pool: "cheap" }).map((i) => i.name));
+      const cheap = new Set(itemCandidates({ maxChapter: 8 }).map((i) => i.name));
       for (const s of r.plan!.stages)
         for (const u of s.synths) if (u.kind === "item") expect(cheap.has(u.name)).toBe(true);
       // Items for Attack alone (Power Crystal) only go on the last weapon: never on a weapon

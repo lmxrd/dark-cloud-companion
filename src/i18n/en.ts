@@ -533,7 +533,9 @@ export const en = {
   "editor.missing": "Missing data item",
   "planner.title": "Planner",
   "planner.intro":
-    "Pick a target weapon and where you are now. The planner finds the cheapest way to build up to it.",
+    "Pick a target weapon and where you are now. The planner works out the whole build at once: the weapons to build up through, how far to level each one, and which side weapons and items to synth, for the least ABS, gilda or steps.",
+  "planner.intro2":
+    "It searches through a very large number of combinations, in your browser, so a plan can take from a few seconds to several minutes, and with a short solve time it may find none. The built-in plans in Guides are made the same way, solved for much longer.",
   "planner.target": "Target weapon",
   "planner.objective": "Optimise for",
   "planner.obj.abs": "Least ABS",
@@ -561,7 +563,6 @@ export const en = {
     "This plan ends a little short of the target in: {list}. No plan was found that reaches it fully.",
   "planner.budget": "Gilda budget (optional)",
   "planner.budgetPlaceholder": "No limit",
-  "planner.found": "Only use items that can be bought",
   "planner.story": "Follow the story",
   "planner.storyHint":
     "Like the built-in guides: each step in the earliest chapter it can be done, within the ABS and gilda the story has given by then, with spheres instead of over-levelling.",
@@ -575,9 +576,17 @@ export const en = {
   "planner.solveTime.thorough": "Thorough ({n} s per route)",
   "planner.solveTime.best": "Best ({n} s per route: can take several minutes)",
   "planner.solveTime.excellent": "Excellent ({n} s per route: can take 10+ minutes)",
-  "planner.itemPool": "Items to synth",
-  "planner.itemPool.cheap": "Everyday items (+2: Conda's Goods, Antidote Drink, Power Crystal)",
-  "planner.itemPool.crystals": "Also crystals (+3)",
+  "planner.items": "Items to synth",
+  "planner.items.everyday": "Everyday items",
+  "planner.items.everydayHint":
+    "+2 to one stat for 10–40 gilda, from Conda's Goods; Power Crystal for Attack (200 gilda).",
+  "planner.items.crystals": "Crystals",
+  "planner.items.crystalsHint": "+3 to one stat for 150 gilda.",
+  "planner.items.gems": "Gems",
+  "planner.items.gemsHint":
+    "Up to +15 to several stats for 10,000 gilda or more, sold from chapter 8: a plan with gems is a chapter 8 plan.",
+  "planner.items.slow":
+    "More items make the search much larger: a solve takes longer and may end without a plan. If it does, try a longer solve time.",
   "planner.specs.reset": "Reset to a fresh weapon",
   "planner.specs.min": "Min",
   "planner.specs.max": "Max",
@@ -1008,7 +1017,7 @@ export const en = {
   "help.own.plannerLabel": "The Planner",
   "help.own.editorLabel": "The editor",
   "help.own.planner":
-    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. With Follow the story, each step is placed in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter the plan starts in, and it counts only on what the story gives from then on. Save as guide puts the result under My guides.",
+    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. Tick the items it may synth: everyday items, crystals or gems (more items make a solve slower). With Follow the story, each step is placed in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter the plan starts in, and it counts only on what the story gives from then on. Save as guide puts the result under My guides.",
   "help.own.editor":
     "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it.",
   "help.own.sharing":
@@ -1081,10 +1090,6 @@ export const en = {
   "items.gilda": "{n} g",
   "items.fromChapter": "ch. {n}",
   "items.noMatch": "No items match.",
-  "view.buyableOnly": "Only buyable items",
-  "view.buyableOnlyHint":
-    "Plans use only items you can buy. Found-only items stay visible and are flagged.",
-  "step.foundItems": "Uses items that can't be bought: {items}",
   "nav.items": "Items",
   "weapons.title": "Weapons",
   "weapons.search": "Search weapons",

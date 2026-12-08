@@ -3,6 +3,7 @@
 // runtime and turns it into one plan spec per target × variant.
 import { z } from "zod";
 import { type AbilityId, abilityId } from "../../src/lib/schemas.ts";
+import type { ItemSet } from "../../src/lib/planner/candidates.ts";
 import { finalWeaponIds } from "../../src/lib/planner/graph.ts";
 import { storyOptions, type ProgressionOptions } from "../../src/lib/planner/plan.ts";
 
@@ -23,8 +24,6 @@ const variantSchema = z.object({
   abilities: z.array(abilityId).optional(),
   /** Where the abilities come from: side weapons' spheres first, or whichever is cheaper (coins). */
   abilitySource: z.enum(["spheres", "cheapest"]).optional(),
-  /** Which bought items may be synthed: cheap +2 items (default), plus +3 crystals, or all. */
-  itemPool: z.enum(["cheap", "crystals", "all"]).optional(),
   /**
    * For the `progression` flow (see docs/planning.md and ProgressionOptions in
    * src/lib/planner/plan.ts): the least level before each build-up (default 4). The other story
@@ -104,7 +103,8 @@ export interface PlanSpec {
   spBonus: number;
   abilities: AbilityId[];
   abilitySource: "spheres" | "cheapest";
-  itemPool: "cheap" | "crystals" | "all";
+  /** The items it may synth: follows from the kind of plan (`itemSetsFor`). */
+  itemSets: ItemSet[];
   /** Settings for the `progression` flow. */
   progression: ProgressionOptions;
   /** A fixed build-up route (first weapon … target). */
@@ -119,6 +119,13 @@ export interface PlanSpec {
   timeLimitSec?: number;
   maxGilda?: number;
 }
+
+/**
+ * The items a plan may synth follow from its kind: the story plans (Balanced, Earliest) the
+ * everyday items, Gilda max (any gilda) the crystals and gems, the most stats for an SP.
+ */
+export const itemSetsFor = (v: { anyGilda?: boolean }): ItemSet[] =>
+  v.anyGilda ? ["crystals", "gems"] : ["everyday"];
 
 /** A variant's story settings: the fixed rules with its choices. */
 function storySettings(v: z.infer<typeof variantSchema>): ProgressionOptions {
@@ -160,7 +167,7 @@ export function expandPlans(config: PlansConfig): PlanSpec[] {
           spBonus: config.defaults.spBonus,
           abilities: v.abilities ?? group.abilities ?? config.defaults.abilities,
           abilitySource: v.abilitySource ?? "spheres",
-          itemPool: v.itemPool ?? "cheap",
+          itemSets: itemSetsFor(v),
           progression: storySettings(v),
           ...(route ? { route } : {}),
           ...(v.prepareSpheres ? { prepareSpheres: true } : {}),

@@ -177,7 +177,6 @@ function AllItems({ items }: { items: Map<string, number> }) {
 export function BuildStepBody({
   step,
   derived,
-  buyableOnly = false,
   spBonus = 1,
   guideId,
 }: {
@@ -187,8 +186,6 @@ export function BuildStepBody({
   guideId?: string;
   /** The guide's support-ally setting (for the SP of the spheres' side weapons). */
   spBonus?: number;
-  /** When set, a warning is shown if the step uses items that can't be bought. */
-  buyableOnly?: boolean;
 }) {
   const t = useTranslations();
   if (step.buildUp) return <BuildUpBody step={step} derived={derived} />;
@@ -196,13 +193,6 @@ export function BuildStepBody({
   const stage = step.build;
   if (!stage) return null;
   const groups = groupSynths(stage);
-  const foundItems = [
-    ...new Set(
-      groups.flatMap((g) =>
-        g.kind === "item" && itemAvailability(g.name).kind === "found" ? [g.name] : [],
-      ),
-    ),
-  ];
   const last = (r: Recipe) => r.stages[r.stages.length - 1];
   const items = groups.filter((g) => g.kind === "item");
   const spheres = groups.filter((g) => g.kind === "sphere");
@@ -385,11 +375,6 @@ export function BuildStepBody({
         );
       })}
       {stageItems(stage).size > 0 && <AllItems items={stageItems(stage)} />}
-      {buyableOnly && foundItems.length > 0 && (
-        <p className="text-destructive text-xs">
-          {t("step.foundItems", { items: foundItems.join(", ") })}
-        </p>
-      )}
       {derived && (
         <>
           <p className="text-muted-foreground text-xs">

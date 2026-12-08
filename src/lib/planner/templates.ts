@@ -130,12 +130,11 @@ const cache = new Map<string, Promise<Template[]>>();
 export function generateTemplates(opts: TemplateOptions): Promise<Template[]> {
   const key = JSON.stringify([
     opts.maxChapter,
-    !!opts.allowFound,
     opts.spBonus,
     // Must match the default buildTemplates uses ("?? 2"), or an explicit 0 would poison the
     // cache entry that default calls share.
     opts.maxAuxBuildUps ?? 2,
-    opts.pool ?? "all",
+    [...(opts.sets?.length ? opts.sets : ["everyday"])].sort(),
     !!opts.shells,
   ]);
   const hit = cache.get(key);

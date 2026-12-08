@@ -234,7 +234,6 @@ test("remembered planner inputs that point at unknown weapons are ignored instea
           maxChapter: 3,
           budget: "",
           abilities: [],
-          itemPool: "cheap",
           solveTime: "quick",
           story: false,
           abilitySource: "spheres",

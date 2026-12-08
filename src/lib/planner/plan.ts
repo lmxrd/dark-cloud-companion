@@ -8,7 +8,7 @@ import {
   OPPOSITES,
   type WeaponState,
 } from "@/lib/weapons/mechanics";
-import { itemCandidates, type ItemPool } from "./candidates";
+import { itemCandidates, type ItemSet } from "./candidates";
 import { simulatePlan, type SimOptions } from "./simulate";
 import { storyTotals } from "./story";
 import {
@@ -59,7 +59,6 @@ export interface PlanRequest {
   maxChapter: number;
   /** Extra SP per level from the matching support character. */
   spBonus: number;
-  allowFound?: boolean;
   /** Optional cap on gilda spent on items and sphere weapons. */
   maxGilda?: number;
   /**
@@ -79,8 +78,8 @@ export interface PlanRequest {
    * solver only has to improve on it instead of first finding a plan.
    */
   warmStart?: SavedSolution;
-  /** Which bought items may be synthed (default `all`); see {@link ItemPool}. */
-  itemPool?: ItemPool;
+  /** Which bought items may be synthed (default the everyday items); see {@link ItemSet}. */
+  itemSets?: readonly ItemSet[];
   /** Follow the story: see {@link ProgressionOptions}. */
   progression?: ProgressionOptions;
   /** This request is one part of a story plan solved in parts (see `parts.ts`). */
@@ -1180,8 +1179,7 @@ export async function planPath(
 
   const statItems = itemCandidates({
     maxChapter: req.maxChapter,
-    allowFound: req.allowFound,
-    pool: req.itemPool,
+    sets: req.itemSets,
   });
   // Following the story with `coins`: the coins of the wanted abilities that are sold before the
   // plan must be finished are items the model may synth too (they bring no stats; see
@@ -1198,9 +1196,8 @@ export async function planPath(
   onProgress?.({ phase: "templates", done: 0, total: 1 });
   const templateOpts = {
     maxChapter: req.maxChapter,
-    allowFound: req.allowFound,
     spBonus: req.spBonus,
-    pool: req.itemPool,
+    sets: req.itemSets,
   };
   const prog = req.progression;
   let templates = await (prog

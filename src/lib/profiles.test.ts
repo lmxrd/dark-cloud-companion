@@ -26,7 +26,7 @@ describe("planner inputs", () => {
         maxChapter: 7,
         budget: "15000",
         abilities: ["poison" as const],
-        itemPool: "cheap" as const,
+        itemSets: ["everyday" as const, "gems" as const],
         solveTime: "quick" as const,
         story: false,
         abilitySource: "spheres" as const,
@@ -40,6 +40,23 @@ describe("planner inputs", () => {
     const planner = parseState(JSON.stringify(state)).profiles[p.id].planner;
     expect(planner?.targetId).toBe("grade-zero");
     expect(planner?.customStart).toBe(false);
+    expect(planner?.itemSets).toEqual(["everyday", "gems"]);
+    // Inputs and views saved before the item sets (an item pool, the found-only switch) still read.
+    const { itemSets: _s, ...older } = withInputs.planner;
+    const old = {
+      ...state,
+      profiles: {
+        [p.id]: {
+          ...withInputs,
+          view: { ...withInputs.view, buyableOnly: false },
+          planner: { ...older, itemPool: "crystals" },
+        },
+      },
+    };
+    const read = parseState(JSON.stringify(old)).profiles[p.id];
+    expect(read.planner?.targetId).toBe("grade-zero");
+    expect(read.planner?.itemSets).toBeUndefined();
+    expect(read.view).not.toHaveProperty("buyableOnly");
     // Invalid inputs make the whole state fall back rather than corrupt the planner.
     const bad = {
       ...state,

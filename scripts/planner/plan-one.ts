@@ -65,7 +65,7 @@ export async function planOne(
       : Math.min(spec.maxGilda ?? Infinity, storyGilda(maxChapter)),
     abilities: spec.abilities,
     abilitySource: spec.abilitySource,
-    itemPool: spec.itemPool,
+    itemSets: spec.itemSets,
     ...(spec.flow === "progression" ? { progression: spec.progression } : {}),
     // Generation is one-off, so let the exact solves run longer than the interactive default.
     timeLimitSec: spec.timeLimitSec ?? timeLimitSec,

@@ -10,7 +10,6 @@ export function useViewToggles() {
   const { view } = useProfile();
   const toggles = [
     { key: "showFacts", label: t("view.facts") },
-    { key: "buyableOnly", label: t("view.buyableOnly"), hint: t("view.buyableOnlyHint") },
     { key: "hideDone", label: t("view.hideDone") },
     // Works only with "Hide completed" on: shown under it, switched off while it is off.
     {

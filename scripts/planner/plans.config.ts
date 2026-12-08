@@ -11,8 +11,6 @@
 //              at most levelCap (the last to finalLevelCap), abilities from spheres along the way
 //              (delayCost: ABS a chapter's delay per stage is worth). story = optimise the whole
 //              build first, then wait for the story's ABS.
-//   itemPool   cheap = the everyday +2 items (default: Conda's Goods, Antidote Drink and, for Attack,
-//              Power Crystal), crystals = plus the crystals, all = anything sold.
 //   route      a fixed build-up route (first weapon … target) instead of the cheapest found; on a
 //              group, for all its variants.
 //   goal       max = maxed stats, reach = just get the weapon.
@@ -325,7 +323,7 @@ export const plansConfig = {
     {
       // Gilda max for each starred weapon: the best path to the maxed weapon when money is no
       // object. It does not follow the story: everything is unlocked, as in chapter 8, where the
-      // ability coins and the gems are sold. Any gilda, every item on sale; the least ABS.
+      // ability coins and the gems are sold. Any gilda, crystals and gems (itemSetsFor); the least ABS.
       targets: ["finals"],
       variants: [
         {
@@ -333,7 +331,6 @@ export const plansConfig = {
           objective: "abs",
           label: "Gilda max",
           maxChapter: 8,
-          itemPool: "all",
           anyGilda: true,
           timeLimitSec: 120,
         },

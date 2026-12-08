@@ -1,9 +1,9 @@
 import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { useEffect, useMemo, useState } from "react";
-import { useProfile } from "@/lib/useAppStore";
 import { cn } from "cn";
 import { withBase } from "@/lib/base";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -12,6 +12,7 @@ import { STAT_KEYS, type AbilityId, type Stats, type Weapon, type WeaponType } f
 import { startToState } from "@/lib/guide/derive";
 import { $draft } from "@/lib/guide/draft";
 import { planResultToGuide, stateToBuildStart } from "@/lib/guide/fromPlan";
+import { GEMS_CHAPTER, ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
 import { WORKER_FAILED, cancelPlanner, loadTemplates, runPlanner } from "@/lib/planner/client";
 import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/graph";
 import {
@@ -25,7 +26,7 @@ import type { Objective } from "@/lib/planner/solve";
 import { getWeapon, weaponById, weaponData } from "@/lib/planner/sources";
 import { placeResult } from "@/lib/planner/timeline";
 import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
-import { $profile, addShoppingGoal, saveGuide, setPlannerInputs, setView } from "@/lib/store";
+import { $profile, addShoppingGoal, saveGuide, setPlannerInputs } from "@/lib/store";
 import type { PlannerInputs } from "@/lib/profiles";
 import { queryParam, setQuery } from "@/lib/url";
 import { AbilityPicker } from "./AbilityPicker";
@@ -96,9 +97,6 @@ function retarget(inputs: PlannerInputs, id: string): PlannerInputs {
  */
 export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void }) {
   const t = useTranslations();
-  const { view } = useProfile();
-  // The same setting as the dashboard toggle: plans only use buyable items unless it is switched off.
-  const allowFound = !view.buyableOnly;
   // The last inputs are remembered per profile; ignore ones that point at weapons that no longer exist.
   const remembered = $profile.get().planner;
   const valid =
@@ -123,7 +121,17 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   const [abilitySource, setAbilitySource] = useState<AbilitySource>(
     saved0?.abilitySource ?? "spheres",
   );
-  const [itemPool, setItemPool] = useState<"cheap" | "crystals">(saved0?.itemPool ?? "cheap");
+  const [itemSets, setItemSets] = useState<ItemSet[]>(
+    saved0?.itemSets?.length ? saved0.itemSets : ["everyday"],
+  );
+  // Gems are sold from chapter 8: a plan that may use them is a chapter 8 plan.
+  const gems = itemSets.includes("gems");
+  const toggleSet = (set: ItemSet, on: boolean) =>
+    setItemSets((cur) => {
+      const next = on ? [...cur, set] : cur.filter((x) => x !== set);
+      // At least one set: the last one can't be unticked.
+      return next.length ? ITEM_SETS.filter((x) => next.includes(x)) : cur;
+    });
   const [solveTime, setSolveTime] = useState<SolveTime>(saved0?.solveTime ?? "quick");
   const [story, setStory] = useState(saved0?.story ?? false);
   const [fromChapter, setFromChapter] = useState(saved0?.fromChapter ?? 1);
@@ -138,6 +146,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   const [maxChapter, setMaxChapter] = useState(
     () => saved0?.maxChapter ?? defaultChapter(defaultStart(initialTarget), initialTarget),
   );
+  // The content the plan may use: with gems, chapter 8.
+  const chapter = gems ? GEMS_CHAPTER : maxChapter;
   const [budget, setBudget] = useState(saved0?.budget ?? "");
   const [progress, setProgress] = useState<PlanProgress | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -165,7 +175,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       budget,
       abilities,
       abilitySource,
-      itemPool,
+      itemSets,
       solveTime,
       story,
       ...(fromChapter > 1 ? { fromChapter } : {}),
@@ -181,7 +191,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     budget,
     abilities,
     abilitySource,
-    itemPool,
+    itemSets,
     solveTime,
     story,
     fromChapter,
@@ -255,11 +265,11 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
   // Warm the sphere-template cache for the current option set while the user fills in the form,
   // so the first "generate plan" doesn't pay for it (it all runs in the planner worker).
   useEffect(() => {
-    loadTemplates({ maxChapter, spBonus: support ? 1 : 0, allowFound, pool: itemPool }).catch(
+    loadTemplates({ maxChapter: chapter, spBonus: support ? 1 : 0, sets: itemSets }).catch(
       () => {},
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [maxChapter, support, allowFound, itemPool]);
+  }, [chapter, support, itemSets]);
 
   const goalLabel = STAT_KEYS.every((k) => endStats[k] >= target.maxStats[k])
     ? t("planner.goal.max")
@@ -268,7 +278,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       : t("planner.customGoal");
 
   // A story plan can start in a later chapter, no later than the content it may use.
-  const startIn = story ? Math.min(fromChapter, maxChapter) : 1;
+  const startIn = story ? (gems ? GEMS_CHAPTER : Math.min(fromChapter, maxChapter)) : 1;
   const generate = async () => {
     setRunning(true);
     setError(null);
@@ -285,13 +295,12 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
           targetId,
           objective,
           goal: { kind: "stats", stats: endStats, level: endLevel },
-          maxChapter,
+          maxChapter: chapter,
           spBonus: support ? 1 : 0,
-          allowFound,
           maxGilda: budget.trim() ? Math.max(0, Number(budget)) : undefined,
           abilities,
           abilitySource,
-          itemPool,
+          itemSets,
           // Following the story, the model is larger: give it twice the time.
           timeLimitSec: SOLVE_SECONDS[solveTime] * (story ? 2 : 1),
           ...(story
@@ -328,7 +337,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
       description: [
         t(`planner.obj.${objective}` as const),
         used.goalLabel,
-        t("planner.chapterOption", { n: maxChapter }),
+        t("planner.chapterOption", { n: chapter }),
         ...(used.fromChapter > 1 ? [t("planner.fromChapterShort", { n: used.fromChapter })] : []),
       ].join(" · "),
       result,
@@ -358,7 +367,7 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
     goalLabel,
     customStart ? t("planner.startPoint.custom") : t("planner.startPoint.optimal"),
     t(`planner.objShort.${objective}` as const),
-    t("planner.chapterOption", { n: maxChapter }),
+    t("planner.chapterOption", { n: chapter }),
     ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
   ].join(" · ");
   const steps = [t("planner.stepTarget"), t("planner.stepStart"), t("planner.stepOptions")];
@@ -370,7 +379,10 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-muted-foreground text-sm">{t("planner.intro")}</p>
+      <div className="text-muted-foreground flex flex-col gap-1 text-sm">
+        <p>{t("planner.intro")}</p>
+        <p>{t("planner.intro2")}</p>
+      </div>
 
       {/* Not a locked wizard: every step can be opened directly. */}
       <nav aria-label={t("planner.steps")} className="lg:hidden">
@@ -511,7 +523,8 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
               {t("planner.chapter")}
               <select
                 className={selectClass}
-                value={maxChapter}
+                value={chapter}
+                disabled={gems}
                 onChange={(e) => setMaxChapter(Number(e.target.value))}
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -532,17 +545,30 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
                 onChange={(e) => setBudget(e.target.value)}
               />
             </Label>
-            <Label className="flex w-full flex-col items-start gap-1">
-              {t("planner.itemPool")}
-              <select
-                className={selectClass}
-                value={itemPool}
-                onChange={(e) => setItemPool(e.target.value as "cheap" | "crystals")}
-              >
-                <option value="cheap">{t("planner.itemPool.cheap")}</option>
-                <option value="crystals">{t("planner.itemPool.crystals")}</option>
-              </select>
-            </Label>
+            <fieldset className="flex w-full flex-col gap-2">
+              <legend className="mb-1 text-sm font-medium">{t("planner.items")}</legend>
+              {ITEM_SETS.map((set) => (
+                <Label key={set} className="flex items-start gap-2 text-sm">
+                  <Checkbox
+                    className="mt-0.5"
+                    checked={itemSets.includes(set)}
+                    disabled={itemSets.length === 1 && itemSets[0] === set}
+                    onCheckedChange={(on) => toggleSet(set, on)}
+                  />
+                  <span className="flex flex-col gap-0.5">
+                    {t(`planner.items.${set}` as const)}
+                    <span className="text-muted-foreground text-xs font-normal">
+                      {t(`planner.items.${set}Hint` as const)}
+                    </span>
+                  </span>
+                </Label>
+              ))}
+              {itemSets.some((x) => x !== "everyday") && (
+                <p className="text-xs text-amber-700 dark:text-amber-400" role="note">
+                  {t("planner.items.slow")}
+                </p>
+              )}
+            </fieldset>
             <Label className="flex items-start gap-2 text-sm">
               <Switch checked={story} onCheckedChange={setStory} />
               <span className="flex flex-col gap-0.5">
@@ -558,10 +584,11 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
                 <select
                   className={selectClass}
                   value={startIn}
+                  disabled={gems}
                   onChange={(e) => setFromChapter(Number(e.target.value))}
                 >
                   {[1, 2, 3, 4, 5, 6, 7, 8]
-                    .filter((n) => n <= maxChapter)
+                    .filter((n) => n <= chapter)
                     .map((n) => (
                       <option key={n} value={n}>
                         {n === 1
@@ -590,13 +617,6 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
                   </option>
                 ))}
               </select>
-            </Label>
-            <Label className="flex items-center gap-2 text-sm">
-              <Switch
-                checked={view.buyableOnly}
-                onCheckedChange={(v) => setView({ buyableOnly: v })}
-              />
-              {t("planner.found")}
             </Label>
           </section>
         </div>

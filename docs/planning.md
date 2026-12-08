@@ -80,11 +80,20 @@ plan you can follow while playing:
   only use the items, spheres, ABS and gilda available by the end of that chapter: the ABS and gilda
   from clearing each floor and fight once, plus a grind allowance (30%). No ally-dependent work
   before chapter 2, when the allies can be recruited.
-- **Items.** Everyday +2 items by default (Conda's Goods, and Antidote Drink for Scale, as the
-  weapon guide's recipes use, plus Power Crystal for Attack: no cheaper item gives Attack, and
-  without one it can only come from more side weapons); "crystals" adds the +3 crystals. Knight
-  Boots are Power Crystal's twin (+2 Attack, 200 gilda, chapter 3), but clothing does not stack in
-  the inventory: of twins, the item that stacks is kept (`stacks` on a synth source).
+- **Items.** Only items that can be bought, from fixed sets (`ItemSet` in `candidates.ts`); a plan
+  never counts on drops. The story plans use the **everyday items**: one +2 item per stat
+  (`EVERYDAY_ITEMS`): Gunpowder, Glass Material, Scrap of Metal, Bundle of Hay, Rolling Log,
+  Unknown Bone, Sturdy Cloth (Conda's Goods, in the dungeons), Antidote Drink for Scale, and Power
+  Crystal for Attack (no cheaper item gives Attack; without one it can only come from more side
+  weapons). Of the twins Conda's Goods sells for a stat, the one dropped on the most floors (Unknown
+  Bone, not Flour, which nothing drops). Power Crystal is sold in the future of Starlight Temple,
+  but drops from many enemies and stacks; its twin Knight Boots (on the train) is clothing and
+  does not. **Crystals** (+3, 150 gilda) were measured in December 2026 (Island King Balanced and
+  Earliest re-solved with everyday items and with crystals too): the plans took 4 and 13 crystals
+  among hundreds of items and their totals moved by no more than one run to the next, while every
+  item at once made story solves end without a plan. **Gems** are sold from chapter 8. Gilda max
+  uses crystals and gems (the most stats for an SP, the price no object); the planner page lets the
+  player tick any of the three.
 - **Spheres are shells.** The model chooses what goes into each side weapon (to its SP), with an
   exact bound on the 60% transfer, so spheres carry what the main weapon needs. A copy's room
   under a stat cap is counted in whole items (room for 19 points and +2 items is 18): counted over
@@ -143,7 +152,6 @@ added for a reason measured below. Only a few things are a plan's choice.
 | Choice                                         | Where                                        | Values                                       |
 | ---------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
 | Route                                          | `plans.config.ts`; the planner page searches | the weapon guide's route for most plans      |
-| Item set                                       | both                                         | everyday +2 items, or crystals too           |
 | Least level before a build-up (`buildUpLevel`) | `plans.config.ts`                            | 4; 5 for LEGEND, Supernova, Five-Star Armlet |
 | Prepare steps (`prepareSpheres`)               | `plans.config.ts`                            | Five-Star Armlet only                        |
 | Finishing chapter (`finishBy`)                 | `plans.config.ts`                            | 7 for Balanced, 5 for Flamingo               |
@@ -604,7 +612,7 @@ Configured in `scripts/planner/plans.config.ts`, keyed `<target>/<variant>`, thr
 | Follows the story           | yes                                | yes                                                               | no: everything unlocked, you are in chapter 8 |
 | ABS per chapter             | story + 30%                        | no limit                                                          | n/a                                           |
 | Gilda per chapter           | story + 30%, priced by chapter     | no limit, priced by chapter                                       | no limit                                      |
-| Items                       | everyday, with Knight Boots        | the same                                                          | everything sold by chapter 8, coins and gems  |
+| Items                       | everyday                           | the same                                                          | crystals and gems, coins                      |
 | Stats when leaving a weapon | rising floor, 30% → 80%            | the weapon's maximum, as far as the next weapon can hold them     | no floor                                      |
 | Spheres per step            | at most 3 on the way               | any number                                                        | any number                                    |
 | Step timing                 | calm                               | each step when it unlocks                                         | n/a                                           |
@@ -937,7 +945,8 @@ rules give and kept. A later run compares against them the same way.
 ## The planner page
 
 `/tools/planner` runs the same planner in a worker: target and start, required stats, abilities
-(with a help popup), item set (everyday or crystals), buyable-only, solve time (Quick 15 s,
+(with a help popup), the items to synth (everyday, crystals, gems; gems make it a chapter 8 plan,
+"Start the plan in" included), solve time (Quick 15 s,
 Thorough 30 s, Best 60 s, Excellent 120 s per route; twice that when following the story), and
 "Follow the story" (the story rules, at least +4 before each build-up). It starts at chapter 2 or
 later (Conda's Goods).
