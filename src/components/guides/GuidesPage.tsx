@@ -411,7 +411,7 @@ export function GuidesPage() {
         <div className={cn(list, "divide-y-0")} role="table" aria-label={t("guides.weaponBuilds")}>
           <div
             role="row"
-            className="bg-muted/60 text-muted-foreground hidden items-center gap-1.5 border-b-2 px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_repeat(3,6.5rem)]"
+            className="bg-muted/60 text-muted-foreground hidden items-center gap-1.5 border-b-2 px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_repeat(2,6.5rem)]"
           >
             <span role="columnheader">{t("guides.buildsWeapon")}</span>
             {PLAN_KINDS.map((k) => (
@@ -437,12 +437,13 @@ export function GuidesPage() {
                   <div
                     key={target}
                     role="row"
-                    // On phones the plans sit on a second line under the name, in the same three columns.
-                    className="border-border/20 grid grid-cols-3 items-center gap-x-1.5 gap-y-1.5 border-b px-3 py-2 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_repeat(3,6.5rem)]"
+                    // On phones the plans sit on a second line under the name, a column each. (The columns are
+                    // written out for Tailwind: one per plan kind, `PLAN_KINDS`.)
+                    className="border-border/20 grid grid-cols-2 items-center gap-x-1.5 gap-y-1.5 border-b px-3 py-2 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_repeat(2,6.5rem)]"
                   >
                     <span
                       role="rowheader"
-                      className="col-span-3 flex min-w-0 items-center gap-2 sm:col-span-1"
+                      className="col-span-2 flex min-w-0 items-center gap-2 sm:col-span-1"
                     >
                       <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
                       <span className="truncate text-sm font-semibold">{weapon.name}</span>
