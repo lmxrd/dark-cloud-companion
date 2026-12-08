@@ -101,8 +101,8 @@ export function AbilityTiles({
   const toggle = (a: AbilityId, on: boolean) =>
     onChange(on ? [...abilities, a] : abilities.filter((x) => x !== a));
   return (
-    <>
-      <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+    <div className="@container flex flex-col gap-2">
+      <div className="grid gap-x-4 gap-y-2 @lg:grid-cols-2">
         {PAIRS.map((pair) => {
           const [left, right] = pair;
           const name = `${id}-ability-${left}-${right}`;
@@ -154,7 +154,7 @@ export function AbilityTiles({
         })}
       </div>
       {singlesLabel && <span className="text-muted-foreground mt-1 text-xs">{singlesLabel}</span>}
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5 @xs:grid-cols-4">
         {SINGLES.map((a) => (
           <label
             key={a}
@@ -171,7 +171,7 @@ export function AbilityTiles({
           </label>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { useEffect, useMemo, useState } from "react";
 import { withBase } from "@/lib/base";
@@ -418,8 +419,10 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
         <p>{t("planner.intro2")}</p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-        <section className={panel} aria-label={t("planner.target")}>
+      {/* The target across the page (its stats and abilities side by side where there is room),
+          the start weapon and the options beside each other under it. */}
+      <div className="flex flex-col gap-4">
+        <section className={cn(panel, "@container")} aria-label={t("planner.target")}>
           <h2 className="font-heading font-extrabold tracking-tight">{t("planner.target")}</h2>
           <WeaponTypeTabs value={typeTab} onChange={changeType} />
           <Label className="flex flex-col items-start gap-1">
@@ -448,30 +451,34 @@ export function GeneratorSection({ onOpenEditor }: { onOpenEditor: () => void })
               {t("planner.spTier", { n: target.spPerLevel })}
             </span>
           </Label>
-          <TargetSpecs
-            weaponId={targetId}
-            stats={endStats}
-            level={endLevel}
-            onStats={setEndStats}
-            onLevel={setEndLevel}
-          />
-          <AbilityPicker abilities={abilities} onChange={setAbilities} />
-          {abilities.length > 0 && (
-            <Label className="flex w-full flex-col items-start gap-1">
-              {t("planner.abilitySource")}
-              <select
-                className={selectClass}
-                value={abilitySource}
-                onChange={(e) => setAbilitySource(e.target.value as AbilitySource)}
-              >
-                <option value="spheres">{t("planner.abilitySource.spheres")}</option>
-                <option value="cheapest">{t("planner.abilitySource.cheapest")}</option>
-              </select>
-            </Label>
-          )}
+          <div className="grid gap-x-8 gap-y-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <TargetSpecs
+              weaponId={targetId}
+              stats={endStats}
+              level={endLevel}
+              onStats={setEndStats}
+              onLevel={setEndLevel}
+            />
+            <div className="flex min-w-0 flex-col gap-4">
+              <AbilityPicker abilities={abilities} onChange={setAbilities} />
+              {abilities.length > 0 && (
+                <Label className="flex w-full flex-col items-start gap-1">
+                  {t("planner.abilitySource")}
+                  <select
+                    className={selectClass}
+                    value={abilitySource}
+                    onChange={(e) => setAbilitySource(e.target.value as AbilitySource)}
+                  >
+                    <option value="spheres">{t("planner.abilitySource.spheres")}</option>
+                    <option value="cheapest">{t("planner.abilitySource.cheapest")}</option>
+                  </select>
+                </Label>
+              )}
+            </div>
+          </div>
         </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
           <section className={panel} aria-label={t("planner.startSection")}>
             <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.startSection")}

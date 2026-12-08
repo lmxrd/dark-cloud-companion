@@ -3,11 +3,11 @@ import { Button } from "@/components/ui/button";
 import { getWeapon } from "@/lib/planner/sources";
 import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
 import { AbilityTiles } from "./AbilityPicker";
-import { NumberTile, StatTiles } from "./StatTiles";
+import { NumberRow, statRows, TwoColumns } from "./StatRows";
 
 /**
- * Editable current specs of the start weapon (level, durability, SP, stats, abilities), in the same tiles
- * as the target weapon's.
+ * Editable current specs of the start weapon (level, durability, SP, stats, abilities), in the same
+ * rows as the target weapon's.
  */
 export function StartSpecs({
   state,
@@ -21,29 +21,32 @@ export function StartSpecs({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-3 gap-1.5">
-        <NumberTile
+      <TwoColumns>
+        <NumberRow
           label={t("planner.level")}
           value={state.level}
-          onChange={(n) => onChange({ ...state, level: Math.min(n, 99) })}
+          cap={99}
+          onChange={(n) => onChange({ ...state, level: n })}
         />
-        <NumberTile
+        <NumberRow
           label={t("planner.durability")}
           value={state.du}
           max={weapon.maxDu}
-          onChange={(n) => onChange({ ...state, du: Math.min(n, weapon.maxDu) })}
+          onChange={(n) => onChange({ ...state, du: n })}
         />
-        <NumberTile
+        <NumberRow
           label={t("planner.sp")}
           value={state.sp}
-          onChange={(n) => onChange({ ...state, sp: Math.min(n, 999) })}
+          cap={999}
+          onChange={(n) => onChange({ ...state, sp: n })}
         />
-      </div>
-      <StatTiles
-        stats={state.stats}
-        max={weapon.maxStats}
-        onChange={(stats) => onChange({ ...state, stats })}
-      />
+        {statRows({
+          stats: state.stats,
+          max: weapon.maxStats,
+          onChange: (stats) => onChange({ ...state, stats }),
+          t,
+        })}
+      </TwoColumns>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-semibold">{t("planner.abilities")}</legend>
         <AbilityTiles

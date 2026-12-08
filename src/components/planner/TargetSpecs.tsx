@@ -2,11 +2,11 @@ import { cn } from "cn";
 import { STAT_KEYS, type Stats } from "@/lib/schemas";
 import { useTranslations } from "@/i18n";
 import { getWeapon } from "@/lib/planner/sources";
-import { StatTiles } from "./StatTiles";
+import { NumberRow, statRows, TwoColumns } from "./StatRows";
 
 /**
- * Required specs for the finished weapon: a Min / Max / Custom preset control over a 3×3 grid of
- * stat tiles (value plus a bar against the weapon's maximum), and the level.
+ * Required specs for the finished weapon: a Min / Max / Custom preset control over the stats and the
+ * level as compact rows in two columns (each stat with a bar against the weapon's maximum).
  */
 export function TargetSpecs({
   weaponId,
@@ -64,26 +64,16 @@ export function TargetSpecs({
           </span>
         </div>
       </div>
-      <StatTiles
-        stats={stats}
-        max={max}
-        onChange={onStats}
-        ariaLabel={(k, label) => `${label} ≤ ${max[k]}`}
-      />
-      <label className="flex items-center justify-between gap-3 text-sm">
-        <span>{t("planner.targetLevel")}</span>
-        <input
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={99}
-          value={level}
-          onChange={(e) =>
-            onLevel(Math.min(99, Math.max(0, Math.floor(Number(e.target.value) || 0))))
-          }
-          className="bg-card w-20 rounded-md border-2 px-2 py-1 text-right tabular-nums"
-        />
-      </label>
+      <TwoColumns>
+        {statRows({
+          stats,
+          max,
+          onChange: onStats,
+          ariaLabel: (k, label) => `${label} ≤ ${max[k]}`,
+          t,
+        })}
+        <NumberRow label={t("planner.targetLevel")} value={level} cap={99} onChange={onLevel} />
+      </TwoColumns>
       <p className="text-muted-foreground text-xs">{t("planner.targetSpecsHint")}</p>
     </div>
   );
