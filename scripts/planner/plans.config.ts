@@ -33,21 +33,6 @@ import type { PlansConfigInput } from "./plans-config.ts";
  */
 const BALANCED = { risingFloor: true, finishBy: 7, timeLimitSec: 150 } as const;
 
-/**
- * Every Earliest plan, as strong as possible as early as possible: on its weapon's route, every
- * step when it unlocks, every weapon at its maximum before the next build-up (as far as the next
- * one holds the stats), grinding as much ABS and gilda as it takes.
- */
-const EARLIEST = {
-  id: "earliest",
-  objective: "abs",
-  flow: "progression",
-  label: "Earliest",
-  earliestSteps: true,
-  finishBy: 7,
-  timeLimitSec: 300,
-} as const;
-
 export const plansConfig = {
   defaults: {
     goal: "max",
@@ -57,8 +42,8 @@ export const plansConfig = {
   },
   groups: [
     {
-      // Two plans per final weapon that follow the story on one route, like the weapon guide's
-      // recipes: Balanced and Earliest.
+      // A Balanced plan per final weapon that follows the story on one route, like the weapon
+      // guide's recipes.
       targets: ["island-king"],
       // A route test beat the weapon guide's "evil sword" route (Bone Rapier → Evilcise → …
       // → Griffon Fork) by 12% in story cost, at the same ABS: one of the longest chains.
@@ -80,7 +65,6 @@ export const plansConfig = {
           label: "Balanced",
           ...BALANCED,
         },
-        EARLIEST,
       ],
     },
     {
@@ -104,7 +88,6 @@ export const plansConfig = {
           label: "Balanced",
           ...BALANCED,
         },
-        EARLIEST,
       ],
     },
     {
@@ -130,7 +113,6 @@ export const plansConfig = {
           // +5 before each build-up: more SP along the way, less ABS farming on the last weapon.
           buildUpLevel: 5,
         },
-        EARLIEST,
       ],
     },
     {
@@ -155,7 +137,6 @@ export const plansConfig = {
           // +5 before each build-up: more SP along the way, less ABS farming on the last weapon.
           buildUpLevel: 5,
         },
-        EARLIEST,
       ],
     },
     {
@@ -177,7 +158,6 @@ export const plansConfig = {
           label: "Balanced",
           ...BALANCED,
         },
-        EARLIEST,
       ],
     },
     {
@@ -204,7 +184,6 @@ export const plansConfig = {
           // +5 before each build-up: more SP along the way, less ABS farming on the last weapon.
           buildUpLevel: 5,
         },
-        EARLIEST,
       ],
     },
     {
@@ -227,7 +206,6 @@ export const plansConfig = {
           label: "Balanced",
           ...BALANCED,
         },
-        EARLIEST,
       ],
     },
     {
@@ -252,7 +230,6 @@ export const plansConfig = {
           label: "Balanced",
           ...BALANCED,
         },
-        EARLIEST,
       ],
     },
     {
@@ -275,7 +252,6 @@ export const plansConfig = {
           label: "Balanced",
           ...BALANCED,
         },
-        EARLIEST,
       ],
     },
     {
@@ -297,7 +273,6 @@ export const plansConfig = {
           label: "Balanced",
           ...BALANCED,
         },
-        EARLIEST,
       ],
     },
     {
@@ -317,7 +292,6 @@ export const plansConfig = {
           startBy: 8,
           finishBy: 5,
         },
-        { ...EARLIEST, startBy: 8, finishBy: 5 },
       ],
     },
     {

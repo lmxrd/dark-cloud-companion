@@ -1,3 +1,5 @@
+import { RETIRED_PLANS } from "./guide/retired";
+
 /**
  * Where the app lives. Canonical links, link previews, the sitemap and robots.txt always name this
  * address, whichever host a build is for (a preview, the GitHub Pages copy), so search engines see
@@ -22,6 +24,8 @@ export const NOINDEX = [
   `${GAME_PATH}/tools/planner/editor`,
   // Combine plans' old address, which sends the browser on to /guides/combine.
   `${GAME_PATH}/tools/planner/combine`,
+  // Retired built-in plans' pages, which send the browser on to the plan that took their place.
+  ...Object.keys(RETIRED_PLANS).map((id) => `${GAME_PATH}/guides/${id}`),
   "/moving",
   "/404",
 ];

@@ -6,7 +6,6 @@ import {
   storyChainInput,
   STORY_DEFAULTS,
   STORY_RULES,
-  storyOptions,
   type Candidate,
   type PlanRequest,
 } from "./plan";
@@ -133,22 +132,6 @@ describe("an ability's coin", () => {
     expect(STORY_RULES.coinsFrom).toBe(4);
     // (Other items when they are sold.)
     expect(chapters(STORY_DEFAULTS)).toEqual([scrap.fromChapter ?? 1, 4]);
-  });
-
-  test("is there as soon as it is sold for an Earliest plan", () => {
-    expect(chapters(storyOptions({ earliestSteps: true }))).toEqual([scrap.fromChapter ?? 1, 2]);
-  });
-});
-
-describe("the charge for a late ability", () => {
-  test("is higher for an Earliest plan, but below ABS Up's and Wealth's", () => {
-    // Earliest weapons have next to no SP spare: at the story's charge the other abilities waited a
-    // chapter for the stats; at the key abilities' they cost a tenth more ABS and a weaker weapon.
-    const earliest = storyOptions({ earliestSteps: true });
-    expect(storyOptions().abilityCost).toBe(STORY_RULES.abilityCost);
-    expect(earliest.abilityCost).toBeGreaterThan(STORY_RULES.abilityCost);
-    expect(earliest.abilityCost).toBeLessThan(STORY_RULES.keyAbilityCost);
-    expect(earliest.keyAbilityCost).toBe(STORY_RULES.keyAbilityCost);
   });
 });
 

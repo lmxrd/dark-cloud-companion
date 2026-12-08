@@ -34,12 +34,6 @@ const variantSchema = z.object({
   route: z.array(z.string()).optional(),
   /** Level the side weapons for spheres in earlier chapters ("prepare" steps, docs/planning.md). */
   prepareSpheres: z.boolean().optional(),
-  /**
-   * With the `progression` flow: every step in the chapter it unlocks and every weapon at its
-   * maximum before the next build-up, grinding as much ABS and gilda as it takes. The "Earliest"
-   * plans.
-   */
-  earliestSteps: z.boolean().optional(),
   /** With the `progression` flow: a stat floor rising along the chain (30% → 80%) instead of 50%. */
   risingFloor: z.boolean().optional(),
   /**
@@ -121,8 +115,8 @@ export interface PlanSpec {
 }
 
 /**
- * The items a plan may synth follow from its kind: the story plans (Balanced, Earliest) the
- * everyday items, Gilda max (any gilda) the crystals and gems, the most stats for an SP.
+ * The items a plan may synth follow from its kind: the story plans (Balanced) the everyday
+ * items, Gilda max (any gilda) the crystals and gems, the most stats for an SP.
  */
 export const itemSetsFor = (v: { anyGilda?: boolean }): ItemSet[] =>
   v.anyGilda ? ["crystals", "gems"] : ["everyday"];
@@ -132,7 +126,6 @@ function storySettings(v: z.infer<typeof variantSchema>): ProgressionOptions {
   return {
     ...storyOptions({
       ...(v.buildUpLevel ? { buildUpLevel: v.buildUpLevel } : {}),
-      ...(v.earliestSteps ? { earliestSteps: true } : {}),
       ...(v.risingFloor ? { risingFloor: true } : {}),
     }),
     ...(v.finishBy ? { finishBy: v.finishBy } : {}),

@@ -51,13 +51,10 @@ export const en = {
   "seo.planAnytime":
     "Step-by-step {weapon} build guide for Dark Cloud 2 (Dark Chronicle), {how}: from {start} in {n} build-ups, with about {abs} ABS and {gilda} gilda.",
   "seo.plan.balanced": "following the story with what it pays",
-  "seo.plan.earliest": "as strong as possible as early as possible",
   "seo.plan.gildaMax": "with the least grinding, for a finished game",
   "seo.planIntro":
     "How to build {weapon}, {character}'s weapon, in Dark Cloud 2 (Dark Chronicle): every level, synth sphere and build-up from {start}, on the route {route}. {kind} Start it to tick it off as you play.",
   "seo.planIntro.balanced": "This plan follows the story, with the ABS and gilda it pays.",
-  "seo.planIntro.earliest":
-    "This plan makes the weapon as strong as it can be at every point of the story, with extra grinding early on.",
   "seo.planIntro.gildaMax":
     "This plan takes the least grinding and buys what it can, for a finished game.",
   "seo.character.max": "Max",
@@ -1010,7 +1007,7 @@ export const en = {
   "help.track.link": "Open the dashboard",
   "help.plans.title": "Follow a weapon plan",
   "help.plans.p1":
-    "The Guides page has three plans for every final weapon. All three end in the same maxed weapon with the same abilities; they differ in what they ask of you:",
+    "The Guides page has two plans for every final weapon. Both end in the same maxed weapon with the same abilities; they differ in what they ask of you:",
   "help.plans.col.plan": "Plan",
   "help.plans.col.for": "Best for",
   "help.plans.col.grinding": "Grinding",
@@ -1018,9 +1015,6 @@ export const en = {
   "help.plans.balanced.for": "Playing through the story with the weapon",
   "help.plans.balanced.grinding": "Little: about what the story gives, with most of the work late",
   "help.plans.balanced.gilda": "What the story pays",
-  "help.plans.earliest.for": "The strongest weapon you can have at every point of the story",
-  "help.plans.earliest.grinding": "A lot, and most of it early, in chapter 2",
-  "help.plans.earliest.gilda": "More than the story pays early on",
   "help.plans.gildaMax.for": "A finished game, when money is no object",
   "help.plans.gildaMax.grinding": "The least: about a third of Balanced",
   "help.plans.gildaMax.gilda": "A million or more for most weapons (it buys gems)",
@@ -1148,7 +1142,7 @@ export const en = {
   "guides.custom": "My guides",
   "guides.customEmpty": "No guides of your own yet. There are three ways to get one:",
   "guides.way.start":
-    "Follow a ready-made weapon build: pick a Balanced, Earliest or Gilda max plan below and start it to get your own copy to tick off.",
+    "Follow a ready-made weapon build: pick a Balanced or Gilda max plan below and start it to get your own copy to tick off.",
   "guides.way.startAction": "See the weapon builds",
   "guides.way.plan":
     "Have a build worked out for the weapon you want, from where you are now, and save it as a guide.",

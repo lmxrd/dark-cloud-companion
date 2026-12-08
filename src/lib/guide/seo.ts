@@ -15,7 +15,7 @@ export interface PlanSummary {
   start: string;
   /** The weapons on the way, the start and the end included. */
   weapons: string[];
-  kind?: "balanced" | "earliest" | "gildaMax";
+  kind?: "balanced" | "gildaMax";
   /** The chapter of the plan's last step (a main-story chapter's number), when it has one. */
   doneBy?: number;
   abs: number;

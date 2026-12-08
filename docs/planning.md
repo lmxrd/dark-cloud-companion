@@ -242,10 +242,9 @@ final weapon. Earlier stages on the same weapon (the first one in chapter 2, in-
 a build-up waits) may be lower. Each point short costs `statFloorCost` (2,000: practically a rule,
 but a plan is still found where it can't be met). Balanced also has a minimum at 0.4
 (`minStatFloor`): each point under it costs 20,000 more, more than a chapter's delay, so the plan
-waits rather than leave a weapon that lopsided. Earliest has one floor, at the weapon's maximum
-(see "Built-in plans"): each weapon is as strong as it can be before the next build-up. With
-`floorWithinNext` it asks for no more of a stat than the next weapon on the route holds, since
-the build-up would cut the rest (Sun Armlet holds 170 Cyclone, Mobius Bangle 150).
+waits rather than leave a weapon that lopsided. A model option no built-in plan uses now,
+`floorWithinNext`, asks for no more of a stat than the next weapon on the route holds, since the
+build-up would cut the rest (Sun Armlet holds 170 Cyclone, Mobius Bangle 150).
 
 The floor used to count after every stage at 150 per point (0.3 on the first weapon); the
 measurements below are from then.
@@ -289,32 +288,10 @@ less ABS, and a weapon a fifth weaker at the end of chapter 4. So the charge sta
 With coins on offer the charge has a side effect of its own: a coin has one price, so every plan
 bought it at once, in chapter 2 (2,600 in the score there, against 5,000 for waiting a chapter),
 where its 1,500 gilda is half of what the story has paid by then. So a Balanced plan may not buy a
-coin before chapter 4 (`coinsFrom`; the step splitter keeps to it too). The Earliest plans buy
-them when they are sold: gilda is no object there. The extra ABS and gilda the abilities bring is
+coin before chapter 4 (`coinsFrom`; the step splitter keeps to it too). The extra ABS and gilda the abilities bring is
 not counted in the story's budget. Abilities a weapon on the route brings need no sphere and cost
 nothing; that holds for a part of a route too (a plan solved in parts): an early part does not ask
 for an ability that a weapon later on the route brings.
-
-The Earliest plans charge the other abilities 13,000 a chapter. Their weapons end every step at
-their maximum with next to no SP spare (LEGEND Earliest: 0–2 SP left after most steps, Balanced
-30–100), so a side weapon bringing an ability (5 SP) takes the place of stats, and at 5,000 the
-abilities came later than in the Balanced plans: Stop in chapter 6 instead of 5 in seven of ten,
-Absorb, Wealth and Durable in 6 for some. LEGEND Earliest, solved as generated (cut at Smash Wrench
-and Heavy Hammer), one run each (December 2026; strength as above, the weapon held at the end of
-chapters 2–6):
-
-| Charge | Stop in chapter | ABS    | Effort (floors) | Strength, ch. 2 / 3 / 4 / 5 / 6 |
-| ------ | --------------- | ------ | --------------- | ------------------------------- |
-| 5,000  | 6               | 74,024 | 106             | 880 / 880 / 969 / 1,010 / 1,200 |
-| 10,000 | 5               | 64,070 | 86              | 600 / 600 / 929 / 1,010 / 1,138 |
-| 13,000 | 5               | 71,384 | 99              | 880 / 880 / 954 / 1,010 / 1,141 |
-| 20,000 | 5               | 81,142 | 123             | 880 / 880 / 965 / 1,010 / 1,106 |
-
-Runs of one plan differ by several thousand ABS, so read the table for its direction: from about
-10,000 on Stop comes in chapter 5, and the weapon gives up a few percent of its stats in chapter
-6 for it. 13,000 kept chapters 2 and 3 as strong as at 5,000 (10,000's weaker start is more
-likely that run than its charge), and 20,000 costs the most ABS and leaves the weakest weapon in
-chapter 6. ABS Up and Wealth stay at 20,000 in both variants.
 
 ### Ability coins
 
@@ -481,7 +458,7 @@ different mix of the same items. A story plan is for building a weapon while pla
   December 2026 that holds for a side weapon's whole recipe, not only what it carries: recipes
   that meet a side weapon's own build-up with Attack items (`usesAttackItems`) are left out of
   story solves, and the build-up is met with levels (Battle Wrench +3 into a True Battle Wrench,
-  as the weapon guide makes it). Across the committed Balanced and Earliest plans, Attack items
+  as the weapon guide makes it). Across the plans committed then, Attack items
   went anywhere but the last weapon's last step only once (the case below).
 
 All of the December 2026 rules together, over the ten Balanced plans with a route:
@@ -584,7 +561,7 @@ weapon guide's recipes have the same shape (Island King: +6, +5, +3, +2, +2, +2,
 
 ## Built-in plans
 
-Configured in `scripts/planner/plans.config.ts`, keyed `<target>/<variant>`, three per final weapon:
+Configured in `scripts/planner/plans.config.ts`, keyed `<target>/<variant>`, two per final weapon:
 
 - **Balanced** (`<target>/balanced`): follows the story by the rules above, finishing by chapter 7
   (Flamingo 5), on a pinned route solved in parts:
@@ -592,31 +569,32 @@ Configured in `scripts/planner/plans.config.ts`, keyed `<target>/<variant>`, thr
   Routes were tested against the longest chains (15-minute solves, story cost): Island King's and
   Love's winners replaced the guide's and the earlier search's routes (12% and 23% cheaper); the
   others' guide routes won or were within noise.
-- **Earliest** (`<target>/earliest`): as strong as possible as early as possible, whatever the
-  grinding. On the Balanced route and by the story rules (items by chapter, the item penalty, the
-  cost per sphere), but every step in the chapter it unlocks (`earliestSteps`: a chapter's delay
-  costs 1,000,000, more than any plan's ABS), every weapon at its maximum before the next build-up
-  except for stats the build-up would cut (`statFloor` 1 with `floorWithinNext`), no limit on ABS
-  or gilda, and as many spheres in a step as it takes. The guide's steps say how much grinding
-  and farming that is.
 - **Gilda max** (`<target>/gilda-max`): the best path to the maxed weapon when money is no object.
   It does not follow the story: everything is unlocked, as in chapter 8, where the ability coins
-  and the gems are sold. Any gilda, every item on sale, a free route search, the same abilities,
+  and the gems are sold. Any gilda, crystals and gems, a free route search, the same abilities,
   the least ABS. It answers "what is the best build if gilda doesn't matter", not "what is the
   least grinding": the gilda has to be farmed. Every step of the guide is a chapter 8 step: the
   chapter an item is first sold in means nothing to a plan made for the end of the game.
 
-| Setting                     | Balanced                           | Earliest                                                          | Gilda max                                     |
-| --------------------------- | ---------------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
-| Idea                        | build as you play, little grinding | as strong as possible as early as possible, whatever the grinding | least ABS for the maxed weapon, any gilda     |
-| Follows the story           | yes                                | yes                                                               | no: everything unlocked, you are in chapter 8 |
-| ABS per chapter             | story + 30%                        | no limit                                                          | n/a                                           |
-| Gilda per chapter           | story + 30%, priced by chapter     | no limit, priced by chapter                                       | no limit                                      |
-| Items                       | everyday                           | the same                                                          | crystals and gems, coins                      |
-| Stats when leaving a weapon | rising floor, 30% → 80%            | the weapon's maximum, as far as the next weapon can hold them     | no floor                                      |
-| Spheres per step            | at most 3 on the way               | any number                                                        | any number                                    |
-| Step timing                 | calm                               | each step when it unlocks                                         | n/a                                           |
-| Route                       | one per weapon                     | the same route                                                    | searched                                      |
+| Setting                     | Balanced                           | Gilda max                                     |
+| --------------------------- | ---------------------------------- | --------------------------------------------- |
+| Idea                        | build as you play, little grinding | least ABS for the maxed weapon, any gilda     |
+| Follows the story           | yes                                | no: everything unlocked, you are in chapter 8 |
+| ABS per chapter             | story + 30%                        | n/a                                           |
+| Gilda per chapter           | story + 30%, priced by chapter     | no limit                                      |
+| Items                       | everyday                           | crystals and gems, coins                      |
+| Stats when leaving a weapon | rising floor, 30% → 80%            | no floor                                      |
+| Spheres per step            | at most 3 on the way               | any number                                    |
+| Route                       | one per weapon                     | searched                                      |
+
+**Earliest, retired.** Until December 2026 there was a third plan per weapon, Earliest: on the
+Balanced route, every step in the chapter it unlocked, every weapon at its maximum before the next
+build-up, with no limit on ABS or gilda. It asked for a great deal of grinding, most of it in
+chapter 2, and the last run (with the attack-item rule and a 13,000 charge for late abilities)
+cost up to 30% more ABS than the one before for a weaker weapon in chapter 6. It no longer had a
+purpose of its own beside Balanced, so it was dropped from the configuration and the committed
+plans. Copies players started keep working; the plans' pages lead to the weapon's Balanced plan
+(`RETIRED_PLANS` in `src/lib/guide/retired.ts`). The history below still names them.
 
 **The club is a special case.** Flamingo is the target because it is the best club at Spheda, not
 the end of its line (it builds up into Falcon and Albatross). Its plans are about the best way from
@@ -626,31 +604,6 @@ solver compares Swan (invented from chapter 2 for 240 gilda, bought from chapter
 Fragile) and Turkey (invented or bought from chapter 4) and the plan starts when its club can be
 had. The club given at the Spheda introduction in chapter 3 is not taken as owned. The route is
 searched, so these two are solved as whole chains (they are short), and they finish by chapter 5.
-
-**Earliest, measured.** All ten weapons' plans are valid and finish in chapter 7. They are four or
-five weapons deep in chapter 2 with 12,500–25,200 ABS of work there, where the story pays 2,666,
-then do little in chapters 3–6 and the rest in chapter 7; in all 39,700–70,600 ABS against
-Balanced's 30,300–50,900. That is taken literally: the plan states the grinding. The weapon before
-the last gets side weapons that carry no items: with every stat at its maximum, a side weapon taken
-for an ability or its own stats has nothing else to carry.
-
-A sphere costs 1,500 in an Earliest plan (`EARLIEST_SPHERE_COST`), not 500. With no limit on ABS
-and no cap on spheres the cost is all that weighs a side weapon against a handful of items, and
-ABS in chapter 7 counts little by effort (0.31 of chapter 4's). Island King, one cut layout:
-
-| Earliest, Island King               | Spheres | Last step                  | ABS    | Gilda  | Effort (floors) |
-| ----------------------------------- | ------- | -------------------------- | ------ | ------ | --------------- |
-| Sphere cost 500                     | 48      | 17 spheres, no boots       | 71,560 | 45,680 | 95.1            |
-| Sphere cost 1,500                   | 31      | 3 spheres, 57 Knight Boots | 58,392 | 48,530 | 94.4            |
-| Sphere cost 2,500                   | 29      | 3 spheres, 57 Knight Boots | 54,616 | 46,240 | 95.5            |
-| 1,500 and a level cap of +10        | 33      | 3 spheres, 57 Knight Boots | 56,392 | 49,280 | 90.0            |
-| 500, ABS weighted by effort^0.5     | 37      | 8 spheres, 38 Knight Boots | 62,344 | 47,600 | 96.0            |
-| 500, ABS not weighted by effort (0) | 31      | 3 spheres, 57 Knight Boots | 57,256 | 49,460 | 108.8           |
-
-At 500 the last step was 17 side weapons with a few items each (eight Kubera's Hands with five of
-one material) for the same effort. Grade Zero comes out the same at 500 and 1,500 (37,100 ABS, 30
-spheres). A level cap of +10 on the way saves about 5% effort on Island King (the first weapon
-wants +9 for its SP and Attack); the cap stays +7 as for Balanced until more weapons are measured.
 
 **Gilda max, measured** (every plan solved to the end in seconds): with chapter 8's shops the gems
 take over: 14,000–18,700 ABS instead of 33,000–58,900 and 6–8 spheres instead of 16–22, for
@@ -785,7 +738,7 @@ pnpm plans island-king/balanced --new   # a new guide next to the old one (new i
 A story plan on a pinned route gets one run for each way of cutting its route into parts (up to
 four, see below); any other plan is solved once. The runs are spread over parallel worker
 processes, `--jobs` at once (default 4: a solve sharing the machine gets much less done in its
-limit). Balanced gets up to 150 s per part and Earliest 300 s (see "The time limit of a part"),
+limit). Balanced gets up to 150 s per part (see "The time limit of a part"),
 Gilda max 120 s per route. The runs of every plan asked for wait in one queue, so no process idles while another has runs left (with a list of runs per process they were busy 85% of the time), and a plan's file is written as soon as its last run ends. The runs and the committed plan are scored
 (`plan-score.ts`) and the best is kept:
 valid first (simulator-clean, maxed, every wanted ability); then, for story plans, the least story
@@ -890,9 +843,7 @@ kept plan to look at when reviewing: by story cost Last Resort's best run at 150
 its next, with 38,180 ABS against 30,721; over the other nine plans the ABS is the same (347,759 at
 150 s, 347,802 at 300 s).
 
-A part that ends without any plan is still solved again with four times the limit. The Earliest
-plans keep 300 s: they are a different model (no limit on ABS or gilda, any number of spheres in a
-step) and were not measured.
+A part that ends without any plan is still solved again with four times the limit.
 
 ### Judging a plan run
 

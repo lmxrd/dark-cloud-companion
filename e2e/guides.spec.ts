@@ -284,7 +284,7 @@ test.describe("guides, planner and editor", () => {
   test("a work step's synths are ticked one by one, and the last one finishes the step", async ({
     page,
   }) => {
-    const plan = builtinPlan("dark-cloud/earliest");
+    const plan = builtinPlan("flamingo/balanced");
     const step = plan.steps[0];
     await go(page, `/guides/${plan.id}`);
     // Not on a plan that is only read.
@@ -296,7 +296,7 @@ test.describe("guides, planner and editor", () => {
     const stepTick = page.getByRole("checkbox", { name: step.title, exact: true });
     await expect(stepTick).not.toBeChecked();
 
-    // The first step synths items and several spheres onto its weapon: one tick each.
+    // The first step synths items and two spheres onto its weapon: one tick each.
     const { synths: used } = step.build as unknown as { synths: { kind: string }[] };
     const sphereCount = used.filter((s) => s.kind === "sphere").length;
     expect(sphereCount).toBeGreaterThan(1);
@@ -507,17 +507,15 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(builds.getByRole("columnheader")).toHaveText([
       "Starred weapon",
       "Balanced",
-      "Earliest",
       "Gilda max",
     ]);
     await expect(builds.getByRole("rowheader", { name: "Monica · Swords" })).toBeVisible();
     const row = builds.getByRole("row").filter({ hasText: "Island King" });
-    // A balanced, an earliest and a gilda max plan per starred weapon, in that order.
-    await expect(row.getByRole("link")).toHaveCount(3);
+    // A balanced and a gilda max plan per starred weapon, in that order.
+    await expect(row.getByRole("link")).toHaveCount(2);
     await expect(row.getByRole("link").first()).toContainText("Balanced");
     await expect(row.getByText(/^ch \d · \d+k ABS$/).first()).toBeVisible();
     await expect(row.getByRole("link", { name: /Gilda max/ })).toBeVisible();
-    await expect(row.getByRole("link", { name: /Earliest/ })).toBeVisible();
     await row.getByRole("link", { name: /Balanced/ }).click();
     await expect(
       page.getByRole("heading", { name: "Island King build guide (Balanced)", level: 1 }),
@@ -616,7 +614,7 @@ test.describe("several weapon plans together", () => {
     const pick = page.getByRole("region", { name: "Plans to combine" });
     await expect(
       pick.getByRole("group", { name: "Island King", exact: true }).getByRole("button"),
-    ).toHaveText(["Balanced", "Earliest", "Gilda max"]);
+    ).toHaveText(["Balanced", "Gilda max"]);
     await pick.getByRole("searchbox", { name: "Search weapons and plans" }).fill("love");
     await expect(pick.getByRole("group")).toHaveCount(1);
     await pick.getByRole("searchbox", { name: "Search weapons and plans" }).fill("");

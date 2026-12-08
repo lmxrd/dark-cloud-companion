@@ -16,12 +16,11 @@ const plans = z
   })
   .parse(plansJson);
 export const weaponGuides: Guide[] = plans.guides;
-/** A built-in plan's variant from its config key ("balanced", "earliest", "gilda-max"). */
+/** A built-in plan's variant from its config key ("balanced", "gilda-max"). */
 export const planVariant = (id: string): string | undefined => plans.variants[id];
 /** The kinds of built-in plan in the order they are listed, by variant. */
 const KIND_OF_VARIANT = {
   balanced: "balanced",
-  earliest: "earliest",
   "gilda-max": "gildaMax",
 } as const;
 type PlanKind = (typeof KIND_OF_VARIANT)[keyof typeof KIND_OF_VARIANT];

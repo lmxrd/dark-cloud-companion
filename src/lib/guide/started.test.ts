@@ -1,6 +1,7 @@
 // Started plans: a built-in plan is copied into the profile when started, and profiles saved by the
 // first release (plans followed in place) get a copy of each plan they were using.
 import { describe, expect, test } from "vitest";
+import { RETIRED_PLANS } from "./retired";
 import { planVersion as hashOf } from "../../../integrations/plans.ts";
 import { createProfile, loadState, STATE_VERSION, type Profile } from "../profiles";
 import { readProfileImport } from "../store";
@@ -64,9 +65,16 @@ describe("starting a plan", () => {
 });
 
 describe("the released plans", () => {
-  test("are the 33 plans of the first release, each still a built-in plan", () => {
+  test("are the 33 plans of the first release, each still a built-in plan or retired", () => {
     expect(releasedPlans).toHaveLength(33);
-    for (const g of releasedPlans) expect(cataloguePlan(g.id), g.id).toBeDefined();
+    // A retired plan (the Earliest plans) is copied from its released content all the same.
+    for (const g of releasedPlans)
+      if (!RETIRED_PLANS[g.id]) expect(cataloguePlan(g.id), g.id).toBeDefined();
+    for (const [id, to] of Object.entries(RETIRED_PLANS)) {
+      expect(releasedPlan(id), id).toBeDefined();
+      expect(cataloguePlan(id), id).toBeUndefined();
+      expect(cataloguePlan(to), to).toBeDefined();
+    }
   });
 
   test("carry the version of their own content, and simulate without errors", () => {

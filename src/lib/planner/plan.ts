@@ -275,39 +275,12 @@ export const STORY_RULES = {
 /** What a story plan may choose: the least level before each build-up (4 or 5). */
 interface StoryChoices {
   buildUpLevel?: number;
-  /**
-   * The Earliest plans, as strong as possible as early as possible: every step in the chapter it
-   * unlocks (a delay costs far more than any ABS), every weapon left at its maximum as far as the
-   * next one holds it, grinding as much ABS and farming as much gilda as it takes.
-   */
-  earliestSteps?: boolean;
   /** A stat floor rising along the chain (30% → 80%, minimum 10 points lower) instead of a flat one. */
   risingFloor?: boolean;
 }
 
-/** "As much as it takes": a grind allowance far beyond any plan's needs. */
-export const UNLIMITED_GRIND = 1000;
 /** The rising stat floor: 30% on the first weapon to 80% on the one before the final, minimum 10 points lower. */
 const RISING_FLOOR = { from: 0.3, to: 0.8, gap: 0.1 };
-/** The Earliest plans' delay cost: a chapter's delay outweighs any plan's whole ABS. */
-const EARLIEST_DELAY_COST = 1_000_000;
-/**
- * The Earliest plans' cost per sphere. With no limit on ABS and no cap on spheres, the cost is all
- * that weighs a side weapon against a handful of items: at the story's 500, ABS late in the game
- * (cheap by effort) turned into piles of small spheres (Island King's last step: 17 side weapons
- * instead of 3 and 57 Knight Boots, 13,000 more ABS for the same effort).
- */
-const EARLIEST_SPHERE_COST = 1500;
-/**
- * The Earliest plans' charge per chapter for the wanted abilities other than ABS Up and Wealth.
- * Their weapons end every step at their maximum with next to no SP spare (Balanced keeps 30–100),
- * so an ability's side weapon (5 SP) takes the place of stats, and at the story's 5,000 the
- * abilities came a chapter later than in the Balanced plans (Stop in chapter 6 in seven of ten).
- * Earlier, but not so dear that the stats around them give way (LEGEND Earliest, December 2026:
- * 10,000 and up brought Stop to chapter 5, 20,000 left the weakest weapon in chapter 6; see
- * docs/planning.md, "Early abilities").
- */
-const EARLIEST_ABILITY_COST = 13000;
 
 /** An item that gives Attack and nothing else (Power Crystal, Knight Boots). */
 export const attackOnly = (s: SynthSource) =>
@@ -327,25 +300,7 @@ export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
   return {
     ...STORY_RULES,
     buildUpLevel: c.buildUpLevel ?? 4,
-    ...(c.risingFloor && !c.earliestSteps ? { risingFloor: RISING_FLOOR } : {}),
-    // Earliest: every weapon at its maximum before the next build-up, except what the build-up
-    // would cut, whatever the grinding, and as many spheres in a step as it takes (each costing
-    // more instead). The one floor is the rule, so no second, lower one. Coins as soon as
-    // they are sold: gilda is no object here.
-    ...(c.earliestSteps
-      ? {
-          absGrindShare: UNLIMITED_GRIND,
-          gildaGrindShare: UNLIMITED_GRIND,
-          delayCost: EARLIEST_DELAY_COST,
-          statFloor: 1,
-          floorWithinNext: true,
-          minStatFloor: 0,
-          maxSpheresPerStage: 0,
-          sphereCost: EARLIEST_SPHERE_COST,
-          abilityCost: EARLIEST_ABILITY_COST,
-          coinsFrom: 1,
-        }
-      : {}),
+    ...(c.risingFloor ? { risingFloor: RISING_FLOOR } : {}),
   };
 }
 

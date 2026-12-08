@@ -586,7 +586,6 @@ export const enDb = {
   // Weapon builds table
   "guides.buildsWeapon": "Starred weapon",
   "guides.kind.balanced": "Balanced",
-  "guides.kind.earliest": "Earliest",
   "guides.kind.gildaMax": "Gilda max",
   "guides.buildSummary": "ch {ch} · {abs} ABS",
 

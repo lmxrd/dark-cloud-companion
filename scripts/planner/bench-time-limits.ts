@@ -5,7 +5,7 @@
 // data/generated/plans.
 //   --limits 300,150        the limits to compare, in seconds per part (default 300,150)
 //   --plans <key>,<key>…    only these plans (<target>/<variant>)
-//   --variant <id>          only this variant of every plan (balanced, earliest, gilda-max)
+//   --variant <id>          only this variant of every plan (balanced, gilda-max)
 //   --jobs <n>              runs at once (default 4): a solve sharing the machine gets less done
 //   --out <file>            each finished run is appended here as a line of JSON; a run already
 //                           in the file is not solved again, so a long comparison can be stopped
