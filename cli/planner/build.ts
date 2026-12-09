@@ -158,6 +158,16 @@ const EARLY_POINT = 2;
 const EARLY_ABILITY = 400;
 /** Shares above C's least share tried for the early bonus, in percent. */
 const SHARE_STEPS = [2, 5, 10];
+/**
+ * The item for the last weapon's durability: Sticky Clay, +2 for an SP and 20 gilda at Conda's
+ * Goods from chapter 2, the cheapest of the durability items (the amulets cost 50).
+ */
+const DU_ITEM = { name: "Sticky Clay", gains: {}, du: 2, price: 20, chapter: 2 };
+/**
+ * Element points synthed past what the weapon can use are not charged: tried on Island King
+ * (2026-12-09), a charge made plans dearer (A 41,504 ABS; 30 a point: 43,968; 200: 46,808), since
+ * almost every sphere spills a few points into stats already full.
+ */
 /** Most points a stat may be short of a build-up's requirement for items to go straight on. */
 const LOOSE_POINTS = 2;
 const LAST_LEVEL_CAP = 15;
@@ -308,6 +318,7 @@ export async function catalogue(spBonus: number, wanted: readonly AbilityId[]): 
     // Side weapons levelled and left empty: the builder fills each for what the weapon needs.
     shells: true,
   });
+  const abilityWeapons = new Set(Object.values(ABILITY_SOURCES).map((s) => s!.sphere));
   const spheres = templates
     .filter(
       (t) =>
@@ -315,8 +326,12 @@ export async function catalogue(spBonus: number, wanted: readonly AbilityId[]): 
         !t.recipe.stages.some((s) =>
           s.synths.some((u) => u.kind === "item" && u.name === ATTACK_ITEM),
         ) &&
-        // Any side weapon whose abilities are all wanted: it brings them with its stats.
-        (t.abilities ?? []).every((a) => wanted.includes(a)),
+        // A stat sphere brings no ability; an ability comes only from its own side weapon. (Tried on
+        // Island King, 2026-12-09: any side weapon with wanted abilities, such as Poison Wrench,
+        // A 42,488 → 44,192 ABS. Battle Wrench, once left out, is in: C 44,104 → 43,808.)
+        ((t.abilities ?? []).length === 0
+          ? true
+          : abilityWeapons.has(t.weaponId) && (t.abilities ?? []).every((a) => wanted.includes(a))),
     )
     .map((template) => {
       const chain = [...new Set(template.recipe.stages.map((s) => s.weaponId))];
@@ -371,6 +386,8 @@ interface Pick {
   abs: number;
   gilda: number;
   gains: Partial<Stats>;
+  /** Durability added. */
+  du?: number;
   abilities: AbilityId[];
   sphere: boolean;
   /** A sphere's side weapon. */
@@ -436,9 +453,12 @@ export async function buildWith(
       : 0;
   let finished: number | undefined;
 
+  /** The last weapon's durability goal: its maximum (99 on the final weapons). */
+  const duGoal = getWeapon(route[last]).maxDu;
   const done = () =>
     at === last &&
     STAT_KEYS.every((k) => state.stats[k] >= needs.target[k]) &&
+    state.du >= duGoal &&
     opts.wanted.every((a) => state.abilities.includes(a));
 
   // Abilities the route brings itself need no sphere; one that comes later is not placed before
@@ -658,6 +678,11 @@ export async function buildWith(
       }
       return { aux, gilda, counts };
     };
+    /**
+     * A sphere for stats: one bringing no ability, or in `clean` also an ability weapon (its
+     * abilities are wanted ones), so that a kind already made can be made again.
+     */
+    const statSphere = (o: SphereOption) => !o.aux.abilities.length || opts.spheres === "clean";
     const spherePick = (o: SphereOption): Pick => {
       const filled = fill(o, gildaLeft() - o.template.gilda);
       const lastStage = o.template.recipe.stages.at(-1)!;
@@ -685,18 +710,22 @@ export async function buildWith(
         abs: o.template.abs,
         gilda: o.template.gilda + filled.gilda,
         gains: sphere.gains,
+        du: sphere.du,
         abilities: o.aux.level >= 5 ? [...o.aux.abilities] : [],
         sphere: true,
         weaponId: o.template.weaponId,
         label: `${getWeapon(o.template.weaponId).name} +${o.aux.level}`,
       };
     };
-    const itemPick = (it: ItemDate, count = 1): Pick => ({
+    /** Durability the last weapon still lacks. */
+    const duShort = () => Math.max(0, duGoal - state.du);
+    const itemPick = (it: ItemDate & { du?: number }, count = 1): Pick => ({
       use: { kind: "item", name: it.name, count },
       sp: count,
       abs: 0,
       gilda: it.price * count,
       gains: Object.fromEntries(STAT_KEYS.map((k) => [k, (it.gains[k] ?? 0) * count])),
+      du: (it.du ?? 0) * count,
       abilities: [],
       sphere: false,
       label: it.name,
@@ -710,7 +739,7 @@ export async function buildWith(
     const apply = (p: Pick) => {
       const s = open();
       const w = weapon();
-      state = synth(state, w, p.gains, p.sp, p.abilities);
+      state = synth(state, w, { ...p.gains, du: p.du ?? 0 }, p.sp, p.abilities);
       const lastUse = s.synths.at(-1);
       if (p.use.kind === "item" && lastUse?.kind === "item" && lastUse.name === p.use.name)
         lastUse.count += p.use.count;
@@ -906,12 +935,15 @@ export async function buildWith(
           at: s.stats.at - state.stats.at,
         });
       }
-      const itemPool = looseItems().filter((it) => it.price <= gildaLeft());
+      const itemPool: (ItemDate & { du?: number })[] = [
+        ...looseItems(),
+        ...(at === last && duShort() > 0 ? [DU_ITEM] : []),
+      ].filter((it) => it.chapter <= c && it.price <= gildaLeft());
       const sphereRoom = stepCap() - spheresInStep;
       const spheres =
         sphereRoom > 0
           ? cat.spheres
-              .filter((o) => o.made <= c)
+              .filter((o) => o.made <= c && statSphere(o))
               .map((o) => ({ o, p: spherePick(o) }))
               .filter(
                 ({ p }) => p.abs <= absLeft + 1e-9 && p.gilda <= gildaLeft() && value(p.gains) > 0,
@@ -936,6 +968,10 @@ export async function buildWith(
       const gildaRow = new Map<string, number>();
       const sphereRow = new Map<string, number>();
       const statRows = new Map(STAT_KEYS.map((k) => [k, new Map<string, number>()]));
+      // The last weapon's durability, to its maximum, like a requirement: levels (+1 each), items
+      // and spheres bring it.
+      const duRow = new Map<string, number>();
+      const duNeed = at === last ? duShort() : 0;
       levels.forEach((l, i) => {
         const v = `z${i}`;
         integers.push(v);
@@ -945,6 +981,7 @@ export async function buildWith(
         absRow.set(v, l.abs);
         objective.set(v, l.abs);
         if (l.at) statRows.get("at")!.set(v, -l.at);
+        if (duNeed && l.level > state.level) duRow.set(v, -(l.level - state.level));
       });
       itemPool.forEach((it, i) => {
         const v = `n${i}`;
@@ -953,6 +990,7 @@ export async function buildWith(
         gildaRow.set(v, it.price);
         objective.set(v, it.price * lambda + sp);
         for (const k of STAT_KEYS) if (it.gains[k]) statRows.get(k)!.set(v, -it.gains[k]!);
+        if (duNeed && it.du) duRow.set(v, -it.du);
       });
       spheres.forEach(({ p }, i) => {
         const v = `s${i}`;
@@ -963,6 +1001,7 @@ export async function buildWith(
         sphereRow.set(v, 1);
         objective.set(v, p.abs + p.gilda * lambda + p.sp * sp);
         for (const k of STAT_KEYS) if (p.gains[k]) statRows.get(k)!.set(v, -p.gains[k]!);
+        if (duNeed && p.du) duRow.set(v, -p.du);
         // A new kind of side weapon is charged once, however many copies (`clean`).
         if (newKind(p)) {
           const y = `y${i}`;
@@ -1016,6 +1055,12 @@ export async function buildWith(
         });
         rows.push({ name: `ab${d}`, coeffs: row, max: 1 });
       });
+      if (duNeed) {
+        upper.set("u_du", duNeed);
+        objective.set("u_du", -big);
+        duRow.set("u_du", 1);
+        rows.push({ name: "du", coeffs: duRow, max: 0 });
+      }
       rows.push({ name: "one", coeffs: one, min: 1, max: 1 });
       // The SP the abilities due now take (their cheapest source each) is kept back for them: the
       // solve's levels pay for it, rather than a level of its own for each ability later.
@@ -1034,7 +1079,7 @@ export async function buildWith(
       );
       if (sol.status !== "optimal" && sol.status !== "timedout") return false;
       const val = (v: string) => Math.round(sol.values.get(v) ?? 0);
-      const before = statSum(state.stats) + state.level + state.abilities.length;
+      const before = statSum(state.stats) + state.level + state.abilities.length + state.du;
       // Levels first: the simulator levels a stage before its synths.
       const to = levels.find((_, i) => val(`z${i}`) === 1)?.level ?? state.level;
       while (state.level < to && levelOnce());
@@ -1068,7 +1113,7 @@ export async function buildWith(
         const p = itemPick(it, n);
         if (fits(p)) apply(p);
       });
-      return statSum(state.stats) + state.level + state.abilities.length > before;
+      return statSum(state.stats) + state.level + state.abilities.length + state.du > before;
     };
 
     for (let guard = 0; guard < 10000; guard++) {
@@ -1100,7 +1145,8 @@ export async function buildWith(
       if (floor() && floorMet() && !buildUpPending()) break;
       if (await solveStep()) continue;
       // Nothing to synth: level for SP (and Attack), as long as the weapon still has room.
-      const room = STAT_KEYS.some((k) => state.stats[k] < caps[at][k]);
+      const room =
+        STAT_KEYS.some((k) => state.stats[k] < caps[at][k]) || (at === last && duShort() > 0);
       if (room && levelOnce()) continue;
       // An ability waiting for SP: level for it.
       if (abilitiesDue().length && levelOnce()) continue;
