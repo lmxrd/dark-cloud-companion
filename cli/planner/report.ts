@@ -156,13 +156,9 @@ function synthLabel(use: SynthUse): string {
   return `${weapon(last.weaponId)} +${last.levelTo} sphere${from}`;
 }
 
-/** The cap a rule was built with, in words: "37% of each chapter's pay", "12.5 floors a chapter". */
+/** The cap a rule was built with, in words: "37% of the pay". */
 const capLabel = (r: BuildResult) =>
-  r.level === undefined
-    ? "–"
-    : r.rule === "C"
-      ? `${pct(r.level, 1)} of the pay`
-      : `${r.level.toFixed(1)} floors`;
+  r.level === undefined ? "–" : `${pct(r.level, 1)} of the pay`;
 
 const payOf = (r: BuildResult, c: number) =>
   c === r.ends[0]?.chapter ? storyTotals.abs[c] : storyTotals.abs[c] - storyTotals.abs[c - 1];
