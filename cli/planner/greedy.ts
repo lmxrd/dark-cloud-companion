@@ -131,13 +131,21 @@ export const sphereCap = (chapter: number) =>
  */
 const SCARCE_SP = 8;
 /**
- * What the small solve pays at most, in ABS, for a point beyond the next requirement (the rule's
- * floor, or room toward the goal); the requirement itself is met at any cost. Tried on Island King
- * (2026-12-09): 5 to 30 gave the same plans (C 53,896 ABS, A 60,016), 60 and above more, and no
- * price (every point at any cost) C 75,488.
+ * What the small solve pays at most, in ABS, for a point beyond the next requirement (room toward
+ * the goal, or the rule's floor); the requirement itself is met at any cost. Tried on Island King
+ * (2026-12-09, with room counted and the +4 cap): 20 spent the least (C 44,104, A 42,488; 10: 46,736
+ * / 45,984; 45: 44,240 / 45,240; 90: 45,000 / 47,504).
  */
-const POINT_PRICE = 30;
-const LEVEL_CAP = 7;
+const POINT_PRICE = 20;
+/** Points an SP is counted at when judging whether SP is short: an item's 2 a point. */
+const POINTS_PER_SP = 2;
+/**
+ * Highest level of a weapon on the way. Tried on Island King (2026-12-09): +4 spent the least, as
+ * the solver's plans do (+7: the most points banked but levels 5–7 are dear; +3: too little SP).
+ */
+const LEVEL_CAP = 4;
+/** Most points a stat may be short of a build-up's requirement for items to go straight on. */
+const LOOSE_POINTS = 2;
 const LAST_LEVEL_CAP = 15;
 const ATTACK_ITEM = "Power Crystal";
 
@@ -509,7 +517,9 @@ export async function buildWith(
       const w = weapon();
       const more =
         Math.max(0, levelCap() - state.level) * (w.spPerLevel + allyBonus(w, opts.spBonus));
-      return (state.sp + more - using) * 2 < statSum(short) - value(gainsOf.get(using) ?? {});
+      return (
+        (state.sp + more - using) * POINTS_PER_SP < statSum(short) - value(gainsOf.get(using) ?? {})
+      );
     };
     const gainsOf = new Map<number, Partial<Stats>>();
     /**
@@ -532,7 +542,7 @@ export async function buildWith(
           bonus += buildUpBonus(getWeapon(route[j]).baseStats[k]);
         missing += Math.max(0, needs.target[k] - bonus - state.stats[k]);
       }
-      return sp * 2 < missing;
+      return sp * POINTS_PER_SP < missing;
     };
     const scoreOf = (p: Pick) =>
       value(p.gains) /
@@ -561,6 +571,18 @@ export async function buildWith(
      * The side weapon filled, an SP at a time, with the item that adds most to what the weapon
      * needs (never an item for Attack alone), within the gilda left.
      */
+    /** Points `gains` adds toward what survives to the goal (whatever the next requirement). */
+    const roomValue = (gains: Partial<Stats>) =>
+      STAT_KEYS.reduce(
+        (n, k) =>
+          n + Math.min(Math.max(0, gains[k] ?? 0), Math.max(0, caps[at][k] - state.stats[k])),
+        0,
+      );
+    /**
+     * A side weapon is filled past what the weapon needs now with points that last to the goal:
+     * items in a sphere cost only gilda. Tried on Island King: the weight makes no difference.
+     */
+    const FILL_ROOM = 0.01;
     const fill = (o: SphereOption, gildaFor: number) => {
       const side = getWeapon(o.aux.weaponId);
       const pool = items().filter((it) => it.name !== ATTACK_ITEM);
@@ -568,14 +590,14 @@ export async function buildWith(
       let gilda = 0;
       const counts = new Map<string, number>();
       for (let n = aux.sp; n > 0; n--) {
-        const base = value(passes(aux));
+        const base = value(passes(aux)) + FILL_ROOM * roomValue(passes(aux));
         let best: ItemDate | undefined;
         let bestGain = 1e-9;
         let bestAux = aux;
         for (const it of pool) {
           if (gilda + it.price > gildaFor) continue;
           const next = synth(aux, side, it.gains, 1);
-          const gain = value(passes(next)) - base;
+          const gain = value(passes(next)) + FILL_ROOM * roomValue(passes(next)) - base;
           if (
             gain > bestGain + 1e-9 ||
             (best && Math.abs(gain - bestGain) <= 1e-9 && it.price < best.price)
@@ -685,10 +707,23 @@ export async function buildWith(
 
     const items = () =>
       cat.items.filter((it) => it.chapter <= c && (it.name !== ATTACK_ITEM || at === last));
+    /**
+     * Items synthed straight onto the weapon: any on the last weapon; on a weapon before it only
+     * to close a stat at most `LOOSE_POINTS` short of the next build-up's requirement (an item
+     * passes 2 points for an SP; a sphere far more).
+     */
+    const looseItems = () => {
+      if (at === last) return items();
+      const short = shortfall();
+      if (!short) return [];
+      return items().filter((it) =>
+        STAT_KEYS.every((k) => !it.gains[k] || (short[k] > 0 && short[k] <= LOOSE_POINTS)),
+      );
+    };
     const bestItem = () => {
       let best: Pick | undefined;
       let score = 0;
-      for (const it of items()) {
+      for (const it of looseItems()) {
         const p = itemPick(it);
         if (!fits(p)) continue;
         const sc = scoreOf(p);
@@ -791,6 +826,14 @@ export async function buildWith(
       const target = Object.fromEntries(
         STAT_KEYS.map((k) => [k, want ? want[k] : Math.max(0, caps[at][k] - state.stats[k])]),
       ) as Stats;
+      // With the next requirement still to meet: the points beyond it that last to the goal, at a
+      // price (a sphere filled past the requirement is worth its fill).
+      const room = Object.fromEntries(
+        STAT_KEYS.map((k) => [
+          k,
+          shortfall() ? Math.max(0, caps[at][k] - state.stats[k] - target[k]) : 0,
+        ]),
+      ) as Stats;
       // The abilities due and the spheres and coins that can bring them now.
       const dueNow = opts.solveAbilities
         ? abilitiesDue()
@@ -814,7 +857,7 @@ export async function buildWith(
           at: s.stats.at - state.stats.at,
         });
       }
-      const itemPool = items().filter((it) => it.price <= gildaLeft());
+      const itemPool = looseItems().filter((it) => it.price <= gildaLeft());
       const sphereRoom = stepCap() - spheresInStep;
       const spheres =
         sphereRoom > 0
@@ -873,12 +916,21 @@ export async function buildWith(
         for (const k of STAT_KEYS) if (p.gains[k]) statRows.get(k)!.set(v, -p.gains[k]!);
       });
       for (const k of STAT_KEYS) {
-        if (target[k] <= 0) continue;
-        const v = `u_${k}`;
-        upper.set(v, target[k]);
-        // The next requirement (or the goal) at any cost; a floor's or the room's points at a price.
-        objective.set(v, shortfall() ? -big : -POINT_PRICE);
-        statRows.get(k)!.set(v, 1);
+        if (target[k] <= 0 && room[k] <= 0) continue;
+        if (target[k] > 0) {
+          const v = `u_${k}`;
+          upper.set(v, target[k]);
+          // The next requirement (or the goal) at any cost; a floor's or the room's points at a
+          // price.
+          objective.set(v, shortfall() ? -big : -POINT_PRICE);
+          statRows.get(k)!.set(v, 1);
+        }
+        if (room[k] > 0) {
+          const v = `r_${k}`;
+          upper.set(v, room[k]);
+          objective.set(v, -POINT_PRICE);
+          statRows.get(k)!.set(v, 1);
+        }
         rows.push({ name: `stat_${k}`, coeffs: statRows.get(k)!, max: 0 });
       }
       // Each ability due from one of its sources at most, placed whenever the step can afford it
@@ -896,7 +948,7 @@ export async function buildWith(
           if (p.sphere) sphereRow.set(v, 1);
           objective.set(v, p.abs + p.gilda * lambda + p.sp * sp - big * 100);
           for (const k of STAT_KEYS)
-            if (p.gains[k] && target[k] > 0) statRows.get(k)!.set(v, -p.gains[k]!);
+            if (p.gains[k] && (target[k] > 0 || room[k] > 0)) statRows.get(k)!.set(v, -p.gains[k]!);
         });
         rows.push({ name: `ab${d}`, coeffs: row, max: 1 });
       });

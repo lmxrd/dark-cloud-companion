@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // `cli plans`: the CLI's own planner, working backwards from the finished weapon (cli/planner/).
 // Balanced plans on the route of plans.config.ts. It reports what the route needs (the backward
 // pass) and a plan built greedily under each rule for spreading the work over the chapters.
@@ -30,12 +31,8 @@ import {
 } from "../planner/report.ts";
 import { resultToGuide } from "../planner/guide.ts";
 import { measurePlan } from "../../scripts/planner/plan-measure.ts";
-import {
-  newGuideId,
-  planPath,
-  readPlanFiles,
-  type PlanFile,
-} from "../../scripts/planner/plan-files.ts";
+import { PLANS_DIR } from "../../integrations/plans.ts";
+import { planPath, readPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
 
 interface StartFlags {
   "from-chapter"?: string;
@@ -115,9 +112,10 @@ export const plans = defineCommand({
       description:
         "Put this plan (e.g. solve-C) in the tree in place of the target's Balanced plan (only from the beginning)",
     },
-    new: {
-      type: "boolean",
-      description: "With --write: a new standalone plan (new id) beside the target's plan",
+    "plans-dir": {
+      type: "string",
+      default: PLANS_DIR,
+      description: "Where each plan is also written as a standalone plan (the app's plans folder)",
     },
     builder: {
       type: "string",
@@ -230,6 +228,22 @@ export const plans = defineCommand({
       );
     stdout(`The plans compared: ${rulesFile}`);
 
+    // Every plan also as a standalone plan in the plans folder, to see in the app: a fixed id per
+    // target, builder, rule and start (a rerun replaces it), no spec (never re-solved).
+    for (const { r, guide } of guides) {
+      const key = `${r.builder}-${r.rule}`.toLowerCase();
+      // Plan ids end in 6 hex digits: here a hash of the name, so a rerun keeps the id.
+      const name = `${spec.targetId}-cli-${key}${suffix}`;
+      const id = `${name}-${createHash("sha256").update(name).digest("hex").slice(0, 6)}`;
+      const startNote = start ? `, from chapter ${start.chapter}` : "";
+      const title = `${guide.title} (CLI planner, ${r.builder} ${r.rule}${startNote})`;
+      const file: PlanFile = { name: title, guide: { ...guide, id, title } };
+      writeFileSync(join(flags["plans-dir"], `${id}.json`), JSON.stringify(file, null, 2) + "\n");
+    }
+    stdout(
+      `The plans as standalone plans: ${flags["plans-dir"]}/${spec.targetId}-cli-*${suffix}-*.json`,
+    );
+
     if (flags.write !== undefined) {
       const chosen = guides.find(({ r }) => `${r.builder}-${r.rule}` === flags.write);
       if (!chosen)
@@ -238,25 +252,10 @@ export const plans = defineCommand({
         );
       const m = measurePlan(chosen.guide, spec.abilities);
       if (m.errors) throw new Error(`${flags.write}: the guide has ${m.errors} simulator errors`);
-      // With --new: a standalone guide of its own (a new id, no spec: never re-solved), beside the
-      // target's plan, named after the builder and rule.
-      const guide = flags.new
-        ? (() => {
-            const title = `${chosen.guide.title} (CLI planner, ${chosen.r.builder} ${chosen.r.rule})`;
-            const g = { ...chosen.guide, title };
-            return { ...g, id: newGuideId(spec.targetId, g) };
-          })()
-        : chosen.guide;
-      const file: PlanFile = flags.new
-        ? { name: guide.title, guide }
-        : { name: guide.title, spec: spec.id, guide };
-      const path = planPath(guide.id);
+      const file: PlanFile = { name: chosen.guide.title, spec: spec.id, guide: chosen.guide };
+      const path = planPath(chosen.guide.id);
       writeFileSync(path, JSON.stringify(file, null, 2) + "\n");
-      stdout(
-        flags.new
-          ? `Wrote ${flags.write} to ${path}, a new plan beside the plan in the tree.`
-          : `Wrote ${flags.write} to ${path}, in place of the plan in the tree.`,
-      );
+      stdout(`Wrote ${flags.write} to ${path}, in place of the plan in the tree.`);
     }
   },
 });

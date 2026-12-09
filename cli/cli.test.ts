@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runCommand } from "@stdx/cli";
@@ -26,7 +26,7 @@ describe("the cli", () => {
 
   it("reports what a route needs and a greedy plan per rule, in the terminal and in Markdown files", async () => {
     const out = mkdtempSync(join(tmpdir(), "cli-"));
-    const r = await run("plans", "island-king", "--out", out);
+    const r = await run("plans", "island-king", "--out", out, "--plans-dir", out);
     expect(r.code).toBe(0);
     expect(r.out).toContain("Cross Heinder");
     expect(r.out).toMatch(/greedy C +finished in ch\. 7/);
@@ -35,6 +35,11 @@ describe("the cli", () => {
     expect(readFileSync(join(out, "island-king-compared.md"), "utf8")).toContain(
       "## ABS spent by chapter",
     );
+    // Each plan also as a standalone plan, for the app.
+    const name = readdirSync(out).find((f) => f.startsWith("island-king-cli-solve-c-"));
+    const plan = JSON.parse(readFileSync(join(out, name!), "utf8"));
+    expect(plan.guide.id).toMatch(/^island-king-cli-solve-c-[0-9a-f]{6}$/);
+    expect(plan.spec).toBeUndefined();
     rmSync(out, { recursive: true });
   }, 300_000);
 
