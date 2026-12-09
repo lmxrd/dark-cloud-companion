@@ -30,7 +30,12 @@ import {
 } from "../planner/report.ts";
 import { resultToGuide } from "../planner/guide.ts";
 import { measurePlan } from "../../scripts/planner/plan-measure.ts";
-import { planPath, readPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
+import {
+  newGuideId,
+  planPath,
+  readPlanFiles,
+  type PlanFile,
+} from "../../scripts/planner/plan-files.ts";
 
 interface StartFlags {
   "from-chapter"?: string;
@@ -109,6 +114,10 @@ export const plans = defineCommand({
       type: "string",
       description:
         "Put this plan (e.g. solve-C) in the tree in place of the target's Balanced plan (only from the beginning)",
+    },
+    new: {
+      type: "boolean",
+      description: "With --write: a new standalone plan (new id) beside the target's plan",
     },
     builder: {
       type: "string",
@@ -229,10 +238,25 @@ export const plans = defineCommand({
         );
       const m = measurePlan(chosen.guide, spec.abilities);
       if (m.errors) throw new Error(`${flags.write}: the guide has ${m.errors} simulator errors`);
-      const file: PlanFile = { name: chosen.guide.title, spec: spec.id, guide: chosen.guide };
-      const path = planPath(chosen.guide.id);
+      // With --new: a standalone guide of its own (a new id, no spec: never re-solved), beside the
+      // target's plan, named after the builder and rule.
+      const guide = flags.new
+        ? (() => {
+            const title = `${chosen.guide.title} (CLI planner, ${chosen.r.builder} ${chosen.r.rule})`;
+            const g = { ...chosen.guide, title };
+            return { ...g, id: newGuideId(spec.targetId, g) };
+          })()
+        : chosen.guide;
+      const file: PlanFile = flags.new
+        ? { name: guide.title, guide }
+        : { name: guide.title, spec: spec.id, guide };
+      const path = planPath(guide.id);
       writeFileSync(path, JSON.stringify(file, null, 2) + "\n");
-      stdout(`Wrote ${flags.write} to ${path}, in place of the plan in the tree.`);
+      stdout(
+        flags.new
+          ? `Wrote ${flags.write} to ${path}, a new plan beside the plan in the tree.`
+          : `Wrote ${flags.write} to ${path}, in place of the plan in the tree.`,
+      );
     }
   },
 });
