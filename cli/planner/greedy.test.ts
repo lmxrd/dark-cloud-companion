@@ -96,3 +96,22 @@ describe("greedy builder, from a later start", () => {
     }
   }, 300_000);
 });
+
+describe("greedy builder, late starts", () => {
+  it.each([
+    [7, "sword-of-zeus", 7],
+    [8, "sword-of-zeus", 8],
+  ])(
+    "from chapter %i with %s finishes in chapter %i",
+    async (chapter, weaponId, by) => {
+      const r = await buildGreedy(
+        { route: ROUTE, wanted: WANTED, spBonus: 1, start: { chapter, weaponId } },
+        "C",
+      );
+      expect(r.errors).toEqual([]);
+      expect(r.finished).toBe(by);
+      for (const a of WANTED) expect(r.state.abilities).toContain(a);
+    },
+    300_000,
+  );
+});

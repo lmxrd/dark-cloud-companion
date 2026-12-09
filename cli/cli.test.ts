@@ -45,7 +45,7 @@ describe("the cli", () => {
   });
 
   it("takes a start only on the route and in a chapter it can finish by", async () => {
-    expect((await run("plans", "island-king", "--from-chapter", "8")).code).toBe(2);
+    expect((await run("plans", "island-king", "--from-chapter", "9")).code).toBe(2);
     const off = await run(
       "plans",
       "island-king",

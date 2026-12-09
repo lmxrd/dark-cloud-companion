@@ -25,8 +25,9 @@ function parseStart(
     return undefined;
   }
   const c = Number(chapter);
-  if (!Number.isInteger(c) || c < 2 || c > finishBy)
-    throw new UsageError(`--from-chapter must be a chapter from 2 to ${finishBy}`);
+  // Chapter 8: a Balanced build with everything on sale then, finished in chapter 8.
+  if (!Number.isInteger(c) || c < 2 || c > Math.max(finishBy, 8))
+    throw new UsageError(`--from-chapter must be a chapter from 2 to ${Math.max(finishBy, 8)}`);
   const id = weaponId ?? route[0];
   if (!route.includes(id))
     throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
@@ -48,7 +49,8 @@ export const plans = defineCommand({
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
     "from-chapter": {
       type: "string",
-      description: "Start the plan in this chapter (2–7) instead of at the beginning",
+      description:
+        "Start the plan in this chapter (2–8; 8: finished in chapter 8) instead of at the beginning",
     },
     "from-weapon": {
       type: "string",

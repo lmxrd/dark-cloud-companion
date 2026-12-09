@@ -28,7 +28,13 @@ import {
   type WeaponState,
 } from "@/lib/weapons/mechanics";
 import { simulatePlan, simulateRecipe } from "@/lib/planner/simulate";
-import { acquisitionOptions, allyBonus, getWeapon, synthSourceByName } from "@/lib/planner/sources";
+import {
+  acquisitionOptions,
+  allyBonus,
+  coinFor,
+  getWeapon,
+  synthSourceByName,
+} from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
 import { progressionTemplates } from "@/lib/planner/templates";
 import type { Template } from "@/lib/planner/solve";
@@ -131,7 +137,7 @@ export interface BuildOptions {
   route: string[];
   wanted: readonly AbilityId[];
   spBonus: number;
-  /** The chapter the last weapon must be finished by. */
+  /** The chapter the last weapon must be finished by (a start in a later chapter finishes in it). */
   finishBy?: number;
   /** The first chapter work can be done in (by default 2: the allies who add SP join then). */
   startChapter?: number;
@@ -147,6 +153,10 @@ export interface Start {
   chapter: number;
   weaponId: string;
 }
+
+/** The chapter a plan finishes by: `finishBy` (7), or the start's chapter when that is later (8). */
+export const finishByOf = (opts: BuildOptions) =>
+  Math.max(opts.finishBy ?? 7, opts.start?.chapter ?? 0);
 
 /** One stage of work, with the chapter it is done in. */
 export interface Step extends Stage {
@@ -286,7 +296,7 @@ export function buildWith(
   level?: number,
   grind = false,
 ): BuildResult {
-  const finishBy = opts.finishBy ?? 7;
+  const finishBy = finishByOf(opts);
   const route = needs.route;
   const last = route.length - 1;
   const startAt = opts.start ? route.indexOf(opts.start.weaponId) : 0;
@@ -323,13 +333,21 @@ export function buildWith(
 
   // Abilities the route brings itself need no sphere; one that comes later is not placed before
   // the last weapon bringing its opposite.
-  const byRoute = new Set(needs.abilities.filter((a) => a.broughtBy).map((a) => a.ability));
+  // From a later start only the weapons from the start on count: the start weapon holds its own.
+  const byRoute = new Set(
+    needs.abilities
+      .filter((a) => a.broughtBy && route.indexOf(a.broughtBy) >= startAt)
+      .map((a) => a.ability),
+  );
   const sphereFrom = new Map(
     needs.abilities.map((a) => [a.ability, a.sphereFrom ? route.indexOf(a.sphereFrom) : 0]),
   );
 
   for (let c = startChapter; c <= finishBy && finished === undefined; c++) {
     const grinding = grind && c === finishBy;
+    // Grinding in the last chapter pays for any number of spheres a step: the level caps leave a
+    // late start too little SP otherwise.
+    const stepCap = () => (grinding ? Infinity : sphereCap(c));
     // Never more than the story has paid by the end of the chapter (no grinding), but in the last
     // chapter when the plan cannot finish otherwise.
     const unspent = storyTotals.abs[c] - before.abs - spent.reduce((n, x) => n + x.abs, 0);
@@ -556,7 +574,7 @@ export function buildWith(
       p.sp <= state.sp &&
       p.abs <= absLeft + 1e-9 &&
       p.gilda <= gildaLeft() &&
-      (!p.sphere || spheresInStep < sphereCap(c));
+      (!p.sphere || spheresInStep < stepCap());
 
     const apply = (p: Pick) => {
       const s = open();
@@ -639,7 +657,10 @@ export function buildWith(
         .filter((p) => p.abilities.includes(a) && fits(p))
         .sort((x, y) => scoreOf(y) - scoreOf(x) || costOf(x) - costOf(y));
       const sphere = spheres[0];
-      const coinItem = src.coin ? synthSourceByName.get(src.coin) : undefined;
+      // A plan started in chapter 8 may buy any coin on sale then; otherwise only the coins sold
+      // before chapter 8 that stand in for a sphere (`ABILITY_SOURCES`).
+      const coinName = src.coin ?? (startChapter >= 8 ? coinFor(a)?.name : undefined);
+      const coinItem = coinName ? synthSourceByName.get(coinName) : undefined;
       const coin =
         coinItem && (coinItem.fromChapter ?? 99) <= c && coinItem.price !== undefined
           ? ({
@@ -690,7 +711,7 @@ export function buildWith(
       let score = 0;
       const item = bestItem();
       if (item) [best, score] = [item.pick, item.score];
-      if (spheresInStep < sphereCap(c))
+      if (spheresInStep < stepCap())
         for (const o of cat.spheres) {
           if (o.made > c || o.aux.abilities.length) continue;
           const p = spherePick(o);
@@ -753,7 +774,7 @@ export async function buildGreedy(
     startChapter: opts.start?.chapter ?? opts.startChapter,
   });
   const cat = await catalogue(opts.spBonus, opts.wanted);
-  const finishBy = opts.finishBy ?? 7;
+  const finishBy = finishByOf(opts);
   const ok = (r: BuildResult) => r.finished !== undefined && r.finished <= finishBy;
   if (rule === "A") {
     const r = buildWith(needs, cat, opts, rule);
