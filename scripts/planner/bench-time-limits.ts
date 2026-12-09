@@ -13,7 +13,7 @@
 // The table has, for each plan and limit, the best run's story cost (ABS for a plan outside the
 // story), how far the plan's worst valid run is above it, the solving time of all its runs and how
 // many of their solves ran into the limit.
-// Run: pnpm exec vite-node --config vitest.config.ts scripts/planner/bench-time-limits.ts [options]
+// Run: pnpm exec tsx scripts/planner/bench-time-limits.ts [options]
 // Solves are judged by wall clock: run on a quiet machine, and no more jobs than fast cores.
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
@@ -99,9 +99,7 @@ function runWorker(limit: number, id: string, run: number): Promise<Row> {
       "pnpm",
       [
         "exec",
-        "vite-node",
-        "--config",
-        "vitest.config.ts",
+        "tsx",
         "scripts/planner/bench-time-limits.ts",
         "--worker",
         String(limit),

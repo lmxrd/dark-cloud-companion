@@ -1,6 +1,6 @@
 // Prints built-in plans as trees, for reviewing them: chapters, the steps in each, and under each
 // step the side weapons synthed onto the weapon with what they carry.
-//   pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts island-king/balanced [more keys…]
+//   pnpm exec tsx scripts/planner/plan-tree.ts island-king/balanced [more keys…]
 //   … plan-tree.ts --all            every committed plan
 //   … plan-tree.ts --summary        one line per committed plan instead of the tree
 //   … plan-tree.ts --file <path>    a plan file from anywhere (a run kept aside), not a committed one

@@ -19,13 +19,15 @@ export const core = coreJson as unknown as Core;
 /** Everything that can be ticked off. */
 export const collectables = collectablesJson as unknown as Collectables;
 
-const chapterFiles = import.meta.glob<{ default: unknown }>("@/gamedata/chapter/*.json");
+// Inside a function, so that code run outside Vite (the CLI, under tsx) can import this module:
+// Vite replaces the call wherever it is, and nothing outside Vite loads floor detail.
+const chapterFiles = () => import.meta.glob<{ default: unknown }>("@/gamedata/chapter/*.json");
 const chapterCache = new Map<number, Promise<ChapterDetail>>();
 /** Per-floor detail of one chapter (enemies, materials, prizes, exits, totals), loaded on demand. */
 export function loadChapterDetail(chapter: number): Promise<ChapterDetail> {
   let p = chapterCache.get(chapter);
   if (!p) {
-    const load = chapterFiles[`/src/gamedata/chapter/${chapter}.json`];
+    const load = chapterFiles()[`/src/gamedata/chapter/${chapter}.json`];
     p = load ? load().then((m) => m.default as ChapterDetail) : Promise.resolve({});
     chapterCache.set(chapter, p);
   }

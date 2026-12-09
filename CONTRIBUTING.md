@@ -82,14 +82,14 @@ pnpm plans --all                   # re-solve every plan
 pnpm plans:compare                 # the changed plans against the last commit: cost, effort, strength by chapter, abilities
 ```
 
-A Balanced plan is solved in parts of its route, once for each way of cutting the route (up to four runs), and the best run is kept. Options: `--runs n` (at most n runs per plan), `--jobs n` (solves at once, default 4; more at once leaves each one far less done in its time limit), `--replace` (ignore the committed plan after a change of rules) and `--new` (keep the old guide and add a new one). A plan file only changes when a run beats the committed plan. A run that fails does not stop the rest: the failed runs are listed at the end, and the command exits with 1 when a plan got no valid new plan. Solving takes minutes per plan. A re-solved plan replaces a released one only for a clear gain: run `pnpm plans:compare` and read "Judging a plan run" in [docs/planning.md](docs/planning.md) before committing any (a plan that wins by a hair on the solver's own score can be weaker to play, and everyone following a copy is told a newer version exists). Review the guides in the app before committing them (or in the terminal: `pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts <target>/<variant>` prints a plan as a tree); what "better" means is in [docs/planning.md](docs/planning.md).
+A Balanced plan is solved in parts of its route, once for each way of cutting the route (up to four runs), and the best run is kept. Options: `--runs n` (at most n runs per plan), `--jobs n` (solves at once, default 4; more at once leaves each one far less done in its time limit), `--replace` (ignore the committed plan after a change of rules) and `--new` (keep the old guide and add a new one). A plan file only changes when a run beats the committed plan. A run that fails does not stop the rest: the failed runs are listed at the end, and the command exits with 1 when a plan got no valid new plan. Solving takes minutes per plan. A re-solved plan replaces a released one only for a clear gain: run `pnpm plans:compare` and read "Judging a plan run" in [docs/planning.md](docs/planning.md) before committing any (a plan that wins by a hair on the solver's own score can be weaker to play, and everyone following a copy is told a newer version exists). Review the guides in the app before committing them (or in the terminal: `pnpm exec tsx scripts/planner/plan-tree.ts <target>/<variant>` prints a plan as a tree); what "better" means is in [docs/planning.md](docs/planning.md).
 
 ## Planner benchmarks
 
 ```sh
-pnpm exec vite-node --config vitest.config.ts scripts/planner/bench.ts profile
-pnpm exec vite-node --config vitest.config.ts scripts/planner/bench.ts start <weaponId> [root|optimal]
-pnpm exec vite-node --config vitest.config.ts scripts/planner/bench-time-limits.ts [--limits 300,150] [--variant balanced] [--out runs.jsonl]
+pnpm exec tsx scripts/planner/bench.ts profile
+pnpm exec tsx scripts/planner/bench.ts start <weaponId> [root|optimal]
+pnpm exec tsx scripts/planner/bench-time-limits.ts [--limits 300,150] [--variant balanced] [--out runs.jsonl]
 ```
 
 `profile` times the heaviest realistic requests (every final weapon from its line's root weapon); `bench-time-limits.ts` compares the built-in plans at several solver time limits, solved as the generator solves them (every cut layout of a plan, four runs at once) and scored the same way; it takes hours for all plans, and with `--out` it can be stopped and continued. Re-run them after touching the solver settings.

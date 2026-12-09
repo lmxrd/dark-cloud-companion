@@ -69,16 +69,7 @@ function runWorker(tasks: string[], out: string): Promise<string | undefined> {
   return new Promise((resolve) => {
     const child = spawn(
       "pnpm",
-      [
-        "exec",
-        "vite-node",
-        "--config",
-        "vitest.config.ts",
-        "scripts/planner/predefined.ts",
-        "--worker",
-        tasks.join(","),
-        out,
-      ],
+      ["exec", "tsx", "scripts/planner/predefined.ts", "--worker", tasks.join(","), out],
       { stdio: "inherit", cwd: ROOT },
     );
     child.on("error", (err) => resolve(`could not start (${String(err)})`));

@@ -803,8 +803,8 @@ trees (chapters, steps, and under each step its side weapons with what they carr
 `--summary` one line a plan:
 
 ```sh
-pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts island-king/balanced
-pnpm exec vite-node --config vitest.config.ts scripts/planner/plan-tree.ts --all --summary
+pnpm exec tsx scripts/planner/plan-tree.ts island-king/balanced
+pnpm exec tsx scripts/planner/plan-tree.ts --all --summary
 ```
 
 Review regenerated plans in the app before committing them; `src/lib/guide/plans.test.ts` checks

@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "cli": "vite-node --config vitest.config.ts cli/cli.ts",
-    "plans": "vite-node --config vitest.config.ts scripts/planner/predefined.ts",
-    "plans:retouch": "vite-node --config vitest.config.ts scripts/planner/retouch.ts",
-    "plans:compare": "vite-node --config vitest.config.ts scripts/planner/compare-plans.ts",
+    "cli": "tsx cli/cli.ts",
+    "plans": "tsx scripts/planner/predefined.ts",
+    "plans:retouch": "tsx scripts/planner/retouch.ts",
+    "plans:compare": "tsx scripts/planner/compare-plans.ts",
     "preview": "astro preview",
     "astro": "astro",
     "fmt": "oxfmt",
@@ -28,7 +28,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:check": "node scripts/db/check.ts",
     "db:export": "node scripts/db/export.ts",
-    "ticks:released": "vite-node --config vitest.config.ts scripts/released-ticks.ts",
+    "ticks:released": "tsx scripts/released-ticks.ts",
     "test:all": "pnpm run check && pnpm test && pnpm e2e"
   },
   "dependencies": {
@@ -66,8 +66,8 @@
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite-node": "^6.0.0",
     "vitest": "^5.1.2"
   },
   "engines": {

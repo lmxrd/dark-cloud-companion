@@ -4,18 +4,18 @@ import { defineCommand, runCommand } from "@stdx/cli";
 import { plans } from "./commands/plans.ts";
 
 export const cli = defineCommand({
-  name: "georama",
+  name: "cli",
   version: "0.0.0",
   description: "Georama Workshop's local tools",
   helpOnEmpty: true,
   commands: [plans],
 });
 
-// vite-node (`pnpm cli`) leaves import.meta.main undefined: there, run unless under Vitest.
-if (import.meta.main ?? !process.env.VITEST) {
+if (import.meta.main) {
   // runCommandExit exits through Deno, which Node doesn't have.
-  process.exitCode = await runCommand(cli, process.argv.slice(2), {
+  const code = await runCommand(cli, process.argv.slice(2), {
     // @stdx/cli reads flags' environment variables through Deno unless given `env`.
     env: (name) => process.env[name],
   });
+  process.exit(code);
 }

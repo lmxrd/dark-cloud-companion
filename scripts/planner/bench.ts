@@ -3,7 +3,7 @@
 //                                      templates — the planner's heaviest realistic requests
 //   start <weaponId> [root|optimal]    one target with the max goal, comparing the optimal-start
 //                                      search against a fixed root start
-// Run: pnpm exec vite-node --config vitest.config.ts scripts/planner/bench.ts <mode> [...]
+// Run: pnpm exec tsx scripts/planner/bench.ts <mode> [...]
 import { freshState } from "../../src/lib/weapons/mechanics.ts";
 import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "../../src/lib/planner/graph.ts";
 import { planPath } from "../../src/lib/planner/plan.ts";
