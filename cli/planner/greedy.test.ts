@@ -154,3 +154,26 @@ describe("start weapon as held", () => {
     expect(r.steps[0]).toMatchObject({ weaponId: "sax", chapter: 5 });
   }, 300_000);
 });
+
+describe("small-solve builder", () => {
+  it.each<Rule>(["C", "A"])(
+    "builds a valid Island King plan under rule %s, finished by chapter 7 within the story's pay",
+    async (rule) => {
+      const r = await buildGreedy(
+        { builder: "solve", route: ROUTE, wanted: WANTED, spBonus: 1 },
+        rule,
+      );
+      expect(r.builder).toBe("solve");
+      expect(r.errors).toEqual([]);
+      expect(r.finished).toBe(7);
+      for (const k of STAT_KEYS) expect(r.state.stats[k]).toBeGreaterThanOrEqual(r.needs.target[k]);
+      for (const a of WANTED) expect(r.state.abilities).toContain(a);
+      let abs = 0;
+      for (let c = 2; c <= 7; c++) {
+        abs += r.spent[c].abs;
+        expect(abs).toBeLessThanOrEqual(storyTotals.abs[c] + 1e-6);
+      }
+    },
+    300_000,
+  );
+});

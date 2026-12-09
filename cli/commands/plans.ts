@@ -12,7 +12,15 @@ import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-confi
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { routeNeeds, statTotal } from "../planner/needs.ts";
 import { sphereDates } from "../planner/dates.ts";
-import { buildGreedy, RULES, type BuildResult, type Rule, type Start } from "../planner/greedy.ts";
+import {
+  BUILDERS,
+  buildGreedy,
+  RULES,
+  type Builder,
+  type BuildResult,
+  type Rule,
+  type Start,
+} from "../planner/greedy.ts";
 import { buildReport, needsReport, rulesReport } from "../planner/report.ts";
 
 interface StartFlags {
@@ -88,6 +96,10 @@ export const plans = defineCommand({
   ],
   flags: {
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
+    builder: {
+      type: "string",
+      description: `Only this step builder (${Object.keys(BUILDERS).join(", ")}; default: each)`,
+    },
     "from-chapter": {
       type: "string",
       description:
@@ -130,6 +142,8 @@ export const plans = defineCommand({
       );
     stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}\n`);
 
+    if (flags.builder !== undefined && !(flags.builder in BUILDERS))
+      throw new UsageError(`--builder must be one of ${Object.keys(BUILDERS).join(", ")}`);
     const finishBy = spec.progression.finishBy ?? 7;
     const start = parseStart(spec.route!, flags, finishBy);
     const opts = {
@@ -145,20 +159,24 @@ export const plans = defineCommand({
         `From chapter ${start.chapter}, holding ${names.weapons[start.weaponId] ?? start.weaponId}:`,
       );
     const results: BuildResult[] = [];
-    for (const rule of Object.keys(RULES) as Rule[]) {
-      const built = await buildGreedy(opts, rule);
-      results.push(built);
-      writeFileSync(
-        join(flags.out, `${spec.targetId}-greedy-${rule}${suffix}.md`),
-        buildReport(title, built),
-      );
-      const abs = built.spent.reduce((s, x) => s + x.abs, 0);
-      stdout(
-        `Rule ${rule.padEnd(7)} ${built.finished !== undefined ? `finished in ch. ${built.finished}` : "not finished"}, ${Math.round(abs)} ABS${built.grind.abs || built.grind.gilda ? ` (grinding ${Math.round(built.grind.abs)} ABS, ${Math.round(built.grind.gilda)} gilda in the last chapter)` : ""}, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}`,
-      );
-    }
-    const rulesFile = join(flags.out, `${spec.targetId}-rules${suffix}.md`);
+    const builders = flags.builder
+      ? [flags.builder as Builder]
+      : (Object.keys(BUILDERS) as Builder[]);
+    for (const builder of builders)
+      for (const rule of Object.keys(RULES) as Rule[]) {
+        const built = await buildGreedy({ ...opts, builder }, rule);
+        results.push(built);
+        writeFileSync(
+          join(flags.out, `${spec.targetId}-${builder}-${rule}${suffix}.md`),
+          buildReport(title, built),
+        );
+        const abs = built.spent.reduce((s, x) => s + x.abs, 0);
+        stdout(
+          `${`${builder} ${rule}`.padEnd(9)} ${built.finished !== undefined ? `finished in ch. ${built.finished}` : "not finished"}, ${Math.round(abs)} ABS${built.grind.abs || built.grind.gilda ? ` (grinding ${Math.round(built.grind.abs)} ABS, ${Math.round(built.grind.gilda)} gilda in the last chapter)` : ""}, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}`,
+        );
+      }
+    const rulesFile = join(flags.out, `${spec.targetId}-compared${suffix}.md`);
     writeFileSync(rulesFile, rulesReport(title, results));
-    stdout(`The rules compared: ${rulesFile}`);
+    stdout(`The plans compared: ${rulesFile}`);
   },
 });

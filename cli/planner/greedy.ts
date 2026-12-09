@@ -36,6 +36,7 @@ import {
   synthSourceByName,
 } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
+import { solveLp, type LpRow } from "@/lib/planner/highs";
 import { progressionTemplates } from "@/lib/planner/templates";
 import type { Template } from "@/lib/planner/solve";
 import {
@@ -129,11 +130,32 @@ export const sphereCap = (chapter: number) =>
  * 32: 60,768; choosing by points per SP alone: 70,440).
  */
 const SCARCE_SP = 8;
+/**
+ * What the small solve pays at most, in ABS, for a point beyond the next requirement (the rule's
+ * floor, or room toward the goal); the requirement itself is met at any cost. Tried on Island King
+ * (2026-12-09): 5 to 30 gave the same plans (C 53,896 ABS, A 60,016), 60 and above more, and no
+ * price (every point at any cost) C 75,488.
+ */
+const POINT_PRICE = 30;
 const LEVEL_CAP = 7;
 const LAST_LEVEL_CAP = 15;
 const ATTACK_ITEM = "Power Crystal";
 
+/**
+ * How a step's stat work is chosen: `greedy` a synth at a time, the best value for its cost;
+ * `solve` a small solve (HiGHS) of the step's levels, items and spheres together, the most useful
+ * points within the chapter's budget for the least cost. Abilities and build-ups are placed the
+ * same way by both.
+ */
+export type Builder = "greedy" | "solve";
+export const BUILDERS: Record<Builder, string> = {
+  greedy: "a synth at a time, the best value for its cost",
+  solve: "a small solve of each step's levels, items and spheres together",
+};
+
 export interface BuildOptions {
+  /** By default `greedy`. */
+  builder?: Builder;
   route: string[];
   wanted: readonly AbilityId[];
   spBonus: number;
@@ -192,6 +214,7 @@ export interface Step extends Stage {
 }
 
 export interface BuildResult {
+  builder: Builder;
   rule: Rule;
   /** Rule C: the share of each chapter's ABS pay the plan may spend. */
   level?: number;
@@ -314,14 +337,14 @@ interface Pick {
  * Builds the plan under `rule`, with the share `level` for C (see `BuildResult.level`). With
  * `grind`, the last chapter may spend any ABS and gilda (grinding) to finish.
  */
-export function buildWith(
+export async function buildWith(
   needs: Needs,
   cat: Catalogue,
   opts: BuildOptions,
   rule: Rule,
   level?: number,
   grind = false,
-): BuildResult {
+): Promise<BuildResult> {
   const finishBy = finishByOf(opts);
   const route = needs.route;
   const last = route.length - 1;
@@ -711,6 +734,130 @@ export function buildWith(
       return !item || scoreOf(sphere) >= item.score ? sphere : coinFits;
     };
 
+    /**
+     * The step's stat work in one small solve: how far to level, how many of each item and which
+     * spheres, for the most useful points (as `value` counts them) within the chapter's ABS, the
+     * gilda left and the step's spheres, then the least cost (SP priced as the greedy prices it).
+     * Applied in the order the simulator takes them: levels, then spheres, then items. False when
+     * it finds nothing worth doing.
+     */
+    const solveStep = async () => {
+      const want = shortfall() ?? short(floor());
+      const target = Object.fromEntries(
+        STAT_KEYS.map((k) => [k, want ? want[k] : Math.max(0, caps[at][k] - state.stats[k])]),
+      ) as Stats;
+      if (statSum(target) <= 0) return false;
+      const w = weapon();
+      // Levels: the ABS, SP and Attack of each level the weapon could reach in this step.
+      const levels: { level: number; abs: number; sp: number; at: number }[] = [
+        { level: state.level, abs: 0, sp: 0, at: 0 },
+      ];
+      for (let s = state, abs = 0; s.level < levelCap();) {
+        abs += absForNextLevel(w.baseAbs, s.level);
+        if (abs > absLeft + 1e-9) break;
+        s = levelUp(s, w, allyBonus(w, opts.spBonus));
+        levels.push({
+          level: s.level,
+          abs,
+          sp: s.sp - state.sp,
+          at: s.stats.at - state.stats.at,
+        });
+      }
+      const itemPool = items().filter((it) => it.price <= gildaLeft());
+      const sphereRoom = stepCap() - spheresInStep;
+      const spheres =
+        sphereRoom > 0
+          ? cat.spheres
+              .filter((o) => o.made <= c && !o.aux.abilities.length)
+              .map((o) => ({ o, p: spherePick(o) }))
+              .filter(
+                ({ p }) => p.abs <= absLeft + 1e-9 && p.gilda <= gildaLeft() && value(p.gains) > 0,
+              )
+              .sort((x, y) => scoreOf(y.p) - scoreOf(x.p))
+              .slice(0, 40)
+          : [];
+      const sp = spPrice() * (spScarce() || routeScarce() ? SCARCE_SP : 1);
+      const big = 1e5;
+      const objective = new Map<string, number>();
+      const rows: LpRow[] = [];
+      const integers: string[] = [];
+      const upper = new Map<string, number>();
+      const one = new Map<string, number>();
+      const spRow = new Map<string, number>();
+      const absRow = new Map<string, number>();
+      const gildaRow = new Map<string, number>();
+      const sphereRow = new Map<string, number>();
+      const statRows = new Map(STAT_KEYS.map((k) => [k, new Map<string, number>()]));
+      levels.forEach((l, i) => {
+        const v = `z${i}`;
+        integers.push(v);
+        upper.set(v, 1);
+        one.set(v, 1);
+        spRow.set(v, -l.sp);
+        absRow.set(v, l.abs);
+        objective.set(v, l.abs);
+        if (l.at) statRows.get("at")!.set(v, -l.at);
+      });
+      itemPool.forEach((it, i) => {
+        const v = `n${i}`;
+        integers.push(v);
+        spRow.set(v, 1);
+        gildaRow.set(v, it.price);
+        objective.set(v, it.price * lambda + sp);
+        for (const k of STAT_KEYS) if (it.gains[k]) statRows.get(k)!.set(v, -it.gains[k]!);
+      });
+      spheres.forEach(({ p }, i) => {
+        const v = `s${i}`;
+        integers.push(v);
+        spRow.set(v, p.sp);
+        absRow.set(v, p.abs);
+        gildaRow.set(v, p.gilda);
+        sphereRow.set(v, 1);
+        objective.set(v, p.abs + p.gilda * lambda + p.sp * sp);
+        for (const k of STAT_KEYS) if (p.gains[k]) statRows.get(k)!.set(v, -p.gains[k]!);
+      });
+      for (const k of STAT_KEYS) {
+        if (target[k] <= 0) continue;
+        const v = `u_${k}`;
+        upper.set(v, target[k]);
+        // The next requirement (or the goal) at any cost; a floor's or the room's points at a price.
+        objective.set(v, shortfall() ? -big : -POINT_PRICE);
+        statRows.get(k)!.set(v, 1);
+        rows.push({ name: `stat_${k}`, coeffs: statRows.get(k)!, max: 0 });
+      }
+      rows.push({ name: "one", coeffs: one, min: 1, max: 1 });
+      rows.push({ name: "sp", coeffs: spRow, max: state.sp });
+      if (Number.isFinite(absLeft)) rows.push({ name: "abs", coeffs: absRow, max: absLeft });
+      if (Number.isFinite(gildaLeft()))
+        rows.push({ name: "gilda", coeffs: gildaRow, max: gildaLeft() });
+      if (Number.isFinite(sphereRoom))
+        rows.push({ name: "spheres", coeffs: sphereRow, max: sphereRoom });
+      const sol = await solveLp(
+        { objective, rows, integers, upper },
+        { timeLimitSec: 5, mipGap: 0 },
+      );
+      if (sol.status !== "optimal" && sol.status !== "timedout") return false;
+      const val = (v: string) => Math.round(sol.values.get(v) ?? 0);
+      const before = statSum(state.stats) + state.level;
+      // Levels first: the simulator levels a stage before its synths.
+      const to = levels.find((_, i) => val(`z${i}`) === 1)?.level ?? state.level;
+      while (state.level < to && levelOnce());
+      // Spheres (made again for the weapon's Attack now), then items.
+      spheres.forEach(({ o }, i) => {
+        for (let n = val(`s${i}`); n > 0; n--) {
+          const p = spherePick(o);
+          if (fits(p) && value(p.gains) > 0) apply(p);
+        }
+      });
+      itemPool.forEach((it, i) => {
+        const n = Math.min(val(`n${i}`), state.sp);
+        if (n <= 0) return;
+        const p = itemPick(it, n);
+        if (fits(p)) apply(p);
+      });
+      return statSum(state.stats) + state.level > before;
+    };
+
     for (let guard = 0; guard < 10000; guard++) {
       if (done()) {
         finished = c;
@@ -734,22 +881,26 @@ export function buildWith(
       // Rule A: a chapter before the last stops once its floor is met and no build-up
       // whose kills are met waits for stats.
       if (floor() && floorMet() && !buildUpPending()) break;
-      // The best synth for its cost.
-      let best: Pick | undefined;
-      let score = 0;
-      const item = bestItem();
-      if (item) [best, score] = [item.pick, item.score];
-      if (spheresInStep < stepCap())
-        for (const o of cat.spheres) {
-          if (o.made > c || o.aux.abilities.length) continue;
-          const p = spherePick(o);
-          if (!fits(p)) continue;
-          const sc = scoreOf(p);
-          if (sc > score) [best, score] = [p, sc];
+      if (opts.builder === "solve") {
+        if (await solveStep()) continue;
+      } else {
+        // The best synth for its cost.
+        let best: Pick | undefined;
+        let score = 0;
+        const item = bestItem();
+        if (item) [best, score] = [item.pick, item.score];
+        if (spheresInStep < stepCap())
+          for (const o of cat.spheres) {
+            if (o.made > c || o.aux.abilities.length) continue;
+            const p = spherePick(o);
+            if (!fits(p)) continue;
+            const sc = scoreOf(p);
+            if (sc > score) [best, score] = [p, sc];
+          }
+        if (best && score > 0) {
+          apply(best);
+          continue;
         }
-      if (best && score > 0) {
-        apply(best);
-        continue;
       }
       // Nothing to synth: level for SP (and Attack), as long as the weapon still has room.
       const room = STAT_KEYS.some((k) => state.stats[k] < caps[at][k]);
@@ -772,6 +923,7 @@ export function buildWith(
     gilda: 0,
   });
   return {
+    builder: opts.builder ?? "greedy",
     rule,
     level,
     steps,
@@ -805,17 +957,17 @@ export async function buildGreedy(
   const finishBy = finishByOf(opts);
   const ok = (r: BuildResult) => r.finished !== undefined && r.finished <= finishBy;
   if (rule === "A") {
-    const r = buildWith(needs, cat, opts, rule);
-    return { ...(ok(r) ? r : buildWith(needs, cat, opts, rule, undefined, true)), needs };
+    const r = await buildWith(needs, cat, opts, rule);
+    return { ...(ok(r) ? r : await buildWith(needs, cat, opts, rule, undefined, true)), needs };
   }
   const top = 1;
   let lo = 0;
   let hi = 100;
-  let best = buildWith(needs, cat, opts, rule, top);
-  if (!ok(best)) return { ...buildWith(needs, cat, opts, rule, top, true), needs };
+  let best = await buildWith(needs, cat, opts, rule, top);
+  if (!ok(best)) return { ...(await buildWith(needs, cat, opts, rule, top, true)), needs };
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);
-    const r = buildWith(needs, cat, opts, rule, (top * mid) / 100);
+    const r = await buildWith(needs, cat, opts, rule, (top * mid) / 100);
     if (ok(r)) [hi, best] = [mid, r];
     else lo = mid;
   }
