@@ -177,3 +177,21 @@ describe("small-solve builder", () => {
     300_000,
   );
 });
+
+describe("small-solve builder, late start", () => {
+  it("places the abilities still due on Sword of Zeus from chapter 7, not a level each on Island King", async () => {
+    const r = await buildGreedy(
+      {
+        builder: "solve",
+        route: ROUTE,
+        wanted: WANTED,
+        spBonus: 1,
+        start: { chapter: 7, weaponId: "sword-of-zeus" },
+      },
+      "C",
+    );
+    expect(r.errors).toEqual([]);
+    expect(r.finished).toBe(7);
+    expect(r.spent.reduce((n, x) => n + x.abs, 0)).toBeLessThan(50_000);
+  }, 300_000);
+});

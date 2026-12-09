@@ -156,6 +156,12 @@ export const BUILDERS: Record<Builder, string> = {
 export interface BuildOptions {
   /** By default `greedy`. */
   builder?: Builder;
+  /**
+   * The small solve only: the abilities due go in before a build-up, the solve keeping their SP
+   * back. Better when many are still to place on a late start (Island King from Sword of Zeus in
+   * chapter 7), worse otherwise: `buildGreedy` makes both and keeps the cheaper.
+   */
+  abilitiesFirst?: boolean;
   route: string[];
   wanted: readonly AbilityId[];
   spBonus: number;
@@ -699,6 +705,18 @@ export async function buildWith(
         )
         .sort((a, b) => Number(!FIRST.includes(a)) - Number(!FIRST.includes(b)));
 
+    /** The least SP the ability's sphere or coin takes (made by chapter `c`). */
+    const abilitySp = (a: AbilityId) => {
+      const src = ABILITY_SOURCES[a]!;
+      const coinName = src.coin ?? (startChapter >= 8 ? coinFor(a)?.name : undefined);
+      const coin = coinName ? synthSourceByName.get(coinName) : undefined;
+      if (coin && (coin.fromChapter ?? 99) <= c && coin.price !== undefined) return 1;
+      const sp = cat.spheres
+        .filter((o) => o.template.weaponId === src.sphere && o.made <= c && o.aux.level >= 5)
+        .map((o) => o.aux.level);
+      return sp.length ? Math.min(...sp) : 0;
+    };
+
     /** The ability's sphere (or coin) that can go in now, if any. */
     const abilityPick = (a: AbilityId): Pick | undefined => {
       const src = ABILITY_SOURCES[a]!;
@@ -826,7 +844,12 @@ export async function buildWith(
         rows.push({ name: `stat_${k}`, coeffs: statRows.get(k)!, max: 0 });
       }
       rows.push({ name: "one", coeffs: one, min: 1, max: 1 });
-      rows.push({ name: "sp", coeffs: spRow, max: state.sp });
+      // The SP the abilities due now take (their cheapest source each) is kept back for them: the
+      // solve's levels pay for it, rather than a level of its own for each ability later.
+      const reserve = opts.abilitiesFirst
+        ? abilitiesDue().reduce((n, a) => n + abilitySp(a), 0)
+        : 0;
+      rows.push({ name: "sp", coeffs: spRow, max: state.sp - reserve });
       if (Number.isFinite(absLeft)) rows.push({ name: "abs", coeffs: absRow, max: absLeft });
       if (Number.isFinite(gildaLeft()))
         rows.push({ name: "gilda", coeffs: gildaRow, max: gildaLeft() });
@@ -863,7 +886,10 @@ export async function buildWith(
         finished = c;
         break;
       }
-      if (tryBuildUp()) continue;
+      // Abilities first: the small solve keeps SP back for the abilities due, and they go in
+      // before the build-up.
+      const solving = !!opts.abilitiesFirst;
+      if (!solving && tryBuildUp()) continue;
       // Abilities first, levelling for their SP where needed.
       let placed = false;
       for (const a of abilitiesDue()) {
@@ -878,6 +904,7 @@ export async function buildWith(
         }
       }
       if (placed) continue;
+      if (solving && tryBuildUp()) continue;
       // Rule A: a chapter before the last stops once its floor is met and no build-up
       // whose kills are met waits for stats.
       if (floor() && floorMet() && !buildUpPending()) break;
@@ -950,6 +977,26 @@ export async function buildGreedy(
   opts: BuildOptions,
   rule: Rule = "C",
 ): Promise<BuildResult & { needs: Needs }> {
+  if (opts.builder !== "solve" || opts.abilitiesFirst !== undefined) return buildOne(opts, rule);
+  // The small solve both ways (abilities before build-ups or not): the one that finishes for less.
+  const runs = await Promise.all(
+    [false, true].map((f) => buildOne({ ...opts, abilitiesFirst: f }, rule)),
+  );
+  const finishBy = finishByOf(opts);
+  const key = (r: BuildResult) => [
+    r.finished !== undefined && r.finished <= finishBy ? 0 : 1,
+    r.errors.length ? 1 : 0,
+    r.grind.abs + r.grind.gilda,
+    r.spent.reduce((n, x) => n + x.abs, 0),
+  ];
+  const lex = (x: number[], y: number[]) => {
+    const i = x.findIndex((v, n) => v !== y[n]);
+    return i < 0 ? 0 : x[i] - y[i];
+  };
+  return runs.sort((a, b) => lex(key(a), key(b)))[0];
+}
+
+async function buildOne(opts: BuildOptions, rule: Rule): Promise<BuildResult & { needs: Needs }> {
   const needs = routeNeeds(opts.route, opts.wanted, {
     startChapter: opts.start?.chapter ?? opts.startChapter,
   });
