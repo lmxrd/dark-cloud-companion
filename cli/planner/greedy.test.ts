@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { STAT_KEYS } from "@/lib/schemas";
 import { getWeapon } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
-import { buildGreedy, buildUpFloor, chapterFloor, sphereCap, type Rule } from "./greedy.ts";
+import {
+  buildGreedy,
+  buildUpFloor,
+  chapterFloor,
+  dueChapters,
+  sphereCap,
+  type Rule,
+} from "./greedy.ts";
+import { routeNeeds } from "./needs.ts";
 
 const ROUTE = [
   "long-sword",
@@ -57,16 +65,20 @@ describe("greedy builder, rule C", () => {
 });
 
 describe("greedy builder, the other rules", () => {
+  it("spreads the build-ups without kills over the chapters before the next kills", () => {
+    // Broad Sword to Ruler's Sword over chapters 2–5, by the stats each needs against the pay.
+    expect(dueChapters(routeNeeds(ROUTE, []), 2)).toEqual([2, 3, 4, 5, 5, 6, 7, 7]);
+  });
+
   it.each<Rule>(["D", "A-held", "A-final", "B"])(
-    "rule %s builds a valid Island King plan by chapter 7 without grinding",
+    "rule %s builds a valid Island King plan by chapter 7, never spending more than a chapter pays",
     async (rule) => {
       const r = await buildGreedy({ route: ROUTE, wanted: WANTED, spBonus: 1 }, rule);
       expect(r.errors).toEqual([]);
       expect(r.finished).toBeLessThanOrEqual(7);
-      let abs = 0;
       for (let c = 2; c <= 7; c++) {
-        abs += r.spent[c].abs;
-        expect(abs).toBeLessThanOrEqual(storyTotals.abs[c] + 1e-6);
+        const pay = c === 2 ? storyTotals.abs[2] : storyTotals.abs[c] - storyTotals.abs[c - 1];
+        expect(r.spent[c].abs).toBeLessThanOrEqual(pay + 1e-6);
       }
     },
     300_000,

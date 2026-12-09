@@ -41,7 +41,7 @@ import {
   type SynthUse,
 } from "@/lib/planner/types";
 import { everydayItemDates, killChapter, type ItemDate } from "./dates.ts";
-import { routeNeeds, type Needs } from "./needs.ts";
+import { routeNeeds, statTotal, type Needs } from "./needs.ts";
 
 /**
  * The side weapon whose sphere brings each wanted ability, and the coin that may stand in for it
@@ -61,7 +61,7 @@ export const ABILITY_SOURCES: Partial<Record<AbilityId, { sphere: string; coin?:
 /**
  * How a plan spreads its work over the chapters (decided 2026-12-09, `.local/plan.md`). C and D cap
  * every chapter's ABS (the smallest cap that finishes is searched for); A and B spend in a chapter
- * only what their floor (and a build-up whose kills are met) asks, within what the story has paid.
+ * only what their floor and a build-up due then (`dueChapters`) ask, never more than it pays.
  */
 export type Rule = "C" | "D" | "A-held" | "A-final" | "B";
 export const RULES: Record<Rule, string> = {
@@ -77,6 +77,43 @@ export const chapterFloor = (c: number) =>
   c <= 2 ? 0.1 : c >= 6 ? 0.8 : 0.1 + (0.7 * (c - 2)) / 4;
 /** Rule B's floor for route weapon `i` of `n`: 10% on the first rising to 100% on the last. */
 export const buildUpFloor = (i: number, n: number) => 0.1 + (0.9 * i) / Math.max(1, n - 1);
+
+/**
+ * The chapter each route weapon's build-up is due under rules A and B (index = route position; the
+ * first weapon's is its own). A build-up that needs kills is due when they are met. The build-ups
+ * between two such (for Island King: Broad Sword to Ruler's Sword, before Cross Heinder's kills in
+ * chapter 6) are spread over the chapters before the next one's kills: each is due in the first of
+ * them whose pay so far covers its share of the stats those build-ups need (`least`).
+ */
+export function dueChapters(needs: Needs, startChapter: number): number[] {
+  const pay = chapterPay(startChapter);
+  const ws = needs.weapons;
+  const due = ws.map((w) => w.from);
+  for (let i = 1; i < ws.length;) {
+    // A run of build-ups held from the same chapter, up to the next that waits for later kills.
+    let j = i;
+    while (j + 1 < ws.length && ws[j + 1].from === ws[i].from) j++;
+    const first = ws[i].from;
+    const last = j + 1 < ws.length ? ws[j + 1].from - 1 : first;
+    const weights = ws.slice(i, j + 1).map((_, n) => statTotal(ws[i - 1 + n].least));
+    const total = weights.reduce((a, b) => a + b, 0) || 1;
+    const window = pay.slice(first, last + 1);
+    const paid = window.reduce((a, b) => a + b, 0) || 1;
+    let need = 0;
+    for (let n = 0; n <= j - i; n++) {
+      need += weights[n] / total;
+      let sum = 0;
+      let c = first;
+      for (; c < last; c++) {
+        sum += pay[c] / paid;
+        if (sum >= need - 1e-9) break;
+      }
+      due[i + n] = c;
+    }
+    i = j + 1;
+  }
+  return due;
+}
 
 /** Abilities placed first: they pay for the rest. */
 const FIRST: AbilityId[] = ["abs-up", "wealth"];
@@ -231,6 +268,7 @@ export function buildWith(
   const route = needs.route;
   const last = route.length - 1;
   const caps = usefulCaps(needs);
+  const due = searched(rule) ? undefined : dueChapters(needs, startChapter);
   const pay = chapterPay(startChapter);
   const acquire = acquisitionOptions(route[0])
     .filter((a) => a.kind !== "have")
@@ -266,7 +304,8 @@ export function buildWith(
     const unspent = storyTotals.abs[c] - spent.reduce((n, x) => n + x.abs, 0);
     let absLeft = Math.min(
       unspent,
-      rule === "C" ? level! * pay[c] : rule === "D" ? level! * ABS_PER_FLOOR[c] : Infinity,
+      // A and B: never more than the chapter pays itself.
+      rule === "C" ? level! * pay[c] : rule === "D" ? level! * ABS_PER_FLOOR[c] : pay[c],
     );
     const heldMax = { ...getWeapon(route[at]).maxStats };
     let step: Step | undefined;
@@ -329,9 +368,11 @@ export function buildWith(
     /** What the next build-up (on the last weapon, the goal) still needs (undefined: nothing). */
     const shortfall = () => short(nextReq());
     /** A build-up whose kills are met and which the weapon is not ready for yet. */
+    /** The next build-up can happen in this chapter: its kills are met (and, under A and B, it is due). */
+    const buildUpOpen = () =>
+      at < last && killChapter(route[at + 1]) <= c && (!due || due[at + 1] <= c);
     const buildUpPending = () =>
-      at < last &&
-      killChapter(route[at + 1]) <= c &&
+      buildUpOpen() &&
       !canBuildUp(
         state,
         weapon(),
@@ -522,7 +563,7 @@ export function buildWith(
     };
     /** Builds up when ready; under rule B only once the floor is met, unless `soft`. */
     const tryBuildUp = (soft = false) => {
-      if (at >= last || killChapter(route[at + 1]) > c) return false;
+      if (!buildUpOpen()) return false;
       const target = getWeapon(route[at + 1]);
       if (!canBuildUp(state, weapon(), target, new Set(target.requiresKills))) return false;
       if (rule === "B" && !soft && !floorMet()) return false;
