@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "cli": "vite-node --config vitest.config.ts scripts/cli/main.ts",
     "plans": "vite-node --config vitest.config.ts scripts/planner/predefined.ts",
     "plans:retouch": "vite-node --config vitest.config.ts scripts/planner/retouch.ts",
     "plans:compare": "vite-node --config vitest.config.ts scripts/planner/compare-plans.ts",
@@ -57,6 +58,8 @@
     "@lhci/cli": "^0.16.1",
     "@libsql/client": "^0.18.0",
     "@playwright/test": "^1.65.2",
+    "@std/cli": "jsr:^1.0.32",
+    "@stdx/cli": "jsr:^0.1.2",
     "@types/node": "^26.6.11",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
