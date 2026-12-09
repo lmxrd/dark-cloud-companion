@@ -143,6 +143,21 @@ const POINTS_PER_SP = 2;
  * the solver's plans do (+7: the most points banked but levels 5–7 are dear; +3: too little SP).
  */
 const LEVEL_CAP = 4;
+/**
+ * How much more a point beyond the requirement is worth in chapter 2 than in the last chapter.
+ * Tried on Island King (2026-12-09): 0.5 made A cheaper too (44,192 → 43,896 ABS).
+ */
+const EARLY_ROOM = 0.5;
+/**
+ * The early bonus in choosing between plans (`planScore`), in ABS: per stat point at the end of
+ * chapters 2 to 6, and per chapter a wanted ability arrives early. Tried on Island King: 2 and 400
+ * made A stronger in every chapter, Poison a chapter earlier, for 448 ABS more (1 and 200: no
+ * change).
+ */
+const EARLY_POINT = 2;
+const EARLY_ABILITY = 400;
+/** Shares above C's least share tried for the early bonus, in percent. */
+const SHARE_STEPS = [2, 5, 10];
 /** Most points a stat may be short of a build-up's requirement for items to go straight on. */
 const LOOSE_POINTS = 2;
 const LAST_LEVEL_CAP = 15;
@@ -183,6 +198,12 @@ export interface BuildOptions {
   solveAbilities?: boolean;
   /** The small solve only: SP on the last weapon is not charged for. */
   lastSpFree?: boolean;
+  /**
+   * The small solve only: on the last weapon, one sphere per solve, the next filled for what is
+   * still missing (a solve otherwise fills every sphere it picks for the same shortfall). On Island
+   * King (2026-12-09): C 44,984 → 43,712 ABS, A 44,344 → 44,528; `buildPlan` makes both.
+   */
+  oneSphereLast?: boolean;
   route: string[];
   wanted: readonly AbilityId[];
   spBonus: number;
@@ -287,7 +308,6 @@ export async function catalogue(spBonus: number, wanted: readonly AbilityId[]): 
     // Side weapons levelled and left empty: the builder fills each for what the weapon needs.
     shells: true,
   });
-  const abilityWeapons = new Set(Object.values(ABILITY_SOURCES).map((s) => s!.sphere));
   const spheres = templates
     .filter(
       (t) =>
@@ -295,12 +315,8 @@ export async function catalogue(spBonus: number, wanted: readonly AbilityId[]): 
         !t.recipe.stages.some((s) =>
           s.synths.some((u) => u.kind === "item" && u.name === ATTACK_ITEM),
         ) &&
-        // A stat sphere brings no ability; an ability comes only from its own side weapon. (Tried on
-        // Island King, 2026-12-09: any side weapon with wanted abilities, such as Poison Wrench,
-        // A 42,488 → 44,192 ABS. Battle Wrench, once left out, is in: C 44,104 → 43,808.)
-        ((t.abilities ?? []).length === 0
-          ? true
-          : abilityWeapons.has(t.weaponId) && (t.abilities ?? []).every((a) => wanted.includes(a))),
+        // Any side weapon whose abilities are all wanted: it brings them with its stats.
+        (t.abilities ?? []).every((a) => wanted.includes(a)),
     )
     .map((template) => {
       const chain = [...new Set(template.recipe.stages.map((s) => s.weaponId))];
@@ -599,6 +615,9 @@ export async function buildWith(
      * The side weapon filled, an SP at a time, with the item that adds most to what the weapon
      * needs (never an item for Attack alone), within the gilda left.
      */
+    /** A point beyond the requirement: worth more the earlier the chapter (a bonus, not a cost). */
+    const roomPrice = () =>
+      POINT_PRICE * (1 + EARLY_ROOM * Math.max(0, (finishBy - c) / Math.max(1, finishBy - 2)));
     /** Points `gains` adds toward what survives to the goal (whatever the next requirement). */
     const roomValue = (gains: Partial<Stats>) =>
       STAT_KEYS.reduce(
@@ -639,11 +658,6 @@ export async function buildWith(
       }
       return { aux, gilda, counts };
     };
-    /**
-     * A sphere for stats: one bringing no ability, or in `clean` also an ability weapon (its
-     * abilities are wanted ones), so that a kind already made can be made again.
-     */
-    const statSphere = (o: SphereOption) => !o.aux.abilities.length || opts.spheres === "clean";
     const spherePick = (o: SphereOption): Pick => {
       const filled = fill(o, gildaLeft() - o.template.gilda);
       const lastStage = o.template.recipe.stages.at(-1)!;
@@ -897,7 +911,7 @@ export async function buildWith(
       const spheres =
         sphereRoom > 0
           ? cat.spheres
-              .filter((o) => o.made <= c && statSphere(o))
+              .filter((o) => o.made <= c)
               .map((o) => ({ o, p: spherePick(o) }))
               .filter(
                 ({ p }) => p.abs <= absLeft + 1e-9 && p.gilda <= gildaLeft() && value(p.gains) > 0,
@@ -978,7 +992,7 @@ export async function buildWith(
         if (room[k] > 0) {
           const v = `r_${k}`;
           upper.set(v, room[k]);
-          objective.set(v, -POINT_PRICE);
+          objective.set(v, -roomPrice());
           statRows.get(k)!.set(v, 1);
         }
         rows.push({ name: `stat_${k}`, coeffs: statRows.get(k)!, max: 0 });
@@ -1033,12 +1047,21 @@ export async function buildWith(
           : picks[i];
         if (p && fits(p)) apply(p);
       });
+      // On the last weapon with `oneSphereLast`: one sphere, and the next solve fills the others
+      // for what is still missing.
+      let oneDone = false;
+      const oneAtATime = !!opts.oneSphereLast && at === last;
       spheres.forEach(({ o }, i) => {
         for (let n = val(`s${i}`); n > 0; n--) {
+          if (oneAtATime && oneDone) return;
           const p = spherePick(o);
-          if (fits(p) && value(p.gains) > 0) apply(p);
+          if (fits(p) && value(p.gains) > 0) {
+            apply(p);
+            oneDone = true;
+          }
         }
       });
+      if (oneAtATime && oneDone) return true;
       itemPool.forEach((it, i) => {
         const n = Math.min(val(`n${i}`), state.sp);
         if (n <= 0) return;
@@ -1132,7 +1155,9 @@ export async function buildPlan(
     { abilitiesFirst: false },
     { abilitiesFirst: true },
     { abilitiesFirst: false, solveAbilities: true },
-  ].flatMap((v) => [false, true].map((lastSpFree) => ({ ...v, lastSpFree })));
+  ]
+    .flatMap((v) => [false, true].map((lastSpFree) => ({ ...v, lastSpFree })))
+    .flatMap((v) => [false, true].map((oneSphereLast) => ({ ...v, oneSphereLast })));
   const runs = [];
   for (const v of variants) runs.push(await buildOne({ ...opts, ...v }, rule));
   const finishBy = finishByOf(opts);
@@ -1141,7 +1166,7 @@ export async function buildPlan(
     r.errors.length ? 1 : 0,
     r.grind.abs + r.grind.gilda,
     opts.spheres === "clean" ? sideKinds(r) : 0,
-    r.spent.reduce((n, x) => n + x.abs, 0),
+    planScore(r, opts.wanted),
   ];
   const lex = (x: number[], y: number[]) => {
     const i = x.findIndex((v, n) => v !== y[n]);
@@ -1172,7 +1197,31 @@ async function buildOne(opts: BuildOptions, rule: Rule): Promise<BuildResult & {
     if (ok(r)) [hi, best] = [mid, r];
     else lo = mid;
   }
+  // A little more than the least share can make the weapon stronger earlier: kept when its
+  // early bonus is worth more than the ABS it costs (`planScore`).
+  for (const more of SHARE_STEPS) {
+    if (hi + more > 100) break;
+    const r = await buildWith(needs, cat, opts, rule, (top * (hi + more)) / 100);
+    if (ok(r) && planScore(r, opts.wanted) < planScore(best, opts.wanted)) best = r;
+  }
   return { ...best, needs };
+}
+
+/**
+ * What a plan costs, less a bonus for being strong early (2026-12-09, asked for as a bonus, not a
+ * penalty): `EARLY_POINT` ABS for each stat point held at the end of chapters 2 to 6, and
+ * `EARLY_ABILITY` ABS for each chapter a wanted ability arrives before the last.
+ */
+export function planScore(r: BuildResult, wanted: readonly AbilityId[]): number {
+  const abs = r.spent.reduce((n, x) => n + x.abs, 0);
+  let bonus = 0;
+  for (const e of r.ends) if (e.chapter <= 6) bonus += EARLY_POINT * statSum(e.state.stats);
+  const last = r.ends.at(-1)?.chapter ?? 7;
+  for (const a of wanted) {
+    const first = r.ends.find((e) => e.state.abilities.includes(a))?.chapter;
+    if (first !== undefined) bonus += EARLY_ABILITY * Math.max(0, last - first);
+  }
+  return abs - bonus;
 }
 
 /** The kinds of side weapon a plan's spheres are made from. */
