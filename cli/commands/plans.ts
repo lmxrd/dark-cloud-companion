@@ -1,7 +1,7 @@
 // `georama plans`: the built-in plans (scripts/planner/plans.config.ts).
 import { defineCommand } from "@stdx/cli";
-import { expandPlans, parsePlansConfig } from "../../planner/plans-config.ts";
-import { plansConfig } from "../../planner/plans.config.ts";
+import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
+import { plansConfig } from "../../scripts/planner/plans.config.ts";
 
 const list = defineCommand({
   name: "list",
