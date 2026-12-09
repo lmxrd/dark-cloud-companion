@@ -2,6 +2,7 @@
 import { names } from "@/lib/gamedata";
 import { STAT_KEYS, type Stats } from "@/lib/schemas";
 import { statTotal, type Needs } from "./needs.ts";
+import { everydayItemDates, firstSphere, type SphereDate } from "./dates.ts";
 
 const weapon = (id: string) => names.weapons[id] ?? id;
 const ability = (id: string) => names.abilities[id] ?? id;
@@ -12,10 +13,30 @@ function table(head: string[], rows: (string | number)[][]): string {
   return [line(head), line(head.map(() => "---")), ...rows.map(line)].join("\n");
 }
 
+const STAT_NAME = Object.fromEntries(STAT_KEYS.map((k, i) => [k, STAT_HEAD[i]]));
+
+/** A sphere in a few words: "Bone Rapier +5 (ch. 2; 1024 ABS, 710 g)", with what it is built up from. */
+const sphere = (x?: SphereDate) =>
+  !x
+    ? "none by chapter 8"
+    : `${weapon(x.weaponId)} +${x.level}${x.chain.length > 1 ? ` from ${x.chain.slice(0, -1).map(weapon).join(" → ")}` : ""} (ch. ${x.affordable}; ${x.abs} ABS, ${x.gilda} g)`;
+
+/** Distinct side weapons the story pays for (as a sphere, alone) by the end of each chapter. */
+function spheresByChapter(spheres: SphereDate[]): (string | number)[][] {
+  return [2, 3, 4, 5, 6, 7, 8].map((c) => {
+    const by = spheres.filter((x) => x.affordable !== undefined && x.affordable <= c);
+    return [
+      c,
+      new Set(by.map((x) => x.weaponId)).size,
+      new Set(by.flatMap((x) => x.abilities)).size,
+    ];
+  });
+}
+
 const statRow = (s: Stats) => [...STAT_KEYS.map((k) => s[k]), statTotal(s)];
 
 /** The backward pass, as Markdown: the route, the stats each weapon needs, and the abilities. */
-export function needsReport(title: string, needs: Needs): string {
+export function needsReport(title: string, needs: Needs, spheres: SphereDate[]): string {
   const ws = needs.weapons;
   return [
     `# ${title}: what the route needs`,
@@ -65,20 +86,16 @@ export function needsReport(title: string, needs: Needs): string {
     "",
     "## Abilities",
     "",
-    "A route weapon that brings an ability carries it on; a sphere for one must go after the last route weapon that brings its opposite. Side weapons are those that can be bought or invented, earliest first (the first three).",
+    "A route weapon that brings an ability carries it on; a sphere for one must go after the last route weapon that brings its opposite. The earliest sphere is the side weapon carrying it that the story pays for first (its ABS and gilda alone, by the end of the chapter), then the one with the least ABS.",
     "",
     table(
-      ["Ability", "Brought by", "Cancelled by", "Sphere from", "Side weapons (ch., gilda)", "Coin"],
+      ["Ability", "Brought by", "Cancelled by", "Sphere from", "Earliest sphere", "Coin"],
       needs.abilities.map((a) => [
         ability(a.ability),
         a.broughtBy ? weapon(a.broughtBy) : "–",
         a.cancelledBy.map(weapon).join(", ") || "–",
         a.sphereFrom ? weapon(a.sphereFrom) : "not needed",
-        a.carriers
-          .filter((c) => c.chapter !== undefined)
-          .slice(0, 3)
-          .map((c) => `${weapon(c.weaponId)} (${c.chapter}, ${c.gilda})`)
-          .join("; ") || "none bought or invented",
+        sphere(firstSphere(spheres, (x) => x.abilities.includes(a.ability))),
         a.coin
           ? [
               a.coin.name,
@@ -90,6 +107,34 @@ export function needsReport(title: string, needs: Needs): string {
           : "–",
       ]),
     ),
+    "",
+    "## Earliest dates",
+    "",
+    "### Everyday items",
+    "",
+    "The items the plan synths (bought only). Power Crystal goes on the final weapon only.",
+    "",
+    table(
+      ["Item", "Adds", "Price", "Sold from ch."],
+      everydayItemDates().map((i) => [
+        i.name,
+        Object.entries(i.gains)
+          .map(([k, v]) => `${STAT_NAME[k]} +${v}`)
+          .join(", "),
+        i.price,
+        i.chapter,
+      ]),
+    ),
+    "",
+    "### The smallest sphere",
+    "",
+    `${sphere(firstSphere(spheres, (x) => x.weaponId === "true-battle-wrench" && x.level === 5))}: Battle Wrench +3 built up to True Battle Wrench +5. Battle Wrench +5 is never used as a sphere.`,
+    "",
+    "### Spheres by chapter",
+    "",
+    "Side weapons the story pays for as a sphere (each alone) by the end of each chapter, and the abilities they carry.",
+    "",
+    table(["Ch.", "Side weapons", "Abilities"], spheresByChapter(spheres)),
     "",
   ].join("\n");
 }

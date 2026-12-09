@@ -8,6 +8,7 @@ import { names } from "@/lib/gamedata";
 import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { routeNeeds, statTotal } from "../planner/needs.ts";
+import { sphereDates } from "../planner/dates.ts";
 import { needsReport } from "../planner/report.ts";
 
 /** The Balanced plans that follow a fixed route, by final weapon. */
@@ -24,7 +25,7 @@ export const plans = defineCommand({
   flags: {
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
   },
-  run({ args, flags, stdout }) {
+  async run({ args, flags, stdout }) {
     const spec = balanced().find((s) => s.targetId === args.weapon);
     if (!spec)
       throw new UsageError(
@@ -36,7 +37,7 @@ export const plans = defineCommand({
     const title = `${names.weapons[spec.targetId] ?? spec.targetId} (Balanced)`;
     mkdirSync(flags.out, { recursive: true });
     const file = join(flags.out, `${spec.targetId}-needs.md`);
-    writeFileSync(file, needsReport(title, needs));
+    writeFileSync(file, needsReport(title, needs, await sphereDates(spec.spBonus)));
     for (const w of needs.weapons)
       stdout(
         `${(names.weapons[w.weaponId] ?? w.weaponId).padEnd(16)} from ch. ${w.from}   at least ${statTotal(w.least)} stat points, room for ${statTotal(w.room)} more`,

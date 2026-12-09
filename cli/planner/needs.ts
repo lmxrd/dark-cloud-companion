@@ -7,15 +7,8 @@
 // when they can first be had, and its coin.
 import { addAbilities, buildUpRequirements, OPPOSITES } from "@/lib/weapons/mechanics";
 import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
-import {
-  acquisitionOptions,
-  coinChapter,
-  coinFor,
-  getWeapon,
-  weaponData,
-} from "@/lib/planner/sources";
-import { enemyChapter } from "@/lib/planner/timeline";
-import { acquireChapter, acquireGilda } from "@/lib/planner/types";
+import { coinChapter, coinFor, getWeapon, weaponData } from "@/lib/planner/sources";
+import { killChapter, weaponDates, type WeaponWay } from "./dates.ts";
 
 /** One weapon of the route, as the backward pass sees it. */
 export interface WeaponNeeds {
@@ -41,9 +34,9 @@ export interface WeaponNeeds {
 /** A side weapon whose sphere carries an ability, and how early it can be had. */
 export interface AbilityCarrier {
   weaponId: string;
-  /** The first chapter it can be bought or invented (undefined: only by building up or found). */
+  /** The first chapter it can be had (bought, invented or built up); undefined: only found. */
   chapter?: number;
-  gilda?: number;
+  way?: WeaponWay;
 }
 
 /** One wanted ability, as the backward pass sees it. */
@@ -71,21 +64,10 @@ export interface Needs {
   leastTotal: number;
 }
 
+const gildaOf = (way?: WeaponWay) => (way && way.kind !== "buildUp" ? way.gilda : 0);
 const sum = (s: Stats) => STAT_KEYS.reduce((n, k) => n + s[k], 0);
 const each = (f: (k: (typeof STAT_KEYS)[number]) => number) =>
   Object.fromEntries(STAT_KEYS.map((k) => [k, f(k)])) as Stats;
-
-/** The chapter a weapon's build-up can happen in: when its last kill-requirement enemy appears. */
-export const killChapter = (weaponId: string): number =>
-  Math.max(1, ...getWeapon(weaponId).requiresKills.map((e) => enemyChapter.get(e) ?? 8));
-
-/** The first chapter a weapon can be bought or invented, with its price then. */
-function firstAcquire(weaponId: string): { chapter: number; gilda: number } | undefined {
-  const best = acquisitionOptions(weaponId).sort(
-    (a, b) => acquireChapter(a) - acquireChapter(b) || acquireGilda(a) - acquireGilda(b),
-  )[0];
-  return best && { chapter: acquireChapter(best), gilda: acquireGilda(best) };
-}
 
 /** A coin's sources: the shop, and Spheda where it gives the coin before any shop sells it. */
 function coinNeeds(ability: AbilityId, coin: NonNullable<ReturnType<typeof coinFor>>) {
@@ -123,7 +105,7 @@ export function routeNeeds(
     const arrives = { ...w.baseStats };
     const from =
       i === 0
-        ? Math.max(startChapter, firstAcquire(id)?.chapter ?? startChapter)
+        ? Math.max(startChapter, weaponDates().get(id)?.chapter ?? startChapter)
         : Math.max(startChapter, killChapter(id));
     return {
       weaponId: id,
@@ -160,10 +142,16 @@ export function routeNeeds(
     const carriers = weaponData.weapons
       .filter((w) => w.abilities.includes(ability) && !route.includes(w.id))
       .map((w) => {
-        const a = firstAcquire(w.id);
-        return { weaponId: w.id, ...(a ? { chapter: a.chapter, gilda: a.gilda } : {}) };
+        const d = weaponDates().get(w.id);
+        return { weaponId: w.id, ...(d ? { chapter: d.chapter, way: d.way } : {}) };
       })
-      .sort((a, b) => (a.chapter ?? 99) - (b.chapter ?? 99) || (a.gilda ?? 0) - (b.gilda ?? 0));
+      // Earliest first; on a tie, bought before built up, then the cheaper.
+      .sort(
+        (a, b) =>
+          (a.chapter ?? 99) - (b.chapter ?? 99) ||
+          Number(a.way?.kind === "buildUp") - Number(b.way?.kind === "buildUp") ||
+          gildaOf(a.way) - gildaOf(b.way),
+      );
     const coin = coinFor(ability);
     return {
       ability,

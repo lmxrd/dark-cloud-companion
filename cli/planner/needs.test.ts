@@ -40,7 +40,9 @@ describe("what a route needs", () => {
     expect(by("abs-up").sphereFrom).toBeUndefined();
     expect(by("durable").broughtBy).toBe("cross-heinder");
     expect(by("poison").sphereFrom).toBe("long-sword");
-    expect(by("poison").carriers[0]).toMatchObject({ weaponId: "bone-rapier", chapter: 2 });
+    expect(by("poison").carriers).toContainEqual(
+      expect.objectContaining({ weaponId: "bone-rapier", chapter: 2 }),
+    );
   });
 
   it("puts a sphere after the last route weapon that brings the opposite", () => {
