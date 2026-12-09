@@ -162,6 +162,10 @@ export interface BuildOptions {
    * chapter 7), worse otherwise: `buildGreedy` makes both and keeps the cheaper.
    */
   abilitiesFirst?: boolean;
+  /** The small solve only: the abilities due are chosen in the solve with the stat work. */
+  solveAbilities?: boolean;
+  /** The small solve only: SP on the last weapon is not charged for. */
+  lastSpFree?: boolean;
   route: string[];
   wanted: readonly AbilityId[];
   spBonus: number;
@@ -717,6 +721,29 @@ export async function buildWith(
       return sp.length ? Math.min(...sp) : 0;
     };
 
+    /** Every sphere and coin that can bring the ability now (spheres made for the weapon now). */
+    const abilityPicks = (a: AbilityId): Pick[] => {
+      const src = ABILITY_SOURCES[a]!;
+      const out = cat.spheres
+        .filter((o) => o.template.weaponId === src.sphere && o.made <= c)
+        .map(spherePick)
+        .filter((p) => p.abilities.includes(a) && p.gilda <= gildaLeft());
+      const coinName = src.coin ?? (startChapter >= 8 ? coinFor(a)?.name : undefined);
+      const coin = coinName ? synthSourceByName.get(coinName) : undefined;
+      if (coin && (coin.fromChapter ?? 99) <= c && coin.price !== undefined)
+        out.push({
+          use: { kind: "item", name: coin.name, count: 1 },
+          sp: 1,
+          abs: 0,
+          gilda: coin.price,
+          gains: {},
+          abilities: [a],
+          sphere: false,
+          label: coin.name,
+        });
+      return out;
+    };
+
     /** The ability's sphere (or coin) that can go in now, if any. */
     const abilityPick = (a: AbilityId): Pick | undefined => {
       const src = ABILITY_SOURCES[a]!;
@@ -764,7 +791,13 @@ export async function buildWith(
       const target = Object.fromEntries(
         STAT_KEYS.map((k) => [k, want ? want[k] : Math.max(0, caps[at][k] - state.stats[k])]),
       ) as Stats;
-      if (statSum(target) <= 0) return false;
+      // The abilities due and the spheres and coins that can bring them now.
+      const dueNow = opts.solveAbilities
+        ? abilitiesDue()
+            .map((a) => ({ a, picks: abilityPicks(a) }))
+            .filter((d) => d.picks.length)
+        : [];
+      if (statSum(target) <= 0 && !dueNow.length) return false;
       const w = weapon();
       // Levels: the ABS, SP and Attack of each level the weapon could reach in this step.
       const levels: { level: number; abs: number; sp: number; at: number }[] = [
@@ -794,7 +827,12 @@ export async function buildWith(
               .sort((x, y) => scoreOf(y.p) - scoreOf(x.p))
               .slice(0, 40)
           : [];
-      const sp = spPrice() * (spScarce() || routeScarce() ? SCARCE_SP : 1);
+      // SP is charged as the greedy prices it (what later levels would cost), but on the last
+      // weapon with `lastSpFree`: no later weapon needs it, and the levels' ABS is in the solve.
+      const sp =
+        opts.lastSpFree && at === last
+          ? 0
+          : spPrice() * (spScarce() || routeScarce() ? SCARCE_SP : 1);
       const big = 1e5;
       const objective = new Map<string, number>();
       const rows: LpRow[] = [];
@@ -843,6 +881,25 @@ export async function buildWith(
         statRows.get(k)!.set(v, 1);
         rows.push({ name: `stat_${k}`, coeffs: statRows.get(k)!, max: 0 });
       }
+      // Each ability due from one of its sources at most, placed whenever the step can afford it
+      // (worth more than any stat point); its sphere's stats count with the rest.
+      dueNow.forEach(({ picks }, d) => {
+        const row = new Map<string, number>();
+        picks.forEach((p, i) => {
+          const v = `a${d}_${i}`;
+          integers.push(v);
+          upper.set(v, 1);
+          row.set(v, 1);
+          spRow.set(v, p.sp);
+          absRow.set(v, p.abs);
+          gildaRow.set(v, p.gilda);
+          if (p.sphere) sphereRow.set(v, 1);
+          objective.set(v, p.abs + p.gilda * lambda + p.sp * sp - big * 100);
+          for (const k of STAT_KEYS)
+            if (p.gains[k] && target[k] > 0) statRows.get(k)!.set(v, -p.gains[k]!);
+        });
+        rows.push({ name: `ab${d}`, coeffs: row, max: 1 });
+      });
       rows.push({ name: "one", coeffs: one, min: 1, max: 1 });
       // The SP the abilities due now take (their cheapest source each) is kept back for them: the
       // solve's levels pay for it, rather than a level of its own for each ability later.
@@ -861,11 +918,19 @@ export async function buildWith(
       );
       if (sol.status !== "optimal" && sol.status !== "timedout") return false;
       const val = (v: string) => Math.round(sol.values.get(v) ?? 0);
-      const before = statSum(state.stats) + state.level;
+      const before = statSum(state.stats) + state.level + state.abilities.length;
       // Levels first: the simulator levels a stage before its synths.
       const to = levels.find((_, i) => val(`z${i}`) === 1)?.level ?? state.level;
       while (state.level < to && levelOnce());
-      // Spheres (made again for the weapon's Attack now), then items.
+      // Abilities, then spheres (made again for the weapon's Attack now), then items.
+      dueNow.forEach(({ a, picks }, d) => {
+        const i = picks.findIndex((_, i) => val(`a${d}_${i}`) === 1);
+        if (i < 0) return;
+        const p = picks[i].sphere
+          ? abilityPicks(a).find((q) => q.label === picks[i].label)
+          : picks[i];
+        if (p && fits(p)) apply(p);
+      });
       spheres.forEach(({ o }, i) => {
         for (let n = val(`s${i}`); n > 0; n--) {
           const p = spherePick(o);
@@ -878,7 +943,7 @@ export async function buildWith(
         const p = itemPick(it, n);
         if (fits(p)) apply(p);
       });
-      return statSum(state.stats) + state.level > before;
+      return statSum(state.stats) + state.level + state.abilities.length > before;
     };
 
     for (let guard = 0; guard < 10000; guard++) {
@@ -892,7 +957,7 @@ export async function buildWith(
       if (!solving && tryBuildUp()) continue;
       // Abilities first, levelling for their SP where needed.
       let placed = false;
-      for (const a of abilitiesDue()) {
+      for (const a of opts.solveAbilities ? [] : abilitiesDue()) {
         const p = abilityPick(a);
         // An ability waits while its SP is needed for the next build-up.
         gainsOf.clear();
@@ -978,10 +1043,16 @@ export async function buildGreedy(
   rule: Rule = "C",
 ): Promise<BuildResult & { needs: Needs }> {
   if (opts.builder !== "solve" || opts.abilitiesFirst !== undefined) return buildOne(opts, rule);
-  // The small solve both ways (abilities before build-ups or not): the one that finishes for less.
-  const runs = await Promise.all(
-    [false, true].map((f) => buildOne({ ...opts, abilitiesFirst: f }, rule)),
-  );
+  // The small solve in each of its variants (tried on Island King, 2026-12-09, each the best for
+  // some start): the abilities due placed before the solve, before the build-up with their SP kept
+  // back, or in the solve; SP on the last weapon charged or not. The one that finishes for less.
+  const variants: Partial<BuildOptions>[] = [
+    { abilitiesFirst: false },
+    { abilitiesFirst: true },
+    { abilitiesFirst: false, solveAbilities: true },
+  ].flatMap((v) => [false, true].map((lastSpFree) => ({ ...v, lastSpFree })));
+  const runs = [];
+  for (const v of variants) runs.push(await buildOne({ ...opts, ...v }, rule));
   const finishBy = finishByOf(opts);
   const key = (r: BuildResult) => [
     r.finished !== undefined && r.finished <= finishBy ? 0 : 1,
