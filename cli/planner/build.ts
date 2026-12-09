@@ -1,16 +1,11 @@
-// The CLI planner's first step builder: greedy, chapter by chapter, on a fixed route (rule C: every
-// chapter may spend the same share of the ABS it pays; the smallest share that still finishes by
-// `finishBy` is searched for). Within a chapter the weapon held is worked on a step at a time: the
-// wanted abilities due now are synthed first (ABS Up and Wealth first; one waits while its SP is
-// needed for the next build-up), then the synth (everyday item, or a side weapon filled an SP at a
-// time with the items the weapon needs) that adds the most useful stat points for its ABS, gilda and
-// SP, levelling the weapon when it has no SP for one. While the weapon is short of the next
-// build-up's requirement (or, on the last weapon, of the goal) only what it still needs counts; while
-// SP is short (for that requirement, or for the whole route's remaining stat points) SP is priced
-// higher. Dark and Durable come from their coin unless the step wants their sphere's stats. A
-// build-up happens once its
-// kills are met and the weapon meets its requirement, after levelling to the cap while the chapter's
-// budget allows (SP carries over). Gilda: what is spent by a chapter never exceeds what the story has
+// The CLI planner's builder: chapter by chapter, on a fixed route (rule C: every chapter may spend
+// the same share of the ABS it pays; the smallest share that still finishes by `finishBy` is
+// searched for; rule A: a floor by chapter). Within a chapter the weapon held is worked on a step at
+// a time: the wanted abilities due now go in first, then a small solve (HiGHS) of the step's levels,
+// everyday items and spheres (side weapons filled with the items the weapon needs) meets the next
+// build-up's requirement (or, on the last weapon, the goal) at the least cost, and buys points that
+// last to the goal at a price. A build-up happens once its kills are met and the weapon meets its
+// requirement (SP carries over). Gilda: what is spent by a chapter never exceeds what the story has
 // paid by then. Every result is replayed by the simulator (`simulatePlan`).
 import { STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
 import {
@@ -150,24 +145,34 @@ const LAST_LEVEL_CAP = 15;
 const ATTACK_ITEM = "Power Crystal";
 
 /**
- * How a step's stat work is chosen: `greedy` a synth at a time, the best value for its cost;
- * `solve` a small solve (HiGHS) of the step's levels, items and spheres together, the most useful
- * points within the chapter's budget for the least cost. Abilities and build-ups are placed the
- * same way by both.
+ * A step's stat work is a small solve (HiGHS) of its levels, items and spheres together: the most
+ * useful points within the chapter's budget for the least cost. (A greedy builder, a synth at a
+ * time, was dropped on 2026-12-09: 15–20% more ABS on Island King.)
  */
-export type Builder = "greedy" | "solve";
-export const BUILDERS: Record<Builder, string> = {
-  greedy: "a synth at a time, the best value for its cost",
-  solve: "a small solve of each step's levels, items and spheres together",
+export const STEPS = "a small solve of each step's levels, items and spheres together";
+
+/**
+ * How side weapons are chosen: `optimized`, any side weapon each step, the cheapest for what it
+ * needs; `clean`, as few kinds of side weapon as the plan can do with (each new kind is charged
+ * `NEW_KIND`), so a player makes the same few again.
+ */
+export type SphereMode = "optimized" | "clean";
+export const SPHERE_MODES: Record<SphereMode, string> = {
+  optimized: "any side weapon each step, the cheapest for what it needs",
+  clean: "as few kinds of side weapon as possible",
 };
+/** The standard sphere shell, never charged as a new kind. */
+const SHELL = "true-battle-wrench";
+/** What `clean` charges, in ABS, for a kind of side weapon the plan has not used yet. */
+const NEW_KIND = 3000;
 
 export interface BuildOptions {
-  /** By default `greedy`. */
-  builder?: Builder;
+  /** By default `optimized`. */
+  spheres?: SphereMode;
   /**
    * The small solve only: the abilities due go in before a build-up, the solve keeping their SP
    * back. Better when many are still to place on a late start (Island King from Sword of Zeus in
-   * chapter 7), worse otherwise: `buildGreedy` makes both and keeps the cheaper.
+   * chapter 7), worse otherwise: `buildPlan` makes both and keeps the cheaper.
    */
   abilitiesFirst?: boolean;
   /** The small solve only: the abilities due are chosen in the solve with the stat work. */
@@ -232,8 +237,8 @@ export interface Step extends Stage {
 }
 
 export interface BuildResult {
-  builder: Builder;
   rule: Rule;
+  spheres: SphereMode;
   /** Rule C: the share of each chapter's ABS pay the plan may spend. */
   level?: number;
   steps: Step[];
@@ -348,6 +353,8 @@ interface Pick {
   gains: Partial<Stats>;
   abilities: AbilityId[];
   sphere: boolean;
+  /** A sphere's side weapon. */
+  weaponId?: string;
   label: string;
 }
 
@@ -393,6 +400,20 @@ export async function buildWith(
   spent[startChapter].gilda += acquireGilda(acquire);
   const steps: Step[] = [];
   const ends: BuildResult["ends"] = [];
+  /**
+   * The kinds of side weapon used so far. True Battle Wrench (from Battle Wrench +3) is the
+   * standard shell and never a new kind.
+   */
+  const kinds = new Set<string>([SHELL]);
+  /** What a pick's side weapon costs on top, as a new kind (`clean` only). */
+  const newKind = (p: Pick) =>
+    opts.spheres === "clean" &&
+    p.weaponId &&
+    !kinds.has(p.weaponId) &&
+    // An ability weapon bringing an ability the weapon lacks is no new kind.
+    !p.abilities.some((a) => !state.abilities.includes(a))
+      ? NEW_KIND
+      : 0;
   let finished: number | undefined;
 
   const done = () =>
@@ -546,7 +567,10 @@ export async function buildWith(
     };
     const scoreOf = (p: Pick) =>
       value(p.gains) /
-      (p.abs + p.gilda * lambda + p.sp * spPrice() * (spScarce() || routeScarce() ? SCARCE_SP : 1));
+      (p.abs +
+        p.gilda * lambda +
+        p.sp * spPrice() * (spScarce() || routeScarce() ? SCARCE_SP : 1) +
+        newKind(p));
     const lambda = storyTotals.abs[c] / Math.max(1, storyTotals.gilda[c]);
     const spPrice = () => {
       const w = weapon();
@@ -611,6 +635,11 @@ export async function buildWith(
       }
       return { aux, gilda, counts };
     };
+    /**
+     * A sphere for stats: one bringing no ability, or in `clean` also an ability weapon (its
+     * abilities are wanted ones), so that a kind already made can be made again.
+     */
+    const statSphere = (o: SphereOption) => !o.aux.abilities.length || opts.spheres === "clean";
     const spherePick = (o: SphereOption): Pick => {
       const filled = fill(o, gildaLeft() - o.template.gilda);
       const lastStage = o.template.recipe.stages.at(-1)!;
@@ -640,6 +669,7 @@ export async function buildWith(
         gains: sphere.gains,
         abilities: o.aux.level >= 5 ? [...o.aux.abilities] : [],
         sphere: true,
+        weaponId: o.template.weaponId,
         label: `${getWeapon(o.template.weaponId).name} +${o.aux.level}`,
       };
     };
@@ -674,6 +704,7 @@ export async function buildWith(
       spent[c].abs += p.abs;
       spent[c].gilda += p.gilda;
       if (p.sphere) spheresInStep++;
+      if (p.weaponId) kinds.add(p.weaponId);
     };
     const levelOnce = () => {
       const w = weapon();
@@ -862,7 +893,7 @@ export async function buildWith(
       const spheres =
         sphereRoom > 0
           ? cat.spheres
-              .filter((o) => o.made <= c && !o.aux.abilities.length)
+              .filter((o) => o.made <= c && statSphere(o))
               .map((o) => ({ o, p: spherePick(o) }))
               .filter(
                 ({ p }) => p.abs <= absLeft + 1e-9 && p.gilda <= gildaLeft() && value(p.gains) > 0,
@@ -914,6 +945,21 @@ export async function buildWith(
         sphereRow.set(v, 1);
         objective.set(v, p.abs + p.gilda * lambda + p.sp * sp);
         for (const k of STAT_KEYS) if (p.gains[k]) statRows.get(k)!.set(v, -p.gains[k]!);
+        // A new kind of side weapon is charged once, however many copies (`clean`).
+        if (newKind(p)) {
+          const y = `y${i}`;
+          integers.push(y);
+          upper.set(y, 1);
+          objective.set(y, newKind(p));
+          rows.push({
+            name: `kind${i}`,
+            coeffs: new Map([
+              [v, 1],
+              [y, -20],
+            ]),
+            max: 0,
+          });
+        }
       });
       for (const k of STAT_KEYS) {
         if (target[k] <= 0 && room[k] <= 0) continue;
@@ -1025,27 +1071,7 @@ export async function buildWith(
       // Rule A: a chapter before the last stops once its floor is met and no build-up
       // whose kills are met waits for stats.
       if (floor() && floorMet() && !buildUpPending()) break;
-      if (opts.builder === "solve") {
-        if (await solveStep()) continue;
-      } else {
-        // The best synth for its cost.
-        let best: Pick | undefined;
-        let score = 0;
-        const item = bestItem();
-        if (item) [best, score] = [item.pick, item.score];
-        if (spheresInStep < stepCap())
-          for (const o of cat.spheres) {
-            if (o.made > c || o.aux.abilities.length) continue;
-            const p = spherePick(o);
-            if (!fits(p)) continue;
-            const sc = scoreOf(p);
-            if (sc > score) [best, score] = [p, sc];
-          }
-        if (best && score > 0) {
-          apply(best);
-          continue;
-        }
-      }
+      if (await solveStep()) continue;
       // Nothing to synth: level for SP (and Attack), as long as the weapon still has room.
       const room = STAT_KEYS.some((k) => state.stats[k] < caps[at][k]);
       if (room && levelOnce()) continue;
@@ -1067,7 +1093,7 @@ export async function buildWith(
     gilda: 0,
   });
   return {
-    builder: opts.builder ?? "greedy",
+    spheres: opts.spheres ?? "optimized",
     rule,
     level,
     steps,
@@ -1090,11 +1116,11 @@ export async function buildWith(
  * plan finishes by `finishBy`. A plan that cannot finish by then on what the story pays grinds in
  * the last chapter (C with all of each chapter's pay before it).
  */
-export async function buildGreedy(
+export async function buildPlan(
   opts: BuildOptions,
   rule: Rule = "C",
 ): Promise<BuildResult & { needs: Needs }> {
-  if (opts.builder !== "solve" || opts.abilitiesFirst !== undefined) return buildOne(opts, rule);
+  if (opts.abilitiesFirst !== undefined) return buildOne(opts, rule);
   // The small solve in each of its variants (tried on Island King, 2026-12-09, each the best for
   // some start): the abilities due placed before the solve, before the build-up with their SP kept
   // back, or in the solve; SP on the last weapon charged or not. The one that finishes for less.
@@ -1110,6 +1136,7 @@ export async function buildGreedy(
     r.finished !== undefined && r.finished <= finishBy ? 0 : 1,
     r.errors.length ? 1 : 0,
     r.grind.abs + r.grind.gilda,
+    opts.spheres === "clean" ? sideKinds(r) : 0,
     r.spent.reduce((n, x) => n + x.abs, 0),
   ];
   const lex = (x: number[], y: number[]) => {
@@ -1143,5 +1170,17 @@ async function buildOne(opts: BuildOptions, rule: Rule): Promise<BuildResult & {
   }
   return { ...best, needs };
 }
+
+/** The kinds of side weapon a plan's spheres are made from. */
+export function sideKinds(r: BuildResult): number {
+  const ids = new Set<string>();
+  for (const s of r.steps)
+    for (const u of s.synths) if (u.kind === "sphere") ids.add(u.recipe.stages.at(-1)!.weaponId);
+  return ids.size;
+}
+
+/** A plan's name in reports and ids: its rule, and `clean` for that sphere mode. */
+export const planName = (r: { rule: Rule; spheres: SphereMode }, sep = " ") =>
+  [r.rule, ...(r.spheres === "clean" ? ["clean"] : [])].join(sep);
 
 export const statSum = (s: Stats) => STAT_KEYS.reduce((n, k: StatKey) => n + s[k], 0);

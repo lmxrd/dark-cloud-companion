@@ -11,7 +11,7 @@ import { simulatePlan } from "@/lib/planner/simulate";
 import { placeResult } from "@/lib/planner/timeline";
 import type { PlanResult } from "@/lib/planner/plan";
 import { freshState } from "@/lib/weapons/mechanics";
-import { BUILDERS, RULES, startState, type BuildResult } from "./greedy.ts";
+import { RULES, SPHERE_MODES, startState, STEPS, type BuildResult } from "./build.ts";
 
 export interface GuideInfo {
   id: string;
@@ -45,7 +45,7 @@ export function resultToGuide(r: BuildResult, info: GuideInfo): Guide {
   const description = [
     info.label,
     "maxed stats",
-    `built by the CLI planner (steps: ${BUILDERS[r.builder]}; rule ${r.rule}: ${RULES[r.rule]})`,
+    `built by the CLI planner (steps: ${STEPS}; rule ${r.rule}: ${RULES[r.rule]}; side weapons: ${SPHERE_MODES[r.spheres]})`,
     `from ${getWeapon(stages[0].weaponId).name}`,
     `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
     `${num(abs)} ABS · ${num(gilda)} gilda`,

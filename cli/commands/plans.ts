@@ -14,14 +14,15 @@ import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { routeNeeds, statTotal } from "../planner/needs.ts";
 import { sphereDates } from "../planner/dates.ts";
 import {
-  BUILDERS,
-  buildGreedy,
+  planName,
+  SPHERE_MODES,
+  type SphereMode,
+  buildPlan,
   RULES,
-  type Builder,
   type BuildResult,
   type Rule,
   type Start,
-} from "../planner/greedy.ts";
+} from "../planner/build.ts";
 import {
   buildReport,
   measuredReport,
@@ -100,7 +101,7 @@ const balanced = () =>
 
 export const plans = defineCommand({
   name: "plans",
-  description: "Plan a Balanced build of a final weapon: what its route needs, and a greedy plan",
+  description: "Plan a Balanced build of a final weapon: what its route needs, and a plan per rule",
   examples: ["cli plans island-king", "cli plans island-king --out /tmp/plans"],
   args: [
     { name: "weapon", required: true, description: "The final weapon, by id (e.g. island-king)" },
@@ -117,9 +118,9 @@ export const plans = defineCommand({
       default: PLANS_DIR,
       description: "Where each plan is also written as a standalone plan (the app's plans folder)",
     },
-    builder: {
+    spheres: {
       type: "string",
-      description: `Only this step builder (${Object.keys(BUILDERS).join(", ")}; default: each)`,
+      description: `Only this way of choosing side weapons (${Object.keys(SPHERE_MODES).join(", ")}; default: each)`,
     },
     "from-chapter": {
       type: "string",
@@ -163,8 +164,8 @@ export const plans = defineCommand({
       );
     stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}\n`);
 
-    if (flags.builder !== undefined && !(flags.builder in BUILDERS))
-      throw new UsageError(`--builder must be one of ${Object.keys(BUILDERS).join(", ")}`);
+    if (flags.spheres !== undefined && !(flags.spheres in SPHERE_MODES))
+      throw new UsageError(`--spheres must be one of ${Object.keys(SPHERE_MODES).join(", ")}`);
     const finishBy = spec.progression.finishBy ?? 7;
     const start = parseStart(spec.route!, flags, finishBy);
     if (flags.write !== undefined && start)
@@ -182,20 +183,20 @@ export const plans = defineCommand({
         `From chapter ${start.chapter}, holding ${names.weapons[start.weaponId] ?? start.weaponId}:`,
       );
     const results: BuildResult[] = [];
-    const builders = flags.builder
-      ? [flags.builder as Builder]
-      : (Object.keys(BUILDERS) as Builder[]);
-    for (const builder of builders)
+    const modes = flags.spheres
+      ? [flags.spheres as SphereMode]
+      : (Object.keys(SPHERE_MODES) as SphereMode[]);
+    for (const spheres of modes)
       for (const rule of Object.keys(RULES) as Rule[]) {
-        const built = await buildGreedy({ ...opts, builder }, rule);
+        const built = await buildPlan({ ...opts, spheres }, rule);
         results.push(built);
         writeFileSync(
-          join(flags.out, `${spec.targetId}-${builder}-${rule}${suffix}.md`),
+          join(flags.out, `${spec.targetId}-${planName(built, "-")}${suffix}.md`),
           buildReport(title, built),
         );
         const abs = built.spent.reduce((s, x) => s + x.abs, 0);
         stdout(
-          `${`${builder} ${rule}`.padEnd(9)} ${built.finished !== undefined ? `finished in ch. ${built.finished}` : "not finished"}, ${Math.round(abs)} ABS${built.grind.abs || built.grind.gilda ? ` (grinding ${Math.round(built.grind.abs)} ABS, ${Math.round(built.grind.gilda)} gilda in the last chapter)` : ""}, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}`,
+          `${planName(built).padEnd(15)} ${built.finished !== undefined ? `finished in ch. ${built.finished}` : "not finished"}, ${Math.round(abs)} ABS${built.grind.abs || built.grind.gilda ? ` (grinding ${Math.round(built.grind.abs)} ABS, ${Math.round(built.grind.gilda)} gilda in the last chapter)` : ""}, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}`,
         );
       }
     // Each plan as a guide, measured beside the plan in the tree (from the beginning only: the plan
@@ -213,7 +214,7 @@ export const plans = defineCommand({
         ? [{ label: "in the tree", measure: measurePlan(inTree.guide, spec.abilities) }]
         : []),
       ...guides.map(({ r, guide }) => ({
-        label: `${r.builder} ${r.rule}`,
+        label: planName(r),
         measure: measurePlan(guide, spec.abilities),
       })),
     ];
@@ -229,14 +230,14 @@ export const plans = defineCommand({
     stdout(`The plans compared: ${rulesFile}`);
 
     // Every plan also as a standalone plan in the plans folder, to see in the app: a fixed id per
-    // target, builder, rule and start (a rerun replaces it), no spec (never re-solved).
+    // target, rule, sphere mode and start (a rerun replaces it), no spec (never re-solved).
     for (const { r, guide } of guides) {
-      const key = `${r.builder}-${r.rule}`.toLowerCase();
+      const key = planName(r, "-").toLowerCase();
       // Plan ids end in 6 hex digits: here a hash of the name, so a rerun keeps the id.
       const name = `${spec.targetId}-cli-${key}${suffix}`;
       const id = `${name}-${createHash("sha256").update(name).digest("hex").slice(0, 6)}`;
       const startNote = start ? `, from chapter ${start.chapter}` : "";
-      const title = `${guide.title} (CLI planner, ${r.builder} ${r.rule}${startNote})`;
+      const title = `${guide.title} (CLI planner, ${planName(r)}${startNote})`;
       const file: PlanFile = { name: title, guide: { ...guide, id, title } };
       writeFileSync(join(flags["plans-dir"], `${id}.json`), JSON.stringify(file, null, 2) + "\n");
     }
@@ -245,10 +246,10 @@ export const plans = defineCommand({
     );
 
     if (flags.write !== undefined) {
-      const chosen = guides.find(({ r }) => `${r.builder}-${r.rule}` === flags.write);
+      const chosen = guides.find(({ r }) => planName(r, "-") === flags.write);
       if (!chosen)
         throw new UsageError(
-          `--write takes one of ${guides.map(({ r }) => `${r.builder}-${r.rule}`).join(", ")}`,
+          `--write takes one of ${guides.map(({ r }) => planName(r, "-")).join(", ")}`,
         );
       const m = measurePlan(chosen.guide, spec.abilities);
       if (m.errors) throw new Error(`${flags.write}: the guide has ${m.errors} simulator errors`);

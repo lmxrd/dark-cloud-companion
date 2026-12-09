@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { measurePlan } from "../../scripts/planner/plan-measure.ts";
-import { buildGreedy } from "./greedy.ts";
+import { buildPlan } from "./build.ts";
 import { resultToGuide } from "./guide.ts";
 
 const ROUTE = [
@@ -26,7 +26,7 @@ const WANTED = [
 
 describe("a CLI plan as a guide", () => {
   it("is a valid built-in guide that costs what the builder counted, in its chapters", async () => {
-    const r = await buildGreedy({ route: ROUTE, wanted: WANTED, spBonus: 1 }, "C");
+    const r = await buildPlan({ route: ROUTE, wanted: WANTED, spBonus: 1 }, "C");
     const guide = resultToGuide(r, {
       id: "island-king-test",
       title: "Island King — Balanced",

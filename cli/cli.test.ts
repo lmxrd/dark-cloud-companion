@@ -24,21 +24,21 @@ describe("the cli", () => {
     expect(r.out).toContain("plans");
   });
 
-  it("reports what a route needs and a greedy plan per rule, in the terminal and in Markdown files", async () => {
+  it("reports what a route needs and a plan per rule, in the terminal and in Markdown files", async () => {
     const out = mkdtempSync(join(tmpdir(), "cli-"));
     const r = await run("plans", "island-king", "--out", out, "--plans-dir", out);
     expect(r.code).toBe(0);
     expect(r.out).toContain("Cross Heinder");
-    expect(r.out).toMatch(/greedy C +finished in ch\. 7/);
+    expect(r.out).toMatch(/^C +finished in ch\. 7/m);
     expect(readFileSync(join(out, "island-king-needs.md"), "utf8")).toContain("## Abilities");
-    expect(readFileSync(join(out, "island-king-solve-C.md"), "utf8")).toContain("## By chapter");
+    expect(readFileSync(join(out, "island-king-C.md"), "utf8")).toContain("## By chapter");
     expect(readFileSync(join(out, "island-king-compared.md"), "utf8")).toContain(
       "## ABS spent by chapter",
     );
     // Each plan also as a standalone plan, for the app.
-    const name = readdirSync(out).find((f) => f.startsWith("island-king-cli-solve-c-"));
+    const name = readdirSync(out).find((f) => f.startsWith("island-king-cli-c-"));
     const plan = JSON.parse(readFileSync(join(out, name!), "utf8"));
-    expect(plan.guide.id).toMatch(/^island-king-cli-solve-c-[0-9a-f]{6}$/);
+    expect(plan.guide.id).toMatch(/^island-king-cli-c-[0-9a-f]{6}$/);
     expect(plan.spec).toBeUndefined();
     rmSync(out, { recursive: true });
   }, 300_000);
@@ -82,7 +82,7 @@ describe("the cli", () => {
       "flying",
     );
     expect(ab.code).toBe(2);
-    const write = await run("plans", "island-king", "--from-chapter", "5", "--write", "solve-C");
+    const write = await run("plans", "island-king", "--from-chapter", "5", "--write", "C");
     expect(write.code).toBe(2);
     expect(write.err).toContain("--write");
   });

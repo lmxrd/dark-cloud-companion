@@ -3,13 +3,14 @@ import { STAT_KEYS } from "@/lib/schemas";
 import { getWeapon } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
 import {
-  buildGreedy,
+  buildPlan,
   chapterFloor,
   dueChapters,
+  sideKinds,
   sphereCap,
   startState,
   type Rule,
-} from "./greedy.ts";
+} from "./build.ts";
 import { routeNeeds } from "./needs.ts";
 
 const ROUTE = [
@@ -33,7 +34,7 @@ const WANTED = [
   "absorb",
 ] as const;
 
-describe("greedy builder, rule C", () => {
+describe("builder, rule C", () => {
   it("caps spheres per step by chapter", () => {
     expect([2, 3, 4, 5, 6, 7].map(sphereCap)).toEqual([1, 2, 3, 3, 4, 5]);
   });
@@ -43,7 +44,7 @@ describe("greedy builder, rule C", () => {
   });
 
   it("builds a valid Island King plan by chapter 7, within every chapter's share", async () => {
-    const r = await buildGreedy({ route: ROUTE, wanted: WANTED, spBonus: 1 });
+    const r = await buildPlan({ route: ROUTE, wanted: WANTED, spBonus: 1 });
     expect(r.errors).toEqual([]);
     expect(r.finished).toBeLessThanOrEqual(7);
     const goal = getWeapon("island-king").maxStats;
@@ -63,7 +64,7 @@ describe("greedy builder, rule C", () => {
   }, 300_000);
 });
 
-describe("greedy builder, rule A", () => {
+describe("builder, rule A", () => {
   it("spreads the build-ups without kills over the chapters before the next kills", () => {
     // Broad Sword to Ruler's Sword over chapters 2–5, by the stats each needs against the pay.
     expect(dueChapters(routeNeeds(ROUTE, []), 2)).toEqual([2, 3, 4, 5, 5, 6, 7, 7]);
@@ -72,7 +73,7 @@ describe("greedy builder, rule A", () => {
   it.each<Rule>(["A"])(
     "rule %s builds a valid Island King plan by chapter 7, never spending more than a chapter pays",
     async (rule) => {
-      const r = await buildGreedy({ route: ROUTE, wanted: WANTED, spBonus: 1 }, rule);
+      const r = await buildPlan({ route: ROUTE, wanted: WANTED, spBonus: 1 }, rule);
       expect(r.errors).toEqual([]);
       expect(r.finished).toBeLessThanOrEqual(7);
       for (let c = 2; c <= 7; c++) {
@@ -84,9 +85,9 @@ describe("greedy builder, rule A", () => {
   );
 });
 
-describe("greedy builder, from a later start", () => {
+describe("builder, from a later start", () => {
   it("starts with a route weapon in a later chapter, spending only what the story pays from then", async () => {
-    const r = await buildGreedy(
+    const r = await buildPlan(
       { route: ROUTE, wanted: WANTED, spBonus: 1, start: { chapter: 5, weaponId: "rulers-sword" } },
       "C",
     );
@@ -104,14 +105,14 @@ describe("greedy builder, from a later start", () => {
   }, 300_000);
 });
 
-describe("greedy builder, late starts", () => {
+describe("builder, late starts", () => {
   it.each([
     [7, "sword-of-zeus", 7],
     [8, "sword-of-zeus", 8],
   ])(
     "from chapter %i with %s finishes in chapter %i",
     async (chapter, weaponId, by) => {
-      const r = await buildGreedy(
+      const r = await buildPlan(
         { route: ROUTE, wanted: WANTED, spBonus: 1, start: { chapter, weaponId } },
         "C",
       );
@@ -140,7 +141,7 @@ describe("start weapon as held", () => {
   });
 
   it("builds a valid plan from a weapon held stronger", async () => {
-    const r = await buildGreedy(
+    const r = await buildPlan(
       {
         route: ROUTE,
         wanted: WANTED,
@@ -155,15 +156,22 @@ describe("start weapon as held", () => {
   }, 300_000);
 });
 
-describe("small-solve builder", () => {
+describe("clean side weapons", () => {
+  it("uses fewer kinds of side weapon than the optimized plan, still valid and finished", async () => {
+    const opts = { route: ROUTE, wanted: WANTED, spBonus: 0, finishBy: 7 };
+    const optimized = await buildPlan(opts, "A");
+    const clean = await buildPlan({ ...opts, spheres: "clean" }, "A");
+    expect(clean.errors).toEqual([]);
+    expect(clean.finished).toBeLessThanOrEqual(7);
+    expect(sideKinds(clean)).toBeLessThan(sideKinds(optimized));
+  }, 120_000);
+});
+
+describe("builder, the small solve", () => {
   it.each<Rule>(["C", "A"])(
     "builds a valid Island King plan under rule %s, finished by chapter 7 within the story's pay",
     async (rule) => {
-      const r = await buildGreedy(
-        { builder: "solve", route: ROUTE, wanted: WANTED, spBonus: 1 },
-        rule,
-      );
-      expect(r.builder).toBe("solve");
+      const r = await buildPlan({ route: ROUTE, wanted: WANTED, spBonus: 1 }, rule);
       expect(r.errors).toEqual([]);
       expect(r.finished).toBe(7);
       for (const k of STAT_KEYS) expect(r.state.stats[k]).toBeGreaterThanOrEqual(r.needs.target[k]);
@@ -178,11 +186,10 @@ describe("small-solve builder", () => {
   );
 });
 
-describe("small-solve builder, late start", () => {
+describe("builder, the small solve, late start", () => {
   it("places the abilities still due on Sword of Zeus from chapter 7, not a level each on Island King", async () => {
-    const r = await buildGreedy(
+    const r = await buildPlan(
       {
-        builder: "solve",
         route: ROUTE,
         wanted: WANTED,
         spBonus: 1,

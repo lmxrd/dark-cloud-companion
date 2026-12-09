@@ -4,7 +4,7 @@ import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
 import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-measure.ts";
 import { statTotal, type Needs } from "./needs.ts";
 import { everydayItemDates, firstSphere, type SphereDate } from "./dates.ts";
-import { BUILDERS, RULES, type BuildResult } from "./greedy.ts";
+import { planName, RULES, SPHERE_MODES, STEPS, type BuildResult } from "./build.ts";
 import { ABS_PER_FLOOR } from "@/lib/planner/plan";
 import { storyTotals } from "@/lib/planner/story";
 import type { SynthUse } from "@/lib/planner/types";
@@ -165,8 +165,8 @@ const payOf = (r: BuildResult, c: number) =>
   c === r.start.chapter && c <= 2
     ? storyTotals.abs[c]
     : storyTotals.abs[c] - storyTotals.abs[c - 1];
-/** A plan in the comparison: its builder and rule ("solve C"). */
-const planLabel = (r: BuildResult) => `${r.builder} ${r.rule}`;
+/** A plan in the comparison: its rule and sphere mode ("C", "C clean"). */
+const planLabel = (r: BuildResult) => planName(r);
 
 /** The start weapon as held: "as built up into (+0)", or what the start gives. */
 function heldLabel(st: BuildResult["start"]) {
@@ -236,10 +236,10 @@ export function buildReport(title: string, r: BuildResult): string {
     n(s.gilda),
   ]);
   return [
-    `# ${title}: ${r.builder}, rule ${r.rule}`,
+    `# ${title}: rule ${r.rule}${r.spheres === "clean" ? ", clean" : ""}`,
     "",
-    `Built by the CLI's builder (\`cli/planner/greedy.ts\`), chapter by chapter on the route of`,
-    `plans.config.ts. Steps: ${BUILDERS[r.builder]}. Rule ${r.rule}: ${RULES[r.rule]}.`,
+    `Built by the CLI's builder (\`cli/planner/build.ts\`), chapter by chapter on the route of`,
+    `plans.config.ts. Steps: ${STEPS}. Rule ${r.rule}: ${RULES[r.rule]}. Side weapons: ${SPHERE_MODES[r.spheres]}.`,
     ...(startLine(r) ? ["", startLine(r)] : []),
     "",
     table(
@@ -291,12 +291,11 @@ export function rulesReport(title: string, results: BuildResult[]): string {
   return [
     `# ${title}: the plans compared`,
     "",
-    "Plans on the route of plans.config.ts, one per step builder and rule (`cli/planner/greedy.ts`):",
+    "Plans on the route of plans.config.ts, one per rule and way of choosing side weapons (`cli/planner/build.ts`):",
     ...(results[0] && startLine(results[0])
       ? ["", startLine({ ...results[0], grind: { abs: 0, gilda: 0 } })]
       : []),
     "",
-    ...[...new Set(results.map((r) => r.builder))].map((b) => `- **${b}**: ${BUILDERS[b]}.`),
     ...[...new Set(results.map((r) => r.rule))].map((r) => `- **${r}**: ${RULES[r]}.`),
     "",
     table(
