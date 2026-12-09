@@ -44,6 +44,21 @@ describe("the cli", () => {
     expect(r.err).toContain("island-king");
   });
 
+  it("takes a start only on the route and in a chapter it can finish by", async () => {
+    expect((await run("plans", "island-king", "--from-chapter", "8")).code).toBe(2);
+    const off = await run(
+      "plans",
+      "island-king",
+      "--from-chapter",
+      "3",
+      "--from-weapon",
+      "bone-rapier",
+    );
+    expect(off.code).toBe(2);
+    expect(off.err).toContain("long-sword");
+    expect((await run("plans", "island-king", "--from-weapon", "sax")).code).toBe(2);
+  });
+
   it("reports an unknown command as a usage error", async () => {
     const r = await run("plan");
     expect(r.code).toBe(2);

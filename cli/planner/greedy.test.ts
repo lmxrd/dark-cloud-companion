@@ -76,3 +76,23 @@ describe("greedy builder, rule A", () => {
     300_000,
   );
 });
+
+describe("greedy builder, from a later start", () => {
+  it("starts with a route weapon in a later chapter, spending only what the story pays from then", async () => {
+    const r = await buildGreedy(
+      { route: ROUTE, wanted: WANTED, spBonus: 1, start: { chapter: 5, weaponId: "rulers-sword" } },
+      "C",
+    );
+    expect(r.errors).toEqual([]);
+    expect(r.finished).toBe(7);
+    expect(r.acquire).toBeUndefined();
+    expect(Math.min(...r.steps.map((s) => s.chapter))).toBe(5);
+    expect(r.steps[0].weaponId).toBe("rulers-sword");
+    expect(r.spent.slice(0, 5).every((x) => x.abs === 0 && x.gilda === 0)).toBe(true);
+    let abs = 0;
+    for (let c = 5; c <= 6; c++) {
+      abs += r.spent[c].abs;
+      expect(abs).toBeLessThanOrEqual(storyTotals.abs[c] - storyTotals.abs[4] + 1e-6);
+    }
+  }, 300_000);
+});

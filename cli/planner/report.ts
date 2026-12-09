@@ -161,7 +161,21 @@ const capLabel = (r: BuildResult) =>
   r.level === undefined ? "–" : `${pct(r.level, 1)} of the pay`;
 
 const payOf = (r: BuildResult, c: number) =>
-  c === r.ends[0]?.chapter ? storyTotals.abs[c] : storyTotals.abs[c] - storyTotals.abs[c - 1];
+  c === r.start.chapter && c <= 2
+    ? storyTotals.abs[c]
+    : storyTotals.abs[c] - storyTotals.abs[c - 1];
+/** Where the plan starts, and its grinding, in a sentence (empty for neither). */
+const startLine = (r: BuildResult) =>
+  [
+    r.acquire
+      ? ""
+      : `Starts in chapter ${r.start.chapter} with ${weapon(r.start.weaponId)} as built up into (+0).`,
+    r.grind.abs || r.grind.gilda
+      ? `Grinds ${n(r.grind.abs)} ABS and ${n(r.grind.gilda)} gilda in the last chapter to finish.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 const totals = (r: BuildResult) => ({
   abs: r.spent.reduce((s, x) => s + x.abs, 0),
   gilda: r.spent.reduce((s, x) => s + x.gilda, 0),
@@ -206,6 +220,7 @@ export function buildReport(title: string, r: BuildResult): string {
     "",
     `Built by the CLI's greedy builder (\`cli/planner/greedy.ts\`), chapter by chapter on the route of`,
     `plans.config.ts. Rule ${r.rule}: ${RULES[r.rule]}.`,
+    ...(startLine(r) ? ["", startLine(r)] : []),
     "",
     table(
       ["Cap", "Finished", "ABS", "Gilda", "Steps", "Simulator"],
@@ -257,11 +272,14 @@ export function rulesReport(title: string, results: BuildResult[]): string {
     `# ${title}: the rules compared`,
     "",
     "Greedy plans on the route of plans.config.ts, one per rule (`cli/planner/greedy.ts`):",
+    ...(results[0] && startLine(results[0])
+      ? ["", startLine({ ...results[0], grind: { abs: 0, gilda: 0 } })]
+      : []),
     "",
     ...results.map((r) => `- **${r.rule}**: ${RULES[r.rule]}.`),
     "",
     table(
-      ["Rule", "Cap", "Finished", "ABS", "Gilda", "Steps", "Simulator"],
+      ["Rule", "Cap", "Finished", "ABS", "Gilda", "Grinding", "Steps", "Simulator"],
       results.map((r) => {
         const t = totals(r);
         return [
@@ -270,6 +288,7 @@ export function rulesReport(title: string, results: BuildResult[]): string {
           finishedLabel(r),
           n(t.abs),
           n(t.gilda),
+          r.grind.abs || r.grind.gilda ? `${n(r.grind.abs)} ABS, ${n(r.grind.gilda)} g` : "–",
           r.steps.length,
           verdict(r),
         ];

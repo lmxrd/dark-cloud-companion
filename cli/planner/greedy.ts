@@ -80,11 +80,11 @@ export const chapterFloor = (c: number) =>
  * chapter 6) are spread over the chapters before the next one's kills: each is due in the first of
  * them whose pay so far covers its share of the stats those build-ups need (`least`).
  */
-export function dueChapters(needs: Needs, startChapter: number): number[] {
+export function dueChapters(needs: Needs, startChapter: number, startAt = 0): number[] {
   const pay = chapterPay(startChapter);
   const ws = needs.weapons;
   const due = ws.map((w) => w.from);
-  for (let i = 1; i < ws.length;) {
+  for (let i = startAt + 1; i < ws.length;) {
     // A run of build-ups held from the same chapter, up to the next that waits for later kills.
     let j = i;
     while (j + 1 < ws.length && ws[j + 1].from === ws[i].from) j++;
@@ -133,8 +133,19 @@ export interface BuildOptions {
   spBonus: number;
   /** The chapter the last weapon must be finished by. */
   finishBy?: number;
-  /** The first chapter work can be done in. */
+  /** The first chapter work can be done in (by default 2: the allies who add SP join then). */
   startChapter?: number;
+  /**
+   * Where the plan starts, when not at the beginning: a weapon of the route, held as it is when
+   * built up into (its base stats, +0, its own SP and abilities), in this chapter. The plan then
+   * spends only what the story pays from that chapter on.
+   */
+  start?: Start;
+}
+
+export interface Start {
+  chapter: number;
+  weaponId: string;
 }
 
 /** One stage of work, with the chapter it is done in. */
@@ -158,7 +169,14 @@ export interface BuildResult {
   spent: { abs: number; gilda: number }[];
   /** The simulator's verdict on the plan. */
   errors: string[];
-  acquire: Acquire;
+  /** How the first weapon is had; undefined: held at the start. */
+  acquire?: Acquire;
+  start: Start;
+  /**
+   * ABS and gilda spent in the last chapter beyond what the story has paid by its end: grinding,
+   * allowed there only when the plan cannot finish otherwise.
+   */
+  grind: { abs: number; gilda: number };
 }
 
 /** A sphere the builder can use, with the side weapon as it is spectrumized. */
@@ -229,12 +247,21 @@ function usefulCaps(needs: Needs): Stats[] {
   });
 }
 
-/** Pay of each chapter (index = chapter): chapter 2's includes chapter 1's, when nothing is done. */
+/**
+ * Pay of each chapter (index = chapter) from `startChapter` on. Started in chapter 2, chapter 2's
+ * includes chapter 1's (nothing is done in it); started later, a chapter pays only its own.
+ */
 function chapterPay(startChapter: number) {
   return storyTotals.abs.map((total, c) =>
-    c < startChapter ? 0 : c === startChapter ? total : total - storyTotals.abs[c - 1],
+    c < startChapter ? 0 : c === startChapter && c <= 2 ? total : total - storyTotals.abs[c - 1],
   );
 }
+
+/** What the story has paid before a plan starting in `chapter` (none when it starts in 2). */
+const paidBefore = (chapter: number) =>
+  chapter <= 2
+    ? { abs: 0, gilda: 0 }
+    : { abs: storyTotals.abs[chapter - 1], gilda: storyTotals.gilda[chapter - 1] };
 
 interface Pick {
   use: SynthUse;
@@ -247,30 +274,44 @@ interface Pick {
   label: string;
 }
 
-/** Builds the plan under `rule`, with the cap `level` for C and D (see `BuildResult.level`). */
+/**
+ * Builds the plan under `rule`, with the share `level` for C (see `BuildResult.level`). With
+ * `grind`, the last chapter may spend any ABS and gilda (grinding) to finish.
+ */
 export function buildWith(
   needs: Needs,
   cat: Catalogue,
   opts: BuildOptions,
   rule: Rule,
   level?: number,
+  grind = false,
 ): BuildResult {
   const finishBy = opts.finishBy ?? 7;
-  const startChapter = opts.startChapter ?? 2;
   const route = needs.route;
   const last = route.length - 1;
+  const startAt = opts.start ? route.indexOf(opts.start.weaponId) : 0;
+  if (startAt < 0) throw new Error(`${opts.start!.weaponId} is not on the route`);
+  // Held at the start, or bought (the first weapon, when the plan starts at the beginning).
+  const acquire = opts.start
+    ? undefined
+    : acquisitionOptions(route[0])
+        .filter((a) => a.kind !== "have")
+        .sort(
+          (a, b) => acquireChapter(a) - acquireChapter(b) || acquireGilda(a) - acquireGilda(b),
+        )[0]!;
+  const startChapter =
+    opts.start?.chapter ?? Math.max(opts.startChapter ?? 2, acquireChapter(acquire!));
   const caps = usefulCaps(needs);
-  const due = rule === "A" ? dueChapters(needs, startChapter) : undefined;
+  const due = rule === "A" ? dueChapters(needs, startChapter, startAt) : undefined;
   const pay = chapterPay(startChapter);
-  const acquire = acquisitionOptions(route[0])
-    .filter((a) => a.kind !== "have")
-    .sort((a, b) => acquireChapter(a) - acquireChapter(b) || acquireGilda(a) - acquireGilda(b))[0]!;
+  const before = paidBefore(startChapter);
 
-  let state = freshState(getWeapon(route[0]));
-  let at = 0;
+  const startState = freshState(getWeapon(route[startAt]));
+  let state = startState;
+  let at = startAt;
   let gildaSpent = acquireGilda(acquire);
   const spent = Array.from({ length: 9 }, () => ({ abs: 0, gilda: 0 }));
-  spent[Math.max(startChapter, acquireChapter(acquire))].gilda += acquireGilda(acquire);
+  spent[startChapter].gilda += acquireGilda(acquire);
   const steps: Step[] = [];
   const ends: BuildResult["ends"] = [];
   let finished: number | undefined;
@@ -287,18 +328,18 @@ export function buildWith(
     needs.abilities.map((a) => [a.ability, a.sphereFrom ? route.indexOf(a.sphereFrom) : 0]),
   );
 
-  for (
-    let c = Math.max(startChapter, acquireChapter(acquire));
-    c <= 8 && finished === undefined;
-    c++
-  ) {
-    // Never more than the story has paid by the end of the chapter (no grinding).
-    const unspent = storyTotals.abs[c] - spent.reduce((n, x) => n + x.abs, 0);
-    let absLeft = Math.min(
-      unspent,
-      // A: never more than the chapter pays itself.
-      rule === "C" ? level! * pay[c] : pay[c],
-    );
+  for (let c = startChapter; c <= finishBy && finished === undefined; c++) {
+    const grinding = grind && c === finishBy;
+    // Never more than the story has paid by the end of the chapter (no grinding), but in the last
+    // chapter when the plan cannot finish otherwise.
+    const unspent = storyTotals.abs[c] - before.abs - spent.reduce((n, x) => n + x.abs, 0);
+    let absLeft = grinding
+      ? Infinity
+      : Math.min(
+          unspent,
+          // A: never more than the chapter pays itself.
+          rule === "C" ? level! * pay[c] : pay[c],
+        );
     let step: Step | undefined;
     let spheresInStep = 0;
     const open = () => {
@@ -320,7 +361,8 @@ export function buildWith(
     const close = () => {
       step = undefined;
     };
-    const gildaLeft = () => storyTotals.gilda[c] - gildaSpent;
+    const gildaLeft = () =>
+      grinding ? Infinity : storyTotals.gilda[c] - before.gilda - gildaSpent;
     const weapon = () => getWeapon(route[at]);
     const levelCap = () => (at === last ? LAST_LEVEL_CAP : LEVEL_CAP);
     // The next build-up's requirement guides the work whether or not its kills are met yet.
@@ -668,7 +710,6 @@ export function buildWith(
       break;
     }
     ends.push({ chapter: c, state });
-    if (finished === undefined && c >= finishBy) break;
   }
 
   const stages: Stage[] = steps.map(({ weaponId, levelTo, synths }) => ({
@@ -676,28 +717,53 @@ export function buildWith(
     levelTo,
     synths,
   }));
-  const sim = simulatePlan(freshState(getWeapon(route[0])), { stages }, { spBonus: opts.spBonus });
-  return { rule, level, steps, finished, state, ends, spent, errors: sim.errors, acquire };
+  const sim = simulatePlan(startState, { stages }, { spBonus: opts.spBonus });
+  const total = spent.reduce((n, x) => ({ abs: n.abs + x.abs, gilda: n.gilda + x.gilda }), {
+    abs: 0,
+    gilda: 0,
+  });
+  return {
+    rule,
+    level,
+    steps,
+    finished,
+    state,
+    ends,
+    spent,
+    errors: sim.errors,
+    acquire,
+    start: { chapter: startChapter, weaponId: route[startAt] },
+    grind: {
+      abs: Math.max(0, total.abs - (storyTotals.abs[finishBy] - before.abs)),
+      gilda: Math.max(0, total.gilda - (storyTotals.gilda[finishBy] - before.gilda)),
+    },
+  };
 }
 
 /**
  * The plan under `rule`. For C, the smallest share of each chapter's pay (to 1%) with which the
- * plan finishes by `finishBy`.
+ * plan finishes by `finishBy`. A plan that cannot finish by then on what the story pays grinds in
+ * the last chapter (C with all of each chapter's pay before it).
  */
 export async function buildGreedy(
   opts: BuildOptions,
   rule: Rule = "C",
 ): Promise<BuildResult & { needs: Needs }> {
-  const needs = routeNeeds(opts.route, opts.wanted, { startChapter: opts.startChapter });
+  const needs = routeNeeds(opts.route, opts.wanted, {
+    startChapter: opts.start?.chapter ?? opts.startChapter,
+  });
   const cat = await catalogue(opts.spBonus, opts.wanted);
-  if (rule === "A") return { ...buildWith(needs, cat, opts, rule), needs };
   const finishBy = opts.finishBy ?? 7;
-  const top = 1;
   const ok = (r: BuildResult) => r.finished !== undefined && r.finished <= finishBy;
+  if (rule === "A") {
+    const r = buildWith(needs, cat, opts, rule);
+    return { ...(ok(r) ? r : buildWith(needs, cat, opts, rule, undefined, true)), needs };
+  }
+  const top = 1;
   let lo = 0;
   let hi = 100;
   let best = buildWith(needs, cat, opts, rule, top);
-  if (!ok(best)) return { ...best, needs };
+  if (!ok(best)) return { ...buildWith(needs, cat, opts, rule, top, true), needs };
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);
     const r = buildWith(needs, cat, opts, rule, (top * mid) / 100);
