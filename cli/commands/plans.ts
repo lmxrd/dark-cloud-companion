@@ -120,7 +120,7 @@ export const plans = defineCommand({
     },
     spheres: {
       type: "string",
-      description: `Only this way of choosing side weapons (${Object.keys(SPHERE_MODES).join(", ")}; default: each)`,
+      description: `How side weapons are chosen (${Object.keys(SPHERE_MODES).join(", ")}; default: optimized)`,
     },
     "from-chapter": {
       type: "string",
@@ -183,9 +183,7 @@ export const plans = defineCommand({
         `From chapter ${start.chapter}, holding ${names.weapons[start.weaponId] ?? start.weaponId}:`,
       );
     const results: BuildResult[] = [];
-    const modes = flags.spheres
-      ? [flags.spheres as SphereMode]
-      : (Object.keys(SPHERE_MODES) as SphereMode[]);
+    const modes = [(flags.spheres ?? "optimized") as SphereMode];
     for (const spheres of modes)
       for (const rule of Object.keys(RULES) as Rule[]) {
         const built = await buildPlan({ ...opts, spheres }, rule);

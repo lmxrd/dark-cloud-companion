@@ -291,13 +291,13 @@ export async function catalogue(spBonus: number, wanted: readonly AbilityId[]): 
   const spheres = templates
     .filter(
       (t) =>
-        // The smallest sphere is True Battle Wrench; Battle Wrench +5 is wasteful next to it.
-        t.weaponId !== "battle-wrench" &&
         // Items for Attack alone are kept for the last weapon.
         !t.recipe.stages.some((s) =>
           s.synths.some((u) => u.kind === "item" && u.name === ATTACK_ITEM),
         ) &&
-        // A stat sphere brings no ability; an ability comes only from its own side weapon.
+        // A stat sphere brings no ability; an ability comes only from its own side weapon. (Tried on
+        // Island King, 2026-12-09: any side weapon with wanted abilities, such as Poison Wrench,
+        // A 42,488 → 44,192 ABS. Battle Wrench, once left out, is in: C 44,104 → 43,808.)
         ((t.abilities ?? []).length === 0
           ? true
           : abilityWeapons.has(t.weaponId) && (t.abilities ?? []).every((a) => wanted.includes(a))),
