@@ -6,6 +6,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineCommand, UsageError } from "@stdx/cli";
 import { names } from "@/lib/gamedata";
+import { getWeapon } from "@/lib/planner/sources";
+import { abilityId, STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
 import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { routeNeeds, statTotal } from "../planner/needs.ts";
@@ -13,25 +15,64 @@ import { sphereDates } from "../planner/dates.ts";
 import { buildGreedy, RULES, type BuildResult, type Rule, type Start } from "../planner/greedy.ts";
 import { buildReport, needsReport, rulesReport } from "../planner/report.ts";
 
-/** `--from-chapter` and `--from-weapon` as a start, checked: a route weapon, a chapter to finish in. */
-function parseStart(
-  route: string[],
-  chapter: string | undefined,
-  weaponId: string | undefined,
-  finishBy: number,
-): Start | undefined {
-  if (chapter === undefined) {
-    if (weaponId !== undefined) throw new UsageError("--from-weapon needs --from-chapter");
+interface StartFlags {
+  "from-chapter"?: string;
+  "from-weapon"?: string;
+  "from-level"?: string;
+  "from-sp"?: string;
+  "from-stats"?: string;
+  "from-abilities"?: string;
+}
+
+const count = (flag: string, value: string) => {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 0) throw new UsageError(`--${flag} must be a whole number`);
+  return n;
+};
+
+/**
+ * The `--from-*` flags as a start, checked: a chapter to finish by, a weapon of the route, and the
+ * weapon as held (level, SP, stats as `at=40,fl=12`, abilities as `poison,steal`).
+ */
+function parseStart(route: string[], f: StartFlags, finishBy: number): Start | undefined {
+  if (f["from-chapter"] === undefined) {
+    const other = Object.keys(f).find((k) => k.startsWith("from-") && f[k as keyof StartFlags]);
+    if (other) throw new UsageError(`--${other} needs --from-chapter`);
     return undefined;
   }
-  const c = Number(chapter);
+  const c = Number(f["from-chapter"]);
   // Chapter 8: a Balanced build with everything on sale then, finished in chapter 8.
   if (!Number.isInteger(c) || c < 2 || c > Math.max(finishBy, 8))
     throw new UsageError(`--from-chapter must be a chapter from 2 to ${Math.max(finishBy, 8)}`);
-  const id = weaponId ?? route[0];
+  const id = f["from-weapon"] ?? route[0];
   if (!route.includes(id))
     throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
-  return { chapter: c, weaponId: id };
+  const start: Start = { chapter: c, weaponId: id };
+  if (f["from-level"] !== undefined) start.level = count("from-level", f["from-level"]);
+  if (f["from-sp"] !== undefined) start.sp = count("from-sp", f["from-sp"]);
+  if (f["from-stats"] !== undefined) {
+    const stats: Partial<Stats> = {};
+    for (const pair of f["from-stats"].split(",").filter(Boolean)) {
+      const [k, v] = pair.split("=");
+      if (!STAT_KEYS.includes(k as StatKey) || v === undefined)
+        throw new UsageError(`--from-stats takes stat=value pairs of ${STAT_KEYS.join(", ")}`);
+      stats[k as StatKey] = count("from-stats", v);
+    }
+    const max = getWeapon(id).maxStats;
+    const over = STAT_KEYS.find((k) => (stats[k] ?? 0) > max[k]);
+    if (over) throw new UsageError(`--from-stats: ${over} is over ${id}'s maximum ${max[over]}`);
+    start.stats = stats;
+  }
+  if (f["from-abilities"] !== undefined) {
+    const ids = f["from-abilities"].split(",").filter(Boolean);
+    const bad = ids.find((a) => !abilityId.safeParse(a).success);
+    if (bad)
+      throw new UsageError(
+        `--from-abilities: '${bad}' is not one of ${abilityId.options.join(", ")}`,
+      );
+    start.abilities = ids as AbilityId[];
+  }
+  return start;
 }
 
 /** The Balanced plans that follow a fixed route, by final weapon. */
@@ -56,6 +97,19 @@ export const plans = defineCommand({
       type: "string",
       description: "With --from-chapter: the route weapon held then (default: the route's first)",
     },
+    "from-level": { type: "string", description: "With --from-chapter: the weapon's level (+0)" },
+    "from-sp": {
+      type: "string",
+      description: "With --from-chapter: SP held (default: base SP and what the levels gave)",
+    },
+    "from-stats": {
+      type: "string",
+      description: "With --from-chapter: stats other than the base, e.g. at=40,fl=12",
+    },
+    "from-abilities": {
+      type: "string",
+      description: "With --from-chapter: every ability held, e.g. poison,steal (default: its own)",
+    },
   },
   async run({ args, flags, stdout }) {
     const spec = balanced().find((s) => s.targetId === args.weapon);
@@ -77,7 +131,7 @@ export const plans = defineCommand({
     stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}\n`);
 
     const finishBy = spec.progression.finishBy ?? 7;
-    const start = parseStart(spec.route!, flags["from-chapter"], flags["from-weapon"], finishBy);
+    const start = parseStart(spec.route!, flags, finishBy);
     const opts = {
       route: spec.route!,
       wanted: spec.abilities,

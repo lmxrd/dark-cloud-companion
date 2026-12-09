@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { STAT_KEYS } from "@/lib/schemas";
 import { getWeapon } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
-import { buildGreedy, chapterFloor, dueChapters, sphereCap, type Rule } from "./greedy.ts";
+import {
+  buildGreedy,
+  chapterFloor,
+  dueChapters,
+  sphereCap,
+  startState,
+  type Rule,
+} from "./greedy.ts";
 import { routeNeeds } from "./needs.ts";
 
 const ROUTE = [
@@ -114,4 +121,36 @@ describe("greedy builder, late starts", () => {
     },
     300_000,
   );
+});
+
+describe("start weapon as held", () => {
+  it("is the weapon as built up into, then what the start gives", () => {
+    const base = startState({ chapter: 5, weaponId: "sax" }, 1);
+    const held = startState(
+      { chapter: 5, weaponId: "sax", level: 5, stats: { at: 60 }, abilities: ["poison"] },
+      1,
+    );
+    expect(held.level).toBe(5);
+    expect(held.stats.at).toBe(60);
+    expect(held.stats.fl).toBe(base.stats.fl);
+    expect(held.sp).toBeGreaterThan(base.sp);
+    expect(held.abilities).toEqual(["poison"]);
+    expect(startState({ chapter: 5, weaponId: "sax", level: 5, sp: 3 }, 1).sp).toBe(3);
+    expect(() => startState({ chapter: 5, weaponId: "sax", stats: { at: 999 } }, 1)).toThrow();
+  });
+
+  it("builds a valid plan from a weapon held stronger", async () => {
+    const r = await buildGreedy(
+      {
+        route: ROUTE,
+        wanted: WANTED,
+        spBonus: 1,
+        start: { chapter: 5, weaponId: "sax", level: 5, stats: { at: 60 }, abilities: ["poison"] },
+      },
+      "C",
+    );
+    expect(r.errors).toEqual([]);
+    expect(r.finished).toBe(7);
+    expect(r.steps[0]).toMatchObject({ weaponId: "sax", chapter: 5 });
+  }, 300_000);
 });

@@ -152,6 +152,32 @@ export interface BuildOptions {
 export interface Start {
   chapter: number;
   weaponId: string;
+  /** The weapon as held, where it is not as built up into (+0, base stats, its own SP). */
+  level?: number;
+  /** Stats that differ from the weapon's base (each at most its maximum). */
+  stats?: Partial<Stats>;
+  /** SP held; by default the base SP and what the levels gave. */
+  sp?: number;
+  /** Every ability the weapon holds (by default its own). */
+  abilities?: AbilityId[];
+}
+
+/** The weapon held at `start`: as built up into, then as the start says. */
+export function startState(start: Start, spBonus: number): WeaponState {
+  const w = getWeapon(start.weaponId);
+  const fresh = freshState(w);
+  const level = start.level ?? 0;
+  const stats = { ...fresh.stats, ...start.stats };
+  for (const k of STAT_KEYS)
+    if (stats[k] > w.maxStats[k])
+      throw new Error(`${w.id}: ${k} ${stats[k]} is over its maximum ${w.maxStats[k]}`);
+  return {
+    ...fresh,
+    level,
+    stats,
+    sp: start.sp ?? fresh.sp + level * (w.spPerLevel + allyBonus(w, spBonus)),
+    abilities: start.abilities ? [...start.abilities] : fresh.abilities,
+  };
 }
 
 /** The chapter a plan finishes by: `finishBy` (7), or the start's chapter when that is later (8). */
@@ -316,8 +342,10 @@ export function buildWith(
   const pay = chapterPay(startChapter);
   const before = paidBefore(startChapter);
 
-  const startState = freshState(getWeapon(route[startAt]));
-  let state = startState;
+  const initial = opts.start
+    ? startState(opts.start, opts.spBonus)
+    : freshState(getWeapon(route[startAt]));
+  let state = initial;
   let at = startAt;
   let gildaSpent = acquireGilda(acquire);
   const spent = Array.from({ length: 9 }, () => ({ abs: 0, gilda: 0 }));
@@ -738,7 +766,7 @@ export function buildWith(
     levelTo,
     synths,
   }));
-  const sim = simulatePlan(startState, { stages }, { spBonus: opts.spBonus });
+  const sim = simulatePlan(initial, { stages }, { spBonus: opts.spBonus });
   const total = spent.reduce((n, x) => ({ abs: n.abs + x.abs, gilda: n.gilda + x.gilda }), {
     abs: 0,
     gilda: 0,
@@ -753,7 +781,7 @@ export function buildWith(
     spent,
     errors: sim.errors,
     acquire,
-    start: { chapter: startChapter, weaponId: route[startAt] },
+    start: opts.start ?? { chapter: startChapter, weaponId: route[startAt] },
     grind: {
       abs: Math.max(0, total.abs - (storyTotals.abs[finishBy] - before.abs)),
       gilda: Math.max(0, total.gilda - (storyTotals.gilda[finishBy] - before.gilda)),

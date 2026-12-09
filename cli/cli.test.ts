@@ -57,6 +57,26 @@ describe("the cli", () => {
     expect(off.code).toBe(2);
     expect(off.err).toContain("long-sword");
     expect((await run("plans", "island-king", "--from-weapon", "sax")).code).toBe(2);
+    expect((await run("plans", "island-king", "--from-level", "3")).code).toBe(2);
+    const stats = await run(
+      "plans",
+      "island-king",
+      "--from-chapter",
+      "5",
+      "--from-stats",
+      "at=999",
+    );
+    expect(stats.code).toBe(2);
+    expect(stats.err).toContain("maximum");
+    const ab = await run(
+      "plans",
+      "island-king",
+      "--from-chapter",
+      "5",
+      "--from-abilities",
+      "flying",
+    );
+    expect(ab.code).toBe(2);
   });
 
   it("reports an unknown command as a usage error", async () => {

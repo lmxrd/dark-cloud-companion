@@ -164,12 +164,28 @@ const payOf = (r: BuildResult, c: number) =>
   c === r.start.chapter && c <= 2
     ? storyTotals.abs[c]
     : storyTotals.abs[c] - storyTotals.abs[c - 1];
+/** The start weapon as held: "as built up into (+0)", or what the start gives. */
+function heldLabel(st: BuildResult["start"]) {
+  if (!st.level && !st.stats && st.sp === undefined && !st.abilities)
+    return "as built up into (+0)";
+  const parts = [`+${st.level ?? 0}`];
+  if (st.stats)
+    parts.push(
+      Object.entries(st.stats)
+        .map(([k, v]) => `${k.toUpperCase()} ${v}`)
+        .join(", "),
+    );
+  if (st.sp !== undefined) parts.push(`${st.sp} SP`);
+  if (st.abilities) parts.push(`abilities: ${st.abilities.join(", ") || "none"}`);
+  return `held at ${parts.join("; ")}`;
+}
+
 /** Where the plan starts, and its grinding, in a sentence (empty for neither). */
 const startLine = (r: BuildResult) =>
   [
     r.acquire
       ? ""
-      : `Starts in chapter ${r.start.chapter} with ${weapon(r.start.weaponId)} as built up into (+0).`,
+      : `Starts in chapter ${r.start.chapter} with ${weapon(r.start.weaponId)} ${heldLabel(r.start)}.`,
     r.grind.abs || r.grind.gilda
       ? `Grinds ${n(r.grind.abs)} ABS and ${n(r.grind.gilda)} gilda in the last chapter to finish.`
       : "",
