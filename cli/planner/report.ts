@@ -3,6 +3,9 @@ import { names } from "@/lib/gamedata";
 import { STAT_KEYS, type Stats } from "@/lib/schemas";
 import { statTotal, type Needs } from "./needs.ts";
 import { everydayItemDates, firstSphere, type SphereDate } from "./dates.ts";
+import type { BuildResult } from "./greedy.ts";
+import { storyTotals } from "@/lib/planner/story";
+import type { SynthUse } from "@/lib/planner/types";
 
 const weapon = (id: string) => names.weapons[id] ?? id;
 const ability = (id: string) => names.abilities[id] ?? id;
@@ -135,6 +138,105 @@ export function needsReport(title: string, needs: Needs, spheres: SphereDate[]):
     "Side weapons the story pays for as a sphere (each alone) by the end of each chapter, and the abilities they carry.",
     "",
     table(["Ch.", "Side weapons", "Abilities"], spheresByChapter(spheres)),
+    "",
+  ].join("\n");
+}
+
+const pct = (part: number, whole: number) =>
+  whole > 0 ? `${Math.round((100 * part) / whole)}%` : "–";
+const n = (x: number) => Math.round(x).toLocaleString("en-GB");
+
+/** What a synth is, in a few words: "Bundle of Hay ×4", "Kubera's Hand +5 sphere". */
+function synthLabel(use: SynthUse): string {
+  if (use.kind === "item") return `${use.name} ×${use.count}`;
+  const last = use.recipe.stages.at(-1)!;
+  const chain = [...new Set(use.recipe.stages.map((s) => s.weaponId))];
+  const from = chain.length > 1 ? ` from ${chain.slice(0, -1).map(weapon).join(" → ")}` : "";
+  return `${weapon(last.weaponId)} +${last.levelTo} sphere${from}`;
+}
+
+/** A built plan, as Markdown: the totals, each chapter's spending and weapon, and the steps. */
+export function buildReport(title: string, rule: string, r: BuildResult): string {
+  const chapters = r.ends.map((e) => e.chapter);
+  const abs = r.spent.reduce((s, x) => s + x.abs, 0);
+  const gilda = r.spent.reduce((s, x) => s + x.gilda, 0);
+  const pay = (c: number) =>
+    c === chapters[0] ? storyTotals.abs[c] : storyTotals.abs[c] - storyTotals.abs[c - 1];
+  let gildaSoFar = 0;
+  let had: string[] = [];
+  const chapterRows = r.ends.map(({ chapter: c, state }) => {
+    gildaSoFar += r.spent[c].gilda;
+    const fresh = state.abilities.filter((a) => !had.includes(a));
+    had = [...state.abilities];
+    return [
+      c,
+      n(r.spent[c].abs),
+      n(pay(c)),
+      pct(r.spent[c].abs, pay(c)),
+      n(gildaSoFar),
+      n(storyTotals.gilda[c]),
+      `${weapon(state.weaponId)} +${state.level}`,
+      statTotal(state.stats),
+      state.sp,
+      fresh.map(ability).join(", ") || "–",
+    ];
+  });
+  const stepRows = r.steps.map((s) => [
+    s.chapter,
+    weapon(s.weaponId),
+    `+${s.levelTo}`,
+    s.synths.map(synthLabel).join(", ") || "–",
+    n(s.abs),
+    n(s.gilda),
+  ]);
+  return [
+    `# ${title}: ${rule}`,
+    "",
+    "Built by the CLI's greedy builder (`cli/planner/greedy.ts`), chapter by chapter on the route of",
+    "plans.config.ts. Every chapter may spend the same share of the ABS it pays (chapter 2's pay",
+    "includes chapter 1's); the share is the smallest that finishes by chapter 7.",
+    "",
+    table(
+      ["Share", "Finished", "ABS", "Gilda", "Steps", "Simulator"],
+      [
+        [
+          pct(r.share, 1),
+          r.finished !== undefined ? `ch. ${r.finished}` : "not by ch. 8",
+          n(abs),
+          n(gilda),
+          r.steps.length,
+          r.errors.length ? `${r.errors.length} errors` : "valid",
+        ],
+      ],
+    ),
+    ...(r.errors.length ? ["", ...r.errors.map((e) => `- ${e}`)] : []),
+    "",
+    "## By chapter",
+    "",
+    "ABS spent against the chapter's pay; gilda spent by the end of the chapter against what the story",
+    "has paid by then; the weapon held at the end, its stat total and SP left; the abilities it gained.",
+    "",
+    table(
+      [
+        "Ch.",
+        "ABS",
+        "Pay",
+        "Share",
+        "Gilda so far",
+        "Paid so far",
+        "Weapon",
+        "Stats",
+        "SP",
+        "Abilities gained",
+      ],
+      chapterRows,
+    ),
+    "",
+    "## Steps",
+    "",
+    "A stage of work: the weapon levelled to the level shown, then the synths in order.",
+    "",
+    table(["Ch.", "Weapon", "Level", "Synths", "ABS", "Gilda"], stepRows),
     "",
   ].join("\n");
 }

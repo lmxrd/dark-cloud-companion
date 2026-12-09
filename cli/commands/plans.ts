@@ -1,6 +1,7 @@
 // `cli plans`: the CLI's own planner, working backwards from the finished weapon (cli/planner/).
-// Balanced plans on the route of plans.config.ts. So far it reports what the route needs (the
-// backward pass); the plan itself comes next. `pnpm plans` keeps the solver.
+// Balanced plans on the route of plans.config.ts. It reports what the route needs (the backward
+// pass) and a plan built greedily under rule C (every chapter spends the same share of its ABS pay).
+// `pnpm plans` keeps the solver.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineCommand, UsageError } from "@stdx/cli";
@@ -9,7 +10,8 @@ import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-confi
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { routeNeeds, statTotal } from "../planner/needs.ts";
 import { sphereDates } from "../planner/dates.ts";
-import { needsReport } from "../planner/report.ts";
+import { buildGreedy } from "../planner/greedy.ts";
+import { buildReport, needsReport } from "../planner/report.ts";
 
 /** The Balanced plans that follow a fixed route, by final weapon. */
 const balanced = () =>
@@ -17,7 +19,7 @@ const balanced = () =>
 
 export const plans = defineCommand({
   name: "plans",
-  description: "Plan a Balanced build of a final weapon, backwards from the finished weapon",
+  description: "Plan a Balanced build of a final weapon: what its route needs, and a greedy plan",
   examples: ["cli plans island-king", "cli plans island-king --out /tmp/plans"],
   args: [
     { name: "weapon", required: true, description: "The final weapon, by id (e.g. island-king)" },
@@ -43,5 +45,18 @@ export const plans = defineCommand({
         `${(names.weapons[w.weaponId] ?? w.weaponId).padEnd(16)} from ch. ${w.from}   at least ${statTotal(w.least)} stat points, room for ${statTotal(w.room)} more`,
       );
     stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}`);
+
+    const built = await buildGreedy({
+      route: spec.route!,
+      wanted: spec.abilities,
+      spBonus: spec.spBonus,
+      finishBy: spec.progression.finishBy ?? 7,
+    });
+    const greedyFile = join(flags.out, `${spec.targetId}-greedy-c.md`);
+    writeFileSync(greedyFile, buildReport(title, "greedy, rule C", built));
+    const abs = built.spent.reduce((s, x) => s + x.abs, 0);
+    stdout(
+      `\nGreedy, rule C: ${built.finished !== undefined ? `finished in ch. ${built.finished}` : "not finished"} at a share of ${Math.round(built.share * 100)}%, ${Math.round(abs)} ABS, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}. Report: ${greedyFile}`,
+    );
   },
 });

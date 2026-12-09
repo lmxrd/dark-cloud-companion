@@ -24,14 +24,16 @@ describe("the cli", () => {
     expect(r.out).toContain("plans");
   });
 
-  it("reports what a route needs, in the terminal and in a Markdown file", async () => {
+  it("reports what a route needs and a greedy plan, in the terminal and in Markdown files", async () => {
     const out = mkdtempSync(join(tmpdir(), "cli-"));
     const r = await run("plans", "island-king", "--out", out);
     expect(r.code).toBe(0);
     expect(r.out).toContain("Cross Heinder");
+    expect(r.out).toContain("Greedy, rule C: finished in ch. 7");
     expect(readFileSync(join(out, "island-king-needs.md"), "utf8")).toContain("## Abilities");
+    expect(readFileSync(join(out, "island-king-greedy-c.md"), "utf8")).toContain("## By chapter");
     rmSync(out, { recursive: true });
-  });
+  }, 300_000);
 
   it("reports a weapon without a Balanced route as a usage error, listing the weapons", async () => {
     const r = await run("plans", "nope");
