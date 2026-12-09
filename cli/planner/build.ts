@@ -115,9 +115,13 @@ export function dueChapters(needs: Needs, startChapter: number, startAt = 0): nu
 /** Abilities placed first: they pay for the rest. */
 const FIRST: AbilityId[] = ["abs-up", "wealth"];
 
-/** Most spheres one step (a weapon in a chapter) takes. */
+/**
+ * Most spheres one step (a weapon in a chapter) takes: 2 in chapter 2 (two True Battle Wrenches hold
+ * twice the stats of one, where a sphere of one material fills a shell to its maximum of 19), 3 in
+ * chapters 3 to 5, 4 in chapter 6, 5 in chapter 7.
+ */
 export const sphereCap = (chapter: number) =>
-  chapter <= 2 ? 1 : chapter === 3 ? 2 : chapter <= 5 ? 3 : chapter === 6 ? 4 : 5;
+  chapter <= 2 ? 2 : chapter <= 5 ? 3 : chapter === 6 ? 4 : 5;
 
 /**
  * How much dearer an SP is while SP is short (for the next build-up, or for the rest of the route)

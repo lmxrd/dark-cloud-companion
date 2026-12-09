@@ -36,7 +36,7 @@ const WANTED = [
 
 describe("builder, rule C", () => {
   it("caps spheres per step by chapter", () => {
-    expect([2, 3, 4, 5, 6, 7].map(sphereCap)).toEqual([1, 2, 3, 3, 4, 5]);
+    expect([2, 3, 4, 5, 6, 7].map(sphereCap)).toEqual([2, 3, 3, 3, 4, 5]);
   });
 
   it("raises rule A's floor from 10% in chapter 2 to 80% in chapter 6", () => {
