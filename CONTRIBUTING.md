@@ -40,7 +40,7 @@ pnpm db:export        # write src/gamedata/ from the database (dev, build, typec
 pnpm ticks:released   # add new tick ids to data/released-ticks.json (--check to preview)
 pnpm plans            # generate built-in plans (see below)
 pnpm plans:retouch    # tidy the committed plans' steps without solving them again (--check to preview)
-pnpm cli              # the local command-line tool (cli/): pnpm cli plans generates plans as pnpm plans does; --help for the options
+pnpm cli              # the local command-line tool (cli/): pnpm cli plans <weapon> runs its own backward planner (so far: what the route needs, to .local/planner/)
 pnpm help:shots       # retake the help page's screenshots (src/assets/help/); commit them
 ```
 

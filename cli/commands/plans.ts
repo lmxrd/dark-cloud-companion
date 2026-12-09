@@ -1,64 +1,46 @@
-// `georama plans`: generates the built-in plans (scripts/planner/plans.config.ts), as `pnpm plans`.
+// `cli plans`: the CLI's own planner, working backwards from the finished weapon (cli/planner/).
+// Balanced plans on the route of plans.config.ts. So far it reports what the route needs (the
+// backward pass); the plan itself comes next. `pnpm plans` keeps the solver.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { defineCommand, UsageError } from "@stdx/cli";
-import { generatePlans, planKeys } from "../../scripts/planner/generate.ts";
+import { names } from "@/lib/gamedata";
+import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
+import { plansConfig } from "../../scripts/planner/plans.config.ts";
+import { routeNeeds, statTotal } from "../planner/needs.ts";
+import { needsReport } from "../planner/report.ts";
 
-/** A whole number of at least 1 from a flag, or undefined when the flag isn't given. */
-function count(value: string | undefined, flag: string): number | undefined {
-  if (value === undefined) return undefined;
-  const n = Number(value);
-  if (!Number.isInteger(n) || n < 1)
-    throw new UsageError(`--${flag} must be a whole number of at least 1`);
-  return n;
-}
+/** The Balanced plans that follow a fixed route, by final weapon. */
+const balanced = () =>
+  expandPlans(parsePlansConfig(plansConfig)).filter((s) => s.route && s.id.endsWith("/balanced"));
 
 export const plans = defineCommand({
   name: "plans",
-  description:
-    "Generate the built-in plans: solve them, keep each one's best run and write it when it beats the committed plan",
-  examples: [
-    "georama plans",
-    "georama plans island-king/balanced",
-    "georama plans island-king/balanced --replace --jobs 2",
-    "georama plans --all --runs 1",
-  ],
+  description: "Plan a Balanced build of a final weapon, backwards from the finished weapon",
+  examples: ["cli plans island-king", "cli plans island-king --out /tmp/plans"],
   args: [
-    {
-      name: "plans",
-      variadic: true,
-      description: "The plans to solve, as <target>/<variant>; none: those without a file",
-    },
+    { name: "weapon", required: true, description: "The final weapon, by id (e.g. island-king)" },
   ],
   flags: {
-    all: { type: "boolean", description: "Solve every configured plan" },
-    new: {
-      type: "boolean",
-      description: "Solve them as new guides (new ids), keeping the old ones as standalone guides",
-    },
-    replace: {
-      type: "boolean",
-      description: "Keep the ids but don't compare with the committed plans",
-    },
-    runs: {
-      type: "string",
-      description: "At most this many runs of a plan (default: every cut layout it has)",
-    },
-    jobs: { type: "string", default: "4", description: "Solves at once" },
+    out: { type: "string", default: ".local/planner", description: "Where the reports go" },
   },
-  async run({ args, flags }) {
-    const unknown = (args.plans ?? []).filter((k) => !planKeys().includes(k));
-    if (unknown.length)
+  run({ args, flags, stdout }) {
+    const spec = balanced().find((s) => s.targetId === args.weapon);
+    if (!spec)
       throw new UsageError(
-        `Unknown plan${unknown.length > 1 ? "s" : ""} ${unknown.join(", ")}; the plans are ${planKeys().join(", ")}`,
+        `No Balanced plan with a route for '${args.weapon}'; the weapons are ${balanced()
+          .map((s) => s.targetId)
+          .join(", ")}`,
       );
-    await generatePlans({
-      keys: args.plans,
-      all: flags.all,
-      fresh: flags.new,
-      replace: flags.replace,
-      runs: count(flags.runs, "runs"),
-      jobs: count(flags.jobs, "jobs"),
-    });
-    // generatePlans sets the exit code when a plan got no valid new plan.
-    return typeof process.exitCode === "number" ? process.exitCode : 0;
+    const needs = routeNeeds(spec.route!, spec.abilities);
+    const title = `${names.weapons[spec.targetId] ?? spec.targetId} (Balanced)`;
+    mkdirSync(flags.out, { recursive: true });
+    const file = join(flags.out, `${spec.targetId}-needs.md`);
+    writeFileSync(file, needsReport(title, needs));
+    for (const w of needs.weapons)
+      stdout(
+        `${(names.weapons[w.weaponId] ?? w.weaponId).padEnd(16)} from ch. ${w.from}   at least ${statTotal(w.least)} stat points, room for ${statTotal(w.room)} more`,
+      );
+    stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}`);
   },
 });
