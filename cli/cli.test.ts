@@ -77,6 +77,9 @@ describe("the cli", () => {
       "flying",
     );
     expect(ab.code).toBe(2);
+    const write = await run("plans", "island-king", "--from-chapter", "5", "--write", "solve-C");
+    expect(write.code).toBe(2);
+    expect(write.err).toContain("--write");
   });
 
   it("reports an unknown command as a usage error", async () => {

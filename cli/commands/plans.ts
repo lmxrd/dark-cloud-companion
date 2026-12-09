@@ -21,7 +21,16 @@ import {
   type Rule,
   type Start,
 } from "../planner/greedy.ts";
-import { buildReport, needsReport, rulesReport } from "../planner/report.ts";
+import {
+  buildReport,
+  measuredReport,
+  needsReport,
+  rulesReport,
+  type MeasuredPlan,
+} from "../planner/report.ts";
+import { resultToGuide } from "../planner/guide.ts";
+import { measurePlan } from "../../scripts/planner/plan-measure.ts";
+import { planPath, readPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
 
 interface StartFlags {
   "from-chapter"?: string;
@@ -96,6 +105,11 @@ export const plans = defineCommand({
   ],
   flags: {
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
+    write: {
+      type: "string",
+      description:
+        "Put this plan (e.g. solve-C) in the tree in place of the target's Balanced plan (only from the beginning)",
+    },
     builder: {
       type: "string",
       description: `Only this step builder (${Object.keys(BUILDERS).join(", ")}; default: each)`,
@@ -146,6 +160,8 @@ export const plans = defineCommand({
       throw new UsageError(`--builder must be one of ${Object.keys(BUILDERS).join(", ")}`);
     const finishBy = spec.progression.finishBy ?? 7;
     const start = parseStart(spec.route!, flags, finishBy);
+    if (flags.write !== undefined && start)
+      throw new UsageError("--write puts a plan from the beginning in the tree: no --from-*");
     const opts = {
       route: spec.route!,
       wanted: spec.abilities,
@@ -175,8 +191,48 @@ export const plans = defineCommand({
           `${`${builder} ${rule}`.padEnd(9)} ${built.finished !== undefined ? `finished in ch. ${built.finished}` : "not finished"}, ${Math.round(abs)} ABS${built.grind.abs || built.grind.gilda ? ` (grinding ${Math.round(built.grind.abs)} ABS, ${Math.round(built.grind.gilda)} gilda in the last chapter)` : ""}, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}`,
         );
       }
+    // Each plan as a guide, measured beside the plan in the tree (from the beginning only: the plan
+    // in the tree starts there).
+    const inTree = readPlanFiles().find((f) => f.spec === spec.id);
+    const info = () => ({
+      id: inTree?.guide.id ?? `${spec.targetId}-cli`,
+      title: inTree?.guide.title ?? `${names.weapons[spec.targetId] ?? spec.targetId} — Balanced`,
+      label: spec.label,
+      spBonus: spec.spBonus,
+    });
+    const guides = results.map((r) => ({ r, guide: resultToGuide(r, info()) }));
+    const measured: MeasuredPlan[] = [
+      ...(inTree && !start
+        ? [{ label: "in the tree", measure: measurePlan(inTree.guide, spec.abilities) }]
+        : []),
+      ...guides.map(({ r, guide }) => ({
+        label: `${r.builder} ${r.rule}`,
+        measure: measurePlan(guide, spec.abilities),
+      })),
+    ];
     const rulesFile = join(flags.out, `${spec.targetId}-compared${suffix}.md`);
-    writeFileSync(rulesFile, rulesReport(title, results));
+    writeFileSync(
+      rulesFile,
+      `${rulesReport(title, results)}\n${measuredReport(measured, spec.abilities)}`,
+    );
+    for (const m of measured)
+      stdout(
+        `  as a guide: ${m.label.padEnd(11)} ${m.measure.abs} ABS, ${m.measure.gilda} gilda, effort ${m.measure.effort.toFixed(1)}, ch. ${m.measure.finish}, ${m.measure.errors ? `${m.measure.errors} simulator errors` : "valid"}`,
+      );
     stdout(`The plans compared: ${rulesFile}`);
+
+    if (flags.write !== undefined) {
+      const chosen = guides.find(({ r }) => `${r.builder}-${r.rule}` === flags.write);
+      if (!chosen)
+        throw new UsageError(
+          `--write takes one of ${guides.map(({ r }) => `${r.builder}-${r.rule}`).join(", ")}`,
+        );
+      const m = measurePlan(chosen.guide, spec.abilities);
+      if (m.errors) throw new Error(`${flags.write}: the guide has ${m.errors} simulator errors`);
+      const file: PlanFile = { name: chosen.guide.title, spec: spec.id, guide: chosen.guide };
+      const path = planPath(chosen.guide.id);
+      writeFileSync(path, JSON.stringify(file, null, 2) + "\n");
+      stdout(`Wrote ${flags.write} to ${path}, in place of the plan in the tree.`);
+    }
   },
 });

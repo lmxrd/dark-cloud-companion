@@ -1,6 +1,7 @@
 // Markdown reports of the CLI's planner.
 import { names } from "@/lib/gamedata";
-import { STAT_KEYS, type Stats } from "@/lib/schemas";
+import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
+import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-measure.ts";
 import { statTotal, type Needs } from "./needs.ts";
 import { everydayItemDates, firstSphere, type SphereDate } from "./dates.ts";
 import { BUILDERS, RULES, type BuildResult } from "./greedy.ts";
@@ -356,6 +357,75 @@ export function rulesReport(title: string, results: BuildResult[]): string {
           const e = r.ends.find((e) => e.state.abilities.includes(a));
           return e ? `ch. ${e.chapter}` : "–";
         }),
+      ]),
+    ),
+    "",
+  ].join("\n");
+}
+
+/** A plan to set beside the others, measured from its guide (`measurePlan`). */
+export interface MeasuredPlan {
+  label: string;
+  measure: PlanMeasure;
+}
+
+/**
+ * The plans as guides, measured the way `pnpm plans:compare` measures the committed plans (the
+ * simulator on the guide, not the builder's own count): what they cost, what is beyond the story's
+ * pay, when they finish, how strong the weapon is by chapter and when each wanted ability arrives.
+ */
+export function measuredReport(plans: MeasuredPlan[], wanted: readonly AbilityId[]): string {
+  return [
+    "## Measured as guides",
+    "",
+    "Each plan as a built-in guide (placed on the story, side weapons' items shared out the tidy way),",
+    "measured like `pnpm plans:compare` (`scripts/planner/plan-measure.ts`), beside the plan in the",
+    "tree. Effort: each step's ABS in floors' worth of its chapter. Grind and farm: the most spent by",
+    "the end of a chapter beyond what the story has paid.",
+    "",
+    table(
+      [
+        "Plan",
+        "Simulator",
+        "ABS",
+        "Gilda",
+        "Effort",
+        "Grind",
+        "Farm",
+        "Finish",
+        "Steps",
+        "Spheres",
+        "Coins",
+      ],
+      plans.map(({ label, measure: m }) => [
+        label,
+        m.errors ? `${m.errors} errors` : "valid",
+        n(m.abs),
+        n(m.gilda),
+        m.effort.toFixed(1),
+        n(m.grind),
+        n(m.farm),
+        m.finish,
+        m.steps,
+        m.spheres,
+        m.coins.length,
+      ]),
+    ),
+    "",
+    "Strength (the eight element stats added up) at the end of each chapter:",
+    "",
+    table(
+      ["Plan", ...STRENGTH_CHAPTERS.map((c) => `Ch. ${c}`)],
+      plans.map(({ label, measure: m }) => [label, ...m.strength.map(n)]),
+    ),
+    "",
+    "The chapter each wanted ability is first on the weapon:",
+    "",
+    table(
+      ["Plan", ...wanted.map((a) => ability(a))],
+      plans.map(({ label, measure: m }) => [
+        label,
+        ...wanted.map((a) => ((m.abilities[a] ?? 9) > 8 ? "never" : String(m.abilities[a]))),
       ]),
     ),
     "",
