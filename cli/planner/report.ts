@@ -3,7 +3,8 @@ import { names } from "@/lib/gamedata";
 import { STAT_KEYS, type Stats } from "@/lib/schemas";
 import { statTotal, type Needs } from "./needs.ts";
 import { everydayItemDates, firstSphere, type SphereDate } from "./dates.ts";
-import type { BuildResult } from "./greedy.ts";
+import { RULES, type BuildResult } from "./greedy.ts";
+import { ABS_PER_FLOOR } from "@/lib/planner/plan";
 import { storyTotals } from "@/lib/planner/story";
 import type { SynthUse } from "@/lib/planner/types";
 
@@ -155,13 +156,27 @@ function synthLabel(use: SynthUse): string {
   return `${weapon(last.weaponId)} +${last.levelTo} sphere${from}`;
 }
 
+/** The cap a rule was built with, in words: "37% of each chapter's pay", "12.5 floors a chapter". */
+const capLabel = (r: BuildResult) =>
+  r.level === undefined
+    ? "–"
+    : r.rule === "C"
+      ? `${pct(r.level, 1)} of the pay`
+      : `${r.level.toFixed(1)} floors`;
+
+const payOf = (r: BuildResult, c: number) =>
+  c === r.ends[0]?.chapter ? storyTotals.abs[c] : storyTotals.abs[c] - storyTotals.abs[c - 1];
+const totals = (r: BuildResult) => ({
+  abs: r.spent.reduce((s, x) => s + x.abs, 0),
+  gilda: r.spent.reduce((s, x) => s + x.gilda, 0),
+});
+const finishedLabel = (r: BuildResult) =>
+  r.finished !== undefined ? `ch. ${r.finished}` : "not by ch. 8";
+const verdict = (r: BuildResult) => (r.errors.length ? `${r.errors.length} errors` : "valid");
+
 /** A built plan, as Markdown: the totals, each chapter's spending and weapon, and the steps. */
-export function buildReport(title: string, rule: string, r: BuildResult): string {
-  const chapters = r.ends.map((e) => e.chapter);
-  const abs = r.spent.reduce((s, x) => s + x.abs, 0);
-  const gilda = r.spent.reduce((s, x) => s + x.gilda, 0);
-  const pay = (c: number) =>
-    c === chapters[0] ? storyTotals.abs[c] : storyTotals.abs[c] - storyTotals.abs[c - 1];
+export function buildReport(title: string, r: BuildResult): string {
+  const { abs, gilda } = totals(r);
   let gildaSoFar = 0;
   let had: string[] = [];
   const chapterRows = r.ends.map(({ chapter: c, state }) => {
@@ -171,8 +186,9 @@ export function buildReport(title: string, rule: string, r: BuildResult): string
     return [
       c,
       n(r.spent[c].abs),
-      n(pay(c)),
-      pct(r.spent[c].abs, pay(c)),
+      n(payOf(r, c)),
+      pct(r.spent[c].abs, payOf(r, c)),
+      (r.spent[c].abs / (ABS_PER_FLOOR[c] || 1)).toFixed(1),
       n(gildaSoFar),
       n(storyTotals.gilda[c]),
       `${weapon(state.weaponId)} +${state.level}`,
@@ -190,31 +206,22 @@ export function buildReport(title: string, rule: string, r: BuildResult): string
     n(s.gilda),
   ]);
   return [
-    `# ${title}: ${rule}`,
+    `# ${title}: greedy, rule ${r.rule}`,
     "",
-    "Built by the CLI's greedy builder (`cli/planner/greedy.ts`), chapter by chapter on the route of",
-    "plans.config.ts. Every chapter may spend the same share of the ABS it pays (chapter 2's pay",
-    "includes chapter 1's); the share is the smallest that finishes by chapter 7.",
+    `Built by the CLI's greedy builder (\`cli/planner/greedy.ts\`), chapter by chapter on the route of`,
+    `plans.config.ts. Rule ${r.rule}: ${RULES[r.rule]}.`,
     "",
     table(
-      ["Share", "Finished", "ABS", "Gilda", "Steps", "Simulator"],
-      [
-        [
-          pct(r.share, 1),
-          r.finished !== undefined ? `ch. ${r.finished}` : "not by ch. 8",
-          n(abs),
-          n(gilda),
-          r.steps.length,
-          r.errors.length ? `${r.errors.length} errors` : "valid",
-        ],
-      ],
+      ["Cap", "Finished", "ABS", "Gilda", "Steps", "Simulator"],
+      [[capLabel(r), finishedLabel(r), n(abs), n(gilda), r.steps.length, verdict(r)]],
     ),
     ...(r.errors.length ? ["", ...r.errors.map((e) => `- ${e}`)] : []),
     "",
     "## By chapter",
     "",
-    "ABS spent against the chapter's pay; gilda spent by the end of the chapter against what the story",
-    "has paid by then; the weapon held at the end, its stat total and SP left; the abilities it gained.",
+    "ABS spent against the chapter's pay (chapter 2's includes chapter 1's) and in floors' worth of the",
+    "chapter's ABS; gilda spent by the end of the chapter against what the story has paid by then; the",
+    "weapon held at the end, its stat total and SP left; the abilities it gained.",
     "",
     table(
       [
@@ -222,6 +229,7 @@ export function buildReport(title: string, rule: string, r: BuildResult): string
         "ABS",
         "Pay",
         "Share",
+        "Floors",
         "Gilda so far",
         "Paid so far",
         "Weapon",
@@ -237,6 +245,84 @@ export function buildReport(title: string, rule: string, r: BuildResult): string
     "A stage of work: the weapon levelled to the level shown, then the synths in order.",
     "",
     table(["Ch.", "Weapon", "Level", "Synths", "ABS", "Gilda"], stepRows),
+    "",
+  ].join("\n");
+}
+
+/** The rules side by side: a summary row each, then each chapter's spending and strength. */
+export function rulesReport(title: string, results: BuildResult[]): string {
+  const chapters = [...new Set(results.flatMap((r) => r.ends.map((e) => e.chapter)))].sort(
+    (a, b) => a - b,
+  );
+  const cell = (r: BuildResult, c: number, f: (r: BuildResult, c: number) => string) =>
+    r.ends.some((e) => e.chapter === c) ? f(r, c) : "–";
+  const head = ["Ch.", ...results.map((r) => `Rule ${r.rule}`)];
+  return [
+    `# ${title}: the rules compared`,
+    "",
+    "Greedy plans on the route of plans.config.ts, one per rule (`cli/planner/greedy.ts`):",
+    "",
+    ...results.map((r) => `- **${r.rule}**: ${RULES[r.rule]}.`),
+    "",
+    table(
+      ["Rule", "Cap", "Finished", "ABS", "Gilda", "Steps", "Simulator"],
+      results.map((r) => {
+        const t = totals(r);
+        return [
+          r.rule,
+          capLabel(r),
+          finishedLabel(r),
+          n(t.abs),
+          n(t.gilda),
+          r.steps.length,
+          verdict(r),
+        ];
+      }),
+    ),
+    "",
+    "## ABS spent by chapter",
+    "",
+    "ABS spent in the chapter, and its share of what the chapter pays.",
+    "",
+    table(
+      head,
+      chapters.map((c) => [
+        c,
+        ...results.map((r) =>
+          cell(r, c, (r, c) => `${n(r.spent[c].abs)} (${pct(r.spent[c].abs, payOf(r, c))})`),
+        ),
+      ]),
+    ),
+    "",
+    "## The weapon at the end of each chapter",
+    "",
+    "The weapon held, its level and its stat total.",
+    "",
+    table(
+      head,
+      chapters.map((c) => [
+        c,
+        ...results.map((r) =>
+          cell(r, c, (r, c) => {
+            const s = r.ends.find((e) => e.chapter === c)!.state;
+            return `${weapon(s.weaponId)} +${s.level}: ${statTotal(s.stats)}`;
+          }),
+        ),
+      ]),
+    ),
+    "",
+    "## When each ability arrives",
+    "",
+    table(
+      ["Ability", ...results.map((r) => `Rule ${r.rule}`)],
+      [...new Set(results.flatMap((r) => r.state.abilities))].map((a) => [
+        ability(a),
+        ...results.map((r) => {
+          const e = r.ends.find((e) => e.state.abilities.includes(a));
+          return e ? `ch. ${e.chapter}` : "–";
+        }),
+      ]),
+    ),
     "",
   ].join("\n");
 }

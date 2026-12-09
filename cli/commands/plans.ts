@@ -1,6 +1,6 @@
 // `cli plans`: the CLI's own planner, working backwards from the finished weapon (cli/planner/).
 // Balanced plans on the route of plans.config.ts. It reports what the route needs (the backward
-// pass) and a plan built greedily under rule C (every chapter spends the same share of its ABS pay).
+// pass) and a plan built greedily under each rule for spreading the work over the chapters.
 // `pnpm plans` keeps the solver.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,8 +10,8 @@ import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-confi
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { routeNeeds, statTotal } from "../planner/needs.ts";
 import { sphereDates } from "../planner/dates.ts";
-import { buildGreedy } from "../planner/greedy.ts";
-import { buildReport, needsReport } from "../planner/report.ts";
+import { buildGreedy, RULES, type BuildResult, type Rule } from "../planner/greedy.ts";
+import { buildReport, needsReport, rulesReport } from "../planner/report.ts";
 
 /** The Balanced plans that follow a fixed route, by final weapon. */
 const balanced = () =>
@@ -44,19 +44,29 @@ export const plans = defineCommand({
       stdout(
         `${(names.weapons[w.weaponId] ?? w.weaponId).padEnd(16)} from ch. ${w.from}   at least ${statTotal(w.least)} stat points, room for ${statTotal(w.room)} more`,
       );
-    stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}`);
+    stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}\n`);
 
-    const built = await buildGreedy({
+    const opts = {
       route: spec.route!,
       wanted: spec.abilities,
       spBonus: spec.spBonus,
       finishBy: spec.progression.finishBy ?? 7,
-    });
-    const greedyFile = join(flags.out, `${spec.targetId}-greedy-c.md`);
-    writeFileSync(greedyFile, buildReport(title, "greedy, rule C", built));
-    const abs = built.spent.reduce((s, x) => s + x.abs, 0);
-    stdout(
-      `\nGreedy, rule C: ${built.finished !== undefined ? `finished in ch. ${built.finished}` : "not finished"} at a share of ${Math.round(built.share * 100)}%, ${Math.round(abs)} ABS, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}. Report: ${greedyFile}`,
-    );
+    };
+    const results: BuildResult[] = [];
+    for (const rule of Object.keys(RULES) as Rule[]) {
+      const built = await buildGreedy(opts, rule);
+      results.push(built);
+      writeFileSync(
+        join(flags.out, `${spec.targetId}-greedy-${rule}.md`),
+        buildReport(title, built),
+      );
+      const abs = built.spent.reduce((s, x) => s + x.abs, 0);
+      stdout(
+        `Rule ${rule.padEnd(7)} ${built.finished !== undefined ? `finished in ch. ${built.finished}` : "not finished"}, ${Math.round(abs)} ABS, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}`,
+      );
+    }
+    const rulesFile = join(flags.out, `${spec.targetId}-rules.md`);
+    writeFileSync(rulesFile, rulesReport(title, results));
+    stdout(`The rules compared: ${rulesFile}`);
   },
 });

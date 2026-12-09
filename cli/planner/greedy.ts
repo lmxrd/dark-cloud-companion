@@ -29,6 +29,7 @@ import {
 } from "@/lib/weapons/mechanics";
 import { simulatePlan, simulateRecipe } from "@/lib/planner/simulate";
 import { acquisitionOptions, allyBonus, getWeapon, synthSourceByName } from "@/lib/planner/sources";
+import { ABS_PER_FLOOR } from "@/lib/planner/plan";
 import { storyTotals } from "@/lib/planner/story";
 import { progressionTemplates } from "@/lib/planner/templates";
 import type { Template } from "@/lib/planner/solve";
@@ -56,6 +57,26 @@ export const ABILITY_SOURCES: Partial<Record<AbilityId, { sphere: string; coin?:
   dark: { sphere: "soul-breaker", coin: "Dark Coin" },
   "abs-up": { sphere: "rulers-sword" },
 };
+
+/**
+ * How a plan spreads its work over the chapters (decided 2026-12-09, `.local/plan.md`). C and D cap
+ * every chapter's ABS (the smallest cap that finishes is searched for); A and B spend in a chapter
+ * only what their floor (and a build-up whose kills are met) asks, within what the story has paid.
+ */
+export type Rule = "C" | "D" | "A-held" | "A-final" | "B";
+export const RULES: Record<Rule, string> = {
+  C: "every chapter spends the same share of its ABS pay",
+  D: "every chapter takes the same effort in floors",
+  "A-held": "a floor by chapter, against the weapon held at the chapter's start",
+  "A-final": "a floor by chapter, against the final weapon's maximum (capped by the held one's)",
+  B: "a floor by build-up, against the weapon's own maximum",
+};
+const searched = (rule: Rule) => rule === "C" || rule === "D";
+/** Rule A's floor: 10% in chapter 2 rising to 80% in chapter 6 (the goal in the last chapter). */
+export const chapterFloor = (c: number) =>
+  c <= 2 ? 0.1 : c >= 6 ? 0.8 : 0.1 + (0.7 * (c - 2)) / 4;
+/** Rule B's floor for route weapon `i` of `n`: 10% on the first rising to 100% on the last. */
+export const buildUpFloor = (i: number, n: number) => 0.1 + (0.9 * i) / Math.max(1, n - 1);
 
 /** Abilities placed first: they pay for the rest. */
 const FIRST: AbilityId[] = ["abs-up", "wealth"];
@@ -92,8 +113,12 @@ export interface Step extends Stage {
 }
 
 export interface BuildResult {
-  /** The share of each chapter's ABS pay the plan may spend (rule C). */
-  share: number;
+  rule: Rule;
+  /**
+   * The cap the rule was built with: rule C, the share of each chapter's ABS pay; rule D, the
+   * floors' worth of ABS each chapter may spend. Undefined for A and B.
+   */
+  level?: number;
   steps: Step[];
   /** The chapter the last weapon reached its goal with every wanted ability; undefined: never. */
   finished?: number;
@@ -193,12 +218,13 @@ interface Pick {
   label: string;
 }
 
-/** Builds the plan with every chapter's ABS capped at `share` of its pay. */
-export function buildWithShare(
+/** Builds the plan under `rule`, with the cap `level` for C and D (see `BuildResult.level`). */
+export function buildWith(
   needs: Needs,
   cat: Catalogue,
   opts: BuildOptions,
-  share: number,
+  rule: Rule,
+  level?: number,
 ): BuildResult {
   const finishBy = opts.finishBy ?? 7;
   const startChapter = opts.startChapter ?? 2;
@@ -236,7 +262,13 @@ export function buildWithShare(
     c <= 8 && finished === undefined;
     c++
   ) {
-    let absLeft = share * pay[c];
+    // Never more than the story has paid by the end of the chapter (no grinding).
+    const unspent = storyTotals.abs[c] - spent.reduce((n, x) => n + x.abs, 0);
+    let absLeft = Math.min(
+      unspent,
+      rule === "C" ? level! * pay[c] : rule === "D" ? level! * ABS_PER_FLOOR[c] : Infinity,
+    );
+    const heldMax = { ...getWeapon(route[at]).maxStats };
     let step: Step | undefined;
     let spheresInStep = 0;
     const open = () => {
@@ -266,26 +298,57 @@ export function buildWithShare(
     const nextReq = () =>
       at < last ? buildUpRequirements(getWeapon(route[at + 1])) : needs.target;
 
-    /** What the next build-up still needs (undefined: nothing). */
-    const shortfall = () => {
-      const req = nextReq();
-      if (!req) return undefined;
-      const short = Object.fromEntries(
-        STAT_KEYS.map((k) => [k, Math.max(0, req[k] - state.stats[k])]),
+    /** The floor the rule sets the weapon now (undefined: none; the last chapter has the goal). */
+    const floor = (): Stats | undefined => {
+      if (c >= finishBy || rule === "C" || rule === "D") return undefined;
+      if (rule === "B" && at === last) return undefined;
+      const w = weapon();
+      return Object.fromEntries(
+        STAT_KEYS.map((k) => {
+          const f =
+            rule === "A-held"
+              ? chapterFloor(c) * heldMax[k]
+              : rule === "A-final"
+                ? Math.min(chapterFloor(c) * needs.target[k], w.maxStats[k])
+                : buildUpFloor(at, route.length) * w.maxStats[k];
+          return [k, Math.min(Math.floor(f), caps[at][k])];
+        }),
       ) as Stats;
-      return STAT_KEYS.some((k) => short[k] > 0) ? short : undefined;
     };
+    const floorMet = () => {
+      const f = floor();
+      return !f || STAT_KEYS.every((k) => state.stats[k] >= f[k]);
+    };
+    const short = (target: Stats | undefined) => {
+      if (!target) return undefined;
+      const out = Object.fromEntries(
+        STAT_KEYS.map((k) => [k, Math.max(0, target[k] - state.stats[k])]),
+      ) as Stats;
+      return STAT_KEYS.some((k) => out[k] > 0) ? out : undefined;
+    };
+    /** What the next build-up (on the last weapon, the goal) still needs (undefined: nothing). */
+    const shortfall = () => short(nextReq());
+    /** A build-up whose kills are met and which the weapon is not ready for yet. */
+    const buildUpPending = () =>
+      at < last &&
+      killChapter(route[at + 1]) <= c &&
+      !canBuildUp(
+        state,
+        weapon(),
+        getWeapon(route[at + 1]),
+        new Set(getWeapon(route[at + 1]).requiresKills),
+      );
     /**
      * Useful points `gains` adds now: while the weapon is short of the next build-up, only what it
-     * still needs; otherwise whatever survives to the goal.
+     * still needs; then what the rule's floor still asks; otherwise whatever survives to the goal.
      */
     const value = (gains: Partial<Stats>) => {
-      const short = shortfall();
+      const want = shortfall() ?? short(floor());
       let v = 0;
       for (const k of STAT_KEYS) {
         const g = gains[k] ?? 0;
         if (g <= 0) continue;
-        v += short ? Math.min(g, short[k]) : Math.min(g, Math.max(0, caps[at][k] - state.stats[k]));
+        v += want ? Math.min(g, want[k]) : Math.min(g, Math.max(0, caps[at][k] - state.stats[k]));
       }
       return v;
     };
@@ -457,13 +520,15 @@ export function buildWithShare(
       spent[c].abs += abs;
       return true;
     };
-    const tryBuildUp = () => {
+    /** Builds up when ready; under rule B only once the floor is met, unless `soft`. */
+    const tryBuildUp = (soft = false) => {
       if (at >= last || killChapter(route[at + 1]) > c) return false;
       const target = getWeapon(route[at + 1]);
       if (!canBuildUp(state, weapon(), target, new Set(target.requiresKills))) return false;
-      // Levels before a build-up are the cheapest SP there is, and SP carries over: level to the
-      // cap first while the chapter's budget allows.
-      if (levelOnce()) return true;
+      if (rule === "B" && !soft && !floorMet()) return false;
+      // Levels before a build-up are the cheapest SP there is, and SP carries over: while SP is
+      // short for the route, level to the cap first as far as the chapter's budget allows.
+      if (routeScarce() && levelOnce()) return true;
       open();
       close();
       state = buildUp(state, target);
@@ -550,6 +615,9 @@ export function buildWithShare(
         }
       }
       if (placed) continue;
+      // Rules A and B: a chapter before the last stops once its floor is met and no build-up
+      // whose kills are met waits for stats.
+      if (floor() && floorMet() && !buildUpPending()) break;
       // The best synth for its cost.
       let best: Pick | undefined;
       let score = 0;
@@ -572,6 +640,8 @@ export function buildWithShare(
       if (room && levelOnce()) continue;
       // An ability waiting for SP: level for it.
       if (abilitiesDue().length && levelOnce()) continue;
+      // Rule B's floor is soft: when nothing more can be done for it, build up anyway.
+      if (rule === "B" && tryBuildUp(true)) continue;
       break;
     }
     ends.push({ chapter: c, state });
@@ -584,22 +654,35 @@ export function buildWithShare(
     synths,
   }));
   const sim = simulatePlan(freshState(getWeapon(route[0])), { stages }, { spBonus: opts.spBonus });
-  return { share, steps, finished, state, ends, spent, errors: sim.errors, acquire };
+  return { rule, level, steps, finished, state, ends, spent, errors: sim.errors, acquire };
 }
 
-/** The smallest share (to 1%) with which the plan finishes by `finishBy`; at most all the pay. */
-export async function buildGreedy(opts: BuildOptions): Promise<BuildResult & { needs: Needs }> {
+/**
+ * The plan under `rule`. For C and D, the smallest cap (to 1% of its range) with which the plan
+ * finishes by `finishBy`: rule C a share of each chapter's pay (at most all of it), rule D the
+ * floors' worth of each chapter's ABS (at most the most any chapter pays).
+ */
+export async function buildGreedy(
+  opts: BuildOptions,
+  rule: Rule = "C",
+): Promise<BuildResult & { needs: Needs }> {
   const needs = routeNeeds(opts.route, opts.wanted, { startChapter: opts.startChapter });
   const cat = await catalogue(opts.spBonus, opts.wanted);
+  if (!searched(rule)) return { ...buildWith(needs, cat, opts, rule), needs };
   const finishBy = opts.finishBy ?? 7;
+  const pay = chapterPay(opts.startChapter ?? 2);
+  const top =
+    rule === "C"
+      ? 1
+      : Math.max(...pay.map((p, c) => (ABS_PER_FLOOR[c] ? p / ABS_PER_FLOOR[c] : 0)));
   const ok = (r: BuildResult) => r.finished !== undefined && r.finished <= finishBy;
   let lo = 0;
   let hi = 100;
-  let best = buildWithShare(needs, cat, opts, 1);
+  let best = buildWith(needs, cat, opts, rule, top);
   if (!ok(best)) return { ...best, needs };
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);
-    const r = buildWithShare(needs, cat, opts, mid / 100);
+    const r = buildWith(needs, cat, opts, rule, (top * mid) / 100);
     if (ok(r)) [hi, best] = [mid, r];
     else lo = mid;
   }

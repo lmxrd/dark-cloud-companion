@@ -24,14 +24,17 @@ describe("the cli", () => {
     expect(r.out).toContain("plans");
   });
 
-  it("reports what a route needs and a greedy plan, in the terminal and in Markdown files", async () => {
+  it("reports what a route needs and a greedy plan per rule, in the terminal and in Markdown files", async () => {
     const out = mkdtempSync(join(tmpdir(), "cli-"));
     const r = await run("plans", "island-king", "--out", out);
     expect(r.code).toBe(0);
     expect(r.out).toContain("Cross Heinder");
-    expect(r.out).toContain("Greedy, rule C: finished in ch. 7");
+    expect(r.out).toMatch(/Rule C +finished in ch\. 7/);
     expect(readFileSync(join(out, "island-king-needs.md"), "utf8")).toContain("## Abilities");
-    expect(readFileSync(join(out, "island-king-greedy-c.md"), "utf8")).toContain("## By chapter");
+    expect(readFileSync(join(out, "island-king-greedy-C.md"), "utf8")).toContain("## By chapter");
+    expect(readFileSync(join(out, "island-king-rules.md"), "utf8")).toContain(
+      "## ABS spent by chapter",
+    );
     rmSync(out, { recursive: true });
   }, 300_000);
 
