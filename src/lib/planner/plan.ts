@@ -103,6 +103,8 @@ interface PlanPart {
   stagesTotal: number;
   /** ABS and gilda the parts before spent, and the chapter they ended in. */
   spent: { abs: number; gilda: number };
+  /** ABS the parts before spent in each chapter (index 1…8). */
+  spentByChapter?: number[];
   chapter: number;
 }
 
@@ -196,6 +198,18 @@ export interface ProgressionOptions {
    * this power (1: in full; 0.5: softened; 0 or unset: off).
    */
   effortPower?: number;
+  /** Effort only on the ABS spent beyond the story's pay, every ABS at `flat` (an experiment). */
+  grindEffort?: { flat: number };
+  /** Wanted abilities' early charge counts no chapter before this one (an experiment). */
+  abilityChargeFrom?: number;
+  /** Cost per ABS a chapter spends beyond the next one (`Progression.risingChapters`; an experiment). */
+  risingChapters?: number;
+  /** The first weapon's first stage may wait past its first chapter (an experiment). */
+  firstStageWaits?: boolean;
+  /** `Progression.chapterShares` tiers (an experiment). */
+  chapterShares?: { share: number; extra: number }[];
+  /** The first weapon gets a stage of its own before its build-up, which may wait (an experiment). */
+  firstStageSplit?: boolean;
 }
 
 /** ABS an ABS-paying floor or fight pays on average in each chapter (index 1…8). */
@@ -295,12 +309,50 @@ export const usesAttackItems = (r: Recipe) =>
     }),
   );
 
+const env = (k: string) => globalThis.process?.env?.[k];
+/** No ABS ground beyond the story's pay through this chapter (an experiment: PLANNER_NO_GRIND=2). */
+export const noGrindThrough = () => Number(env("PLANNER_NO_GRIND") ?? 0);
+
 /** The story rules with a plan's choices. */
 export function storyOptions(c: StoryChoices = {}): ProgressionOptions {
   return {
     ...STORY_RULES,
+    // An experiment, switched on for a generation run: PLANNER_EFFORT=grind.
+    ...(globalThis.process?.env?.PLANNER_EFFORT === "grind"
+      ? { grindEffort: { flat: effortWeights[7] } }
+      : {}),
+    // Experiments: PLANNER_ABILITY_FROM=3 (abilities charged from chapter 3), PLANNER_FLOOR_FROM=0.2
+    // (the rising floor starting lower).
+    ...(env("PLANNER_RISING") ? { risingChapters: Number(env("PLANNER_RISING")) } : {}),
+    ...(env("PLANNER_FIRST_WAIT") ? { firstStageWaits: true } : {}),
+    ...(env("PLANNER_FIRST_SPLIT") ? { firstStageSplit: true } : {}),
+    // PLANNER_SHARES=1 for the default tiers, or "share:extra,…" (e.g. "0.25:1,0.4:2,0.6:4,1:8").
+    ...(env("PLANNER_SHARES")
+      ? {
+          chapterShares:
+            env("PLANNER_SHARES") === "1"
+              ? [
+                  { share: 0.3, extra: 1 },
+                  { share: 0.6, extra: 2 },
+                  { share: 1, extra: 4 },
+                ]
+              : env("PLANNER_SHARES")!
+                  .split(",")
+                  .map((t) => t.split(":").map(Number))
+                  .map(([share, extra]) => ({ share, extra })),
+        }
+      : {}),
+    ...(env("PLANNER_ABILITY_FROM")
+      ? { abilityChargeFrom: Number(env("PLANNER_ABILITY_FROM")) }
+      : {}),
     buildUpLevel: c.buildUpLevel ?? 4,
-    ...(c.risingFloor ? { risingFloor: RISING_FLOOR } : {}),
+    ...(c.risingFloor
+      ? {
+          risingFloor: env("PLANNER_FLOOR_FROM")
+            ? { ...RISING_FLOOR, from: Number(env("PLANNER_FLOOR_FROM")) }
+            : RISING_FLOOR,
+        }
+      : {}),
   };
 }
 
@@ -324,13 +376,14 @@ export function storyStages(
   route: string[],
   startChapter: number,
   reach = false,
+  firstSplit = false,
 ): { chain: string[]; stageUnlock: number[] } {
   const chain: string[] = [];
   const stageUnlock: number[] = [];
   let obtained = startChapter;
   for (let j = 0; j < (reach ? route.length - 1 : route.length); j++) {
     const unlock = Math.max(obtained, killChapter(route[Math.min(j + 1, route.length - 1)]));
-    if (unlock - obtained >= 1) {
+    if (unlock - obtained >= 1 || (firstSplit && j === 0 && route.length > 1)) {
       chain.push(route[j]);
       stageUnlock.push(obtained);
     }
@@ -864,6 +917,8 @@ function storyTerms(prog: ProgressionOptions, wanted: readonly AbilityId[]): Par
     ...(prog.floorWithinNext ? { floorWithinNext: true } : {}),
     earlyAbilityCosts: earlyAbilityCosts(prog, wanted),
     ...(prog.effortPower ? { absWeights: effortWeights.map((w) => w ** prog.effortPower!) } : {}),
+    ...(prog.effortPower && prog.grindEffort ? { grindEffort: prog.grindEffort } : {}),
+    ...(prog.abilityChargeFrom ? { abilityChargeFrom: prog.abilityChargeFrom } : {}),
   };
 }
 
@@ -898,7 +953,12 @@ export function storyChainInput(
     prog.fromChapter ?? 1,
   );
   const before = spentBefore(prog);
-  const { chain, stageUnlock } = storyStages(route, startChapter, req.goal.kind === "reach");
+  const { chain, stageUnlock } = storyStages(
+    route,
+    startChapter,
+    req.goal.kind === "reach",
+    !part?.index && !!prog.firstStageSplit,
+  );
   const nStages = stageUnlock.length;
   // Abilities the chain's own weapons bring (build-ups merge them in) need no sphere. A sphere
   // must come on or after the last weapon that brings the opposite (that build-up would cancel
@@ -937,7 +997,9 @@ export function storyChainInput(
     stageUnlock,
     storyAbs: storyTotals.abs,
     storyGilda: storyTotals.gilda,
-    grindAbs: storyTotals.abs.map((v) => Math.round(v * (prog.absGrindShare ?? prog.grindShare))),
+    grindAbs: storyTotals.abs.map((v, c) =>
+      c <= noGrindThrough() ? 0 : Math.round(v * (prog.absGrindShare ?? prog.grindShare)),
+    ),
     grindGilda: storyTotals.gilda.map((v) =>
       Math.round(v * (prog.gildaGrindShare ?? prog.grindShare)),
     ),
@@ -948,7 +1010,23 @@ export function storyChainInput(
     ),
     // Work on the first weapon starts as soon as it can; a later part continues a weapon, and
     // its first stage may wait like any other.
-    ...(part?.index ? {} : { firstStageWindow: 0 }),
+    ...(part?.index || prog.firstStageWaits ? {} : { firstStageWindow: 0 }),
+    ...(prog.chapterShares
+      ? {
+          chapterShares: {
+            tiers: prog.chapterShares,
+            ...(part?.spentByChapter ? { before: part.spentByChapter } : {}),
+          },
+        }
+      : {}),
+    ...(prog.risingChapters
+      ? {
+          risingChapters: {
+            cost: prog.risingChapters,
+            ...(part?.spentByChapter ? { before: part.spentByChapter } : {}),
+          },
+        }
+      : {}),
     ...(lastChapter < 8 ? { lastChapter } : {}),
     ...(before.abs && !part ? { spentAbs: before.abs } : {}),
     ...(part

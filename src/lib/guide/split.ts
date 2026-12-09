@@ -79,12 +79,34 @@ function fits(
   for (let c = from; c < to; c++)
     if (
       after.abs[c] >
-        Math.max(before.abs[c], paid(storyTotals.abs, c) * (1 + budget.absGrindShare)) ||
+        Math.max(
+          before.abs[c],
+          paid(storyTotals.abs, c) *
+            (1 +
+              (c <= Number(globalThis.process?.env?.PLANNER_NO_GRIND ?? 0)
+                ? 0
+                : budget.absGrindShare)),
+        ) ||
       after.gilda[c] >
         Math.max(before.gilda[c], paid(storyTotals.gilda, c) * (1 + budget.gildaGrindShare))
     )
       return false;
+  if (globalThis.process?.env?.PLANNER_RISING_SPLIT && unevenness(after) > unevenness(before))
+    return false;
   return true;
+}
+
+/**
+ * How much the chapters' ABS falls from one chapter to the next, added up over the chapters up to
+ * the last one that spends any: 0 when no chapter spends more than the one after it.
+ */
+function unevenness(spent: ReturnType<typeof spentBy>): number {
+  const own = (c: number) => spent.abs[c] - spent.abs[c - 1];
+  let last = 8;
+  while (last > 1 && own(last) <= 0) last--;
+  let sum = 0;
+  for (let c = 2; c < last; c++) sum += Math.max(0, own(c) - own(c + 1));
+  return sum;
 }
 
 /** Each weapon's run of work steps: when it is first held and its steps' indices. */

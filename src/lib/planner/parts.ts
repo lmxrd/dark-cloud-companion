@@ -69,11 +69,13 @@ export async function planInParts(
     startOption ? acquireChapter(startOption.acquire) : 1,
     req.progression.fromChapter ?? 1,
   );
-  const stagesTotal = storyStages(route, startChapter).stageUnlock.length;
+  const stagesTotal = storyStages(route, startChapter, false, !!req.progression.firstStageSplit)
+    .stageUnlock.length;
 
   const first = req.optimalStart ? freshState(getWeapon(route[0])) : req.start;
   let state = first;
   const spent = { abs: 0, gilda: 0 };
+  const spentByChapter = Array<number>(9).fill(0);
   let chapter = 1;
   const stages: Stage[] = [];
   const stageChapters: number[] = [];
@@ -100,6 +102,7 @@ export async function planInParts(
         stagesBefore: stageChapters.length,
         stagesTotal,
         spent: { ...spent },
+        spentByChapter: [...spentByChapter],
         chapter,
       },
     });
@@ -119,6 +122,9 @@ export async function planInParts(
     stageChapters.push(...r.stageChapters);
     if (n === 0) acquire = r.acquire;
     state = r.simulation.state;
+    own.forEach((_, i) => {
+      spentByChapter[r.stageChapters![i]] += r.simulation!.stages?.[i]?.cost.abs ?? 0;
+    });
     spent.abs += r.simulation.cost.abs;
     spent.gilda += r.simulation.cost.gilda;
     chapter = Math.max(chapter, ...r.stageChapters);

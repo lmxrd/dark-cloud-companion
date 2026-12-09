@@ -209,6 +209,24 @@ export interface Progression {
    */
   absWeights?: number[];
   /**
+   * With `absWeights`: weigh only the ABS spent beyond what the story has paid (the grinding) by
+   * its chapter, and every ABS at `flat` (see `addGrindEffort`). An experiment.
+   */
+  grindEffort?: { flat: number };
+  /** With `earlyAbilityCosts`: no ability is charged for a chapter before this one (an experiment). */
+  abilityChargeFrom?: number;
+  /**
+   * With `absWeights`: a chapter should spend no more ABS than the next one, up to `lastChapter`;
+   * `cost` per ABS more (an experiment). `before`: ABS the parts before spent in each chapter.
+   */
+  risingChapters?: { cost: number; before?: number[] };
+  /**
+   * With `absWeights`: a chapter's ABS costs more the more of that chapter's own pay it takes:
+   * above each `share` of it, `extra` times its effort weight more per ABS (an experiment).
+   * `before`: ABS the parts before spent in each chapter.
+   */
+  chapterShares?: { tiers: { share: number; extra: number }[]; before?: number[] };
+  /**
    * Cost (in objective units) of each item synthed straight onto the main weapon: its SP is gone for
    * good (SP carries over build-ups), while items inside spheres cost the main weapon nothing extra.
    * Full for the first half of the stages, then falling evenly to `mainItemCostLast` on the last one
@@ -847,6 +865,7 @@ function addEarlyStats(build: Build, p: Progression, story: StoryChapters) {
  */
 function addEffort(build: Build, p: Progression, story: StoryChapters) {
   if (!(p.absWeights && build.input.objective === "abs")) return;
+  if (p.grindEffort) return addGrindEffort(build, p, story, p.absWeights, p.grindEffort.flat);
   const { input, model, row, coef, nStages, levelAbsCap, spCap } = build;
   const { chain, templates } = input;
   const { absCap } = story;
@@ -878,6 +897,107 @@ function addEffort(build: Build, p: Progression, story: StoryChapters) {
       coef(`cEffZ${j}_${c}`, `vZ${j}_${c}`, -Math.min(absCap(c), stageAbsCap[j]));
     }
   }
+  if (p.risingChapters) addRisingChapters(build, p, story, p.risingChapters);
+  if (p.chapterShares) addChapterShares(build, p, story, p.chapterShares);
+}
+
+/** O[c][k] ≥ ABS(c) − share_k · pay(c), at extra_k times chapter c's effort weight. */
+function addChapterShares(
+  build: Build,
+  p: Progression,
+  story: StoryChapters,
+  rule: NonNullable<Progression["chapterShares"]>,
+) {
+  const { model, row, coef, nStages } = build;
+  const opens = Array.from({ length: nStages }, (_, j) => story.open(j));
+  const chapters = [...new Set(opens.flat())].filter((c) => c >= 2);
+  for (const c of chapters) {
+    const pay = p.storyAbs[c] - (p.storyAbs[c - 1] ?? 0);
+    const before = rule.before?.[c] ?? 0;
+    rule.tiers.forEach(({ share, extra }, k) => {
+      const r = `cShare${c}_${k}`;
+      const o = `vO${c}_${k}`;
+      row(r, { max: Math.round(share * pay) - before });
+      opens.forEach((open, j) => {
+        if (open.includes(c)) coef(r, `vB${j}_${c}`, 1);
+      });
+      coef(r, o, -1);
+      model.objective.set(o, SCALE * extra * p.absWeights![c]);
+    });
+  }
+}
+
+/**
+ * Each chapter spends no more ABS than the next (soft): R[c] ≥ ABS(c) − ABS(c + 1), where a
+ * chapter's ABS is what the parts before spent there plus the B[j][c] of this solve's stages.
+ */
+function addRisingChapters(
+  build: Build,
+  p: Progression,
+  story: StoryChapters,
+  rule: { cost: number; before?: number[] },
+) {
+  const { model, row, coef, nStages } = build;
+  const before = (c: number) => rule.before?.[c] ?? 0;
+  const last = p.lastChapter ?? 8;
+  const opens = Array.from({ length: nStages }, (_, j) => story.open(j));
+  for (let c = 2; c < last; c++) {
+    const here = opens.some((o) => o.includes(c));
+    const next = opens.some((o) => o.includes(c + 1));
+    if (!here && before(c) <= before(c + 1)) continue;
+    if (!here && !next) continue;
+    const r = `cRise${c}`;
+    row(r, { max: before(c + 1) - before(c) });
+    opens.forEach((o, j) => {
+      if (o.includes(c)) coef(r, `vB${j}_${c}`, 1);
+      if (o.includes(c + 1)) coef(r, `vB${j}_${c + 1}`, -1);
+    });
+    coef(r, `vRise${c}`, -1);
+    model.objective.set(`vRise${c}`, SCALE * rule.cost);
+  }
+}
+
+/**
+ * The other way to weigh ABS (`grindEffort`): ABS the story has paid is earned by playing on, so
+ * only what is spent beyond it costs effort. Every ABS counts at `flat`; E[c] is the ABS ground in
+ * chapter c, at its chapter's weight, and must cover, for every stage and the chapter it is
+ * placed in, what has been spent by then beyond what the story has paid by then.
+ */
+function addGrindEffort(
+  build: Build,
+  p: Progression,
+  story: StoryChapters,
+  weights: number[],
+  flat: number,
+) {
+  const { input, model, row, coef, nStages } = build;
+  const { chain, templates } = input;
+  for (let j = 0; j < nStages; j++) {
+    const a = `vA${j}`;
+    if (model.objective.has(a))
+      model.objective.set(a, model.objective.get(a)! - SCALE * (1 - flat));
+    templates.forEach((t, ti) => {
+      const v = `vY${j}_${ti}`;
+      model.objective.set(v, (model.objective.get(v) ?? 0) - SCALE * t.abs * (1 - flat));
+    });
+  }
+  const chapters = [...new Set(Array.from({ length: nStages }, (_, j) => story.open(j)).flat())];
+  for (const c of chapters) model.objective.set(`vGrind${c}`, SCALE * weights[c]);
+  const spent = p.spentAbs ?? 0;
+  const big = Math.max(...chapters.map((c) => story.absCap(c))) + spent;
+  for (let j = 0; j < nStages; j++)
+    for (const c of story.open(j)) {
+      // Σ E[c' ≤ c] ≥ spent + ABS through stage j − story by c, when stage j is in chapter c.
+      const r = `cGrind${j}_${c}`;
+      row(r, { min: spent - p.storyAbs[c] - big });
+      for (const g of chapters) if (g <= c) coef(r, `vGrind${g}`, 1);
+      coef(r, `vZ${j}_${c}`, -big);
+      for (let i = 0; i <= j; i++) {
+        coef(r, `vA${i}`, -1);
+        if (isContinuation(chain, i)) coef(r, `vA${i - 1}`, 1);
+        templates.forEach((t, ti) => coef(r, `vY${i}_${ti}`, -t.abs));
+      }
+    }
 }
 
 /**
@@ -933,6 +1053,10 @@ function addEarlyAbilities(build: Build, p: Progression, story: StoryChapters) {
     );
     row(`cFirstLo_${a}`, { min: 0 });
     coef(`cFirstLo_${a}`, when, 1);
+    if (p.abilityChargeFrom) {
+      row(`cFirstFrom_${a}`, { min: p.abilityChargeFrom });
+      coef(`cFirstFrom_${a}`, when, 1);
+    }
     if (input.deferAbilities) {
       // Left for a later part: no first sphere here, and the chapter after the earliest this
       // part can end is charged (or the ability's own earliest chapter, when that is later).
