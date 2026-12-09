@@ -210,7 +210,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
         ]}
         actions={actions}
       >
-        {(i.effects.length > 0 || gains.length > 0) && (
+        {(i.effects.length > 0 || gains.length > 0 || !!i.synthDurability) && (
           <Chips>
             {i.effects.map((e, n) => (
               <Chip key={`e${n}`} tone="good">
@@ -222,6 +222,11 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
                 {t(`stat.short.${g.key}` as const)} +{g.value}
               </Chip>
             ))}
+            {!!i.synthDurability && (
+              <Chip tone="dashed">
+                {t("stat.short.du")} +{i.synthDurability}
+              </Chip>
+            )}
           </Chips>
         )}
       </Hero>

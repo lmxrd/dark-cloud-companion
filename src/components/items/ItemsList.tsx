@@ -35,18 +35,22 @@ const inTab = (r: ItemRow, tab: ItemTab) =>
  * Every item: what it does and how to get it. Tabs by kind; Synth adds the "gives" stat filter.
  * Sorted by the chapter it can first be had, lowest first.
  */
+/** What a synth item can give: the stats, and Durability after Attack. */
+const GIVES = STAT_KEYS.flatMap((k) => (k === "at" ? [k, "du" as const] : [k]));
+type Gives = (typeof GIVES)[number];
+
 export function ItemsList({ rows }: { rows: ItemRow[] }) {
   const t = useTranslations();
   const [tab, setTab] = useQueryChoice<ItemTab>("tab", ITEM_TABS, "all");
   const [get, setGet] = useQueryChoice<Get>("kind", ["all", "buyable", "found"], "all");
-  const [gives, setGives] = useQueryChoice<StatKey | "">("gives", ["", ...STAT_KEYS], "");
+  const [gives, setGives] = useQueryChoice<Gives | "">("gives", ["", ...GIVES], "");
   const [sort, setSort] = useQueryChoice<Sort>("sort", SORTS, "chapter");
   const [dir, setDir] = useQueryChoice<SortDir>("dir", ["asc", "desc"], "asc");
   const [q, setQ] = useQueryText("q");
   const [showNote, setShowNote] = useState(false);
   const needle = q.trim().toLowerCase();
   // A stat filter only makes sense for synth items; picking one switches there.
-  const pickGives = (k: StatKey | "") => {
+  const pickGives = (k: Gives | "") => {
     setGives(k);
     if (k && tab !== "synth" && tab !== "all") setTab("synth");
   };
@@ -130,7 +134,7 @@ export function ItemsList({ rows }: { rows: ItemRow[] }) {
             clearable
             options={[
               { value: "" as const, label: t("items.anyStat") },
-              ...STAT_KEYS.map((k) => ({ value: k, label: t(`stat.${k}` as const) })),
+              ...GIVES.map((k) => ({ value: k, label: t(`stat.${k}` as const) })),
             ]}
           />
         )}
@@ -166,7 +170,7 @@ export function ItemsList({ rows }: { rows: ItemRow[] }) {
   );
 }
 
-function ItemListRow({ row: r, gives }: { row: ItemRow; gives?: StatKey }) {
+function ItemListRow({ row: r, gives }: { row: ItemRow; gives?: StatKey | "du" }) {
   const t = useTranslations();
   const gains = (Object.entries(r.gains) as [StatKey | "du", number][]).sort(([a], [b]) =>
     a === gives ? -1 : b === gives ? 1 : 0,

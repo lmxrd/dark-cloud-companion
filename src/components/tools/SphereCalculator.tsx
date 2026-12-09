@@ -13,9 +13,11 @@ import type { Recipe } from "@/lib/planner/types";
 import { attackTransfer, MIN_SPHERE_LEVEL, SPECTRUMIZE_KEEP } from "@/lib/weapons/mechanics";
 import { num } from "@/lib/format";
 
-/** Items that add stats (coins and other ability items are left out). */
+/** Items that add stats or durability (coins and other ability items are left out). */
 const statItems = synthSources
-  .filter((s) => !s.ability && STAT_KEYS.some((k) => (s.gains[k] ?? 0) > 0))
+  .filter(
+    (s) => !s.ability && (STAT_KEYS.some((k) => (s.gains[k] ?? 0) > 0) || (s.gains.du ?? 0) > 0),
+  )
   .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || a.name.localeCompare(b.name));
 const itemByName = new Map(statItems.map((s) => [s.name, s]));
 
@@ -85,7 +87,7 @@ export function SphereCalculator() {
   const [items, setItems] = useState<{ name: string; count: number }[]>([]);
   const [pick, setPick] = useState(statItems[0]?.name ?? "");
   /** Stats typed in by hand, on top of the levels and items. */
-  const [extra, setExtra] = useState<Partial<Stats>>({});
+  const [extra, setExtra] = useState<Partial<Stats> & { du?: number }>({});
   const [receiverId, setReceiverId] = useState("island-king");
   const [receiverAt, setReceiverAt] = useState(() => getWeapon("island-king").baseStats.at);
   /** Built up from these weapons first ("" = the weapon as bought), and their levels. */
@@ -121,9 +123,16 @@ export function SphereCalculator() {
     for (const k of STAT_KEYS) s[k] = Math.min(s[k] + (extra[k] ?? 0), weapon.maxStats[k]);
     return s;
   }, [levelled, items, extra, weapon]);
+  // Durability the same way: levels, items, typed-in, capped at the weapon's maximum.
+  const ownDu = Math.min(
+    levelled.du +
+      items.reduce((n, { name, count }) => n + (itemByName.get(name)?.gains.du ?? 0) * count, 0) +
+      (extra.du ?? 0),
+    weapon.maxDu,
+  );
   const passes = (k: StatKey) =>
     k === "at" ? attackTransfer(receiverAt, stats.at) : Math.floor(SPECTRUMIZE_KEEP * stats[k]);
-  const du = Math.floor(SPECTRUMIZE_KEEP * levelled.du);
+  const du = Math.floor(SPECTRUMIZE_KEEP * ownDu);
   const abilities = level >= MIN_SPHERE_LEVEL ? levelled.abilities : [];
 
   const addItem = (name: string, n: number) =>
@@ -233,7 +242,8 @@ export function SphereCalculator() {
               {statItems.map((s) => (
                 <option key={s.name} value={s.name}>
                   {s.name} ·{" "}
-                  {STAT_KEYS.filter((k) => s.gains[k])
+                  {[...STAT_KEYS, "du" as const]
+                    .filter((k) => s.gains[k])
                     .map((k) => `${t(`stat.short.${k}` as const)} +${s.gains[k]}`)
                     .join(" ")}
                   {s.price !== undefined ? ` · ${t("sphere.itemPrice", { n: s.price })}` : ""}
@@ -287,7 +297,7 @@ export function SphereCalculator() {
         <fieldset className="flex flex-col gap-1.5">
           <legend className="text-muted-foreground mb-1 text-xs">{t("sphere.extraStats")}</legend>
           <div className="grid grid-cols-3 gap-2">
-            {STAT_KEYS.map((k) => (
+            {STAT_KEYS.flatMap((k) => (k === "at" ? [k, "du" as const] : [k])).map((k) => (
               <Label key={k} className="flex flex-col items-start gap-0.5 text-xs">
                 {t(`stat.${k}` as const)}
                 <Input
@@ -350,7 +360,10 @@ export function SphereCalculator() {
             ))}
             <tr className="border-t">
               <td className="py-1">{t("sphere.du")}</td>
-              <td className="py-1 text-right">{levelled.du}</td>
+              <td className="py-1 text-right">
+                {ownDu}
+                <span className="text-muted-foreground"> / {weapon.maxDu}</span>
+              </td>
               <td className="py-1 text-right font-semibold">+{du}</td>
             </tr>
           </tbody>
