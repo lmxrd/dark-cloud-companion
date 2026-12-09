@@ -21,12 +21,23 @@ describe("the cli", () => {
     expect(r.out).toContain("plans");
   });
 
-  it("lists the built-in plans, or one weapon's", async () => {
-    const all = await run("plans", "list");
-    expect(all.code).toBe(0);
-    expect(all.out).toContain("island-king/balanced");
-    const one = await run("plans", "list", "island-king");
-    expect(one.out.split("\n").every((l) => l.startsWith("island-king/"))).toBe(true);
+  it("shows the plans command's options", async () => {
+    const r = await run("plans", "--help");
+    expect(r.code).toBe(0);
+    for (const flag of ["--all", "--new", "--replace", "--runs", "--jobs"])
+      expect(r.out).toContain(flag);
+  });
+
+  it("refuses a count that isn't a whole number before solving anything", async () => {
+    const r = await run("plans", "--jobs", "two");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("--jobs");
+  });
+
+  it("reports an unknown plan as a usage error, listing the plans", async () => {
+    const r = await run("plans", "nope/balanced");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("island-king/balanced");
   });
 
   it("reports an unknown command as a usage error", async () => {

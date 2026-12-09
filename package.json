@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "cli": "vite-node --config vitest.config.ts cli/main.ts",
+    "cli": "vite-node --config vitest.config.ts cli/cli.ts",
     "plans": "vite-node --config vitest.config.ts scripts/planner/predefined.ts",
     "plans:retouch": "vite-node --config vitest.config.ts scripts/planner/retouch.ts",
     "plans:compare": "vite-node --config vitest.config.ts scripts/planner/compare-plans.ts",
