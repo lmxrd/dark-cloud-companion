@@ -58,22 +58,23 @@ export const ABILITY_SOURCES: Partial<Record<AbilityId, { sphere: string; coin?:
 };
 
 /**
- * How a plan spreads its work over the chapters (decided 2026-12-09, `.local/plan.md`; rule A, a
- * floor by chapter, and D, the same effort in floors, were tried and dropped). C caps every
- * chapter's ABS at a share of its pay (the smallest share that finishes is searched for); B spends
- * in a chapter only what its floor and a build-up due then (`dueChapters`) ask, never more than the
- * chapter pays.
+ * How a plan spreads its work over the chapters (decided 2026-12-09, `.local/plan.md`; tried and
+ * dropped: a floor by chapter against the weapon held, a floor by build-up, and the same effort in
+ * floors a chapter). C caps every chapter's ABS at a share of its pay (the smallest share that
+ * finishes is searched for); A spends in a chapter only what its floor and a build-up due then
+ * (`dueChapters`) ask, never more than the chapter pays.
  */
-export type Rule = "C" | "B";
+export type Rule = "C" | "A";
 export const RULES: Record<Rule, string> = {
   C: "every chapter spends the same share of its ABS pay",
-  B: "a floor by build-up, against the weapon's own maximum",
+  A: "a floor by chapter, against the final weapon's maximum (capped by the held weapon's)",
 };
-/** Rule B's floor for route weapon `i` of `n`: 10% on the first rising to 100% on the last. */
-export const buildUpFloor = (i: number, n: number) => 0.1 + (0.9 * i) / Math.max(1, n - 1);
+/** Rule A's floor: 10% in chapter 2 rising to 80% in chapter 6 (the goal in the last chapter). */
+export const chapterFloor = (c: number) =>
+  c <= 2 ? 0.1 : c >= 6 ? 0.8 : 0.1 + (0.7 * (c - 2)) / 4;
 
 /**
- * The chapter each route weapon's build-up is due under rule B (index = route position; the
+ * The chapter each route weapon's build-up is due under rule A (index = route position; the
  * first weapon's is its own). A build-up that needs kills is due when they are met. The build-ups
  * between two such (for Island King: Broad Sword to Ruler's Sword, before Cross Heinder's kills in
  * chapter 6) are spread over the chapters before the next one's kills: each is due in the first of
@@ -259,7 +260,7 @@ export function buildWith(
   const route = needs.route;
   const last = route.length - 1;
   const caps = usefulCaps(needs);
-  const due = rule === "B" ? dueChapters(needs, startChapter) : undefined;
+  const due = rule === "A" ? dueChapters(needs, startChapter) : undefined;
   const pay = chapterPay(startChapter);
   const acquire = acquisitionOptions(route[0])
     .filter((a) => a.kind !== "have")
@@ -295,7 +296,7 @@ export function buildWith(
     const unspent = storyTotals.abs[c] - spent.reduce((n, x) => n + x.abs, 0);
     let absLeft = Math.min(
       unspent,
-      // B: never more than the chapter pays itself.
+      // A: never more than the chapter pays itself.
       rule === "C" ? level! * pay[c] : pay[c],
     );
     let step: Step | undefined;
@@ -329,10 +330,13 @@ export function buildWith(
 
     /** The floor the rule sets the weapon now (undefined: none; the last chapter has the goal). */
     const floor = (): Stats | undefined => {
-      if (c >= finishBy || rule !== "B" || at === last) return undefined;
-      const f = buildUpFloor(at, route.length);
+      if (c >= finishBy || rule !== "A") return undefined;
+      const f = chapterFloor(c);
       return Object.fromEntries(
-        STAT_KEYS.map((k) => [k, Math.min(Math.floor(f * weapon().maxStats[k]), caps[at][k])]),
+        STAT_KEYS.map((k) => [
+          k,
+          Math.min(Math.floor(f * needs.target[k]), weapon().maxStats[k], caps[at][k]),
+        ]),
       ) as Stats;
     };
     const floorMet = () => {
@@ -349,7 +353,7 @@ export function buildWith(
     /** What the next build-up (on the last weapon, the goal) still needs (undefined: nothing). */
     const shortfall = () => short(nextReq());
     /** A build-up whose kills are met and which the weapon is not ready for yet. */
-    /** The next build-up can happen in this chapter: its kills are met (and, under B, it is due). */
+    /** The next build-up can happen in this chapter: its kills are met (and, under A, it is due). */
     const buildUpOpen = () =>
       at < last && killChapter(route[at + 1]) <= c && (!due || due[at + 1] <= c);
     const buildUpPending = () =>
@@ -542,12 +546,11 @@ export function buildWith(
       spent[c].abs += abs;
       return true;
     };
-    /** Builds up when ready; under rule B only once the floor is met, unless `soft`. */
-    const tryBuildUp = (soft = false) => {
+    /** Builds up when ready. */
+    const tryBuildUp = () => {
       if (!buildUpOpen()) return false;
       const target = getWeapon(route[at + 1]);
       if (!canBuildUp(state, weapon(), target, new Set(target.requiresKills))) return false;
-      if (rule === "B" && !soft && !floorMet()) return false;
       // Levels before a build-up are the cheapest SP there is, and SP carries over: while SP is
       // short for the route, level to the cap first as far as the chapter's budget allows.
       if (routeScarce() && levelOnce()) return true;
@@ -637,7 +640,7 @@ export function buildWith(
         }
       }
       if (placed) continue;
-      // Rule B: a chapter before the last stops once its floor is met and no build-up
+      // Rule A: a chapter before the last stops once its floor is met and no build-up
       // whose kills are met waits for stats.
       if (floor() && floorMet() && !buildUpPending()) break;
       // The best synth for its cost.
@@ -662,8 +665,6 @@ export function buildWith(
       if (room && levelOnce()) continue;
       // An ability waiting for SP: level for it.
       if (abilitiesDue().length && levelOnce()) continue;
-      // Rule B's floor is soft: when nothing more can be done for it, build up anyway.
-      if (rule === "B" && tryBuildUp(true)) continue;
       break;
     }
     ends.push({ chapter: c, state });
@@ -689,7 +690,7 @@ export async function buildGreedy(
 ): Promise<BuildResult & { needs: Needs }> {
   const needs = routeNeeds(opts.route, opts.wanted, { startChapter: opts.startChapter });
   const cat = await catalogue(opts.spBonus, opts.wanted);
-  if (rule === "B") return { ...buildWith(needs, cat, opts, rule), needs };
+  if (rule === "A") return { ...buildWith(needs, cat, opts, rule), needs };
   const finishBy = opts.finishBy ?? 7;
   const top = 1;
   const ok = (r: BuildResult) => r.finished !== undefined && r.finished <= finishBy;

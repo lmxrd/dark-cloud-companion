@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STAT_KEYS } from "@/lib/schemas";
 import { getWeapon } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
-import { buildGreedy, buildUpFloor, dueChapters, sphereCap, type Rule } from "./greedy.ts";
+import { buildGreedy, chapterFloor, dueChapters, sphereCap, type Rule } from "./greedy.ts";
 import { routeNeeds } from "./needs.ts";
 
 const ROUTE = [
@@ -31,8 +31,8 @@ describe("greedy builder, rule C", () => {
     expect([2, 3, 4, 5, 6, 7].map(sphereCap)).toEqual([1, 2, 3, 3, 4, 5]);
   });
 
-  it("raises rule B's floor from 10% on the first weapon to 100% on the last", () => {
-    expect([0, 7].map((i) => buildUpFloor(i, 8))).toEqual([0.1, 1]);
+  it("raises rule A's floor from 10% in chapter 2 to 80% in chapter 6", () => {
+    [0.1, 0.275, 0.45, 0.625, 0.8].forEach((f, i) => expect(chapterFloor(i + 2)).toBeCloseTo(f));
   });
 
   it("builds a valid Island King plan by chapter 7, within every chapter's share", async () => {
@@ -56,13 +56,13 @@ describe("greedy builder, rule C", () => {
   }, 300_000);
 });
 
-describe("greedy builder, rule B", () => {
+describe("greedy builder, rule A", () => {
   it("spreads the build-ups without kills over the chapters before the next kills", () => {
     // Broad Sword to Ruler's Sword over chapters 2–5, by the stats each needs against the pay.
     expect(dueChapters(routeNeeds(ROUTE, []), 2)).toEqual([2, 3, 4, 5, 5, 6, 7, 7]);
   });
 
-  it.each<Rule>(["B"])(
+  it.each<Rule>(["A"])(
     "rule %s builds a valid Island King plan by chapter 7, never spending more than a chapter pays",
     async (rule) => {
       const r = await buildGreedy({ route: ROUTE, wanted: WANTED, spBonus: 1 }, rule);
