@@ -6,6 +6,8 @@ import type { CombinedPlan } from "@/lib/guide/combined";
 import { combinedUse, type Use } from "@/lib/guide/summary";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
+import { storyTotals } from "@/lib/planner/story";
+import { num } from "@/lib/format";
 
 /** A plan by its name, led by its weapon's type icon. */
 function PlanName({ guide }: { guide: Guide }) {
@@ -25,7 +27,15 @@ interface Group {
   title: string;
   rows: { key: string; label: ReactNode; use: Use }[];
   total: { label: string; use: Use };
+  /** What the story pays in the chapter (in all, for the whole story). */
+  pays: { label: string; abs: number; gilda: number };
 }
+
+/** ABS and gilda the story pays in chapter `c` (chapter 2 with chapter 1's, when nothing is done). */
+const chapterPay = (c: number) => ({
+  abs: c <= 2 ? storyTotals.abs[c] : storyTotals.abs[c] - storyTotals.abs[c - 1],
+  gilda: c <= 2 ? storyTotals.gilda[c] : storyTotals.gilda[c] - storyTotals.gilda[c - 1],
+});
 
 /**
  * The combined plan at a glance: each chapter plan by plan with its total, then each plan and all
@@ -44,7 +54,8 @@ export function CombinedSummary({ combined }: { combined: CombinedPlan }) {
         label: <PlanName guide={p.guide} />,
         use: p.use,
       })),
-      total: { label: t("plan.summary.chapterTotal"), use: c.total },
+      total: { label: t("combined.takes"), use: c.total },
+      pays: { label: t("combined.pays"), ...chapterPay(c.chapter) },
     })),
     {
       key: "total",
@@ -55,6 +66,15 @@ export function CombinedSummary({ combined }: { combined: CombinedPlan }) {
         use: p.use,
       })),
       total: { label: t("plan.summary.allPlans"), use: use.total },
+      pays: {
+        label: t("combined.storyPays"),
+        ...use.chapters
+          .map((c) => chapterPay(c.chapter))
+          .reduce((a, b) => ({ abs: a.abs + b.abs, gilda: a.gilda + b.gilda }), {
+            abs: 0,
+            gilda: 0,
+          }),
+      },
     },
   ];
 
@@ -78,6 +98,13 @@ export function CombinedSummary({ combined }: { combined: CombinedPlan }) {
               ))}
               <li className="border-t pt-2">
                 <UseBlock as="h4" title={g.total.label} use={g.total.use} strong />
+              </li>
+              <li className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                <h4 className="text-muted-foreground">{g.pays.label}</h4>
+                <span className="text-muted-foreground tabular-nums">
+                  {t("planner.totalAbs", { n: num(g.pays.abs) })} ·{" "}
+                  {t("planner.totalGilda", { n: num(g.pays.gilda) })}
+                </span>
               </li>
             </ul>
           </li>
@@ -119,6 +146,14 @@ export function CombinedSummary({ combined }: { combined: CombinedPlan }) {
                     {g.total.label}
                   </th>
                   <Cells use={g.total.use} />
+                </tr>
+                <tr className="text-muted-foreground border-t align-top">
+                  <th scope="row" className="py-1 pr-3 text-left font-normal">
+                    {g.pays.label}
+                  </th>
+                  <td className="py-1 pr-3 text-right">{num(g.pays.abs)}</td>
+                  <td className="py-1 pr-3 text-right">{num(g.pays.gilda)}</td>
+                  <td colSpan={2} />
                 </tr>
               </Fragment>
             ))}

@@ -934,6 +934,9 @@ export const en = {
   "combined.fromChapter":
     "Planned from chapter {n}, where your dashboard is: nothing still to do is put in an earlier chapter.",
   "combined.chapter": "Chapter {n}",
+  "combined.takes": "The weapons take",
+  "combined.pays": "The chapter pays",
+  "combined.storyPays": "The story pays",
   "combined.spent": "Uses {abs} of {storyAbs} ABS and {gilda} of {storyGilda} gilda paid so far",
   "combined.work": "{weapon} to +{level}",
   "combined.workWith": "{work} with {what}",
