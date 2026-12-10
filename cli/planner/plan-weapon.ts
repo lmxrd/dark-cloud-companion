@@ -11,6 +11,7 @@ import {
   RUNS_PER_PLAN,
   type BuildOptions,
   type BuildResult,
+  type SolveLimit,
   type Start,
 } from "./build.ts";
 import { killChapter } from "./dates.ts";
@@ -61,6 +62,11 @@ export interface PlanWeaponOptions {
   startGilda?: number;
   /** The support allies' SP bonus per level (default 1, as in the game). */
   spBonus?: number;
+  /**
+   * The most work one step's solve may do (default `SOLVE_LIMIT`): a work limit, so the same
+   * options give the same plan on any machine.
+   */
+  solveLimit?: SolveLimit;
   /** Told how far the planning is: `done` of `total` runs. */
   onProgress?: (done: number, total: number) => void;
 }
@@ -266,6 +272,7 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     finishBy: r.toChapter,
     endStats: r.endStats,
     endDurability: r.endDurability,
+    ...(options.solveLimit ? { solveLimit: options.solveLimit } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, RUNS_PER_PLAN) } : {}),
     ...(r.start ? { start: r.start } : {}),
   };

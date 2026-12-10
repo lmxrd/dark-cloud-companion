@@ -104,6 +104,14 @@ export async function solveLp(
     mipAbsGap?: number;
     objectiveBound?: number;
     start?: ReadonlyMap<string, number>;
+    /**
+     * A limit on the work of a solve, the same on any machine (unlike `timeLimitSec`): branch-and-
+     * bound nodes and simplex iterations. With `seed`, the same model gives the same answer.
+     */
+    maxNodes?: number;
+    maxIterations?: number;
+    /** HiGHS's random seed (it breaks some ties with it). */
+    seed?: number;
   } = {},
 ): Promise<LpSolution> {
   const highs = await getHighs();
@@ -114,6 +122,9 @@ export async function solveLp(
       time_limit: opts.timeLimitSec ?? 10,
       mip_rel_gap: opts.mipGap ?? 0.001,
       ...(opts.mipAbsGap !== undefined ? { mip_abs_gap: opts.mipAbsGap } : {}),
+      ...(opts.maxNodes !== undefined ? { mip_max_nodes: opts.maxNodes } : {}),
+      ...(opts.maxIterations !== undefined ? { simplex_iteration_limit: opts.maxIterations } : {}),
+      ...(opts.seed !== undefined ? { random_seed: opts.seed } : {}),
       // Primal bound: solutions no better than this are cut off (reported as no solution).
       ...(opts.objectiveBound !== undefined ? { objective_bound: opts.objectiveBound } : {}),
     });

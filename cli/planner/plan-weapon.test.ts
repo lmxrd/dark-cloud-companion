@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/sources";
-import { longestChain, PlanOptionsError, resolveOptions } from "./plan-weapon.ts";
+import { longestChain, PlanOptionsError, planWeapon, resolveOptions } from "./plan-weapon.ts";
 
 const GZ = [
   "battle-wrench",
@@ -63,4 +63,20 @@ describe("planWeapon's options", () => {
     expect(() => resolveOptions(o)).toThrow(PlanOptionsError);
     expect(() => resolveOptions(o)).toThrow(message);
   });
+});
+
+describe("planWeapon", () => {
+  test("gives the same plan for the same options", async () => {
+    const options = {
+      target: "island-king",
+      start: { weapon: "sword-of-zeus" },
+      fromChapter: 7,
+      endStats: { at: 150 },
+    };
+    const [a, b] = [await planWeapon(options), await planWeapon(options)];
+    expect(a.finished).toBe(7);
+    expect(a.errors).toEqual([]);
+    expect(b.steps).toEqual(a.steps);
+    expect(b.spent).toEqual(a.spent);
+  }, 120_000);
 });

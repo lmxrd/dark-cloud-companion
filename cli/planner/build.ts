@@ -144,6 +144,17 @@ export const STEPS = "a small solve of each step's levels, items and spheres tog
  */
 export type Levelling = "usual" | "lookahead";
 
+/** The most work one step's solve may do: branch-and-bound nodes and simplex iterations. */
+export interface SolveLimit {
+  nodes?: number;
+  iterations?: number;
+}
+/**
+ * The default `SolveLimit`, far above what a step takes (a few hundred iterations, a handful of
+ * nodes): it only stops a solve that has gone astray, the same way on every machine.
+ */
+export const SOLVE_LIMIT: Required<SolveLimit> = { nodes: 10_000, iterations: 1_000_000 };
+
 export interface BuildOptions {
   /** The way of levelling (by default `lookahead`, from a `usual` plan first). */
   levelling?: Levelling;
@@ -174,6 +185,8 @@ export interface BuildOptions {
   endStats?: Stats;
   /** The durability wanted on the last weapon, at least (default: its maximum). */
   endDurability?: number;
+  /** The most work a step's solve may do (default `SOLVE_LIMIT`). */
+  solveLimit?: SolveLimit;
   /** Called after each run of the builder (`RUNS_PER_PLAN` in all for a plan). */
   onRun?: () => void;
   /** The first chapter work can be done in (by default 2: the allies who add SP join then). */
@@ -978,7 +991,15 @@ export async function buildWith(
         rows.push({ name: "spheres", coeffs: sphereRow, max: sphereRoom });
       const sol = await solveLp(
         { objective, rows, integers, upper },
-        { timeLimitSec: 5, mipGap: 0 },
+        {
+          mipGap: 0,
+          // A work limit, not a time limit, so that every machine gets the same plan; the time
+          // limit is only a safety net (a step solves in milliseconds).
+          maxNodes: opts.solveLimit?.nodes ?? SOLVE_LIMIT.nodes,
+          maxIterations: opts.solveLimit?.iterations ?? SOLVE_LIMIT.iterations,
+          seed: 0,
+          timeLimitSec: 60,
+        },
       );
       if (sol.status !== "optimal" && sol.status !== "timedout") return false;
       const val = (v: string) => Math.round(sol.values.get(v) ?? 0);
