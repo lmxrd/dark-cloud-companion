@@ -14,11 +14,10 @@ describe("the built-in plans' configuration", () => {
     expect(specs).toHaveLength(2 * finalWeaponIds.length);
   });
 
-  test("a Balanced plan's route ends on its target; the club's and Gilda max's have none", () => {
+  test("a Balanced plan's route ends on its target; Gilda max's have none", () => {
     for (const id of finalWeaponIds) {
       const route = spec(`${id}/balanced`).route;
-      if (id === "flamingo") expect(route).toBeUndefined();
-      else expect(route?.at(-1), id).toBe(id);
+      expect(route?.at(-1), id).toBe(id);
       expect(spec(`${id}/gilda-max`).route, id).toBeUndefined();
     }
   });

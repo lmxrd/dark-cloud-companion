@@ -1,6 +1,5 @@
-// The committed plan files in data/generated/plans/: <guide id>.json with { name, variant, guide }
-// (the old solver's Flamingo plan also keeps its `solution`, the values it was solved with). Plans
-// written by hand are in data/manual/plans/ ({ name, variant, guide }), never planned.
+// The committed plan files in data/generated/plans/: <guide id>.json with { name, variant, guide }.
+// Plans written by hand are in data/manual/plans/ ({ name, variant, guide }), never planned.
 // A guide's id is its target weapon plus a short hash of its content when it was first generated
 // (e.g. island-king-3f9a2c). It never changes afterwards: it is the plan's URL, and the copies
 // users have started of it refer to it (with the version they were made from, see `planVersion` in
@@ -22,8 +21,6 @@ export interface PlanFile {
    */
   variant?: string;
   guide: Guide;
-  /** The old solver's values the guide was made from (unused). */
-  solution?: unknown;
 }
 
 export const planPath = (guideId: string) => join(PLANS_DIR, `${guideId}.json`);

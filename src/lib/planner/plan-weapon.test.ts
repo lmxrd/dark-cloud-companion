@@ -108,6 +108,29 @@ describe("planWeapon", () => {
     }
   }, 120_000);
 
+  test("plans the way up in one pass, the abilities required on the target only", async () => {
+    const abilities = ["poison", "steal", "wealth", "absorb"] as const;
+    const opts = {
+      target: "flamingo",
+      route: ["turkey", "flamingo"],
+      toChapter: 5,
+      abilities: [...abilities],
+      endStats: getWeapon("flamingo").maxStats,
+    };
+    expect(() => resolveOptions({ ...opts, wayUp: true, variant: "gilda-max" })).toThrow(
+      PlanOptionsError,
+    );
+    const r = await planWeapon({ ...opts, wayUp: true });
+    expect(r.wayUp).toBe(true);
+    expect(r.errors).toEqual([]);
+    expect(r.finished).toBe(5);
+    expect(r.steps.every((s) => s.chapter === 5)).toBe(true);
+    expect([...r.state.abilities].sort()).toEqual(expect.arrayContaining([...abilities].sort()));
+    // Cheaper than the same plan made chapter by chapter.
+    const abs = (x: typeof r) => x.spent.reduce((n, s) => n + s.abs, 0);
+    expect(abs(r)).toBeLessThan(abs(await planWeapon(opts)));
+  }, 120_000);
+
   test("takes start gilda as a whole number", () => {
     const late = { target: "island-king", start: { weapon: "sword-of-zeus" }, fromChapter: 7 };
     expect(() => resolveOptions({ ...late, startGilda: -1 })).toThrow(PlanOptionsError);

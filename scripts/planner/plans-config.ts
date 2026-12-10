@@ -17,6 +17,13 @@ const groupSchema = z.object({
   variants: z.array(variantSchema).min(1),
   /** The build-up route (first weapon … target) of every variant of the group. */
   route: z.array(z.string()).optional(),
+  /** The chapter the target is finished by (default 7). */
+  toChapter: z.number().int().min(2).max(8).optional(),
+  /**
+   * The way up to the target, not a weapon used through the story (`PlanWeaponOptions.wayUp`):
+   * no floor and no durability goal.
+   */
+  wayUp: z.boolean().optional(),
 });
 
 const configSchema = z.object({
@@ -46,6 +53,8 @@ export interface PlanSpec {
   abilities: AbilityId[];
   /** The build-up route (first weapon … target). */
   route?: string[];
+  toChapter?: number;
+  wayUp?: boolean;
 }
 
 export function expandPlans(config: PlansConfig): PlanSpec[] {
@@ -69,6 +78,8 @@ export function expandPlans(config: PlansConfig): PlanSpec[] {
           spBonus: config.defaults.spBonus,
           abilities: config.defaults.abilities,
           ...(group.route ? { route: group.route } : {}),
+          ...(group.toChapter ? { toChapter: group.toChapter } : {}),
+          ...(group.wayUp ? { wayUp: true } : {}),
         });
       }
     }

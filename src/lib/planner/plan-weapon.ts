@@ -70,6 +70,12 @@ export interface PlanWeaponOptions {
   variant?: Variant;
   /** Default `["everyday"]`; Gilda max `["crystals", "gems"]`. */
   items?: ItemSet[];
+  /**
+   * The way up to the target rather than a weapon used through the story (Flamingo's plan): the
+   * plan made in one pass with all the story has paid by `toChapter`, the abilities required on
+   * the target only (`BuildOptions.wayUp`). Not with Gilda max.
+   */
+  wayUp?: boolean;
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
   /** The support allies' SP bonus per level (default 1, as in the game). */
@@ -176,6 +182,7 @@ export interface ResolvedOptions {
   floor: number;
   coinsFrom?: number;
   variant: Variant;
+  wayUp?: boolean;
   items: ItemSet[];
   startGilda: number;
   spBonus: number;
@@ -283,6 +290,8 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   const coinsFrom = o.coinsFrom;
   if (coinsFrom !== undefined && (!Number.isInteger(coinsFrom) || coinsFrom < 2 || coinsFrom > 8))
     throw new PlanOptionsError(`coinsFrom must be a chapter from 2 to 8 (got ${coinsFrom})`);
+  if (o.wayUp && gildaMax)
+    throw new PlanOptionsError("wayUp is a story plan's: not with Gilda max");
   const items = o.items ?? (gildaMax ? ["crystals", "gems"] : ["everyday"]);
   if (!items.length) throw new PlanOptionsError("items: at least one item set");
   if (o.startGilda !== undefined && !(Number.isInteger(o.startGilda) && o.startGilda >= 0))
@@ -300,6 +309,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     floor,
     ...(coinsFrom !== undefined ? { coinsFrom } : {}),
     variant,
+    ...(o.wayUp ? { wayUp: true } : {}),
     items,
     startGilda: o.startGilda ?? 0,
     spBonus: o.spBonus ?? 1,
@@ -350,6 +360,7 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     ...(r.start ? { start: r.start } : {}),
     ...(r.items.length !== 1 || r.items[0] !== "everyday" ? { items: r.items } : {}),
     ...(r.variant === "gilda-max" ? { gildaFree: true, grind: true, startChapter: 8 } : {}),
+    ...(r.wayUp ? { wayUp: true } : {}),
   });
   total = routes.reduce((n, route) => n + runsPerPlan(build(route)), 0);
   let best: PlanWeaponResult | undefined;

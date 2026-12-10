@@ -20,7 +20,6 @@ const planFile = z
       .regex(/^[a-z0-9-]+$/)
       .optional(),
     guide,
-    solution: z.unknown().optional(),
   })
   .strict();
 const assembled = z.object({ guides: z.array(guide) }).parse(plansJson);

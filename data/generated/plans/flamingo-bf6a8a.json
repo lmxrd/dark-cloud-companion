@@ -4,7 +4,7 @@
   "guide": {
     "id": "flamingo-bf6a8a",
     "title": "Flamingo — Balanced",
-    "description": "Balanced · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Turkey) · done after End of chapter 5 (chapter 5) · no ABS grinding",
+    "description": "Balanced · maxed stats · the cheapest way up, each step as soon as the story has paid for it · from Turkey · done after End of chapter 5 (chapter 5) · 14,960 ABS · 14,820 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "turkey",
@@ -33,16 +33,170 @@
     },
     "steps": [
       {
-        "id": "turkey+4",
+        "id": "turkey+2",
         "title": "Turkey",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "arriving-in-veniccio",
+        "sectionId": "puppet-shingala",
         "entries": [],
         "build": {
           "weaponId": "turkey",
+          "levelTo": 2,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 4,
+                  "gilda": 840
+                },
+                "stages": [
+                  {
+                    "weaponId": "dark-viper",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 24
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "turkey+5",
+        "title": "Turkey",
+        "notes": "",
+        "chapterId": "5",
+        "sectionId": "rebuilding-heim-rada",
+        "entries": [],
+        "build": {
+          "weaponId": "turkey",
+          "levelTo": 5,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Julia's Ringware",
+                  "price": 860,
+                  "chapter": 5
+                },
+                "stages": [
+                  {
+                    "weaponId": "pocklekul",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Rolling Log",
+                        "count": 15
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
+                        "count": 7
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Jurak Arms",
+                  "price": 880,
+                  "chapter": 5
+                },
+                "stages": [
+                  {
+                    "weaponId": "antique-sword",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 14
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sturdy Cloth",
+                        "count": 13
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-flamingo",
+        "title": "Turkey → Flamingo",
+        "notes": "",
+        "chapterId": "5",
+        "sectionId": "rebuilding-heim-rada",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "flamingo"
+        }
+      },
+      {
+        "id": "flamingo+4",
+        "title": "Flamingo",
+        "notes": "",
+        "chapterId": "5",
+        "sectionId": "rebuilding-heim-rada",
+        "entries": [],
+        "build": {
+          "weaponId": "flamingo",
           "levelTo": 4,
           "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Gerald's Guns",
+                  "price": 900,
+                  "chapter": 5
+                },
+                "stages": [
+                  {
+                    "weaponId": "wild-cat",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Sturdy Cloth",
+                        "count": 22
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Unknown Bone",
+                        "count": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
             {
               "kind": "item",
               "name": "Dark Coin",
@@ -70,22 +224,7 @@
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 13
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 1
+                        "count": 21
                       }
                     ]
                   }
@@ -105,18 +244,7 @@
                   {
                     "weaponId": "kuberas-hand",
                     "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 15
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 6
-                      }
-                    ]
+                    "synths": []
                   }
                 ]
               }
@@ -125,171 +253,7 @@
         }
       },
       {
-        "id": "turkey+6",
-        "title": "Turkey",
-        "notes": "",
-        "chapterId": "4",
-        "sectionId": "sea-of-atrocity",
-        "entries": [],
-        "build": {
-          "weaponId": "turkey",
-          "levelTo": 6,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 4,
-                  "gilda": 840
-                },
-                "stages": [
-                  {
-                    "weaponId": "dark-viper",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 13
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 7
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 1
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-flamingo",
-        "title": "Turkey → Flamingo",
-        "notes": "",
-        "chapterId": "4",
-        "sectionId": "sea-of-atrocity",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "flamingo"
-        }
-      },
-      {
-        "id": "flamingo+2",
-        "title": "Flamingo",
-        "notes": "",
-        "chapterId": "4",
-        "sectionId": "sea-of-atrocity",
-        "entries": [],
-        "build": {
-          "weaponId": "flamingo",
-          "levelTo": 2,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Antidote Drink",
-              "count": 5
-            },
-            {
-              "kind": "item",
-              "name": "Glass Material",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Sturdy Cloth",
-              "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "flamingo+4",
-        "title": "Flamingo",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "rebuilding-heim-rada",
-        "entries": [],
-        "build": {
-          "weaponId": "flamingo",
-          "levelTo": 4,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "pocklekul",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 15
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 3
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "antique-sword",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "flamingo+5",
+        "id": "flamingo+6",
         "title": "Flamingo",
         "notes": "",
         "chapterId": "5",
@@ -297,7 +261,7 @@
         "entries": [],
         "build": {
           "weaponId": "flamingo",
-          "levelTo": 5,
+          "levelTo": 6,
           "synths": [
             {
               "kind": "sphere",
@@ -314,8 +278,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 27
+                        "name": "Glass Material",
+                        "count": 13
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 13
                       }
                     ]
                   }
@@ -328,110 +297,5 @@
     ],
     "createdAt": 0,
     "updatedAt": 0
-  },
-  "solution": {
-    "chain": [
-      "turkey",
-      "flamingo"
-    ],
-    "values": {
-      "vX0|item:Dark Coin": 1,
-      "vX0|item:Indestructible Coin": 1,
-      "vY0|sphere:bone-rapier+5:empty": 1,
-      "vQ0|sphere:bone-rapier+5:empty|item:Antidote Drink": 13,
-      "vQ0|sphere:bone-rapier+5:empty|item:Glass Material": 2,
-      "vQ0|sphere:bone-rapier+5:empty|item:Scrap of Metal": 1,
-      "vQ0|sphere:bone-rapier+5:empty|item:Unknown Bone": 5,
-      "vY0|sphere:kuberas-hand+5:empty": 1,
-      "vQ0|sphere:kuberas-hand+5:empty|item:Glass Material": 6,
-      "vQ0|sphere:kuberas-hand+5:empty|item:Scrap of Metal": 15,
-      "vY0|sphere:dark-viper+5:empty": 1,
-      "vQ0|sphere:dark-viper+5:empty|item:Rolling Log": 13,
-      "vQ0|sphere:dark-viper+5:empty|item:Scrap of Metal": 1,
-      "vQ0|sphere:dark-viper+5:empty|item:Sturdy Cloth": 6,
-      "vQ0|sphere:dark-viper+5:empty|item:Unknown Bone": 7,
-      "vW1_fl": 7,
-      "vW1_cy": 74,
-      "vW1_ex": 64,
-      "vX1|item:Antidote Drink": 5,
-      "vX1|item:Glass Material": 1,
-      "vX1|item:Sturdy Cloth": 1,
-      "vY1|sphere:pocklekul+5:empty": 1,
-      "vQ1|sphere:pocklekul+5:empty|item:Antidote Drink": 20,
-      "vQ1|sphere:pocklekul+5:empty|item:Scrap of Metal": 2,
-      "vY1|sphere:antique-sword+5:empty": 1,
-      "vQ1|sphere:antique-sword+5:empty|item:Antidote Drink": 2,
-      "vQ1|sphere:antique-sword+5:empty|item:Sturdy Cloth": 25,
-      "vY1|sphere:rulers-sword+5:empty": 1,
-      "vQ1|sphere:rulers-sword+5:empty|item:Antidote Drink": 8,
-      "vQ1|sphere:rulers-sword+5:empty|item:Rolling Log": 15,
-      "vQ1|sphere:rulers-sword+5:empty|item:Scrap of Metal": 2,
-      "vQ1|sphere:rulers-sword+5:empty|item:Sturdy Cloth": 2,
-      "vZ0_4": 1,
-      "vZ1_5": 1,
-      "vN0": 187,
-      "vU0_4": 405,
-      "vU1_5": 278,
-      "vB0_4": 5576,
-      "vB1_5": 7168,
-      "vH0_4": 6310,
-      "vH1_5": 8460,
-      "vC_poison": 4,
-      "vC_stop": 5,
-      "vC_abs_up": 5,
-      "vC_steal": 4,
-      "vC_wealth": 5,
-      "vC_dark": 4,
-      "vC_durable": 4,
-      "vC_absorb": 4,
-      "vL0": 6,
-      "vA0": 1408,
-      "vE0_at": 45,
-      "vE0_fl": 37,
-      "vE0_ch": 22,
-      "vT0|sphere:bone-rapier+5:empty|ch": 3,
-      "vT0|sphere:kuberas-hand+5:empty|ch": 7,
-      "vE0_li": 26,
-      "vT0|sphere:bone-rapier+5:empty|li": 1,
-      "vT0|sphere:kuberas-hand+5:empty|li": 18,
-      "vT0|sphere:dark-viper+5:empty|li": 1,
-      "vE0_cy": 37,
-      "vE0_sm": 42,
-      "vT0|sphere:dark-viper+5:empty|sm": 15,
-      "vE0_ex": 14,
-      "vT0|sphere:bone-rapier+5:empty|ex": 6,
-      "vT0|sphere:dark-viper+5:empty|ex": 8,
-      "vE0_be": 25,
-      "vT0|sphere:dark-viper+5:empty|be": 7,
-      "vE0_sc": 15,
-      "vT0|sphere:bone-rapier+5:empty|sc": 15,
-      "vL1": 5,
-      "vA1": 1280,
-      "vE1_at": 61,
-      "vE1_fl": 60,
-      "vE1_ch": 60,
-      "vE1_li": 60,
-      "vT1|sphere:pocklekul+5:empty|li": 2,
-      "vT1|sphere:rulers-sword+5:empty|li": 2,
-      "vE1_cy": 60,
-      "vE1_sm": 60,
-      "vT1|sphere:rulers-sword+5:empty|sm": 18,
-      "vE1_ex": 60,
-      "vE1_be": 60,
-      "vT1|sphere:antique-sword+5:empty|be": 30,
-      "vT1|sphere:rulers-sword+5:empty|be": 2,
-      "vE1_sc": 60,
-      "vT1|sphere:pocklekul+5:empty|sc": 24,
-      "vT1|sphere:antique-sword+5:empty|sc": 2,
-      "vT1|sphere:rulers-sword+5:empty|sc": 9,
-      "vF_poison_0": 1,
-      "vF_stop_1": 1,
-      "vF_abs_up_1": 1,
-      "vF_steal_0": 1,
-      "vF_wealth_1": 1,
-      "vF_dark_0": 1,
-      "vF_durable_0": 1,
-      "vF_absorb_0": 1
-    }
   }
 }

@@ -11,7 +11,7 @@ import { placeResult } from "@/lib/planner/timeline";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild, problems } from "@/lib/guide/derive";
 import { storyTotals } from "@/lib/planner/story";
-import { RULE, risingFloor, startState, type BuildResult } from "./build";
+import { RULE, WAY_UP, risingFloor, startState, type BuildResult } from "./build";
 
 export interface GuideInfo {
   /** Default: a new id. */
@@ -74,8 +74,12 @@ export function resultToGuide(r: BuildResult, info: GuideInfo): Guide {
   const first = r.start.chapter;
   const budget = first > 2 ? { fromChapter: first } : {};
   const split = guideOf(r, info, { splitEarly: budget });
+  // (The way up, built in one pass, spends nothing before its last chapter: its work moves
+  // earlier as far as the story has paid for it, with no chapter costing at least the one before.)
   const ok =
-    !problems(deriveBuild(split)) && withinStory(split, r) && loadRises(guideLoad(split), first);
+    !problems(deriveBuild(split)) &&
+    withinStory(split, r) &&
+    (!!r.wayUp || loadRises(guideLoad(split), first));
   return ok ? split : guideOf(r, info, {});
 }
 
@@ -107,7 +111,7 @@ function guideOf(
       info.label,
       ...(info.goal ? [info.goal] : []),
       // (A plan in chapter 8 alone, Gilda max, spreads nothing over the story.)
-      ...(r.steps.every((x) => x.chapter === 8) ? [] : [RULE]),
+      ...(r.steps.every((x) => x.chapter === 8) ? [] : [r.wayUp ? WAY_UP : RULE]),
       `from ${getWeapon(stages[0].weaponId).name}`,
       `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
       `${num(abs)} ABS · ${num(gilda)} gilda`,

@@ -55,6 +55,8 @@ const log = logger("planner", "build");
 
 /** How a plan spreads its work over the chapters (decided 2026-12-09 and 2026-12-10, `.local/plan.md`). */
 export const RULE = "every chapter spends the same share of its ABS pay";
+/** The way up's rule (`BuildOptions.wayUp`), as `RULE` is a story plan's. */
+export const WAY_UP = "the cheapest way up, each step as soon as the story has paid for it";
 
 /** Abilities placed first: they pay for the rest. */
 const FIRST: AbilityId[] = ["abs-up", "wealth"];
@@ -148,6 +150,14 @@ export interface SolveLimit {
 export const SOLVE_LIMIT: Required<SolveLimit> = { nodes: 10_000, iterations: 1_000_000 };
 
 export interface BuildOptions {
+  /**
+   * The way up to the weapon rather than a weapon used through the story (Flamingo, a Spheda club):
+   * the plan in one pass in its last chapter, with all the story has paid by then (no share per
+   * chapter, any number of spheres a step; the guide passes place the steps on the story), and the
+   * wanted abilities required on the last weapon only, an earlier weapon taking one where the
+   * step's solve finds it worth its cost less what its cheapest source would cost later.
+   */
+  wayUp?: boolean;
   /** The way of levelling (by default `lookahead`, from a `usual` plan first). */
   levelling?: Levelling;
   /** `lookahead`: the level each route weapon is taken to (from `levelTargets`). */
@@ -260,6 +270,8 @@ export interface Step extends Stage {
 export interface BuildResult {
   /** The way of levelling the plan was built with. */
   levelling: Levelling;
+  /** Built as the way up (`BuildOptions.wayUp`): in one pass, its steps all in its last chapter. */
+  wayUp?: boolean;
   /** The share of each chapter's ABS pay the plan may spend. */
   level?: number;
   steps: Step[];
@@ -439,15 +451,17 @@ async function buildWith(
     needs.abilities.map((a) => [a.ability, a.sphereFrom ? route.indexOf(a.sphereFrom) : 0]),
   );
 
-  for (let c = startChapter; c <= finishBy && finished === undefined; c++) {
+  // The way up: the whole plan in one pass, in its last chapter, with all the story has paid.
+  const whole = !!opts.wayUp;
+  for (let c = whole ? finishBy : startChapter; c <= finishBy && finished === undefined; c++) {
     const grinding = grind && c === finishBy;
     // Grinding in the last chapter pays for any number of spheres a step: the level caps leave a
     // late start too little SP otherwise.
-    const stepCap = () => (grinding ? Infinity : sphereCap(c));
+    const stepCap = () => (grinding || whole ? Infinity : sphereCap(c));
     // Never more than the story has paid by the end of the chapter (no grinding), but in the last
     // chapter when the plan cannot finish otherwise.
     const unspent = storyTotals.abs[c] - before.abs - spent.reduce((n, x) => n + x.abs, 0);
-    let absLeft = grinding ? Infinity : Math.min(unspent, level * pay[c]);
+    let absLeft = grinding ? Infinity : whole ? unspent : Math.min(unspent, level * pay[c]);
     let step: Step | undefined;
     let spheresInStep = 0;
     const open = () => {
@@ -796,13 +810,17 @@ async function buildWith(
     };
 
     /** The wanted abilities due now that the weapon lacks, in the order they are placed. */
-    const abilitiesDue = () =>
+    /** The way up: the abilities are required on the last weapon only. */
+    const optional = () => !!opts.wayUp && at < last;
+    /** (`any`: the way up's optional ones before the last weapon too.) */
+    const abilitiesDue = (any = false) =>
       opts.wanted
         .filter(
           (a) =>
             !state.abilities.includes(a) &&
             !byRoute.has(a) &&
             at >= (sphereFrom.get(a) ?? 0) &&
+            (any || !optional()) &&
             ABILITY_SOURCES[a],
         )
         .sort((a, b) => Number(!FIRST.includes(a)) - Number(!FIRST.includes(b)));
@@ -891,11 +909,12 @@ async function buildWith(
         ]),
       ) as Stats;
       // The abilities due and the spheres and coins that can bring them now.
-      const dueNow = opts.solveAbilities
-        ? abilitiesDue()
-            .map((a) => ({ a, picks: abilityPicks(a) }))
-            .filter((d) => d.picks.length)
-        : [];
+      const dueNow =
+        opts.solveAbilities || optional()
+          ? abilitiesDue(true)
+              .map((a) => ({ a, picks: abilityPicks(a) }))
+              .filter((d) => d.picks.length)
+          : [];
       if (statSum(target) <= 0 && !dueNow.length) return false;
       const w = weapon();
       // Levels: the ABS, SP and Attack of each level the weapon could reach in this step.
@@ -1000,9 +1019,12 @@ async function buildWith(
         rows.push({ name: `stat_${k}`, coeffs: statRows.get(k)!, max: 0 });
       }
       // Each ability due from one of its sources at most, placed whenever the step can afford it
-      // (worth more than any stat point); its sphere's stats count with the rest.
+      // (worth more than any stat point; on the way up before the last weapon, only where worth
+      // it); its sphere's stats count with the rest.
       dueNow.forEach(({ picks }, d) => {
         const row = new Map<string, number>();
+        // (Optional on the way up: placed here, the ability saves its cheapest source later.)
+        const credit = Math.min(...picks.map((p) => p.abs + p.gilda * lambda + p.sp * sp));
         picks.forEach((p, i) => {
           const v = `a${d}_${i}`;
           integers.push(v);
@@ -1012,7 +1034,10 @@ async function buildWith(
           absRow.set(v, p.abs);
           gildaRow.set(v, p.gilda);
           if (p.sphere) sphereRow.set(v, 1);
-          objective.set(v, p.abs + p.gilda * lambda + p.sp * sp - big * 100);
+          objective.set(
+            v,
+            p.abs + p.gilda * lambda + p.sp * sp - (optional() ? credit : big * 100),
+          );
           for (const k of STAT_KEYS)
             if (p.gains[k] && (target[k] > 0 || room[k] > 0)) statRows.get(k)!.set(v, -p.gains[k]!);
         });
@@ -1157,6 +1182,7 @@ async function buildWith(
   });
   return {
     levelling: opts.levelling ?? "usual",
+    ...(opts.wayUp ? { wayUp: true } : {}),
     level,
     steps,
     finished,

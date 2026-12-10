@@ -169,10 +169,12 @@ export const plansConfig = {
     },
     {
       // Flamingo, the best Spheda club, is a special case: its plan is about the best way from a
-      // starter club to a maxed Flamingo, not about a weapon used through the story. Its Balanced
-      // plan, with no route here, is still the old solver's (searched routes, any start chapter,
-      // finished by chapter 5): the CLI planner does not make it.
+      // starter club to a maxed Flamingo, not about a weapon used through the story (`wayUp`: in
+      // one pass, the abilities required on Flamingo only), finished by chapter 5.
       targets: ["flamingo"],
+      route: ["turkey", "flamingo"],
+      toChapter: 5,
+      wayUp: true,
       variants: [BALANCED],
     },
     {

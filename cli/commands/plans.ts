@@ -89,7 +89,8 @@ const builtins = (variant: Variant) =>
 /**
  * A built-in plan's options (`--builtin`): its abilities and the target's maximum stats; a
  * Balanced plan's route (with a start weapon cut there: it must be on it), chapter to finish by
- * and `BALANCED_FLOOR`; a Gilda max plan's routes searched.
+ * and `BALANCED_FLOOR` (the way up, Flamingo's: `wayUp`, no floor and no durability goal); a
+ * Gilda max plan's routes searched.
  */
 function builtinOptions(target: string, variant: Variant, from?: string): PlanWeaponOptions {
   const spec = builtins(variant).find((s) => s.targetId === target);
@@ -108,12 +109,21 @@ function builtinOptions(target: string, variant: Variant, from?: string): PlanWe
   };
   if (variant === "gilda-max") return { ...common, variant };
   const route = spec.route!;
+  if (spec.wayUp)
+    return {
+      ...common,
+      // The way up: no durability goal and no floor.
+      endDurability: 0,
+      route: from ? route.slice(route.indexOf(from)) : route,
+      toChapter: spec.toChapter ?? 7,
+      wayUp: true,
+    };
   if (from && !route.includes(from))
     throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
   return {
     ...common,
     route: from ? route.slice(route.indexOf(from)) : route,
-    toChapter: 7,
+    toChapter: spec.toChapter ?? 7,
     floor: BALANCED_FLOOR,
   };
 }
@@ -206,6 +216,11 @@ export const plans = defineCommand({
       description: `Item sets to buy from: ${ITEM_SETS.join(", ")} (default everyday)`,
     },
     "start-gilda": { type: "string", description: "Gilda held at the start (default 0)" },
+    "way-up": {
+      type: "boolean",
+      description:
+        "The way up to the weapon, not a weapon used through the story: planned in one pass, the abilities required on the target only",
+    },
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
     check: {
       type: "boolean",
@@ -272,6 +287,7 @@ export const plans = defineCommand({
       ...(flags["start-gilda"] !== undefined
         ? { startGilda: count("start-gilda", flags["start-gilda"]) }
         : {}),
+      ...(flags["way-up"] ? { wayUp: true } : {}),
     };
     let resolved: ResolvedOptions;
     try {

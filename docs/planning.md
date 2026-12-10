@@ -157,9 +157,18 @@ tree (same guide id) when the simulator agrees with it. Any other run writes a s
 beside them, to look at in the app, not for committing. The reports (what the route needs, the plan,
 the plan compared with the committed one and JungleJim's) go to `.local/planner/`.
 
-Flamingo's Balanced plan is still the old solver's (searched routes, finished by chapter 5): the
-club's plan is about the best way up to a maxed Flamingo, not a weapon used through the story, and
-the CLI planner does not make it yet.
+Flamingo's Balanced plan is the way up (`wayUp`, `--way-up`; in `plans.config.ts` with its route,
+Turkey → Flamingo, and finished by chapter 5): the club's plan is about the cheapest way up to a
+maxed Flamingo, not a weapon used through the story. It is built in one pass in its last chapter
+with all the story has paid by then (no share per chapter, any number of spheres a step), the
+wanted abilities required on Flamingo only, an earlier weapon taking one where the step's solve
+finds it worth its cost less what its cheapest source would cost on Flamingo (so Turkey's ability
+side weapons also meet the build-up); no floor and no durability goal. Its steps then move earlier
+as far as the story has paid for them, with no chapter bound to cost at least the one before.
+Measured (December 2026): 14,960 ABS and 14,820 gilda, against the old solver's 12,744 and 14,860
+(the plan it replaced); the planner chapter by chapter made 15,840 at best, in one pass 15,728,
+with the abilities on Flamingo only 15,344. What is left is a side weapon and a level more on
+Flamingo: the step's solve on Turkey can't see what Flamingo will still need.
 
 The Earliest plans were retired in December 2026 (`src/lib/guide/retired.ts`).
 
