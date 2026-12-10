@@ -7,12 +7,18 @@
 import { COMBINE_PATH } from "./paths";
 import { storyTotals } from "@/lib/planner/story";
 import { unfilled } from "@/lib/planner/simulate";
-import { getWeapon, itemFirstIndex, sectionIndex, synthSourceByName } from "@/lib/planner/sources";
+import {
+  getWeapon,
+  isCoin,
+  itemFirstIndex,
+  sectionIndex,
+  synthSourceByName,
+} from "@/lib/planner/sources";
 import { acquireGilda, type Stage } from "@/lib/planner/types";
-import { STAT_KEYS } from "@/lib/schemas";
 import { deriveBuild, problems, type DerivedBuild } from "./derive";
 import { isStoryPlan } from "./load";
 import { freeTitle, newGuideId } from "./ops";
+import { endsAsStrong } from "./split";
 import type { Guide, Step } from "./types";
 
 export interface CombinedStep {
@@ -84,14 +90,8 @@ export const DEFAULT_BUFFER = 0.3;
 export const combinedPlans = (guides: Guide[]): Guide[] => guides.filter(isStoryPlan);
 
 /** `b` ends as the same weapon with every stat and ability `a` ends with, for no more ABS. */
-function asGood(a: DerivedBuild, b: DerivedBuild): boolean {
-  if (!a.final || !b.final || a.final.weaponId !== b.final.weaponId) return false;
-  return (
-    STAT_KEYS.every((k) => b.final!.stats[k] >= a.final!.stats[k]) &&
-    a.final.abilities.every((x) => b.final!.abilities.includes(x)) &&
-    b.total.abs <= a.total.abs + 0.5
-  );
-}
+const asGood = (a: DerivedBuild, b: DerivedBuild): boolean =>
+  endsAsStrong(a, b) && b.total.abs <= a.total.abs + 0.5;
 
 /** A plan while it is being fitted in: its guide (steps may be split) and how far it has got. */
 interface Working {
@@ -112,12 +112,6 @@ interface Working {
 }
 
 const keyOf = (r: unknown) => JSON.stringify(r);
-
-/** An ability's coin (an item that brings an ability). */
-const isCoin = (
-  x: Stage["synths"][number],
-): x is Extract<Stage["synths"][number], { kind: "item" }> =>
-  x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
 
 /**
  * The plan with the first side weapon of its step at `index` that isn't made yet bought and
@@ -554,11 +548,11 @@ function coinsAhead(
       for (const [si, source] of chapters[cj].steps.entries()) {
         if (source.guide !== p.source || source.done || !source.step.build) continue;
         const coin = source.step.build.synths.find(isCoin);
-        const sold = coin && synthSourceByName.get(coin.name);
+        const sold = coin?.kind === "item" && synthSourceByName.get(coin.name);
         if (!coin || !sold || sold.price === undefined || sold.price > room) continue;
         if ((sold.fromChapter ?? 99) > target.from) continue;
         const section = target.step.sectionId && sectionIndex.get(target.step.sectionId);
-        if (typeof section === "number" && itemFirstIndex(coin.name) > section) continue;
+        if (typeof section === "number" && itemFirstIndex(sold.name) > section) continue;
         const tb = target.step.build!;
         const sb = source.step.build;
         const moved: Step = { ...target.step, build: { ...tb, synths: [...tb.synths, coin] } };

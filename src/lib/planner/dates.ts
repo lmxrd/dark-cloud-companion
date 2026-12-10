@@ -76,16 +76,6 @@ export function weaponDates(): ReadonlyMap<string, WeaponDate> {
   return dates;
 }
 
-/** The weapons built up through to reach `weaponId` the earliest way, first one first. */
-export function wayTo(weaponId: string): string[] {
-  const path = [weaponId];
-  for (let d = weaponDates().get(weaponId); d?.way.kind === "buildUp";) {
-    path.unshift(d.way.from);
-    d = weaponDates().get(d.way.from);
-  }
-  return path;
-}
-
 /** An everyday item: what it adds, its price and the first chapter a shop sells it. */
 export interface ItemDate {
   name: string;

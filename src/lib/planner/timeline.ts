@@ -1,11 +1,19 @@
 // Places a plan's stages on the story: each stage happens after the section (floor, fight, story
-// beat) by which everything it needs is available and, depending on the flow, enough ABS and gilda
-// have been earned. Both come from clearing each section once in play order; all ABS goes to the
+// beat) by which everything it needs is available and enough ABS and gilda have been earned, within
+// the stage's chapter. Both come from clearing each section once in play order; all ABS goes to the
 // weapon being built (from when it is obtained), gilda is the player's from the start. Whatever a
 // stage still lacks has to be ground out.
 import { core, names } from "@/lib/gamedata";
 import { weapons as weaponsFile } from "@/lib/gamedata/weapons";
-import { acquireIndex, getWeapon, itemFirstChapter, itemFirstIndex, weaponData } from "./sources";
+import {
+  acquireIndex,
+  chapterStartIndex,
+  getWeapon,
+  itemFirstChapter,
+  itemFirstIndex,
+  weaponData,
+} from "./sources";
+import { paidUpTo } from "./story";
 import { acquireChapter, acquireGilda, type Acquire, type Recipe, type Stage } from "./types";
 
 export const enemyChapter = new Map(weaponData.killEnemies.map((e) => [e.name, e.chapter ?? 8]));
@@ -28,25 +36,10 @@ export function stageResourceChapter(stage: Stage): number {
 /** Sections in play order. */
 const sections = core.sections;
 const indexOfSection = new Map(sections.map((s, i) => [s.id, i]));
-/** Index of the first section of each chapter. */
-const chapterStart = new Map<number, number>();
-sections.forEach((s, i) => {
-  if (!chapterStart.has(s.chapterNumber)) chapterStart.set(s.chapterNumber, i);
-});
 /** ABS and gilda earned by clearing sections 0…i once. */
-const absUpTo: number[] = [];
-const gildaUpTo: number[] = [];
-sections.reduce((sum, s, i) => (absUpTo[i] = sum + (s.abs ?? 0)), 0);
-sections.reduce((sum, s, i) => (gildaUpTo[i] = sum + (s.gilda ?? 0)), 0);
+const { abs: absUpTo, gilda: gildaUpTo } = paidUpTo;
 const absBetween = (from: number, to: number) =>
   to < 0 ? 0 : absUpTo[to] - (from < 0 ? 0 : absUpTo[from]);
-
-/** Gilda the story has paid out by the end of a chapter. */
-export function storyGilda(chapter: number): number {
-  let last = -1;
-  sections.forEach((s, i) => s.chapterNumber <= chapter && (last = i));
-  return last < 0 ? 0 : gildaUpTo[last];
-}
 
 /** Every enemy id per name: some names are shared (e.g. a boss met again later on). */
 const enemyIdsByName = new Map<string, string[]>();
@@ -55,7 +48,7 @@ for (const [id, name] of Object.entries(names.enemies))
 const lastIndex = sections.length - 1;
 
 /** The section index from which something available "in chapter n" can be done. */
-const fromChapter = (n: number) => chapterStart.get(Math.min(Math.max(n, 1), 8)) ?? lastIndex;
+const fromChapter = chapterStartIndex;
 
 /** Section indexes where an enemy (by name) is met: every namesake's. */
 const meetings = (enemyName: string) =>
@@ -177,7 +170,7 @@ export function placeStages(
     const last =
       deadline === undefined
         ? lastIndex
-        : Math.max(at, (chapterStart.get(deadline + 1) ?? lastIndex + 1) - 1);
+        : Math.max(at, (deadline >= 8 ? lastIndex + 1 : chapterStartIndex(deadline + 1)) - 1);
     while (at < last && (absPool + absBetween(counted, at) < abs || gildaAt(at) < gilda)) at++;
     absPool += absBetween(counted, at);
     counted = at;

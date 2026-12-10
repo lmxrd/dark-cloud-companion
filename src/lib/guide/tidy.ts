@@ -1,14 +1,8 @@
 // The split of sphere items a person would make, on the finished guide: in every step, the copies
 // of one side weapon share their items again (one material as far as a copy takes it, the leftovers
-// in one copy; see planner/fills.ts), however they came to be in that step: one batch of the
+// in one copy; see fills.ts), however they came to be in that step: one batch of the
 // planner's, two of its stages on one weapon, or a sphere moved in from a later step.
-import {
-  ACROSS_ORDERS,
-  packAcross,
-  packFills,
-  type AcrossOrder,
-  type FillItem,
-} from "@/lib/planner/fills";
+import { ACROSS_ORDERS, packAcross, packFills, type AcrossOrder, type FillItem } from "./fills";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
@@ -33,6 +27,35 @@ interface Copies {
   room: Stats;
 }
 
+/**
+ * A side weapon without the items of its last stage, as simulated: its stages so, the SP it has
+ * left then and its room under each stat cap.
+ */
+function emptied(recipe: Recipe, spBonus: number) {
+  const last = recipe.stages[recipe.stages.length - 1];
+  const stages = [
+    ...recipe.stages.slice(0, -1),
+    { ...last, synths: last.synths.filter((x) => x.kind !== "item") },
+  ];
+  const sim = simulateRecipe({ acquire: recipe.acquire, stages }, { spBonus });
+  const max = getWeapon(sim.state.weaponId).maxStats;
+  const room = Object.fromEntries(
+    STAT_KEYS.map((k) => [k, Math.max(0, max[k] - sim.state.stats[k])]),
+  ) as Stats;
+  return { stages, sp: sim.state.sp, room };
+}
+
+/** Item counts as items to share out, with what each gives; undefined if one is unknown. */
+function fillItems(counts: Map<string, number>): FillItem[] | undefined {
+  const items: FillItem[] = [];
+  for (const [name, count] of counts) {
+    const source = synthSourceByName.get(name);
+    if (!source) return undefined;
+    items.push({ name, count, gains: source.gains });
+  }
+  return items;
+}
+
 function copiesIn(synths: SynthUse[], spBonus: number): Copies[] {
   const groups = new Map<string, Copies>();
   synths.forEach((s, i) => {
@@ -47,19 +70,8 @@ function copiesIn(synths: SynthUse[], spBonus: number): Copies[] {
     const key = JSON.stringify([stages, !!s.prepared, s.recipe.acquire.kind]);
     let g = groups.get(key);
     if (!g) {
-      const sim = simulateRecipe({ acquire: s.recipe.acquire, stages }, { spBonus });
-      const max = getWeapon(sim.state.weaponId).maxStats;
-      g = {
-        stages,
-        acquires: [],
-        prepared: !!s.prepared,
-        at: [],
-        items: new Map(),
-        sp: sim.state.sp,
-        room: Object.fromEntries(
-          STAT_KEYS.map((k) => [k, Math.max(0, max[k] - sim.state.stats[k])]),
-        ) as Stats,
-      };
+      const { sp, room } = emptied(s.recipe, spBonus);
+      g = { stages, acquires: [], prepared: !!s.prepared, at: [], items: new Map(), sp, room };
       groups.set(key, g);
     }
     g.at.push(i);
@@ -72,12 +84,8 @@ function copiesIn(synths: SynthUse[], spBonus: number): Copies[] {
 
 /** The step's synths with one group's items shared out again; undefined if an item is unknown. */
 function resplit(synths: SynthUse[], g: Copies): SynthUse[] | undefined {
-  const items: FillItem[] = [];
-  for (const [name, count] of g.items) {
-    const source = synthSourceByName.get(name);
-    if (!source) return undefined;
-    items.push({ name, count, gains: source.gains });
-  }
+  const items = fillItems(g.items);
+  if (!items) return undefined;
   const fills = packFills(g.at.length, g.sp, g.room, items);
   const out = [...synths];
   g.at.forEach((pos, n) => {
@@ -127,21 +135,8 @@ function filledIn(synths: SynthUse[], spBonus: number): Filled[] {
     for (const x of last.synths)
       if (x.kind === "item") items.set(x.name, (items.get(x.name) ?? 0) + x.count);
     if (!items.size) return;
-    const stages = [
-      ...s.recipe.stages.slice(0, -1),
-      { ...last, synths: last.synths.filter((x) => x.kind !== "item") },
-    ];
-    const sim = simulateRecipe({ acquire: s.recipe.acquire, stages }, { spBonus });
-    const max = getWeapon(sim.state.weaponId).maxStats;
-    out.push({
-      at,
-      sphere: s,
-      sp: sim.state.sp,
-      room: Object.fromEntries(
-        STAT_KEYS.map((k) => [k, Math.max(0, max[k] - sim.state.stats[k])]),
-      ) as Stats,
-      items,
-    });
+    const { sp, room } = emptied(s.recipe, spBonus);
+    out.push({ at, sphere: s, sp, room, items });
   });
   return out;
 }
@@ -162,12 +157,8 @@ function unmix(
   const pool = new Map<string, number>();
   for (const f of filled)
     for (const [name, n] of f.items) pool.set(name, (pool.get(name) ?? 0) + n);
-  const items: FillItem[] = [];
-  for (const [name, count] of pool) {
-    const source = synthSourceByName.get(name);
-    if (!source) return undefined;
-    items.push({ name, count, gains: source.gains });
-  }
+  const items = fillItems(pool);
+  if (!items) return undefined;
   const fills = packAcross(filled, items, order);
   if (!fills || kinds(fills) >= kinds(filled.map((f) => f.items))) return undefined;
   const out = [...synths];

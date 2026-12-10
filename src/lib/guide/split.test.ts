@@ -11,7 +11,7 @@ import type { Guide } from "./types";
 // Balanced a Grenade Launcher sphere is ready while the Trumpet Gun is still held.
 const flamingo = flamingoRaw as unknown as Guide;
 const lastResort = lastResortRaw as unknown as Guide;
-const story = { absGrindShare: 0.3, gildaGrindShare: 0.3 };
+const story = {};
 const chapter = (id?: string) => Number(id ?? 8);
 const spheresOn = (g: Guide) => {
   const n = new Map<string, number>();
@@ -57,33 +57,27 @@ describe("splitting work steps by chapter", () => {
   });
 
   test("a sphere ready earlier moves onto the weapon held then", () => {
-    const before = spheresOn(lastResort);
-    const after = spheresOn(splitStepsEarly(lastResort, story));
-    expect(after.get("trumpet-gun")).toBe(before.get("trumpet-gun")! + 1);
-    expect(after.get("grenade-launcher")).toBe(before.get("grenade-launcher")! - 1);
-    // Nothing else changes hands.
-    for (const [w, n] of before)
-      if (w !== "trumpet-gun" && w !== "grenade-launcher") expect(after.get(w)).toBe(n);
-  });
-
-  test("an ability's coin moves no earlier than coins may be bought", () => {
-    // A Dark Coin on the last weapon's only work step (chapter 5): it is sold from chapter 2, so
-    // it would move as far forward as its weapon is held, unless coins wait until chapter 4.
-    const coin = { kind: "item" as const, name: "Dark Coin", count: 1 };
-    const last = flamingo.steps.findLastIndex((s) => s.build);
-    const guide: Guide = {
-      ...flamingo,
-      steps: flamingo.steps.map((s, i) =>
-        i === last ? { ...s, build: { ...s.build!, synths: [...s.build!.synths, coin] } } : s,
+    // (With the Trumpet Gun's work in chapter 3: in chapter 2 the old solver's plan spends more
+    // than the story pays already, so nothing more can go there.)
+    const later: Guide = {
+      ...lastResort,
+      steps: lastResort.steps.map((s) =>
+        s.id === "trumpet-gun+4" || s.id === "to-grenade-launcher" ? { ...s, chapterId: "3" } : s,
       ),
     };
-    expect(deriveBuild(guide).errors).toEqual([]);
-    const at = (g: Guide) =>
-      chapter(g.steps.find((s) => s.build?.synths.includes(coin))!.chapterId);
-    const free = at(splitStepsEarly(guide, { absGrindShare: 1, gildaGrindShare: 1 }));
-    const held = at(splitStepsEarly(guide, { absGrindShare: 1, gildaGrindShare: 1, coinsFrom: 5 }));
-    expect(free).toBeLessThan(5);
-    expect(held).toBe(5);
+    const out = splitStepsEarly(later, story);
+    const on = (g: Guide, w: string) =>
+      g.steps
+        .filter((x) => x.build?.weaponId === w)
+        .flatMap((x) => x.build!.synths)
+        .flatMap((u) => (u.kind === "sphere" ? [u.recipe.stages.at(-1)!.weaponId] : []));
+    // The Grenade Launcher's True Battle Wrench is ready while the Trumpet Gun is held.
+    expect(on(out, "grenade-launcher")).toHaveLength(on(later, "grenade-launcher").length - 1);
+    expect(on(later, "trumpet-gun")).not.toContain("true-battle-wrench");
+    expect(on(out, "trumpet-gun")).toContain("true-battle-wrench");
+    // No sphere is lost or added.
+    const all = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
+    expect(all(spheresOn(out))).toBe(all(spheresOn(later)));
   });
 
   test("a plan that starts in a later chapter gets no step before it", () => {
@@ -96,13 +90,6 @@ describe("splitting work steps by chapter", () => {
       for (const s of added(late)) expect(chapter(s.chapterId), s.id).toBeGreaterThanOrEqual(5);
       const d = deriveBuild(late);
       expect([...d.errors, ...[...d.steps.values()].flatMap((s) => s.errors)]).toEqual([]);
-    }
-  });
-
-  test("leaves a plan alone when no grinding is allowed and nothing fits the story", () => {
-    for (const g of [flamingo, lastResort]) {
-      const out = splitStepsEarly(g, { absGrindShare: -1, gildaGrindShare: -1 });
-      expect(out.steps.map((s) => s.id)).toEqual(g.steps.map((s) => s.id));
     }
   });
 });

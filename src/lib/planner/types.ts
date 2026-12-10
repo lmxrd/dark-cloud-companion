@@ -22,7 +22,7 @@ export interface ItemUse {
   found?: true;
 }
 
-export interface SphereUse {
+interface SphereUse {
   kind: "sphere";
   recipe: Recipe;
   /**

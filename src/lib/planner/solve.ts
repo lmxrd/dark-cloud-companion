@@ -21,7 +21,7 @@ import { solveLp, type LpModel, type LpRow } from "./highs";
 import { allyBonus, getWeapon, type SynthSource } from "./sources";
 import type { Plan, Stage, SynthUse } from "./types";
 
-export interface SolveInput {
+interface SolveInput {
   start: WeaponState;
   chain: string[];
   spBonus: number;
@@ -36,7 +36,7 @@ export interface SolveInput {
   mipGap?: number;
 }
 
-export interface SolveResult {
+interface SolveResult {
   status: "optimal" | "infeasible" | "timedout" | "error";
   plan?: Plan;
 }

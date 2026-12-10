@@ -13,15 +13,12 @@ import { isStoryPlan, plansLoad } from "./load";
 import { mainWalkthrough } from "./main";
 import { startedCopy } from "./ops";
 import { guide as guideSchema, type Guide } from "./types";
-import { synthSourceByName } from "@/lib/planner/sources";
+import { isCoin } from "@/lib/planner/sources";
 import { unfilled } from "@/lib/planner/simulate";
 import { stepItems } from "./buildItems";
-import type { SynthUse } from "@/lib/planner/types";
 
 const plan = (target: string) =>
   weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === "balanced")!;
-const isCoin = (x: SynthUse): x is Extract<SynthUse, { kind: "item" }> =>
-  x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
 const five = ["island-king", "love", "grade-zero", "supernova", "flamingo"].map(plan);
 
 /** A plan's steps in the order the combined plan places them. */
@@ -731,6 +728,7 @@ describe("coins float", () => {
       const i = g.steps.findIndex((s) => s.build?.synths.some(isCoin));
       if (i < 0) continue;
       const coin = g.steps[i].build!.synths.find(isCoin)!;
+      if (coin.kind !== "item") continue;
       const j = g.steps.findIndex(
         (x, n) => n > i && !!x.build && Number(x.chapterId) > Number(g.steps[i].chapterId),
       );
@@ -749,7 +747,8 @@ describe("coins float", () => {
       const at = c.chapters.find((ch) =>
         ch.steps.some(
           (x) =>
-            x.guide === late && x.step.build?.synths.some((y) => isCoin(y) && y.name === coin.name),
+            x.guide === late &&
+            x.step.build?.synths.some((y) => y.kind === "item" && y.name === coin.name),
         ),
       )!.chapter;
       expect(at, g.id).toBeLessThanOrEqual(Number(steps[j].chapterId));

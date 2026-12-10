@@ -56,7 +56,7 @@ export function visibleEntries(
 }
 
 /** A sub-step a view shows, with its checklist entries that survive the filters. */
-export interface ShownSubstep {
+interface ShownSubstep {
   sub: Substep;
   entries: Entry[];
 }

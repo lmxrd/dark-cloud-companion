@@ -18,7 +18,7 @@ export interface Use {
 }
 
 /** One chapter's share of a plan (`chapter` undefined: steps with no chapter). */
-export interface ChapterUse extends Use {
+interface ChapterUse extends Use {
   chapter?: string;
 }
 
@@ -82,7 +82,7 @@ export function planUse(guide: Guide, derived: DerivedBuild): PlanUse {
 }
 
 /** Plans followed together: each chapter plan by plan and in all, then each plan and all in all. */
-export interface CombinedUse {
+interface CombinedUse {
   chapters: { chapter: number; plans: { guide: Guide; use: Use }[]; total: Use }[];
   plans: { guide: Guide; use: Use }[];
   total: Use;

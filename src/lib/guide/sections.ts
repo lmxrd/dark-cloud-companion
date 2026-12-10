@@ -11,7 +11,8 @@ import { recipeIndex } from "@/lib/planner/timeline";
 import type { SynthUse } from "@/lib/planner/types";
 import type { Guide, Step } from "./types";
 
-const chapterNumber = (id: string | undefined) =>
+/** A step's chapter as a number (8, after the story, for none). */
+export const chapterNumber = (id: string | undefined) =>
   chapters.find((c) => c.id === id)?.number ?? Number(id ?? 8);
 
 /**

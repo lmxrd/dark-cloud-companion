@@ -35,7 +35,7 @@ function loadRises(load: number[], first: number): boolean {
   return true;
 }
 
-/** ABS (or gilda) a guide spends in each chapter (index = chapter), prepare steps included. */
+/** ABS (or gilda) a guide spends in each chapter (index = chapter). */
 function guideLoad(g: Guide, what: "abs" | "gilda" = "abs"): number[] {
   const d = deriveBuild(g);
   const load = Array<number>(9).fill(0);
@@ -72,11 +72,7 @@ function withinStory(g: Guide, r: BuildResult): boolean {
  */
 export function resultToGuide(r: BuildResult, info: GuideInfo): Guide {
   const first = r.start.chapter;
-  const budget = {
-    absGrindShare: 0,
-    gildaGrindShare: 0,
-    ...(first > 2 ? { fromChapter: first } : {}),
-  };
+  const budget = first > 2 ? { fromChapter: first } : {};
   const split = guideOf(r, info, { splitEarly: budget });
   const ok =
     !problems(deriveBuild(split)) && withinStory(split, r) && loadRises(guideLoad(split), first);

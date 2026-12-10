@@ -11,7 +11,7 @@ import { coinChapter, coinFor, getWeapon, weaponData } from "@/lib/planner/sourc
 import { killChapter, weaponDates, type WeaponWay } from "./dates";
 
 /** One weapon of the route, as the backward pass sees it. */
-export interface WeaponNeeds {
+interface WeaponNeeds {
   weaponId: string;
   /** The earliest chapter it can be held: its kills met (the first weapon: when it can be had). */
   from: number;
@@ -32,7 +32,7 @@ export interface WeaponNeeds {
 }
 
 /** A side weapon whose sphere carries an ability, and how early it can be had. */
-export interface AbilityCarrier {
+interface AbilityCarrier {
   weaponId: string;
   /** The first chapter it can be had (bought, invented or built up); undefined: only found. */
   chapter?: number;
@@ -40,7 +40,7 @@ export interface AbilityCarrier {
 }
 
 /** One wanted ability, as the backward pass sees it. */
-export interface AbilityNeeds {
+interface AbilityNeeds {
   ability: AbilityId;
   /** The route weapon from which on it is carried without a sphere (undefined: never). */
   broughtBy?: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { core } from "@/lib/gamedata";
-import { placeStages, storyGilda } from "./timeline";
+import { placeStages } from "./timeline";
 
 const index = (id: string) => core.sections.findIndex((s) => s.id === id);
 const absThrough = (id: string) =>
@@ -52,10 +52,6 @@ describe("placing plan stages on the story", () => {
     expect(late.grindAbs).toBe(Math.max(0, paid("abs") - pays5("abs")));
     expect(late.grindGilda).toBe(Math.max(0, paid("gilda") - pays5("gilda")));
     expect(late.grindAbs + late.grindGilda).toBeGreaterThan(0);
-  });
-
-  it("the story's gilda grows chapter by chapter", () => {
-    expect(storyGilda(8)).toBeGreaterThan(storyGilda(1));
   });
 });
 

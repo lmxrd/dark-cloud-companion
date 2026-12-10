@@ -63,47 +63,18 @@ export function toLp(m: LpModel): string {
   return out.join("\n");
 }
 
-/** How a solve went: for judging time limits. */
-export interface SolveStats {
-  /** Wall-clock seconds of the solve. */
-  seconds: number;
-  /** When the first plan (feasible solution) was found, if any. */
-  firstSec?: number;
-  /** How many times the best plan improved. */
-  improvements: number;
-  /** When the best plan last improved. */
-  lastSec?: number;
-  /** Relative gap between the best plan and the proven bound when it stopped (0: proven optimal). */
-  gap?: number;
-  /** Starting values given and how many of them matched a variable of the model. */
-  start?: { given: number; matched: number };
-}
-
 export interface LpSolution {
   status: "optimal" | "infeasible" | "timedout" | "error";
   value?: number;
   values: Map<string, number>;
-  stats: SolveStats;
 }
 
-/**
- * Solves a model with HiGHS. `start` gives starting values by variable name (a "MIP start", e.g.
- * the solution a plan was made from): names the model doesn't have are skipped, and HiGHS checks the
- * rest and completes or repairs them, so a stale start costs nothing but can save the search for a
- * first plan.
- */
+/** Solves a model with HiGHS. */
 export async function solveLp(
   m: LpModel,
   opts: {
     timeLimitSec?: number;
     mipGap?: number;
-    /**
-     * Stop when the best plan is within this much of the proven bound, in the model's own units
-     * (HiGHS stops at whichever of the two gaps is reached first).
-     */
-    mipAbsGap?: number;
-    objectiveBound?: number;
-    start?: ReadonlyMap<string, number>;
     /**
      * A limit on the work of a solve, the same on any machine (unlike `timeLimitSec`): branch-and-
      * bound nodes and simplex iterations. With `seed`, the same model gives the same answer.
@@ -121,44 +92,13 @@ export async function solveLp(
       output_flag: false,
       time_limit: opts.timeLimitSec ?? 10,
       mip_rel_gap: opts.mipGap ?? 0.001,
-      ...(opts.mipAbsGap !== undefined ? { mip_abs_gap: opts.mipAbsGap } : {}),
       ...(opts.maxNodes !== undefined ? { mip_max_nodes: opts.maxNodes } : {}),
       ...(opts.maxIterations !== undefined ? { simplex_iteration_limit: opts.maxIterations } : {}),
       ...(opts.seed !== undefined ? { random_seed: opts.seed } : {}),
-      // Primal bound: solutions no better than this are cut off (reported as no solution).
-      ...(opts.objectiveBound !== undefined ? { objective_bound: opts.objectiveBound } : {}),
     });
     const { numCols } = model.getDimensions();
     const names = Array.from({ length: numCols }, (_, i) => model.getColName(i));
-    let start: SolveStats["start"];
-    if (opts.start?.size) {
-      const index = new Map(names.map((n, i) => [n, i]));
-      const indices: number[] = [];
-      const values: number[] = [];
-      for (const [n, v] of opts.start) {
-        const i = index.get(n);
-        if (i === undefined) continue;
-        indices.push(i);
-        values.push(v);
-      }
-      start = { given: opts.start.size, matched: indices.length };
-      if (indices.length)
-        try {
-          model.setSolution({ indices, values });
-        } catch {
-          // A start HiGHS can't take is just not used.
-        }
-    }
-    let firstSec: number | undefined;
-    let improvements = 0;
-    let lastSec: number | undefined;
-    const run = model.run({
-      [highs.constants.callbackType.mipImprovingSolution](event) {
-        improvements++;
-        firstSec ??= event.data.running_time;
-        lastSec = event.data.running_time;
-      },
-    });
+    const run = model.run();
     const S = highs.constants.modelStatus;
     const info = (name: string) => {
       try {
@@ -167,14 +107,8 @@ export async function solveLp(
         return undefined;
       }
     };
-    const stats: SolveStats = {
-      seconds: (Date.now() - t0) / 1000,
-      ...(firstSec !== undefined ? { firstSec } : {}),
-      improvements,
-      ...(lastSec !== undefined ? { lastSec } : {}),
-      ...(m.integers.length && info("mip_gap") !== undefined ? { gap: info("mip_gap") } : {}),
-      ...(start ? { start } : {}),
-    };
+    const seconds = (Date.now() - t0) / 1000;
+    const gap = m.integers.length ? info("mip_gap") : undefined;
     // 2 = a feasible primal solution is available.
     const feasible = info("primal_solution_status") === 2;
     const values = new Map<string, number>();
@@ -189,29 +123,27 @@ export async function solveLp(
         "{status} in {seconds} s: {rows} rows, {cols} columns, objective {value}, gap {gap}",
         {
           status: r.status,
-          seconds: stats.seconds,
+          seconds,
           rows: m.rows.length,
           cols: numCols,
           value,
-          gap: stats.gap,
+          gap,
         },
       );
       return r;
     };
-    if (status === S.optimal) return done({ status: "optimal", value, values, stats });
+    if (status === S.optimal) return done({ status: "optimal", value, values });
     if (
       status === S.infeasible ||
       status === S.unboundedOrInfeasible ||
       status === S.objectiveBound
     )
-      return done({ status: "infeasible", values: new Map(), stats });
+      return done({ status: "infeasible", values: new Map() });
     if (status === S.timeLimit || status === S.interrupted)
       return done(
-        feasible
-          ? { status: "timedout", value, values, stats }
-          : { status: "timedout", values, stats },
+        feasible ? { status: "timedout", value, values } : { status: "timedout", values },
       );
     log.warn("HiGHS ended with model status {status}", { status });
-    return done({ status: "error", values, stats });
+    return done({ status: "error", values });
   });
 }

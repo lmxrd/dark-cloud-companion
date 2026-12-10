@@ -1,9 +1,8 @@
 // Levels instead of items on the way to a side weapon. A side weapon built up from a cheaper one
 // (a True Battle Wrench from a Battle Wrench) may meet that build-up with items or with more levels.
-// A planner can leave such a choice the dearer way: the old solver's Five-Star Armlet plan bought 2
+// The planner's catalogue of side weapons can leave such a choice the dearer way (an old plan bought 2
 // Knight Boots in chapter 3 for a Battle Wrench +1 where levelling it to +3 cost less than half as
-// much by the story's weights (80 ABS: 163 units, against 400 gilda: 368). This finds those on the
-// finished guide.
+// much by the story's weights). This finds those on the finished guide.
 import { effortWeights, gildaWeights } from "@/lib/planner/story";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import type { Recipe, SynthUse } from "@/lib/planner/types";

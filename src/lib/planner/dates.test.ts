@@ -1,17 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { storyTotals } from "@/lib/planner/story";
-import {
-  everydayItemDates,
-  firstSphere,
-  killChapter,
-  sphereDates,
-  wayTo,
-  weaponDates,
-} from "./dates";
+import { everydayItemDates, firstSphere, killChapter, sphereDates, weaponDates } from "./dates";
 
 describe("earliest dates", () => {
   it("has a weapon by building up once the build-up's kills are met", () => {
-    expect(wayTo("true-battle-wrench")).toEqual(["battle-wrench", "true-battle-wrench"]);
     const cross = weaponDates().get("cross-heinder")!;
     expect(cross.chapter).toBeGreaterThanOrEqual(killChapter("cross-heinder"));
     expect(killChapter("cross-heinder")).toBe(6);

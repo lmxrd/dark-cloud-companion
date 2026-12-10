@@ -7,14 +7,7 @@ import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/sources
 import type { ItemSet } from "@/lib/planner/candidates";
 import { acquireChapter } from "@/lib/planner/types";
 import { logger } from "@/lib/log";
-import {
-  buildPlan,
-  runsPerPlan,
-  type BuildOptions,
-  type BuildResult,
-  type SolveLimit,
-  type Start,
-} from "./build";
+import { buildPlan, runsPerPlan, type BuildOptions, type BuildResult, type Start } from "./build";
 import { killChapter } from "./dates";
 import type { Needs } from "./needs";
 
@@ -81,11 +74,6 @@ export interface PlanWeaponOptions {
   startGilda?: number;
   /** The support allies' SP bonus per level (default 1, as in the game). */
   spBonus?: number;
-  /**
-   * The most work one step's solve may do (default `SOLVE_LIMIT`): a work limit, so the same
-   * options give the same plan on any machine.
-   */
-  solveLimit?: SolveLimit;
   /** Told how far the planning is: `done` of `total` runs. */
   onProgress?: (done: number, total: number) => void;
 }
@@ -137,12 +125,7 @@ export function longestChain(
  * Every chain to `target` whose kills are met by `byChapter`, from `from` or from any weapon that
  * can be had by `fromChapter` other than by a build-up: the longest first, then by their ids.
  */
-export function allChains(
-  target: string,
-  byChapter: number,
-  from?: string,
-  fromChapter = 2,
-): string[][] {
+function allChains(target: string, byChapter: number, from?: string, fromChapter = 2): string[][] {
   const starts = from
     ? [from]
     : [...weaponById.keys()].filter((id) => firstHad(id) <= fromChapter).sort();
@@ -323,7 +306,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   };
 }
 
-export type PlanWeaponResult = BuildResult & { needs: Needs; options: ResolvedOptions };
+type PlanWeaponResult = BuildResult & { needs: Needs; options: ResolvedOptions };
 
 /**
  * The better of two plans: finished, valid, then the least ABS, then gilda (a route search; for a
@@ -363,7 +346,6 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     ...(r.floor ? { floor: r.floor } : {}),
     ...(r.coinsFrom !== undefined ? { coinsFrom: r.coinsFrom } : {}),
     ...(r.startGilda ? { startGilda: r.startGilda } : {}),
-    ...(options.solveLimit ? { solveLimit: options.solveLimit } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, total) } : {}),
     ...(r.start ? { start: r.start } : {}),
     ...(r.items.length !== 1 || r.items[0] !== "everyday" ? { items: r.items } : {}),

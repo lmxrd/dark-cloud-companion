@@ -204,7 +204,7 @@ export interface BuildOptions {
   grind?: boolean;
   /** The most work a step's solve may do (default `SOLVE_LIMIT`). */
   solveLimit?: SolveLimit;
-  /** Called after each run of the builder (`RUNS_PER_PLAN` in all for a plan). */
+  /** Called after each run of the builder (`runsPerPlan` in all for a plan). */
   onRun?: () => void;
   /** The first chapter work can be done in (by default 2: the allies who add SP join then). */
   startChapter?: number;

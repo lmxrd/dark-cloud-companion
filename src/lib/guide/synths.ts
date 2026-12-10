@@ -2,7 +2,7 @@ import type { Recipe, Stage } from "@/lib/planner/types";
 import { stepTickId } from "./types";
 
 /** One line of what a work step synths onto its weapon (`at`: its synths' positions in the stage's `synths`). */
-export type SynthGroup =
+type SynthGroup =
   | { kind: "item"; name: string; count: number; at: number[] }
   /** `first`: the position of its first sphere among the stage's spheres. */
   | {
@@ -78,10 +78,4 @@ export function synthTicks(
   const items = groups.some((g) => g.kind === "item") ? id("items") : undefined;
   if (spheres.length + (items ? 1 : 0) < 2) return { spheres: [] };
   return { items, spheres };
-}
-
-/** Every synth tick of a work step (see `synthTicks`). */
-export function synthTickIds(guideId: string, stepId: string, stage: Stage): string[] {
-  const t = synthTicks(guideId, stepId, stage);
-  return [...(t.items ? [t.items] : []), ...t.spheres];
 }

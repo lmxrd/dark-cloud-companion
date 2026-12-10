@@ -10,14 +10,14 @@ const stats = z.object(
 );
 
 /** Free-text checklist line; ticked per guide. */
-export const textEntry = z.object({
+const textEntry = z.object({
   kind: z.literal("text"),
   id: z.string().min(1),
   text: z.string().max(500),
 });
 
 /** Reference to a data item (collectable, Ridepod part, …); its tick is shared by every guide. */
-export const itemEntry = z.object({
+const itemEntry = z.object({
   kind: z.literal("item"),
   /** Id of the referenced item, e.g. a checklist item id. */
   ref: z.string().min(1),
@@ -26,7 +26,7 @@ export const itemEntry = z.object({
 });
 
 /** Reference to a section: shows its facts and its medal/prize checkboxes. */
-export const sectionEntry = z.object({
+const sectionEntry = z.object({
   kind: z.literal("section"),
   ref: z.string().min(1),
 });

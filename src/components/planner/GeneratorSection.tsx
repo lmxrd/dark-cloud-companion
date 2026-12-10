@@ -10,7 +10,7 @@ import { STAT_KEYS, type AbilityId, type Stats, type Weapon, type WeaponType } f
 import { startToState } from "@/lib/guide/derive";
 import { EDITOR_PATH, handOverDraft } from "@/lib/guide/draft";
 import { stateToBuildStart } from "@/lib/guide/fromStages";
-import { WORKER_FAILED, cancelPlanner, loadTemplates, runPlanner } from "@/lib/planner/client";
+import { WORKER_FAILED, cancelPlanner, runPlanner } from "@/lib/planner/client";
 import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/graph";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
@@ -244,12 +244,6 @@ export function GeneratorSection() {
     if (linked) setQuery({ target: null }, { replace: true });
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Warm the sphere-template cache for the current option set while the user fills in the form,
-  // so the first "generate plan" doesn't pay for it (it all runs in the planner worker).
-  useEffect(() => {
-    loadTemplates({ maxChapter: 8, spBonus: support ? 1 : 0 }).catch(() => {});
-  }, [support]);
 
   /** When the plan is: a story plan's chapters (a Gilda max plan is in chapter 8). */
   const chapterParts = gildaMax

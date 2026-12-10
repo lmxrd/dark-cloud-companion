@@ -59,14 +59,14 @@ const MOMENTS_NAMED = 3;
  * A card between floors: not a dungeon floor's or boss fight's own card (the one with its facts).
  * Two of them next to each other are shown as one (`joinCards`).
  */
-export const isBetweenFloors = (step: Step) => !step.entries.some((e) => e.kind === "section");
+const isBetweenFloors = (step: Step) => !step.entries.some((e) => e.kind === "section");
 
 /**
  * Cards between floors as one card: everything they list, by kind, named after the moments they
  * cover ("After Moon Baron · Fishing Contest"), or after the first and the last when there are
  * many. It keeps the first card's id.
  */
-export function joinCards(cards: Step[]): Step {
+function joinCards(cards: Step[]): Step {
   const [first] = cards;
   if (cards.length === 1) return first;
   const moments = cards.flatMap((c) => (c.title ? c.title.split(MOMENT_SEPARATOR) : []));

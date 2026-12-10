@@ -14,7 +14,7 @@ import {
   type SynthItem,
   type Weapon,
 } from "@/lib/schemas";
-import type { Acquire } from "./types";
+import type { Acquire, SynthUse } from "./types";
 
 const STAT_COLUMNS: Record<StatKey, string> = {
   at: "Attack",
@@ -193,6 +193,10 @@ export function coinChapter(ability: AbilityId): number | undefined {
   return shop !== undefined && (spheda === undefined || shop <= spheda) ? shop : spheda;
 }
 export const synthSourceByName = new Map(synthSources.map((s) => [s.name, s]));
+
+/** An ability's coin: an item that brings an ability. */
+export const isCoin = (u: SynthUse): boolean =>
+  u.kind === "item" && !!synthSourceByName.get(u.name)?.ability;
 
 /**
  * The first chapter an item can be had in: sold, or won at Spheda (coins are often a Spheda prize

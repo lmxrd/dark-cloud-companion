@@ -94,7 +94,7 @@ describe("a step split within its chapter", () => {
       build: stateToBuildStart({ ...freshState(getWeapon("sax")), sp: 30 }, 1, { kind: "have" }),
     };
     expect(problems(deriveBuild(g))).toBe(0);
-    const split = splitWithinChapters(g, { absGrindShare: 0.3, gildaGrindShare: 0.3 });
+    const split = splitWithinChapters(g, {});
     expect(problems(deriveBuild(split))).toBe(0);
     expect(
       split.steps.map((s) => [
