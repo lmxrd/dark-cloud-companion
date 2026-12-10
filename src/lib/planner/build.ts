@@ -192,8 +192,6 @@ export interface BuildOptions {
   floor?: number;
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
-  /** The most gilda the plan may spend in all, weapons bought included (default: no limit). */
-  maxGilda?: number;
   /** The most work a step's solve may do (default `SOLVE_LIMIT`). */
   solveLimit?: SolveLimit;
   /** Called after each run of the builder (`RUNS_PER_PLAN` in all for a plan). */
@@ -462,9 +460,8 @@ export async function buildWith(
   );
   let at = startAt;
   let gildaSpent = acquireGilda(acquire);
-  /** Gilda held at the start beyond what the story pays, and the most the plan may spend in all. */
+  /** Gilda held at the start beyond what the story pays. */
   const startGilda = opts.startGilda ?? 0;
-  const maxGilda = opts.maxGilda ?? Infinity;
   const spent = Array.from({ length: 9 }, () => ({ abs: 0, gilda: 0 }));
   spent[startChapter].gilda += acquireGilda(acquire);
   const steps: Step[] = [];
@@ -523,10 +520,7 @@ export async function buildWith(
       step = undefined;
     };
     const gildaLeft = () =>
-      Math.min(
-        grinding ? Infinity : storyTotals.gilda[c] + startGilda - before.gilda - gildaSpent,
-        maxGilda - gildaSpent,
-      );
+      grinding ? Infinity : storyTotals.gilda[c] + startGilda - before.gilda - gildaSpent;
     const weapon = () => getWeapon(route[at]);
     const stdCap = () => (at === last ? LAST_LEVEL_CAP : LEVEL_CAP);
     /** SP held now is short of the next requirement at an item's 2 points per SP. */

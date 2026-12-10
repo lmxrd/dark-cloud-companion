@@ -65,8 +65,6 @@ export interface PlanWeaponOptions {
   items?: ItemSet[];
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
-  /** The most gilda the plan may spend in all, weapons bought included (default: no limit). */
-  maxGilda?: number;
   /** The support allies' SP bonus per level (default 1, as in the game). */
   spBonus?: number;
   /**
@@ -117,6 +115,15 @@ export function longestChain(
   return all[0];
 }
 
+/**
+ * The first chapter `target` can be finished by from `from` (or from any weapon had by
+ * `fromChapter`): the first whose kills some chain meets (9: none).
+ */
+export function earliestFinish(target: string, from?: string, fromChapter = 2): number {
+  for (let c = fromChapter; c <= 8; c++) if (longestChain(target, c, from, fromChapter)) return c;
+  return 9;
+}
+
 /** The weapon ids nearest to `id` (by shared start), for an error message. */
 const nearest = (id: string) =>
   [...weaponById.keys()]
@@ -149,7 +156,6 @@ export interface ResolvedOptions {
   variant: Variant;
   items: ItemSet[];
   startGilda: number;
-  maxGilda?: number;
   spBonus: number;
 }
 
@@ -248,12 +254,8 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   if (variant !== "balanced") throw new PlanOptionsError("the Gilda max variant is not built yet");
   if (items.some((i) => i !== "everyday"))
     throw new PlanOptionsError("only everyday items are built yet");
-  for (const [name, n] of [
-    ["startGilda", o.startGilda],
-    ["maxGilda", o.maxGilda],
-  ] as const)
-    if (n !== undefined && !(Number.isInteger(n) && n >= 0))
-      throw new PlanOptionsError(`${name} must be a whole number of gilda (got ${n})`);
+  if (o.startGilda !== undefined && !(Number.isInteger(o.startGilda) && o.startGilda >= 0))
+    throw new PlanOptionsError(`startGilda must be a whole number of gilda (got ${o.startGilda})`);
 
   return {
     route,
@@ -267,7 +269,6 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     variant,
     items,
     startGilda: o.startGilda ?? 0,
-    ...(o.maxGilda !== undefined ? { maxGilda: o.maxGilda } : {}),
     spBonus: o.spBonus ?? 1,
   };
 }
@@ -293,7 +294,6 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     endDurability: r.endDurability,
     ...(r.floor ? { floor: r.floor } : {}),
     ...(r.startGilda ? { startGilda: r.startGilda } : {}),
-    ...(r.maxGilda !== undefined ? { maxGilda: r.maxGilda } : {}),
     ...(options.solveLimit ? { solveLimit: options.solveLimit } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, RUNS_PER_PLAN) } : {}),
     ...(r.start ? { start: r.start } : {}),

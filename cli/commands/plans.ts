@@ -202,10 +202,6 @@ export const plans = defineCommand({
       description: `Item sets to buy from: ${ITEM_SETS.join(", ")} (default everyday)`,
     },
     "start-gilda": { type: "string", description: "Gilda held at the start (default 0)" },
-    "max-gilda": {
-      type: "string",
-      description: "The most gilda the plan may spend in all, weapons bought included",
-    },
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
     check: {
       type: "boolean",
@@ -263,9 +259,6 @@ export const plans = defineCommand({
       ...(flags.floor !== undefined ? { floor: share("floor", flags.floor) } : {}),
       ...(variant ? { variant } : {}),
       ...(items ? { items: items as ItemSet[] } : {}),
-      ...(flags["max-gilda"] !== undefined
-        ? { maxGilda: count("max-gilda", flags["max-gilda"]) }
-        : {}),
       ...(flags["start-gilda"] !== undefined
         ? { startGilda: count("start-gilda", flags["start-gilda"]) }
         : {}),
