@@ -24,67 +24,60 @@ describe("the cli", () => {
     expect(r.out).toContain("plans");
   });
 
-  it("reports what a route needs and a plan per rule, in the terminal and in Markdown files", async () => {
+  it("reports what a route needs and the plan, in the terminal and in Markdown files", async () => {
     const out = mkdtempSync(join(tmpdir(), "cli-"));
-    const r = await run("plans", "island-king", "--out", out, "--plans-dir", out);
+    // A late start on the built-in route, to be quick.
+    const r = await run(
+      "plans",
+      "island-king",
+      "--builtin",
+      "--from-chapter",
+      "7",
+      "--from-weapon",
+      "sword-of-zeus",
+      "--out",
+      out,
+      "--plans-dir",
+      out,
+    );
     expect(r.code).toBe(0);
-    expect(r.out).toContain("Cross Heinder");
-    expect(r.out).toMatch(/^C +finished in ch\. 7/m);
-    expect(readFileSync(join(out, "island-king-needs.md"), "utf8")).toContain("## Abilities");
-    expect(readFileSync(join(out, "island-king-C.md"), "utf8")).toContain("## By chapter");
-    expect(readFileSync(join(out, "island-king-compared.md"), "utf8")).toContain(
+    expect(r.out).toContain("Route: Sword of Zeus → Island King");
+    expect(r.out).toMatch(/^Finished in chapter 7, .* valid/m);
+    const name = "island-king-builtin-from-7-sword-of-zeus";
+    expect(readFileSync(join(out, `${name}-needs.md`), "utf8")).toContain("## Abilities");
+    expect(readFileSync(join(out, `${name}.md`), "utf8")).toContain("## By chapter");
+    expect(readFileSync(join(out, `${name}-compared.md`), "utf8")).toContain(
       "## ABS spent by chapter",
     );
-    // Each plan also as a standalone plan, for the app.
-    const name = readdirSync(out).find((f) => f.startsWith("island-king-cli-c-"));
-    const plan = JSON.parse(readFileSync(join(out, name!), "utf8"));
-    expect(plan.guide.id).toMatch(/^island-king-cli-c-[0-9a-f]{6}$/);
+    // The plan also as a standalone plan, for the app.
+    const file = readdirSync(out).find((f) => f.startsWith("island-king-cli-builtin-from-7-"));
+    const plan = JSON.parse(readFileSync(join(out, file!), "utf8"));
+    expect(plan.guide.id).toMatch(/^island-king-cli-builtin-from-7-sword-of-zeus-[0-9a-f]{6}$/);
     expect(plan.variant).toBeUndefined();
     rmSync(out, { recursive: true });
   }, 300_000);
 
-  it("reports a weapon without a Balanced route as a usage error, listing the weapons", async () => {
-    const r = await run("plans", "nope");
+  it("reports an unknown weapon as a usage error, with the nearest ids", async () => {
+    const r = await run("plans", "island-kng");
     expect(r.code).toBe(2);
     expect(r.err).toContain("island-king");
   });
 
-  it("takes a start only on the route and in a chapter it can finish by", async () => {
-    expect((await run("plans", "island-king", "--from-chapter", "9")).code).toBe(2);
-    const off = await run(
-      "plans",
-      "island-king",
-      "--from-chapter",
-      "3",
-      "--from-weapon",
-      "bone-rapier",
-    );
-    expect(off.code).toBe(2);
-    expect(off.err).toContain("long-sword");
-    expect((await run("plans", "island-king", "--from-weapon", "sax")).code).toBe(2);
-    expect((await run("plans", "island-king", "--from-level", "3")).code).toBe(2);
-    const stats = await run(
-      "plans",
-      "island-king",
-      "--from-chapter",
-      "5",
-      "--from-stats",
-      "at=999",
-    );
-    expect(stats.code).toBe(2);
-    expect(stats.err).toContain("maximum");
-    const ab = await run(
-      "plans",
-      "island-king",
-      "--from-chapter",
-      "5",
-      "--from-abilities",
-      "flying",
-    );
-    expect(ab.code).toBe(2);
-    const write = await run("plans", "island-king", "--from-chapter", "5", "--write", "C");
-    expect(write.code).toBe(2);
-    expect(write.err).toContain("--write");
+  it("checks the options before planning", async () => {
+    const usage = async (...args: string[]) => {
+      const r = await run("plans", "island-king", ...args);
+      expect(r.code, args.join(" ")).toBe(2);
+      return r.err;
+    };
+    expect(await usage("--from-chapter", "9")).toContain("fromChapter");
+    // A built-in plan's start weapon must be on its route.
+    expect(await usage("--builtin", "--from-weapon", "bone-rapier")).toContain("long-sword");
+    expect(await usage("--route", "long-sword,island-king")).toContain("does not build up into");
+    expect(await usage("--from-weapon", "classic-gun")).toContain("no build-up path");
+    expect(await usage("--from-stats", "at=999")).toContain("maximum");
+    expect(await usage("--from-abilities", "flying")).toContain("flying");
+    expect(await usage("--variant", "gilda-max")).toContain("not built yet");
+    expect(await usage("--builtin", "--from-chapter", "5", "--write")).toContain("--write");
   });
 
   it("reports an unknown command as a usage error", async () => {

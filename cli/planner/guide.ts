@@ -13,13 +13,15 @@ import type { PlanResult } from "@/lib/planner/plan";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild, problems } from "@/lib/guide/derive";
 import { storyTotals } from "@/lib/planner/story";
-import { RULES, risingFloor, SPHERE_MODES, startState, STEPS, type BuildResult } from "./build.ts";
+import { RULE, risingFloor, startState, STEPS, type BuildResult } from "./build.ts";
 
 export interface GuideInfo {
   id: string;
   title: string;
   /** The plan's label, first in the description ("Balanced"). */
   label: string;
+  /** What the plan aims for, second in the description ("maxed stats"). */
+  goal?: string;
   spBonus: number;
 }
 
@@ -74,9 +76,7 @@ export function resultToGuide(r: BuildResult, info: GuideInfo): Guide {
   };
   const split = guideOf(r, info, { splitEarly: budget });
   const ok =
-    !problems(deriveBuild(split)) &&
-    withinStory(split, r) &&
-    (!r.rising || loadRises(guideLoad(split), first));
+    !problems(deriveBuild(split)) && withinStory(split, r) && loadRises(guideLoad(split), first);
   return ok ? split : guideOf(r, info, {});
 }
 
@@ -106,8 +106,8 @@ function guideOf(
   const gilda = r.spent.reduce((n, x) => n + x.gilda, 0);
   const description = [
     info.label,
-    "maxed stats",
-    `built by the CLI planner (steps: ${STEPS}; rule ${r.rule}: ${RULES[r.rule]}; side weapons: ${SPHERE_MODES[r.spheres]})`,
+    ...(info.goal ? [info.goal] : []),
+    `built by the CLI planner (steps: ${STEPS}; ${RULE})`,
     `from ${getWeapon(stages[0].weaponId).name}`,
     `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
     `${num(abs)} ABS · ${num(gilda)} gilda`,

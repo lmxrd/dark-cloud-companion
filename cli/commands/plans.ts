@@ -289,6 +289,9 @@ export const plans = defineCommand({
       id: inTree?.guide.id ?? `${target}-cli`,
       title: inTree?.guide.title ?? `${targetName} — ${flags.builtin ? "Balanced" : "custom"}`,
       label: spec?.label ?? "Custom",
+      ...(STAT_KEYS.every((k) => resolved.endStats[k] >= getWeapon(target).maxStats[k])
+        ? { goal: "maxed stats" }
+        : {}),
       spBonus: resolved.spBonus,
     });
     const compare = flags.builtin && !later;
