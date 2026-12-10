@@ -1,9 +1,10 @@
-// The planner's one entry point, for the CLI and (later) the app: `planWeapon(options)`. The
+// The planner's one entry point, for the CLI and the planner page: `planWeapon(options)`. The
 // options say what to plan; anything left out takes a neutral default (no abilities, the target's
-// base stats, the longest build-up chain), so a built-in plan passes its own (`builtinOptions`).
-// No Node APIs: it is to run in the browser too.
+// base stats, the longest build-up chain), so a built-in plan passes its own (`builtinOptions` in
+// cli/commands/plans.ts). No Node APIs: it runs in the browser too.
 import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
 import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/sources";
+import type { ItemSet } from "@/lib/planner/candidates";
 import { acquireChapter } from "@/lib/planner/types";
 import { logger } from "@/lib/log";
 import {
@@ -19,10 +20,10 @@ import type { Needs } from "./needs";
 
 const log = logger("planner", "plan");
 
+export { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
+
 export const VARIANTS = ["balanced", "gilda-max"] as const;
 export type Variant = (typeof VARIANTS)[number];
-import type { ItemSet } from "@/lib/planner/candidates";
-export { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
 
 export interface PlanWeaponOptions {
   /** The weapon to finish with. */
@@ -85,8 +86,8 @@ export interface PlanWeaponOptions {
 }
 
 /**
- * The held weapon's floor in a Balanced plan (the built-in plans and the planner page's): a third of its maximum at the end of each chapter
- * but the last. Measured over the ten targets against none, 1/4 and 1/2: 5% more ABS, 7% more
+ * The held weapon's floor in a Balanced plan (the built-in plans and the planner page's): a third
+ * of its maximum at the end of each chapter but the last. Measured over the ten targets against none, 1/4 and 1/2: 5% more ABS, 7% more
  * gilda and 29% more earning effort than none, for a weapon 44% stronger at the end of chapter 2,
  * 84% at chapter 3 and 56% at chapter 4 (1/4: dearer in ABS and weaker in chapter 4; 1/2: 15% more
  * ABS for little more strength).

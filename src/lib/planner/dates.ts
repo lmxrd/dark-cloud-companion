@@ -1,8 +1,8 @@
-// The forward pass's first part for the CLI's planner: the earliest chapter each building block can
+// The planner's earliest dates: the earliest chapter each building block can
 // be had. A weapon: bought, invented, or built up from one had earlier, counting only the kills
 // (`weaponDates`: the earliest it could be, whatever the stats cost). A sphere: a side weapon made
 // ready with real costs, and the first chapter the story pays for it (`sphereDates`: the dates the
-// planner goes by). An everyday item: when a shop first sells it. Coins are in needs.ts.
+// planner goes by). An item: when a shop first sells it. Coins are in needs.ts.
 import { STAT_KEYS, type AbilityId, type StatKey } from "@/lib/schemas";
 import { EVERYDAY_ITEMS, inItemSets, type ItemSet } from "@/lib/planner/candidates";
 import {

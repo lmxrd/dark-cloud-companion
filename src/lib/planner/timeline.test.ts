@@ -7,17 +7,11 @@ const absThrough = (id: string) =>
   core.sections.slice(0, index(id) + 1).reduce((n, s) => n + (s.abs ?? 0), 0);
 
 describe("placing plan stages on the story", () => {
-  it("story flow waits until the floors have paid for a stage", () => {
+  it("a stage waits until the floors have paid for a stage", () => {
     const need = absThrough("ghost-in-the-channel");
-    const [placed] = placeStages([{ abs: need, gilda: 0 }], [0], undefined, "story");
+    const [placed] = placeStages([{ abs: need, gilda: 0 }], [0], undefined);
     expect(placed.sectionId).toBe("ghost-in-the-channel");
     expect(placed.grindAbs).toBe(0);
-  });
-
-  it("earliest flow does a stage as soon as it is unlocked and grinds the rest", () => {
-    const [placed] = placeStages([{ abs: 1000, gilda: 0 }], [0], undefined, "earliest");
-    expect(placed.sectionId).toBe(core.sections[0].id);
-    expect(placed.grindAbs).toBe(1000 - (core.sections[0].abs ?? 0));
   });
 
   it("a later stage never comes before an earlier one, and waits for its unlock", () => {
@@ -29,17 +23,16 @@ describe("placing plan stages on the story", () => {
       ],
       [unlock, 0],
       undefined,
-      "story",
     );
     expect(placed.map((p) => p.sectionId)).toEqual(["battle-with-rats", "battle-with-rats"]);
   });
 
   it("a stage with the planner's chapter is done in that chapter: not before, and not after", () => {
     const free = { abs: 0, gilda: 0 };
-    const [early] = placeStages([free], [0], undefined, "story", [5]);
+    const [early] = placeStages([free], [0], undefined, [5]);
     expect(core.sections[index(early.sectionId)].chapterNumber).toBe(5);
     // Too costly for the story by then: still that chapter, the rest is ground.
-    const [late] = placeStages([{ abs: 1e9, gilda: 0 }], [0], undefined, "story", [3]);
+    const [late] = placeStages([{ abs: 1e9, gilda: 0 }], [0], undefined, [3]);
     expect(late.chapter).toBe(3);
     expect(late.grindAbs).toBeGreaterThan(0);
   });
@@ -50,8 +43,8 @@ describe("placing plan stages on the story", () => {
     const paid = (k: "abs" | "gilda") => before.reduce((n, s) => n + (s[k] ?? 0), 0);
     // From the beginning, the first four chapters pay for this stage; from chapter 5 they don't.
     const cost = [{ abs: paid("abs"), gilda: paid("gilda") }];
-    const [whole] = placeStages(cost, [0], undefined, "story", [5]);
-    const [late] = placeStages(cost, [0], undefined, "story", [5], 5);
+    const [whole] = placeStages(cost, [0], undefined, [5]);
+    const [late] = placeStages(cost, [0], undefined, [5], 5);
     expect([whole.chapter, late.chapter]).toEqual([5, 5]);
     expect([whole.grindAbs, whole.grindGilda]).toEqual([0, 0]);
     const in5 = core.sections.filter((s) => s.chapterNumber === 5);
@@ -61,9 +54,7 @@ describe("placing plan stages on the story", () => {
     expect(late.grindAbs + late.grindGilda).toBeGreaterThan(0);
   });
 
-  it("gilda the story hasn't paid yet has to be farmed in the earliest flow", () => {
-    const [placed] = placeStages([{ abs: 0, gilda: 1_000_000 }], [0], undefined, "earliest");
-    expect(placed.grindGilda).toBe(1_000_000 - (core.sections[0].gilda ?? 0));
+  it("the story's gilda grows chapter by chapter", () => {
     expect(storyGilda(8)).toBeGreaterThan(storyGilda(1));
   });
 });

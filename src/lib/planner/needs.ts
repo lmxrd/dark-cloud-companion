@@ -1,4 +1,4 @@
-// The backward pass of the CLI's planner: what a plan on a fixed route needs, from the finished
+// The planner's backward pass: what a plan on a fixed route needs, from the finished
 // weapon back to the first one, before anything is chosen. For each weapon: the chapter it can be
 // held from (a build-up that needs kills waits for them), the stats it must reach to build up into
 // the next one, the most it can hold, and so the least it must be given and the room above that.

@@ -1,4 +1,4 @@
-// Markdown reports of the CLI's planner.
+// Markdown reports of the planner's runs (`pnpm cli plans`).
 import { names } from "@/lib/gamedata";
 import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
 import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-measure.ts";
@@ -238,7 +238,7 @@ export function buildReport(title: string, r: BuildResult): string {
   return [
     `# ${title}`,
     "",
-    `Built by the CLI's builder (\`cli/planner/build.ts\`), chapter by chapter on its route: ${RULE}.`,
+    `Built by the planner (\`src/lib/planner/build.ts\`), chapter by chapter on its route: ${RULE}.`,
     `Steps: ${STEPS}. Side weapons: any each step, the cheapest for what the weapon needs.`,
     ...(startLine(r) ? ["", startLine(r)] : []),
     "",
@@ -291,7 +291,7 @@ export function rulesReport(title: string, results: BuildResult[]): string {
   return [
     `# ${title}: the plans compared`,
     "",
-    `Plans built by the CLI's builder (\`cli/planner/build.ts\`): ${RULE}.`,
+    `Plans built by the planner (\`src/lib/planner/build.ts\`): ${RULE}.`,
     ...(results[0] && startLine(results[0])
       ? ["", startLine({ ...results[0], grind: { abs: 0, gilda: 0 } })]
       : []),

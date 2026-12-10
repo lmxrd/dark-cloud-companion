@@ -1,5 +1,5 @@
+// A plan's stages as a guide, placed on the story, with the guide passes run over it.
 import { chapters } from "@/lib/data";
-import { enemyChapter, stageResourceChapter } from "@/lib/planner/timeline";
 import { getWeapon } from "@/lib/planner/sources";
 import { buildUpSection, type PlacedStage } from "@/lib/planner/timeline";
 import type { Acquire, Stage } from "@/lib/planner/types";
@@ -31,9 +31,11 @@ export function stateToBuildStart(s: WeaponState, spBonus: number, acquire?: Acq
 
 /**
  * Turns a plan's stages into a guide: a step per stage (the work on one weapon) and a separate step
- * for each build-up into the next weapon. Each is placed in the earliest workable chapter, or at the
- * section `placement` gives (with a note on ABS to grind); a build-up waits for the enemies the next
- * weapon needs defeated.
+ * for each build-up into the next weapon. Each is placed at the section `placement` gives (with a
+ * note on ABS to grind); a build-up waits for the enemies the next weapon needs defeated. Then the
+ * guide passes: the split of work into earlier steps (with `splitEarly`), the side weapons' items
+ * shared out the tidy way (`tidySpheres`) and levels for items where cheaper (`levelsForItems`),
+ * idle steps dropped, and each step to its section.
  */
 export function stagesToGuide(args: {
   id?: string;
@@ -45,37 +47,21 @@ export function stagesToGuide(args: {
   acquire?: Acquire;
   kind?: Guide["kind"];
   createdAt?: number;
-  /** Where each stage falls in the story (see planner/timeline); without it, steps get a chapter only. */
-  placement?: PlacedStage[];
-  /**
-   * Every step in this chapter, whatever its items need: for a plan outside the story (everything
-   * unlocked, as at the end of the game), where the chapter an item is first sold in means nothing.
-   */
-  chapter?: number;
+  /** Where each stage falls in the story (`placeResult` in planner/timeline). */
+  placement: PlacedStage[];
   /** Story plans: do what can be done earlier on a weapon in an earlier step (`splitStepsEarly`). */
   splitEarly?: SplitBudget;
-  /**
-   * Share the items of a step's copies of one side weapon out the tidy way (`tidySpheres`), and
-   * level side weapons instead of buying items for their build-ups where that is cheaper
-   * (`levelsForItems`).
-   */
-  tidySpheres?: boolean;
 }): Guide {
   if (!args.stages.length) throw new Error("no plan to convert");
   // Work on one weapon that falls in the same chapter is one step: merge consecutive stages on the
   // same weapon placed in the same chapter (the later one's level and placement win).
   const stages: Stage[] = [];
-  const placements: (PlacedStage | undefined)[] = [];
+  const placements: PlacedStage[] = [];
   args.stages.forEach((stage, i) => {
-    const placed = args.placement?.[i];
+    const placed = args.placement[i];
     const prev = stages.at(-1);
     const prevPlaced = placements.at(-1);
-    if (
-      prev &&
-      prev.weaponId === stage.weaponId &&
-      placed &&
-      prevPlaced?.chapter === placed.chapter
-    ) {
+    if (prev && prev.weaponId === stage.weaponId && prevPlaced?.chapter === placed.chapter) {
       stages[stages.length - 1] = {
         weaponId: stage.weaponId,
         levelTo: Math.max(prev.levelTo, stage.levelTo),
@@ -91,7 +77,6 @@ export function stagesToGuide(args: {
     stages.push(stage);
     placements.push(placed);
   });
-  let chapter = 1;
   // Step ids name what is done (weapon and level, or the build-up target), not its position, so a
   // step's tick stays with what was done when the plan is regenerated, and drops away when it's gone.
   const used = new Set<string>();
@@ -104,7 +89,6 @@ export function stagesToGuide(args: {
   const steps: Step[] = [];
   stages.forEach((stage, i) => {
     const placed = placements[i];
-    chapter = Math.max(chapter, stageResourceChapter(stage));
     // An empty last stage only marks the weapon the build ends in: the build-up step says it.
     const emptyEnd =
       i === stages.length - 1 && i > 0 && stage.levelTo === 0 && stage.synths.length === 0;
@@ -113,30 +97,28 @@ export function stagesToGuide(args: {
         id: uniqueId(`${stage.weaponId}+${stage.levelTo}`),
         title: getWeapon(stage.weaponId).name,
         notes: [
-          placed?.grindAbs &&
+          placed.grindAbs &&
             `Grind about ${num(placed.grindAbs)} ABS more than the story gives by this point.`,
-          placed?.grindGilda &&
+          placed.grindGilda &&
             `Farm about ${num(placed.grindGilda)} gilda more than the story pays by this point.`,
         ]
           .filter(Boolean)
           .join(" "),
-        chapterId: chapterIdOf(args.chapter ?? (placed ? placed.chapter : Math.min(chapter, 8))),
-        ...(placed && !args.chapter ? { sectionId: placed.sectionId } : {}),
+        chapterId: chapterIdOf(placed.chapter),
+        sectionId: placed.sectionId,
         entries: [],
         build: stage,
       });
     // A next stage on the same weapon continues it (an in-between step): no build-up yet.
     const next = stages[i + 1];
     if (!next || next.weaponId === stage.weaponId) return;
-    const kills = getWeapon(next.weaponId).requiresKills;
-    chapter = Math.max(chapter, ...kills.map((e) => enemyChapter.get(e) ?? 8));
-    const at = placed ? buildUpSection(placed.sectionId, next.weaponId) : undefined;
+    const at = buildUpSection(placed.sectionId, next.weaponId);
     steps.push({
       id: uniqueId(`to-${next.weaponId}`),
       title: `${getWeapon(stage.weaponId).name} → ${getWeapon(next.weaponId).name}`,
       notes: "",
-      chapterId: chapterIdOf(args.chapter ?? (at ? at.chapter : Math.min(chapter, 8))),
-      ...(at && !args.chapter ? { sectionId: at.sectionId } : {}),
+      chapterId: chapterIdOf(at.chapter),
+      sectionId: at.sectionId,
       entries: [],
       buildUp: { weaponId: next.weaponId },
     });
@@ -153,7 +135,7 @@ export function stagesToGuide(args: {
   };
   const split = args.splitEarly ? splitStepsEarly(guide, args.splitEarly) : guide;
   // After the split, which can bring copies of one side weapon together in a step.
-  const tidied = args.tidySpheres ? levelsForItems(tidySpheres(split)) : split;
+  const tidied = levelsForItems(tidySpheres(split));
   // The split may have moved work into a step that had none; then each step to the point in its
   // chapter where what it uses can be had (the passes before only know chapters).
   const placed = placeOnSections(dropIdleSteps(tidied));

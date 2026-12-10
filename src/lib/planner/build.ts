@@ -1,12 +1,12 @@
-// The CLI planner's builder: chapter by chapter, on a fixed route; every chapter may spend the same
-// share of the ABS it pays, the smallest share that still finishes by `finishBy` (rule C; a floor
-// by chapter, rule A, was dropped on 2026-12-10: as cheap, 20% more earning effort). Within a chapter the weapon held is worked on a step at
-// a time: the wanted abilities due now go in first, then a small solve (HiGHS) of the step's levels,
-// everyday items and spheres (side weapons filled with the items the weapon needs) meets the next
-// build-up's requirement (or, on the last weapon, the goal) at the least cost, and buys points that
-// last to the goal at a price. A build-up happens once its kills are met and the weapon meets its
-// requirement (SP carries over). Gilda: what is spent by a chapter never exceeds what the story has
-// paid by then. Every result is replayed by the simulator (`simulatePlan`).
+// The planner's builder: chapter by chapter along a fixed route, every chapter spending the same
+// share of the ABS it pays, the smallest share that still finishes by `finishBy`. Within a chapter
+// the weapon held is worked on a step at a time: the wanted abilities due now go in first, then a
+// small solve (HiGHS) of the step's levels, items and spheres (side weapons from the catalogue,
+// filled with the items the weapon needs) meets the next build-up's requirement (or, on the last
+// weapon, the goal) at the least cost, and buys points that last to the goal at a price. A build-up
+// happens once its kills are met and the weapon meets its requirement (SP carries over). Gilda: what
+// is spent by a chapter never exceeds what the story has paid by then. Every result is replayed by
+// the simulator (`simulatePlan`). How it works and what was measured: docs/planning.md.
 import { STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
 import {
   absForNextLevel,
@@ -22,7 +22,7 @@ import {
   synth,
   type WeaponState,
 } from "@/lib/weapons/mechanics";
-import { simulatePlan, simulateRecipe } from "@/lib/planner/simulate";
+import { simulatePlan } from "@/lib/planner/simulate";
 import {
   acquisitionOptions,
   allyBonus,
@@ -30,14 +30,10 @@ import {
   getWeapon,
   synthSourceByName,
 } from "@/lib/planner/sources";
-import { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
+import type { ItemSet } from "@/lib/planner/candidates";
 import { storyTotals } from "@/lib/planner/story";
 import { solveLp, toLp, type LpModel, type LpRow, type LpSolution } from "@/lib/planner/highs";
-import { progressionTemplates } from "@/lib/planner/templates";
 import { logger } from "@/lib/log";
-
-const log = logger("planner", "build");
-import type { Template } from "@/lib/planner/templates";
 import {
   acquireChapter,
   acquireGilda,
@@ -45,23 +41,17 @@ import {
   type Stage,
   type SynthUse,
 } from "@/lib/planner/types";
-import { itemDates, killChapter, type ItemDate } from "./dates";
+import {
+  ABILITY_SOURCES,
+  ATTACK_ITEM,
+  catalogue,
+  type Catalogue,
+  type SphereOption,
+} from "./catalogue";
+import { killChapter, type ItemDate } from "./dates";
 import { routeNeeds, type Needs } from "./needs";
 
-/**
- * The side weapon whose sphere brings each wanted ability, and the coin that may stand in for it
- * (decided 2026-12-09, `.local/plan.md`): bought only, one ability per sphere.
- */
-export const ABILITY_SOURCES: Partial<Record<AbilityId, { sphere: string; coin?: string }>> = {
-  poison: { sphere: "bone-rapier" },
-  steal: { sphere: "kuberas-hand" },
-  absorb: { sphere: "dark-viper" },
-  durable: { sphere: "cubic-hammer", coin: "Indestructible Coin" },
-  wealth: { sphere: "pocklekul" },
-  stop: { sphere: "antique-sword" },
-  dark: { sphere: "soul-breaker", coin: "Dark Coin" },
-  "abs-up": { sphere: "rulers-sword" },
-};
+const log = logger("planner", "build");
 
 /** How a plan spreads its work over the chapters (decided 2026-12-09 and 2026-12-10, `.local/plan.md`). */
 export const RULE = "every chapter spends the same share of its ABS pay";
@@ -85,7 +75,7 @@ export const sphereCap = (chapter: number) =>
 const SCARCE_SP = 8;
 /**
  * What the small solve pays at most, in ABS, for a point beyond the next requirement (room toward
- * the goal, or the rule's floor); the requirement itself is met at any cost. Tried on Island King
+ * the goal, or the floor); the requirement itself is met at any cost. Tried on Island King
  * (2026-12-09, with room counted and the +4 cap): 20 spent the least (C 44,104, A 42,488; 10: 46,736
  * / 45,984; 45: 44,240 / 45,240; 90: 45,000 / 47,504).
  */
@@ -110,7 +100,7 @@ const EARLY_ROOM = 0.5;
  */
 const EARLY_POINT = 2;
 const EARLY_ABILITY = 400;
-/** Shares above C's least share tried for the early bonus, in percent. */
+/** Shares above the least share that finishes, tried for the early bonus, in percent. */
 const SHARE_STEPS = [2, 5, 10];
 /**
  * The item for the last weapon's durability: Sticky Clay, +2 for an SP and 20 gilda at Conda's
@@ -125,7 +115,6 @@ const DU_ITEM = { name: "Sticky Clay", gains: {}, du: 2, price: 20, chapter: 2 }
 /** Most points a stat may be short of a build-up's requirement for items to go straight on. */
 const LOOSE_POINTS = 2;
 const LAST_LEVEL_CAP = 15;
-const ATTACK_ITEM = "Power Crystal";
 /** Gilda's weight against ABS when it costs nothing (`gildaFree`): only to break ties. */
 const GILDA_FREE = 1e-4;
 
@@ -253,8 +242,7 @@ export function startState(start: Start, spBonus: number): WeaponState {
 }
 
 /** The chapter a plan finishes by: `finishBy` (7), or the start's chapter when that is later (8). */
-export const finishByOf = (opts: BuildOptions) =>
-  Math.max(opts.finishBy ?? 7, opts.start?.chapter ?? 0);
+const finishByOf = (opts: BuildOptions) => Math.max(opts.finishBy ?? 7, opts.start?.chapter ?? 0);
 
 /** One stage of work, with the chapter it is done in. */
 export interface Step extends Stage {
@@ -325,77 +313,6 @@ interface Filled {
 /** Fills found so far, by side weapon and what they were filled for (see `fill`). */
 const fills = new WeakMap<SphereOption, Map<string, Filled>>();
 
-/** A sphere the builder can use, with the side weapon as it is spectrumized. */
-interface SphereOption {
-  template: Template;
-  aux: WeaponState;
-  made: number;
-}
-
-/** What the builder chooses from: the everyday items and the spheres, made once per SP bonus. */
-export interface Catalogue {
-  items: ItemDate[];
-  spheres: SphereOption[];
-}
-
-/**
- * Catalogues made so far, by SP bonus, wanted abilities and item sets (the same for every run of a
- * plan).
- */
-const catalogues = new Map<string, Promise<Catalogue>>();
-
-/** The catalogue for `spBonus`, `wanted` and the item sets, made once (never changed after). */
-export function catalogue(
-  spBonus: number,
-  wanted: readonly AbilityId[],
-  items: readonly ItemSet[] = ["everyday"],
-): Promise<Catalogue> {
-  const sets = ITEM_SETS.filter((s) => items.includes(s));
-  const key = `${spBonus}|${[...wanted].sort().join()}|${sets.join()}`;
-  let made = catalogues.get(key);
-  if (!made) catalogues.set(key, (made = makeCatalogue(spBonus, wanted, sets)));
-  return made;
-}
-
-async function makeCatalogue(
-  spBonus: number,
-  wanted: readonly AbilityId[],
-  sets: readonly ItemSet[],
-): Promise<Catalogue> {
-  const templates = await progressionTemplates({
-    maxChapter: 8,
-    spBonus,
-    sets,
-    maxAuxBuildUps: 2,
-    // Side weapons levelled and left empty: the builder fills each for what the weapon needs.
-    shells: true,
-  });
-  const abilityWeapons = new Set(Object.values(ABILITY_SOURCES).map((s) => s!.sphere));
-  const spheres = templates
-    .filter(
-      (t) =>
-        // Items for Attack alone are kept for the last weapon.
-        !t.recipe.stages.some((s) =>
-          s.synths.some((u) => u.kind === "item" && u.name === ATTACK_ITEM),
-        ) &&
-        // A stat sphere brings no ability; an ability comes only from its own side weapon. (Tried on
-        // Island King, 2026-12-09: any side weapon with wanted abilities, such as Poison Wrench,
-        // A 42,488 → 44,192 ABS. Battle Wrench, once left out, is in: C 44,104 → 43,808.)
-        ((t.abilities ?? []).length === 0
-          ? true
-          : abilityWeapons.has(t.weaponId) && (t.abilities ?? []).every((a) => wanted.includes(a))),
-    )
-    .map((template) => {
-      const chain = [...new Set(template.recipe.stages.map((s) => s.weaponId))];
-      return {
-        template,
-        aux: simulateRecipe(template.recipe, { spBonus }).state,
-        made: Math.max(template.chapter, ...chain.slice(1).map(killChapter)),
-      };
-    });
-  return { items: itemDates(sets), spheres };
-}
-
 /**
  * The most of each stat worth holding on route weapon `i`: what survives to the goal through every
  * later weapon's maximum (stats above a weapon's maximum are lost when built up into it).
@@ -451,7 +368,7 @@ interface Pick {
  * Builds the plan with the share `level` of each chapter's pay (see `BuildResult.level`). With
  * `grind`, the last chapter may spend any ABS and gilda (grinding) to finish.
  */
-export async function buildWith(
+async function buildWith(
   needs: Needs,
   cat: Catalogue,
   opts: BuildOptions,
@@ -599,7 +516,7 @@ export async function buildWith(
     const buildUpOpen = () => at < last && killChapter(route[at + 1]) <= c;
     /**
      * Useful points `gains` adds now: while the weapon is short of the next build-up, only what it
-     * still needs; then what the rule's floor still asks; otherwise whatever survives to the goal.
+     * still needs; then what the floor still asks; otherwise whatever survives to the goal.
      */
     const value = (gains: Partial<Stats>) => {
       const want = wanted();
@@ -1261,15 +1178,16 @@ export async function buildWith(
 }
 
 /**
- * The plan under `rule`. For C, the smallest share of each chapter's pay (to 1%) with which the
- * plan finishes by `finishBy`. A plan that cannot finish by then on what the story pays grinds in
- * the last chapter (C with all of each chapter's pay before it).
- */
-/**
  * Runs of the builder for one plan, as `buildPlan` makes it by default: the twelve variants of the
  * small solve, for a first plan with the usual levelling and again with its levels looked ahead.
  */
 export const RUNS_PER_PLAN = 24;
+
+/**
+ * The plan: the smallest share of each chapter's pay (to 1%) with which it finishes by
+ * `finishBy`. A plan that cannot finish by then on what the story pays grinds in the last chapter
+ * (with all of each chapter's pay before it).
+ */
 
 export async function buildPlan(opts: BuildOptions): Promise<BuildResult & { needs: Needs }> {
   const levelling = opts.levelling ?? "lookahead";
@@ -1376,7 +1294,7 @@ async function buildOne(opts: BuildOptions): Promise<BuildResult & { needs: Need
  * penalty): `EARLY_POINT` ABS for each stat point held at the end of chapters 2 to 6, and
  * `EARLY_ABILITY` ABS for each chapter a wanted ability arrives before the last.
  */
-export function planScore(r: BuildResult, wanted: readonly AbilityId[]): number {
+function planScore(r: BuildResult, wanted: readonly AbilityId[]): number {
   const abs = r.spent.reduce((n, x) => n + x.abs, 0);
   let bonus = 0;
   for (const e of r.ends) if (e.chapter <= 6) bonus += EARLY_POINT * statSum(e.state.stats);
@@ -1388,7 +1306,7 @@ export function planScore(r: BuildResult, wanted: readonly AbilityId[]): number 
   return abs - bonus;
 }
 
-export const statSum = (s: Stats) => STAT_KEYS.reduce((n, k: StatKey) => n + s[k], 0);
+const statSum = (s: Stats) => STAT_KEYS.reduce((n, k: StatKey) => n + s[k], 0);
 
 /** SP a level of `id` gives. */
 const spPerLevelOf = (id: string, spBonus: number) => {
@@ -1403,7 +1321,7 @@ const spPriceAt = (id: string, level: number, spBonus: number) =>
  * `lookahead`: the SP a plan's levels gave, on the cheapest levels of the route instead (each
  * weapon's levels get dearer, so the cheapest next level each time).
  */
-export function levelTargets(r: BuildResult, route: string[], spBonus: number): number[] {
+function levelTargets(r: BuildResult, route: string[], spBonus: number): number[] {
   const reached = new Map<string, number>();
   for (const s of r.steps)
     reached.set(s.weaponId, Math.max(reached.get(s.weaponId) ?? 0, s.levelTo ?? 0));

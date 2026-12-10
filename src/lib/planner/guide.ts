@@ -11,13 +11,13 @@ import { placeResult } from "@/lib/planner/timeline";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild, problems } from "@/lib/guide/derive";
 import { storyTotals } from "@/lib/planner/story";
-import { RULE, risingFloor, startState, STEPS, type BuildResult } from "./build";
+import { RULE, risingFloor, startState, type BuildResult } from "./build";
 
 export interface GuideInfo {
   /** Default: a new id. */
   id?: string;
   title: string;
-  /** Default `builtin`: a built-in plan (the CLI's); the planner page makes the player's own. */
+  /** Default `builtin`: a built-in plan; the planner page makes the player's own. */
   kind?: Guide["kind"];
   /** In place of the description made from the plan. */
   description?: string;
@@ -29,14 +29,14 @@ export interface GuideInfo {
 }
 
 /** Whether ABS spent per chapter (index = chapter) rises as `risingFloor` asks, from `first` on. */
-export function loadRises(load: number[], first: number): boolean {
+function loadRises(load: number[], first: number): boolean {
   const spent = load.map((abs) => ({ abs }));
   for (let c = first + 1; c <= 7; c++) if (load[c] + 1 < risingFloor(spent, c, first)) return false;
   return true;
 }
 
 /** ABS (or gilda) a guide spends in each chapter (index = chapter), prepare steps included. */
-export function guideLoad(g: Guide, what: "abs" | "gilda" = "abs"): number[] {
+function guideLoad(g: Guide, what: "abs" | "gilda" = "abs"): number[] {
   const d = deriveBuild(g);
   const load = Array<number>(9).fill(0);
   for (const s of g.steps) load[Number(s.chapterId ?? 8)] += d.steps.get(s.id)?.cost[what] ?? 0;
@@ -100,7 +100,6 @@ function guideOf(
       ...(r.acquire ? { acquire: r.acquire } : {}),
       stageChapters: r.steps.map((s) => s.chapter),
     },
-    "story",
     r.start.chapter,
   );
   const done = placement.at(-1)!;
@@ -112,9 +111,7 @@ function guideOf(
       info.label,
       ...(info.goal ? [info.goal] : []),
       // (A plan in chapter 8 alone, Gilda max, spreads nothing over the story.)
-      r.steps.every((x) => x.chapter === 8)
-        ? `built by the CLI planner (steps: ${STEPS})`
-        : `built by the CLI planner (steps: ${STEPS}; ${RULE})`,
+      ...(r.steps.every((x) => x.chapter === 8) ? [] : [RULE]),
       `from ${getWeapon(stages[0].weaponId).name}`,
       `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
       `${num(abs)} ABS · ${num(gilda)} gilda`,
@@ -131,7 +128,6 @@ function guideOf(
       ...(r.acquire ? { acquire: r.acquire } : {}),
       ...((info.kind ?? "builtin") === "builtin" ? { createdAt: 0 } : {}),
       placement,
-      tidySpheres: true,
       ...passes,
     }),
   );

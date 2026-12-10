@@ -25,13 +25,6 @@ export function stageResourceChapter(stage: Stage): number {
   return ch;
 }
 
-/**
- * `earliest`: every stage as soon as it is unlocked, grinding whatever ABS or gilda is missing.
- * `story`: a stage waits until the story has provided its ABS and gilda; grinding only when the
- * story runs out.
- */
-type Flow = "earliest" | "story";
-
 /** Sections in play order. */
 const sections = core.sections;
 const indexOfSection = new Map(sections.map((s, i) => [s.id, i]));
@@ -94,7 +87,7 @@ export function recipeIndex(r: Recipe): number {
  * Index of the section after which everything a stage synths can be had: as `stageResourceChapter`,
  * but to the point in the chapter (an invention once its photos are taken, a shop once it opens).
  */
-export function stageResourceIndex(stage: Stage): number {
+function stageResourceIndex(stage: Stage): number {
   let i = 0;
   for (const u of stage.synths)
     i = Math.max(i, u.kind === "item" ? itemFirstIndex(u.name) : recipeIndex(u.recipe));
@@ -148,18 +141,18 @@ export interface PlacedStage {
 }
 
 /**
- * Places stages on the story. `cost` is each stage's own ABS and gilda (from the simulator; the
- * first weapon's price belongs to the first stage), `unlocks` each stage's unlock index
- * (`stageUnlockIndex`), and `acquire` how the first weapon is obtained.
+ * Places stages on the story: a stage waits until the story has provided its ABS and gilda, and
+ * grinds only when the story (or the stage's chapter) runs out. `cost` is each stage's own ABS and
+ * gilda (from the simulator; the first weapon's price belongs to the first stage), `unlocks` each
+ * stage's unlock index (`stageUnlockIndex`), and `acquire` how the first weapon is obtained.
  */
 export function placeStages(
   cost: { abs: number; gilda: number }[],
   unlocks: number[],
   acquire: Acquire | undefined,
-  flow: Flow,
   /**
-   * The chapter each stage is done in (the planner's, for story plans): it starts there at the
-   * earliest, and the story flow stops waiting at its end and grinds the rest.
+   * The chapter each stage is done in (the planner's): it starts there at the earliest, and stops
+   * waiting at its end and grinds the rest.
    */
   deadlines?: number[],
   /** The chapter the plan starts in: the story's ABS and gilda from before it are not the plan's. */
@@ -180,14 +173,12 @@ export function placeStages(
     const deadline = deadlines?.[i];
     // A stage with a chapter of its own (the planner's) is done in that chapter, not before.
     let at = Math.max(t, unlocks[i], deadline === undefined ? 0 : fromChapter(deadline));
-    if (flow === "story") {
-      // Wait for the ABS and gilda, as long as the story (or the stage's chapter) has sections left.
-      const last =
-        deadline === undefined
-          ? lastIndex
-          : Math.max(at, (chapterStart.get(deadline + 1) ?? lastIndex + 1) - 1);
-      while (at < last && (absPool + absBetween(counted, at) < abs || gildaAt(at) < gilda)) at++;
-    }
+    // Wait for the ABS and gilda, as long as the story (or the stage's chapter) has sections left.
+    const last =
+      deadline === undefined
+        ? lastIndex
+        : Math.max(at, (chapterStart.get(deadline + 1) ?? lastIndex + 1) - 1);
+    while (at < last && (absPool + absBetween(counted, at) < abs || gildaAt(at) < gilda)) at++;
     absPool += absBetween(counted, at);
     counted = at;
     const grindAbs = Math.max(0, Math.ceil(abs - absPool));
@@ -213,7 +204,6 @@ export function placeResult(
     acquire?: Acquire;
     stageChapters?: number[];
   },
-  flow: Flow,
   /** The chapter the plan starts in (the planner's `fromChapter`). */
   startChapter = 1,
 ): PlacedStage[] {
@@ -236,7 +226,6 @@ export function placeResult(
       ),
     ),
     result.acquire,
-    flow,
     result.stageChapters,
     startChapter,
   );
