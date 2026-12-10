@@ -70,6 +70,8 @@ export const step = z.object({
    * (`chapterId`). Fitting the plans together again starts from here, not from where it was put.
    */
   sinceChapterId: z.string().optional(),
+  /** And the section of that chapter where its plan had it, if it had one. */
+  sinceSectionId: z.string().optional(),
   entries: z.array(entry).max(300),
   /** Sub-steps, after the step's own checklist (optional; guides from before them have none). */
   substeps: z.array(substep).max(100).optional(),

@@ -226,6 +226,10 @@ function partOf(
     notes: "",
     ...(s.chapterId ? { chapterId: s.chapterId } : {}),
     ...(s.sinceChapterId ? { sinceChapterId: s.sinceChapterId } : {}),
+    // (Its section too: saved, a part is a step of its own, and fitted again `tidy` must not join
+    // it with a step the plan has at another point of the chapter.)
+    ...(s.sectionId ? { sectionId: s.sectionId } : {}),
+    ...(s.sinceSectionId ? { sinceSectionId: s.sinceSectionId } : {}),
     entries: [],
     build: { weaponId, levelTo: level, synths: synths.slice(0, k) },
   };
@@ -314,10 +318,18 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       const cost = { abs: c?.abs ?? 0, gilda: (c?.gilda ?? 0) + (p.next === 0 ? p.acquire : 0) };
       return { ...made, fits: cost.abs <= absLeft && cost.gilda <= gildaLeft };
     };
-    // The first side weapon or item at the least level that works, then a level alone.
+    // The first side weapon or item at the least level that works, then a level alone. A step that
+    // is no more than that first part (as a part a combined plan saved is) is not made smaller: it
+    // is placed whole when it fits, as it was when it was that part.
+    const whole = costOf(p, s);
+    const wholeFits = whole.abs <= absLeft && whole.gilda <= gildaLeft;
     for (const synths of orders)
       for (const k of synths.length ? [1, 0] : [0])
         for (let level = k ? held : held + 1; level <= levelTo; level++) {
+          if (k === synths.length && level === levelTo) {
+            if (wholeFits) return false;
+            break;
+          }
           const part = tryPart(synths, k, level);
           if (!part) continue;
           if (part.fits) {
@@ -627,8 +639,11 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
       const originOf = (id: string) => p.origin.get(id) ?? id;
       if (originOf(a.step.id) !== originOf(b.step.id)) {
         if (a.from !== b.from) continue;
-        const section = (id: string) =>
-          p.source.steps.find((x) => x.id === originOf(id))?.sectionId;
+        // (A step a saved combined plan moved to a later chapter keeps the section it had.)
+        const section = (id: string) => {
+          const s = p.source.steps.find((x) => x.id === originOf(id));
+          return s?.sinceSectionId ?? s?.sectionId;
+        };
         const [sa, sb] = [section(a.step.id), section(b.step.id)];
         if (sa && sb && sa !== sb) continue;
       }
@@ -745,13 +760,20 @@ export function combinedCopies(
         const moved = chapter !== undefined && String(chapter) !== step.chapterId;
         // The chapter the step can be done from stays known, for fitting the plans again.
         const since = step.sinceChapterId ?? step.chapterId;
-        const { sectionId: _section, sinceChapterId: _since, ...rest } = step;
+        const sinceSection =
+          step.sinceSectionId ?? (step.sinceChapterId ? undefined : step.sectionId);
+        const {
+          sectionId: _section,
+          sinceChapterId: _since,
+          sinceSectionId: _sinceSection,
+          ...rest
+        } = step;
+        const later = chapter !== undefined && since && since !== String(chapter);
         return {
           ...(moved ? rest : { ...rest, ...(step.sectionId ? { sectionId: step.sectionId } : {}) }),
           ...(chapter !== undefined ? { chapterId: String(chapter) } : {}),
-          ...(chapter !== undefined && since && since !== String(chapter)
-            ? { sinceChapterId: since }
-            : {}),
+          ...(later ? { sinceChapterId: since } : {}),
+          ...(later && sinceSection ? { sinceSectionId: sinceSection } : {}),
           notes: step.notes.replace(OWN_GRINDING, "").trim(),
         };
       }),

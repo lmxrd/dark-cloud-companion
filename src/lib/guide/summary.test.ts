@@ -67,11 +67,13 @@ describe("itemGroup", () => {
   });
 
   // The solver's plans (a plan written by hand from a guide uses what the guide uses).
-  it("knows every item the solver's built-in plans synth", () => {
+  it("knows every item the planners' built-in plans synth", () => {
+    // Sticky Clay, for durability alone, is the one item of no set ("other").
     const solved = ["balanced", "gilda-max"];
     for (const g of weaponGuides.filter((g) => solved.includes(planVariant(g.id) ?? "")))
       for (const s of g.steps)
-        for (const name of stepItems(s).keys()) expect(itemGroup(name), name).not.toBe("other");
+        for (const name of stepItems(s).keys())
+          if (name !== "Sticky Clay") expect(itemGroup(name), name).not.toBe("other");
   });
 });
 
