@@ -399,6 +399,10 @@ export async function buildWith(
     ? startState(opts.start, opts.spBonus)
     : freshState(getWeapon(route[startAt]));
   let state = initial;
+  /** What each route weapon must reach: the next build-up's requirement, on the last the goal. */
+  const requirements = route.map((_, i) =>
+    i < last ? buildUpRequirements(getWeapon(route[i + 1])) : needs.target,
+  );
   let at = startAt;
   let gildaSpent = acquireGilda(acquire);
   const spent = Array.from({ length: 9 }, () => ({ abs: 0, gilda: 0 }));
@@ -474,8 +478,7 @@ export async function buildWith(
     };
     // The next build-up's requirement guides the work whether or not its kills are met yet.
     // On the last weapon, the goal.
-    const nextReq = () =>
-      at < last ? buildUpRequirements(getWeapon(route[at + 1])) : needs.target;
+    const nextReq = () => requirements[at];
 
     /** The floor set for the weapon now (undefined: none; the last chapter has the goal). */
     const floor = (): Stats | undefined => undefined;
@@ -554,50 +557,52 @@ export async function buildWith(
     };
     const costOf = (p: Pick) => p.abs + p.gilda * lambda + p.sp * spPrice();
 
-    /** What a side weapon passes on, in fractions (to choose its items by; the real ones floor). */
-    const passes = (aux: WeaponState): Partial<Stats> =>
-      Object.fromEntries(
-        STAT_KEYS.map((k) => [
-          k,
-          k === "at"
-            ? attackTransfer(state.stats.at, aux.stats.at)
-            : SPECTRUMIZE_KEEP * aux.stats[k],
-        ]),
-      );
-    /**
-     * The side weapon filled, an SP at a time, with the item that adds most to what the weapon
-     * needs (never an item for Attack alone), within the gilda left.
-     */
     /** A point beyond the requirement: worth more the earlier the chapter (a bonus, not a cost). */
     const roomPrice = () =>
       POINT_PRICE * (1 + EARLY_ROOM * Math.max(0, (finishBy - c) / Math.max(1, finishBy - 2)));
-    /** Points `gains` adds toward what survives to the goal (whatever the next requirement). */
-    const roomValue = (gains: Partial<Stats>) =>
-      STAT_KEYS.reduce(
-        (n, k) =>
-          n + Math.min(Math.max(0, gains[k] ?? 0), Math.max(0, caps[at][k] - state.stats[k])),
-        0,
-      );
     /**
      * A side weapon is filled past what the weapon needs now with points that last to the goal:
      * items in a sphere cost only gilda. Tried on Island King: the weight makes no difference.
      */
     const FILL_ROOM = 0.01;
+    /**
+     * The side weapon filled, an SP at a time, with the item that adds most to what the weapon
+     * needs (never an item for Attack alone), within the gilda left.
+     */
     const fill = (o: SphereOption, gildaFor: number) => {
       const side = getWeapon(o.aux.weaponId);
       const pool = items().filter((it) => it.name !== ATTACK_ITEM);
       let aux = o.aux;
       let gilda = 0;
       const counts = new Map<string, number>();
+      // What side weapon `s` passes on (in fractions, to choose its items by; the real ones floor)
+      // is worth: useful points (as `value` counts them) and, at `FILL_ROOM`, points that survive to
+      // the goal; what depends on the weapon alone is worked out once (it doesn't change while a
+      // side weapon is filled).
+      const want = shortfall() ?? short(floor());
+      const room = STAT_KEYS.map((k) => Math.max(0, caps[at][k] - state.stats[k]));
+      const heldAt = state.stats.at;
+      const worth = (s: WeaponState) => {
+        let v = 0;
+        let r = 0;
+        for (let i = 0; i < STAT_KEYS.length; i++) {
+          const k = STAT_KEYS[i];
+          const g = k === "at" ? attackTransfer(heldAt, s.stats.at) : SPECTRUMIZE_KEEP * s.stats[k];
+          if (g <= 0) continue;
+          v += want ? Math.min(g, want[k]) : Math.min(g, room[i]);
+          r += Math.min(g, room[i]);
+        }
+        return v + FILL_ROOM * r;
+      };
       for (let n = aux.sp; n > 0; n--) {
-        const base = value(passes(aux)) + FILL_ROOM * roomValue(passes(aux));
+        const base = worth(aux);
         let best: ItemDate | undefined;
         let bestGain = 1e-9;
         let bestAux = aux;
         for (const it of pool) {
           if (gilda + it.price > gildaFor) continue;
           const next = synth(aux, side, it.gains, 1);
-          const gain = value(passes(next)) + FILL_ROOM * roomValue(passes(next)) - base;
+          const gain = worth(next) - base;
           if (
             gain > bestGain + 1e-9 ||
             (best && Math.abs(gain - bestGain) <= 1e-9 && it.price < best.price)
