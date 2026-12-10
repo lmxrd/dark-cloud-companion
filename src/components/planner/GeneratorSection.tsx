@@ -88,7 +88,7 @@ function retarget(inputs: PlannerInputs, id: string): PlannerInputs {
     targetId: id,
     endStats: { ...w.maxStats },
     endLevel: 0,
-    endDu: 0,
+    endDu: w.maxDu,
     customStart: keepStart,
     maxChapter: defaultChapter(defaultStart(id), id),
   };
@@ -121,7 +121,8 @@ export function GeneratorSection() {
     saved0 && !isZero(saved0.endStats) ? saved0.endStats : { ...getWeapon(initialTarget).maxStats },
   );
   const [endLevel, setEndLevel] = useState(saved0?.endLevel ?? 0);
-  const [endDu, setEndDu] = useState(saved0?.endDu ?? 0);
+  // Saved inputs leave durability out when it is 0; with none saved, it starts at the maximum (Max).
+  const [endDu, setEndDu] = useState(saved0 ? (saved0.endDu ?? 0) : getWeapon(initialTarget).maxDu);
   const [abilities, setAbilities] = useState<AbilityId[]>(saved0?.abilities ?? []);
   const [abilitySource, setAbilitySource] = useState<AbilitySource>(
     saved0?.abilitySource ?? "spheres",
@@ -253,12 +254,12 @@ export function GeneratorSection() {
   const startOptions = useMemo(() => ancestorsOf(targetId), [targetId]);
   const target = getWeapon(targetId);
 
-  /** Selecting a target prefills its max specs and, unless a custom start is set, the line's first weapon. */
+  /** Selecting a target prefills its max specs (stats and durability) and, unless a custom start is set, the line's first weapon. */
   const selectTarget = (id: string) => {
     setTargetId(id);
     setEndStats({ ...getWeapon(id).maxStats });
     setEndLevel(0);
-    setEndDu(0);
+    setEndDu(getWeapon(id).maxDu);
     const from = defaultStart(id);
     if (!ancestorsOf(id).has(start.weaponId)) setStart(freshState(getWeapon(from)));
     setMaxChapter(defaultChapter(from, id));

@@ -29,7 +29,13 @@ export function TargetSpecs({
   const weapon = getWeapon(weaponId);
   const max = weapon.maxStats;
   const equals = (s: Stats) => STAT_KEYS.every((k) => stats[k] === s[k]);
-  const preset = equals(weapon.maxStats) ? "max" : equals(weapon.baseStats) ? "min" : "custom";
+  // Durability is part of the preset: none as first had, its maximum maxed.
+  const preset =
+    equals(weapon.maxStats) && du === weapon.maxDu
+      ? "max"
+      : equals(weapon.baseStats) && du === 0
+        ? "min"
+        : "custom";
   const segment = (active: boolean) =>
     cn(
       "flex-1 rounded-[5px] border-2 px-3 py-1 text-xs font-semibold",
@@ -49,7 +55,10 @@ export function TargetSpecs({
             type="button"
             title={t("planner.specs.minHint")}
             aria-pressed={preset === "min"}
-            onClick={() => onStats({ ...weapon.baseStats })}
+            onClick={() => {
+              onStats({ ...weapon.baseStats });
+              onDu(0);
+            }}
             className={segment(preset === "min")}
           >
             {t("planner.specs.min")}
@@ -58,7 +67,10 @@ export function TargetSpecs({
             type="button"
             title={t("planner.specs.maxHint")}
             aria-pressed={preset === "max"}
-            onClick={() => onStats({ ...weapon.maxStats })}
+            onClick={() => {
+              onStats({ ...weapon.maxStats });
+              onDu(weapon.maxDu);
+            }}
             className={segment(preset === "max")}
           >
             {t("planner.specs.max")}
