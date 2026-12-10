@@ -12,7 +12,14 @@ import { EDITOR_PATH, handOverDraft } from "@/lib/guide/draft";
 import { stateToBuildStart } from "@/lib/guide/fromPlan";
 import { WORKER_FAILED, cancelPlanner, loadTemplates, runPlanner } from "@/lib/planner/client";
 import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/graph";
-import { BALANCED_FLOOR, earliestFinish, type PlanWeaponOptions } from "@/lib/planner/plan-weapon";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
+import {
+  BALANCED_FLOOR,
+  earliestFinish,
+  type PlanWeaponOptions,
+  type Variant,
+} from "@/lib/planner/plan-weapon";
 import { getWeapon, weaponById, weaponData } from "@/lib/planner/sources";
 import type { PlanProgress, WeaponPlan } from "@/lib/planner/worker";
 import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
@@ -52,6 +59,12 @@ const isZero = (s: Stats) => STAT_KEYS.every((k) => s[k] === 0);
  * The chapter a plan for a target finishes by, by default: chapter 7, as the built-in plans, or the
  * first the target can be finished by when that is later.
  */
+/** The item sets a kind of plan uses unless others are ticked (as the built-in plans). */
+const defaultItems = (v: Variant): ItemSet[] =>
+  v === "gilda-max" ? ["crystals", "gems"] : ["everyday"];
+const sameSets = (a: readonly ItemSet[], b: readonly ItemSet[]) =>
+  a.length === b.length && a.every((x) => b.includes(x));
+
 const defaultChapter = (id: string) => Math.max(7, earliestFinish(id));
 
 const CHAPTERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
@@ -100,6 +113,23 @@ export function GeneratorSection() {
   const [endDu, setEndDu] = useState(saved0 ? (saved0.endDu ?? 0) : getWeapon(initialTarget).maxDu);
   const [abilities, setAbilities] = useState<AbilityId[]>(saved0?.abilities ?? []);
   const [fromChapter, setFromChapter] = useState(saved0?.fromChapter ?? 1);
+  // Following the story (Balanced) or Gilda max, each with its own item sets unless others are
+  // ticked.
+  const [variant, setVariant] = useState<Variant>(saved0?.variant ?? "balanced");
+  const gildaMax = variant === "gilda-max";
+  const [itemSets, setItemSets] = useState<ItemSet[]>(
+    saved0?.itemSets?.length ? saved0.itemSets : defaultItems(saved0?.variant ?? "balanced"),
+  );
+  const chooseVariant = (v: Variant) => {
+    setVariant(v);
+    setItemSets(defaultItems(v));
+  };
+  const toggleSet = (set: ItemSet, on: boolean) =>
+    setItemSets((cur) => {
+      const next = on ? [...cur, set] : cur.filter((x) => x !== set);
+      // At least one set: the last one can't be unticked.
+      return next.length ? ITEM_SETS.filter((x) => next.includes(x)) : cur;
+    });
   const [customStart, setCustomStart] = useState(saved0?.customStart ?? false);
   const [start, setStart] = useState<WeaponState>(() =>
     saved0?.customStart
@@ -134,12 +164,27 @@ export function GeneratorSection() {
       maxChapter,
       abilities,
       ...(fromChapter > 1 ? { fromChapter } : {}),
+      ...(gildaMax ? { variant } : {}),
+      ...(sameSets(itemSets, defaultItems(variant)) ? {} : { itemSets }),
       customStart,
       endStats,
       ...(endDu ? { endDu } : {}),
       start: startPart,
     });
-  }, [targetId, maxChapter, abilities, fromChapter, customStart, endStats, endDu, start, support]);
+  }, [
+    targetId,
+    maxChapter,
+    abilities,
+    fromChapter,
+    variant,
+    gildaMax,
+    itemSets,
+    customStart,
+    endStats,
+    endDu,
+    start,
+    support,
+  ]);
 
   // Elapsed time while planning, so a long solve doesn't look stuck.
   useEffect(() => {
@@ -206,6 +251,13 @@ export function GeneratorSection() {
     loadTemplates({ maxChapter: 8, spBonus: support ? 1 : 0 }).catch(() => {});
   }, [support]);
 
+  /** When the plan is: a story plan's chapters (a Gilda max plan is in chapter 8). */
+  const chapterParts = gildaMax
+    ? []
+    : [
+        ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
+        t("planner.finishByShort", { n: chapter }),
+      ];
   const goalLabel = STAT_KEYS.every((k) => endStats[k] >= target.maxStats[k])
     ? t("planner.goal.max")
     : isZero(endStats)
@@ -219,8 +271,10 @@ export function GeneratorSection() {
     setSaved(false);
     setProgress(null);
     const spBonus = support ? 1 : 0;
+    const items = sameSets(itemSets, defaultItems(variant)) ? {} : { items: itemSets };
     const options: Omit<PlanWeaponOptions, "onProgress"> = {
       target: targetId,
+      ...items,
       // "Optimal" takes the longest build-up line to the target; a custom start is used as given.
       ...(customStart
         ? {
@@ -232,16 +286,17 @@ export function GeneratorSection() {
             },
           }
         : {}),
-      fromChapter: Math.max(2, startIn),
-      toChapter: chapter,
       abilities,
       endStats,
       endDurability: endDu,
       spBonus,
-      // As the built-in Balanced plans.
-      floor: BALANCED_FLOOR,
+      // As the built-in plans: Gilda max in chapter 8, every route tried; the story with the
+      // Balanced plans' floor.
+      ...(gildaMax
+        ? { variant }
+        : { fromChapter: Math.max(2, startIn), toChapter: chapter, floor: BALANCED_FLOOR }),
     };
-    const kind = t("planner.mode.story");
+    const kind = t(gildaMax ? "planner.mode.gildaMax" : "planner.mode.story");
     try {
       setResult(
         await runPlanner(
@@ -252,12 +307,7 @@ export function GeneratorSection() {
               kind: "custom",
               label: kind,
               spBonus,
-              description: [
-                kind,
-                goalLabel,
-                ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
-                t("planner.finishByShort", { n: chapter }),
-              ].join(" · "),
+              description: [kind, goalLabel, ...chapterParts].join(" · "),
             },
           },
           setProgress,
@@ -277,10 +327,10 @@ export function GeneratorSection() {
 
   const summary = [
     target.name,
+    t(gildaMax ? "planner.mode.gildaMax" : "planner.mode.story"),
     goalLabel,
     customStart ? t("planner.startPoint.customShort") : t("planner.startPoint.optimalShort"),
-    ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
-    t("planner.finishByShort", { n: chapter }),
+    ...chapterParts,
   ].join(" · ");
   const chapterSelect = (label: string) => (
     <Label className="flex flex-col items-start gap-1">
@@ -393,27 +443,62 @@ export function GeneratorSection() {
               {t("planner.optionsSection")}
             </h2>
             <div className="flex flex-col gap-1.5">
-              <div className="grid grid-cols-2 gap-3">
-                <Label className="flex flex-col items-start gap-1">
-                  {t("planner.fromChapter")}
-                  <select
-                    className={selectClass}
-                    value={startIn}
-                    onChange={(e) => setFromChapter(Number(e.target.value))}
-                  >
-                    {CHAPTERS.filter((n) => n <= chapter).map((n) => (
-                      <option key={n} value={n}>
-                        {n === 1
-                          ? t("planner.fromChapter.start")
-                          : t("planner.chapterOption", { n })}
-                      </option>
-                    ))}
-                  </select>
-                </Label>
-                {chapterSelect(t("planner.finishBy"))}
-              </div>
-              <span className="text-muted-foreground text-xs">{t("planner.chaptersHint")}</span>
+              <Segmented
+                label={t("planner.mode")}
+                value={variant}
+                options={[
+                  { value: "balanced", label: t("planner.mode.story") },
+                  { value: "gilda-max", label: t("planner.mode.gildaMax") },
+                ]}
+                onChange={chooseVariant}
+              />
+              <span className="text-muted-foreground text-xs">
+                {t(gildaMax ? "planner.mode.gildaMaxHint" : "planner.mode.storyHint")}
+              </span>
             </div>
+            {!gildaMax && (
+              <div className="flex flex-col gap-1.5">
+                <div className="grid grid-cols-2 gap-3">
+                  <Label className="flex flex-col items-start gap-1">
+                    {t("planner.fromChapter")}
+                    <select
+                      className={selectClass}
+                      value={startIn}
+                      onChange={(e) => setFromChapter(Number(e.target.value))}
+                    >
+                      {CHAPTERS.filter((n) => n <= chapter).map((n) => (
+                        <option key={n} value={n}>
+                          {n === 1
+                            ? t("planner.fromChapter.start")
+                            : t("planner.chapterOption", { n })}
+                        </option>
+                      ))}
+                    </select>
+                  </Label>
+                  {chapterSelect(t("planner.finishBy"))}
+                </div>
+                <span className="text-muted-foreground text-xs">{t("planner.chaptersHint")}</span>
+              </div>
+            )}
+            <fieldset className="flex w-full flex-col gap-2">
+              <legend className="mb-1 text-sm font-medium">{t("planner.items")}</legend>
+              {ITEM_SETS.map((set) => (
+                <Label key={set} className="flex items-start gap-2 text-sm">
+                  <Checkbox
+                    className="mt-0.5"
+                    checked={itemSets.includes(set)}
+                    disabled={itemSets.length === 1 && itemSets[0] === set}
+                    onCheckedChange={(on) => toggleSet(set, on)}
+                  />
+                  <span className="flex flex-col gap-0.5">
+                    {t(`planner.items.${set}` as const)}
+                    <span className="text-muted-foreground text-xs font-normal">
+                      {t(`planner.items.${set}Hint` as const)}
+                    </span>
+                  </span>
+                </Label>
+              ))}
+            </fieldset>
           </section>
         </div>
       </div>

@@ -56,7 +56,11 @@ describe("planWeapon's options", () => {
     [{ target: "grade-zro" }, /did you mean grade-zero/],
     [{ target: "grade-zero", fromChapter: 5, toChapter: 4 }, /toChapter/],
     [{ target: "grade-zero", endStats: { at: 9999 } }, /over grade-zero's maximum/],
-    [{ target: "grade-zero", variant: "gilda-max" as const }, /not built yet/],
+    [{ target: "grade-zero", variant: "gilda-max" as const, toChapter: 7 }, /chapter 8 alone/],
+    [
+      { target: "grade-zero", variant: "gilda-max" as const, route: GZ, searchRoutes: true },
+      /give no route/,
+    ],
     [{ target: "grade-zero", endDurability: 100 }, /endDurability/],
     [{ target: "grade-zero", endStats: { attack: 1 } as never }, /'attack' is not one of/],
   ])("fail on options they can't plan (%#)", (o, message) => {
@@ -78,6 +82,30 @@ describe("planWeapon", () => {
     expect(a.errors).toEqual([]);
     expect(b.steps).toEqual(a.steps);
     expect(b.spent).toEqual(a.spent);
+  }, 120_000);
+
+  test("a Gilda max plan is in chapter 8, with crystals and gems, every route searched", () => {
+    const r = resolveOptions({ target: "grade-zero", variant: "gilda-max" });
+    expect([r.fromChapter, r.toChapter, r.items]).toEqual([8, 8, ["crystals", "gems"]]);
+    expect(r.start).toBeUndefined();
+    expect(r.routes!.length).toBeGreaterThan(1);
+    expect(r.routes).toContainEqual(r.route);
+    expect(resolveOptions({ target: "grade-zero", variant: "gilda-max", route: GZ }).routes).toBe(
+      undefined,
+    );
+  });
+
+  test("plans Gilda max for the least ABS over the routes, with any gilda", async () => {
+    const r = await planWeapon({ target: "smash-wrench", variant: "gilda-max" });
+    expect(r.finished).toBe(8);
+    expect(r.errors).toEqual([]);
+    expect(r.steps.every((s) => s.chapter === 8)).toBe(true);
+    const abs = (x: typeof r) => x.spent.reduce((n, s) => n + s.abs, 0);
+    for (const route of resolveOptions({ target: "smash-wrench", variant: "gilda-max" }).routes!) {
+      const one = await planWeapon({ target: "smash-wrench", variant: "gilda-max", route });
+      if (one.finished !== undefined && !one.errors.length)
+        expect(abs(r)).toBeLessThanOrEqual(abs(one));
+    }
   }, 120_000);
 
   test("takes start gilda as a whole number", () => {

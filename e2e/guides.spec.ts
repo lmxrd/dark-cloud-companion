@@ -32,6 +32,29 @@ test.describe("guides, planner and editor", () => {
     ).toBeVisible();
   });
 
+  test("a Gilda max plan is in chapter 8, on the route that costs least", async ({ page }) => {
+    await go(page, "/tools/planner");
+    await targetPicker(page).selectOption({ label: "Smash Wrench" });
+    await page.getByRole("button", { name: "Min", exact: true }).click();
+    await page.getByRole("button", { name: "Gilda max", exact: true }).click();
+    // No chapters to pick, and its own item sets.
+    await expect(page.getByLabel("Finish by")).toHaveCount(0);
+    await expect(page.getByRole("checkbox", { name: /^Crystals/ })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: /^Everyday items/ })).not.toBeChecked();
+    await page.getByRole("button", { name: "Generate plan" }).click();
+    await expect(page.getByText(/^Build-up route: .*Smash Wrench$/)).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect.poll(async () => (await activeProfile(page)).planner.variant).toBe("gilda-max");
+    await page.getByRole("button", { name: "Save as guide" }).click();
+    await go(page, "/guides");
+    await expect(
+      page
+        .getByRole("region", { name: "My guides" })
+        .getByRole("link", { name: /Smash Wrench — Gilda max/ }),
+    ).toBeVisible();
+  });
+
   test("the planner remembers its inputs", async ({ page }) => {
     await go(page, "/tools/planner");
     await targetPicker(page).selectOption({ label: "LEGEND" });

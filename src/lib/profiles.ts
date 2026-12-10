@@ -29,11 +29,13 @@ const plannerInputs = z.object({
   /** No longer asked (a gilda budget): kept so saved data reads. */
   budget: z.string().optional(),
   abilities: z.array(abilityId),
-  /** Which sets of bought items the planner may use (see ItemSet; added later: missing reads as the everyday items). */
+  /** Which sets of bought items the planner may use (see ItemSet; missing: the variant's own). */
   itemSets: z.array(z.enum(["everyday", "crystals", "gems"])).optional(),
+  /** The kind of plan: following the story (missing) or Gilda max. */
+  variant: z.enum(["balanced", "gilda-max"]).optional(),
   /** No longer asked (the old planner's search time, story switch, ability source, level): kept so saved data reads. */
   solveTime: z.enum(["quick", "thorough", "best", "excellent"]).optional(),
-  /** Plan like the built-in guides: each step in a chapter, within what the story pays by then. */
+  /** No longer asked (the old planner's switch between the story and a free build): kept so saved data reads. */
   story: z.boolean().optional(),
   /** Following the story, the chapter the plan starts in (not set: from the beginning). */
   fromChapter: z.number().int().min(1).max(8).optional(),

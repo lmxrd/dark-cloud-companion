@@ -113,7 +113,10 @@ function guideOf(
     [
       info.label,
       ...(info.goal ? [info.goal] : []),
-      `built by the CLI planner (steps: ${STEPS}; ${RULE})`,
+      // (A plan in chapter 8 alone, Gilda max, spreads nothing over the story.)
+      r.steps.every((x) => x.chapter === 8)
+        ? `built by the CLI planner (steps: ${STEPS})`
+        : `built by the CLI planner (steps: ${STEPS}; ${RULE})`,
       `from ${getWeapon(stages[0].weaponId).name}`,
       `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
       `${num(abs)} ABS · ${num(gilda)} gilda`,

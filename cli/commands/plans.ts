@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 // `cli plans`: the planner (`planWeapon`, src/lib/planner/plan-weapon.ts), its options as flags. It
 // reports what the route needs (the backward pass) and the plan, measured as a guide; `--builtin`
-// plans as a built-in Balanced plan does (plans.config.ts) and compares it with the one in the
-// tree. `pnpm plans` keeps the solver.
+// plans as a built-in plan does (plans.config.ts: Balanced, or Gilda max with `--variant`) and
+// compares it with the one in the tree.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { Writable } from "node:stream";
@@ -13,7 +13,6 @@ import { getWeapon } from "@/lib/planner/sources";
 import { abilityId, STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
 import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
-import { routeNeeds } from "@/lib/planner/needs";
 import { sphereDates } from "@/lib/planner/dates";
 import {
   BALANCED_FLOOR,
@@ -25,6 +24,7 @@ import {
   type ItemSet,
   type PlanWeaponOptions,
   type ResolvedOptions,
+  type Variant,
 } from "@/lib/planner/plan-weapon";
 import {
   buildReport,
@@ -80,33 +80,39 @@ const oneOf = <T extends string>(flag: string, value: string | undefined, all: r
   return value as T | undefined;
 };
 
-/** The Balanced plans that follow a fixed route, by final weapon. */
-const balanced = () =>
-  expandPlans(parsePlansConfig(plansConfig)).filter((s) => s.route && s.id.endsWith("/balanced"));
+/** The built-in plans of a variant (Balanced plans: those that follow a fixed route). */
+const builtins = (variant: Variant) =>
+  expandPlans(parsePlansConfig(plansConfig)).filter(
+    (s) => s.id.endsWith(`/${variant}`) && (variant !== "balanced" || s.route),
+  );
 
 /**
- * A built-in Balanced plan's options (`--builtin`): its route, its abilities, the target's maximum
- * stats, its chapter to finish by, `BALANCED_FLOOR`. With a start weapon the route is cut there (it
- * must be on it).
+ * A built-in plan's options (`--builtin`): its abilities and the target's maximum stats; a
+ * Balanced plan's route (with a start weapon cut there: it must be on it), chapter to finish by
+ * and `BALANCED_FLOOR`; a Gilda max plan's routes searched.
  */
-function builtinOptions(target: string, from?: string): PlanWeaponOptions {
-  const spec = balanced().find((s) => s.targetId === target);
+function builtinOptions(target: string, variant: Variant, from?: string): PlanWeaponOptions {
+  const spec = builtins(variant).find((s) => s.targetId === target);
   if (!spec)
     throw new UsageError(
-      `No Balanced plan with a route for '${target}'; the weapons are ${balanced()
+      `No built-in ${variant} plan for '${target}'; the weapons are ${builtins(variant)
         .map((s) => s.targetId)
         .join(", ")}`,
     );
-  const route = spec.route!;
-  if (from && !route.includes(from))
-    throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
-  return {
+  const common = {
     target,
-    route: from ? route.slice(route.indexOf(from)) : route,
     abilities: spec.abilities,
     endStats: getWeapon(target).maxStats,
     endDurability: getWeapon(target).maxDu,
     spBonus: spec.spBonus,
+  };
+  if (variant === "gilda-max") return { ...common, variant };
+  const route = spec.route!;
+  if (from && !route.includes(from))
+    throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
+  return {
+    ...common,
+    route: from ? route.slice(route.indexOf(from)) : route,
     toChapter: spec.progression.finishBy ?? 7,
     floor: BALANCED_FLOOR,
   };
@@ -141,6 +147,7 @@ export const plans = defineCommand({
     "cli plans island-king --builtin",
     "cli plans grade-zero --abilities abs-up,wealth --end-stats at=200",
     "cli plans island-king --builtin --from-chapter 6 --from-weapon cross-heinder --from-level 4",
+    "cli plans love --builtin --variant gilda-max",
   ],
   args: [
     { name: "weapon", required: true, description: "The target weapon, by id (e.g. island-king)" },
@@ -149,7 +156,7 @@ export const plans = defineCommand({
     builtin: {
       type: "boolean",
       description:
-        "Plan as the built-in Balanced plan does: its route, abilities, maximum stats (the other flags change them)",
+        "Plan as the built-in plan of the variant does (Balanced by default): its route, abilities, maximum stats (the other flags change them)",
     },
     route: {
       type: "string",
@@ -209,7 +216,11 @@ export const plans = defineCommand({
   async run({ args, flags, stdout }) {
     const target = args.weapon;
     const fromWeapon = flags["from-weapon"];
-    const base: PlanWeaponOptions = flags.builtin ? builtinOptions(target, fromWeapon) : { target };
+    const variant = oneOf("variant", flags.variant, VARIANTS);
+    const kind: Variant = variant ?? "balanced";
+    const base: PlanWeaponOptions = flags.builtin
+      ? builtinOptions(target, kind, fromWeapon)
+      : { target };
     const endStats =
       flags["end-stats"] === "max"
         ? getWeapon(target).maxStats
@@ -217,7 +228,6 @@ export const plans = defineCommand({
     const wanted = abilities("abilities", flags.abilities);
     const fromStats = statPairs("from-stats", flags["from-stats"]);
     const fromAbilities = abilities("from-abilities", flags["from-abilities"]);
-    const variant = oneOf("variant", flags.variant, VARIANTS);
     const items = list(flags.items);
     if (items) for (const i of items) oneOf("items", i, ITEM_SETS);
     const start = {
@@ -264,23 +274,17 @@ export const plans = defineCommand({
     }
     const later = resolved.start !== undefined;
     // The built-in plan itself: --builtin with no flag changing its options. It replaces the
-    // target's Balanced plan in the plans folder; any other plan is written beside them.
+    // target's plan of that variant in the plans folder; any other plan is written beside them.
     const builtin =
       !!flags.builtin &&
-      JSON.stringify(resolved) === JSON.stringify(resolveOptions(builtinOptions(target)));
+      JSON.stringify(resolved) === JSON.stringify(resolveOptions(builtinOptions(target, kind)));
 
     const targetName = names.weapons[target] ?? target;
-    const title = `${targetName} (${flags.builtin ? "Balanced" : "custom"})`;
-    stdout(`Route: ${resolved.route.map((w) => names.weapons[w] ?? w).join(" → ")}`);
-    const needs = routeNeeds(resolved.route, resolved.abilities, {
-      startChapter: resolved.fromChapter,
-      target: resolved.endStats,
-    });
+    const kindName = kind === "gilda-max" ? "Gilda max" : "Balanced";
+    const title = `${targetName} (${flags.builtin ? kindName : "custom"})`;
+    if (resolved.routes) stdout(`Searching ${resolved.routes.length} routes`);
     mkdirSync(flags.out, { recursive: true });
-    const name = `${target}${flags.builtin ? "-builtin" : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== (base.floor ?? 0) ? `-floor-${Math.round(resolved.floor * 100)}` : ""}`;
-    const needsFile = join(flags.out, `${name}-needs.md`);
-    writeFileSync(needsFile, needsReport(title, needs, await sphereDates(resolved.spBonus)));
-    stdout(`${needs.leastTotal} stat points at least. What the route needs: ${needsFile}`);
+    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== (base.floor ?? 0) ? `-floor-${Math.round(resolved.floor * 100)}` : ""}`;
 
     const bar = progressBar();
     const began = Date.now();
@@ -289,6 +293,11 @@ export const plans = defineCommand({
       ...(bar.onProgress ? { onProgress: bar.onProgress } : {}),
     });
     await bar.stop();
+    // What the route needs: the route planned (the best one, when they are searched).
+    stdout(`Route: ${built.options.route.map((w) => names.weapons[w] ?? w).join(" → ")}`);
+    const needsFile = join(flags.out, `${name}-needs.md`);
+    writeFileSync(needsFile, needsReport(title, built.needs, await sphereDates(resolved.spBonus)));
+    stdout(`${built.needs.leastTotal} stat points at least. What the route needs: ${needsFile}`);
     const planFile = join(flags.out, `${name}.md`);
     writeFileSync(planFile, buildReport(title, built));
     const abs = built.spent.reduce((s, x) => s + x.abs, 0);
@@ -299,14 +308,14 @@ export const plans = defineCommand({
     // The plan as a guide, measured beside JungleJim's and the plan in the tree (a built-in plan
     // from the beginning only: those start there).
     const planFiles = readAllPlanFiles();
-    const spec = flags.builtin ? balanced().find((s) => s.targetId === target) : undefined;
+    const spec = flags.builtin ? builtins(kind).find((s) => s.targetId === target) : undefined;
     const inTree = spec && planFiles.find((f) => planKey(f) === spec.id);
     const baseline = planFiles.find(
       (f) => f.variant === "junglejim" && f.guide.id.startsWith(`${target}-`),
     );
     const guide = resultToGuide(built, {
       id: inTree?.guide.id ?? `${target}-cli`,
-      title: inTree?.guide.title ?? `${targetName} — ${flags.builtin ? "Balanced" : "custom"}`,
+      title: inTree?.guide.title ?? `${targetName} — ${flags.builtin ? kindName : "custom"}`,
       label: spec?.label ?? "Custom",
       ...(STAT_KEYS.every((k) => resolved.endStats[k] >= getWeapon(target).maxStats[k])
         ? { goal: "maxed stats" }
@@ -341,13 +350,10 @@ export const plans = defineCommand({
       const path = join(flags["plans-dir"], basename(planPath(guide.id)));
       writeFileSync(
         path,
-        JSON.stringify(
-          { name: guide.title, variant: "balanced", guide } satisfies PlanFile,
-          null,
-          2,
-        ) + "\n",
+        JSON.stringify({ name: guide.title, variant: kind, guide } satisfies PlanFile, null, 2) +
+          "\n",
       );
-      stdout(`Wrote the plan to ${path}, in place of the target's Balanced plan.`);
+      stdout(`Wrote the plan to ${path}, in place of the target's ${kindName} plan.`);
       return;
     }
     // Any other plan as a standalone plan in the plans folder, to see in the app: an id from its

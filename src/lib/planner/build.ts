@@ -30,6 +30,7 @@ import {
   getWeapon,
   synthSourceByName,
 } from "@/lib/planner/sources";
+import { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
 import { storyTotals } from "@/lib/planner/story";
 import { solveLp, toLp, type LpModel, type LpRow, type LpSolution } from "@/lib/planner/highs";
 import { progressionTemplates } from "@/lib/planner/templates";
@@ -44,7 +45,7 @@ import {
   type Stage,
   type SynthUse,
 } from "@/lib/planner/types";
-import { everydayItemDates, killChapter, type ItemDate } from "./dates";
+import { itemDates, killChapter, type ItemDate } from "./dates";
 import { routeNeeds, type Needs } from "./needs";
 
 /**
@@ -125,6 +126,8 @@ const DU_ITEM = { name: "Sticky Clay", gains: {}, du: 2, price: 20, chapter: 2 }
 const LOOSE_POINTS = 2;
 const LAST_LEVEL_CAP = 15;
 const ATTACK_ITEM = "Power Crystal";
+/** Gilda's weight against ABS when it costs nothing (`gildaFree`): only to break ties. */
+const GILDA_FREE = 1e-4;
 
 /**
  * A step's stat work is a small solve (HiGHS) of its levels, items and spheres together: the most
@@ -192,6 +195,18 @@ export interface BuildOptions {
   floor?: number;
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
+  /** The bought items the plan may synth (default the everyday items). */
+  items?: readonly ItemSet[];
+  /**
+   * Gilda costs nothing and is never short (Gilda max): of two ways of equal ABS the one with less
+   * gilda is still taken.
+   */
+  gildaFree?: boolean;
+  /**
+   * The plan pays its ABS from outside the story from the start (grinding, `grind` in the result):
+   * a plan in chapter 8 alone (Gilda max), where the story pays next to nothing.
+   */
+  grind?: boolean;
   /** The most work a step's solve may do (default `SOLVE_LIMIT`). */
   solveLimit?: SolveLimit;
   /** Called after each run of the builder (`RUNS_PER_PLAN` in all for a plan). */
@@ -323,22 +338,34 @@ export interface Catalogue {
   spheres: SphereOption[];
 }
 
-/** Catalogues made so far, by SP bonus and wanted abilities (the same for every run of a plan). */
+/**
+ * Catalogues made so far, by SP bonus, wanted abilities and item sets (the same for every run of a
+ * plan).
+ */
 const catalogues = new Map<string, Promise<Catalogue>>();
 
-/** The catalogue for `spBonus` and `wanted`, made once (never changed after). */
-export function catalogue(spBonus: number, wanted: readonly AbilityId[]): Promise<Catalogue> {
-  const key = `${spBonus}|${[...wanted].sort().join()}`;
+/** The catalogue for `spBonus`, `wanted` and the item sets, made once (never changed after). */
+export function catalogue(
+  spBonus: number,
+  wanted: readonly AbilityId[],
+  items: readonly ItemSet[] = ["everyday"],
+): Promise<Catalogue> {
+  const sets = ITEM_SETS.filter((s) => items.includes(s));
+  const key = `${spBonus}|${[...wanted].sort().join()}|${sets.join()}`;
   let made = catalogues.get(key);
-  if (!made) catalogues.set(key, (made = makeCatalogue(spBonus, wanted)));
+  if (!made) catalogues.set(key, (made = makeCatalogue(spBonus, wanted, sets)));
   return made;
 }
 
-async function makeCatalogue(spBonus: number, wanted: readonly AbilityId[]): Promise<Catalogue> {
+async function makeCatalogue(
+  spBonus: number,
+  wanted: readonly AbilityId[],
+  sets: readonly ItemSet[],
+): Promise<Catalogue> {
   const templates = await progressionTemplates({
     maxChapter: 8,
     spBonus,
-    sets: ["everyday"],
+    sets,
     maxAuxBuildUps: 2,
     // Side weapons levelled and left empty: the builder fills each for what the weapon needs.
     shells: true,
@@ -366,7 +393,7 @@ async function makeCatalogue(spBonus: number, wanted: readonly AbilityId[]): Pro
         made: Math.max(template.chapter, ...chain.slice(1).map(killChapter)),
       };
     });
-  return { items: everydayItemDates(), spheres };
+  return { items: itemDates(sets), spheres };
 }
 
 /**
@@ -520,7 +547,9 @@ export async function buildWith(
       step = undefined;
     };
     const gildaLeft = () =>
-      grinding ? Infinity : storyTotals.gilda[c] + startGilda - before.gilda - gildaSpent;
+      grinding || opts.gildaFree
+        ? Infinity
+        : storyTotals.gilda[c] + startGilda - before.gilda - gildaSpent;
     const weapon = () => getWeapon(route[at]);
     const stdCap = () => (at === last ? LAST_LEVEL_CAP : LEVEL_CAP);
     /** SP held now is short of the next requirement at an item's 2 points per SP. */
@@ -622,7 +651,10 @@ export async function buildWith(
     const scoreOf = (p: Pick) =>
       value(p.gains) /
       (p.abs + p.gilda * lambda + p.sp * spPrice() * (spScarce() || routeScarce() ? SCARCE_SP : 1));
-    const lambda = storyTotals.abs[c] / Math.max(1, storyTotals.gilda[c]);
+    // Gilda against ABS: what the story pays of each in the chapter (Gilda max: next to nothing).
+    const lambda = opts.gildaFree
+      ? GILDA_FREE
+      : storyTotals.abs[c] / Math.max(1, storyTotals.gilda[c]);
     const spPrice = () => {
       const w = weapon();
       return (
@@ -1310,12 +1342,13 @@ async function buildOne(opts: BuildOptions): Promise<BuildResult & { needs: Need
     startChapter: opts.start?.chapter ?? opts.startChapter,
     ...(opts.endStats ? { target: opts.endStats } : {}),
   });
-  const cat = await catalogue(opts.spBonus, opts.wanted);
+  const cat = await catalogue(opts.spBonus, opts.wanted, opts.items);
   const finishBy = finishByOf(opts);
   const ok = (r: BuildResult) => r.finished !== undefined && r.finished <= finishBy;
   const top = 1;
   let lo = 0;
   let hi = 100;
+  if (opts.grind) return { ...(await buildWith(needs, cat, opts, top, true)), needs };
   let best = await buildWith(needs, cat, opts, top);
   if (!ok(best)) return { ...(await buildWith(needs, cat, opts, top, true)), needs };
   while (hi - lo > 1) {

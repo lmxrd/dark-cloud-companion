@@ -4,12 +4,13 @@
 // ready with real costs, and the first chapter the story pays for it (`sphereDates`: the dates the
 // planner goes by). An everyday item: when a shop first sells it. Coins are in needs.ts.
 import { STAT_KEYS, type AbilityId, type StatKey } from "@/lib/schemas";
-import { EVERYDAY_ITEMS } from "@/lib/planner/candidates";
+import { EVERYDAY_ITEMS, inItemSets, type ItemSet } from "@/lib/planner/candidates";
 import {
   acquisitionOptions,
   getWeapon,
   shopItems,
   synthSourceByName,
+  synthSources,
   weaponData,
 } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
@@ -95,15 +96,26 @@ export interface ItemDate {
 
 /** The everyday items (`EVERYDAY_ITEMS`), earliest first. */
 export function everydayItemDates(): ItemDate[] {
-  return EVERYDAY_ITEMS.flatMap((name) => {
-    const shop = shopItems.get(name);
-    const source = synthSourceByName.get(name);
-    if (!shop || !source) return [];
-    const gains = Object.fromEntries(
-      STAT_KEYS.filter((k) => source.gains[k]).map((k) => [k, source.gains[k]!]),
-    );
-    return [{ name, gains, price: shop.price, chapter: shop.fromChapter }];
-  }).sort((a, b) => a.chapter - b.chapter || a.price - b.price);
+  return itemDates(["everyday"]);
+}
+
+/** The bought items of `sets` that add stats, earliest first, then cheapest. */
+export function itemDates(sets: readonly ItemSet[]): ItemDate[] {
+  const names = sets.every((s) => s === "everyday")
+    ? EVERYDAY_ITEMS
+    : synthSources.filter((s) => !s.ability && inItemSets(s.name, sets)).map((s) => s.name);
+  return [...new Set(names)]
+    .flatMap((name) => {
+      const shop = shopItems.get(name);
+      const source = synthSourceByName.get(name);
+      if (!shop || !source) return [];
+      const gains = Object.fromEntries(
+        STAT_KEYS.filter((k) => source.gains[k]).map((k) => [k, source.gains[k]!]),
+      );
+      if (!Object.keys(gains).length) return [];
+      return [{ name, gains, price: shop.price, chapter: shop.fromChapter }];
+    })
+    .sort((a, b) => a.chapter - b.chapter || a.price - b.price);
 }
 
 /** A side weapon made ready as a sphere: when the plan can first afford it, and what it costs. */
