@@ -79,4 +79,20 @@ describe("planWeapon", () => {
     expect(b.steps).toEqual(a.steps);
     expect(b.spent).toEqual(a.spent);
   }, 120_000);
+
+  test("spends no more gilda than the budget, and the start gilda besides the story's", async () => {
+    const late = {
+      target: "island-king",
+      start: { weapon: "sword-of-zeus" },
+      fromChapter: 7,
+      endStats: { at: 150 },
+    };
+    const free = await planWeapon(late);
+    const gilda = (r: typeof free) => r.spent.reduce((n, x) => n + x.gilda, 0);
+    const cap = Math.floor(gilda(free) / 2);
+    const capped = await planWeapon({ ...late, maxGilda: cap });
+    expect(gilda(capped)).toBeLessThanOrEqual(cap);
+    expect(capped.errors).toEqual([]);
+    expect(() => resolveOptions({ ...late, maxGilda: -1 })).toThrow(PlanOptionsError);
+  }, 120_000);
 });

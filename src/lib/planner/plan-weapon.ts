@@ -65,6 +65,8 @@ export interface PlanWeaponOptions {
   items?: ItemSet[];
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
+  /** The most gilda the plan may spend in all, weapons bought included (default: no limit). */
+  maxGilda?: number;
   /** The support allies' SP bonus per level (default 1, as in the game). */
   spBonus?: number;
   /**
@@ -147,6 +149,7 @@ export interface ResolvedOptions {
   variant: Variant;
   items: ItemSet[];
   startGilda: number;
+  maxGilda?: number;
   spBonus: number;
 }
 
@@ -245,7 +248,12 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   if (variant !== "balanced") throw new PlanOptionsError("the Gilda max variant is not built yet");
   if (items.some((i) => i !== "everyday"))
     throw new PlanOptionsError("only everyday items are built yet");
-  if (o.startGilda) throw new PlanOptionsError("startGilda is not built yet");
+  for (const [name, n] of [
+    ["startGilda", o.startGilda],
+    ["maxGilda", o.maxGilda],
+  ] as const)
+    if (n !== undefined && !(Number.isInteger(n) && n >= 0))
+      throw new PlanOptionsError(`${name} must be a whole number of gilda (got ${n})`);
 
   return {
     route,
@@ -259,6 +267,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     variant,
     items,
     startGilda: o.startGilda ?? 0,
+    ...(o.maxGilda !== undefined ? { maxGilda: o.maxGilda } : {}),
     spBonus: o.spBonus ?? 1,
   };
 }
@@ -283,6 +292,8 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     endStats: r.endStats,
     endDurability: r.endDurability,
     ...(r.floor ? { floor: r.floor } : {}),
+    ...(r.startGilda ? { startGilda: r.startGilda } : {}),
+    ...(r.maxGilda !== undefined ? { maxGilda: r.maxGilda } : {}),
     ...(options.solveLimit ? { solveLimit: options.solveLimit } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, RUNS_PER_PLAN) } : {}),
     ...(r.start ? { start: r.start } : {}),
