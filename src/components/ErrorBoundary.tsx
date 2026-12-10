@@ -1,5 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { getTranslations } from "@/i18n";
+import { logger } from "@/lib/log";
+
+const log = logger("app", "render");
 
 interface Props {
   children: ReactNode;
@@ -18,7 +21,11 @@ export class ErrorBoundary extends Component<Props, { error: Error | null }> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(`[${this.props.label}]`, error, info.componentStack);
+    log.error("{label} failed to render: {error}\n{stack}", {
+      label: this.props.label,
+      error,
+      stack: info.componentStack,
+    });
   }
 
   render() {

@@ -199,6 +199,9 @@ importers:
       '@fontsource-variable/geist':
         specifier: ^5.3.0
         version: 5.3.0
+      '@logtape/logtape':
+        specifier: jsr:^2.4.3
+        version: '@jsr/logtape__logtape@2.4.3'
       '@nanostores/react':
         specifier: ^2.0.1
         version: 2.0.1(nanostores@1.5.5)(react@19.3.1)
@@ -1396,6 +1399,9 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@jsr/logtape__logtape@2.4.3':
+    resolution: {integrity: sha512-A+wOjKBsWYb2pB8XUbKppwteVVzG7pA5HdbifzoFqNXIOWEVSAhumL+Js2kNP+MGMJdwKWkMdpuM7x0Q/mIflA==, tarball: https://npm.jsr.io/~/11/@jsr/logtape__logtape/2.4.3.tgz}
 
   '@jsr/std__cli@1.0.32':
     resolution: {integrity: sha512-piaFso6urosCHGLkmy49pXXBJrW8zf1FlXXF4Zj0R2FGQdOGeoDDIfBejMzh+5W/GfJy3kbZGKqP8V2XHzZobQ==, tarball: https://npm.jsr.io/~/11/@jsr/std__cli/1.0.32.tgz}
@@ -6143,6 +6149,8 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@jsr/logtape__logtape@2.4.3': {}
 
   '@jsr/std__cli@1.0.32':
     dependencies:

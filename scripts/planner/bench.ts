@@ -9,6 +9,9 @@ import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "../../src/lib/planne
 import { planPath } from "../../src/lib/planner/plan.ts";
 import { getWeapon } from "../../src/lib/planner/sources.ts";
 import { generateTemplates } from "../../src/lib/planner/templates.ts";
+import { setupScriptLogging } from "../log.ts";
+
+await setupScriptLogging();
 
 const OPTS = { maxChapter: 8, spBonus: 1 } as const;
 

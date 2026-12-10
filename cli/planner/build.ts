@@ -33,6 +33,9 @@ import {
 import { storyTotals } from "@/lib/planner/story";
 import { solveLp, type LpRow } from "@/lib/planner/highs";
 import { progressionTemplates } from "@/lib/planner/templates";
+import { logger } from "@/lib/log";
+
+const log = logger("cli-planner", "build");
 import type { Template } from "@/lib/planner/solve";
 import {
   acquireChapter,
@@ -1300,8 +1303,24 @@ export async function buildPlan(
     .flatMap((v) => [false, true].map((lastSpFree) => ({ ...v, lastSpFree })))
     .flatMap((v) => [false, true].map((oneSphereLast) => ({ ...v, oneSphereLast })));
   const runs = [];
-  for (const v of variants) runs.push(await buildOne({ ...opts, ...v }, rule));
-  return bestOf(runs, opts);
+  for (const v of variants) {
+    const r = await buildOne({ ...opts, ...v }, rule);
+    log.debug("variant {variant}: finished in chapter {finished}, score {score}", {
+      variant: v,
+      finished: r.finished,
+      score: planScore(r, opts.wanted),
+    });
+    runs.push(r);
+  }
+  const best = bestOf(runs, opts);
+  log.info("{target}, rule {rule}, {levelling}: finished in chapter {finished}, score {score}", {
+    target: opts.route.at(-1),
+    rule,
+    levelling: opts.levelling,
+    finished: best.finished,
+    score: planScore(best, opts.wanted),
+  });
+  return best;
 }
 
 /**
@@ -1345,6 +1364,10 @@ async function buildOne(opts: BuildOptions, rule: Rule): Promise<BuildResult & {
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);
     const r = await buildWith(needs, cat, opts, rule, (top * mid) / 100);
+    log.debug("share {share}%: finished in chapter {finished}", {
+      share: mid,
+      finished: r.finished,
+    });
     if (ok(r)) [hi, best] = [mid, r];
     else lo = mid;
   }

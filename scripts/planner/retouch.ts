@@ -22,6 +22,9 @@ import type { Guide } from "../../src/lib/guide/types.ts";
 import { planKey, planPath, readPlanFiles } from "./plan-files.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig } from "./plans-config.ts";
+import { setupScriptLogging } from "../log.ts";
+
+await setupScriptLogging();
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");

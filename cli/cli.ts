@@ -1,6 +1,7 @@
 // The local command-line tool (`pnpm cli`): one root command, a module per command under
 // commands/. Built with @stdx/cli (commands, flags, help) on @std/cli.
 import { defineCommand, runCommand } from "@stdx/cli";
+import { setupScriptLogging } from "../scripts/log.ts";
 import { plans } from "./commands/plans.ts";
 
 export const cli = defineCommand({
@@ -12,6 +13,8 @@ export const cli = defineCommand({
 });
 
 if (import.meta.main) {
+  // Logs go to standard error, from LOG_LEVEL up (info by default; debug for every solve).
+  await setupScriptLogging("info");
   // runCommandExit exits through Deno, which Node doesn't have.
   const code = await runCommand(cli, process.argv.slice(2), {
     // @stdx/cli reads flags' environment variables through Deno unless given `env`.

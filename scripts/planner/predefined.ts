@@ -23,6 +23,9 @@
 // Failed runs are listed again at the end, and the script exits with code 1 when a plan got no
 // valid new plan at all (the plans that could be written still are).
 import { generatePlans, worker } from "./generate.ts";
+import { setupScriptLogging } from "../log.ts";
+
+await setupScriptLogging();
 
 const args = process.argv.slice(2);
 const workerAt = args.indexOf("--worker");

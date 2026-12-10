@@ -10,6 +10,9 @@ import { readAllPlanFiles, type PlanFile } from "./plan-files.ts";
 import { measurePlan, STRENGTH_CHAPTERS, type PlanMeasure } from "./plan-measure.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig } from "./plans-config.ts";
+import { setupScriptLogging } from "../log.ts";
+
+await setupScriptLogging();
 
 const BASELINE = "junglejim";
 const targets = process.argv.slice(2).filter((a) => !a.startsWith("--"));

@@ -1,4 +1,7 @@
 import loadHighs from "highs";
+import { logger } from "@/lib/log";
+
+const log = logger("planner", "highs");
 
 type Highs = Awaited<ReturnType<typeof loadHighs>>;
 let instance: Promise<Highs> | undefined;
@@ -170,17 +173,34 @@ export async function solveLp(
     }
     const value = feasible ? model.getObjectiveValue() : undefined;
     const status = run.modelStatus;
-    if (status === S.optimal) return { status: "optimal", value, values, stats };
+    const done = (r: LpSolution): LpSolution => {
+      log.debug(
+        "{status} in {seconds} s: {rows} rows, {cols} columns, objective {value}, gap {gap}",
+        {
+          status: r.status,
+          seconds: stats.seconds,
+          rows: m.rows.length,
+          cols: numCols,
+          value,
+          gap: stats.gap,
+        },
+      );
+      return r;
+    };
+    if (status === S.optimal) return done({ status: "optimal", value, values, stats });
     if (
       status === S.infeasible ||
       status === S.unboundedOrInfeasible ||
       status === S.objectiveBound
     )
-      return { status: "infeasible", values: new Map(), stats };
+      return done({ status: "infeasible", values: new Map(), stats });
     if (status === S.timeLimit || status === S.interrupted)
-      return feasible
-        ? { status: "timedout", value, values, stats }
-        : { status: "timedout", values, stats };
-    return { status: "error", values, stats };
+      return done(
+        feasible
+          ? { status: "timedout", value, values, stats }
+          : { status: "timedout", values, stats },
+      );
+    log.warn("HiGHS ended with model status {status}", { status });
+    return done({ status: "error", values, stats });
   });
 }

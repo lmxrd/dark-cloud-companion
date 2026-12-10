@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { setupLogging } from "@/lib/log";
 import { planPath, type PlanProgress, type PlanRequest, type PlanResult } from "./plan";
 import type { Template } from "./solve";
 import { generateTemplates, type TemplateOptions } from "./templates";
@@ -11,6 +12,9 @@ export type WorkerResponse =
   | { id: number; result: PlanResult }
   | { id: number; templates: Template[] }
   | { id: number; error: string };
+
+// A worker is a program of its own: its records go to the console like the page's.
+void setupLogging(import.meta.env.DEV ? "info" : "warning");
 
 const post = (m: WorkerResponse) => (self as unknown as Worker).postMessage(m);
 

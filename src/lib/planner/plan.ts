@@ -42,6 +42,9 @@ import {
   type SimulationResult,
 } from "./types";
 import type { SolveStats } from "./highs";
+import { logger } from "@/lib/log";
+
+const log = logger("planner", "plan");
 
 export type Goal =
   | { kind: "reach" }
@@ -1200,6 +1203,7 @@ async function solveExact(
   }
   // A retry that found nothing doesn't make this chain "skipped": its earlier plan is used.
   if (plan && sim && found) status = found.status;
+  log.debug("chain {chain}: {status}", { chain: exactChain.join(" → "), status });
   return { status, plan, sim, missing, found, exactChain };
 }
 
@@ -1214,6 +1218,10 @@ export async function planPath(
 
   const candidates = startCandidates(req);
   const pairs = chainsToRank(req, candidates);
+  log.info("planning {target}: {chains} chains to rank", {
+    target: target.id,
+    chains: pairs.length,
+  });
   if (!pairs.length)
     return {
       status: "no-path",
