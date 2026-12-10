@@ -291,7 +291,7 @@ describe("a combined plan", () => {
 });
 
 describe("levelling ahead", () => {
-  const two = [plan("griffon-fork"), plan("love")];
+  const two = [plan("island-king"), plan("last-resort")];
   const plain = combinePlans(two, { buffer: 0.3 });
   const ahead = combinePlans(two, { buffer: 0.3, levelAhead: true });
   const chapterOf = (c: CombinedPlan, g: Guide) =>
@@ -368,9 +368,9 @@ describe("levelling ahead", () => {
   });
 
   test("ABS that doesn't pay for every level is shared a level at a time", () => {
-    // Griffon Fork and Love on 30%: chapter 4 leaves some of what the story has paid, and
+    // Island King and Last Resort on 30%: chapter 3 leaves some of what the story has paid, and
     // both weapons held there have levels to come.
-    const ch = ahead.chapters.find((x) => x.chapter === 4)!;
+    const ch = ahead.chapters.find((x) => x.chapter === 3)!;
     const early = ch.steps.filter((s) => s.ahead);
     expect(early.map((s) => s.guide)).toHaveLength(2);
     expect(new Set(early.map((s) => s.guide)).size).toBe(2);
@@ -438,8 +438,8 @@ describe("a single plan", () => {
 
 describe("side weapons made ahead", () => {
   const sets = {
-    two: [plan("last-resort"), plan("supernova")],
-    three: ["island-king", "griffon-fork", "last-resort"].map(plan),
+    two: [plan("five-star-armlet"), plan("last-resort")],
+    three: ["grade-zero", "griffon-fork", "island-king"].map(plan),
   };
   const made = (c: CombinedPlan) =>
     c.chapters.flatMap((ch) =>
@@ -507,14 +507,14 @@ describe("side weapons made ahead", () => {
   });
 
   test("the weapon that got least of a chapter gets the side weapon", () => {
-    // Of Island King, Griffon Fork and Last Resort on 30%, Island King has had the least of what it
-    // costs by the end of chapter 2; what the chapter has left when no step fits pays for its Drill
-    // Wrench, without the items.
+    // Of Grade Zero, Griffon Fork and Island King on 30%, Grade Zero has had the least of what it
+    // costs by the end of chapter 2; what the chapter has left when no step fits pays for its True
+    // Battle Wrench, without the items.
     const c = combinePlans(sets.three, { buffer: 0.3, makeAhead: true });
     const early = made(c);
     expect(
       early.map((s) => [s.guide, s.chapter, s.step.prepare!.recipes[0].stages.at(-1)!.weaponId]),
-    ).toEqual([[plan("island-king"), 2, "drill-wrench"]]);
+    ).toEqual([[plan("grade-zero"), 2, "true-battle-wrench"]]);
   });
 
   test("a prepared side weapon without its prepare step, or the other way round, is an error", () => {

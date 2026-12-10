@@ -2,6 +2,7 @@
 // commands/. Built with @stdx/cli (commands, flags, help) on @std/cli.
 import { defineCommand, runCommand } from "@stdx/cli";
 import { setupScriptLogging } from "../scripts/log.ts";
+import { combined } from "./commands/combined.ts";
 import { plans } from "./commands/plans.ts";
 
 export const cli = defineCommand({
@@ -9,7 +10,7 @@ export const cli = defineCommand({
   version: "0.0.0",
   description: "Georama Workshop's local tools",
   helpOnEmpty: true,
-  commands: [plans],
+  commands: [plans, combined],
 });
 
 if (import.meta.main) {

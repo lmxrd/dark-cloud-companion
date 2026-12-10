@@ -60,7 +60,7 @@ cheapest valid plan; a built-in plan takes 20–60 s.
 - **Levelling the weapons on the way** (`lookahead`): a first plan levels each weapon to +4 before
   its build-up; its levels are then moved onto the route's cheapest levels, as JungleJim banks SP on
   the early weapons.
-- **Caps**: weapons on the way to at most +7 (`maxLevel`, `--max-level`, a group's `maxLevel` in
+- **Caps**: weapons on the way to at most +6 (`maxLevel`, `--max-level`, a group's `maxLevel` in
   `plans.config.ts`; `MAX_WAY_LEVEL`), the last with no cap but the game's (+99); a few spheres a step, more in later
   chapters (`sphereCap`), any number in the last chapter of a plan that cannot finish otherwise;
   Power Crystal (Attack alone) on the last weapon only.
@@ -181,6 +181,24 @@ commit by ABS, gilda, earning effort, grinding, strength at the end of each chap
 abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm plans:baseline` sets every plan against
 JungleJim's recipe for its weapon. Review the guides in the app (or with
 `pnpm exec tsx scripts/planner/plan-tree.ts <target>/<variant>`) before committing them.
+
+What Balanced plans are for comes first in judging them: a fun playthrough, any set of them
+followed together (Combine plans), every weapon maxed by the end of chapter 7. In order: finished
+by chapter 7; combinable; the held weapon decent in every chapter, with its abilities early; little
+busywork; then the least ABS and gilda. `pnpm cli combined` (`cli/commands/combined.ts`, `cli/planner/combined.ts`;
+`--from <folder>` for a run kept aside) fits every set of the Balanced plans, one to all ten (1,023
+sets), as the app does by default (30% grinding, what a chapter leaves over used) and reports, by
+the size of the set, how many fit (done by chapter 7, no chapter grinding more than 30%) and how
+much ABS they grind. Measured on the plans of 2026-12-10: every set of up to three fits, about 90%
+of the sets of four, a fifth of those of five, none larger.
+
+What limits combining is the plans' total ABS. Each plan spreads its work over the chapters (`RULE`),
+so a set fits while its ABS stays under what the story pays by chapter 7 with the grinding allowed
+(about 213,000 ABS; a plan costs about 46,000). Gilda never held a step back: with no limit on gilda
+in Combine plans every set came out the same (and selling items makes up gilda easily). So ABS stays
+the planner's score, with the early bonus. Scoring by earning effort instead (an ABS in chapter 2
+is five times the fighting of one in chapter 4) moved work into the late chapters, where the plans
+then collided: 4% more ABS and 37% of sets fitting, so it was not kept (2026-12-10).
 
 ### Against the old solver (December 2026)
 

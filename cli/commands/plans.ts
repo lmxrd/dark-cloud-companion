@@ -221,7 +221,7 @@ export const plans = defineCommand({
     "max-level": {
       type: "string",
       description:
-        "The highest level of a weapon on the way (default 7; the last weapon has no cap)",
+        "The highest level of a weapon on the way (default 6; the last weapon has no cap)",
     },
     "way-up": {
       type: "boolean",

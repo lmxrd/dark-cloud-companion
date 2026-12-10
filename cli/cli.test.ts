@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runCommand } from "@stdx/cli";
@@ -18,6 +18,20 @@ async function run(...args: string[]) {
 }
 
 describe("the cli", () => {
+  it("measures how a folder of Balanced plans combines", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "cli-combined-"));
+    try {
+      for (const f of ["griffon-fork-9be0cd.json", "last-resort-57dc73.json"])
+        writeFileSync(join(dir, f), readFileSync(join("data/generated/plans", f)));
+      const r = await run("combined", "--from", dir);
+      expect(r.code, r.err).toBe(0);
+      expect(r.out).toContain("2 Balanced plans");
+      expect(r.out).toContain("| 2 | 1 |");
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
   it("shows its help with no arguments", async () => {
     const r = await run();
     expect(r.code).toBe(0);

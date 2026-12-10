@@ -124,8 +124,15 @@ const LAST_LEVEL_CAP = GAME_MAX_LEVEL;
  * (`routeScarce`): not a cap, but levels past it cost more than SP elsewhere.
  */
 const LAST_LEVELS_COUNTED = 15;
-/** The highest level of a weapon on the way, by default (`BuildOptions.maxLevel`). */
-export const MAX_WAY_LEVEL = 7;
+/**
+ * The highest level of a weapon on the way, by default (`BuildOptions.maxLevel`): levels are earned
+ * by fighting with the weapon, and more than a few on a weapon that is left behind is a grind.
+ * Measured over the ten Balanced plans (2026-12-10) against the old cap of +15: +6 cost 1% more
+ * ABS and 3% less effort, made the weapons 11–15% stronger in chapters 2 and 3, and combined almost
+ * as well (41% of every set of them fitting the story with 30% grinding, against 42%); +7 and +5
+ * cost 4% and 6% more ABS and combined worse (37%, 36%).
+ */
+export const MAX_WAY_LEVEL = 6;
 /** Gilda's weight against ABS when it costs nothing (`gildaFree`): only to break ties. */
 const GILDA_FREE = 1e-4;
 

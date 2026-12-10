@@ -131,8 +131,8 @@ describe("planWeapon", () => {
     expect(abs(r)).toBeLessThan(abs(await planWeapon(opts)));
   }, 120_000);
 
-  test("keeps the weapons on the way to the highest level asked, +7 by default", async () => {
-    expect(resolveOptions({ target: "grade-zero" }).maxLevel).toBe(7);
+  test("keeps the weapons on the way to the highest level asked, +6 by default", async () => {
+    expect(resolveOptions({ target: "grade-zero" }).maxLevel).toBe(6);
     for (const bad of [0, 100, 2.5])
       expect(() => resolveOptions({ target: "grade-zero", maxLevel: bad })).toThrow(
         PlanOptionsError,

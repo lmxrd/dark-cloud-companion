@@ -86,7 +86,7 @@ export interface PlanWeaponOptions {
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
   /**
-   * The highest level of a weapon on the way, from 1 to 99 (default +7, `MAX_WAY_LEVEL`); the last
+   * The highest level of a weapon on the way, from 1 to 99 (default +6, `MAX_WAY_LEVEL`); the last
    * weapon has no cap but the game's.
    */
   maxLevel?: number;

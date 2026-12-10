@@ -4,7 +4,7 @@
   "guide": {
     "id": "supernova-9556da",
     "title": "Supernova — Balanced",
-    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Classic Gun · done after Lonely Machine (chapter 7) · 52,434 ABS · 51,560 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Classic Gun · done after Sun Chamber ~ The End of an Adventure Awaits (chapter 7) · 57,470 ABS · 53,770 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "classic-gun",
@@ -36,19 +36,14 @@
       {
         "id": "classic-gun+5",
         "title": "Classic Gun",
-        "notes": "Farm about 16 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "2",
-        "sectionId": "end-of-chapter-2",
+        "sectionId": "this-is-a-geostone",
         "entries": [],
         "build": {
           "weaponId": "classic-gun",
           "levelTo": 5,
           "synths": [
-            {
-              "kind": "item",
-              "name": "Indestructible Coin",
-              "count": 1
-            },
             {
               "kind": "sphere",
               "recipe": {
@@ -101,22 +96,106 @@
         "title": "Classic Gun → Trumpet Gun",
         "notes": "",
         "chapterId": "2",
-        "sectionId": "end-of-chapter-2",
+        "sectionId": "this-is-a-geostone",
         "entries": [],
         "buildUp": {
           "weaponId": "trumpet-gun"
         }
       },
       {
-        "id": "trumpet-gun+5",
+        "id": "trumpet-gun+2",
         "title": "Trumpet Gun",
-        "notes": "Grind about 562 ABS more than the story gives by this point. Farm about 600 gilda more than the story pays by this point.",
+        "notes": "Grind about 468 ABS more than the story gives by this point.",
         "chapterId": "2",
         "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "trumpet-gun",
-          "levelTo": 5,
+          "levelTo": 2,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Jurak Arms",
+                  "price": 250,
+                  "chapter": 2
+                },
+                "stages": [
+                  {
+                    "weaponId": "long-sword",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Bundle of Hay",
+                        "count": 10
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Unknown Bone",
+                        "count": 10
+                      }
+                    ]
+                  },
+                  {
+                    "weaponId": "broad-sword",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
+                        "count": 4
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Rolling Log",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sturdy Cloth",
+                        "count": 5
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Antidote Drink",
+                        "count": 8
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "item",
+              "name": "Unknown Bone",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "trumpet-gun+6",
+        "title": "Trumpet Gun",
+        "notes": "",
+        "chapterId": "3",
+        "sectionId": "elephant-army-in-the-valley",
+        "entries": [],
+        "build": {
+          "weaponId": "trumpet-gun",
+          "levelTo": 6,
           "synths": [
             {
               "kind": "sphere",
@@ -135,65 +214,12 @@
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 2
+                        "count": 19
                       },
                       {
                         "kind": "item",
                         "name": "Gunpowder",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 3
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "trumpet-gun+10",
-        "title": "Trumpet Gun",
-        "notes": "",
-        "chapterId": "3",
-        "sectionId": "warrior-in-starlight-canyon",
-        "entries": [],
-        "build": {
-          "weaponId": "trumpet-gun",
-          "levelTo": 10,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Dark Coin",
-              "count": 1
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 250,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "baselard",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 7
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 14
+                        "count": 2
                       }
                     ]
                   }
@@ -208,21 +234,101 @@
         "title": "Trumpet Gun → Bell Trigger",
         "notes": "",
         "chapterId": "3",
-        "sectionId": "warrior-in-starlight-canyon",
+        "sectionId": "elephant-army-in-the-valley",
         "entries": [],
         "buildUp": {
           "weaponId": "bell-trigger"
         }
       },
       {
-        "id": "bell-trigger+0",
+        "id": "bell-trigger+1",
         "title": "Bell Trigger",
+        "notes": "",
+        "chapterId": "3",
+        "sectionId": "warrior-in-starlight-canyon",
+        "entries": [],
+        "build": {
+          "weaponId": "bell-trigger",
+          "levelTo": 1,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Milane's Weapon Shop",
+                  "price": 200,
+                  "chapter": 1
+                },
+                "stages": [
+                  {
+                    "weaponId": "battle-wrench",
+                    "levelTo": 4,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Rolling Log",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sturdy Cloth",
+                        "count": 3
+                      }
+                    ]
+                  },
+                  {
+                    "weaponId": "drill-wrench",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Rolling Log",
+                        "count": 5
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sturdy Cloth",
+                        "count": 7
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Antidote Drink",
+                        "count": 12
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 8
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-magic-gun",
+        "title": "Bell Trigger → Magic Gun",
+        "notes": "",
+        "chapterId": "3",
+        "sectionId": "warrior-in-starlight-canyon",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "magic-gun"
+        }
+      },
+      {
+        "id": "magic-gun+0",
+        "title": "Magic Gun",
         "notes": "",
         "chapterId": "3",
         "sectionId": "lighthouse-on-the-cape-dual-boss-battle",
         "entries": [],
         "build": {
-          "weaponId": "bell-trigger",
+          "weaponId": "magic-gun",
           "levelTo": 0,
           "synths": [
             {
@@ -241,27 +347,17 @@
                       {
                         "kind": "item",
                         "name": "Gunpowder",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
                         "count": 5
                       },
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 7
+                        "name": "Unknown Bone",
+                        "count": 21
                       },
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 7
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 4
+                        "count": 1
                       }
                     ]
                   }
@@ -272,31 +368,78 @@
         }
       },
       {
-        "id": "bell-trigger+7",
-        "title": "Bell Trigger",
+        "id": "magic-gun+0-2",
+        "title": "Magic Gun",
         "notes": "",
         "chapterId": "4",
         "sectionId": "arriving-in-veniccio",
         "entries": [],
         "build": {
-          "weaponId": "bell-trigger",
-          "levelTo": 7,
-          "synths": []
+          "weaponId": "magic-gun",
+          "levelTo": 0,
+          "synths": [
+            {
+              "kind": "item",
+              "name": "Dark Coin",
+              "count": 1
+            }
+          ]
         }
       },
       {
-        "id": "to-magic-gun",
-        "title": "Bell Trigger → Magic Gun",
+        "id": "magic-gun+0-3",
+        "title": "Magic Gun",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "arriving-in-veniccio",
+        "sectionId": "bat-den",
         "entries": [],
-        "buildUp": {
-          "weaponId": "magic-gun"
+        "build": {
+          "weaponId": "magic-gun",
+          "levelTo": 0,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 4,
+                  "gilda": 1320
+                },
+                "stages": [
+                  {
+                    "weaponId": "cubic-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
+                        "count": 4
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Bundle of Hay",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Unknown Bone",
+                        "count": 15
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Antidote Drink",
+                        "count": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       {
-        "id": "magic-gun+0",
+        "id": "magic-gun+4",
         "title": "Magic Gun",
         "notes": "",
         "chapterId": "4",
@@ -304,7 +447,7 @@
         "entries": [],
         "build": {
           "weaponId": "magic-gun",
-          "levelTo": 0,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "sphere",
@@ -322,56 +465,17 @@
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 7
+                        "count": 15
                       },
                       {
                         "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 20
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "item",
-              "name": "Scrap of Metal",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Unknown Bone",
-              "count": 1
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 160,
-                  "chapter": 2
-                },
-                "stages": [
-                  {
-                    "weaponId": "dryer-gun",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 14
+                        "name": "Gunpowder",
+                        "count": 10
                       },
                       {
                         "kind": "item",
                         "name": "Glass Material",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 6
+                        "count": 2
                       }
                     ]
                   }
@@ -382,31 +486,18 @@
         }
       },
       {
-        "id": "magic-gun+7",
-        "title": "Magic Gun",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "rebuilding-heim-rada",
-        "entries": [],
-        "build": {
-          "weaponId": "magic-gun",
-          "levelTo": 7,
-          "synths": []
-        }
-      },
-      {
         "id": "to-question-shooter",
         "title": "Magic Gun → Question Shooter",
         "notes": "",
-        "chapterId": "5",
-        "sectionId": "rebuilding-heim-rada",
+        "chapterId": "4",
+        "sectionId": "puppet-shingala",
         "entries": [],
         "buildUp": {
           "weaponId": "question-shooter"
         }
       },
       {
-        "id": "question-shooter+2",
+        "id": "question-shooter+0",
         "title": "Question Shooter",
         "notes": "",
         "chapterId": "5",
@@ -414,7 +505,7 @@
         "entries": [],
         "build": {
           "weaponId": "question-shooter",
-          "levelTo": 2,
+          "levelTo": 0,
           "synths": [
             {
               "kind": "sphere",
@@ -432,7 +523,7 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
+                        "name": "Antidote Drink",
                         "count": 22
                       }
                     ]
@@ -445,68 +536,29 @@
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
+                  "shop": "Julia's Ringware",
+                  "price": 860,
                   "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "antique-sword",
+                    "weaponId": "pocklekul",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 3,
-                    "synths": []
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 8
+                        "name": "Scrap of Metal",
+                        "count": 12
                       },
                       {
                         "kind": "item",
-                        "name": "Glass Material",
+                        "name": "Gunpowder",
                         "count": 9
                       },
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 7
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 6
+                        "name": "Antidote Drink",
+                        "count": 1
                       }
                     ]
                   }
@@ -520,36 +572,12 @@
         "id": "question-shooter+5",
         "title": "Question Shooter",
         "notes": "",
-        "chapterId": "6",
-        "sectionId": "the-locked-palace",
+        "chapterId": "5",
+        "sectionId": "end-of-chapter-5",
         "entries": [],
         "build": {
           "weaponId": "question-shooter",
           "levelTo": 5,
-          "synths": []
-        }
-      },
-      {
-        "id": "to-steal-gun",
-        "title": "Question Shooter → Steal Gun",
-        "notes": "",
-        "chapterId": "6",
-        "sectionId": "looking-for-the-wind-gem",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "steal-gun"
-        }
-      },
-      {
-        "id": "steal-gun+0",
-        "title": "Steal Gun",
-        "notes": "",
-        "chapterId": "6",
-        "sectionId": "looking-for-the-wind-gem",
-        "entries": [],
-        "build": {
-          "weaponId": "steal-gun",
-          "levelTo": 0,
           "synths": [
             {
               "kind": "sphere",
@@ -567,36 +595,103 @@
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 14
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 13
+                        "count": 27
                       }
                     ]
                   }
                 ]
               }
-            },
+            }
+          ]
+        }
+      },
+      {
+        "id": "question-shooter+6",
+        "title": "Question Shooter",
+        "notes": "",
+        "chapterId": "6",
+        "sectionId": "the-locked-palace",
+        "entries": [],
+        "build": {
+          "weaponId": "question-shooter",
+          "levelTo": 6,
+          "synths": [
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
+                  "shop": "Jurak Arms",
+                  "price": 880,
                   "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "pocklekul",
+                    "weaponId": "antique-sword",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 9
+                      },
+                      {
+                        "kind": "item",
                         "name": "Rolling Log",
-                        "count": 22
+                        "count": 18
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-steal-gun",
+        "title": "Question Shooter → Steal Gun",
+        "notes": "",
+        "chapterId": "6",
+        "sectionId": "looking-for-the-wind-gem",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "steal-gun"
+        }
+      },
+      {
+        "id": "steal-gun+1",
+        "title": "Steal Gun",
+        "notes": "",
+        "chapterId": "6",
+        "sectionId": "looking-for-the-wind-gem",
+        "entries": [],
+        "build": {
+          "weaponId": "steal-gun",
+          "levelTo": 1,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 800
+                },
+                "stages": [
+                  {
+                    "weaponId": "heavy-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 26
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sturdy Cloth",
+                        "count": 11
                       }
                     ]
                   }
@@ -609,23 +704,23 @@
                 "acquire": {
                   "kind": "shop",
                   "shop": "G-Weapons",
-                  "price": 1100,
-                  "chapter": 6
+                  "price": 960,
+                  "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "claymore",
+                    "weaponId": "choora",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 17
+                        "name": "Gunpowder",
+                        "count": 16
                       },
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 10
+                        "name": "Sturdy Cloth",
+                        "count": 11
                       }
                     ]
                   }
@@ -637,45 +732,35 @@
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 160,
-                  "chapter": 2
+                  "shop": "G-Weapons",
+                  "price": 960,
+                  "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "dryer-gun",
+                    "weaponId": "choora",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 7
+                        "name": "Antidote Drink",
+                        "count": 20
                       },
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 14
+                        "name": "Sturdy Cloth",
+                        "count": 7
                       }
                     ]
                   }
                 ]
               }
-            },
-            {
-              "kind": "item",
-              "name": "Scrap of Metal",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Sturdy Cloth",
-              "count": 1
             }
           ]
         }
       },
       {
-        "id": "steal-gun+4",
+        "id": "steal-gun+6",
         "title": "Steal Gun",
         "notes": "",
         "chapterId": "7",
@@ -683,43 +768,8 @@
         "entries": [],
         "build": {
           "weaponId": "steal-gun",
-          "levelTo": 4,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 440,
-                  "chapter": 4
-                },
-                "stages": [
-                  {
-                    "weaponId": "kitchen-knife",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 19
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
+          "levelTo": 6,
+          "synths": []
         }
       },
       {
@@ -783,37 +833,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "wild-cat",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 19
+                        "name": "Sturdy Cloth",
+                        "count": 17
                       },
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 8
+                        "name": "Gunpowder",
+                        "count": 3
                       }
                     ]
                   }
@@ -848,24 +874,25 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
+                  "kind": "shop",
+                  "shop": "G-Weapons",
+                  "price": 960,
+                  "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "heavy-hammer",
+                    "weaponId": "choora",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 26
+                        "name": "Unknown Bone",
+                        "count": 16
                       },
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 11
+                        "name": "Glass Material",
+                        "count": 10
                       }
                     ]
                   }
@@ -874,28 +901,45 @@
             },
             {
               "kind": "item",
-              "name": "Scrap of Metal",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Gunpowder",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Antidote Drink",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Sturdy Cloth",
-              "count": 23
-            },
-            {
-              "kind": "item",
               "name": "Power Crystal",
-              "count": 106
+              "count": 105
+            }
+          ]
+        }
+      },
+      {
+        "id": "supernova+9",
+        "title": "Supernova",
+        "notes": "",
+        "chapterId": "7",
+        "sectionId": "sun-chamber-the-end-of-an-adventure-awaits",
+        "entries": [],
+        "build": {
+          "weaponId": "supernova",
+          "levelTo": 9,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 7,
+                  "gilda": 2500
+                },
+                "stages": [
+                  {
+                    "weaponId": "twin-buster",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 36
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         }
