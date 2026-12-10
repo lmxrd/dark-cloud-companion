@@ -195,7 +195,24 @@ const SHELL = "true-battle-wrench";
 /** What `clean` charges, in ABS, for a kind of side weapon the plan has not used yet. */
 const NEW_KIND = 3000;
 
+/**
+ * Ways of levelling the weapons on the way, tried against JungleJim's plans (2026-12-10), which
+ * bank SP on the cheap early weapons and build up out of the late ones at +0:
+ * - `bank`: a weapon on the way may level past `LEVEL_CAP` while its SP costs no more ABS than the
+ *   last weapon's at `LEVEL_CAP` (the banking before a build-up, while SP is short for the route,
+ *   goes that far);
+ * - `lookahead`: a first plan's levels moved onto the cheapest levels of the route (as much SP,
+ *   the least ABS), each weapon on the way taken to its level before its build-up;
+ * - `pass`: a weapon on the way is levelled only while its SP is short of its next requirement;
+ * - `pass-unneeded`: as `pass`, but levelled as before while the route is short of SP.
+ */
+export type Experiment = "bank" | "lookahead" | "pass" | "pass-unneeded";
+export const EXPERIMENTS: Experiment[] = ["bank", "lookahead", "pass", "pass-unneeded"];
+
 export interface BuildOptions {
+  experiment?: Experiment;
+  /** `lookahead`: the level each route weapon is taken to (from `levelTargets`). */
+  levelTargets?: number[];
   /** By default `optimized`. */
   spheres?: SphereMode;
   /**
@@ -442,6 +459,8 @@ export async function buildWith(
    * standard shell and never a new kind.
    */
   const kinds = new Set<string>([SHELL]);
+  const targets = opts.levelTargets ?? route.map(() => LEVEL_CAP);
+  const bankCaps = bankLevels(route, opts.spBonus);
   /** What a pick's side weapon costs on top, as a new kind (`clean` only). */
   const newKind = (p: Pick) =>
     opts.spheres === "clean" &&
@@ -512,7 +531,27 @@ export async function buildWith(
     const gildaLeft = () =>
       grinding ? Infinity : storyTotals.gilda[c] - before.gilda - gildaSpent;
     const weapon = () => getWeapon(route[at]);
-    const levelCap = () => (at === last ? LAST_LEVEL_CAP : LEVEL_CAP);
+    const stdCap = () => (at === last ? LAST_LEVEL_CAP : LEVEL_CAP);
+    /** SP held now is short of the next requirement at an item's 2 points per SP. */
+    const spShortNow = () => {
+      const s = shortfall();
+      return !!s && state.sp * POINTS_PER_SP < statSum(s);
+    };
+    const levelCap = (): number => {
+      if (at === last) return LAST_LEVEL_CAP;
+      switch (opts.experiment) {
+        case "bank":
+          return Math.max(LEVEL_CAP, bankCaps[at]);
+        case "lookahead":
+          return spShortNow() ? Math.max(LEVEL_CAP, targets[at]) : targets[at];
+        case "pass":
+          return spShortNow() ? LEVEL_CAP : state.level;
+        case "pass-unneeded":
+          return spShortNow() || routeScarce() ? LEVEL_CAP : state.level;
+        default:
+          return LEVEL_CAP;
+      }
+    };
     // The next build-up's requirement guides the work whether or not its kills are met yet.
     // On the last weapon, the goal.
     const nextReq = () =>
@@ -577,7 +616,7 @@ export async function buildWith(
       if (!short) return false;
       const w = weapon();
       const more =
-        Math.max(0, levelCap() - state.level) * (w.spPerLevel + allyBonus(w, opts.spBonus));
+        Math.max(0, stdCap() - state.level) * (w.spPerLevel + allyBonus(w, opts.spBonus));
       return (
         (state.sp + more - using) * POINTS_PER_SP < statSum(short) - value(gainsOf.get(using) ?? {})
       );
@@ -753,9 +792,10 @@ export async function buildWith(
       if (p.sphere) spheresInStep++;
       if (p.weaponId) kinds.add(p.weaponId);
     };
-    const levelOnce = () => {
+    /** One level, within the cap (`force`: the usual cap, whatever the experiment). */
+    const levelOnce = (force = false) => {
       const w = weapon();
-      if (state.level >= levelCap()) return false;
+      if (state.level >= (force ? stdCap() : levelCap())) return false;
       const abs = absForNextLevel(w.baseAbs, state.level);
       if (abs > absLeft + 1e-9) return false;
       if (step && step.synths.length) close();
@@ -774,6 +814,7 @@ export async function buildWith(
       if (!canBuildUp(state, weapon(), target, new Set(target.requiresKills))) return false;
       // Levels before a build-up are the cheapest SP there is, and SP carries over: while SP is
       // short for the route, level to the cap first as far as the chapter's budget allows.
+      if (opts.experiment === "lookahead" && state.level < targets[at] && levelOnce()) return true;
       if (routeScarce() && levelOnce()) return true;
       open();
       close();
@@ -1148,8 +1189,10 @@ export async function buildWith(
       const room =
         STAT_KEYS.some((k) => state.stats[k] < caps[at][k]) || (at === last && duShort() > 0);
       if (room && levelOnce()) continue;
+      // Short of the next requirement, whatever the experiment's cap: level for it.
+      if (opts.experiment && shortfall() && levelOnce(true)) continue;
       // An ability waiting for SP: level for it.
-      if (abilitiesDue().length && levelOnce()) continue;
+      if (abilitiesDue().length && levelOnce(!!opts.experiment)) continue;
       break;
     }
     ends.push({ chapter: c, state });
@@ -1193,6 +1236,13 @@ export async function buildPlan(
   opts: BuildOptions,
   rule: Rule = "C",
 ): Promise<BuildResult & { needs: Needs }> {
+  if (opts.experiment === "lookahead" && !opts.levelTargets) {
+    const first = await buildPlan({ ...opts, experiment: undefined }, rule);
+    return buildPlan(
+      { ...opts, levelTargets: levelTargets(first, opts.route, opts.spBonus) },
+      rule,
+    );
+  }
   if (opts.abilitiesFirst !== undefined) return buildOne(opts, rule);
   // The small solve in each of its variants (tried on Island King, 2026-12-09, each the best for
   // some start): the abilities due placed before the solve, before the build-up with their SP kept
@@ -1283,3 +1333,51 @@ export const planName = (r: { rule: Rule; spheres: SphereMode }, sep = " ") =>
   [r.rule, ...(r.spheres === "clean" ? ["clean"] : [])].join(sep);
 
 export const statSum = (s: Stats) => STAT_KEYS.reduce((n, k: StatKey) => n + s[k], 0);
+
+/** SP a level of `id` gives. */
+const spPerLevelOf = (id: string, spBonus: number) => {
+  const w = getWeapon(id);
+  return w.spPerLevel + allyBonus(w, spBonus);
+};
+/** ABS a SP costs on `id` levelling from `level`. */
+const spPriceAt = (id: string, level: number, spBonus: number) =>
+  absForNextLevel(getWeapon(id).baseAbs, level) / spPerLevelOf(id, spBonus);
+
+/**
+ * `bank`: the highest level of each route weapon whose every SP costs no more than the last
+ * weapon's SP at `LEVEL_CAP`.
+ */
+export function bankLevels(route: string[], spBonus: number): number[] {
+  const ref = spPriceAt(route.at(-1)!, LEVEL_CAP, spBonus);
+  return route.map((id) => {
+    let l = 0;
+    while (l < LAST_LEVEL_CAP && spPriceAt(id, l, spBonus) <= ref) l++;
+    return l;
+  });
+}
+
+/**
+ * `lookahead`: the SP a plan's levels gave, on the cheapest levels of the route instead (each
+ * weapon's levels get dearer, so the cheapest next level each time).
+ */
+export function levelTargets(r: BuildResult, route: string[], spBonus: number): number[] {
+  const reached = new Map<string, number>();
+  for (const s of r.steps)
+    reached.set(s.weaponId, Math.max(reached.get(s.weaponId) ?? 0, s.levelTo ?? 0));
+  let sp = route.reduce((n, id) => n + (reached.get(id) ?? 0) * spPerLevelOf(id, spBonus), 0);
+  const out = route.map(() => 0);
+  while (sp > 0) {
+    let best = -1;
+    for (let j = 0; j < route.length; j++)
+      if (
+        out[j] < LAST_LEVEL_CAP &&
+        (best < 0 ||
+          spPriceAt(route[j], out[j], spBonus) < spPriceAt(route[best], out[best], spBonus))
+      )
+        best = j;
+    if (best < 0) break;
+    out[best]++;
+    sp -= spPerLevelOf(route[best], spBonus);
+  }
+  return out;
+}
