@@ -211,6 +211,11 @@ export const EXPERIMENTS: Experiment[] = ["bank", "lookahead", "pass", "pass-unn
 
 export interface BuildOptions {
   experiment?: Experiment;
+  /**
+   * Each chapter costs at least what the one before did (`risingFloor`): what a chapter would
+   * leave unspent goes into levels on the weapon held (SP for later) and the stats they pay for.
+   */
+  rising?: boolean;
   /** `lookahead`: the level each route weapon is taken to (from `levelTargets`). */
   levelTargets?: number[];
   /** By default `optimized`. */
@@ -793,9 +798,9 @@ export async function buildWith(
       if (p.weaponId) kinds.add(p.weaponId);
     };
     /** One level, within the cap (`force`: the usual cap, whatever the experiment). */
-    const levelOnce = (force = false) => {
+    const levelOnce = (force = false, capTo?: number) => {
       const w = weapon();
-      if (state.level >= (force ? stdCap() : levelCap())) return false;
+      if (state.level >= (capTo ?? (force ? stdCap() : levelCap()))) return false;
       const abs = absForNextLevel(w.baseAbs, state.level);
       if (abs > absLeft + 1e-9) return false;
       if (step && step.synths.length) close();
@@ -1195,6 +1200,15 @@ export async function buildWith(
       if (abilitiesDue().length && levelOnce(!!opts.experiment)) continue;
       break;
     }
+    // Rising: the chapter spends at least its floor, on stats where they are worth it, otherwise
+    // on levels of the weapon held (the SP is carried on).
+    if (opts.rising && finished === undefined && c < finishBy) {
+      const want = risingFloor(spent, c, startChapter);
+      for (let guard = 0; guard < 1000 && spent[c].abs < want; guard++) {
+        if (await solveStep()) continue;
+        if (!levelOnce(false, LAST_LEVEL_CAP)) break;
+      }
+    }
     ends.push({ chapter: c, state });
   }
 
@@ -1380,4 +1394,15 @@ export function levelTargets(r: BuildResult, route: string[], spBonus: number): 
     sp -= spPerLevelOf(route[best], spBonus);
   }
   return out;
+}
+
+/**
+ * `rising`: the least ABS chapter `c` spends: what the chapter before spent; chapter 6, a short
+ * chapter just before 7, at least chapter 4's and three quarters of chapter 5's.
+ */
+export function risingFloor(spent: { abs: number }[], c: number, startChapter: number): number {
+  if (c <= startChapter) return 0;
+  if (c === 6) return Math.max(spent[4]?.abs ?? 0, 0.75 * (spent[5]?.abs ?? 0));
+  if (c === 7) return Math.max(spent[5]?.abs ?? 0, spent[6]?.abs ?? 0);
+  return spent[c - 1]?.abs ?? 0;
 }

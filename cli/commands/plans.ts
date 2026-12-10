@@ -125,6 +125,11 @@ export const plans = defineCommand({
       default: PLANS_DIR,
       description: "Where each plan is also written as a standalone plan (the app's plans folder)",
     },
+    rising: {
+      type: "boolean",
+      description:
+        "Each chapter costs at least what the one before did (chapter 6: a little less than 5)",
+    },
     experiment: {
       type: "string",
       description: `A way of levelling to try (${EXPERIMENTS.join(", ")})`,
@@ -190,6 +195,7 @@ export const plans = defineCommand({
       finishBy,
       ...(start ? { start } : {}),
       ...(flags.experiment ? { experiment: flags.experiment as Experiment } : {}),
+      ...(flags.rising ? { rising: true } : {}),
     };
     const suffix = start ? `-from-${start.chapter}-${start.weaponId}` : "";
     if (start)
