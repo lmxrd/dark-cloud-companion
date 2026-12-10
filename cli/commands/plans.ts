@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 // plans as a built-in Balanced plan does (plans.config.ts) and compares it with the one in the
 // tree. `pnpm plans` keeps the solver.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { Writable } from "node:stream";
 import { ProgressBar } from "@std/cli/unstable-progress-bar";
 import { defineCommand, UsageError } from "@stdx/cli";
@@ -47,6 +47,13 @@ const count = (flag: string, value: string) => {
   if (!Number.isInteger(n) || n < 0) throw new UsageError(`--${flag} must be a whole number`);
   return n;
 };
+/** A share from 0 to 1, as a decimal (0.25) or a fraction (1/4). */
+const share = (flag: string, value: string) => {
+  const [a, b] = value.split("/");
+  const n = b === undefined ? Number(a) : Number(a) / Number(b);
+  if (!(n >= 0 && n <= 1)) throw new UsageError(`--${flag} must be a share from 0 to 1`);
+  return n;
+};
 const list = (value: string | undefined) => value?.split(",").filter(Boolean);
 const statPairs = (flag: string, value: string | undefined): Partial<Stats> | undefined => {
   if (value === undefined) return undefined;
@@ -77,8 +84,18 @@ const balanced = () =>
   expandPlans(parsePlansConfig(plansConfig)).filter((s) => s.route && s.id.endsWith("/balanced"));
 
 /**
+ * The held weapon's floor in the built-in plans: a third of its maximum at the end of each chapter
+ * but the last. Measured over the ten targets against none, 1/4 and 1/2: 5% more ABS, 7% more
+ * gilda and 29% more earning effort than none, for a weapon 44% stronger at the end of chapter 2,
+ * 84% at chapter 3 and 56% at chapter 4 (1/4: dearer in ABS and weaker in chapter 4; 1/2: 15% more
+ * ABS for little more strength).
+ */
+export const BUILTIN_FLOOR = 1 / 3;
+
+/**
  * A built-in Balanced plan's options (`--builtin`): its route, its abilities, the target's maximum
- * stats, its chapter to finish by. With a start weapon the route is cut there (it must be on it).
+ * stats, its chapter to finish by, `BUILTIN_FLOOR`. With a start weapon the route is cut there (it
+ * must be on it).
  */
 function builtinOptions(target: string, from?: string): PlanWeaponOptions {
   const spec = balanced().find((s) => s.targetId === target);
@@ -99,6 +116,7 @@ function builtinOptions(target: string, from?: string): PlanWeaponOptions {
     endDurability: getWeapon(target).maxDu,
     spBonus: spec.spBonus,
     toChapter: spec.progression.finishBy ?? 7,
+    floor: BUILTIN_FLOOR,
   };
 }
 
@@ -173,6 +191,11 @@ export const plans = defineCommand({
       type: "string",
       description: "Durability wanted on the target, or max (default 0)",
     },
+    floor: {
+      type: "string",
+      description:
+        "The held weapon's least stats at each chapter's end but the last, as a share of its maximum, e.g. 0.25 or 1/4 (default 0)",
+    },
     variant: { type: "string", description: `${VARIANTS.join(" or ")} (default balanced)` },
     items: {
       type: "string",
@@ -180,15 +203,15 @@ export const plans = defineCommand({
     },
     "start-gilda": { type: "string", description: "Gilda held at the start (default 0)" },
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
-    write: {
+    check: {
       type: "boolean",
-      description:
-        "With --builtin, from the beginning: put the plan in the tree in place of the target's Balanced plan",
+      description: "Report only: write no plan into the plans folder",
     },
     "plans-dir": {
       type: "string",
       default: PLANS_DIR,
-      description: "Where the plan is also written as a standalone plan (the app's plans folder)",
+      description:
+        "The plans folder: a built-in plan replaces the target's Balanced plan there; any other plan is written beside them as a standalone plan",
     },
   },
   async run({ args, flags, stdout }) {
@@ -233,6 +256,7 @@ export const plans = defineCommand({
                 : count("end-durability", flags["end-durability"]),
           }
         : {}),
+      ...(flags.floor !== undefined ? { floor: share("floor", flags.floor) } : {}),
       ...(variant ? { variant } : {}),
       ...(items ? { items: items as ItemSet[] } : {}),
       ...(flags["start-gilda"] !== undefined
@@ -247,8 +271,11 @@ export const plans = defineCommand({
       throw e;
     }
     const later = resolved.start !== undefined;
-    if (flags.write && (!flags.builtin || later || flags.route))
-      throw new UsageError("--write takes a --builtin plan from the beginning, on its own route");
+    // The built-in plan itself: --builtin with no flag changing its options. It replaces the
+    // target's Balanced plan in the plans folder; any other plan is written beside them.
+    const builtin =
+      !!flags.builtin &&
+      JSON.stringify(resolved) === JSON.stringify(resolveOptions(builtinOptions(target)));
 
     const targetName = names.weapons[target] ?? target;
     const title = `${targetName} (${flags.builtin ? "Balanced" : "custom"})`;
@@ -258,7 +285,7 @@ export const plans = defineCommand({
       target: resolved.endStats,
     });
     mkdirSync(flags.out, { recursive: true });
-    const name = `${target}${flags.builtin ? "-builtin" : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}`;
+    const name = `${target}${flags.builtin ? "-builtin" : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== (base.floor ?? 0) ? `-floor-${Math.round(resolved.floor * 100)}` : ""}`;
     const needsFile = join(flags.out, `${name}-needs.md`);
     writeFileSync(needsFile, needsReport(title, needs, await sphereDates(resolved.spBonus)));
     stdout(`${needs.leastTotal} stat points at least. What the route needs: ${needsFile}`);
@@ -315,7 +342,23 @@ export const plans = defineCommand({
       );
     stdout(`Compared: ${comparedFile}`);
 
-    // The plan also as a standalone plan in the plans folder, to see in the app: an id from its
+    if (flags.check) return;
+    if (builtin) {
+      const m = measured.at(-1)!.measure;
+      if (m.errors) throw new Error(`the guide has ${m.errors} simulator errors; nothing written`);
+      const path = join(flags["plans-dir"], basename(planPath(guide.id)));
+      writeFileSync(
+        path,
+        JSON.stringify(
+          { name: guide.title, variant: "balanced", guide } satisfies PlanFile,
+          null,
+          2,
+        ) + "\n",
+      );
+      stdout(`Wrote the plan to ${path}, in place of the target's Balanced plan.`);
+      return;
+    }
+    // Any other plan as a standalone plan in the plans folder, to see in the app: an id from its
     // name (a rerun replaces it), no spec (never re-solved).
     const planName = `${target}-cli${name.slice(target.length)}`;
     const id = `${planName}-${createHash("sha256").update(planName).digest("hex").slice(0, 6)}`;
@@ -327,20 +370,5 @@ export const plans = defineCommand({
     const standalone = join(flags["plans-dir"], `${id}.json`);
     writeFileSync(standalone, JSON.stringify(file, null, 2) + "\n");
     stdout(`As a standalone plan: ${standalone}`);
-
-    if (flags.write) {
-      const m = measured.at(-1)!.measure;
-      if (m.errors) throw new Error(`the guide has ${m.errors} simulator errors; nothing written`);
-      const path = planPath(guide.id);
-      writeFileSync(
-        path,
-        JSON.stringify(
-          { name: guide.title, variant: "balanced", guide } satisfies PlanFile,
-          null,
-          2,
-        ) + "\n",
-      );
-      stdout(`Wrote the plan to ${path}, in place of the plan in the tree.`);
-    }
   },
 });

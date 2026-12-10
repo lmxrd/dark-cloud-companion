@@ -40,7 +40,7 @@ pnpm db:export        # write src/gamedata/ from the database (dev, build, typec
 pnpm ticks:released   # add new tick ids to data/released-ticks.json (--check to preview)
 pnpm plans            # generate built-in plans (see below)
 pnpm plans:retouch    # tidy the committed plans' steps without solving them again (--check to preview)
-pnpm cli              # the local command-line tool (cli/): pnpm cli plans <weapon> runs its planner (planWeapon; --builtin plans as the built-in Balanced plan does; reports to .local/planner/; LOG_LEVEL=debug logs every solve)
+pnpm cli              # the local command-line tool (cli/): pnpm cli plans <weapon> runs its planner (planWeapon; --builtin plans as the built-in Balanced plan does and replaces it in data/generated/plans/, --check to only report; reports to .local/planner/; LOG_LEVEL=debug logs every solve)
 pnpm help:shots       # retake the help page's screenshots (src/assets/help/); commit them
 ```
 

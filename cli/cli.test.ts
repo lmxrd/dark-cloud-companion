@@ -77,7 +77,7 @@ describe("the cli", () => {
     expect(await usage("--from-stats", "at=999")).toContain("maximum");
     expect(await usage("--from-abilities", "flying")).toContain("flying");
     expect(await usage("--variant", "gilda-max")).toContain("not built yet");
-    expect(await usage("--builtin", "--from-chapter", "5", "--write")).toContain("--write");
+    expect(await usage("--floor", "2")).toContain("--floor");
   });
 
   it("reports an unknown command as a usage error", async () => {

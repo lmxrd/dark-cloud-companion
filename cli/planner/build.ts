@@ -185,6 +185,11 @@ export interface BuildOptions {
   endStats?: Stats;
   /** The durability wanted on the last weapon, at least (default: its maximum). */
   endDurability?: number;
+  /**
+   * The held weapon's least strength at the end of each chapter but the last, as a share of its
+   * own maximum stats (0 or undefined: none).
+   */
+  floor?: number;
   /** The most work a step's solve may do (default `SOLVE_LIMIT`). */
   solveLimit?: SolveLimit;
   /** Called after each run of the builder (`RUNS_PER_PLAN` in all for a plan). */
@@ -528,8 +533,18 @@ export async function buildWith(
     // On the last weapon, the goal.
     const nextReq = () => requirements[at];
 
-    /** The floor set for the weapon now (undefined: none; the last chapter has the goal). */
-    const floor = (): Stats | undefined => undefined;
+    /**
+     * The floor set for the weapon now (undefined: none): while a chapter ends (`flooring`), the
+     * share `opts.floor` of the held weapon's own maximum stats; the last chapter has the goal.
+     */
+    let flooring = false;
+    const floor = (): Stats | undefined => {
+      if (!flooring || !opts.floor) return undefined;
+      const max = weapon().maxStats;
+      return Object.fromEntries(
+        STAT_KEYS.map((k) => [k, Math.ceil(max[k] * opts.floor!)]),
+      ) as Stats;
+    };
     const short = (target: Stats | undefined) => {
       if (!target) return undefined;
       const out = Object.fromEntries(
@@ -539,6 +554,14 @@ export async function buildWith(
     };
     /** What the next build-up (on the last weapon, the goal) still needs (undefined: nothing). */
     const shortfall = () => short(nextReq());
+    /** What the work is for: the next requirement and, while a chapter ends, the floor. */
+    const wanted = (): Stats | undefined => {
+      const need = shortfall();
+      const below = short(floor());
+      if (!below) return need;
+      if (!need) return below;
+      return Object.fromEntries(STAT_KEYS.map((k) => [k, Math.max(need[k], below[k])])) as Stats;
+    };
     /** The next build-up can happen in this chapter: its kills are met. */
     const buildUpOpen = () => at < last && killChapter(route[at + 1]) <= c;
     /**
@@ -546,7 +569,7 @@ export async function buildWith(
      * still needs; then what the rule's floor still asks; otherwise whatever survives to the goal.
      */
     const value = (gains: Partial<Stats>) => {
-      const want = shortfall() ?? short(floor());
+      const want = wanted();
       let v = 0;
       for (const k of STAT_KEYS) {
         const g = gains[k] ?? 0;
@@ -619,7 +642,7 @@ export async function buildWith(
      */
     const fill = (o: SphereOption, gildaFor: number): Filled => {
       const pool = items().filter((it) => it.name !== ATTACK_ITEM);
-      const want = shortfall() ?? short(floor());
+      const want = wanted();
       const room = STAT_KEYS.map((k) => Math.max(0, caps[at][k] - state.stats[k]));
       const heldAt = state.stats.at;
       // The same side weapon filled for the same weapon, from the same items, is filled the same
@@ -903,7 +926,7 @@ export async function buildWith(
      * it finds nothing worth doing.
      */
     const solveStep = async () => {
-      const want = shortfall() ?? short(floor());
+      const want = wanted();
       const target = Object.fromEntries(
         STAT_KEYS.map((k) => [k, want ? want[k] : Math.max(0, caps[at][k] - state.stats[k])]),
       ) as Stats;
@@ -1013,7 +1036,7 @@ export async function buildWith(
           upper.set(v, target[k]);
           // The next requirement (or the goal) at any cost; a floor's or the room's points at a
           // price.
-          objective.set(v, shortfall() ? -big : -POINT_PRICE);
+          objective.set(v, shortfall() || floor() ? -big : -POINT_PRICE);
           statRows.get(k)!.set(v, 1);
         }
         if (room[k] > 0) {
@@ -1148,6 +1171,18 @@ export async function buildWith(
         if (await solveStep()) continue;
         if (!levelOnce(false, LAST_LEVEL_CAP)) break;
       }
+    }
+    // The floor: the held weapon leaves the chapter with at least `opts.floor` of its own
+    // maximum, spending past the chapter's share where it must (never past what the story has
+    // paid).
+    if (finished === undefined && c < finishBy && opts.floor) {
+      flooring = true;
+      absLeft = Math.max(absLeft, unspent - spent[c].abs);
+      for (let guard = 0; guard < 1000 && short(floor()); guard++) {
+        if (await solveStep()) continue;
+        if (!levelOnce(false, LAST_LEVEL_CAP)) break;
+      }
+      flooring = false;
     }
     ends.push({ chapter: c, state });
   }

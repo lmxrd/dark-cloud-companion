@@ -54,6 +54,11 @@ export interface PlanWeaponOptions {
   endStats?: Partial<Stats>;
   /** Durability wanted on the target, at least (default 0, as first had). */
   endDurability?: number;
+  /**
+   * The weapon held at the end of each chapter but the last has at least this share of its own
+   * maximum stats, from 0 to 1 (default 0: none).
+   */
+  floor?: number;
   /** Default `balanced`. */
   variant?: Variant;
   /** Default `["everyday"]`. */
@@ -138,6 +143,7 @@ export interface ResolvedOptions {
   abilities: AbilityId[];
   endStats: Stats;
   endDurability: number;
+  floor: number;
   variant: Variant;
   items: ItemSet[];
   startGilda: number;
@@ -231,6 +237,9 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     throw new PlanOptionsError(
       `endDurability must be from 0 to ${target.id}'s maximum ${target.maxDu} (got ${endDurability})`,
     );
+  const floor = o.floor ?? 0;
+  if (!(floor >= 0 && floor <= 1))
+    throw new PlanOptionsError(`floor must be a share from 0 to 1 (got ${floor})`);
   const items = o.items ?? ["everyday"];
   // Not built yet: say so rather than plan something else.
   if (variant !== "balanced") throw new PlanOptionsError("the Gilda max variant is not built yet");
@@ -246,6 +255,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     abilities: [...(o.abilities ?? [])].sort(),
     endStats,
     endDurability,
+    floor,
     variant,
     items,
     startGilda: o.startGilda ?? 0,
@@ -272,6 +282,7 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     finishBy: r.toChapter,
     endStats: r.endStats,
     endDurability: r.endDurability,
+    ...(r.floor ? { floor: r.floor } : {}),
     ...(options.solveLimit ? { solveLimit: options.solveLimit } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, RUNS_PER_PLAN) } : {}),
     ...(r.start ? { start: r.start } : {}),
