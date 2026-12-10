@@ -10,6 +10,7 @@
     "plans": "tsx scripts/planner/predefined.ts",
     "plans:retouch": "tsx scripts/planner/retouch.ts",
     "plans:compare": "tsx scripts/planner/compare-plans.ts",
+    "plans:baseline": "tsx scripts/planner/baseline.ts",
     "preview": "astro preview",
     "astro": "astro",
     "fmt": "oxfmt",

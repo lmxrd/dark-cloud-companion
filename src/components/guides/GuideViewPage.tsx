@@ -14,7 +14,8 @@ import {
   type PlanView,
 } from "@/components/guide/PlanMaps";
 import { Segments } from "@/components/db/kit";
-import { MoreHorizontalIcon, PlayIcon, StarIcon } from "lucide-react";
+import { MoreHorizontalIcon, PlayIcon, StarIcon, TriangleAlertIcon } from "lucide-react";
+import { problems } from "@/lib/guide/derive";
 import { downloadGuides, fileSafe } from "@/components/ContentTransfer";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { PlanSummary } from "@/components/guide/PlanSummary";
@@ -289,6 +290,18 @@ export function GuideViewPage({
             </label>
           </div>
         </div>
+      )}
+
+      {isBuild && guide.build && problems(derived) > 0 && (
+        // A plan written by hand (or an older one) the simulator disagrees with is still shown as
+        // it is written; the steps say where.
+        <p
+          role="note"
+          className="flex items-start gap-2 rounded-lg border-2 border-amber-500/60 bg-amber-500/10 p-3 text-sm"
+        >
+          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
+          <span>{t("plan.disagrees", { n: problems(derived) })}</span>
+        </p>
       )}
 
       {isBuild && guide.build ? (

@@ -58,11 +58,9 @@ test.describe("navigation state in the URL", () => {
     await expect(page.getByLabel("Search weapons")).toHaveValue("blade");
   });
 
-  test("combine plans' old address under the planner leads to it under Guides", async ({
-    page,
-  }) => {
+  test("combine plans' old address under the planner leads to it under Tools", async ({ page }) => {
     await page.goto(`${basePath}/tools/planner/combine?buffer=50`);
-    await expect(page).toHaveURL(new RegExp(`${basePath}/guides/combine/?\\?buffer=50$`));
+    await expect(page).toHaveURL(new RegExp(`${basePath}/tools/combine/?\\?buffer=50$`));
     await expect(page.getByRole("heading", { name: "Combine plans", level: 1 })).toBeVisible();
   });
 

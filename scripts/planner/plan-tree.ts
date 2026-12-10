@@ -10,7 +10,7 @@ import type { Guide } from "../../src/lib/guide/types.ts";
 import { names } from "../../src/lib/gamedata/index.ts";
 import { getWeapon } from "../../src/lib/planner/sources.ts";
 import type { Recipe, SynthUse } from "../../src/lib/planner/types.ts";
-import { readPlanFiles, type PlanFile } from "./plan-files.ts";
+import { planKey, readAllPlanFiles, type PlanFile } from "./plan-files.ts";
 import { num } from "../../src/lib/format.ts";
 
 type Sphere = Extract<SynthUse, { kind: "sphere" }>;
@@ -98,12 +98,12 @@ const given = args.flatMap((a, i) => (args[i - 1] === "--file" ? [a] : []));
 const keys = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--file");
 const files = given.length
   ? given.map((path) => JSON.parse(readFileSync(path, "utf8")) as PlanFile)
-  : readPlanFiles();
+  : readAllPlanFiles();
 const chosen =
   given.length || args.includes("--all") || !keys.length
     ? files
-    : files.filter((f) => keys.includes(f.spec ?? ""));
+    : files.filter((f) => keys.includes(planKey(f) ?? ""));
 for (const f of chosen) {
-  console.log(`${f.spec ?? f.guide.id}: ${f.guide.title} — ${summary(f.guide)}`);
+  console.log(`${planKey(f) ?? f.guide.id}: ${f.guide.title} — ${summary(f.guide)}`);
   if (!args.includes("--summary")) console.log(`${tree(f.guide)}\n`);
 }

@@ -1,17 +1,11 @@
 ---
-// The guide editor: ?new creates a guide, ?edit=<id> opens one, ?draft takes one handed over (a
-// generated plan's "Open in editor").
-import Layout from "@/layouts/Layout.astro";
-import PageAbout from "@/components/seo/PageAbout.astro";
-import { PageHeader } from "@/components/PageHeader";
-import { GuideEditorPage } from "@/components/guides/GuideEditorPage";
+// The guide editor was under Guides; it is under Tools now (/tools/editor). Links to this address
+// (?new, ?edit=<id>, ?draft) still lead there, query and all.
+import Redirect from "@/components/Redirect.astro";
 import { useTranslations } from "@/i18n";
+import { EDITOR_PATH } from "@/lib/guide/paths";
 
 const t = useTranslations();
 ---
 
-<Layout title={t("seo.title.editor")} description={t("seo.editor")}>
-  <PageHeader title={t("nav.editor")} description={t("editor.intro")} />
-  <GuideEditorPage client:only="react" />
-  <PageAbout heading={t("about.editor.heading")} paragraphs={[t("about.editor.p1")]} links={[{ label: t("about.links.guides"), href: "/guides" }, { label: t("about.links.planner"), href: "/tools/planner" }]} />
-</Layout>
+<Redirect to={EDITOR_PATH} title={t("nav.editor")} />

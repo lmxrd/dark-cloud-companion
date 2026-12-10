@@ -33,7 +33,12 @@ import {
 import { resultToGuide } from "../planner/guide.ts";
 import { measurePlan } from "../../scripts/planner/plan-measure.ts";
 import { PLANS_DIR } from "../../integrations/plans.ts";
-import { planPath, readPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
+import {
+  planKey,
+  planPath,
+  readAllPlanFiles,
+  type PlanFile,
+} from "../../scripts/planner/plan-files.ts";
 
 interface StartFlags {
   "from-chapter"?: string;
@@ -199,7 +204,12 @@ export const plans = defineCommand({
       }
     // Each plan as a guide, measured beside the plan in the tree (from the beginning only: the plan
     // in the tree starts there).
-    const inTree = readPlanFiles().find((f) => f.spec === spec.id);
+    const planFiles = readAllPlanFiles();
+    const inTree = planFiles.find((f) => planKey(f) === spec.id);
+    // JungleJim's recipe for the target (data/manual/plans/), the baseline, when there is one.
+    const baseline = planFiles.find(
+      (f) => f.variant === "junglejim" && f.guide.id.startsWith(`${spec.targetId}-`),
+    );
     const info = () => ({
       id: inTree?.guide.id ?? `${spec.targetId}-cli`,
       title: inTree?.guide.title ?? `${names.weapons[spec.targetId] ?? spec.targetId} — Balanced`,
@@ -208,6 +218,9 @@ export const plans = defineCommand({
     });
     const guides = results.map((r) => ({ r, guide: resultToGuide(r, info()) }));
     const measured: MeasuredPlan[] = [
+      ...(baseline && !start
+        ? [{ label: "JungleJim", measure: measurePlan(baseline.guide, spec.abilities) }]
+        : []),
       ...(inTree && !start
         ? [{ label: "in the tree", measure: measurePlan(inTree.guide, spec.abilities) }]
         : []),
@@ -251,7 +264,11 @@ export const plans = defineCommand({
         );
       const m = measurePlan(chosen.guide, spec.abilities);
       if (m.errors) throw new Error(`${flags.write}: the guide has ${m.errors} simulator errors`);
-      const file: PlanFile = { name: chosen.guide.title, spec: spec.id, guide: chosen.guide };
+      const file: PlanFile = {
+        name: chosen.guide.title,
+        variant: spec.id.split("/")[1],
+        guide: chosen.guide,
+      };
       const path = planPath(chosen.guide.id);
       writeFileSync(path, JSON.stringify(file, null, 2) + "\n");
       stdout(`Wrote ${flags.write} to ${path}, in place of the plan in the tree.`);

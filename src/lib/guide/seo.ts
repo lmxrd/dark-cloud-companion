@@ -2,7 +2,7 @@
 // weapon, where it starts, how many build-ups, when it is done and what it costs, all from the plan.
 import { chapterById } from "@/lib/data";
 import { getWeapon } from "@/lib/planner/sources";
-import { buildTarget, planKind } from "./builtin";
+import { buildTarget, planVariant } from "./builtin";
 import type { Guide } from "./types";
 import { derivedFor } from "./useDerived";
 
@@ -15,7 +15,8 @@ export interface PlanSummary {
   start: string;
   /** The weapons on the way, the start and the end included. */
   weapons: string[];
-  kind?: "balanced" | "gildaMax";
+  /** Its variant ("balanced", "gilda-max", "junglejim" or any other). */
+  variant?: string;
   /** The chapter of the plan's last step (a main-story chapter's number), when it has one. */
   doneBy?: number;
   abs: number;
@@ -44,7 +45,7 @@ export function planSummary(guide: Guide): PlanSummary | undefined {
     character: target.character,
     start: getWeapon(startId).name,
     weapons: weapons.map((id) => getWeapon(id).name),
-    kind: planKind(guide.id),
+    variant: planVariant(guide.id),
     doneBy: chapter?.phase === "main" ? chapter.number : undefined,
     abs: total.abs,
     gilda: total.gilda,

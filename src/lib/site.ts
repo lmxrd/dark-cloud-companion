@@ -20,10 +20,12 @@ export const GAME_PATH = "/dc2";
 export const NOINDEX = [
   `${GAME_PATH}/settings`,
   `${GAME_PATH}/guides/view`,
-  // The guide editor's old address, which sends the browser on to /guides/edit.
+  // The guide editor's old addresses, which send the browser on to /tools/editor.
   `${GAME_PATH}/tools/planner/editor`,
-  // Combine plans' old address, which sends the browser on to /guides/combine.
+  `${GAME_PATH}/guides/edit`,
+  // Combine plans' old addresses, which send the browser on to /tools/combine.
   `${GAME_PATH}/tools/planner/combine`,
+  `${GAME_PATH}/guides/combine`,
   // Retired built-in plans' pages, which send the browser on to the plan that took their place.
   ...Object.keys(RETIRED_PLANS).map((id) => `${GAME_PATH}/guides/${id}`),
   "/moving",

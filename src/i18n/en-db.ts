@@ -586,7 +586,12 @@ export const enDb = {
   // Weapon builds table
   "guides.buildsWeapon": "Starred weapon",
   "guides.kind.balanced": "Balanced",
-  "guides.kind.gildaMax": "Gilda max",
+  "guides.kind.gilda-max": "Gilda max",
+  "guides.kind.junglejim": "JungleJim",
+  "guides.junglejim.help": "About the JungleJim plans",
+  "guides.junglejim.about":
+    "The weapon recipes in JungleJim's Weapon FAQ (v3.1; Island King from v2.4), step by step as written: the classic way to build these weapons, and the baseline the Balanced and Gilda max plans are measured against. Where the app's calculator finds a recipe a few SP or stat points short, its page says so.",
+  "guides.junglejim.link": "Read the Weapon FAQ on GameFAQs",
   "guides.buildSummary": "ch {ch} · {abs} ABS",
 
   // Plan views

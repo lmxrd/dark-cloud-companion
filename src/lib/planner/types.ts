@@ -18,6 +18,8 @@ export interface ItemUse {
   /** Synth item name (see `synthItems`). */
   name: string;
   count: number;
+  /** Won or found rather than bought (a guide's recipe that wins it at Spheda): costs no gilda. */
+  found?: true;
 }
 
 export interface SphereUse {

@@ -53,8 +53,10 @@ describe("itemGroup", () => {
     expect(itemGroup("Not an item")).toBe("other");
   });
 
-  it("knows every item the built-in plans synth", () => {
-    for (const g of weaponGuides)
+  // The solver's plans (a plan written by hand from a guide uses what the guide uses).
+  it("knows every item the solver's built-in plans synth", () => {
+    const solved = ["balanced", "gilda-max"];
+    for (const g of weaponGuides.filter((g) => solved.includes(planVariant(g.id) ?? "")))
       for (const s of g.steps)
         for (const name of stepItems(s).keys()) expect(itemGroup(name), name).not.toBe("other");
   });

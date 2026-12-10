@@ -1,0 +1,23 @@
+---
+// Compare plans: weapon plans side by side, a column per plan (`?plans=a,b,…`).
+import Layout from "@/layouts/Layout.astro";
+import PageAbout from "@/components/seo/PageAbout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { ComparePage } from "@/components/tools/ComparePage";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
+---
+
+<Layout title={t("seo.title.compare")} description={t("seo.compare")}>
+  <PageHeader title={t("nav.compare")} description={t("compare.intro")} />
+  <ComparePage client:only="react" />
+  <PageAbout
+    heading={t("about.compare.heading")}
+    paragraphs={[t("about.compare.p1")]}
+    links={[
+      { label: t("about.links.guides"), href: "/guides" },
+      { label: t("about.links.planner"), href: "/tools/planner" },
+    ]}
+  />
+</Layout>

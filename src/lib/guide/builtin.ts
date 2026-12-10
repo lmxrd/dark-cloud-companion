@@ -5,6 +5,7 @@
 // copies it into their profile (`startedCopy`); that copy is theirs and never changes with the app.
 import plansJson from "@/data/plans.json";
 import { z } from "zod";
+import { hasMessage, type Translate } from "@/i18n";
 import { mainWalkthrough } from "./main";
 import { guide, MAIN_GUIDE_ID, type Guide } from "./types";
 
@@ -16,18 +17,36 @@ const plans = z
   })
   .parse(plansJson);
 export const weaponGuides: Guide[] = plans.guides;
-/** A built-in plan's variant from its config key ("balanced", "gilda-max"). */
+/**
+ * A built-in plan's variant, from its plan file ("balanced", "gilda-max", "junglejim" or any
+ * other); nothing for a guide that is not a built-in plan, or a plan file without one.
+ */
 export const planVariant = (id: string): string | undefined => plans.variants[id];
-/** The kinds of built-in plan in the order they are listed, by variant. */
-const KIND_OF_VARIANT = {
-  balanced: "balanced",
-  "gilda-max": "gildaMax",
-} as const;
-type PlanKind = (typeof KIND_OF_VARIANT)[keyof typeof KIND_OF_VARIANT];
-export const PLAN_KINDS: readonly PlanKind[] = Object.values(KIND_OF_VARIANT);
-/** A built-in plan's kind; nothing for a guide that is not one. */
-export const planKind = (id: string): PlanKind | undefined =>
-  KIND_OF_VARIANT[planVariant(id) as keyof typeof KIND_OF_VARIANT];
+/** The variants listed first, in this order; any others follow by name. */
+const FIRST_VARIANTS = ["balanced", "gilda-max"];
+const variantRank = (v: string) => {
+  const i = FIRST_VARIANTS.indexOf(v);
+  return i < 0 ? FIRST_VARIANTS.length : i;
+};
+/** Sorts variants: Balanced, Gilda max, then the others by name. */
+export const byVariant = (a: string, b: string) =>
+  variantRank(a) - variantRank(b) || a.localeCompare(b);
+/** Every variant the built-in plans have, in the order they are listed (a column each). */
+export const PLAN_VARIANTS: readonly string[] = [...new Set(Object.values(plans.variants))].sort(
+  byVariant,
+);
+/** A variant's name: its string (`guides.kind.<variant>`) where it has one, else the variant itself. */
+export const variantName = (t: Translate, variant: string): string => {
+  const key = `guides.kind.${variant}`;
+  return hasMessage(key) ? t(key) : variant;
+};
+/**
+ * The variant of JungleJim's plans: the recipes of JungleJim's Weapon FAQ written down by hand
+ * (data/manual/plans/), the baseline the other plans are compared with.
+ */
+export const BASELINE_VARIANT = "junglejim";
+/** JungleJim's Weapon FAQ on GameFAQs, where the JungleJim plans' recipes are from. */
+export const JUNGLEJIM_FAQ = "https://gamefaqs.gamespot.com/ps2/561438-dark-cloud-2/faqs/22089";
 /** A built-in plan's version today (a hash of its content, see `planVersion` in integrations/plans.ts). */
 export const planVersion = (id: string): string | undefined => plans.versions[id];
 const builtinGuides: Guide[] = [mainWalkthrough, ...weaponGuides];

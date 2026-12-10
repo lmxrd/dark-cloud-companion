@@ -102,7 +102,7 @@ function runStages(
           use.count,
           src.ability ? Array<AbilityId>(use.count).fill(src.ability) : [],
         );
-        const gilda = (src.price ?? 0) * use.count;
+        const gilda = use.found ? 0 : (src.price ?? 0) * use.count;
         run.cost.gilda += gilda;
         run.cost.steps += 1;
         run.log.push({

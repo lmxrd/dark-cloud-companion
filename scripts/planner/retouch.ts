@@ -19,7 +19,7 @@ import { placeOnSections } from "../../src/lib/guide/sections.ts";
 import { splitWithinChapters, type SplitBudget } from "../../src/lib/guide/split.ts";
 import { tidySpheres } from "../../src/lib/guide/tidy.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
-import { planPath, readPlanFiles } from "./plan-files.ts";
+import { planKey, planPath, readPlanFiles } from "./plan-files.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig } from "./plans-config.ts";
 
@@ -44,7 +44,8 @@ const sameEnd = (a: DerivedBuild["final"], b: DerivedBuild["final"]) =>
 const specs = expandPlans(parsePlansConfig(plansConfig));
 let changed = 0;
 for (const file of readPlanFiles()) {
-  if (keys.length && !keys.includes(file.spec ?? "")) continue;
+  const key = planKey(file);
+  if (keys.length && !keys.includes(key ?? "")) continue;
   const before = file.guide;
   // (Plans that follow the story are the ones whose side weapons were tidied when they were made.)
   const story = before.steps.some((s) => s.sectionId);
@@ -52,7 +53,7 @@ for (const file of readPlanFiles()) {
     dropIdleSteps(story ? levelsForItems(tidySpheres(before)) : before),
   );
   // With the same budget as when the plan was made (its spec's grinding).
-  const spec = specs.find((s) => s.id === file.spec);
+  const spec = specs.find((s) => s.id === key);
   const budget: SplitBudget | undefined =
     story && spec?.flow === "progression"
       ? {
@@ -70,16 +71,14 @@ for (const file of readPlanFiles()) {
     ((b.total.abs <= a.total.abs + 0.5 && b.total.gilda <= a.total.gilda) ||
       weightedCost(after, b) < weightedCost(before, a));
   if (!same || problemsOf(after) > problemsOf(before)) {
-    console.log(
-      `  ${file.spec ?? before.id}: the retouched guide is not the same build; left as it is`,
-    );
+    console.log(`  ${key ?? before.id}: the retouched guide is not the same build; left as it is`);
     continue;
   }
   changed++;
   const steps = before.steps.length - placed.steps.length;
   const splits = after.steps.length - placed.steps.length;
   console.log(
-    `  ${file.spec ?? before.id}: ${[
+    `  ${key ?? before.id}: ${[
       steps ? `${steps} step${steps > 1 ? "s" : ""} without work dropped` : "",
       sideWeapons(after) !== sideWeapons(before)
         ? "side weapons' items shared out again or levels for items"

@@ -88,7 +88,7 @@ test.describe("guides, planner and editor", () => {
   test("create a guide by hand: text step, checklist items and a referenced collectable", async ({
     page,
   }) => {
-    await go(page, "/guides/edit?new");
+    await go(page, "/tools/editor?new");
     await page.getByLabel("Guide title").fill("My e2e guide");
     await page.getByLabel("Step title").fill("Photos in town");
     await page.getByPlaceholder("Add item (paste several lines to add several)").fill("Clock");
@@ -118,7 +118,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("a step's sub-steps: written in the editor, ticked on the dashboard", async ({ page }) => {
-    await go(page, "/guides/edit?new");
+    await go(page, "/tools/editor?new");
     await page.getByLabel("Guide title").fill("With sub-steps");
     await page.getByLabel("Step title", { exact: true }).fill("Palm Brinks");
     await page.getByRole("button", { name: "Add sub-step" }).click();
@@ -159,23 +159,46 @@ test.describe("guides, planner and editor", () => {
     await page.getByRole("button", { name: "Generate plan" }).click();
     await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
     await page.getByRole("button", { name: "Open in editor" }).click();
-    await expect(page).toHaveURL(/\/guides\/edit\/?\?draft$/);
+    await expect(page).toHaveURL(/\/tools\/editor\/?\?draft$/);
     await expect(page.getByLabel("Guide title")).toHaveValue(/Smash Wrench/);
     await expect(page.getByText("Unsaved changes")).toBeVisible();
     const titles = (await activeProfile(page)).guides.map((g: { title: string }) => g.title);
     expect(titles.some((x: string) => x.includes("Smash Wrench"))).toBe(false);
   });
 
-  test("the editor's old address under the planner leads to it under Guides", async ({ page }) => {
+  test("the editor's old addresses lead to it under Tools", async ({ page }) => {
     await page.goto(`${basePath}/tools/planner/editor?new`);
-    await expect(page).toHaveURL(new RegExp(`${basePath}/guides/edit/\\?new$`));
+    await expect(page).toHaveURL(new RegExp(`${basePath}/tools/editor/\\?new$`));
     await expect(page.getByRole("heading", { name: "Guide editor", level: 1 })).toBeVisible();
+    await page.goto(`${basePath}/guides/edit?new`);
+    await expect(page).toHaveURL(new RegExp(`${basePath}/tools/editor/\\?new$`));
+  });
+
+  test("plans are compared side by side, any one of them the reference", async ({ page }) => {
+    const balanced = builtinPlan("island-king/balanced");
+    const gildaMax = builtinPlan("island-king/gilda-max");
+    await go(page, `/tools/compare?plans=${balanced.id},${gildaMax.id}`);
+    const glance = page.getByRole("region", { name: "Plan at a glance" });
+    // A column per plan, the first the reference; a row per chapter and the total.
+    await expect(glance.getByRole("columnheader")).toHaveCount(3);
+    await expect(glance.getByRole("columnheader").nth(1)).toContainText("Balanced · reference");
+    await expect(glance.getByRole("rowheader", { name: "Ch. 2" })).toBeVisible();
+    const total = glance
+      .getByRole("row")
+      .filter({ has: page.getByRole("rowheader", { name: "Total" }) });
+    await expect(total).toContainText(/\([+-]\d+%\)/);
+    // Any other plan can be the reference, and plans come and go with the picker.
+    await glance.getByRole("button", { name: "Compare the others with this one" }).click();
+    await expect(glance.getByRole("columnheader").nth(1)).toContainText("Gilda max · reference");
+    await expect(page).toHaveURL(new RegExp(`plans=${gildaMax.id}(,|%2C)${balanced.id}$`));
+    await page.getByRole("button", { name: `Remove ${balanced.title}` }).click();
+    await expect(page.getByText("Pick at least two plans to compare them.")).toBeVisible();
   });
 
   test("the editor opens ready to write in and imports a copy of an existing guide", async ({
     page,
   }) => {
-    await go(page, "/guides/edit");
+    await go(page, "/tools/editor");
     await expect(page.getByLabel("Guide title")).toHaveValue("");
     await expect(page.getByRole("button", { name: "Save guide" })).toBeDisabled();
     await page.getByLabel("Guide title").fill("Mine");
@@ -200,7 +223,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("the editor downloads a guide and loads an edited file back in", async ({ page }) => {
-    await go(page, "/guides/edit?new");
+    await go(page, "/tools/editor?new");
     await page.getByLabel("Guide title").fill("Hand edited");
     await page.getByLabel("Step title").fill("First step");
     const [download] = await Promise.all([
@@ -328,7 +351,7 @@ test.describe("guides, planner and editor", () => {
   test("export and import round-trips; importing the same file again changes nothing", async ({
     page,
   }) => {
-    await go(page, "/guides/edit?new");
+    await go(page, "/tools/editor?new");
     await page.getByLabel("Guide title").fill("Round trip");
     await page.getByRole("button", { name: "Save guide" }).click();
     await go(page, "/guides");
@@ -505,16 +528,20 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   }) => {
     await go(page, "/guides");
     const builds = page.getByRole("table", { name: "Weapon builds" });
-    await expect(builds.getByRole("columnheader")).toHaveText([
-      "Starred weapon",
-      "Balanced",
-      "Gilda max",
-    ]);
+    // A column per variant of the plan files: Balanced and Gilda max first.
+    await expect(builds.getByRole("columnheader").first()).toHaveText("Starred weapon");
+    await expect(builds.getByRole("columnheader").nth(1)).toHaveText("Balanced");
+    await expect(builds.getByRole("columnheader").nth(2)).toHaveText("Gilda max");
     await expect(builds.getByRole("rowheader", { name: "Monica · Swords" })).toBeVisible();
     const row = builds.getByRole("row").filter({ hasText: "Island King" });
-    // A balanced and a gilda max plan per starred weapon, in that order.
-    await expect(row.getByRole("link")).toHaveCount(2);
-    await expect(row.getByRole("link").first()).toContainText("Balanced");
+    // A balanced and a gilda max plan per starred weapon, in that order, and a link comparing
+    // the weapon's plans.
+    const plans = row.getByRole("link", { name: /Balanced|Gilda max/ });
+    await expect(plans).toHaveCount(2);
+    await expect(plans.first()).toContainText("Balanced");
+    await expect(
+      row.getByRole("link", { name: "Compare the plans for Island King" }),
+    ).toHaveAttribute("href", /\/tools\/compare\/?\?plans=island-king-[0-9a-f]{6},/);
     await expect(row.getByText(/^ch \d · \d+k ABS$/).first()).toBeVisible();
     await expect(row.getByRole("link", { name: /Gilda max/ })).toBeVisible();
     await row.getByRole("link", { name: /Balanced/ }).click();
@@ -610,7 +637,7 @@ test.describe("several weapon plans together", () => {
     // one is bought and levelled there; the switch for what a chapter leaves over keeps it with
     // its step.
     const griffonFork = builtinPlan("griffon-fork/balanced");
-    await go(page, `/guides/combine?plans=${islandKing.id},${griffonFork.id}`);
+    await go(page, `/tools/combine?plans=${islandKing.id},${griffonFork.id}`);
     const chapter2 = page.getByRole("region", { name: "Chapter 2", exact: true });
     await expect(chapter2).toContainText(/\+\d+: buy and level, for/);
     const ahead = page.getByRole("switch", { name: /Use what a chapter leaves over/ });
@@ -619,11 +646,11 @@ test.describe("several weapon plans together", () => {
     await expect(page.getByText(/buy and level, for/)).toHaveCount(0);
   });
 
-  test("plans are combined under Guides and saved as a collection under My guides", async ({
+  test("plans are combined under Tools and saved as a collection under My guides", async ({
     page,
   }) => {
     const love = builtinPlan("love/balanced");
-    await go(page, "/guides/combine");
+    await go(page, "/tools/combine");
     await expect(page.getByText("Pick two or more weapon plans")).toBeVisible();
 
     // One row per final weapon with its plans as pills under the name; the search narrows the
@@ -631,7 +658,7 @@ test.describe("several weapon plans together", () => {
     const pick = page.getByRole("region", { name: "Plans to combine" });
     await expect(
       pick.getByRole("group", { name: "Island King", exact: true }).getByRole("button"),
-    ).toHaveText(["Balanced", "Gilda max"]);
+    ).toContainText(["Balanced", "Gilda max"]);
     await pick.getByRole("searchbox", { name: "Search weapons and plans" }).fill("love");
     await expect(pick.getByRole("group")).toHaveCount(1);
     await pick.getByRole("searchbox", { name: "Search weapons and plans" }).fill("");
@@ -756,7 +783,7 @@ test.describe("several weapon plans together", () => {
     expect(ticks[0].startsWith(`g:${loveAgain.id}:`)).toBe(true);
 
     // Combine plans lists it, to edit from there: it opens with what it was saved with.
-    await go(page, "/guides/combine");
+    await go(page, "/tools/combine");
     await page.getByRole("button", { name: "Edit My two weapons" }).click();
     await expect(page).toHaveURL(/replace=.*buffer=100/);
     await expect(page.getByLabel("Grinding I accept per chapter")).toHaveValue("100");

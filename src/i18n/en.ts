@@ -37,6 +37,8 @@ export const en = {
     "Weapon build planner for Dark Cloud 2 (Dark Chronicle): the best path from any weapon to any other, by least ABS, gilda or steps.",
   "seo.editor":
     "Write or edit your own Dark Cloud 2 (Dark Chronicle) guide step by step, from scratch or from an existing one, with each weapon build's stats and costs worked out for you.",
+  "seo.compare":
+    "Compare Dark Cloud 2 (Dark Chronicle) weapon build plans side by side: the ABS, gilda, side weapons and synth items each takes, chapter by chapter.",
   "seo.combine":
     "Fit several Dark Cloud 2 (Dark Chronicle) weapon plans together, chapter by chapter, with the grinding you accept.",
   "seo.shopping":
@@ -51,12 +53,15 @@ export const en = {
   "seo.planAnytime":
     "Step-by-step {weapon} build guide for Dark Cloud 2 (Dark Chronicle), {how}: from {start} in {n} build-ups, with about {abs} ABS and {gilda} gilda.",
   "seo.plan.balanced": "following the story with what it pays",
-  "seo.plan.gildaMax": "with the least grinding, for a finished game",
+  "seo.plan.gilda-max": "with the least grinding, for a finished game",
+  "seo.plan.junglejim": "following the recipe in JungleJim's Weapon FAQ",
   "seo.planIntro":
     "How to build {weapon}, {character}'s weapon, in Dark Cloud 2 (Dark Chronicle): every level, synth sphere and build-up from {start}, on the route {route}. {kind} Start it to tick it off as you play.",
   "seo.planIntro.balanced": "This plan follows the story, with the ABS and gilda it pays.",
-  "seo.planIntro.gildaMax":
+  "seo.planIntro.gilda-max":
     "This plan takes the least grinding and buys what it can, for a finished game.",
+  "seo.planIntro.junglejim":
+    "This plan follows the recipe in JungleJim's Weapon FAQ, step for step: the classic way to build it, and the baseline the other plans are measured against.",
   "seo.character.max": "Max",
   "seo.character.monica": "Monica",
   "seo.title.chapter": "Chapter {n} walkthrough: {name}",
@@ -65,6 +70,7 @@ export const en = {
   "seo.title.planner": "Weapon build-up planner",
   "seo.title.editor": "Guide editor",
   "seo.title.combine": "Combine weapon build plans",
+  "seo.title.compare": "Compare weapon build plans",
   "seo.title.spheres": "Synth sphere calculator",
   "seo.title.overview": "Progress overview",
   "seo.homeH1": "Dark Cloud 2 (Dark Chronicle) companion",
@@ -82,6 +88,9 @@ export const en = {
   "about.editor.heading": "About the guide editor",
   "about.editor.p1":
     "Write your own Dark Cloud 2 (Dark Chronicle) guide step by step, with sub-steps and checklists of the game's collectables, from scratch or from one of the built-in plans. A guide can hold a weapon build: each step's stats, synth spheres, ABS and gilda are worked out for you, and anything that would not work in the game is pointed out.",
+  "about.compare.heading": "About comparing weapon plans",
+  "about.compare.p1":
+    "Which plan for a Dark Cloud 2 (Dark Chronicle) weapon suits you? This sets any weapon plans side by side, built-in ones and your own: what each takes in ABS, gilda, side weapons and synth items in every chapter, and in all against the first plan.",
   "about.combine.heading": "About combining weapon plans",
   "about.combine.p1":
     "Building Max's and Monica's weapons at the same time? This fits two or more Dark Cloud 2 (Dark Chronicle) weapon plans together chapter by chapter, within the ABS and gilda the story pays and the grinding you accept.",
@@ -150,6 +159,7 @@ export const en = {
   "nav.guide": "Guide",
   "nav.editor": "Guide editor",
   "nav.combine": "Combine plans",
+  "nav.compare": "Compare plans",
   "nav.main": "Main walkthrough",
   "nav.planner": "Planner",
   "nav.weapons": "Weapons",
@@ -663,7 +673,11 @@ export const en = {
   "nav.tools": "Tools",
   "nav.spheres": "Synth sphere calculator",
   "tools.title": "Tools",
-  "tools.intro": "Plan weapon builds, make a shopping list and work out synth spheres.",
+  "tools.intro":
+    "Plan weapon builds, compare and combine plans, write your own guides, make a shopping list and work out synth spheres.",
+  "tools.compare": "Set weapon plans side by side, chapter by chapter",
+  "tools.combine": "Fit several weapon plans into one playthrough",
+  "tools.editor": "Write your own guide, or change a copy of a plan",
   "tools.planner": "Generate an optimal weapon build",
   "tools.spheres": "See what a side weapon's synth sphere passes on",
   "tools.shopping": "Everything to buy for your inventions, Georama and builds, by shop",
@@ -888,6 +902,22 @@ export const en = {
   "combined.intro":
     "Following several weapons at once? Each plan is made as if it had the story's ABS and gilda to itself. Pick the plans to follow together and how much grinding you accept, and see what the story pays for chapter by chapter. Saving makes a copy of each plan with its steps in those chapters.",
   "combined.pick": "Plans to combine",
+  "compare.intro":
+    "Pick two or more weapon plans, built-in or your own, and see them side by side: what each takes in every chapter and in all.",
+  "compare.pick": "Plans to compare",
+  "compare.empty": "Pick at least two plans to compare them.",
+  "compare.baseline":
+    "Totals in brackets are against the first plan. A built-in weapon's JungleJim plan, where it has one, is the classic recipe to measure the others by.",
+  "compare.yours": "Yours",
+  "compare.reference": "reference",
+  "compare.makeReference": "Compare the others with this one",
+  "compare.route": "From → to",
+  "compare.doneBy": "Done by",
+  "compare.errors": "{n} errors",
+  "plan.disagrees":
+    "The calculator finds {n} problems with this plan, marked at the steps: it may not work in the game as written. It is shown as it is written.",
+  "compare.weapon": "Compare",
+  "compare.weaponNamed": "Compare the plans for {weapon}",
   "combined.search": "Search weapons and plans",
   "combined.noMatch": "No weapon or plan matches.",
   "combined.picked": "Picked ({n})",
@@ -1015,9 +1045,13 @@ export const en = {
   "help.plans.balanced.for": "Playing through the story with the weapon",
   "help.plans.balanced.grinding": "Little: about what the story gives, with most of the work late",
   "help.plans.balanced.gilda": "What the story pays",
-  "help.plans.gildaMax.for": "A finished game, when money is no object",
-  "help.plans.gildaMax.grinding": "The least: about a third of Balanced",
-  "help.plans.gildaMax.gilda": "A million or more for most weapons (it buys gems)",
+  "help.plans.gilda-max.for": "A finished game, when money is no object",
+  "help.plans.gilda-max.grinding": "The least: about a third of Balanced",
+  "help.plans.gilda-max.gilda": "A million or more for most weapons (it buys gems)",
+  "help.plans.junglejim.for":
+    "Building it the classic way, from JungleJim's Weapon FAQ (seven weapons), and comparing",
+  "help.plans.junglejim.grinding": "Little for most; a lot for Island King, an old recipe",
+  "help.plans.junglejim.gilda": "Less than Balanced",
   "help.plans.shotTable":
     "The weapon builds on the Guides page: a row per weapon, a column per plan.",
   "help.plans.stepsIntro": "To follow one:",
@@ -1034,7 +1068,7 @@ export const en = {
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
-    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans, under Guides, fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on (Plan at a glance on top sums it up chapter by chapter: each plan and the chapter in all, then each plan and all of them over the game), and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To change a collection later (after ticking steps off, with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold and to a side weapon bought and levelled ahead of its step.",
+    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans, under Tools, fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on (Plan at a glance on top sums it up chapter by chapter: each plan and the chapter in all, then each plan and all of them over the game), and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To change a collection later (after ticking steps off, with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold and to a side weapon bought and levelled ahead of its step.",
   "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",

@@ -612,7 +612,7 @@ and 353,480 gilda), where the whole story pays 189,037. Its high levels on first
 shows it as a step without work.
 
 Each is committed as `data/generated/plans/<guide id>.json`
-(`{ name, spec, guide, solution }`, the solution being the next generation's warm start); the
+(`{ name, variant, guide, solution }`, the solution being the next generation's warm start); the
 guide id is the target plus a hash of its first content and never
 changes. Builds and tests only assemble the files into `src/data/plans.json`; they never re-solve.
 
@@ -636,7 +636,7 @@ next to what the story has paid by then (`plansLoad` in `src/lib/guide/load.ts`,
 club) come to 385% of the story's ABS and 451% of its gilda by chapter 2, 126–163% in chapters
 3–6 and 112% and 144% by chapter 7.
 
-**Combining plans** (Combine plans under Guides, `/guides/combine`; `combinePlans` in
+**Combining plans** (Combine plans under Tools, `/tools/combine`; `combinePlans` in
 `src/lib/guide/combined.ts`) fits two or more weapon plans together, the user's own or built-in
 ones (picked into a list; the same plan may be in it more than once). It is a quick calculation
 over the plans as they are, not a solve. Chapter by chapter, what the story has paid plus the
@@ -807,8 +807,9 @@ pnpm exec tsx scripts/planner/plan-tree.ts island-king/balanced
 pnpm exec tsx scripts/planner/plan-tree.ts --all --summary
 ```
 
-Review regenerated plans in the app before committing them; `src/lib/guide/plans.test.ts` checks
-that every plan is simulator-valid and reaches its goal. When runs are compared with the committed
+Review regenerated plans in the app before committing them; `pnpm plans` only writes a run the
+simulator finds valid and reaching its goal (`plan-score.ts`), and `src/lib/guide/plans.test.ts`
+checks the files' form. When runs are compared with the committed
 plan (`plan-score.ts`), a plan that synths an item outside its item sets (`itemSetsFor`; coins
 excepted, sphere contents included) counts as invalid, so a set that changes replaces the plans
 made with the old one at the next run instead of keeping them on a tie.

@@ -39,7 +39,7 @@ describe("the cli", () => {
     const name = readdirSync(out).find((f) => f.startsWith("island-king-cli-c-"));
     const plan = JSON.parse(readFileSync(join(out, name!), "utf8"));
     expect(plan.guide.id).toMatch(/^island-king-cli-c-[0-9a-f]{6}$/);
-    expect(plan.spec).toBeUndefined();
+    expect(plan.variant).toBeUndefined();
     rmSync(out, { recursive: true });
   }, 300_000);
 

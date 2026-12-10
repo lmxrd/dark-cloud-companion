@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
 import { CombinedSummary } from "@/components/guides/CombinedSummary";
-import { PlusIcon, SearchIcon, UserIcon, XIcon } from "lucide-react";
+import { PlanPicker } from "@/components/guides/PlanPicker";
+import { XIcon } from "lucide-react";
 import { cn } from "cn";
 import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
-import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/base";
 import { chapterById } from "@/lib/data";
-import { buildTarget, PLAN_KINDS, planKind, planVersion, weaponGuides } from "@/lib/guide/builtin";
+import { buildTarget, planVersion, weaponGuides } from "@/lib/guide/builtin";
 import {
   combinedCopies,
   combinePlans,
@@ -39,11 +39,6 @@ const targetName = (g: Guide): string => {
   const id = buildTarget(g);
   return id ? getWeapon(id).name : g.title;
 };
-
-/** The weapon types in the weapon list's order. */
-const TYPE_ORDER = ["wrench", "gun", "club", "sword", "armband"];
-/** Where a built-in plan's kind comes among the kinds. */
-const kindOrder = (g: Guide) => PLAN_KINDS.indexOf(planKind(g.id)!);
 
 /** One chapter of the combined plan: what to do there, plan by plan, and whether to move on. */
 function ChapterBlock({ chapter, isLast }: { chapter: CombinedChapter; isLast: boolean }) {
@@ -159,7 +154,6 @@ export function CombineSection() {
   const [replace] = useQueryText("replace");
   const replaced = profile.guides.find((g) => g.collection?.id === replace)?.collection;
   const [name, setName] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
   // What a chapter leaves over goes to work that would come later: levels of the weapons held,
   // and a side weapon bought and levelled (`?ahead=off` to keep everything with its step).
   const [ahead, setAhead] = useQueryChoice("ahead", ["on", "off"] as const, "on");
@@ -233,33 +227,6 @@ export function CombineSection() {
   const defaultName =
     replaced?.name ?? t("combined.name", { weapons: picked.map(targetName).join(", ") });
 
-  // The plans by the weapon they end in: the user's own first, then the built-in kinds.
-  const rows = useMemo(() => {
-    const byWeapon = new Map<string, { own: Guide[]; builtin: Guide[] }>();
-    const at = (g: Guide) => {
-      const id = buildTarget(g) ?? g.id;
-      if (!byWeapon.has(id)) byWeapon.set(id, { own: [], builtin: [] });
-      return byWeapon.get(id)!;
-    };
-    for (const g of own) at(g).own.push(g);
-    for (const g of builtin) at(g).builtin.push(g);
-    for (const r of byWeapon.values()) r.builtin.sort((a, b) => kindOrder(a) - kindOrder(b));
-    const type = (id: string) => TYPE_ORDER.indexOf(getWeapon(id).type);
-    return [...byWeapon]
-      .map(([id, plans]) => ({ weapon: getWeapon(id), ...plans }))
-      .sort(
-        (a, b) =>
-          type(a.weapon.id) - type(b.weapon.id) || a.weapon.name.localeCompare(b.weapon.name),
-      );
-  }, [own, builtin]);
-  const needle = search.trim().toLowerCase();
-  const shown = rows.filter(
-    (r) =>
-      !needle ||
-      r.weapon.name.toLowerCase().includes(needle) ||
-      [...r.own, ...r.builtin].some((g) => g.title.toLowerCase().includes(needle)),
-  );
-
   const save = () => {
     saveCollection(
       combinedCopies(combined, {
@@ -332,64 +299,7 @@ export function CombineSection() {
         <h2 id="combine-pick" className={heading}>
           {t("combined.pick")}
         </h2>
-        <label className="bg-card focus-within:ring-ring flex h-10 items-center gap-2 rounded-md border-2 px-3 focus-within:ring-2">
-          <SearchIcon className="text-muted-foreground size-4" aria-hidden />
-          <input
-            type="search"
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-            placeholder={t("combined.search")}
-            aria-label={t("combined.search")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
-        <ul className="bg-card divide-border/30 max-h-56 divide-y overflow-y-auto rounded-lg border-2">
-          {shown.length === 0 && (
-            <li className="text-muted-foreground px-3 py-2 text-sm">{t("combined.noMatch")}</li>
-          )}
-          {shown.map(({ weapon, own: mine, builtin: kinds }) => {
-            const Icon = TYPE_ICON[weapon.type];
-            return (
-              <li
-                key={weapon.id}
-                role="group"
-                aria-label={weapon.name}
-                className="flex flex-col gap-1.5 px-3 py-2"
-              >
-                <span className="flex items-center gap-2">
-                  {Icon && <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />}
-                  <span className="truncate text-sm font-semibold">{weapon.name}</span>
-                </span>
-                {/* The weapon's plans as pills under its name: the user's own first, then the built-in kinds. */}
-                <span className="flex flex-wrap gap-1.5 pl-6">
-                  {[...mine, ...kinds].map((g) => {
-                    const kind = planKind(g.id);
-                    const yours = g.kind === "custom";
-                    return (
-                      <button
-                        key={g.id}
-                        type="button"
-                        aria-label={t("combined.add", { title: g.title })}
-                        title={yours ? t("combined.yours", { title: g.title }) : g.title}
-                        onClick={() => add(g)}
-                        className="border-border/40 text-muted-foreground hover:border-border hover:text-foreground flex max-w-full items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-xs font-semibold"
-                      >
-                        {yours ? (
-                          <UserIcon className="size-3 shrink-0" aria-hidden />
-                        ) : (
-                          <PlusIcon className="size-3 shrink-0" aria-hidden />
-                        )}
-                        <span className="truncate">
-                          {!yours && kind ? t(`guides.kind.${kind}` as const) : g.title}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <PlanPicker own={own} builtin={builtin} onPick={add} label={t("combined.pick")} />
       </section>
 
       <section aria-labelledby="combine-picked" className="flex flex-col gap-2">

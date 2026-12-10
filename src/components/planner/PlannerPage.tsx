@@ -5,7 +5,7 @@ import { GeneratorSection } from "./GeneratorSection";
 
 /**
  * The planner: generates a weapon build, opened in the guide editor (under Guides) to be changed by
- * hand. Combining plans is under Guides too (`/guides/combine`).
+ * hand. Combining plans is a tool of its own (`/tools/combine`).
  */
 export function PlannerPage() {
   const t = useTranslations();

@@ -20,7 +20,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { ROOT } from "../../integrations/plans.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig, type PlanSpec } from "./plans-config.ts";
-import { readPlanFiles } from "./plan-files.ts";
+import { planKey, readPlanFiles } from "./plan-files.ts";
 import { layoutsOf, planOne } from "./plan-one.ts";
 import { compareScores, scorePlan, type PlanScore } from "./plan-score.ts";
 import { num } from "../../src/lib/format.ts";
@@ -57,7 +57,7 @@ async function worker(limit: number, id: string, run: number) {
     const { guide, result } = await planOne(
       { ...spec, timeLimitSec: limit },
       limit,
-      cuts?.length ? undefined : readPlanFiles().find((p) => p.spec === id)?.solution,
+      cuts?.length ? undefined : readPlanFiles().find((p) => planKey(p) === id)?.solution,
       cuts,
     );
     const solves = result.solves ?? [];

@@ -670,12 +670,12 @@ describe("saving a combined plan", () => {
     }
     // The link to edit it: its plans, the collection to save over, and what differs from the start.
     expect(editCombinedHref(guides)).toBe(
-      `/guides/combine?plans=${guides.map((g) => g.id).join(",")}&replace=${guides[0].collection!.id}&buffer=50&ahead=off`,
+      `/tools/combine?plans=${guides.map((g) => g.id).join(",")}&replace=${guides[0].collection!.id}&buffer=50&ahead=off`,
     );
     // One saved before the fit was kept opens with the tab's own start.
     const older = guides.map((g) => ({ ...g, collection: { id: "c", name: "Two" } }));
     expect(editCombinedHref(older)).toBe(
-      `/guides/combine?plans=${guides.map((g) => g.id).join(",")}&replace=c`,
+      `/tools/combine?plans=${guides.map((g) => g.id).join(",")}&replace=c`,
     );
     const again = combinedCopies(combinePlans(guides, { buffer: 0.3 }), {
       name: "Two, with less grinding",

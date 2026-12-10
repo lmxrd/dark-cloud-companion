@@ -5,8 +5,8 @@
 import Layout from "@/layouts/Layout.astro";
 import Redirect from "@/components/Redirect.astro";
 import { GuideViewPage } from "@/components/guides/GuideViewPage";
-import { useTranslations } from "@/i18n";
-import { builtinGuideById, weaponGuides } from "@/lib/guide/builtin";
+import { hasMessage, useTranslations } from "@/i18n";
+import { builtinGuideById, variantName, weaponGuides } from "@/lib/guide/builtin";
 import { RETIRED_PLANS } from "@/lib/guide/retired";
 import { planSummary } from "@/lib/guide/seo";
 import { num } from "@/lib/format";
@@ -27,8 +27,13 @@ const { guide, retired } = Astro.props as {
   retired?: boolean;
 };
 const s = planSummary(guide);
-const kind = s?.kind ? t(`guides.kind.${s.kind}` as const) : undefined;
-const how = s?.kind ? t(`seo.plan.${s.kind}` as const) : "";
+const kind = s?.variant ? variantName(t, s.variant) : undefined;
+// What the variant's plans are for, where there is a string for it.
+const said = (prefix: string) => {
+  const key = `${prefix}.${s?.variant}`;
+  return s?.variant && hasMessage(key) ? t(key) : "";
+};
+const how = said("seo.plan");
 const title = s && kind ? t("seo.planTitle", { weapon: s.weapon, kind }) : guide.title;
 const facts = s && {
   weapon: s.weapon,
@@ -49,7 +54,7 @@ const intro =
     character: t(`seo.character.${s.character}` as const),
     start: s.start,
     route: s.weapons.join(" → "),
-    kind: s.kind ? t(`seo.planIntro.${s.kind}` as const) : "",
+    kind: said("seo.planIntro"),
   });
 ---
 

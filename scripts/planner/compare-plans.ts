@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { PLANS_DIR, ROOT } from "../../integrations/plans.ts";
-import type { PlanFile } from "./plan-files.ts";
+import { planKey, type PlanFile } from "./plan-files.ts";
 import { measurePlan, STRENGTH_CHAPTERS, type PlanMeasure } from "./plan-measure.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig } from "./plans-config.ts";
@@ -73,13 +73,14 @@ const row = (label: string, m: PlanMeasure) =>
 const totals = { a: [] as PlanMeasure[], b: [] as PlanMeasure[] };
 let shown = 0;
 for (const [file, plan] of [...newer].sort((x, y) =>
-  (x[1].spec ?? "").localeCompare(y[1].spec ?? ""),
+  (planKey(x[1]) ?? "").localeCompare(planKey(y[1]) ?? ""),
 )) {
-  if (!plan.spec || (keys.length && !keys.includes(plan.spec))) continue;
+  const key = planKey(plan);
+  if (!key || (keys.length && !keys.includes(key))) continue;
   const old = older(file);
   const same = !!old && JSON.stringify(old.guide.steps) === JSON.stringify(plan.guide.steps);
   if (same && !all && !keys.length) continue;
-  const wanted = specs.find((s) => s.id === plan.spec)?.abilities ?? [];
+  const wanted = specs.find((s) => s.id === key)?.abilities ?? [];
   const b = measurePlan(plan.guide, wanted);
   const a = old ? measurePlan(old.guide, wanted) : undefined;
   if (shown++ === 0)
@@ -87,7 +88,7 @@ for (const [file, plan] of [...newer].sort((x, y) =>
       `${" ".repeat(16)}${pad("ABS", 9)}${pad("gilda", 9)}${pad("effort", 8)}${pad("grind", 8)}${pad("farm", 8)}   strength at the end of chapter ${STRENGTH_CHAPTERS.join(", ")}`,
     );
   console.log(
-    `\n${plan.spec}${same ? " (the same steps)" : ""}${b.errors ? ` — ${b.errors} simulator errors` : ""}`,
+    `\n${key}${same ? " (the same steps)" : ""}${b.errors ? ` — ${b.errors} simulator errors` : ""}`,
   );
   if (a) console.log(row(labels[0], a));
   console.log(row(labels[1], b));

@@ -81,7 +81,7 @@ function IconLines({
 }
 
 /** Side weapons a line per weapon type (in the game's order), led by the type's icon. */
-function SideWeapons({ entries }: { entries: [string, number][] }) {
+export function SideWeapons({ entries }: { entries: [string, number][] }) {
   const t = useTranslations();
   const lines = weaponType.options
     .map((type) => ({
@@ -104,7 +104,7 @@ const GROUP_ICON: Record<ItemGroup, LucideIcon> = {
 };
 
 /** Synth items a line per kind (`ITEM_GROUPS`: everyday items, crystals, gems, other, coins). */
-function Items({ entries }: { entries: [string, number][] }) {
+export function Items({ entries }: { entries: [string, number][] }) {
   const t = useTranslations();
   const lines = ITEM_GROUPS.map((group) => ({
     key: group,

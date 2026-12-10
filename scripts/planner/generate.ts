@@ -8,7 +8,7 @@ import { assemblePlans, PLANS_DIR, ROOT } from "../../integrations/plans.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig, type PlanSpec } from "./plans-config.ts";
 import { layoutsOf, planOne } from "./plan-one.ts";
-import { newGuideId, planPath, readPlanFiles, type PlanFile } from "./plan-files.ts";
+import { newGuideId, planKey, planPath, readPlanFiles, type PlanFile } from "./plan-files.ts";
 import { compareScores, scoreAll, scoreText } from "./plan-score.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
 import type { SavedSolution } from "../../src/lib/planner/plan.ts";
@@ -18,7 +18,7 @@ const specs = expandPlans(parsePlansConfig(plansConfig));
 export const planKeys = () => specs.map((s) => s.id);
 const layoutText = (spec: PlanSpec, cuts: number[] | undefined) =>
   !cuts ? "" : cuts.length ? ` cut at ${cuts.map((i) => spec.route![i]).join(", ")}` : " uncut";
-const fileFor = (key: string) => readPlanFiles().find((p) => p.spec === key);
+const fileFor = (key: string) => readPlanFiles().find((p) => planKey(p) === key);
 const write = (file: PlanFile) =>
   writeFileSync(planPath(file.guide.id), JSON.stringify(file, null, 2) + "\n");
 
@@ -173,7 +173,7 @@ export async function generatePlans(options: GenerateOptions = {}) {
       mkdirSync(PLANS_DIR, { recursive: true });
       write({
         name: guide.title,
-        spec: spec.id,
+        variant: spec.id.split("/")[1],
         guide,
         ...(best.solution ? { solution: best.solution } : {}),
       });
@@ -216,7 +216,7 @@ export async function generatePlans(options: GenerateOptions = {}) {
     }
   } else console.log("predefined plans: every configured plan has a file");
 
-  const standalone = readPlanFiles().filter((p) => !p.spec || !specs.some((s) => s.id === p.spec));
+  const standalone = readPlanFiles().filter((p) => !specs.some((s) => s.id === planKey(p)));
   if (standalone.length)
     console.log(
       `standalone guides (kept, not re-solved): ${standalone.map((p) => p.guide.id).join(", ")}`,
