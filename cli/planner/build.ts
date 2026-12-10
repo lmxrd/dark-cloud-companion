@@ -67,6 +67,13 @@ export const ABILITY_SOURCES: Partial<Record<AbilityId, { sphere: string; coin?:
  * (`dueChapters`) ask, never more than the chapter pays.
  */
 export type Rule = "C" | "A";
+/**
+ * The rules the CLI runs by default: C alone. Compared on the seven weapons with JungleJim plans
+ * (2026-12-10, with `rising` and `lookahead`): A 325,875 ABS and C 326,179 in all, as strong by
+ * chapter, but C 20% less earning effort (231.6 against 289.1): A spends nearly all of chapter 2's
+ * pay on every weapon. A stays for `--rule A`.
+ */
+export const DEFAULT_RULES: Rule[] = ["C"];
 export const RULES: Record<Rule, string> = {
   C: "every chapter spends the same share of its ABS pay",
   A: "a floor by chapter, against the final weapon's maximum (capped by the held weapon's)",

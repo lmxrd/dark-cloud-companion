@@ -21,6 +21,7 @@ import {
   LEVELLING_TRIED,
   LEVELLINGS,
   type Levelling,
+  DEFAULT_RULES,
   RULES,
   type BuildResult,
   type Rule,
@@ -126,6 +127,10 @@ export const plans = defineCommand({
       default: PLANS_DIR,
       description: "Where each plan is also written as a standalone plan (the app's plans folder)",
     },
+    rule: {
+      type: "string",
+      description: `The rule for spreading the work (${Object.keys(RULES).join(", ")}; default: ${DEFAULT_RULES.join(", ")})`,
+    },
     uneven: {
       type: "boolean",
       description:
@@ -181,6 +186,8 @@ export const plans = defineCommand({
       );
     stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}\n`);
 
+    if (flags.rule !== undefined && !(flags.rule in RULES))
+      throw new UsageError(`--rule must be one of ${Object.keys(RULES).join(", ")}`);
     if (flags.levelling !== undefined && !LEVELLINGS.includes(flags.levelling as Levelling))
       throw new UsageError(`--levelling must be one of ${LEVELLINGS.join(", ")}`);
     if (flags.spheres !== undefined && !(flags.spheres in SPHERE_MODES))
@@ -206,7 +213,7 @@ export const plans = defineCommand({
     const results: BuildResult[] = [];
     const modes = [(flags.spheres ?? "optimized") as SphereMode];
     for (const spheres of modes)
-      for (const rule of Object.keys(RULES) as Rule[]) {
+      for (const rule of flags.rule ? [flags.rule as Rule] : DEFAULT_RULES) {
         const built = await buildPlan({ ...opts, spheres }, rule);
         results.push(built);
         writeFileSync(
