@@ -243,8 +243,8 @@ export function buildReport(title: string, r: BuildResult): string {
     ...(startLine(r) ? ["", startLine(r)] : []),
     "",
     table(
-      ["Cap", "Finished", "ABS", "Gilda", "Steps", "Simulator"],
-      [[capLabel(r), finishedLabel(r), n(abs), n(gilda), r.steps.length, verdict(r)]],
+      ["Levelling", "Cap", "Finished", "ABS", "Gilda", "Steps", "Simulator"],
+      [[r.levelling, capLabel(r), finishedLabel(r), n(abs), n(gilda), r.steps.length, verdict(r)]],
     ),
     ...(r.errors.length ? ["", ...r.errors.map((e) => `- ${e}`)] : []),
     "",
@@ -299,11 +299,12 @@ export function rulesReport(title: string, results: BuildResult[]): string {
     ...[...new Set(results.map((r) => r.rule))].map((r) => `- **${r}**: ${RULES[r]}.`),
     "",
     table(
-      ["Plan", "Cap", "Finished", "ABS", "Gilda", "Grinding", "Steps", "Simulator"],
+      ["Plan", "Levelling", "Cap", "Finished", "ABS", "Gilda", "Grinding", "Steps", "Simulator"],
       results.map((r) => {
         const t = totals(r);
         return [
           planLabel(r),
+          r.levelling,
           capLabel(r),
           finishedLabel(r),
           n(t.abs),

@@ -73,7 +73,10 @@ describe("builder, rule A", () => {
   it.each<Rule>(["A"])(
     "rule %s builds a valid Island King plan by chapter 7, never spending more than a chapter pays",
     async (rule) => {
-      const r = await buildPlan({ route: ROUTE, wanted: WANTED, spBonus: 1 }, rule);
+      const r = await buildPlan(
+        { route: ROUTE, levelling: "usual" as const, wanted: WANTED, spBonus: 1 },
+        rule,
+      );
       expect(r.errors).toEqual([]);
       expect(r.finished).toBeLessThanOrEqual(7);
       for (let c = 2; c <= 7; c++) {
@@ -88,7 +91,13 @@ describe("builder, rule A", () => {
 describe("builder, from a later start", () => {
   it("starts with a route weapon in a later chapter, spending only what the story pays from then", async () => {
     const r = await buildPlan(
-      { route: ROUTE, wanted: WANTED, spBonus: 1, start: { chapter: 5, weaponId: "rulers-sword" } },
+      {
+        route: ROUTE,
+        levelling: "usual" as const,
+        wanted: WANTED,
+        spBonus: 1,
+        start: { chapter: 5, weaponId: "rulers-sword" },
+      },
       "C",
     );
     expect(r.errors).toEqual([]);
@@ -113,7 +122,13 @@ describe("builder, late starts", () => {
     "from chapter %i with %s finishes in chapter %i",
     async (chapter, weaponId, by) => {
       const r = await buildPlan(
-        { route: ROUTE, wanted: WANTED, spBonus: 1, start: { chapter, weaponId } },
+        {
+          route: ROUTE,
+          levelling: "usual" as const,
+          wanted: WANTED,
+          spBonus: 1,
+          start: { chapter, weaponId },
+        },
         "C",
       );
       expect(r.errors).toEqual([]);
@@ -144,6 +159,7 @@ describe("start weapon as held", () => {
     const r = await buildPlan(
       {
         route: ROUTE,
+        levelling: "usual" as const,
         wanted: WANTED,
         spBonus: 1,
         start: { chapter: 5, weaponId: "sax", level: 5, stats: { at: 60 }, abilities: ["poison"] },
@@ -158,7 +174,13 @@ describe("start weapon as held", () => {
 
 describe("clean side weapons", () => {
   it("uses fewer kinds of side weapon than the optimized plan, still valid and finished", async () => {
-    const opts = { route: ROUTE, wanted: WANTED, spBonus: 0, finishBy: 7 };
+    const opts = {
+      route: ROUTE,
+      levelling: "usual" as const,
+      wanted: WANTED,
+      spBonus: 0,
+      finishBy: 7,
+    };
     const optimized = await buildPlan(opts, "A");
     const clean = await buildPlan({ ...opts, spheres: "clean" }, "A");
     expect(clean.errors).toEqual([]);
@@ -171,7 +193,10 @@ describe("builder, the small solve", () => {
   it.each<Rule>(["C", "A"])(
     "builds a valid Island King plan under rule %s, finished by chapter 7 within the story's pay",
     async (rule) => {
-      const r = await buildPlan({ route: ROUTE, wanted: WANTED, spBonus: 1 }, rule);
+      const r = await buildPlan(
+        { route: ROUTE, levelling: "usual" as const, wanted: WANTED, spBonus: 1 },
+        rule,
+      );
       expect(r.errors).toEqual([]);
       expect(r.finished).toBe(7);
       for (const k of STAT_KEYS) expect(r.state.stats[k]).toBeGreaterThanOrEqual(r.needs.target[k]);
@@ -191,6 +216,7 @@ describe("builder, the small solve, late start", () => {
     const r = await buildPlan(
       {
         route: ROUTE,
+        levelling: "usual" as const,
         wanted: WANTED,
         spBonus: 1,
         start: { chapter: 7, weaponId: "sword-of-zeus" },

@@ -18,8 +18,9 @@ import {
   SPHERE_MODES,
   type SphereMode,
   buildPlan,
-  EXPERIMENTS,
-  type Experiment,
+  LEVELLING_TRIED,
+  LEVELLINGS,
+  type Levelling,
   RULES,
   type BuildResult,
   type Rule,
@@ -125,14 +126,14 @@ export const plans = defineCommand({
       default: PLANS_DIR,
       description: "Where each plan is also written as a standalone plan (the app's plans folder)",
     },
-    rising: {
+    uneven: {
       type: "boolean",
       description:
-        "Each chapter costs at least what the one before did (chapter 6: a little less than 5)",
+        "Let a chapter cost less than the one before (by default none does; chapter 6 a little less than 5)",
     },
-    experiment: {
+    levelling: {
       type: "string",
-      description: `A way of levelling to try (${EXPERIMENTS.join(", ")})`,
+      description: `One way of levelling the weapons on the way (${LEVELLINGS.join(", ")}; default: the best of ${LEVELLING_TRIED.join(", ")})`,
     },
     spheres: {
       type: "string",
@@ -180,8 +181,8 @@ export const plans = defineCommand({
       );
     stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}\n`);
 
-    if (flags.experiment !== undefined && !EXPERIMENTS.includes(flags.experiment as Experiment))
-      throw new UsageError(`--experiment must be one of ${EXPERIMENTS.join(", ")}`);
+    if (flags.levelling !== undefined && !LEVELLINGS.includes(flags.levelling as Levelling))
+      throw new UsageError(`--levelling must be one of ${LEVELLINGS.join(", ")}`);
     if (flags.spheres !== undefined && !(flags.spheres in SPHERE_MODES))
       throw new UsageError(`--spheres must be one of ${Object.keys(SPHERE_MODES).join(", ")}`);
     const finishBy = spec.progression.finishBy ?? 7;
@@ -194,8 +195,8 @@ export const plans = defineCommand({
       spBonus: spec.spBonus,
       finishBy,
       ...(start ? { start } : {}),
-      ...(flags.experiment ? { experiment: flags.experiment as Experiment } : {}),
-      ...(flags.rising ? { rising: true } : {}),
+      ...(flags.levelling ? { levelling: flags.levelling as Levelling } : {}),
+      ...(flags.uneven ? { rising: false } : {}),
     };
     const suffix = start ? `-from-${start.chapter}-${start.weaponId}` : "";
     if (start)
