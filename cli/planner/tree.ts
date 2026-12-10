@@ -1,17 +1,13 @@
-// Prints built-in plans as trees, for reviewing them: chapters, the steps in each, and under each
-// step the side weapons synthed onto the weapon with what they carry.
-//   pnpm exec tsx scripts/planner/plan-tree.ts island-king/balanced [more keys…]
-//   … plan-tree.ts --all            every committed plan
-//   … plan-tree.ts --summary        one line per committed plan instead of the tree
-//   … plan-tree.ts --file <path>    a plan file from anywhere (a run kept aside), not a committed one
+// Built-in plans as trees, for reviewing them (`cli tree`): chapters, the steps in each, and under
+// each step the side weapons synthed onto the weapon with what they carry.
 import { readFileSync } from "node:fs";
-import { deriveBuild } from "../../src/lib/guide/derive.ts";
-import type { Guide } from "../../src/lib/guide/types.ts";
-import { names } from "../../src/lib/gamedata/index.ts";
-import { getWeapon } from "../../src/lib/planner/sources.ts";
-import type { Recipe, SynthUse } from "../../src/lib/planner/types.ts";
-import { planKey, readAllPlanFiles, type PlanFile } from "./plan-files.ts";
-import { num } from "../../src/lib/format.ts";
+import { deriveBuild } from "@/lib/guide/derive";
+import type { Guide } from "@/lib/guide/types";
+import { names } from "@/lib/gamedata";
+import { getWeapon } from "@/lib/planner/sources";
+import type { Recipe, SynthUse } from "@/lib/planner/types";
+import { num } from "@/lib/format";
+import { planKey, readAllPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
 
 type Sphere = Extract<SynthUse, { kind: "sphere" }>;
 const isSphere = (s: SynthUse): s is Sphere => s.kind === "sphere";
@@ -93,17 +89,26 @@ function summary(guide: Guide): string {
   return `${spheres.length} spheres (most in a step ${Math.max(0, ...perStep)}) · ${num(d.total.abs)} ABS · ${num(d.total.gilda)} gilda · finishes ch ${finish}${errors ? ` · ${errors} ERRORS` : ""}`;
 }
 
-const args = process.argv.slice(2);
-const given = args.flatMap((a, i) => (args[i - 1] === "--file" ? [a] : []));
-const keys = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--file");
-const files = given.length
-  ? given.map((path) => JSON.parse(readFileSync(path, "utf8")) as PlanFile)
-  : readAllPlanFiles();
-const chosen =
-  given.length || args.includes("--all") || !keys.length
-    ? files
-    : files.filter((f) => keys.includes(planKey(f) ?? ""));
-for (const f of chosen) {
-  console.log(`${planKey(f) ?? f.guide.id}: ${f.guide.title} — ${summary(f.guide)}`);
-  if (!args.includes("--summary")) console.log(`${tree(f.guide)}\n`);
+export interface TreeOptions {
+  /** The plans to show (`<target>/<variant>`); every committed plan when empty. */
+  keys: readonly string[];
+  /** Plan files from anywhere (a run kept aside) instead of the committed ones. */
+  files?: readonly string[];
+  /** One line per plan instead of the tree. */
+  summary?: boolean;
+}
+
+/** Writes the plans as trees (or a line each) to `out`. */
+export function planTrees(opts: TreeOptions, out: (line: string) => void): void {
+  const files = opts.files?.length
+    ? opts.files.map((path) => JSON.parse(readFileSync(path, "utf8")) as PlanFile)
+    : readAllPlanFiles();
+  const chosen =
+    opts.files?.length || !opts.keys.length
+      ? files
+      : files.filter((f) => opts.keys.includes(planKey(f) ?? ""));
+  for (const f of chosen) {
+    out(`${planKey(f) ?? f.guide.id}: ${f.guide.title} — ${summary(f.guide)}`);
+    if (!opts.summary) out(`${tree(f.guide)}\n`);
+  }
 }

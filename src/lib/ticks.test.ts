@@ -1,7 +1,7 @@
 // A user's progress is stored under tick ids taken from the game data. The ids the app has been
 // released with are kept in data/released-ticks.json; one of them may only disappear when it is
 // listed as renamed (stored ticks then move to the new id) or as retired on purpose. New ids are
-// added to the list with `pnpm ticks:released`.
+// added to the list with `pnpm cli ticks`.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { allTickIds } from "./all-ticks";
@@ -28,7 +28,7 @@ describe("released tick ids", () => {
     // Every push to main is a release: an id that is not listed is not guarded from then on.
     const listed = new Set(released);
     const unlisted = [...now].filter((id) => !listed.has(id));
-    expect(unlisted, "run `pnpm ticks:released` and commit data/released-ticks.json").toEqual([]);
+    expect(unlisted, "run `pnpm cli ticks` and commit data/released-ticks.json").toEqual([]);
   });
 
   test("a rename points at an id that exists, and nothing is renamed that is still there", () => {

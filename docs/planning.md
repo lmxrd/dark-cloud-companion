@@ -176,11 +176,11 @@ The Earliest plans were retired in December 2026 (`src/lib/guide/retired.ts`).
 ### Judging a plan run
 
 A plan that replaces a released one tells everyone following a copy that a newer version exists, so
-replace one only for a clear gain. `pnpm plans:compare` compares the changed plan files with the last
+replace one only for a clear gain. `pnpm cli compare` compares the changed plan files with the last
 commit by ABS, gilda, earning effort, grinding, strength at the end of each chapter and when the
-abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm plans:baseline` sets every plan against
+abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm cli baseline` sets every plan against
 JungleJim's recipe for its weapon. Review the guides in the app (or with
-`pnpm exec tsx scripts/planner/plan-tree.ts <target>/<variant>`) before committing them.
+`pnpm cli tree <target>/<variant>`) before committing them.
 
 What Balanced plans are for comes first in judging them: a fun playthrough, any set of them
 followed together (Combine plans), every weapon maxed by the end of chapter 7. In order: finished

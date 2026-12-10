@@ -1,6 +1,6 @@
 /**
  * Checks on the game-data database that its tables can't enforce themselves: broken links, and rules
- * that span several rows. Used by `pnpm db:check` and by the tests.
+ * that span several rows. Used by `pnpm cli db check` and by the tests.
  */
 import type { DatabaseSync } from "node:sqlite";
 

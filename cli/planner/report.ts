@@ -368,7 +368,7 @@ export interface MeasuredPlan {
 }
 
 /**
- * The plans as guides, measured the way `pnpm plans:compare` measures the committed plans (the
+ * The plans as guides, measured the way `pnpm cli compare` measures the committed plans (the
  * simulator on the guide, not the builder's own count): what they cost, what is beyond the story's
  * pay, when they finish, how strong the weapon is by chapter and when each wanted ability arrives.
  */
@@ -377,7 +377,7 @@ export function measuredReport(plans: MeasuredPlan[], wanted: readonly AbilityId
     "## Measured as guides",
     "",
     "Each plan as a built-in guide (placed on the story, side weapons' items shared out the tidy way),",
-    "measured like `pnpm plans:compare` (`scripts/planner/plan-measure.ts`), beside the plan in the",
+    "measured like `pnpm cli compare` (`scripts/planner/plan-measure.ts`), beside the plan in the",
     "tree. Effort: each step's ABS in floors' worth of its chapter. Grind and farm: the most spent by",
     "the end of a chapter beyond what the story has paid.",
     "",

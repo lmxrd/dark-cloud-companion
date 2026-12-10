@@ -18,6 +18,30 @@ async function run(...args: string[]) {
 }
 
 describe("the cli", () => {
+  it("has every project tool as a command", async () => {
+    const r = await run("--help");
+    for (const c of ["plans", "compare", "combined", "baseline", "tree", "db", "ticks", "icons"])
+      expect(r.out).toContain(c);
+  });
+
+  it("checks the game database", async () => {
+    const r = await run("db", "check");
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toContain("no problems");
+  });
+
+  it("compares a plan with the last commit, and shows it as a tree", async () => {
+    const c = await run("compare", "--all", "grade-zero/balanced");
+    expect(c.code, c.err).toBe(0);
+    expect(c.out).toContain("grade-zero/balanced");
+    const t = await run("tree", "grade-zero/balanced");
+    expect(t.code, t.err).toBe(0);
+    expect(t.out).toContain("Chapter 2");
+    const b = await run("baseline", "grade-zero");
+    expect(b.code, b.err).toBe(0);
+    expect(b.out).toContain("JungleJim");
+  });
+
   it("measures how a folder of Balanced plans combines", async () => {
     const dir = mkdtempSync(join(tmpdir(), "cli-combined-"));
     try {

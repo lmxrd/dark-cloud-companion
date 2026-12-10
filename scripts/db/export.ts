@@ -1,12 +1,12 @@
 /**
  * Exports `drizzle/game.db` into the app's data files in `src/gamedata/` (generated, git-ignored).
  * Run by the `gamedata` Astro integration (dev, build, `astro sync`), by the test setup, and by
- * `pnpm db:export`. The shapes are in `src/lib/gamedata/types.ts`.
+ * `pnpm cli db export`. The shapes are in `src/lib/gamedata/types.ts`.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { join, relative } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import type {
   Chapter,
   ChapterDetail,
@@ -686,7 +686,7 @@ function writeGameData(data: GameData, outDir: string): string[] {
 }
 
 export const DB_PATH = fileURLToPath(new URL("../../drizzle/game.db", import.meta.url));
-const OUT_DIR = fileURLToPath(new URL("../../src/gamedata/", import.meta.url));
+export const OUT_DIR = fileURLToPath(new URL("../../src/gamedata/", import.meta.url));
 
 /** Exports `drizzle/game.db` into `src/gamedata/`. */
 export function exportGameData(dbPath = DB_PATH, outDir = OUT_DIR): string[] {
@@ -696,10 +696,4 @@ export function exportGameData(dbPath = DB_PATH, outDir = OUT_DIR): string[] {
   } finally {
     db.close();
   }
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const written = exportGameData();
-  const bytes = written.reduce((n, p) => n + readFileSync(p).length, 0);
-  console.log(`game data: ${written.length} files, ${Math.round(bytes / 1024)} KB in ${OUT_DIR}`);
 }
