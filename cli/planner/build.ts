@@ -266,6 +266,15 @@ export interface BuildResult {
   grind: { abs: number; gilda: number };
 }
 
+/** A side weapon filled with items: as it is then, their gilda, and how many of each. */
+interface Filled {
+  aux: WeaponState;
+  gilda: number;
+  counts: ReadonlyMap<string, number>;
+}
+/** Fills found so far, by side weapon and what they were filled for (see `fill`). */
+const fills = new WeakMap<SphereOption, Map<string, Filled>>();
+
 /** A sphere the builder can use, with the side weapon as it is spectrumized. */
 interface SphereOption {
   template: Template;
@@ -279,7 +288,18 @@ export interface Catalogue {
   spheres: SphereOption[];
 }
 
-export async function catalogue(spBonus: number, wanted: readonly AbilityId[]): Promise<Catalogue> {
+/** Catalogues made so far, by SP bonus and wanted abilities (the same for every run of a plan). */
+const catalogues = new Map<string, Promise<Catalogue>>();
+
+/** The catalogue for `spBonus` and `wanted`, made once (never changed after). */
+export function catalogue(spBonus: number, wanted: readonly AbilityId[]): Promise<Catalogue> {
+  const key = `${spBonus}|${[...wanted].sort().join()}`;
+  let made = catalogues.get(key);
+  if (!made) catalogues.set(key, (made = makeCatalogue(spBonus, wanted)));
+  return made;
+}
+
+async function makeCatalogue(spBonus: number, wanted: readonly AbilityId[]): Promise<Catalogue> {
   const templates = await progressionTemplates({
     maxChapter: 8,
     spBonus,
@@ -569,9 +589,31 @@ export async function buildWith(
      * The side weapon filled, an SP at a time, with the item that adds most to what the weapon
      * needs (never an item for Attack alone), within the gilda left.
      */
-    const fill = (o: SphereOption, gildaFor: number) => {
-      const side = getWeapon(o.aux.weaponId);
+    const fill = (o: SphereOption, gildaFor: number): Filled => {
       const pool = items().filter((it) => it.name !== ATTACK_ITEM);
+      const want = shortfall() ?? short(floor());
+      const room = STAT_KEYS.map((k) => Math.max(0, caps[at][k] - state.stats[k]));
+      const heldAt = state.stats.at;
+      // The same side weapon filled for the same weapon, from the same items, is filled the same
+      // way: remembered across the plan's runs. Filled with no gilda limit, it is also the fill
+      // under any limit its gilda stays within (each item chosen was affordable when chosen, and
+      // the best of all items is then the best of those affordable).
+      const key = `${pool.map((it) => it.name).join()}|${want ? STAT_KEYS.map((k) => want[k]).join() : "-"}|${room.join()}|${heldAt}`;
+      let known = fills.get(o);
+      if (!known) fills.set(o, (known = new Map()));
+      let free = known.get(key);
+      if (!free) known.set(key, (free = fillWith(o, pool, want, room, heldAt, Infinity)));
+      return free.gilda <= gildaFor ? free : fillWith(o, pool, want, room, heldAt, gildaFor);
+    };
+    const fillWith = (
+      o: SphereOption,
+      pool: ItemDate[],
+      want: Stats | undefined,
+      room: number[],
+      heldAt: number,
+      gildaFor: number,
+    ): Filled => {
+      const side = getWeapon(o.aux.weaponId);
       let aux = o.aux;
       let gilda = 0;
       const counts = new Map<string, number>();
@@ -579,9 +621,6 @@ export async function buildWith(
       // is worth: useful points (as `value` counts them) and, at `FILL_ROOM`, points that survive to
       // the goal; what depends on the weapon alone is worked out once (it doesn't change while a
       // side weapon is filled).
-      const want = shortfall() ?? short(floor());
-      const room = STAT_KEYS.map((k) => Math.max(0, caps[at][k] - state.stats[k]));
-      const heldAt = state.stats.at;
       const worth = (s: WeaponState) => {
         let v = 0;
         let r = 0;
