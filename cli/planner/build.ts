@@ -31,7 +31,7 @@ import {
   synthSourceByName,
 } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
-import { solveLp, type LpRow } from "@/lib/planner/highs";
+import { solveLp, toLp, type LpModel, type LpRow, type LpSolution } from "@/lib/planner/highs";
 import { progressionTemplates } from "@/lib/planner/templates";
 import { logger } from "@/lib/log";
 
@@ -264,6 +264,34 @@ export interface BuildResult {
    * allowed there only when the plan cannot finish otherwise.
    */
   grind: { abs: number; gilda: number };
+}
+
+/** Step models solved so far (the runs of a plan meet the same steps often), by their LP text. */
+const solved = new Map<string, Promise<LpSolution>>();
+let solvedHits = 0;
+
+/**
+ * A step's model solved: with a work limit, not a time limit, so that every machine gets the same
+ * plan (the time limit is only a safety net; a step solves in milliseconds), and a fixed seed. The
+ * same model is solved once (the answer is the same each time).
+ */
+function solveStepModel(model: LpModel, limit: SolveLimit): Promise<LpSolution> {
+  const key = `${limit.nodes ?? SOLVE_LIMIT.nodes}|${limit.iterations ?? SOLVE_LIMIT.iterations}\n${toLp(model)}`;
+  const known = solved.get(key);
+  if (known) {
+    solvedHits++;
+    return known;
+  }
+  if (solved.size >= 50_000) solved.clear();
+  const sol = solveLp(model, {
+    mipGap: 0,
+    maxNodes: limit.nodes ?? SOLVE_LIMIT.nodes,
+    maxIterations: limit.iterations ?? SOLVE_LIMIT.iterations,
+    seed: 0,
+    timeLimitSec: 60,
+  });
+  solved.set(key, sol);
+  return sol;
 }
 
 /** A side weapon filled with items: as it is then, their gilda, and how many of each. */
@@ -1033,17 +1061,9 @@ export async function buildWith(
         rows.push({ name: "gilda", coeffs: gildaRow, max: gildaLeft() });
       if (Number.isFinite(sphereRoom))
         rows.push({ name: "spheres", coeffs: sphereRow, max: sphereRoom });
-      const sol = await solveLp(
+      const sol = await solveStepModel(
         { objective, rows, integers, upper },
-        {
-          mipGap: 0,
-          // A work limit, not a time limit, so that every machine gets the same plan; the time
-          // limit is only a safety net (a step solves in milliseconds).
-          maxNodes: opts.solveLimit?.nodes ?? SOLVE_LIMIT.nodes,
-          maxIterations: opts.solveLimit?.iterations ?? SOLVE_LIMIT.iterations,
-          seed: 0,
-          timeLimitSec: 60,
-        },
+        opts.solveLimit ?? SOLVE_LIMIT,
       );
       if (sol.status !== "optimal" && sol.status !== "timedout") return false;
       const val = (v: string) => Math.round(sol.values.get(v) ?? 0);
@@ -1209,6 +1229,10 @@ export async function buildPlan(opts: BuildOptions): Promise<BuildResult & { nee
     levelling,
     finished: best.finished,
     score: planScore(best, opts.wanted),
+  });
+  log.debug("step models: {distinct} solved, {hits} met again", {
+    distinct: solved.size,
+    hits: solvedHits,
   });
   return best;
 }
