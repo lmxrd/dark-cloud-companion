@@ -60,7 +60,8 @@ cheapest valid plan; a built-in plan takes 20–60 s.
 - **Levelling the weapons on the way** (`lookahead`): a first plan levels each weapon to +4 before
   its build-up; its levels are then moved onto the route's cheapest levels, as JungleJim banks SP on
   the early weapons.
-- **Caps**: weapons on the way to at most +7, the last to +15; a few spheres a step, more in later
+- **Caps**: weapons on the way to at most +7 (`maxLevel`, `--max-level`, a group's `maxLevel` in
+  `plans.config.ts`; `MAX_WAY_LEVEL`), the last with no cap but the game's (+99); a few spheres a step, more in later
   chapters (`sphereCap`), any number in the last chapter of a plan that cannot finish otherwise;
   Power Crystal (Attack alone) on the last weapon only.
 - **Coins** (`coinsFrom`, `LATE_COINS`): an ability's coin costs 1,500 gilda, half of what the

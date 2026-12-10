@@ -117,6 +117,7 @@ function builtinOptions(target: string, variant: Variant, from?: string): PlanWe
       route: from ? route.slice(route.indexOf(from)) : route,
       toChapter: spec.toChapter ?? 7,
       wayUp: true,
+      ...(spec.maxLevel ? { maxLevel: spec.maxLevel } : {}),
     };
   if (from && !route.includes(from))
     throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
@@ -125,6 +126,7 @@ function builtinOptions(target: string, variant: Variant, from?: string): PlanWe
     route: from ? route.slice(route.indexOf(from)) : route,
     toChapter: spec.toChapter ?? 7,
     floor: BALANCED_FLOOR,
+    ...(spec.maxLevel ? { maxLevel: spec.maxLevel } : {}),
   };
 }
 
@@ -216,6 +218,11 @@ export const plans = defineCommand({
       description: `Item sets to buy from: ${ITEM_SETS.join(", ")} (default everyday)`,
     },
     "start-gilda": { type: "string", description: "Gilda held at the start (default 0)" },
+    "max-level": {
+      type: "string",
+      description:
+        "The highest level of a weapon on the way (default 7; the last weapon has no cap)",
+    },
     "way-up": {
       type: "boolean",
       description:
@@ -288,6 +295,9 @@ export const plans = defineCommand({
         ? { startGilda: count("start-gilda", flags["start-gilda"]) }
         : {}),
       ...(flags["way-up"] ? { wayUp: true } : {}),
+      ...(flags["max-level"] !== undefined
+        ? { maxLevel: count("max-level", flags["max-level"]) }
+        : {}),
     };
     let resolved: ResolvedOptions;
     try {

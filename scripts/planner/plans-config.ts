@@ -24,6 +24,8 @@ const groupSchema = z.object({
    * no floor and no durability goal.
    */
   wayUp: z.boolean().optional(),
+  /** The highest level of a weapon on the way (default +7). */
+  maxLevel: z.number().int().min(1).max(99).optional(),
 });
 
 const configSchema = z.object({
@@ -55,6 +57,7 @@ export interface PlanSpec {
   route?: string[];
   toChapter?: number;
   wayUp?: boolean;
+  maxLevel?: number;
 }
 
 export function expandPlans(config: PlansConfig): PlanSpec[] {
@@ -80,6 +83,7 @@ export function expandPlans(config: PlansConfig): PlanSpec[] {
           ...(group.route ? { route: group.route } : {}),
           ...(group.toChapter ? { toChapter: group.toChapter } : {}),
           ...(group.wayUp ? { wayUp: true } : {}),
+          ...(group.maxLevel ? { maxLevel: group.maxLevel } : {}),
         });
       }
     }

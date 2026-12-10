@@ -17,6 +17,7 @@ import {
   canBuildUp,
   freshState,
   levelUp,
+  MAX_LEVEL as GAME_MAX_LEVEL,
   sphereFromWeapon,
   SPECTRUMIZE_KEEP,
   synth,
@@ -116,7 +117,15 @@ const DU_ITEM = { name: "Sticky Clay", gains: {}, du: 2, price: 20, chapter: 2 }
  */
 /** Most points a stat may be short of a build-up's requirement for items to go straight on. */
 const LOOSE_POINTS = 2;
-const LAST_LEVEL_CAP = 15;
+/** The last weapon has no cap of the planner's: the game's highest level. */
+const LAST_LEVEL_CAP = GAME_MAX_LEVEL;
+/**
+ * The last weapon's levels counted on when judging whether SP is short for the route
+ * (`routeScarce`): not a cap, but levels past it cost more than SP elsewhere.
+ */
+const LAST_LEVELS_COUNTED = 15;
+/** The highest level of a weapon on the way, by default (`BuildOptions.maxLevel`). */
+export const MAX_WAY_LEVEL = 7;
 /** Gilda's weight against ABS when it costs nothing (`gildaFree`): only to break ties. */
 const GILDA_FREE = 1e-4;
 
@@ -150,6 +159,8 @@ export interface SolveLimit {
 export const SOLVE_LIMIT: Required<SolveLimit> = { nodes: 10_000, iterations: 1_000_000 };
 
 export interface BuildOptions {
+  /** The highest level of a weapon on the way (default `MAX_WAY_LEVEL`; the last has no cap). */
+  maxLevel?: number;
   /**
    * The way up to the weapon rather than a weapon used through the story (Flamingo, a Spheda club):
    * the plan in one pass in its last chapter, with all the story has paid by then (no share per
@@ -428,7 +439,8 @@ async function buildWith(
   spent[startChapter].gilda += acquireGilda(acquire);
   const steps: Step[] = [];
   const ends: BuildResult["ends"] = [];
-  const targets = opts.levelTargets ?? route.map(() => LEVEL_CAP);
+  const wayCap = opts.maxLevel ?? MAX_WAY_LEVEL;
+  const targets = opts.levelTargets ?? route.map(() => Math.min(LEVEL_CAP, wayCap));
   let finished: number | undefined;
 
   /** The last weapon's durability goal: as asked, by default its maximum (99 on the final weapons). */
@@ -488,7 +500,9 @@ async function buildWith(
         ? Infinity
         : storyTotals.gilda[c] + startGilda - before.gilda - gildaSpent;
     const weapon = () => getWeapon(route[at]);
-    const stdCap = () => (at === last ? LAST_LEVEL_CAP : LEVEL_CAP);
+    const stdCap = () => (at === last ? LAST_LEVEL_CAP : Math.min(LEVEL_CAP, wayCap));
+    /** The highest level of the weapon held. */
+    const topCap = () => (at === last ? LAST_LEVEL_CAP : wayCap);
     /** SP held now is short of the next requirement at an item's 2 points per SP. */
     const spShortNow = () => {
       const s = shortfall();
@@ -496,8 +510,8 @@ async function buildWith(
     };
     const levelCap = (): number => {
       if (at === last) return LAST_LEVEL_CAP;
-      if (opts.levelling !== "lookahead") return LEVEL_CAP;
-      return spShortNow() ? Math.max(LEVEL_CAP, targets[at]) : targets[at];
+      if (opts.levelling !== "lookahead") return Math.min(LEVEL_CAP, wayCap);
+      return Math.min(wayCap, spShortNow() ? Math.max(LEVEL_CAP, targets[at]) : targets[at]);
     };
     // The next build-up's requirement guides the work whether or not its kills are met yet.
     // On the last weapon, the goal.
@@ -571,7 +585,7 @@ async function buildWith(
       let sp = state.sp;
       for (let j = at; j <= last; j++) {
         const w = getWeapon(route[j]);
-        const cap = j === last ? LAST_LEVEL_CAP : LEVEL_CAP;
+        const cap = j === last ? LAST_LEVELS_COUNTED : Math.min(LEVEL_CAP, wayCap);
         sp +=
           Math.max(0, cap - (j === at ? state.level : 0)) *
           (w.spPerLevel + allyBonus(w, opts.spBonus));
@@ -1152,7 +1166,7 @@ async function buildWith(
       const want = risingFloor(spent, c, startChapter);
       for (let guard = 0; guard < 1000 && spent[c].abs < want; guard++) {
         if (await solveStep()) continue;
-        if (!levelOnce(false, LAST_LEVEL_CAP)) break;
+        if (!levelOnce(false, topCap())) break;
       }
     }
     // The floor: the held weapon leaves the chapter with at least `opts.floor` of its own
@@ -1163,7 +1177,7 @@ async function buildWith(
       absLeft = Math.max(absLeft, unspent - spent[c].abs);
       for (let guard = 0; guard < 1000 && short(floor()); guard++) {
         if (await solveStep()) continue;
-        if (!levelOnce(false, LAST_LEVEL_CAP)) break;
+        if (!levelOnce(false, topCap())) break;
       }
       flooring = false;
     }
@@ -1250,7 +1264,7 @@ export async function buildPlan(opts: BuildOptions): Promise<BuildResult & { nee
     return buildPlan({
       ...opts,
       levelling,
-      levelTargets: levelTargets(first, opts.route, opts.spBonus),
+      levelTargets: levelTargets(first, opts.route, opts.spBonus, opts.maxLevel ?? MAX_WAY_LEVEL),
     });
   }
   if (opts.abilitiesFirst !== undefined) return buildOne(opts);
@@ -1375,7 +1389,12 @@ const spPriceAt = (id: string, level: number, spBonus: number) =>
  * `lookahead`: the SP a plan's levels gave, on the cheapest levels of the route instead (each
  * weapon's levels get dearer, so the cheapest next level each time).
  */
-function levelTargets(r: BuildResult, route: string[], spBonus: number): number[] {
+function levelTargets(
+  r: BuildResult,
+  route: string[],
+  spBonus: number,
+  maxLevel: number,
+): number[] {
   const reached = new Map<string, number>();
   for (const s of r.steps)
     reached.set(s.weaponId, Math.max(reached.get(s.weaponId) ?? 0, s.levelTo ?? 0));
@@ -1385,7 +1404,7 @@ function levelTargets(r: BuildResult, route: string[], spBonus: number): number[
     let best = -1;
     for (let j = 0; j < route.length; j++)
       if (
-        out[j] < LAST_LEVEL_CAP &&
+        out[j] < (j === route.length - 1 ? LAST_LEVEL_CAP : maxLevel) &&
         (best < 0 ||
           spPriceAt(route[j], out[j], spBonus) < spPriceAt(route[best], out[best], spBonus))
       )

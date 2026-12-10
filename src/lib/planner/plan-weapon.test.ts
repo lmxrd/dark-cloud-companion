@@ -131,6 +131,27 @@ describe("planWeapon", () => {
     expect(abs(r)).toBeLessThan(abs(await planWeapon(opts)));
   }, 120_000);
 
+  test("keeps the weapons on the way to the highest level asked, +7 by default", async () => {
+    expect(resolveOptions({ target: "grade-zero" }).maxLevel).toBe(7);
+    for (const bad of [0, 100, 2.5])
+      expect(() => resolveOptions({ target: "grade-zero", maxLevel: bad })).toThrow(
+        PlanOptionsError,
+      );
+    const route = GZ.slice(-3);
+    const r = await planWeapon({
+      target: "grade-zero",
+      route,
+      start: { weapon: route[0] },
+      fromChapter: 6,
+      maxLevel: 3,
+      abilities: ["poison"],
+      endStats: { at: 120 },
+    });
+    expect(r.errors).toEqual([]);
+    for (const s of r.steps)
+      if (s.weaponId !== "grade-zero") expect(s.levelTo, s.weaponId).toBeLessThanOrEqual(3);
+  }, 120_000);
+
   test("takes start gilda as a whole number", () => {
     const late = { target: "island-king", start: { weapon: "sword-of-zeus" }, fromChapter: 7 };
     expect(() => resolveOptions({ ...late, startGilda: -1 })).toThrow(PlanOptionsError);

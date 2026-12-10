@@ -7,7 +7,14 @@ import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/sources
 import type { ItemSet } from "@/lib/planner/candidates";
 import { acquireChapter } from "@/lib/planner/types";
 import { logger } from "@/lib/log";
-import { buildPlan, runsPerPlan, type BuildOptions, type BuildResult, type Start } from "./build";
+import {
+  buildPlan,
+  MAX_WAY_LEVEL,
+  runsPerPlan,
+  type BuildOptions,
+  type BuildResult,
+  type Start,
+} from "./build";
 import { killChapter } from "./dates";
 import type { Needs } from "./needs";
 
@@ -78,6 +85,11 @@ export interface PlanWeaponOptions {
   wayUp?: boolean;
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
+  /**
+   * The highest level of a weapon on the way, from 1 to 99 (default +7, `MAX_WAY_LEVEL`); the last
+   * weapon has no cap but the game's.
+   */
+  maxLevel?: number;
   /** The support allies' SP bonus per level (default 1, as in the game). */
   spBonus?: number;
   /** Told how far the planning is: `done` of `total` runs. */
@@ -131,7 +143,12 @@ export function longestChain(
  * Every chain to `target` whose kills are met by `byChapter`, from `from` or from any weapon that
  * can be had by `fromChapter` other than by a build-up: the longest first, then by their ids.
  */
-function allChains(target: string, byChapter: number, from?: string, fromChapter = 2): string[][] {
+export function allChains(
+  target: string,
+  byChapter: number,
+  from?: string,
+  fromChapter = 2,
+): string[][] {
   const starts = from
     ? [from]
     : [...weaponById.keys()].filter((id) => firstHad(id) <= fromChapter).sort();
@@ -183,6 +200,7 @@ export interface ResolvedOptions {
   coinsFrom?: number;
   variant: Variant;
   wayUp?: boolean;
+  maxLevel: number;
   items: ItemSet[];
   startGilda: number;
   spBonus: number;
@@ -290,6 +308,9 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   const coinsFrom = o.coinsFrom;
   if (coinsFrom !== undefined && (!Number.isInteger(coinsFrom) || coinsFrom < 2 || coinsFrom > 8))
     throw new PlanOptionsError(`coinsFrom must be a chapter from 2 to 8 (got ${coinsFrom})`);
+  const maxLevel = o.maxLevel ?? MAX_WAY_LEVEL;
+  if (!Number.isInteger(maxLevel) || maxLevel < 1 || maxLevel > 99)
+    throw new PlanOptionsError(`maxLevel must be a level from 1 to 99 (got ${maxLevel})`);
   if (o.wayUp && gildaMax)
     throw new PlanOptionsError("wayUp is a story plan's: not with Gilda max");
   const items = o.items ?? (gildaMax ? ["crystals", "gems"] : ["everyday"]);
@@ -310,6 +331,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     ...(coinsFrom !== undefined ? { coinsFrom } : {}),
     variant,
     ...(o.wayUp ? { wayUp: true } : {}),
+    maxLevel,
     items,
     startGilda: o.startGilda ?? 0,
     spBonus: o.spBonus ?? 1,
@@ -361,6 +383,7 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     ...(r.items.length !== 1 || r.items[0] !== "everyday" ? { items: r.items } : {}),
     ...(r.variant === "gilda-max" ? { gildaFree: true, grind: true, startChapter: 8 } : {}),
     ...(r.wayUp ? { wayUp: true } : {}),
+    maxLevel: r.maxLevel,
   });
   total = routes.reduce((n, route) => n + runsPerPlan(build(route)), 0);
   let best: PlanWeaponResult | undefined;
