@@ -419,6 +419,21 @@ describe("levelling ahead", () => {
   });
 });
 
+describe("a single plan", () => {
+  test("is fitted to the story on its own, every step once, and what a chapter leaves over is used ahead", () => {
+    let madeAhead = 0;
+    for (const g of weaponGuides.filter((g) => planVariant(g.id) === "balanced")) {
+      const c = combinePlans([g], { buffer: 0.3, levelAhead: true, makeAhead: true });
+      const own = g.steps.filter((s) => s.build || s.buildUp || s.prepare).map((s) => s.id);
+      const placed = order(c, g).filter((id) => own.includes(id));
+      expect(new Set(placed), g.id).toEqual(new Set(own));
+      expect(deriveBuild(fitted(c, g)).errors, g.id).toEqual([]);
+      madeAhead += c.chapters.flatMap((ch) => ch.steps.filter((s) => s.step.prepare)).length;
+    }
+    expect(madeAhead).toBeGreaterThan(0);
+  });
+});
+
 describe("side weapons made ahead", () => {
   const sets = { two: [plan("island-king"), plan("griffon-fork")], five };
   const made = (c: CombinedPlan) =>

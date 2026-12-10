@@ -40,7 +40,7 @@ export const en = {
   "seo.compare":
     "Compare Dark Cloud 2 (Dark Chronicle) weapon build plans side by side: the ABS, gilda, side weapons and synth items each takes, chapter by chapter.",
   "seo.combine":
-    "Fit several Dark Cloud 2 (Dark Chronicle) weapon plans together, chapter by chapter, with the grinding you accept.",
+    "Fit one or more Dark Cloud 2 (Dark Chronicle) weapon plans to the story, chapter by chapter, with the grinding you accept.",
   "seo.shopping":
     "Shopping list for Dark Cloud 2 (Dark Chronicle): add inventions, Georama parts, build steps or items and see what to buy at each shop.",
   "seo.spheres":
@@ -93,7 +93,7 @@ export const en = {
     "Which plan for a Dark Cloud 2 (Dark Chronicle) weapon suits you? This sets any weapon plans side by side, built-in ones and your own: what each takes in ABS, gilda, side weapons and synth items in every chapter, and in all against the first plan.",
   "about.combine.heading": "About combining weapon plans",
   "about.combine.p1":
-    "Building Max's and Monica's weapons at the same time? This fits two or more Dark Cloud 2 (Dark Chronicle) weapon plans together chapter by chapter, within the ABS and gilda the story pays and the grinding you accept.",
+    "Building Max's and Monica's weapons at the same time, or following one plan? This fits one or more Dark Cloud 2 (Dark Chronicle) weapon plans to the story chapter by chapter, within the ABS and gilda the story pays and the grinding you accept, and can use what a chapter leaves over to level ahead and make side weapons ahead of their step.",
   "about.shopping.heading": "About the shopping list",
   "about.shopping.p1":
     "Add the inventions, Georama parts, weapon build steps and items you want in Dark Cloud 2 (Dark Chronicle), and the list shows what to buy at each shop and what has to be found or dropped instead.",
@@ -676,7 +676,7 @@ export const en = {
   "tools.intro":
     "Plan weapon builds, compare and combine plans, write your own guides, make a shopping list and work out synth spheres.",
   "tools.compare": "Set weapon plans side by side, chapter by chapter",
-  "tools.combine": "Fit several weapon plans into one playthrough",
+  "tools.combine": "Fit one or more weapon plans into your playthrough",
   "tools.editor": "Write your own guide, or change a copy of a plan",
   "tools.planner": "Generate an optimal weapon build",
   "tools.spheres": "See what a side weapon's synth sphere passes on",
@@ -900,7 +900,7 @@ export const en = {
   "step.group.recruiting": "Recruiting",
   "step.group.badges": "Monster badges",
   "combined.intro":
-    "Following several weapons at once? Each plan is made as if it had the story's ABS and gilda to itself. Pick the plans to follow together and how much grinding you accept, and see what the story pays for chapter by chapter. Saving makes a copy of each plan with its steps in those chapters.",
+    "Following several weapons at once, or one plan your own way? Each plan is made as if it had the story's ABS and gilda to itself. Pick the plans to follow, one or several, and how much grinding you accept, and see what the story pays for chapter by chapter, with what a chapter leaves over used ahead if you like. Saving makes a copy of each plan with its steps in those chapters.",
   "combined.pick": "Plans to combine",
   "compare.intro":
     "Pick two or more weapon plans, built-in or your own, and see them side by side: what each takes in every chapter and in all.",
@@ -926,7 +926,7 @@ export const en = {
   "combined.add": "Add {title}",
   "combined.remove": "Remove {title}",
   "combined.yours": "Yours: {title}",
-  "combined.empty": "Pick two or more weapon plans to see how they fit together.",
+  "combined.empty": "Pick a weapon plan, or several, to see how they fit the story.",
   "combined.buffer": "Grinding I accept per chapter",
   "combined.bufferHint":
     "How much more than the story pays by a chapter you are willing to grind there. A step that doesn't fit waits, or is split so the weapon still gets somewhere; the last chapter takes whatever is left.",
@@ -1069,7 +1069,7 @@ export const en = {
   "help.plans.p2":
     "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
-    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans, under Tools, fits two or more together: you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on (Plan at a glance on top sums it up chapter by chapter: each plan and the chapter in all, then each plan and all of them over the game), and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To change a collection later (after ticking steps off, with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold and to a side weapon bought and levelled ahead of its step.",
+    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans, under Tools, fits them together (or a single plan to the story, to have what a chapter leaves over used ahead): you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on (Plan at a glance on top sums it up chapter by chapter: each plan and the chapter in all, then each plan and all of them over the game), and save the result as a collection under My guides. A plan you were already following hands its ticks and its place on the dashboard to its copy in the collection. To change a collection later (after ticking steps off, with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold and to a side weapon bought and levelled ahead of its step.",
   "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",

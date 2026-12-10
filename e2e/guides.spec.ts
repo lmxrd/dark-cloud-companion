@@ -651,7 +651,7 @@ test.describe("several weapon plans together", () => {
   }) => {
     const love = builtinPlan("love/balanced");
     await go(page, "/tools/combine");
-    await expect(page.getByText("Pick two or more weapon plans")).toBeVisible();
+    await expect(page.getByText("Pick a weapon plan, or several")).toBeVisible();
 
     // One row per final weapon with its plans as pills under the name; the search narrows the
     // weapons down.

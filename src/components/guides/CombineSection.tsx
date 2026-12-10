@@ -210,7 +210,7 @@ export function CombineSection() {
   const current = chapterById.get(currentId)?.number ?? 1;
   const combined = useMemo(
     () =>
-      picked.length < 2
+      picked.length < 1
         ? { chapters: [], plans: [] }
         : combinePlans(picked, {
             buffer: percent / 100,
@@ -359,7 +359,7 @@ export function CombineSection() {
         </span>
       </label>
 
-      {picked.length < 2 ? (
+      {picked.length < 1 ? (
         <p className="text-muted-foreground rounded-lg border-2 border-dashed p-4 text-sm">
           {t("combined.empty")}
         </p>
