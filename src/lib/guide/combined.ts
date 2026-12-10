@@ -325,24 +325,30 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
     // is placed whole when it fits, as it was when it was that part.
     const whole = costOf(p, s);
     const wholeFits = whole.abs <= absLeft && whole.gilda <= gildaLeft;
-    for (const synths of orders)
-      for (const k of synths.length ? [1, 0] : [0])
-        for (let level = k ? held : held + 1; level <= levelTo; level++) {
-          if (k === synths.length && level === levelTo) {
-            if (wholeFits) return false;
-            break;
-          }
-          const part = tryPart(synths, k, level);
-          if (!part) continue;
-          if (part.fits) {
-            p.origin.set(part.part.id, p.origin.get(s.id) ?? s.id);
-            p.guide = part.guide;
-            p.derived = part.derived;
-            return true;
-          }
-          // A higher level only costs more.
+    // A first side weapon or item in either order before a level alone: a level part first would
+    // leave the coin for later here, while the plan saved with that part and fitted again would
+    // place it.
+    const tries = [
+      ...orders.filter((x) => x.length).map((synths) => ({ synths, k: 1 })),
+      { synths: orders[0], k: 0 },
+    ];
+    for (const { synths, k } of tries)
+      for (let level = k ? held : held + 1; level <= levelTo; level++) {
+        if (k === synths.length && level === levelTo) {
+          if (wholeFits) return false;
           break;
         }
+        const part = tryPart(synths, k, level);
+        if (!part) continue;
+        if (part.fits) {
+          p.origin.set(part.part.id, p.origin.get(s.id) ?? s.id);
+          p.guide = part.guide;
+          p.derived = part.derived;
+          return true;
+        }
+        // A higher level only costs more.
+        break;
+      }
     return false;
   };
 
