@@ -4,7 +4,7 @@
   "guide": {
     "id": "supernova-9556da",
     "title": "Supernova — Balanced",
-    "description": "Balanced · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together; every chapter spends the same share of its ABS pay) · from Classic Gun · done after Lonely Machine (chapter 7) · 52,434 ABS · 51,560 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Classic Gun · done after Lonely Machine (chapter 7) · 52,434 ABS · 51,560 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "classic-gun",

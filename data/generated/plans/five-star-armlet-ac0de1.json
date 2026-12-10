@@ -4,7 +4,7 @@
   "guide": {
     "id": "five-star-armlet-ac0de1",
     "title": "Five-Star Armlet — Balanced",
-    "description": "Balanced · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together; every chapter spends the same share of its ABS pay) · from Magic Brassard · done after Palace Watchdog (chapter 7) · 66,880 ABS · 43,840 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Magic Brassard · done after Palace Watchdog (chapter 7) · 66,880 ABS · 43,840 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "magic-brassard",

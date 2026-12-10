@@ -4,7 +4,7 @@
   "guide": {
     "id": "dark-cloud-fb71d0",
     "title": "Dark Cloud — Gilda max",
-    "description": "Gilda max · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together) · from Choora · done after Mr. Big Shot Shadow (chapter 8) · 10,800 ABS · 1,572,000 gilda",
+    "description": "Gilda max · maxed stats · from Choora · done after Mr. Big Shot Shadow (chapter 8) · 10,800 ABS · 1,572,000 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "choora",

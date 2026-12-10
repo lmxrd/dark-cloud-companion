@@ -4,7 +4,7 @@
   "guide": {
     "id": "dark-cloud-eb26a8",
     "title": "Dark Cloud — Balanced",
-    "description": "Balanced · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together; every chapter spends the same share of its ABS pay) · from Baselard · done after Ancient Wind (chapter 7) · 58,184 ABS · 33,180 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Baselard · done after Ancient Wind (chapter 7) · 58,184 ABS · 33,180 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "baselard",

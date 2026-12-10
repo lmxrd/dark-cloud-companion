@@ -4,7 +4,7 @@
   "guide": {
     "id": "supernova-e5acc4",
     "title": "Supernova — Gilda max",
-    "description": "Gilda max · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together) · from Magic Gun · done after Mr. Big Shot Shadow (chapter 8) · 13,956 ABS · 1,523,980 gilda",
+    "description": "Gilda max · maxed stats · from Magic Gun · done after Mr. Big Shot Shadow (chapter 8) · 13,956 ABS · 1,523,980 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "magic-gun",

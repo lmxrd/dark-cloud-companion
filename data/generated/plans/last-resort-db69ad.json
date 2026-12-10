@@ -4,7 +4,7 @@
   "guide": {
     "id": "last-resort-db69ad",
     "title": "Last Resort — Gilda max",
-    "description": "Gilda max · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together) · from Sexy Panther · done after Mr. Big Shot Shadow (chapter 8) · 11,961 ABS · 822,600 gilda",
+    "description": "Gilda max · maxed stats · from Sexy Panther · done after Mr. Big Shot Shadow (chapter 8) · 11,961 ABS · 822,600 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "sexy-panther",

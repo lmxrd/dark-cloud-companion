@@ -4,7 +4,7 @@
   "guide": {
     "id": "sigma-bazooka-f01a50",
     "title": "Sigma Bazooka — Balanced",
-    "description": "Balanced · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together; every chapter spends the same share of its ABS pay) · from Classic Gun · done after Crush the Undead (chapter 7) · 40,377 ABS · 33,510 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Classic Gun · done after Crush the Undead (chapter 7) · 40,377 ABS · 33,510 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "classic-gun",

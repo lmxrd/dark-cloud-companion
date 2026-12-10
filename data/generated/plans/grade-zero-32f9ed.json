@@ -4,7 +4,7 @@
   "guide": {
     "id": "grade-zero-32f9ed",
     "title": "Grade Zero — Balanced",
-    "description": "Balanced · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together; every chapter spends the same share of its ABS pay) · from Battle Wrench · done after Palace Watchdog (chapter 7) · 29,976 ABS · 30,850 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Battle Wrench · done after Palace Watchdog (chapter 7) · 29,976 ABS · 30,850 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "battle-wrench",

@@ -4,7 +4,7 @@
   "guide": {
     "id": "sigma-bazooka-3a2e5d",
     "title": "Sigma Bazooka — Gilda max",
-    "description": "Gilda max · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together) · from Dark Viper · done after Mr. Big Shot Shadow (chapter 8) · 11,441 ABS · 1,089,830 gilda",
+    "description": "Gilda max · maxed stats · from Dark Viper · done after Mr. Big Shot Shadow (chapter 8) · 11,441 ABS · 1,089,830 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "dark-viper",

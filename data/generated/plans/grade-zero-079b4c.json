@@ -4,7 +4,7 @@
   "guide": {
     "id": "grade-zero-079b4c",
     "title": "Grade Zero — Gilda max",
-    "description": "Gilda max · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together) · from Poison Wrench · done after Mr. Big Shot Shadow (chapter 8) · 9,392 ABS · 1,120,700 gilda",
+    "description": "Gilda max · maxed stats · from Poison Wrench · done after Mr. Big Shot Shadow (chapter 8) · 9,392 ABS · 1,120,700 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "poison-wrench",

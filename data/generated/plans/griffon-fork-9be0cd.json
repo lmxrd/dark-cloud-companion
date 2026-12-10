@@ -4,7 +4,7 @@
   "guide": {
     "id": "griffon-fork-9be0cd",
     "title": "Griffon Fork — Balanced",
-    "description": "Balanced · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together; every chapter spends the same share of its ABS pay) · from Bone Rapier · done after Palace Watchdog (chapter 7) · 31,952 ABS · 33,670 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Bone Rapier · done after Palace Watchdog (chapter 7) · 31,952 ABS · 33,670 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "bone-rapier",

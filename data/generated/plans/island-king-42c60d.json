@@ -4,7 +4,7 @@
   "guide": {
     "id": "island-king-42c60d",
     "title": "Island King — Balanced",
-    "description": "Balanced · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together; every chapter spends the same share of its ABS pay) · from Long Sword · done after Wandering Knight's Soul (chapter 7) · 47,544 ABS · 40,700 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Long Sword · done after Wandering Knight's Soul (chapter 7) · 47,544 ABS · 40,700 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "long-sword",

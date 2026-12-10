@@ -4,7 +4,7 @@
   "guide": {
     "id": "love-eb327c",
     "title": "Love — Gilda max",
-    "description": "Gilda max · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together) · from Crystal Brassard · done after Mr. Big Shot Shadow (chapter 8) · 12,832 ABS · 1,568,080 gilda",
+    "description": "Gilda max · maxed stats · from Crystal Brassard · done after Mr. Big Shot Shadow (chapter 8) · 12,832 ABS · 1,568,080 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "crystal-brassard",

@@ -4,7 +4,7 @@
   "guide": {
     "id": "legend-66488c",
     "title": "LEGEND — Balanced",
-    "description": "Balanced · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together; every chapter spends the same share of its ABS pay) · from Battle Wrench · done after Final Battle (chapter 7) · 47,400 ABS · 50,700 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Battle Wrench · done after Final Battle (chapter 7) · 47,400 ABS · 50,700 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "battle-wrench",
