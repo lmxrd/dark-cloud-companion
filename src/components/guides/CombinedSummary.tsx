@@ -96,8 +96,12 @@ export function CombinedSummary({ combined }: { combined: CombinedPlan }) {
                   <UseBlock as="h4" title={r.label} use={r.use} small />
                 </li>
               ))}
-              <li className="border-t pt-2">
-                <UseBlock as="h4" title={g.total.label} use={g.total.use} strong />
+              <li className="flex flex-wrap items-baseline justify-between gap-x-3 border-t pt-2 text-sm font-semibold">
+                <h4>{g.total.label}</h4>
+                <span className="tabular-nums">
+                  {t("planner.totalAbs", { n: num(g.total.use.abs) })} ·{" "}
+                  {t("planner.totalGilda", { n: num(g.total.use.gilda) })}
+                </span>
               </li>
               <li className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
                 <h4 className="text-muted-foreground">{g.pays.label}</h4>
@@ -145,7 +149,9 @@ export function CombinedSummary({ combined }: { combined: CombinedPlan }) {
                   <th scope="row" className="py-1 pr-3 text-left">
                     {g.total.label}
                   </th>
-                  <Cells use={g.total.use} />
+                  <td className="py-1 pr-3 text-right">{num(g.total.use.abs)}</td>
+                  <td className="py-1 pr-3 text-right">{num(g.total.use.gilda)}</td>
+                  <td colSpan={2} />
                 </tr>
                 <tr className="text-muted-foreground border-t align-top">
                   <th scope="row" className="py-1 pr-3 text-left font-normal">
