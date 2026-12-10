@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { UserIcon, XIcon } from "lucide-react";
+import { ArrowBigUpDashIcon, UserIcon, XIcon } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Items, SideWeapons } from "@/components/guide/PlanSummary";
 import { PlanPicker } from "@/components/guides/PlanPicker";
@@ -8,13 +8,16 @@ import { guidePath, withBase } from "@/lib/base";
 import { chapterById, chapters } from "@/lib/data";
 import { num } from "@/lib/format";
 import { buildTarget, planVariant, variantName, weaponGuides } from "@/lib/guide/builtin";
-import { planUse, type PlanUse, type Use } from "@/lib/guide/summary";
+import { planBuildUps, planUse, type BuildUp, type PlanUse, type Use } from "@/lib/guide/summary";
 import type { Guide } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { getWeapon } from "@/lib/planner/sources";
+import { Ref } from "@/components/db/kit";
+import { dbHref } from "@/lib/db/routes";
 import { useProfile } from "@/lib/useAppStore";
 import { useQueryText } from "@/lib/url";
 
+const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{getWeapon(id).name}</Ref>;
 const heading = "font-heading text-base font-extrabold tracking-tight";
 /** Chapters in the story's order (a plan's steps without a chapter last). */
 const CHAPTER_ORDER = chapters.map((c) => c.id);
@@ -38,6 +41,7 @@ interface Compared {
   guide: Guide;
   use: PlanUse;
   errors: number;
+  buildUps: BuildUp[];
   /** The chapter of the plan's last step with one. */
   doneBy?: string;
 }
@@ -75,14 +79,20 @@ function CompareSection() {
           guide,
           use: planUse(guide, d),
           errors: d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0),
+          buildUps: planBuildUps(guide),
           doneBy: guide.steps.findLast((s) => s.chapterId)?.chapterId,
         };
       }),
     [picked],
   );
-  // Every chapter any of the plans does something in, in the story's order.
+  // Every chapter any of the plans does something in (a build-up included), in the story's order.
   const chapterIds = [
-    ...new Set(compared.flatMap((c) => c.use.chapters.map((u) => u.chapter))),
+    ...new Set(
+      compared.flatMap((c) => [
+        ...c.use.chapters.map((u) => u.chapter),
+        ...c.buildUps.map((b) => b.chapter),
+      ]),
+    ),
   ].sort((a, b) => chapterRank(a) - chapterRank(b));
   const chapterName = (id: string | undefined) => {
     const c = id ? chapterById.get(id) : undefined;
@@ -119,20 +129,33 @@ function CompareSection() {
       ))}
     </tr>
   );
-  /** ABS and gilda, then what is made and synthed. */
-  const costCell = (use: Use | undefined, total?: boolean) =>
-    !use ? (
+  /** ABS and gilda, the build-ups, then what is made and synthed. */
+  const costCell = (use: Use | undefined, buildUps: BuildUp[] = [], total?: boolean) =>
+    !use && !buildUps.length ? (
       <span className="text-muted-foreground">–</span>
     ) : (
       <div className="flex flex-col gap-1 font-normal">
-        <span className={total ? "font-semibold" : undefined}>
-          {t("planner.totalAbs", { n: num(use.abs) })}
-          {total && <Share n={use.abs} of={base?.abs} />} ·{" "}
-          {t("planner.totalGilda", { n: num(use.gilda) })}
-          {total && <Share n={use.gilda} of={base?.gilda} />}
-        </span>
-        <SideWeapons entries={use.sideWeapons} />
-        <Items entries={use.items} />
+        {use && (
+          <span className={total ? "font-semibold" : undefined}>
+            {t("planner.totalAbs", { n: num(use.abs) })}
+            {total && <Share n={use.abs} of={base?.abs} />} ·{" "}
+            {t("planner.totalGilda", { n: num(use.gilda) })}
+            {total && <Share n={use.gilda} of={base?.gilda} />}
+          </span>
+        )}
+        {buildUps.map((b) => (
+          <span key={b.to} className="flex items-start gap-1.5 font-semibold">
+            <ArrowBigUpDashIcon
+              className="text-muted-foreground mt-0.5 size-4 shrink-0"
+              aria-label={t("compare.buildUp")}
+            />
+            <span>
+              {weaponLink(b.from)} → {weaponLink(b.to)}
+            </span>
+          </span>
+        ))}
+        {use && <SideWeapons entries={use.sideWeapons} />}
+        {use && <Items entries={use.items} />}
       </div>
     );
 
@@ -236,10 +259,18 @@ function CompareSection() {
                 ))}
                 {chapterIds.map((id) =>
                   row(`ch-${id ?? "anytime"}`, chapterName(id), (c) =>
-                    costCell(c.use.chapters.find((u) => u.chapter === id)),
+                    costCell(
+                      c.use.chapters.find((u) => u.chapter === id),
+                      c.buildUps.filter((b) => b.chapter === id),
+                    ),
                   ),
                 )}
-                {row("total", t("plan.summary.total"), (c) => costCell(c.use.total, true), true)}
+                {row(
+                  "total",
+                  t("plan.summary.total"),
+                  (c) => costCell(c.use.total, [], true),
+                  true,
+                )}
               </tbody>
             </table>
           </div>

@@ -912,6 +912,7 @@ export const en = {
   "compare.reference": "reference",
   "compare.makeReference": "Compare the others with this one",
   "compare.route": "From → to",
+  "compare.buildUp": "Build-up",
   "compare.doneBy": "Done by",
   "compare.errors": "{n} errors",
   "plan.disagrees":

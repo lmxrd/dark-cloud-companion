@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { acquireGilda } from "@/lib/planner/types";
 import { stepItems } from "./buildItems";
-import { planVariant, weaponGuides } from "./builtin";
+import { buildTarget, planVariant, weaponGuides } from "./builtin";
 import { deriveBuild } from "./derive";
-import { combinedUse, planUse, type Use } from "./summary";
+import { combinedUse, planBuildUps, planUse, type Use } from "./summary";
 import { combinePlans } from "./combined";
 import { itemGroup } from "@/lib/planner/candidates";
 
@@ -41,6 +41,19 @@ describe("planUse", () => {
       0,
     );
     expect(sideCount).toBe(made);
+  });
+});
+
+describe("planBuildUps", () => {
+  it("chains every plan from its start weapon to its target, each build-up in a chapter", () => {
+    for (const g of weaponGuides.filter((g) => planVariant(g.id))) {
+      const ups = planBuildUps(g);
+      expect(ups.length, g.id).toBeGreaterThan(0);
+      expect(ups[0].from, g.id).toBe(g.build!.weaponId);
+      expect(ups.at(-1)!.to, g.id).toBe(buildTarget(g));
+      ups.slice(1).forEach((u, i) => expect(u.from, g.id).toBe(ups[i].to));
+      for (const u of ups) expect(u.chapter, `${g.id} ${u.to}`).toBeDefined();
+    }
   });
 });
 

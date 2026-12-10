@@ -122,3 +122,29 @@ export function combinedUse(combined: CombinedPlan): CombinedUse {
     total: total.use(),
   };
 }
+
+/** A build-up in a plan: from the weapon held into the next, in the chapter of its step. */
+export interface BuildUp {
+  from: string;
+  to: string;
+  chapter?: string;
+}
+
+/**
+ * A weapon plan's build-ups in order: a `buildUp` step, or a work step on another weapon than the
+ * one held (as older guides write a build-up).
+ */
+export function planBuildUps(guide: Guide): BuildUp[] {
+  let held = guide.build?.weaponId;
+  const out: BuildUp[] = [];
+  for (const s of guide.steps) {
+    const next = s.buildUp?.weaponId ?? s.build?.weaponId;
+    if (!next || !held || next === held) {
+      held ??= next;
+      continue;
+    }
+    out.push({ from: held, to: next, chapter: s.chapterId });
+    held = next;
+  }
+  return out;
+}
