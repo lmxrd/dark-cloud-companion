@@ -4,7 +4,7 @@
   "guide": {
     "id": "dark-cloud-eb26a8",
     "title": "Dark Cloud — Balanced",
-    "description": "Balanced · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Baselard) · done after Ancient Wind (chapter 7) · 342 ABS to grind",
+    "description": "Balanced · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together; every chapter spends the same share of its ABS pay) · from Baselard · done after Ancient Wind (chapter 7) · 58,184 ABS · 33,180 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "baselard",
@@ -34,49 +34,20 @@
     },
     "steps": [
       {
-        "id": "baselard+4",
+        "id": "baselard+2",
         "title": "Baselard",
-        "notes": "Grind about 342 ABS more than the story gives by this point.",
+        "notes": "Farm about 216 gilda more than the story pays by this point.",
         "chapterId": "2",
         "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "baselard",
-          "levelTo": 4,
+          "levelTo": 2,
           "synths": [
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
-                },
-                "stages": [
-                  {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 9
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 7
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 5
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Indestructible Coin",
+              "count": 1
             },
             {
               "kind": "sphere",
@@ -94,53 +65,18 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 1
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 200,
-                  "chapter": 2
-                },
-                "stages": [
-                  {
-                    "weaponId": "magic-brassard",
-                    "levelTo": 4,
-                    "synths": [
-                      {
-                        "kind": "item",
                         "name": "Bundle of Hay",
-                        "count": 9
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "bandit-brassard",
-                    "levelTo": 5,
-                    "synths": [
+                        "count": 8
+                      },
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 15
+                        "name": "Unknown Bone",
+                        "count": 8
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 5
                       }
                     ]
                   }
@@ -164,14 +100,86 @@
       {
         "id": "broad-sword+4",
         "title": "Broad Sword",
-        "notes": "",
-        "chapterId": "3",
-        "sectionId": "earth-shaking-demon",
+        "notes": "Grind about 314 ABS more than the story gives by this point. Farm about 400 gilda more than the story pays by this point.",
+        "chapterId": "2",
+        "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "broad-sword",
           "levelTo": 4,
           "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Jurak Arms",
+                  "price": 250,
+                  "chapter": 2
+                },
+                "stages": [
+                  {
+                    "weaponId": "long-sword",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 7
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 4
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "broad-sword+9",
+        "title": "Broad Sword",
+        "notes": "",
+        "chapterId": "3",
+        "sectionId": "cursed-mask",
+        "entries": [],
+        "build": {
+          "weaponId": "broad-sword",
+          "levelTo": 9,
+          "synths": [
+            {
+              "kind": "item",
+              "name": "Dark Coin",
+              "count": 1
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Milane's Weapon Shop",
+                  "price": 500,
+                  "chapter": 3
+                },
+                "stages": [
+                  {
+                    "weaponId": "kuberas-hand",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Antidote Drink",
+                        "count": 21
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
             {
               "kind": "sphere",
               "recipe": {
@@ -194,32 +202,27 @@
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 9
+                        "count": 2
                       },
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 4
+                        "count": 9
                       },
                       {
                         "kind": "item",
                         "name": "Gunpowder",
-                        "count": 3
+                        "count": 8
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
+                        "count": 9
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Bundle of Hay",
+                        "count": 5
                       }
                     ]
                   }
@@ -234,7 +237,7 @@
         "title": "Broad Sword → Kitchen Knife",
         "notes": "",
         "chapterId": "3",
-        "sectionId": "earth-shaking-demon",
+        "sectionId": "cursed-mask",
         "entries": [],
         "buildUp": {
           "weaponId": "kitchen-knife"
@@ -244,56 +247,40 @@
         "id": "kitchen-knife+0",
         "title": "Kitchen Knife",
         "notes": "",
-        "chapterId": "4",
-        "sectionId": "arriving-in-veniccio",
+        "chapterId": "3",
+        "sectionId": "lighthouse-on-the-cape-dual-boss-battle",
         "entries": [],
         "build": {
           "weaponId": "kitchen-knife",
           "levelTo": 0,
           "synths": [
             {
-              "kind": "item",
-              "name": "Dark Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Indestructible Coin",
-              "count": 1
-            },
-            {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 440,
-                  "chapter": 4
+                  "kind": "invent",
+                  "chapter": 3,
+                  "gilda": 1510
                 },
                 "stages": [
                   {
-                    "weaponId": "kitchen-knife",
+                    "weaponId": "magic-gun",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 9
+                        "name": "Scrap of Metal",
+                        "count": 17
                       },
                       {
                         "kind": "item",
-                        "name": "Glass Material",
-                        "count": 8
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 8
+                        "name": "Gunpowder",
+                        "count": 5
                       },
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 2
+                        "count": 5
                       }
                     ]
                   }
@@ -304,45 +291,16 @@
         }
       },
       {
-        "id": "kitchen-knife+4",
+        "id": "kitchen-knife+10",
         "title": "Kitchen Knife",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "puppet-shingala",
+        "sectionId": "tons-of-fish",
         "entries": [],
         "build": {
           "weaponId": "kitchen-knife",
-          "levelTo": 4,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 4,
-                  "gilda": 840
-                },
-                "stages": [
-                  {
-                    "weaponId": "dark-viper",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 26
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 1
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
+          "levelTo": 10,
+          "synths": []
         }
       },
       {
@@ -350,10 +308,71 @@
         "title": "Kitchen Knife → Serpent Slicer",
         "notes": "",
         "chapterId": "4",
-        "sectionId": "puppet-shingala",
+        "sectionId": "tons-of-fish",
         "entries": [],
         "buildUp": {
           "weaponId": "serpent-slicer"
+        }
+      },
+      {
+        "id": "serpent-slicer+0-2",
+        "title": "Serpent Slicer",
+        "notes": "",
+        "chapterId": "4",
+        "sectionId": "tons-of-fish",
+        "entries": [],
+        "build": {
+          "weaponId": "serpent-slicer",
+          "levelTo": 0,
+          "synths": [
+            {
+              "kind": "item",
+              "name": "Scrap of Metal",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "serpent-slicer+0-3",
+        "title": "Serpent Slicer",
+        "notes": "",
+        "chapterId": "4",
+        "sectionId": "bat-den",
+        "entries": [],
+        "build": {
+          "weaponId": "serpent-slicer",
+          "levelTo": 0,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 4,
+                  "gilda": 2550
+                },
+                "stages": [
+                  {
+                    "weaponId": "wild-cat",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
+                        "count": 13
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Unknown Bone",
+                        "count": 14
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       {
@@ -371,51 +390,19 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 200,
-                  "chapter": 1
+                  "kind": "invent",
+                  "chapter": 4,
+                  "gilda": 840
                 },
                 "stages": [
                   {
-                    "weaponId": "battle-wrench",
-                    "levelTo": 4,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 3
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "drill-wrench",
+                    "weaponId": "dark-viper",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 14
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 16
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 1
+                        "name": "Scrap of Metal",
+                        "count": 27
                       }
                     ]
                   }
@@ -426,7 +413,7 @@
         }
       },
       {
-        "id": "serpent-slicer+0-2",
+        "id": "serpent-slicer+7",
         "title": "Serpent Slicer",
         "notes": "",
         "chapterId": "5",
@@ -434,6 +421,30 @@
         "entries": [],
         "build": {
           "weaponId": "serpent-slicer",
+          "levelTo": 7,
+          "synths": []
+        }
+      },
+      {
+        "id": "to-tsukikage",
+        "title": "Serpent Slicer → Tsukikage",
+        "notes": "",
+        "chapterId": "5",
+        "sectionId": "rebuilding-heim-rada",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "tsukikage"
+        }
+      },
+      {
+        "id": "tsukikage+0",
+        "title": "Tsukikage",
+        "notes": "",
+        "chapterId": "5",
+        "sectionId": "rebuilding-heim-rada",
+        "entries": [],
+        "build": {
+          "weaponId": "tsukikage",
           "levelTo": 0,
           "synths": [
             {
@@ -441,66 +452,58 @@
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 900,
+                  "shop": "Julia's Ringware",
+                  "price": 860,
                   "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "platinum-brassard",
+                    "weaponId": "pocklekul",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
+                        "name": "Sturdy Cloth",
+                        "count": 16
+                      },
+                      {
+                        "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 22
+                        "count": 6
                       }
                     ]
                   }
                 ]
               }
-            }
-          ]
-        }
-      },
-      {
-        "id": "serpent-slicer+0-3",
-        "title": "Serpent Slicer",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "burning-undead",
-        "entries": [],
-        "build": {
-          "weaponId": "serpent-slicer",
-          "levelTo": 0,
-          "synths": [
+            },
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
+                  "kind": "shop",
+                  "shop": "Jurak Arms",
+                  "price": 880,
+                  "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "digi-hammer",
+                    "weaponId": "antique-sword",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 23
-                      },
-                      {
-                        "kind": "item",
                         "name": "Glass Material",
-                        "count": 3
+                        "count": 10
                       },
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 1
+                        "name": "Gunpowder",
+                        "count": 10
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 7
                       }
                     ]
                   }
@@ -511,14 +514,14 @@
         }
       },
       {
-        "id": "serpent-slicer+4",
-        "title": "Serpent Slicer",
+        "id": "tsukikage+4",
+        "title": "Tsukikage",
         "notes": "",
         "chapterId": "5",
         "sectionId": "end-of-chapter-5",
         "entries": [],
         "build": {
-          "weaponId": "serpent-slicer",
+          "weaponId": "tsukikage",
           "levelTo": 4,
           "synths": [
             {
@@ -537,12 +540,7 @@
                       {
                         "kind": "item",
                         "name": "Sturdy Cloth",
-                        "count": 17
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 10
+                        "count": 27
                       }
                     ]
                   }
@@ -553,66 +551,7 @@
         }
       },
       {
-        "id": "to-tsukikage",
-        "title": "Serpent Slicer → Tsukikage",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "end-of-chapter-5",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "tsukikage"
-        }
-      },
-      {
-        "id": "tsukikage+0",
-        "title": "Tsukikage",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "end-of-chapter-5",
-        "entries": [],
-        "build": {
-          "weaponId": "tsukikage",
-          "levelTo": 0,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "antique-sword",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 21
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "tsukikage+4",
+        "id": "tsukikage+6",
         "title": "Tsukikage",
         "notes": "",
         "chapterId": "6",
@@ -620,7 +559,7 @@
         "entries": [],
         "build": {
           "weaponId": "tsukikage",
-          "levelTo": 4,
+          "levelTo": 6,
           "synths": []
         }
       },
@@ -636,7 +575,7 @@
         }
       },
       {
-        "id": "ama-no-murakumo+0",
+        "id": "ama-no-murakumo+7",
         "title": "Ama no Murakumo",
         "notes": "",
         "chapterId": "6",
@@ -644,8 +583,112 @@
         "entries": [],
         "build": {
           "weaponId": "ama-no-murakumo",
-          "levelTo": 0,
+          "levelTo": 7,
           "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 800
+                },
+                "stages": [
+                  {
+                    "weaponId": "heavy-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Bundle of Hay",
+                        "count": 9
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 10
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 18
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-dark-cloud",
+        "title": "Ama no Murakumo → Dark Cloud",
+        "notes": "",
+        "chapterId": "7",
+        "sectionId": "ancient-wind",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "dark-cloud"
+        }
+      },
+      {
+        "id": "dark-cloud+9",
+        "title": "Dark Cloud",
+        "notes": "",
+        "chapterId": "7",
+        "sectionId": "ancient-wind",
+        "entries": [],
+        "build": {
+          "weaponId": "dark-cloud",
+          "levelTo": 9,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 800
+                },
+                "stages": [
+                  {
+                    "weaponId": "heavy-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 37
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 800
+                },
+                "stages": [
+                  {
+                    "weaponId": "heavy-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 37
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
             {
               "kind": "sphere",
               "recipe": {
@@ -662,250 +705,36 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Glass Material",
-                        "count": 12
-                      },
+                        "name": "Scrap of Metal",
+                        "count": 27
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Gerald's Guns",
+                  "price": 900,
+                  "chapter": 5
+                },
+                "stages": [
+                  {
+                    "weaponId": "wild-cat",
+                    "levelTo": 5,
+                    "synths": [
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 4
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "ama-no-murakumo+4",
-        "title": "Ama no Murakumo",
-        "notes": "",
-        "chapterId": "7",
-        "sectionId": "the-moon-flower-palace",
-        "entries": [],
-        "build": {
-          "weaponId": "ama-no-murakumo",
-          "levelTo": 4,
-          "synths": []
-        }
-      },
-      {
-        "id": "to-dark-cloud",
-        "title": "Ama no Murakumo → Dark Cloud",
-        "notes": "",
-        "chapterId": "7",
-        "sectionId": "ancient-wind",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "dark-cloud"
-        }
-      },
-      {
-        "id": "dark-cloud+0",
-        "title": "Dark Cloud",
-        "notes": "",
-        "chapterId": "7",
-        "sectionId": "ancient-wind",
-        "entries": [],
-        "build": {
-          "weaponId": "dark-cloud",
-          "levelTo": 0,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Bundle of Hay",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Unknown Bone",
-              "count": 1
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "heavy-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 37
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "heavy-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 37
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 700
-                },
-                "stages": [
-                  {
-                    "weaponId": "poison-wrench",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
                         "count": 25
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "antique-sword",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "choora",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "choora",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 15
                       },
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 9
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 3
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "choora",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 14
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 11
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
+                        "name": "Gunpowder",
                         "count": 2
                       }
                     ]
@@ -918,29 +747,64 @@
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 960,
+                  "shop": "Gerald's Guns",
+                  "price": 900,
                   "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "choora",
+                    "weaponId": "wild-cat",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 16
+                        "name": "Gunpowder",
+                        "count": 25
                       },
                       {
                         "kind": "item",
-                        "name": "Rolling Log",
-                        "count": 11
+                        "name": "Bundle of Hay",
+                        "count": 2
                       }
                     ]
                   }
                 ]
               }
+            },
+            {
+              "kind": "item",
+              "name": "Gunpowder",
+              "count": 19
+            },
+            {
+              "kind": "item",
+              "name": "Antidote Drink",
+              "count": 36
+            },
+            {
+              "kind": "item",
+              "name": "Bundle of Hay",
+              "count": 21
+            },
+            {
+              "kind": "item",
+              "name": "Unknown Bone",
+              "count": 9
+            },
+            {
+              "kind": "item",
+              "name": "Sturdy Cloth",
+              "count": 100
+            },
+            {
+              "kind": "item",
+              "name": "Power Crystal",
+              "count": 3
+            },
+            {
+              "kind": "item",
+              "name": "Scrap of Metal",
+              "count": 1
             }
           ]
         }
