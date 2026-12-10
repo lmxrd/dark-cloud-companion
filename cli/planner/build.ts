@@ -22,7 +22,7 @@ import {
   synth,
   type WeaponState,
 } from "@/lib/weapons/mechanics";
-import { simulatePlan, simulateRecipe, unfilled } from "@/lib/planner/simulate";
+import { simulatePlan, simulateRecipe } from "@/lib/planner/simulate";
 import {
   acquisitionOptions,
   allyBonus,
@@ -38,7 +38,6 @@ import {
   acquireChapter,
   acquireGilda,
   type Acquire,
-  type Recipe,
   type Stage,
   type SynthUse,
 } from "@/lib/planner/types";
@@ -230,17 +229,6 @@ export interface BuildOptions {
   rising?: boolean;
   /** `lookahead`: the level each route weapon is taken to (from `levelTargets`). */
   levelTargets?: number[];
-  /**
-   * The spheres a first plan used (`BuildResult.sphereUses`): with `rising`, what a chapter would
-   * leave under its floor first makes the side weapons of the ones used in later chapters, to be
-   * filled and synthed then (`prepares`). Making side weapons ahead is the app's to suggest (Combine
-   * plans), not part of a plan: only with `makeAhead`.
-   */
-  prepareAhead?: SphereUse[];
-  /** `buildPlan`: each plan built a second time with `prepareAhead`, the better kept. */
-  makeAhead?: boolean;
-  /** `buildPlan` only: no second plan with `prepareAhead`. */
-  noPrepare?: boolean;
   /** By default `optimized`. */
   spheres?: SphereMode;
   /**
@@ -320,12 +308,6 @@ export interface BuildResult {
   rule: Rule;
   /** The way of levelling the plan was built with. */
   levelling: Levelling;
-  /** Every sphere synthed, by chapter. */
-  sphereUses: SphereUse[];
-  /** Side weapons made ahead in a chapter for a sphere synthed later (each one used). */
-  prepares: Prepared[];
-  /** Side weapons made ahead and never used (their ABS spent for nothing). */
-  unusedPrepares: number;
   /** Built with each chapter costing at least the one before (`BuildOptions.rising`). */
   rising: boolean;
   spheres: SphereMode;
@@ -435,17 +417,6 @@ const paidBefore = (chapter: number) =>
     ? { abs: 0, gilda: 0 }
     : { abs: storyTotals.abs[chapter - 1], gilda: storyTotals.gilda[chapter - 1] };
 
-/** A sphere from the builder's catalogue (`Catalogue.spheres` index) in a chapter. */
-export interface SphereUse {
-  chapter: number;
-  option: number;
-}
-
-/** A side weapon made ahead in `chapter`: its recipe as made, without what its last stage takes. */
-export interface Prepared extends SphereUse {
-  recipe: Recipe;
-}
-
 interface Pick {
   use: SynthUse;
   sp: number;
@@ -459,10 +430,6 @@ interface Pick {
   /** A sphere's side weapon. */
   weaponId?: string;
   label: string;
-  /** A sphere's catalogue index. */
-  option?: number;
-  /** A sphere whose side weapon was made in an earlier chapter (`prepares`). */
-  prepared?: boolean;
 }
 
 /**
@@ -506,13 +473,6 @@ export async function buildWith(
   const spent = Array.from({ length: 9 }, () => ({ abs: 0, gilda: 0 }));
   spent[startChapter].gilda += acquireGilda(acquire);
   const steps: Step[] = [];
-  const optionOf = new Map(cat.spheres.map((o, i) => [o, i]));
-  /** Side weapons made ahead (by catalogue index) and not used yet. */
-  const pool = new Map<number, number>();
-  const sphereUses: SphereUse[] = [];
-  const prepares: Prepared[] = [];
-  /** The first plan's spheres still to make ahead. */
-  const pending = (opts.prepareAhead ?? []).map((u) => ({ ...u, done: false }));
   const ends: BuildResult["ends"] = [];
   /**
    * The kinds of side weapon used so far. True Battle Wrench (from Battle Wrench +3) is the
@@ -783,8 +743,6 @@ export async function buildWith(
      */
     const statSphere = (o: SphereOption) => !o.aux.abilities.length || opts.spheres === "clean";
     const spherePick = (o: SphereOption): Pick => {
-      const option = optionOf.get(o)!;
-      const madeAhead = (pool.get(option) ?? 0) > 0;
       const filled = fill(o, gildaLeft() - o.template.gilda);
       const lastStage = o.template.recipe.stages.at(-1)!;
       const recipe = {
@@ -808,10 +766,8 @@ export async function buildWith(
       return {
         use: { kind: "sphere", recipe },
         sp: sphere.sp,
-        abs: madeAhead ? 0 : o.template.abs,
-        gilda: (madeAhead ? 0 : o.template.gilda) + filled.gilda,
-        option,
-        prepared: madeAhead,
+        abs: o.template.abs,
+        gilda: o.template.gilda + filled.gilda,
         gains: sphere.gains,
         du: sphere.du,
         abilities: o.aux.level >= 5 ? [...o.aux.abilities] : [],
@@ -855,10 +811,6 @@ export async function buildWith(
       spent[c].gilda += p.gilda;
       if (p.sphere) spheresInStep++;
       if (p.weaponId) kinds.add(p.weaponId);
-      if (p.option !== undefined) {
-        sphereUses.push({ chapter: c, option: p.option });
-        if (p.prepared) pool.set(p.option, pool.get(p.option)! - 1);
-      }
     };
     /** One level, within the cap (`force`: the usual cap, whatever the way of levelling). */
     const levelOnce = (force = false, capTo?: number) => {
@@ -1268,21 +1220,6 @@ export async function buildWith(
     // on levels of the weapon held (the SP is carried on).
     if (opts.rising !== false && finished === undefined && c < finishBy) {
       const want = risingFloor(spent, c, startChapter);
-      // The side weapons of the first plan's later spheres, earliest used first: the same ABS,
-      // spent sooner.
-      for (const u of pending) {
-        if (spent[c].abs >= want) break;
-        const o = cat.spheres[u.option];
-        if (u.done || u.chapter <= c || o.made > c) continue;
-        if (o.template.abs > absLeft + 1e-9 || o.template.gilda > gildaLeft()) continue;
-        u.done = true;
-        pool.set(u.option, (pool.get(u.option) ?? 0) + 1);
-        prepares.push({ chapter: c, option: u.option, recipe: unfilled(o.template.recipe) });
-        absLeft -= o.template.abs;
-        gildaSpent += o.template.gilda;
-        spent[c].abs += o.template.abs;
-        spent[c].gilda += o.template.gilda;
-      }
       for (let guard = 0; guard < 1000 && spent[c].abs < want; guard++) {
         if (await solveStep()) continue;
         if (!levelOnce(false, LAST_LEVEL_CAP)) break;
@@ -1291,8 +1228,6 @@ export async function buildWith(
     ends.push({ chapter: c, state });
   }
 
-  // Side weapons made ahead are synthed whole in the plan's stages (the guide moves their making
-  // into prepare steps, `resultToGuide`).
   const stages: Stage[] = steps.map(({ weaponId, levelTo, synths }) => ({
     weaponId,
     levelTo,
@@ -1306,10 +1241,6 @@ export async function buildWith(
   return {
     spheres: opts.spheres ?? "optimized",
     levelling: opts.levelling ?? "usual",
-    sphereUses,
-    // Only those used: one never synthed was ABS for nothing (and is left out of the guide).
-    prepares: usedPrepares(prepares, sphereUses),
-    unusedPrepares: prepares.length - usedPrepares(prepares, sphereUses).length,
     rising: opts.rising !== false,
     rule,
     level,
@@ -1344,16 +1275,11 @@ export async function buildPlan(
     return bestOf(runs, opts);
   }
   if (opts.levelling === "lookahead" && !opts.levelTargets) {
-    const first = await buildPlan({ ...opts, levelling: "usual", noPrepare: true }, rule);
+    const first = await buildPlan({ ...opts, levelling: "usual" }, rule);
     return buildPlan(
       { ...opts, levelTargets: levelTargets(first, opts.route, opts.spBonus) },
       rule,
     );
-  }
-  if (opts.makeAhead && opts.rising !== false && !opts.noPrepare && !opts.prepareAhead) {
-    const plain = await buildPlan({ ...opts, noPrepare: true }, rule);
-    const ahead = await buildPlan({ ...opts, prepareAhead: plain.sphereUses }, rule);
-    return bestOf([plain, ahead], opts);
   }
   if (opts.abilitiesFirst !== undefined) return buildOne(opts, rule);
   // The small solve in each of its variants (tried on Island King, 2026-12-09, each the best for
@@ -1521,17 +1447,4 @@ export function rises(r: BuildResult): boolean {
   return r.ends.every(
     ({ chapter: c }) => c === first || r.spent[c].abs + 1 >= risingFloor(r.spent, c, first),
   );
-}
-
-/** Each sphere made ahead that a later sphere use took (in order, one use each). */
-function usedPrepares(prepares: Prepared[], uses: SphereUse[]) {
-  const left = [...uses];
-  const out: Prepared[] = [];
-  for (const p of prepares) {
-    const i = left.findIndex((u) => u.option === p.option && u.chapter > p.chapter);
-    if (i < 0) continue;
-    left.splice(i, 1);
-    out.push(p);
-  }
-  return out;
 }
