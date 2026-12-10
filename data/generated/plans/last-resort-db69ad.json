@@ -4,214 +4,211 @@
   "guide": {
     "id": "last-resort-db69ad",
     "title": "Last Resort — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Classic Gun) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 920,043 gilda to farm",
+    "description": "Gilda max · maxed stats · built by the CLI planner (steps: a small solve of each step's levels, items and spheres together) · from Sexy Panther · done after Mr. Big Shot Shadow (chapter 8) · 11,961 ABS · 822,600 gilda",
     "kind": "builtin",
     "build": {
-      "weaponId": "classic-gun",
+      "weaponId": "sexy-panther",
       "level": 0,
       "abs": 0,
       "stats": {
-        "at": 7,
-        "fl": 0,
+        "at": 77,
+        "fl": 80,
         "ch": 0,
         "li": 0,
-        "cy": 0,
-        "sm": 0,
+        "cy": 95,
+        "sm": 95,
         "ex": 0,
-        "be": 0,
-        "sc": 0
+        "be": 85,
+        "sc": 95
       },
       "du": 0,
-      "sp": 1,
+      "sp": 2,
       "abilities": [],
       "spBonus": 1,
       "acquire": {
-        "kind": "shop",
-        "shop": "Milane's Weapon Shop",
-        "price": 150,
-        "chapter": 1
+        "kind": "invent",
+        "chapter": 8,
+        "gilda": 13100
       }
     },
     "steps": [
       {
-        "id": "classic-gun+8",
-        "title": "Classic Gun",
-        "notes": "",
+        "id": "sexy-panther+5",
+        "title": "Sexy Panther",
+        "notes": "Farm about 319,944 gilda more than the story pays by this point.",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "classic-gun",
-          "levelTo": 8,
+          "weaponId": "sexy-panther",
+          "levelTo": 5,
           "synths": [
             {
               "kind": "item",
-              "name": "Sapphire",
-              "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-trumpet-gun",
-        "title": "Classic Gun → Trumpet Gun",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "trumpet-gun"
-        }
-      },
-      {
-        "id": "trumpet-gun+4",
-        "title": "Trumpet Gun",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "trumpet-gun",
-          "levelTo": 4,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
+              "name": "Experience Coin",
               "count": 1
             },
             {
               "kind": "item",
-              "name": "Emerald",
-              "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-bell-trigger",
-        "title": "Trumpet Gun → Bell Trigger",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "bell-trigger"
-        }
-      },
-      {
-        "id": "bell-trigger+2",
-        "title": "Bell Trigger",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "bell-trigger",
-          "levelTo": 2,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 2
-            },
-            {
-              "kind": "item",
-              "name": "Emerald",
+              "name": "Wealth Coin",
               "count": 1
             },
             {
               "kind": "item",
-              "name": "Topaz",
+              "name": "Absorption Coin",
               "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-magic-gun",
-        "title": "Bell Trigger → Magic Gun",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "magic-gun"
-        }
-      },
-      {
-        "id": "magic-gun+2",
-        "title": "Magic Gun",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "magic-gun",
-          "levelTo": 2,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 4
             },
             {
               "kind": "item",
-              "name": "Topaz",
+              "name": "Dark Coin",
               "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-soul-breaker",
-        "title": "Magic Gun → Soul Breaker",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "soul-breaker"
-        }
-      },
-      {
-        "id": "soul-breaker+0",
-        "title": "Soul Breaker",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "soul-breaker",
-          "levelTo": 0,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 10
             },
             {
               "kind": "item",
-              "name": "Garnet",
+              "name": "Indestructible Coin",
               "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Poison Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Bandit Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Time Coin",
+              "count": 1
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 800
+                },
+                "stages": [
+                  {
+                    "weaponId": "heavy-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 4
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Pearl",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 11
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Turquoise",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sapphire",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Ruby",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         }
       },
       {
         "id": "to-desperado",
-        "title": "Soul Breaker → Desperado",
+        "title": "Sexy Panther → Desperado",
         "notes": "",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "desperado"
         }
       },
       {
-        "id": "desperado+2",
+        "id": "desperado+5",
         "title": "Desperado",
-        "notes": "",
+        "notes": "Farm about 210,700 gilda more than the story pays by this point.",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "desperado",
-          "levelTo": 2,
+          "levelTo": 5,
           "synths": [
             {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 3
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Jurak Arms",
+                  "price": 700,
+                  "chapter": 4
+                },
+                "stages": [
+                  {
+                    "weaponId": "frozen-tuna",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 5
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Turquoise",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Pearl",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         }
@@ -221,154 +218,52 @@
         "title": "Desperado → Last Resort",
         "notes": "",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "last-resort"
         }
       },
       {
-        "id": "last-resort+0",
+        "id": "last-resort+3",
         "title": "Last Resort",
-        "notes": "",
+        "notes": "Farm about 221,000 gilda more than the story pays by this point.",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "last-resort",
-          "levelTo": 0,
+          "levelTo": 3,
           "synths": [
             {
               "kind": "item",
-              "name": "Amethyst",
-              "count": 8
+              "name": "Power Crystal",
+              "count": 1
             },
             {
               "kind": "item",
-              "name": "Diamond",
-              "count": 12
+              "name": "Amethyst",
+              "count": 10
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 500,
-                  "chapter": 2
-                },
-                "stages": [
-                  {
-                    "weaponId": "bone-rapier",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Garnet",
+              "count": 3
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "antique-sword",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Peridot",
+              "count": 5
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 4400
-                },
-                "stages": [
-                  {
-                    "weaponId": "rulers-sword",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Topaz",
+              "count": 4
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 500,
-                  "chapter": 3
-                },
-                "stages": [
-                  {
-                    "weaponId": "kuberas-hand",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "pocklekul",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 950,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "cubic-hammer",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 4,
-                  "gilda": 840
-                },
-                "stages": [
-                  {
-                    "weaponId": "dark-viper",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Sticky Clay",
+              "count": 40
             }
           ]
         }
@@ -376,101 +271,5 @@
     ],
     "createdAt": 0,
     "updatedAt": 0
-  },
-  "solution": {
-    "chain": [
-      "classic-gun",
-      "trumpet-gun",
-      "bell-trigger",
-      "magic-gun",
-      "soul-breaker",
-      "desperado",
-      "last-resort"
-    ],
-    "values": {
-      "vA0": 962,
-      "vX0|item:Sapphire": 1,
-      "vA1": 555.5,
-      "vX1|item:Diamond": 1,
-      "vX1|item:Emerald": 1,
-      "vA2": 330,
-      "vX2|item:Diamond": 2,
-      "vX2|item:Emerald": 1,
-      "vX2|item:Topaz": 1,
-      "vA3": 420,
-      "vX3|item:Diamond": 4,
-      "vX3|item:Topaz": 1,
-      "vX4|item:Diamond": 10,
-      "vX4|item:Garnet": 1,
-      "vA5": 860,
-      "vX5|item:Diamond": 3,
-      "vX6|item:Amethyst": 8,
-      "vX6|item:Diamond": 12,
-      "vL0": 8,
-      "vG0": 7,
-      "vE0_at": 14,
-      "vE0_fl": 4,
-      "vE0_cy": 13,
-      "vL1": 4,
-      "vG1": 3,
-      "vE1_at": 23,
-      "vE1_fl": 19,
-      "vE1_ch": 5,
-      "vE1_li": 1,
-      "vE1_cy": 19,
-      "vE1_sm": 3,
-      "vE1_ex": 14,
-      "vE1_be": 15,
-      "vE1_sc": 5,
-      "vL2": 2,
-      "vE2_at": 35,
-      "vE2_fl": 39,
-      "vE2_ch": 25,
-      "vE2_li": 11,
-      "vE2_cy": 36,
-      "vE2_sm": 23,
-      "vE2_ex": 35,
-      "vE2_be": 35,
-      "vE2_sc": 24,
-      "vL3": 2,
-      "vE3_at": 58,
-      "vE3_fl": 59,
-      "vE3_ch": 55,
-      "vE3_li": 31,
-      "vE3_cy": 68,
-      "vE3_sm": 54,
-      "vE3_ex": 55,
-      "vE3_be": 57,
-      "vE3_sc": 56,
-      "vE4_at": 114,
-      "vE4_fl": 109,
-      "vE4_ch": 115,
-      "vE4_li": 81,
-      "vE4_cy": 105,
-      "vE4_sm": 125,
-      "vE4_ex": 115,
-      "vE4_be": 113,
-      "vE4_sc": 120,
-      "vL5": 2,
-      "vG5": 6,
-      "vE5_at": 146,
-      "vE5_fl": 135,
-      "vE5_ch": 130,
-      "vE5_li": 60,
-      "vE5_cy": 131,
-      "vE5_sm": 134,
-      "vE5_ex": 140,
-      "vE5_be": 128,
-      "vE5_sc": 135,
-      "vE6_at": 301,
-      "vE6_fl": 200,
-      "vE6_ch": 200,
-      "vE6_li": 200,
-      "vE6_cy": 200,
-      "vE6_sm": 200,
-      "vE6_ex": 200,
-      "vE6_be": 200,
-      "vE6_sc": 200
-    }
   }
 }
