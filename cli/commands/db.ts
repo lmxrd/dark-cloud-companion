@@ -1,11 +1,12 @@
 // `cli db`: the game database, drizzle/game.db (CONTRIBUTING.md, "Game data"): `check` its rules,
 // `export` it into the app's data files in src/gamedata/ (dev, build, typecheck and the tests export
-// it themselves).
+// it themselves), `ticks` the tick ids it brings into data/released-ticks.json.
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { defineCommand } from "@stdx/cli";
 import { DB_PATH, exportGameData, OUT_DIR } from "../../scripts/db/export.ts";
 import { checkDatabase } from "../../scripts/db/rules.ts";
+import { ticks } from "./ticks.ts";
 
 const check = defineCommand({
   name: "check",
@@ -35,6 +36,6 @@ const exportCommand = defineCommand({
 
 export const db = defineCommand({
   name: "db",
-  description: "The game database: check it, export it for the app",
-  commands: [check, exportCommand],
+  description: "The game database: check it, export it for the app, list its new tick ids",
+  commands: [check, exportCommand, ticks],
 });

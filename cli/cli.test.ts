@@ -18,10 +18,17 @@ async function run(...args: string[]) {
 }
 
 describe("the cli", () => {
-  it("has every project tool as a command", async () => {
-    const r = await run("--help");
-    for (const c of ["plans", "compare", "combined", "baseline", "tree", "db", "ticks", "icons"])
-      expect(r.out).toContain(c);
+  it("groups every project tool under plans, db and site", async () => {
+    const groups = {
+      plans: ["make", "compare", "combined", "baseline", "tree"],
+      db: ["check", "export", "ticks"],
+      site: ["icons"],
+    };
+    expect((await run("--help")).out).toMatch(/plans[\s\S]*db[\s\S]*site/);
+    for (const [group, commands] of Object.entries(groups)) {
+      const r = await run(group, "--help");
+      for (const c of commands) expect(r.out, `${group} ${c}`).toContain(c);
+    }
   });
 
   it("checks the game database", async () => {
@@ -31,13 +38,13 @@ describe("the cli", () => {
   });
 
   it("compares a plan with the last commit, and shows it as a tree", async () => {
-    const c = await run("compare", "--all", "grade-zero/balanced");
+    const c = await run("plans", "compare", "--all", "grade-zero/balanced");
     expect(c.code, c.err).toBe(0);
     expect(c.out).toContain("grade-zero/balanced");
-    const t = await run("tree", "grade-zero/balanced");
+    const t = await run("plans", "tree", "grade-zero/balanced");
     expect(t.code, t.err).toBe(0);
     expect(t.out).toContain("Chapter 2");
-    const b = await run("baseline", "grade-zero");
+    const b = await run("plans", "baseline", "grade-zero");
     expect(b.code, b.err).toBe(0);
     expect(b.out).toContain("JungleJim");
   });
@@ -47,7 +54,7 @@ describe("the cli", () => {
     try {
       for (const f of ["griffon-fork-9be0cd.json", "last-resort-57dc73.json"])
         writeFileSync(join(dir, f), readFileSync(join("data/generated/plans", f)));
-      const r = await run("combined", "--from", dir);
+      const r = await run("plans", "combined", "--from", dir);
       expect(r.code, r.err).toBe(0);
       expect(r.out).toContain("2 Balanced plans");
       expect(r.out).toContain("| 2 | 1 |");
@@ -67,6 +74,7 @@ describe("the cli", () => {
     // A late start on the built-in route, to be quick.
     const r = await run(
       "plans",
+      "make",
       "island-king",
       "--builtin",
       "--from-chapter",
@@ -96,14 +104,14 @@ describe("the cli", () => {
   }, 300_000);
 
   it("reports an unknown weapon as a usage error, with the nearest ids", async () => {
-    const r = await run("plans", "island-kng");
+    const r = await run("plans", "make", "island-kng");
     expect(r.code).toBe(2);
     expect(r.err).toContain("island-king");
   });
 
   it("checks the options before planning", async () => {
     const usage = async (...args: string[]) => {
-      const r = await run("plans", "island-king", ...args);
+      const r = await run("plans", "make", "island-king", ...args);
       expect(r.code, args.join(" ")).toBe(2);
       return r.err;
     };

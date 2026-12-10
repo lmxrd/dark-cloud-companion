@@ -148,9 +148,9 @@ Each is a committed file in `data/generated/plans/`, independent of the code onc
 tests never make plans again, they only assemble the files into `src/data/plans.json`.
 
 ```sh
-pnpm cli plans island-king --builtin                      # its Balanced plan, in place of the file
-pnpm cli plans island-king --builtin --variant gilda-max  # its Gilda max plan
-pnpm cli plans island-king --builtin --check              # compare only, write no plan
+pnpm cli plans make island-king --builtin                      # its Balanced plan, in place of the file
+pnpm cli plans make island-king --builtin --variant gilda-max  # its Gilda max plan
+pnpm cli plans make island-king --builtin --check              # compare only, write no plan
 ```
 
 A `--builtin` run with no flag that changes the built-in options replaces the target's plan in the
@@ -176,16 +176,16 @@ The Earliest plans were retired in December 2026 (`src/lib/guide/retired.ts`).
 ### Judging a plan run
 
 A plan that replaces a released one tells everyone following a copy that a newer version exists, so
-replace one only for a clear gain. `pnpm cli compare` compares the changed plan files with the last
+replace one only for a clear gain. `pnpm cli plans compare` compares the changed plan files with the last
 commit by ABS, gilda, earning effort, grinding, strength at the end of each chapter and when the
-abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm cli baseline` sets every plan against
+abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm cli plans baseline` sets every plan against
 JungleJim's recipe for its weapon. Review the guides in the app (or with
-`pnpm cli tree <target>/<variant>`) before committing them.
+`pnpm cli plans tree <target>/<variant>`) before committing them.
 
 What Balanced plans are for comes first in judging them: a fun playthrough, any set of them
 followed together (Combine plans), every weapon maxed by the end of chapter 7. In order: finished
 by chapter 7; combinable; the held weapon decent in every chapter, with its abilities early; little
-busywork; then the least ABS and gilda. `pnpm cli combined` (`cli/commands/combined.ts`, `cli/planner/combined.ts`;
+busywork; then the least ABS and gilda. `pnpm cli plans combined` (`cli/commands/combined.ts`, `cli/planner/combined.ts`;
 `--from <folder>` for a run kept aside) fits every set of the Balanced plans, one to all ten (1,023
 sets), as the app does by default (30% grinding, what a chapter leaves over used) and reports, by
 the size of the set, how many fit (done by chapter 7, no chapter grinding more than 30%) and how

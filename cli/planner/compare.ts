@@ -1,5 +1,5 @@
 // Compares plan files with the ones they would replace, by what they are like to follow
-// (plan-measure.ts), for reviewing a plan run before anything is committed (`cli compare`).
+// (plan-measure.ts), for reviewing a plan run before anything is committed (`cli plans compare`).
 // Numbers a new plan should not be judged without: a plan can cost less while being weaker to play
 // in the middle of the game.
 import { execFileSync } from "node:child_process";

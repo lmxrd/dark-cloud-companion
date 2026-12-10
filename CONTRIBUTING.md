@@ -37,9 +37,9 @@ pnpm db:generate      # write a migration after changing src/db/schema.ts
 pnpm db:migrate       # apply new migrations to drizzle/game.db
 pnpm cli db check     # broken links and cross-row rules in the game data
 pnpm cli db export    # write src/gamedata/ from the database (dev, build, typecheck and test do this themselves)
-pnpm cli ticks        # add new tick ids to data/released-ticks.json (--check to preview)
-pnpm cli icons        # render the app's icons and public/og.png from public/favicon.svg
-pnpm cli              # the local command-line tool (cli/), every project tool as a command (pnpm cli --help lists them): pnpm cli plans <weapon> runs the planner (planWeapon; --builtin plans as the built-in plans do and replaces them in data/generated/plans/, see below; --check to only report; reports to .local/planner/; LOG_LEVEL=debug logs every solve)
+pnpm cli db ticks     # add new tick ids to data/released-ticks.json (--check to preview)
+pnpm cli site icons   # render the app's icons and public/og.png from public/favicon.svg
+pnpm cli              # the local command-line tool (cli/), every project tool as a command (pnpm cli --help lists them): pnpm cli plans make <weapon> runs the planner (planWeapon; --builtin plans as the built-in plans do and replaces them in data/generated/plans/, see below; --check to only report; reports to .local/planner/; LOG_LEVEL=debug logs every solve)
 pnpm help:shots       # retake the help page's screenshots (src/assets/help/); commit them
 ```
 
@@ -68,24 +68,24 @@ All game data lives in one SQLite database, `drizzle/game.db`, which is committe
 - Only a Geostone reveal in the town's own chapter places a goal (`georamaGoalSections` in `scripts/db/export.ts`). This is an exception made for Sindain: the fence around Firbits' House and a resident in a Straw House are revealed on chapter 6 floors (Scary Tree, Looking for the Earth Gem), but can be done in chapter 2. They are listed after I'm a Pixie, whose Geostone gives both parts, and the Golden Eggs (and with them the Golden Egg scoop, Gold Paint, Parn and Julia) after Grotesque Spider Lady.
 - To change the schema, edit `src/db/schema.ts` (every column gets a doc comment), run `pnpm db:generate` and `pnpm db:migrate`, and commit the migration and `game.db` together. A test fails if they drift apart.
 - If two sources disagree, say which you followed and why in the pull request.
-- Progress is stored under ids from the data (a medal, a photo, an invention). `data/released-ticks.json` lists every id the app has been released with, and a test fails when one is missing from the app or from the list. Something new to tick: run `pnpm cli ticks` and commit the file. An id that changed or went away: add it to `TICK_RENAMES` or `TICK_RETIRED` in `src/lib/gamedata/ticks.ts`, so nobody loses a tick.
+- Progress is stored under ids from the data (a medal, a photo, an invention). `data/released-ticks.json` lists every id the app has been released with, and a test fails when one is missing from the app or from the list. Something new to tick: run `pnpm cli db ticks` and commit the file. An id that changed or went away: add it to `TICK_RENAMES` or `TICK_RETIRED` in `src/lib/gamedata/ticks.ts`, so nobody loses a tick.
 
 ## Built-in plans
 
 The built-in weapon guides are plans made by the planner, committed in `data/generated/plans/`. Builds and tests never make them again, so a planner change does not change them by itself. A user follows a plan by starting it, which copies it into their profile; a new plan never changes those copies (they show that a newer version exists), so making a plan again is safe, but each replaced plan shows that notice to the people following it.
 
 ```sh
-pnpm cli plans <target> --builtin                      # make the target's Balanced plan again, in place of its file
-pnpm cli plans <target> --builtin --variant gilda-max  # its Gilda max plan
-pnpm cli compare                                       # the changed plans against the last commit: cost, effort, strength by chapter, abilities
-pnpm cli baseline [<target>…]                          # every plan against JungleJim's recipe for its weapon
-pnpm cli combined [--from <folder>]                    # every set of the Balanced plans combined: how many fit the story
-pnpm cli tree <target>/<variant>                       # a plan as a tree of chapters, steps and side weapons (--summary: a line a plan)
+pnpm cli plans make <target> --builtin                      # make the target's Balanced plan again, in place of its file
+pnpm cli plans make <target> --builtin --variant gilda-max  # its Gilda max plan
+pnpm cli plans compare                                      # the changed plans against the last commit: cost, effort, strength by chapter, abilities
+pnpm cli plans baseline [<target>…]                         # every plan against JungleJim's recipe for its weapon
+pnpm cli plans combined [--from <folder>]                   # every set of the Balanced plans combined: how many fit the story
+pnpm cli plans tree <target>/<variant>                      # a plan as a tree of chapters, steps and side weapons (--summary: a line a plan)
 ```
 
-A plan file is `{ name, variant, guide }`. Its `variant` is any name and gives it its column in the weapon builds table (Balanced and Gilda max first, the others after, under their name in the strings, `guides.kind.<variant>`, or as written); with the plan's target it is also its key in `scripts/planner/plans.config.ts` (`<target>/<variant>`), which holds the Balanced plans' routes. Plans written by hand from a guide are in `data/manual/plans/` and are edited as files, never planned: so far JungleJim's (variant `junglejim`), the recipes of JungleJim's Weapon FAQ (v3.1, section 7; Island King from v2.4, which still has the recipes 7.2 and 7.3 it uses) written down step by step as the FAQ gives them, the baseline the other plans are measured against (`pnpm cli baseline`; the CLI planner sets its plans beside them too). Items a recipe wins at Spheda are marked `found` and cost no gilda. The tests check plan files for their form only (`plans.test.ts`: the schema, the ids, a file for every configured plan); the simulator checks a plan when it is made, and a plan it disagrees with (a hand-written one, say) is still shown, with a warning on its page.
+A plan file is `{ name, variant, guide }`. Its `variant` is any name and gives it its column in the weapon builds table (Balanced and Gilda max first, the others after, under their name in the strings, `guides.kind.<variant>`, or as written); with the plan's target it is also its key in `scripts/planner/plans.config.ts` (`<target>/<variant>`), which holds the Balanced plans' routes. Plans written by hand from a guide are in `data/manual/plans/` and are edited as files, never planned: so far JungleJim's (variant `junglejim`), the recipes of JungleJim's Weapon FAQ (v3.1, section 7; Island King from v2.4, which still has the recipes 7.2 and 7.3 it uses) written down step by step as the FAQ gives them, the baseline the other plans are measured against (`pnpm cli plans baseline`; the CLI planner sets its plans beside them too). Items a recipe wins at Spheda are marked `found` and cost no gilda. The tests check plan files for their form only (`plans.test.ts`: the schema, the ids, a file for every configured plan); the simulator checks a plan when it is made, and a plan it disagrees with (a hand-written one, say) is still shown, with a warning on its page.
 
-A plan takes 10–30 s; the same options always give the same plan. A new plan replaces a released one only for a clear gain: run `pnpm cli compare` and read "Judging a plan run" in [docs/planning.md](docs/planning.md) before committing any (everyone following a copy is told a newer version exists). Review the guides in the app before committing them (or in the terminal: `pnpm cli tree <target>/<variant>` prints a plan as a tree).
+A plan takes 10–30 s; the same options always give the same plan. A new plan replaces a released one only for a clear gain: run `pnpm cli plans compare` and read "Judging a plan run" in [docs/planning.md](docs/planning.md) before committing any (everyone following a copy is told a newer version exists). Review the guides in the app before committing them (or in the terminal: `pnpm cli plans tree <target>/<variant>` prints a plan as a tree).
 
 ## What not to commit
 

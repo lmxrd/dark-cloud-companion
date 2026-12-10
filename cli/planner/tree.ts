@@ -1,4 +1,4 @@
-// Built-in plans as trees, for reviewing them (`cli tree`): chapters, the steps in each, and under
+// Built-in plans as trees, for reviewing them (`cli plans tree`): chapters, the steps in each, and under
 // each step the side weapons synthed onto the weapon with what they carry.
 import { readFileSync } from "node:fs";
 import { deriveBuild } from "@/lib/guide/derive";

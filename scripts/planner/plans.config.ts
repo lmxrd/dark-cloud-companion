@@ -1,5 +1,5 @@
 // The built-in plans: a Balanced plan per final weapon on the route given here, and a Gilda max
-// plan per final weapon. `pnpm cli plans <target> --builtin [--variant gilda-max]` makes one into
+// plan per final weapon. `pnpm cli plans make <target> --builtin [--variant gilda-max]` makes one into
 // data/generated/plans/ (builds only assemble the files, integrations/plans.ts), with the options
 // of `builtinOptions` in cli/commands/plans.ts. One plan per target × variant.
 //

@@ -1,4 +1,4 @@
-// `cli tree`: plans as trees of chapters, steps and side weapons (cli/planner/tree.ts).
+// `cli plans tree`: plans as trees of chapters, steps and side weapons (cli/planner/tree.ts).
 import { defineCommand } from "@stdx/cli";
 import { planTrees } from "../planner/tree.ts";
 
@@ -6,9 +6,9 @@ export const tree = defineCommand({
   name: "tree",
   description: "Show plans as trees: chapters, steps, and the side weapons each step synths",
   examples: [
-    "cli tree island-king/balanced",
-    "cli tree --summary",
-    "cli tree --file .local/run/island-king-42c60d.json",
+    "cli plans tree island-king/balanced",
+    "cli plans tree --summary",
+    "cli plans tree --file .local/run/island-king-42c60d.json",
   ],
   args: [
     {

@@ -1,5 +1,5 @@
 // Built-in plans (built-in guides) are committed, one file per plan: the planner's in
-// data/generated/plans/, made on purpose (`pnpm cli plans <target> --builtin`, see
+// data/generated/plans/, made on purpose (`pnpm cli plans make <target> --builtin`, see
 // docs/planning.md), and plans written by hand from a guide in data/manual/plans/ (JungleJim's
 // Weapon FAQ recipes). Both are reviewed and committed, and are independent of the code from then
 // on: builds and tests never make them again.

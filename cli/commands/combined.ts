@@ -1,4 +1,4 @@
-// `cli combined`: how well the Balanced plans combine (cli/planner/combined.ts), the first check of
+// `cli plans combined`: how well the Balanced plans combine (cli/planner/combined.ts), the first check of
 // a planner change or a plan run (docs/planning.md, "Judging a plan run").
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,7 +11,10 @@ export const combined = defineCommand({
   name: "combined",
   description:
     "Fit every set of the Balanced plans together as Combine plans does, and count how many fit the story",
-  examples: ["cli combined", "cli combined --from .local/run --json .local/run/sets.json"],
+  examples: [
+    "cli plans combined",
+    "cli plans combined --from .local/run --json .local/run/sets.json",
+  ],
   flags: {
     from: {
       type: "string",

@@ -1,11 +1,11 @@
-// `cli baseline`: every plan beside JungleJim's recipe for its weapon (cli/planner/baseline.ts).
+// `cli plans baseline`: every plan beside JungleJim's recipe for its weapon (cli/planner/baseline.ts).
 import { defineCommand } from "@stdx/cli";
 import { baselineReport } from "../planner/baseline.ts";
 
 export const baseline = defineCommand({
   name: "baseline",
   description: "Set every plan beside JungleJim's recipe for its weapon",
-  examples: ["cli baseline", "cli baseline island-king grade-zero"],
+  examples: ["cli plans baseline", "cli plans baseline island-king grade-zero"],
   args: [
     {
       name: "weapons",

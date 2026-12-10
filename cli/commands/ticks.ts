@@ -1,4 +1,4 @@
-// `cli ticks`: adds every tick id the app can record today to data/released-ticks.json, the list
+// `cli db ticks`: adds every tick id the app can record today to data/released-ticks.json, the list
 // of ids users may have progress stored under (see src/lib/ticks.test.ts). Run it when the game
 // data gains something to tick; every push to main is a release, so the list is complete in every
 // commit. Never removes an id: one that is gone from the app stays listed, and the test then asks
@@ -12,7 +12,7 @@ import { exportGameData } from "../../scripts/db/export.ts";
 export const ticks = defineCommand({
   name: "ticks",
   description: "Add the tick ids the app can record today to data/released-ticks.json",
-  examples: ["cli ticks", "cli ticks --check"],
+  examples: ["cli db ticks", "cli db ticks --check"],
   flags: { check: { type: "boolean", description: "Say what would be added, write nothing" } },
   async run({ flags, stdout }) {
     const file = join(ROOT, "data/released-ticks.json");

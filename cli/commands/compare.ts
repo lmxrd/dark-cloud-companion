@@ -1,4 +1,4 @@
-// `cli compare`: plan files against the ones they would replace (cli/planner/compare.ts), for
+// `cli plans compare`: plan files against the ones they would replace (cli/planner/compare.ts), for
 // reviewing a plan run before committing it (docs/planning.md, "Judging a plan run").
 import { defineCommand } from "@stdx/cli";
 import { comparePlans } from "../planner/compare.ts";
@@ -8,10 +8,10 @@ export const compare = defineCommand({
   description:
     "Compare plan files with the ones they would replace: cost, effort, strength by chapter, abilities",
   examples: [
-    "cli compare",
-    "cli compare island-king/balanced",
-    "cli compare --against main",
-    "cli compare --from .local/run",
+    "cli plans compare",
+    "cli plans compare island-king/balanced",
+    "cli plans compare --against main",
+    "cli plans compare --from .local/run",
   ],
   args: [
     {

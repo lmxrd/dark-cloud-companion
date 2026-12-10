@@ -1,4 +1,4 @@
-// `cli icons`: renders public/favicon.svg to the PNG icons the web manifest names, and draws the
+// `cli site icons`: renders public/favicon.svg to the PNG icons the web manifest names, and draws the
 // link-preview picture (public/og.png, og:image in Layout.astro).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

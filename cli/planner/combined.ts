@@ -1,4 +1,4 @@
-// How well the Balanced plans combine (`cli combined`): every set of them, one to all, fitted together
+// How well the Balanced plans combine (`cli plans combined`): every set of them, one to all, fitted together
 // by Combine plans as the app does by default (30% grinding allowed, what a chapter leaves over
 // used), and how much ABS each set grinds. Players follow any set, so every set is counted, grouped
 // by its size. A set fits when it is done by the end of chapter 7 with no chapter grinding more
