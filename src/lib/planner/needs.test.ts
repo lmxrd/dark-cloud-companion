@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildUpRequirements, OPPOSITES } from "@/lib/weapons/mechanics";
 import { STAT_KEYS, type AbilityId } from "@/lib/schemas";
 import { getWeapon, weaponData } from "@/lib/planner/sources";
-import { routeNeeds, statTotal } from "./needs.ts";
+import { routeNeeds, statTotal } from "./needs";
 
 const islandKing = [
   "long-sword",

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-// `cli plans`: the planner (`planWeapon`, cli/planner/plan-weapon.ts), its options as flags. It
+// `cli plans`: the planner (`planWeapon`, src/lib/planner/plan-weapon.ts), its options as flags. It
 // reports what the route needs (the backward pass) and the plan, measured as a guide; `--builtin`
 // plans as a built-in Balanced plan does (plans.config.ts) and compares it with the one in the
 // tree. `pnpm plans` keeps the solver.
@@ -13,8 +13,8 @@ import { getWeapon } from "@/lib/planner/sources";
 import { abilityId, STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
 import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
-import { routeNeeds } from "../planner/needs.ts";
-import { sphereDates } from "../planner/dates.ts";
+import { routeNeeds } from "@/lib/planner/needs";
+import { sphereDates } from "@/lib/planner/dates";
 import {
   ITEM_SETS,
   PlanOptionsError,
@@ -24,7 +24,7 @@ import {
   type ItemSet,
   type PlanWeaponOptions,
   type ResolvedOptions,
-} from "../planner/plan-weapon.ts";
+} from "@/lib/planner/plan-weapon";
 import {
   buildReport,
   measuredReport,
@@ -32,7 +32,7 @@ import {
   rulesReport,
   type MeasuredPlan,
 } from "../planner/report.ts";
-import { resultToGuide } from "../planner/guide.ts";
+import { resultToGuide } from "@/lib/planner/guide";
 import { measurePlan } from "../../scripts/planner/plan-measure.ts";
 import { PLANS_DIR } from "../../integrations/plans.ts";
 import {

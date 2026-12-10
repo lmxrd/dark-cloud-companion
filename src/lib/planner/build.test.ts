@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STAT_KEYS } from "@/lib/schemas";
 import { getWeapon } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
-import { buildPlan, sphereCap, startState } from "./build.ts";
+import { buildPlan, sphereCap, startState } from "./build";
 
 const ROUTE = [
   "long-sword",

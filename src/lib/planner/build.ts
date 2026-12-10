@@ -35,7 +35,7 @@ import { solveLp, toLp, type LpModel, type LpRow, type LpSolution } from "@/lib/
 import { progressionTemplates } from "@/lib/planner/templates";
 import { logger } from "@/lib/log";
 
-const log = logger("cli-planner", "build");
+const log = logger("planner", "build");
 import type { Template } from "@/lib/planner/solve";
 import {
   acquireChapter,
@@ -44,8 +44,8 @@ import {
   type Stage,
   type SynthUse,
 } from "@/lib/planner/types";
-import { everydayItemDates, killChapter, type ItemDate } from "./dates.ts";
-import { routeNeeds, type Needs } from "./needs.ts";
+import { everydayItemDates, killChapter, type ItemDate } from "./dates";
+import { routeNeeds, type Needs } from "./needs";
 
 /**
  * The side weapon whose sphere brings each wanted ability, and the coin that may stand in for it

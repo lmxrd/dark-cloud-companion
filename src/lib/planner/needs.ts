@@ -8,7 +8,7 @@
 import { addAbilities, buildUpRequirements, OPPOSITES } from "@/lib/weapons/mechanics";
 import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
 import { coinChapter, coinFor, getWeapon, weaponData } from "@/lib/planner/sources";
-import { killChapter, weaponDates, type WeaponWay } from "./dates.ts";
+import { killChapter, weaponDates, type WeaponWay } from "./dates";
 
 /** One weapon of the route, as the backward pass sees it. */
 export interface WeaponNeeds {

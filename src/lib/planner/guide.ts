@@ -13,7 +13,7 @@ import type { PlanResult } from "@/lib/planner/plan";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild, problems } from "@/lib/guide/derive";
 import { storyTotals } from "@/lib/planner/story";
-import { RULE, risingFloor, startState, STEPS, type BuildResult } from "./build.ts";
+import { RULE, risingFloor, startState, STEPS, type BuildResult } from "./build";
 
 export interface GuideInfo {
   id: string;

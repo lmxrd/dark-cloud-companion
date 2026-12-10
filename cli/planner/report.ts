@@ -2,9 +2,9 @@
 import { names } from "@/lib/gamedata";
 import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
 import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-measure.ts";
-import { statTotal, type Needs } from "./needs.ts";
-import { everydayItemDates, firstSphere, type SphereDate } from "./dates.ts";
-import { RULE, STEPS, type BuildResult } from "./build.ts";
+import { statTotal, type Needs } from "@/lib/planner/needs";
+import { everydayItemDates, firstSphere, type SphereDate } from "@/lib/planner/dates";
+import { RULE, STEPS, type BuildResult } from "@/lib/planner/build";
 import { ABS_PER_FLOOR } from "@/lib/planner/plan";
 import { storyTotals } from "@/lib/planner/story";
 import type { SynthUse } from "@/lib/planner/types";

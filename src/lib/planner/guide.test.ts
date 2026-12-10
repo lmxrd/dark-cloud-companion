@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { measurePlan } from "../../scripts/planner/plan-measure.ts";
-import { buildPlan } from "./build.ts";
-import { resultToGuide } from "./guide.ts";
+import { measurePlan } from "../../../scripts/planner/plan-measure";
+import { buildPlan } from "./build";
+import { resultToGuide } from "./guide";
 
 const ROUTE = [
   "long-sword",

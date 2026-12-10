@@ -13,11 +13,11 @@ import {
   type BuildResult,
   type SolveLimit,
   type Start,
-} from "./build.ts";
-import { killChapter } from "./dates.ts";
-import type { Needs } from "./needs.ts";
+} from "./build";
+import { killChapter } from "./dates";
+import type { Needs } from "./needs";
 
-const log = logger("cli-planner", "plan");
+const log = logger("planner", "plan");
 
 export const VARIANTS = ["balanced", "gilda-max"] as const;
 export type Variant = (typeof VARIANTS)[number];

@@ -7,7 +7,7 @@ import {
   sphereDates,
   wayTo,
   weaponDates,
-} from "./dates.ts";
+} from "./dates";
 
 describe("earliest dates", () => {
   it("has a weapon by building up once the build-up's kills are met", () => {

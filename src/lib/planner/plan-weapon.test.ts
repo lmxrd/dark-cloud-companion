@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/sources";
-import { longestChain, PlanOptionsError, planWeapon, resolveOptions } from "./plan-weapon.ts";
+import { longestChain, PlanOptionsError, planWeapon, resolveOptions } from "./plan-weapon";
 
 const GZ = [
   "battle-wrench",
