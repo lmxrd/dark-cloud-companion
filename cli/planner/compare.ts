@@ -71,7 +71,7 @@ export function comparePlans(opts: CompareOptions, out: (line: string) => void):
   };
   const pad = (s: string, n: number) => s.padStart(n);
   const row = (label: string, m: PlanMeasure) =>
-    `  ${label.padEnd(14)}${pad(num(m.abs), 9)}${pad(num(m.gilda), 9)}${pad(m.effort.toFixed(1), 8)}${pad(num(m.grind), 8)}${pad(num(m.farm), 8)}   ${m.strength.map((s) => pad(num(s), 7)).join("")}`;
+    `  ${label.padEnd(14)}${pad(num(m.abs), 9)}${pad(num(m.gilda), 9)}${pad(m.effort.toFixed(1), 8)}${pad(num(m.grind), 8)}${pad(num(m.farm), 8)}   ${m.hits.map((s) => pad(s ? s.toFixed(1) : "-", 7)).join("")}`;
 
   const totals = { a: [] as PlanMeasure[], b: [] as PlanMeasure[] };
   let shown = 0;
@@ -88,7 +88,7 @@ export function comparePlans(opts: CompareOptions, out: (line: string) => void):
     const a = old ? measurePlan(old.guide, wanted) : undefined;
     if (shown++ === 0)
       out(
-        `${" ".repeat(16)}${pad("ABS", 9)}${pad("gilda", 9)}${pad("effort", 8)}${pad("grind", 8)}${pad("farm", 8)}   strength at the end of chapter ${STRENGTH_CHAPTERS.join(", ")}`,
+        `${" ".repeat(16)}${pad("ABS", 9)}${pad("gilda", 9)}${pad("effort", 8)}${pad("grind", 8)}${pad("farm", 8)}   hits per enemy of the next chapter, with the weapon at the end of chapter ${STRENGTH_CHAPTERS.join(", ")} (fewer is stronger)`,
       );
     out(
       `\n${key}${same ? " (the same steps)" : ""}${b.errors ? ` — ${b.errors} simulator errors` : ""}`,
@@ -97,7 +97,7 @@ export function comparePlans(opts: CompareOptions, out: (line: string) => void):
     out(row(labels[1], b));
     if (a && !same) {
       out(
-        `  ${"change".padEnd(14)}${pad(change(a.abs, b.abs), 9)}${pad(change(a.gilda, b.gilda), 9)}${pad(change(a.effort, b.effort), 8)}${" ".repeat(16)}   ${a.strength.map((s, i) => pad(change(s, b.strength[i]), 7)).join("")}`,
+        `  ${"change".padEnd(14)}${pad(change(a.abs, b.abs), 9)}${pad(change(a.gilda, b.gilda), 9)}${pad(change(a.effort, b.effort), 8)}${" ".repeat(16)}   ${a.hits.map((s, i) => pad(change(s, b.hits[i]), 7)).join("")}`,
       );
       const moved = wanted.filter((w) => a.abilities[w] !== b.abilities[w]);
       if (moved.length)
@@ -123,14 +123,14 @@ export function comparePlans(opts: CompareOptions, out: (line: string) => void):
       effort: ms.reduce((n, m) => n + m.effort, 0),
       grind: ms.reduce((n, m) => n + m.grind, 0),
       farm: ms.reduce((n, m) => n + m.farm, 0),
-      strength: ms[0].strength.map((_, i) => ms.reduce((n, m) => n + m.strength[i], 0)),
+      hits: ms[0].hits.map((_, i) => ms.reduce((n, m) => n + m.hits[i], 0) / ms.length),
     });
     const [a, b] = [sum(totals.a), sum(totals.b)];
     out(`\nThe ${totals.a.length} changed plans together`);
     out(row(labels[0], a));
     out(row(labels[1], b));
     out(
-      `  ${"change".padEnd(14)}${pad(change(a.abs, b.abs), 9)}${pad(change(a.gilda, b.gilda), 9)}${pad(change(a.effort, b.effort), 8)}${" ".repeat(16)}   ${a.strength.map((s, i) => pad(change(s, b.strength[i]), 7)).join("")}`,
+      `  ${"change".padEnd(14)}${pad(change(a.abs, b.abs), 9)}${pad(change(a.gilda, b.gilda), 9)}${pad(change(a.effort, b.effort), 8)}${" ".repeat(16)}   ${a.hits.map((s, i) => pad(change(s, b.hits[i]), 7)).join("")}`,
     );
   }
 }

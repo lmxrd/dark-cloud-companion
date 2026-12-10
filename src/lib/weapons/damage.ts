@@ -1,0 +1,99 @@
+// What a weapon does to the enemies it meets: the game's damage formula and how many hits a
+// chapter's enemies take. The formula is DragonBlood87's, worked out with a memory editor and
+// checked against worked examples (GameFAQs, Dark Cloud 2 board, "The effects of durability",
+// 2016): damage = ⌈(Attack − Defense) × weapon effectiveness⌉ × (1 + Σ stat × 2/255 × (stat
+// effectiveness − 100%)). It leaves out what changes from swing to swing (combo hits, charging,
+// a gun's distance, lunges) and the abilities (Dark, Critical), so it compares weapons of one kind
+// at a point of the story, not exact hits.
+import enemiesJson from "@/gamedata/enemies.json";
+import { core } from "@/lib/gamedata";
+import type { Enemies, Enemy } from "@/lib/gamedata/types";
+import { weapons } from "@/lib/gamedata/weapons";
+import type { StatKey, Stats } from "@/lib/schemas";
+
+const enemies = (enemiesJson as unknown as Enemies).enemies;
+
+/** Each point of an element or monster stat adds this share of damage, times the enemy's weakness. */
+export const BONUS_PER_POINT = 2 / 255;
+/** Hits counted at most against one enemy: a weapon that barely scratches it. */
+export const MOST_HITS = 99;
+
+type Effectiveness = Extract<keyof Enemy, `effectiveness${string}`>;
+
+const STAT_EFFECTIVENESS: Record<Exclude<StatKey, "at">, Effectiveness> = {
+  fl: "effectivenessFlame",
+  ch: "effectivenessChill",
+  li: "effectivenessLightning",
+  cy: "effectivenessCyclone",
+  sm: "effectivenessSmash",
+  ex: "effectivenessExorcism",
+  be: "effectivenessBeast",
+  sc: "effectivenessScale",
+};
+
+/** The enemy effectiveness that applies to a weapon's attack, by its kind. */
+function kindEffectiveness(weaponId: string): Effectiveness | undefined {
+  const w = weapons.weapons.find((x) => x.id === weaponId);
+  if (!w) return undefined;
+  if (w.type === "wrench") return "effectivenessWrench";
+  if (w.type === "sword") return "effectivenessSword";
+  if (w.type === "armband") return "effectivenessMagic";
+  if (w.type === "gun") {
+    const sub = (w as { subType?: string }).subType;
+    return sub === "beam"
+      ? "effectivenessBeam"
+      : sub === "grenade"
+        ? "effectivenessGrenade"
+        : "effectivenessGun";
+  }
+  return undefined;
+}
+
+/** The damage of one plain hit of `weaponId` with `stats` on `enemy`. */
+export function hitDamage(weaponId: string, stats: Stats, enemy: Enemy): number {
+  const kind = kindEffectiveness(weaponId);
+  const weaponPct = kind ? Number(enemy[kind] ?? 100) : 100;
+  const base = Math.ceil(Math.max(0, stats.at - Number(enemy.defense ?? 0)) * (weaponPct / 100));
+  let bonus = 1;
+  for (const [k, field] of Object.entries(STAT_EFFECTIVENESS) as [
+    Exclude<StatKey, "at">,
+    Effectiveness,
+  ][])
+    bonus += stats[k] * BONUS_PER_POINT * ((Number(enemy[field] ?? 100) - 100) / 100);
+  return Math.max(0, base * bonus);
+}
+
+const chapterOfSection = new Map(core.sections.map((s) => [s.id, s.chapterNumber]));
+
+/**
+ * The enemies of a chapter's floors, each with how many of it there are: the ones met in its
+ * dungeons, not its bosses.
+ */
+export function chapterEnemies(chapter: number): { enemy: Enemy; count: number }[] {
+  const out: { enemy: Enemy; count: number }[] = [];
+  for (const enemy of enemies) {
+    if (enemy.type === "boss" || enemy.type === "sub-boss") continue;
+    const count = enemy.sections
+      .filter((s) => chapterOfSection.get(s.sectionId) === chapter)
+      .reduce((n, s) => n + s.count, 0);
+    if (count) out.push({ enemy, count });
+  }
+  return out;
+}
+
+/**
+ * How many plain hits an enemy of `chapter`'s floors takes on average from `weaponId` with
+ * `stats` (each enemy as often as it is there; at most `MOST_HITS` an enemy).
+ */
+export function hitsToKill(weaponId: string, stats: Stats, chapter: number): number {
+  const met = chapterEnemies(chapter);
+  let hits = 0;
+  let n = 0;
+  for (const { enemy, count } of met) {
+    const dmg = hitDamage(weaponId, stats, enemy);
+    const h = dmg > 0 ? Math.min(MOST_HITS, Math.ceil(Number(enemy.hp ?? 0) / dmg)) : MOST_HITS;
+    hits += h * count;
+    n += count;
+  }
+  return n ? hits / n : 0;
+}

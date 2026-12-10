@@ -410,11 +410,11 @@ export function measuredReport(plans: MeasuredPlan[], wanted: readonly AbilityId
       ]),
     ),
     "",
-    "Strength (the eight element stats added up) at the end of each chapter:",
+    "Hits an enemy of the next chapter takes from the weapon held at the end of each chapter (fewer is stronger):",
     "",
     table(
       ["Plan", ...STRENGTH_CHAPTERS.map((c) => `Ch. ${c}`)],
-      plans.map(({ label, measure: m }) => [label, ...m.strength.map(n)]),
+      plans.map(({ label, measure: m }) => [label, ...m.hits.map((h) => (h ? h.toFixed(1) : "-"))]),
     ),
     "",
     "The chapter each wanted ability is first on the weapon:",

@@ -7,9 +7,10 @@ import type { Guide } from "../../src/lib/guide/types.ts";
 import { isCoin } from "../../src/lib/planner/sources.ts";
 import { ABS_PER_FLOOR, storyTotals } from "../../src/lib/planner/story.ts";
 import { acquireGilda } from "../../src/lib/planner/types.ts";
-import { STAT_KEYS, type AbilityId } from "../../src/lib/schemas.ts";
+import type { AbilityId } from "../../src/lib/schemas.ts";
+import { hitsToKill } from "../../src/lib/weapons/damage.ts";
 
-/** The chapters a plan's strength is listed for: where the plans differ (all end the same). */
+/** The chapters a plan's strength (`hits`) is listed for: where the plans differ (all end the same). */
 export const STRENGTH_CHAPTERS = [2, 3, 4, 5, 6] as const;
 
 export interface PlanMeasure {
@@ -34,10 +35,12 @@ export interface PlanMeasure {
   /** Ability coins, with the chapter each is bought in. */
   coins: { name: string; chapter: number }[];
   /**
-   * The eight element stats of the weapon held at the end of each of `STRENGTH_CHAPTERS`, added
-   * up (0 before the plan's first step).
+   * How many plain hits an enemy of the next chapter's floors takes, on average, from the weapon
+   * held at the end of each of `STRENGTH_CHAPTERS` (`hitsToKill`, src/lib/weapons/damage.ts: the
+   * game's damage formula, Attack and every element against each enemy); fewer is stronger. 0
+   * before the plan's first step.
    */
-  strength: number[];
+  hits: number[];
   /** The chapter each wanted ability is first on the weapon (9: never). */
   abilities: Partial<Record<AbilityId, number>>;
 }
@@ -73,10 +76,10 @@ export function measurePlan(guide: Guide, wanted: readonly AbilityId[] = []): Pl
     farm = Math.max(farm, spentGilda - storyTotals.gilda[c]);
   }
 
-  const strength = STRENGTH_CHAPTERS.map((c) => {
+  const hits = STRENGTH_CHAPTERS.map((c) => {
     const last = work.filter((s) => chapter(s) <= c).at(-1);
     const stats = last && d.steps.get(last.id)?.stats;
-    return stats ? STAT_KEYS.filter((k) => k !== "at").reduce((n, k) => n + stats[k], 0) : 0;
+    return stats ? hitsToKill(last.build!.weaponId, stats, c + 1) : 0;
   });
   const abilities: Partial<Record<AbilityId, number>> = {};
   for (const ability of wanted) {
@@ -108,7 +111,7 @@ export function measurePlan(guide: Guide, wanted: readonly AbilityId[] = []): Pl
     spheres,
     loose,
     coins,
-    strength,
+    hits,
     abilities,
   };
 }
