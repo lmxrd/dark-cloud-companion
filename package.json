@@ -7,8 +7,6 @@
     "dev": "astro dev",
     "build": "astro build",
     "cli": "tsx cli/cli.ts",
-    "plans": "tsx scripts/planner/predefined.ts",
-    "plans:retouch": "tsx scripts/planner/retouch.ts",
     "plans:compare": "tsx scripts/planner/compare-plans.ts",
     "plans:baseline": "tsx scripts/planner/baseline.ts",
     "preview": "astro preview",

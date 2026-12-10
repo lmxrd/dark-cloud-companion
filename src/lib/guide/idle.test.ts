@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/sources";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild } from "./derive";
-import { stateToBuildStart } from "./fromPlan";
+import { stateToBuildStart } from "./fromStages";
 import { dropIdleSteps } from "./idle";
 import type { Guide, Step } from "./types";
 

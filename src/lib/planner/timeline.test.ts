@@ -34,7 +34,7 @@ describe("placing plan stages on the story", () => {
     expect(placed.map((p) => p.sectionId)).toEqual(["battle-with-rats", "battle-with-rats"]);
   });
 
-  it("a stage with the solver's chapter is done in that chapter: not before, and not after", () => {
+  it("a stage with the planner's chapter is done in that chapter: not before, and not after", () => {
     const free = { abs: 0, gilda: 0 };
     const [early] = placeStages([free], [0], undefined, "story", [5]);
     expect(core.sections[index(early.sectionId)].chapterNumber).toBe(5);

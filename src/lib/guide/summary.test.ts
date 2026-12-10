@@ -66,7 +66,7 @@ describe("itemGroup", () => {
     expect(itemGroup("Not an item")).toBe("other");
   });
 
-  // The solver's plans (a plan written by hand from a guide uses what the guide uses).
+  // The planner's plans (a plan written by hand from a guide uses what the guide uses).
   it("knows every item the planners' built-in plans synth", () => {
     // Sticky Clay, for durability alone, is the one item of no set ("other").
     const solved = ["balanced", "gilda-max"];

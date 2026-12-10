@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/i18n";
 import { chapters, checklist, sectionsOf, sections, chapterLabel } from "@/lib/data";
 import { deriveBuild, startToState } from "@/lib/guide/derive";
-import { stateToBuildStart } from "@/lib/guide/fromPlan";
+import { stateToBuildStart } from "@/lib/guide/fromStages";
 import { emptyStep } from "@/lib/guide/ops";
 import { resolveEntry } from "@/lib/guide/refs";
 import { newId, type Entry, type Guide, type Step, type Substep } from "@/lib/guide/types";
@@ -28,7 +28,7 @@ import { getWeapon, itemAvailability, synthSources } from "@/lib/planner/sources
 import type { Stage } from "@/lib/planner/types";
 import { ITEM_SETS } from "@/lib/planner/candidates";
 import { loadTemplates } from "@/lib/planner/client";
-import type { Template } from "@/lib/planner/solve";
+import type { Template } from "@/lib/planner/templates";
 import { freshState } from "@/lib/weapons/mechanics";
 import { num } from "@/lib/format";
 

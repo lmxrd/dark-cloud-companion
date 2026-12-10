@@ -1,14 +1,13 @@
 // A plan of the builder as a guide: its stages placed on the story in the chapters the builder
 // chose, side weapons' items shared out the tidy way. A built-in plan (the CLI writes it into the
 // tree) or the player's own (the planner page). Pure: runs in the browser as well as in Node.
-import { planResultToGuide } from "@/lib/guide/fromPlan";
+import { stagesToGuide } from "@/lib/guide/fromStages";
 import { guide as guideSchema, type Guide } from "@/lib/guide/types";
 import { names } from "@/lib/gamedata";
 import { num } from "@/lib/format";
 import { getWeapon } from "@/lib/planner/sources";
 import { simulatePlan } from "@/lib/planner/simulate";
 import { placeResult } from "@/lib/planner/timeline";
-import type { PlanResult } from "@/lib/planner/plan";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild, problems } from "@/lib/guide/derive";
 import { storyTotals } from "@/lib/planner/story";
@@ -65,8 +64,8 @@ function withinStory(g: Guide, r: BuildResult): boolean {
 }
 
 /**
- * The plan as a built-in guide (`kind: "builtin"`), placed on the story. As the solver's story
- * plans, what can be done earlier on a weapon is moved into an earlier step (`splitStepsEarly`), as
+ * The plan as a built-in guide (`kind: "builtin"`), placed on the story. As in every story plan,
+ * what can be done earlier on a weapon is moved into an earlier step (`splitStepsEarly`), as
  * far as each chapter still costs at least the one before (`rising`, unless the plan was built
  * without it) and the simulator agrees; otherwise the plan as built. (Side weapons made ahead are
  * the app's to suggest, in Combine plans, never part of the plan.)
@@ -87,24 +86,23 @@ export function resultToGuide(r: BuildResult, info: GuideInfo): Guide {
 function guideOf(
   r: BuildResult,
   info: GuideInfo,
-  passes: Pick<Parameters<typeof planResultToGuide>[0], "splitEarly">,
+  passes: Pick<Parameters<typeof stagesToGuide>[0], "splitEarly">,
 ): Guide {
   const stages = r.steps.map(({ weaponId, levelTo, synths }) => ({ weaponId, levelTo, synths }));
   const start = r.acquire
     ? freshState(getWeapon(stages[0].weaponId))
     : startState(r.start, info.spBonus);
   const simulation = simulatePlan(start, { stages }, { spBonus: info.spBonus });
-  const route = [...new Set(stages.map((s) => s.weaponId))];
-  const result: PlanResult = {
-    status: "ok",
-    chain: route,
-    plan: { stages },
-    simulation,
-    alternatives: [],
-    ...(r.acquire ? { acquire: r.acquire } : {}),
-    stageChapters: r.steps.map((s) => s.chapter),
-  };
-  const placement = placeResult(result, "story", r.start.chapter);
+  const placement = placeResult(
+    {
+      plan: { stages },
+      simulation,
+      ...(r.acquire ? { acquire: r.acquire } : {}),
+      stageChapters: r.steps.map((s) => s.chapter),
+    },
+    "story",
+    r.start.chapter,
+  );
   const done = placement.at(-1)!;
   const abs = r.spent.reduce((n, x) => n + x.abs, 0);
   const gilda = r.spent.reduce((n, x) => n + x.gilda, 0);
@@ -122,12 +120,12 @@ function guideOf(
       `${num(abs)} ABS · ${num(gilda)} gilda`,
     ].join(" · ");
   return guideSchema.parse(
-    planResultToGuide({
+    stagesToGuide({
       ...(info.id ? { id: info.id } : {}),
       title: info.title,
       description,
       kind: info.kind ?? "builtin",
-      result,
+      stages,
       start,
       spBonus: info.spBonus,
       ...(r.acquire ? { acquire: r.acquire } : {}),

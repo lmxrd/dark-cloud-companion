@@ -5,7 +5,7 @@ import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-
 import { statTotal, type Needs } from "@/lib/planner/needs";
 import { everydayItemDates, firstSphere, type SphereDate } from "@/lib/planner/dates";
 import { RULE, STEPS, type BuildResult } from "@/lib/planner/build";
-import { ABS_PER_FLOOR } from "@/lib/planner/plan";
+import { ABS_PER_FLOOR } from "@/lib/planner/story";
 import { storyTotals } from "@/lib/planner/story";
 import type { SynthUse } from "@/lib/planner/types";
 

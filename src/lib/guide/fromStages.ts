@@ -1,11 +1,9 @@
 import { chapters } from "@/lib/data";
 import { enemyChapter, stageResourceChapter } from "@/lib/planner/timeline";
-import type { PlanResult } from "@/lib/planner/plan";
 import { getWeapon } from "@/lib/planner/sources";
 import { buildUpSection, type PlacedStage } from "@/lib/planner/timeline";
-import type { Acquire } from "@/lib/planner/types";
+import type { Acquire, Stage } from "@/lib/planner/types";
 import type { WeaponState } from "@/lib/weapons/mechanics";
-import { prepareSpheresEarly } from "./prepare";
 import { tidySpheres } from "./tidy";
 import { dropIdleSteps } from "./idle";
 import { levelsForItems } from "./levels";
@@ -32,16 +30,16 @@ export function stateToBuildStart(s: WeaponState, spBonus: number, acquire?: Acq
 }
 
 /**
- * Turns a planner result into a guide: a step per stage (the work on one weapon) and a separate step
+ * Turns a plan's stages into a guide: a step per stage (the work on one weapon) and a separate step
  * for each build-up into the next weapon. Each is placed in the earliest workable chapter, or at the
  * section `placement` gives (with a note on ABS to grind); a build-up waits for the enemies the next
  * weapon needs defeated.
  */
-export function planResultToGuide(args: {
+export function stagesToGuide(args: {
   id?: string;
   title: string;
   description?: string;
-  result: PlanResult;
+  stages: Stage[];
   start: WeaponState;
   spBonus: number;
   acquire?: Acquire;
@@ -54,8 +52,6 @@ export function planResultToGuide(args: {
    * unlocked, as at the end of the game), where the chapter an item is first sold in means nothing.
    */
   chapter?: number;
-  /** Level the side weapons for spheres in earlier chapters (prepare steps, see `prepareSpheresEarly`). */
-  prepareSpheres?: boolean;
   /** Story plans: do what can be done earlier on a weapon in an earlier step (`splitStepsEarly`). */
   splitEarly?: SplitBudget;
   /**
@@ -65,13 +61,12 @@ export function planResultToGuide(args: {
    */
   tidySpheres?: boolean;
 }): Guide {
-  const { result } = args;
-  if (!result.plan || !result.chain) throw new Error("no plan to convert");
+  if (!args.stages.length) throw new Error("no plan to convert");
   // Work on one weapon that falls in the same chapter is one step: merge consecutive stages on the
   // same weapon placed in the same chapter (the later one's level and placement win).
-  const stages: typeof result.plan.stages = [];
+  const stages: Stage[] = [];
   const placements: (PlacedStage | undefined)[] = [];
-  result.plan.stages.forEach((stage, i) => {
+  args.stages.forEach((stage, i) => {
     const placed = args.placement?.[i];
     const prev = stages.at(-1);
     const prevPlaced = placements.at(-1);
@@ -159,10 +154,9 @@ export function planResultToGuide(args: {
   const split = args.splitEarly ? splitStepsEarly(guide, args.splitEarly) : guide;
   // After the split, which can bring copies of one side weapon together in a step.
   const tidied = args.tidySpheres ? levelsForItems(tidySpheres(split)) : split;
-  const prepared = args.prepareSpheres ? prepareSpheresEarly(tidied) : tidied;
   // The split may have moved work into a step that had none; then each step to the point in its
   // chapter where what it uses can be had (the passes before only know chapters).
-  const placed = placeOnSections(dropIdleSteps(prepared));
+  const placed = placeOnSections(dropIdleSteps(tidied));
   // And what of a step can be had earlier in its chapter than the rest, into a step there.
   return args.splitEarly ? splitWithinChapters(placed, args.splitEarly) : placed;
 }

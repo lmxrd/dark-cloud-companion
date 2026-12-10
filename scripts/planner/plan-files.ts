@@ -1,17 +1,16 @@
-// The solver's committed plan files in data/generated/plans/: <guide id>.json with { name,
-// variant, guide, solution } (solution: the solver's values, the next generation's starting
-// point). Plans written by hand are in data/manual/plans/ ({ name, variant, guide }), never solved.
+// The committed plan files in data/generated/plans/: <guide id>.json with { name, variant, guide }
+// (the old solver's Flamingo plan also keeps its `solution`, the values it was solved with). Plans
+// written by hand are in data/manual/plans/ ({ name, variant, guide }), never planned.
 // A guide's id is its target weapon plus a short hash of its content when it was first generated
 // (e.g. island-king-3f9a2c). It never changes afterwards: it is the plan's URL, and the copies
 // users have started of it refer to it (with the version they were made from, see `planVersion` in
-// integrations/plans.ts; re-solving a plan changes its version, not its id). The plans.config.ts
+// integrations/plans.ts; making a plan again changes its version, not its id). The plans.config.ts
 // entry a plan is generated from is `<target>/<variant>` (`planKey`); a file without a variant, or
-// whose key is not configured, is a standalone guide, kept but never re-solved.
+// whose key is not configured, is a standalone guide, kept but never made again.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Guide } from "../../src/lib/guide/types.ts";
-import type { SavedSolution } from "../../src/lib/planner/plan.ts";
 import { MANUAL_PLANS_DIR, PLANS_DIR } from "../../integrations/plans.ts";
 
 export interface PlanFile {
@@ -23,8 +22,8 @@ export interface PlanFile {
    */
   variant?: string;
   guide: Guide;
-  /** The solver's values the guide was made from: the next generation starts from them. */
-  solution?: SavedSolution;
+  /** The old solver's values the guide was made from (unused). */
+  solution?: unknown;
 }
 
 export const planPath = (guideId: string) => join(PLANS_DIR, `${guideId}.json`);
@@ -37,9 +36,9 @@ const readDir = (dir: string): PlanFile[] =>
         .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as PlanFile)
     : [];
 
-/** The solver's committed plan files (data/generated/plans/), by file name order. */
+/** The generated plan files (data/generated/plans/), by file name order. */
 export const readPlanFiles = (): PlanFile[] => readDir(PLANS_DIR);
-/** Every committed plan file: the solver's, then the hand-written ones (data/manual/plans/). */
+/** Every committed plan file: the generated ones, then the hand-written ones (data/manual/plans/). */
 export const readAllPlanFiles = (): PlanFile[] => [
   ...readDir(PLANS_DIR),
   ...readDir(MANUAL_PLANS_DIR),

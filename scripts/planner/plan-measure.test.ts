@@ -7,7 +7,7 @@ import { measurePlan, STRENGTH_CHAPTERS } from "./plan-measure";
 import { plansConfig } from "./plans.config";
 import { expandPlans, parsePlansConfig } from "./plans-config";
 
-// Flamingo Balanced, frozen as the solver once gave it (done in chapter 5).
+// Flamingo Balanced, frozen as the old solver once gave it (done in chapter 5).
 const flamingo = flamingoRaw as unknown as Guide;
 const firstChapter = Number(flamingo.steps.find((s) => s.build)!.chapterId);
 const wanted = expandPlans(parsePlansConfig(plansConfig)).find(

@@ -1,8 +1,9 @@
-// Checks the committed plan files (the solver's in data/generated/plans/, the hand-written ones in
+// Checks the committed plan files (the planner's in data/generated/plans/, the hand-written ones in
 // data/manual/plans/, assembled into src/data/plans.json) for their form only: each passes the
 // schema, guide ids are <target>-<6 hex digits>, and every configured plan has exactly one file.
-// Whether a plan builds what it says is checked when it is made (`pnpm plans` scores every run with
-// the simulator); a hand-written plan the simulator disagrees with is still shown, with a warning.
+// Whether a plan builds what it says is checked when it is made (the CLI planner writes only a plan
+// the simulator agrees with); a hand-written plan the simulator disagrees with is still shown, with
+// a warning.
 import plansJson from "@/data/plans.json";
 import { z } from "zod";
 import { describe, expect, test } from "vitest";

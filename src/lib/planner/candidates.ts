@@ -7,8 +7,6 @@ import { synthSources, type SynthSource } from "./sources";
  */
 export type ItemSet = "everyday" | "crystals" | "gems";
 export const ITEM_SETS: readonly ItemSet[] = ["everyday", "crystals", "gems"];
-/** The chapter gems are first sold in: a plan that may use them is a chapter 8 plan. */
-export const GEMS_CHAPTER = 8;
 
 /**
  * One +2 item per stat, sold at Conda's Goods (in the dungeons) or in Palm Brinks, and of its twins

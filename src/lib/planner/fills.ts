@@ -1,4 +1,4 @@
-// Sharing a batch of synth items out over the copies of one side weapon in a step. The solver only
+// Sharing a batch of synth items out over the copies of one side weapon in a step. A plan only
 // chooses the batch; any split within each copy's SP and stat caps passes on at least what the
 // model counted, so the split is free to be the one that is easiest to follow.
 import { STAT_KEYS, type Stats } from "@/lib/schemas";

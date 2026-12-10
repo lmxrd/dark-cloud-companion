@@ -56,7 +56,7 @@ describe("main walkthrough", () => {
   });
 });
 
-/** A story plan as the solver gave it (see split.test.ts). */
+/** A story plan as the old solver gave it (see split.test.ts). */
 const lastResort = lastResortRaw as unknown as Guide;
 
 describe("deriveBuild", () => {
@@ -86,7 +86,7 @@ describe("build-up steps", () => {
   const base = async () => {
     const { getWeapon } = await import("@/lib/planner/sources");
     const { freshState } = await import("@/lib/weapons/mechanics");
-    const { stateToBuildStart } = await import("./fromPlan");
+    const { stateToBuildStart } = await import("./fromStages");
     return stateToBuildStart(freshState(getWeapon("battle-wrench")), 1);
   };
   const work = (id: string, weaponId: string, levelTo: number) => ({

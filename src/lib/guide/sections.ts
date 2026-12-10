@@ -1,4 +1,4 @@
-// Where in its chapter each step of a story guide can be done. The solver plans by chapter, and the
+// Where in its chapter each step of a story guide can be done. The planner plans by chapter, and the
 // steps the guide passes make after it (work moved into an earlier chapter, side weapons prepared
 // ahead of time) start at their chapter's beginning; but much becomes available partway through a
 // chapter: Dark Viper can be invented only once Puppet Shingala has been photographed, halfway

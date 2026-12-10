@@ -1,14 +1,35 @@
 // Sphere templates: weapons prepared on the side (acquired, levelled, filled with items) purely to be
 // spectrumized onto the main weapon. Generated per option set (chapter limit, SP bonus) and cached.
-import { STAT_KEYS, type Stats } from "@/lib/schemas";
+import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
 import { MIN_SPHERE_LEVEL, sphereFromWeapon, type WeaponState } from "@/lib/weapons/mechanics";
 import { itemCandidates, type ItemFilter } from "./candidates";
 import { simulateRecipe, type SimOptions } from "./simulate";
 import { acquisitionOptions, getWeapon, weaponData, type SynthSource } from "./sources";
-import { solveChain, type Template } from "./solve";
+import { solveChain } from "./solve";
 import { acquireChapter, acquireGilda, type Acquire, type Recipe, type Stage } from "./types";
 
 const SPHERE_LEVELS = [5, 7, 10, 14];
+
+/** A side weapon made to be spectrumized onto the weapon a plan builds: its recipe and what it gives. */
+export interface Template {
+  id: string;
+  recipe: Recipe;
+  /** Final weapon of the recipe and the level it is spectrumized at (= SP cost on the receiving weapon). */
+  weaponId: string;
+  level: number;
+  /** Stat gains for the receiving weapon (At assumes the receiver's At is not lower: a safe lower bound). */
+  gains: Partial<Stats>;
+  abs: number;
+  gilda: number;
+  chapter: number;
+  /** Abilities the sphere passes on (spheres from +5 carry the weapon's abilities). */
+  abilities?: AbilityId[];
+  /**
+   * A shell: the side weapon levelled but not filled; the model chooses the items it carries (`gains`
+   * are those of the empty sphere). `stats` are the side weapon's own, `sp` its SP to fill.
+   */
+  shell?: { sp: number; stats: Stats; maxStats: Stats };
+}
 
 export interface TemplateOptions extends ItemFilter, SimOptions {
   /** Longest chain (in build-ups) used when a sphere weapon is itself built up from a cheaper one. */
@@ -230,10 +251,8 @@ async function chainedTemplates(
       const sol = await solveChain({
         start: freshOf(chain[0]),
         chain,
-        objective: "abs",
         spBonus: opts.spBonus,
         items,
-        templates: [],
         finalLevel: MIN_SPHERE_LEVEL,
         maxLevel: 20,
         timeLimitSec: 2,

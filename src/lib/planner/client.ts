@@ -1,4 +1,4 @@
-import type { Template } from "./solve";
+import type { Template } from "./templates";
 import type { TemplateOptions } from "./templates";
 import type {
   PlanProgress,

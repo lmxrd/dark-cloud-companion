@@ -113,7 +113,7 @@ function builtinOptions(target: string, variant: Variant, from?: string): PlanWe
   return {
     ...common,
     route: from ? route.slice(route.indexOf(from)) : route,
-    toChapter: spec.progression.finishBy ?? 7,
+    toChapter: 7,
     floor: BALANCED_FLOOR,
   };
 }
@@ -357,7 +357,7 @@ export const plans = defineCommand({
       return;
     }
     // Any other plan as a standalone plan in the plans folder, to see in the app: an id from its
-    // name (a rerun replaces it), no spec (never re-solved).
+    // name (a rerun replaces it), no spec (never made again).
     const planName = `${target}-cli${name.slice(target.length)}`;
     const id = `${planName}-${createHash("sha256").update(planName).digest("hex").slice(0, 6)}`;
     const standaloneTitle = `${guide.title} (CLI planner${later ? `, from chapter ${resolved.fromChapter}` : ""})`;

@@ -3,7 +3,7 @@ import { getWeapon } from "@/lib/planner/sources";
 import type { Recipe } from "@/lib/planner/types";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild, problems } from "./derive";
-import { stateToBuildStart } from "./fromPlan";
+import { stateToBuildStart } from "./fromStages";
 import { levelsForItems, weightedCost } from "./levels";
 import type { Guide } from "./types";
 

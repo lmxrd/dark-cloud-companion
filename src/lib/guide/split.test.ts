@@ -6,7 +6,7 @@ import lastResortRaw from "./fixtures/story-last-resort.json";
 import { splitStepsEarly } from "./split";
 import type { Guide } from "./types";
 
-// Two story plans frozen as the solver gave them, before splitting: one work step per weapon (and
+// Two story plans frozen as the old solver gave them, before splitting: one work step per weapon (and
 // chapter). Flamingo Balanced has work that fits earlier on the same weapon; in Last Resort
 // Balanced a Grenade Launcher sphere is ready while the Trumpet Gun is still held.
 const flamingo = flamingoRaw as unknown as Guide;

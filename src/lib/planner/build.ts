@@ -37,7 +37,7 @@ import { progressionTemplates } from "@/lib/planner/templates";
 import { logger } from "@/lib/log";
 
 const log = logger("planner", "build");
-import type { Template } from "@/lib/planner/solve";
+import type { Template } from "@/lib/planner/templates";
 import {
   acquireChapter,
   acquireGilda,
@@ -94,7 +94,7 @@ const POINT_PRICE = 20;
 const POINTS_PER_SP = 2;
 /**
  * Highest level of a weapon on the way. Tried on Island King (2026-12-09): +4 spent the least, as
- * the solver's plans do (+7: the most points banked but levels 5–7 are dear; +3: too little SP).
+ * the old solver's plans did (+7: the most points banked but levels 5–7 are dear; +3: too little SP).
  */
 const LEVEL_CAP = 4;
 /**

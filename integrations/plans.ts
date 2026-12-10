@@ -1,8 +1,8 @@
-// Predefined plans (built-in guides) are committed, one file per plan: the solver's in
-// data/generated/plans/, generated on purpose (`pnpm plans`, see scripts/planner/predefined.ts),
-// and plans written by hand from a guide in data/manual/plans/ (JungleJim's Weapon FAQ recipes).
-// Both are reviewed and committed, and are independent of the code from then on: builds and tests
-// never re-solve them.
+// Built-in plans (built-in guides) are committed, one file per plan: the planner's in
+// data/generated/plans/, made on purpose (`pnpm cli plans <target> --builtin`, see
+// docs/planning.md), and plans written by hand from a guide in data/manual/plans/ (JungleJim's
+// Weapon FAQ recipes). Both are reviewed and committed, and are independent of the code from then
+// on: builds and tests never make them again.
 // Whenever Astro starts (dev, build, `astro sync`) and before the tests, the files are only
 // assembled into src/data/plans.json (git-ignored), which the app reads.
 import type { AstroIntegration } from "astro";
@@ -15,7 +15,7 @@ export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PLANS_OUT = join(ROOT, "src/data/plans.json");
 /** Just the plans' ids, small enough for any page to know which guides have a page of their own. */
 const IDS_OUT = join(ROOT, "src/data/plan-ids.json");
-/** The solver's committed plans, one JSON file per plan. */
+/** The planner's committed plans, one JSON file per plan. */
 export const PLANS_DIR = join(ROOT, "data/generated/plans");
 /** Plans written by hand from a guide (never solved), one JSON file per plan. */
 export const MANUAL_PLANS_DIR = join(ROOT, "data/manual/plans");
@@ -35,7 +35,7 @@ const jsonFiles = (dir: string) =>
 export const planVersion = (guide: unknown): string =>
   createHash("sha256").update(JSON.stringify(guide)).digest("hex").slice(0, 8);
 
-/** Writes src/data/plans.json from the committed plan files (the solver's, then the hand-written). */
+/** Writes src/data/plans.json from the committed plan files (the planner's, then the hand-written). */
 export function assemblePlans(log: (m: string) => void = console.log): void {
   const plans = [...jsonFiles(PLANS_DIR), ...jsonFiles(MANUAL_PLANS_DIR)].map((f) =>
     JSON.parse(readFileSync(f, "utf8")),

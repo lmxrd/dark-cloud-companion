@@ -1,6 +1,6 @@
 // Built-in guides: the generated main walkthrough plus the weapon build guides — all of the
-// latter are predefined plans, generated at build time from scripts/planner/plans.config.ts
-// into src/data/plans.json (see scripts/planner/predefined.ts and integrations/plans.ts).
+// latter are committed plan files, assembled at build time into src/data/plans.json (see
+// integrations/plans.ts and docs/planning.md).
 // The plans are a catalogue: read-only, never ticked or switched on. A user starts one, which
 // copies it into their profile (`startedCopy`); that copy is theirs and never changes with the app.
 import plansJson from "@/data/plans.json";

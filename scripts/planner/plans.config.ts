@@ -1,42 +1,22 @@
-// The predefined plans: what `pnpm plans` generates into data/generated/plans/ (see
-// scripts/planner/predefined.ts; builds only assemble the files, integrations/plans.ts). One built-in guide is generated per
-// target × variant — this is the file to edit.
+// The built-in plans: a Balanced plan per final weapon on the route given here, and a Gilda max
+// plan per final weapon. `pnpm cli plans <target> --builtin [--variant gilda-max]` makes one into
+// data/generated/plans/ (builds only assemble the files, integrations/plans.ts), with the options
+// of `builtinOptions` in cli/commands/plans.ts. One plan per target × variant.
 //
-//   targets    Weapon ids to plan for; the entry "finals" expands to every final-tier weapon
-//              and can be mixed with explicit ids.
-//   objective  abs | gilda | steps — what the optimiser minimises.
-//   flow       how stages are placed on the story; ABS comes from clearing each section once.
-//              progression = like the weapon guide: each stage in the earliest chapter whose items,
-//              spheres, ABS and gilda (plus grindShare more) allow it, weapons on the way levelled to
-//              at most levelCap (the last to finalLevelCap), abilities from spheres along the way
-//              (delayCost: ABS a chapter's delay per stage is worth). story = optimise the whole
-//              build first, then wait for the story's ABS.
-//   route      a fixed build-up route (first weapon … target) instead of the cheapest found; on a
-//              group, for all its variants.
-//   goal       max = maxed stats, reach = just get the weapon.
-//   abilities  carried by the finished weapon, added where the chain doesn't provide them; set to
-//              [] for none.
-//   abilitySource  spheres = from +5 spheres of side weapons that carry them (the weapon guide's
-//              recipes), coins only where none fits; cheapest = a bought coin whenever it costs
-//              less (in ABS, nearly always once coins are sold). Spheda coins are a last resort.
-//   maxChapter shops/items/enemy kills available up to this chapter; spBonus is the support bonus.
+//   targets    Weapon ids; the entry "finals" expands to every final-tier weapon and can be mixed
+//              with explicit ids.
+//   route      the build-up route (first weapon … target) of the group's plans.
+//   abilities  carried by the finished weapon.
+//   spBonus    the support ally's bonus.
 //
-// Group settings apply to all its variants; variant settings win. Each plan's config key is
-// <targetId>/<variantId> (pnpm plans takes it). The guide's own id is <targetId>-<content hash>,
-// given when it is first generated and kept when it is re-generated (see plan-files.ts).
+// Each plan's config key is <targetId>/<variantId>. The guide's own id is <targetId>-<content hash>,
+// given when it is first generated and kept when it is made again (see plan-files.ts).
 import type { PlansConfigInput } from "./plans-config.ts";
 
-/**
- * Every Balanced plan: a stat floor rising along the chain (30% → 80%), finished by chapter 7 (where
- * every final weapon's last build-up unlocks), up to 150 s a part: twice that gave no better plans
- * for half as much time again (docs/planning.md, "The time limit of a part").
- */
-const BALANCED = { risingFloor: true, finishBy: 7, timeLimitSec: 150 } as const;
+const BALANCED = { id: "balanced", label: "Balanced" };
 
 export const plansConfig = {
   defaults: {
-    goal: "max",
-    maxChapter: 8,
     spBonus: 1,
     abilities: ["poison", "stop", "abs-up", "steal", "wealth", "dark", "durable", "absorb"],
   },
@@ -45,8 +25,8 @@ export const plansConfig = {
       // A Balanced plan per final weapon that follows the story on one route, like the weapon
       // guide's recipes.
       targets: ["island-king"],
-      // A route test beat the weapon guide's "evil sword" route (Bone Rapier → Evilcise → …
-      // → Griffon Fork) by 12% in story cost, at the same ABS: one of the longest chains.
+      // A route test of the old solver beat the weapon guide's "evil sword" route (Bone Rapier →
+      // Evilcise → … → Griffon Fork) by 12% in story cost, at the same ABS: one of the longest chains.
       route: [
         "long-sword",
         "broad-sword",
@@ -57,15 +37,7 @@ export const plansConfig = {
         "sword-of-zeus",
         "island-king",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       targets: ["grade-zero"],
@@ -80,15 +52,7 @@ export const plansConfig = {
         "sigma-breaker",
         "grade-zero",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       targets: ["legend"],
@@ -103,17 +67,7 @@ export const plansConfig = {
         "heavy-hammer",
         "legend",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-          // +5 before each build-up: more SP along the way, less ABS farming on the last weapon.
-          buildUpLevel: 5,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       targets: ["supernova"],
@@ -127,17 +81,7 @@ export const plansConfig = {
         "steal-gun",
         "supernova",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-          // +5 before each build-up: more SP along the way, less ABS farming on the last weapon.
-          buildUpLevel: 5,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       targets: ["griffon-fork"],
@@ -150,15 +94,7 @@ export const plansConfig = {
         "dark-excalibur",
         "griffon-fork",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       targets: ["five-star-armlet"],
@@ -172,19 +108,7 @@ export const plansConfig = {
         "star-armlet",
         "five-star-armlet",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-          // Side weapons for its spheres levelled in earlier chapters (try-out on one plan).
-          prepareSpheres: true,
-          // +5 before each build-up: more SP along the way, less ABS farming on the last weapon.
-          buildUpLevel: 5,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       targets: ["dark-cloud"],
@@ -198,20 +122,12 @@ export const plansConfig = {
         "ama-no-murakumo",
         "dark-cloud",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       targets: ["love"],
-      // No guide recipe: the best of a route test over every chain (23% under the next best
-      // tried), through Thorn Armlet for ABS Up in chapter 3.
+      // No guide recipe: the best of the old solver's route test over every chain (23% under the
+      // next best tried), through Thorn Armlet for ABS Up in chapter 3.
       route: [
         "magic-brassard",
         "bandit-brassard",
@@ -222,19 +138,11 @@ export const plansConfig = {
         "mobius-bangle",
         "love",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       targets: ["last-resort"],
-      // No guide recipe: the cheapest route the planner found (pinned for stable regeneration).
+      // No guide recipe: the cheapest route the old solver found.
       route: [
         "classic-gun",
         "trumpet-gun",
@@ -244,19 +152,11 @@ export const plansConfig = {
         "desperado",
         "last-resort",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       targets: ["sigma-bazooka"],
-      // No guide recipe: the cheapest route the planner found (pinned for stable regeneration).
+      // No guide recipe: the cheapest route the old solver found.
       route: [
         "classic-gun",
         "trumpet-gun",
@@ -265,50 +165,22 @@ export const plansConfig = {
         "twin-buster",
         "sigma-bazooka",
       ],
-      variants: [
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
-      // Flamingo, the best Spheda club, and a special case: the plan is about the best way from a
-      // starter club to a maxed Flamingo, not about a weapon used through the story. So the start
-      // needn't be had by chapter 2 (Swan can be invented there, Turkey from chapter 4; the club
-      // given in chapter 3 is not taken as owned) and the route is searched.
+      // Flamingo, the best Spheda club, is a special case: its plan is about the best way from a
+      // starter club to a maxed Flamingo, not about a weapon used through the story. Its Balanced
+      // plan, with no route here, is still the old solver's (searched routes, any start chapter,
+      // finished by chapter 5): the CLI planner does not make it.
       targets: ["flamingo"],
-      variants: [
-        // No plan finishes Flamingo before chapter 5 (measured: by chapter 4 there is none).
-        {
-          id: "balanced",
-          objective: "abs",
-          flow: "progression",
-          label: "Balanced",
-          ...BALANCED,
-          startBy: 8,
-          finishBy: 5,
-        },
-      ],
+      variants: [BALANCED],
     },
     {
       // Gilda max for each starred weapon: the best path to the maxed weapon when money is no
-      // object. It does not follow the story: everything is unlocked, as in chapter 8, where the
-      // ability coins and the gems are sold. Any gilda, crystals and gems (itemSetsFor); the least ABS.
+      // object, in chapter 8, where the ability coins and the gems are sold: any gilda, crystals
+      // and gems, every route planned and the least ABS kept.
       targets: ["finals"],
-      variants: [
-        {
-          id: "gilda-max",
-          objective: "abs",
-          label: "Gilda max",
-          maxChapter: 8,
-          anyGilda: true,
-          timeLimitSec: 120,
-        },
-      ],
+      variants: [{ id: "gilda-max", label: "Gilda max" }],
     },
   ],
 } satisfies PlansConfigInput;

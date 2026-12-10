@@ -15,3 +15,38 @@ export const storyTotals: { abs: number[]; gilda: number[] } = (() => {
   }
   return { abs, gilda };
 })();
+
+/** ABS an ABS-paying floor or fight pays on average in each chapter (index 1…8). */
+export const ABS_PER_FLOOR: number[] = (() => {
+  const perSection = Array<number>(9).fill(0);
+  for (let c = 1; c <= 8; c++) {
+    const paying = core.sections.filter((s) => s.chapterNumber === c && (s.abs ?? 0) > 0);
+    perSection[c] = paying.reduce((n, s) => n + (s.abs ?? 0), 0) / Math.max(1, paying.length);
+  }
+  return perSection;
+})();
+/** Gilda a gilda-paying floor or fight pays on average in each chapter (index 1…8). */
+const GILDA_PER_FLOOR: number[] = (() => {
+  const perSection = Array<number>(9).fill(0);
+  for (let c = 1; c <= 8; c++) {
+    const paying = core.sections.filter((s) => s.chapterNumber === c && (s.gilda ?? 0) > 0);
+    perSection[c] = paying.reduce((n, s) => n + (s.gilda ?? 0), 0) / Math.max(1, paying.length);
+  }
+  return perSection;
+})();
+/**
+ * What a gilda is worth in each chapter (index 1…8), relative to chapter 4: the inverse of what a
+ * gilda-paying floor or fight pays there on average (about 270 in chapter 2, 930 in chapter 4,
+ * 2,100 in chapter 7). A few hundred gilda are a lot early on; a few thousand late are not.
+ */
+export const gildaWeights: number[] = GILDA_PER_FLOOR.map((v, c) =>
+  c === 0 || !v ? 1 : GILDA_PER_FLOOR[4] / v,
+);
+/**
+ * How hard an ABS is to earn in each chapter (index 1…8), relative to chapter 4: the inverse of the
+ * ABS an ABS-paying floor or fight pays there on average (about 230 in chapter 2, 1,100 in chapter
+ * 4, 3,500 in chapter 7).
+ */
+export const effortWeights: number[] = ABS_PER_FLOOR.map((v, c) =>
+  c === 0 || !v ? 1 : ABS_PER_FLOOR[4] / v,
+);

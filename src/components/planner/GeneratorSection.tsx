@@ -9,7 +9,7 @@ import { useTranslations } from "@/i18n";
 import { STAT_KEYS, type AbilityId, type Stats, type Weapon, type WeaponType } from "@/lib/schemas";
 import { startToState } from "@/lib/guide/derive";
 import { EDITOR_PATH, handOverDraft } from "@/lib/guide/draft";
-import { stateToBuildStart } from "@/lib/guide/fromPlan";
+import { stateToBuildStart } from "@/lib/guide/fromStages";
 import { WORKER_FAILED, cancelPlanner, loadTemplates, runPlanner } from "@/lib/planner/client";
 import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/graph";
 import { Checkbox } from "@/components/ui/checkbox";

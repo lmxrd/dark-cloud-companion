@@ -1,22 +1,24 @@
 // Levels instead of items on the way to a side weapon. A side weapon built up from a cheaper one
 // (a True Battle Wrench from a Battle Wrench) may meet that build-up with items or with more levels.
-// A story solve stops within a little of its proven bound (`STORY_GAP`), and choices that small
-// can be left the dearer way: Five-Star Armlet's Balanced plan bought 2 Knight Boots in chapter 3
-// for a Battle Wrench +1 where levelling it to +3 cost less than half as much by the plan's own
-// weights (80 ABS: 163 units, against 400 gilda: 368). This finds those on the finished guide.
-import { effortWeights, gildaWeights, STORY_RULES } from "@/lib/planner/plan";
+// A planner can leave such a choice the dearer way: the old solver's Five-Star Armlet plan bought 2
+// Knight Boots in chapter 3 for a Battle Wrench +1 where levelling it to +3 cost less than half as
+// much by the story's weights (80 ABS: 163 units, against 400 gilda: 368). This finds those on the
+// finished guide.
+import { effortWeights, gildaWeights } from "@/lib/planner/story";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
 import { deriveBuild, type DerivedBuild } from "./derive";
 import { asStrong } from "./tidy";
 import type { Guide } from "./types";
 
-/** How far a side weapon on the way is levelled at most (the story's cap for weapons on the way). */
-const MAX_LEVEL = STORY_RULES.levelCap;
+/** How far a side weapon on the way is levelled at most. */
+const MAX_LEVEL = 7;
+/** What a gilda is worth against an ABS of the same chapter's effort. */
+const GILDA_COST = 0.5;
 
 /**
- * What a build costs by the weights a story plan is solved with: each step's ABS by the effort of
- * earning it in the step's chapter, its gilda by what a gilda is worth there.
+ * What a build costs by the story's weights: each step's ABS by the effort of earning it in the
+ * step's chapter, its gilda by what a gilda is worth there.
  */
 export function weightedCost(guide: Guide, derived: DerivedBuild = deriveBuild(guide)): number {
   let sum = 0;
@@ -24,7 +26,7 @@ export function weightedCost(guide: Guide, derived: DerivedBuild = deriveBuild(g
     const cost = derived.steps.get(step.id)?.cost;
     if (!cost) continue;
     const c = Math.min(8, Math.max(1, Number(step.chapterId) || 8));
-    sum += cost.abs * effortWeights[c] + cost.gilda * gildaWeights[c] * STORY_RULES.gildaCost;
+    sum += cost.abs * effortWeights[c] + cost.gilda * gildaWeights[c] * GILDA_COST;
   }
   return sum;
 }

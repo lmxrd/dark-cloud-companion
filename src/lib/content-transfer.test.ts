@@ -2,24 +2,23 @@ import { describe, expect, test } from "vitest";
 import { buildContentExport, mergeGuides } from "./content-file";
 import { parseContentImport } from "./content-transfer";
 import { deriveBuild } from "@/lib/guide/derive";
-import { planResultToGuide, stateToBuildStart } from "@/lib/guide/fromPlan";
+import { stateToBuildStart } from "@/lib/guide/fromStages";
 import type { Guide } from "@/lib/guide/types";
-import { planPath } from "@/lib/planner/plan";
+import { resultToGuide } from "@/lib/planner/guide";
+import { planWeapon } from "@/lib/planner/plan-weapon";
 import { getWeapon } from "@/lib/planner/sources";
 import type { Recipe } from "@/lib/planner/types";
 import { freshState } from "@/lib/weapons/mechanics";
 
 async function sampleBuildGuide(): Promise<Guide> {
-  const start = freshState(getWeapon("battle-wrench"));
-  const result = await planPath({
-    start,
-    targetId: "drill-wrench",
-    objective: "abs",
-    goal: { kind: "reach" },
-    maxChapter: 2,
+  const result = await planWeapon({ target: "drill-wrench", start: { weapon: "battle-wrench" } });
+  return resultToGuide(result, {
+    id: "custom-a",
+    title: "Mine",
+    kind: "custom",
+    label: "Mine",
     spBonus: 1,
   });
-  return planResultToGuide({ id: "custom-a", title: "Mine", result, start, spBonus: 1 });
 }
 
 function sampleTextGuide(): Guide {

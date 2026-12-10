@@ -1,7 +1,7 @@
 // The split of sphere items a person would make, on the finished guide: in every step, the copies
 // of one side weapon share their items again (one material as far as a copy takes it, the leftovers
 // in one copy; see planner/fills.ts), however they came to be in that step: one batch of the
-// solver's, two of its stages on one weapon, or a sphere moved in from a later step.
+// planner's, two of its stages on one weapon, or a sphere moved in from a later step.
 import {
   ACROSS_ORDERS,
   packAcross,

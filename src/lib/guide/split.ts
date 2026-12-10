@@ -1,4 +1,4 @@
-// Splitting a story guide's work steps by chapter after solving: the solver gives a weapon one work
+// Splitting a story guide's work steps by chapter after planning: a plan may give a weapon one work
 // stage (plus an in-between one when its build-up waits for kills), so everything on it happens in
 // the chapter its last part needs. Parts available earlier (spheres whose side weapons can be made,
 // items on sale) move into an earlier step on the same weapon, after the build-up into it, when the
@@ -8,14 +8,25 @@
 import { core } from "@/lib/gamedata";
 import { storyTotals } from "@/lib/planner/story";
 import { chapters } from "@/lib/data";
-import { stageResourceChapter } from "@/lib/planner/timeline";
+import { enemyChapter, stageResourceChapter } from "@/lib/planner/timeline";
 import { chapterStartIndex, getWeapon, synthSourceByName } from "@/lib/planner/sources";
-import type { SynthUse } from "@/lib/planner/types";
+import { acquireChapter, type Recipe, type SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
 import { deriveBuild, problems, type DerivedBuild } from "./derive";
-import { readyChapter } from "./prepare";
 import { stepIndex, synthIndex } from "./sections";
 import type { Guide, Step } from "./types";
+
+/** The first chapter a side weapon can be made in: its purchase, items, spheres and build-up kills. */
+export function readyChapter(r: Recipe): number {
+  let ch = acquireChapter(r.acquire);
+  r.stages.forEach((st, i) => {
+    ch = Math.max(ch, stageResourceChapter(st));
+    if (i > 0)
+      for (const e of getWeapon(st.weaponId).requiresKills)
+        ch = Math.max(ch, enemyChapter.get(e) ?? 8);
+  });
+  return ch;
+}
 
 export interface SplitBudget {
   /** ABS grind allowed on top of what the story pays by a chapter, as a share of it. */

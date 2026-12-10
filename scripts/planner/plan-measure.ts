@@ -1,13 +1,11 @@
-// What a plan is like to follow, measured from the guide with the simulator and without the
-// solver's own score: what it costs, how much of that is beyond what the story pays, how strong
-// the weapon is chapter by chapter and when each wanted ability arrives. The story cost
-// (plan-score.ts) decides between runs of one plan; these numbers say whether a re-solved plan is
-// better to play than the one it would replace (see docs/planning.md, "Judging a plan run").
+// What a plan is like to follow, measured from the guide with the simulator: what it costs, how
+// much of that is beyond what the story pays, how strong the weapon is chapter by chapter and when
+// each wanted ability arrives. These numbers say whether a new plan is better to play than the one
+// it would replace (see docs/planning.md, "Judging a plan run").
 import { deriveBuild } from "../../src/lib/guide/derive.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
-import { ABS_PER_FLOOR } from "../../src/lib/planner/plan.ts";
 import { synthSourceByName } from "../../src/lib/planner/sources.ts";
-import { storyTotals } from "../../src/lib/planner/story.ts";
+import { ABS_PER_FLOOR, storyTotals } from "../../src/lib/planner/story.ts";
 import { acquireGilda } from "../../src/lib/planner/types.ts";
 import { STAT_KEYS, type AbilityId } from "../../src/lib/schemas.ts";
 

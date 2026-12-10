@@ -4,7 +4,7 @@ import type { Recipe, SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild } from "./derive";
-import { stateToBuildStart } from "./fromPlan";
+import { stateToBuildStart } from "./fromStages";
 import { tidySpheres } from "./tidy";
 import type { Guide } from "./types";
 

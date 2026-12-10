@@ -1,6 +1,6 @@
 // The planner's inputs (weapons, synth items, prices), built from the game data exported from
 // drizzle/game.db. The shapes are the planner's own (`Weapon`, `SynthItem` in lib/schemas), so the
-// verified mechanics and solver stay as they are.
+// verified mechanics and the planner stay as they are.
 import { collectables, core, names, type Sources } from "@/lib/gamedata";
 import { weapons as weaponsFile } from "@/lib/gamedata/weapons";
 import { items as itemsFile } from "@/lib/gamedata/items";
@@ -212,7 +212,7 @@ export function itemFirstChapter(name: string): number {
 const photoChapter = new Map(collectables.photos.map((p) => [p.id, p.chapterNumber]));
 
 // ---------- when in a chapter ----------
-// The solver plans by chapter, but things become available at a point in the story: Dark Viper can
+// The planner plans by chapter, but things become available at a point in the story: Dark Viper can
 // be invented only once Puppet Shingala has been photographed, halfway through chapter 4. These give
 // that point, as the index in play order of the section after which something can be had, for
 // placing a plan's steps on the story (`timeline.ts`).

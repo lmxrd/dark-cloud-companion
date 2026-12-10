@@ -158,7 +158,7 @@ export function placeStages(
   acquire: Acquire | undefined,
   flow: Flow,
   /**
-   * The chapter each stage is done in (the solver's, for story plans): it starts there at the
+   * The chapter each stage is done in (the planner's, for story plans): it starts there at the
    * earliest, and the story flow stops waiting at its end and grinds the rest.
    */
   deadlines?: number[],
@@ -178,7 +178,7 @@ export function placeStages(
   const gildaAt = (i: number) => gildaUpTo[i] + gildaGround - gildaSpent;
   return cost.map(({ abs, gilda }, i) => {
     const deadline = deadlines?.[i];
-    // A stage with a chapter of its own (the solver's) is done in that chapter, not before.
+    // A stage with a chapter of its own (the planner's) is done in that chapter, not before.
     let at = Math.max(t, unlocks[i], deadline === undefined ? 0 : fromChapter(deadline));
     if (flow === "story") {
       // Wait for the ABS and gilda, as long as the story (or the stage's chapter) has sections left.

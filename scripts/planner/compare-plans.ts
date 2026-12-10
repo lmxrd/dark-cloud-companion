@@ -5,8 +5,8 @@
 //   pnpm plans:compare --all               the unchanged plans too
 //   pnpm plans:compare --against <ref>     against another commit or branch
 //   pnpm plans:compare --from <folder>     plan files kept in a folder, against the working tree's
-// Numbers a re-solved plan should not be judged without: the story cost that picked it is the
-// solver's own, and a plan can win it by a hair while being weaker in the middle of the game.
+// Numbers a new plan should not be judged without: a plan can cost less while being weaker to play
+// in the middle of the game.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
