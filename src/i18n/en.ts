@@ -34,7 +34,7 @@ export const en = {
   "seo.tools":
     "Tools for Dark Cloud 2 (Dark Chronicle): the weapon build planner, a shopping list and the synth sphere calculator.",
   "seo.planner":
-    "Weapon build planner for Dark Cloud 2 (Dark Chronicle): the best path from any weapon to any other, by least ABS, gilda or steps.",
+    "Weapon build planner for Dark Cloud 2 (Dark Chronicle): a plan from any weapon to any other along the story, chapter by chapter, within what the story pays.",
   "seo.editor":
     "Write or edit your own Dark Cloud 2 (Dark Chronicle) guide step by step, from scratch or from an existing one, with each weapon build's stats and costs worked out for you.",
   "seo.compare":
@@ -82,9 +82,9 @@ export const en = {
     "It works offline on your phone next to the console, and your progress stays in your browser: no account needed.",
   "about.planner.heading": "About the weapon build-up planner",
   "about.planner.p1":
-    "The planner finds the cheapest way to build any weapon in Dark Cloud 2 (Dark Chronicle): the weapons to build up through, how far to level each one and which synth spheres to make, by the least ABS, gilda or steps.",
+    "The planner works out how to build any weapon in Dark Cloud 2 (Dark Chronicle): the weapons to build up through, how far to level each one and which synth spheres to make, with as little ABS and gilda as it can.",
   "about.planner.p2":
-    "With Follow the story, every step is placed in the earliest chapter it can be done, within the ABS and gilda the story has given by then. Save the result as a guide and tick it off as you play.",
+    "It follows the story: every chapter takes an even share of what it pays, each step is done no earlier than what it uses can be had, and the weapon finishes by the chapter you choose. Save the result as a guide and tick it off as you play.",
   "about.editor.heading": "About the guide editor",
   "about.editor.p1":
     "Write your own Dark Cloud 2 (Dark Chronicle) guide step by step, with sub-steps and checklists of the game's collectables, from scratch or from one of the built-in plans. A guide can hold a weapon build: each step's stats, synth spheres, ABS and gilda are worked out for you, and anything that would not work in the game is pointed out.",
@@ -475,7 +475,7 @@ export const en = {
   "planner.startPoint.optimalShort": "optimal start",
   "planner.startPoint.customShort": "custom start",
   "planner.startPoint.optimalHint":
-    "Searches every acquirable weapon in the target's build-up line and starts from the cheapest.",
+    "Starts from the first weapon of the longest build-up line to the target.",
   "planner.startPoint.custom": "Custom",
   "planner.pickStart": "Choose the start weapon",
   "planner.pickTarget": "Choose the end weapon",
@@ -483,8 +483,7 @@ export const en = {
   "planner.spTier": "{n} SP per level",
   "planner.weaponType": "Weapon type",
   "planner.targetSpecsHint":
-    "The finished weapon will have at least these stats, this durability and this level. Leave them at 0 to only require the build-up itself.",
-  "planner.targetLevel": "Level",
+    "The finished weapon will have at least these stats and this durability. Min is the weapon as first had: only the build-up itself.",
   "planner.customGoal": "Custom specs",
   "planner.openInEditor": "Open in editor",
   "planner.saveAsGuide": "Save as guide",
@@ -561,18 +560,13 @@ export const en = {
   "editor.missing": "Missing data item",
   "planner.title": "Planner",
   "planner.intro":
-    "Pick a target weapon and where you are now. The planner works out the whole build at once: the weapons to build up through, how far to level each one, and which side weapons and items to synth, for the least ABS, gilda or steps.",
+    "Pick a target weapon and where you are now. The planner works out the whole build along the story: the weapons to build up through, how far to level each one, and which side weapons and items to synth in each chapter.",
   "planner.intro2":
-    "It searches through a very large number of combinations, in your browser, so a plan can take from a few seconds to several minutes, and with a short search time it may find none. The built-in plans in Guides are made the same way, solved for much longer.",
+    "It builds the plan chapter by chapter along the story, in your browser, in well under a minute; the same choices always give the same plan. The built-in Balanced plans in Guides are made the same way.",
   "planner.target": "Target weapon",
-  "planner.objective": "Optimise for",
-  "planner.obj.abs": "Least ABS",
-  "planner.obj.gilda": "Least gilda (can need huge ABS)",
-  "planner.obj.steps": "Fewest steps",
   "planner.goal.reach": "Just build up to the target",
   "planner.goal.max": "Maxed stats",
   "planner.chapter": "Items and shops available by",
-  "planner.chapterShort": "shops by chapter {n}",
   "planner.finishBy": "Finish by",
   "planner.finishByShort": "finished by chapter {n}",
   "planner.chaptersHint":
@@ -589,19 +583,8 @@ export const en = {
     "A weapon can carry each ability once. The pairs in a box are opposites: adding one cancels the other, so a weapon has at most one of each pair.",
   "planner.abilitiesClear": "Clear",
   "planner.abilitiesHint": "Added at the end where the build doesn't already provide an ability.",
-  "planner.abilitySource": "Abilities from",
-  "planner.abilitySource.spheres": "Side-weapon spheres (coins only where none fits)",
-  "planner.abilitySource.cheapest": "Whichever is cheaper (usually coins)",
-  "planner.abilitiesMissing":
-    "Not added because no side weapon or coin for it is available yet: {list}.",
-  "planner.statsShort":
-    "This plan ends a little short of the target in: {list}. No plan was found that reaches it fully.",
-  "planner.budget": "Limit the gilda",
-  "planner.budgetAmount": "Most gilda to spend",
-  "planner.budgetPlaceholder": "Gilda",
   "planner.mode": "How to plan",
   "planner.mode.story": "Follow the story",
-  "planner.mode.storyShort": "following the story",
   "planner.mode.storyHint":
     "Like the built-in guides: each step in the earliest chapter it can be done, within the ABS and gilda the story has given by then, with spheres instead of over-levelling.",
   "planner.mode.free": "Free build",
@@ -610,11 +593,6 @@ export const en = {
   "planner.fromChapter": "Start in",
   "planner.fromChapter.start": "The beginning",
   "planner.fromChapterShort": "from chapter {n}",
-  "planner.solveTime": "Search time",
-  "planner.solveTime.quick": "Quick ({n} s per route)",
-  "planner.solveTime.thorough": "Thorough ({n} s per route)",
-  "planner.solveTime.best": "Best ({n} s per route: can take several minutes)",
-  "planner.solveTime.excellent": "Excellent ({n} s per route: can take 10+ minutes)",
   "planner.items": "Items to synth",
   "planner.items.everyday": "Everyday items",
   "planner.items.everydayHint":
@@ -633,9 +611,6 @@ export const en = {
   "planner.specsPreset": "Stat preset",
   "planner.targetStats": "Minimum stats",
   "planner.optionsSection": "Options",
-  "planner.objShort.abs": "least ABS",
-  "planner.objShort.gilda": "least gilda",
-  "planner.objShort.steps": "fewest steps",
   "planner.abilitiesAlso": "Also add",
   "planner.abilityNone": "–",
   "planner.abilityNeither": "Neither {a} nor {b}",
@@ -648,15 +623,11 @@ export const en = {
   "planner.abilities": "Abilities",
   "planner.generate": "Generate plan",
   "planner.running": "Calculating…",
-  "planner.progress.templates": "Preparing sphere weapons…",
-  "planner.progress.rank": "Comparing build-up routes ({done} of {total})…",
-  "planner.progress.solve": "Optimising the best routes ({done} of {total})…",
-  "planner.progress.finish": "Checking the plan…",
+  "planner.progress": "Building the plan, way {done} of {total}…",
   "planner.elapsed": "{s} s",
   "planner.cancel": "Cancel",
-  "planner.noPath": "No build-up path to that weapon with the content available by that chapter.",
   "planner.infeasible":
-    "No valid plan found with the available content. Try a later chapter, a longer search time, or relax the goal.",
+    "No plan finishes by that chapter with what the story pays. Try a later chapter, or relax the goal.",
   "planner.error": "The planner failed: {message}",
   "planner.workerFailed":
     "the planner couldn't start (a file may be missing offline). Check your connection and try again.",
@@ -1079,7 +1050,7 @@ export const en = {
   "help.own.plannerLabel": "The Planner",
   "help.own.editorLabel": "The editor",
   "help.own.planner":
-    "finds the cheapest way to build a weapon. Pick the weapon you want and where you are now, and press Generate plan. Tick the items it may synth: everyday items, crystals or gems (more items make a search slower). Follow the story, the default, places each step in the earliest chapter it can be done; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Free build finds the cheapest build with the items and shops there are by a chapter, any build-up open, for the least ABS, gilda or steps. Save as guide puts the result under My guides.",
+    "builds a weapon plan along the story, the way the built-in Balanced plans are made. Pick the weapon you want, the stats, durability and abilities it should end with, and where you are now, and press Generate plan. It spreads the work over the chapters, within what the story pays, and finishes by the chapter you pick; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Save as guide puts the result under My guides.",
   "help.own.editor":
     "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it, ready to write in. Import fills it with a copy of an existing guide or a guide file, in place of what is there. Download saves the guide in the editor as a file you can edit in any text editor, and Import → From a file loads it back in.",
   "help.own.sharing":
@@ -1132,7 +1103,7 @@ export const en = {
   "about.thanks": "Thank you to both authors for the years of work that made this possible.",
   "about.optimiserTitle": "The weapon planner",
   "about.optimiser":
-    "Plans are found by an optimiser that follows the mechanics described in the Weapon FAQ (ABS curve, synth points, spectrumizing, build-up rules) and is checked by a rule-by-rule simulator. Item availability by chapter is approximate; abilities beyond coins are not planned.",
+    "Plans are built by a planner that follows the mechanics described in the Weapon FAQ (ABS curve, synth points, spectrumizing, build-up rules) and is checked by a rule-by-rule simulator. Item availability by chapter is approximate; abilities beyond coins are not planned.",
   "about.privacyTitle": "Your data",
   "about.privacy":
     "Everything you track is stored only in this browser. Use Settings to export a backup; guides and walkthroughs can be exported and shared without your progress.",

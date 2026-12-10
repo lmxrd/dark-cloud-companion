@@ -1,7 +1,12 @@
-import type { PlanProgress, PlanRequest, PlanResult } from "./plan";
 import type { Template } from "./solve";
 import type { TemplateOptions } from "./templates";
-import type { WorkerRequest, WorkerResponse } from "./worker";
+import type {
+  PlanProgress,
+  WeaponPlan,
+  WeaponPlanRequest,
+  WorkerRequest,
+  WorkerResponse,
+} from "./worker";
 
 let worker: Worker | undefined;
 let nextId = 1;
@@ -68,9 +73,9 @@ function send<T>(msg: RequestBody, onProgress?: (p: PlanProgress) => void): Prom
   });
 }
 
-/** Runs the planner off the main thread, reporting coarse progress. */
-export const runPlanner = (req: PlanRequest, onProgress?: (p: PlanProgress) => void) =>
-  send<PlanResult>({ kind: "plan", req }, onProgress);
+/** Plans a weapon off the main thread (`planWeapon`), reporting its runs as progress. */
+export const runPlanner = (req: WeaponPlanRequest, onProgress?: (p: PlanProgress) => void) =>
+  send<WeaponPlan>({ kind: "plan", req }, onProgress);
 
 /** Sphere-weapon templates for an option set (cached in the worker), e.g. for the guide editor. */
 export const loadTemplates = (opts: TemplateOptions) =>

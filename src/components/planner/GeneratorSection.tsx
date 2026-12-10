@@ -3,28 +3,18 @@ import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { useEffect, useMemo, useState } from "react";
 import { withBase } from "@/lib/base";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { STAT_KEYS, type AbilityId, type Stats, type Weapon, type WeaponType } from "@/lib/schemas";
 import { startToState } from "@/lib/guide/derive";
 import { EDITOR_PATH, handOverDraft } from "@/lib/guide/draft";
-import { planResultToGuide, stateToBuildStart } from "@/lib/guide/fromPlan";
-import { GEMS_CHAPTER, ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
+import { stateToBuildStart } from "@/lib/guide/fromPlan";
 import { WORKER_FAILED, cancelPlanner, loadTemplates, runPlanner } from "@/lib/planner/client";
 import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/graph";
-import {
-  earliestChapter,
-  STORY_DEFAULTS,
-  type AbilitySource,
-  type PlanProgress,
-  type PlanResult,
-} from "@/lib/planner/plan";
-import type { Objective } from "@/lib/planner/solve";
+import { BALANCED_FLOOR, earliestFinish, type PlanWeaponOptions } from "@/lib/planner/plan-weapon";
 import { getWeapon, weaponById, weaponData } from "@/lib/planner/sources";
-import { placeResult } from "@/lib/planner/timeline";
+import type { PlanProgress, WeaponPlan } from "@/lib/planner/worker";
 import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
 import { $profile, addShoppingGoal, saveGuide, setPlannerInputs } from "@/lib/store";
 import type { PlannerInputs } from "@/lib/profiles";
@@ -59,25 +49,12 @@ function defaultTargetOf(type: WeaponType): string {
 const isZero = (s: Stats) => STAT_KEYS.every((k) => s[k] === 0);
 
 /**
- * The chapter the planner starts at for a target: the earliest it can be built in, but not before
- * chapter 2, when Conda's Goods opens (the everyday items for most stats are sold there).
+ * The chapter a plan for a target finishes by, by default: chapter 7, as the built-in plans, or the
+ * first the target can be finished by when that is later.
  */
-const defaultChapter = (start: string, id: string) => Math.max(2, earliestChapter(start, id));
+const defaultChapter = (id: string) => Math.max(7, earliestFinish(id));
 
 const CHAPTERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
-
-type SolveTime = "quick" | "thorough" | "best" | "excellent";
-/**
- * Seconds the solver may spend on each route it solves exactly (twice that when following the
- * story). Measured over the built-in plans against 60 s: 10 s costs ~3% more ABS, 15 s ~2%, 30 s
- * under 1%; below 10 s solves often end without any plan. The built-in plans use 120 s.
- */
-const SOLVE_SECONDS: Record<SolveTime, number> = {
-  quick: 15,
-  thorough: 30,
-  best: 60,
-  excellent: 120,
-};
 
 /** Remembered inputs moved to another target, as if it had been picked in the form. */
 function retarget(inputs: PlannerInputs, id: string): PlannerInputs {
@@ -87,10 +64,9 @@ function retarget(inputs: PlannerInputs, id: string): PlannerInputs {
     ...inputs,
     targetId: id,
     endStats: { ...w.maxStats },
-    endLevel: 0,
     endDu: w.maxDu,
     customStart: keepStart,
-    maxChapter: defaultChapter(defaultStart(id), id),
+    maxChapter: defaultChapter(id),
   };
 }
 
@@ -120,27 +96,9 @@ export function GeneratorSection() {
   const [endStats, setEndStats] = useState<Stats>(() =>
     saved0 && !isZero(saved0.endStats) ? saved0.endStats : { ...getWeapon(initialTarget).maxStats },
   );
-  const [endLevel, setEndLevel] = useState(saved0?.endLevel ?? 0);
   // Saved inputs leave durability out when it is 0; with none saved, it starts at the maximum (Max).
   const [endDu, setEndDu] = useState(saved0 ? (saved0.endDu ?? 0) : getWeapon(initialTarget).maxDu);
   const [abilities, setAbilities] = useState<AbilityId[]>(saved0?.abilities ?? []);
-  const [abilitySource, setAbilitySource] = useState<AbilitySource>(
-    saved0?.abilitySource ?? "spheres",
-  );
-  const [itemSets, setItemSets] = useState<ItemSet[]>(
-    saved0?.itemSets?.length ? saved0.itemSets : ["everyday"],
-  );
-  // Gems are sold from chapter 8: a plan that may use them is a chapter 8 plan.
-  const gems = itemSets.includes("gems");
-  const toggleSet = (set: ItemSet, on: boolean) =>
-    setItemSets((cur) => {
-      const next = on ? [...cur, set] : cur.filter((x) => x !== set);
-      // At least one set: the last one can't be unticked.
-      return next.length ? ITEM_SETS.filter((x) => next.includes(x)) : cur;
-    });
-  const [solveTime, setSolveTime] = useState<SolveTime>(saved0?.solveTime ?? "quick");
-  // Following the story is the default: it is how the built-in plans work.
-  const [story, setStory] = useState(saved0?.story ?? true);
   const [fromChapter, setFromChapter] = useState(saved0?.fromChapter ?? 1);
   const [customStart, setCustomStart] = useState(saved0?.customStart ?? false);
   const [start, setStart] = useState<WeaponState>(() =>
@@ -150,38 +108,21 @@ export function GeneratorSection() {
       : freshState(getWeapon(defaultStart(initialTarget))),
   );
   const [support, setSupport] = useState(saved0 ? saved0.start.spBonus === 1 : true);
-  const [objective, setObjective] = useState<Objective>(saved0?.objective ?? "abs");
   const [maxChapter, setMaxChapter] = useState(
-    () => saved0?.maxChapter ?? defaultChapter(defaultStart(initialTarget), initialTarget),
+    () => saved0?.maxChapter ?? defaultChapter(initialTarget),
   );
-  // Following the story, the first chapter the target can be reached in from the start weapon (the
-  // optimal search starts from the line's first weapon at the latest): an earlier one can't be
-  // picked. A free build's chapter only says which items and shops to use, so any chapter will do.
-  const earliest = useMemo(
-    () => earliestChapter(customStart ? start.weaponId : defaultStart(targetId), targetId),
+  // The plan finishes by `chapter`, no earlier than the target can be finished by from the start
+  // weapon, and starts in `startIn` (1: the beginning, planned from chapter 2), no later than that.
+  const minChapter = useMemo(
+    () => earliestFinish(targetId, customStart ? start.weaponId : undefined),
     [customStart, start.weaponId, targetId],
   );
-  const minChapter = story ? earliest : 1;
-  // The content the plan may use: with gems, chapter 8; never before the target can be reached.
-  const chapter = gems ? GEMS_CHAPTER : Math.max(maxChapter, minChapter);
-  const [budget, setBudget] = useState(saved0?.budget ?? "");
-  // Switched off, the budget field keeps its number greyed out; only a switched-on budget is saved.
-  const [budgetOn, setBudgetOn] = useState(!!saved0?.budget?.trim());
-  const gildaCap = !story && budgetOn && budget.trim() ? Math.max(0, Number(budget)) : undefined;
-  // Following the story, ABS and gilda are weighed by the effort of earning them and the story pays
-  // its own gilda: "Optimise for" and the budget are for a free build only.
-  const goalObjective: Objective = story ? "abs" : objective;
+  const chapter = Math.max(maxChapter, minChapter);
+  const startIn = Math.min(fromChapter, chapter);
   const [progress, setProgress] = useState<PlanProgress | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
-  const [result, setResult] = useState<PlanResult | null>(null);
-  const [used, setUsed] = useState<{
-    start: WeaponState;
-    spBonus: number;
-    goalLabel: string;
-    /** The chapter a story plan was asked to start in (1: the beginning). */
-    fromChapter: number;
-  } | null>(null);
+  const [result, setResult] = useState<WeaponPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -190,40 +131,15 @@ export function GeneratorSection() {
     const { acquire: _a, ...startPart } = stateToBuildStart(start, support ? 1 : 0);
     setPlannerInputs({
       targetId,
-      objective,
       maxChapter,
-      budget: budgetOn ? budget : "",
       abilities,
-      abilitySource,
-      itemSets,
-      solveTime,
-      story,
       ...(fromChapter > 1 ? { fromChapter } : {}),
       customStart,
       endStats,
-      endLevel,
       ...(endDu ? { endDu } : {}),
       start: startPart,
     });
-  }, [
-    targetId,
-    objective,
-    maxChapter,
-    budget,
-    budgetOn,
-    abilities,
-    abilitySource,
-    itemSets,
-    solveTime,
-    story,
-    fromChapter,
-    customStart,
-    endStats,
-    endLevel,
-    endDu,
-    start,
-    support,
-  ]);
+  }, [targetId, maxChapter, abilities, fromChapter, customStart, endStats, endDu, start, support]);
 
   // Elapsed time while planning, so a long solve doesn't look stuck.
   useEffect(() => {
@@ -258,11 +174,9 @@ export function GeneratorSection() {
   const selectTarget = (id: string) => {
     setTargetId(id);
     setEndStats({ ...getWeapon(id).maxStats });
-    setEndLevel(0);
     setEndDu(getWeapon(id).maxDu);
-    const from = defaultStart(id);
-    if (!ancestorsOf(id).has(start.weaponId)) setStart(freshState(getWeapon(from)));
-    setMaxChapter(defaultChapter(from, id));
+    if (!ancestorsOf(id).has(start.weaponId)) setStart(freshState(getWeapon(defaultStart(id))));
+    setMaxChapter(defaultChapter(id));
     setResult(null);
   };
 
@@ -289,11 +203,8 @@ export function GeneratorSection() {
   // Warm the sphere-template cache for the current option set while the user fills in the form,
   // so the first "generate plan" doesn't pay for it (it all runs in the planner worker).
   useEffect(() => {
-    loadTemplates({ maxChapter: chapter, spBonus: support ? 1 : 0, sets: itemSets }).catch(
-      () => {},
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapter, support, itemSets]);
+    loadTemplates({ maxChapter: 8, spBonus: support ? 1 : 0 }).catch(() => {});
+  }, [support]);
 
   const goalLabel = STAT_KEYS.every((k) => endStats[k] >= target.maxStats[k])
     ? t("planner.goal.max")
@@ -301,53 +212,57 @@ export function GeneratorSection() {
       ? t("planner.goal.reach")
       : t("planner.customGoal");
 
-  // A story plan can start in a later chapter, no later than the content it may use.
-  const startIn = story ? (gems ? GEMS_CHAPTER : Math.min(fromChapter, maxChapter)) : 1;
   const generate = async () => {
     setRunning(true);
     setError(null);
     setResult(null);
     setSaved(false);
     setProgress(null);
+    const spBonus = support ? 1 : 0;
+    const options: Omit<PlanWeaponOptions, "onProgress"> = {
+      target: targetId,
+      // "Optimal" takes the longest build-up line to the target; a custom start is used as given.
+      ...(customStart
+        ? {
+            start: {
+              weapon: start.weaponId,
+              level: start.level,
+              stats: start.stats,
+              abilities: start.abilities,
+            },
+          }
+        : {}),
+      fromChapter: Math.max(2, startIn),
+      toChapter: chapter,
+      abilities,
+      endStats,
+      endDurability: endDu,
+      spBonus,
+      // As the built-in Balanced plans.
+      floor: BALANCED_FLOOR,
+    };
+    const kind = t("planner.mode.story");
     try {
-      const r = await runPlanner(
-        {
-          start,
-          // "Optimal" searches every acquirable weapon in the target's build-up line for the
-          // cheapest start; a custom start is used exactly as given.
-          optimalStart: !customStart,
-          targetId,
-          objective: goalObjective,
-          goal: {
-            kind: "stats",
-            stats: endStats,
-            level: endLevel,
-            ...(endDu ? { du: endDu } : {}),
+      setResult(
+        await runPlanner(
+          {
+            options,
+            guide: {
+              title: `${target.name} — ${kind}`,
+              kind: "custom",
+              label: kind,
+              spBonus,
+              description: [
+                kind,
+                goalLabel,
+                ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
+                t("planner.finishByShort", { n: chapter }),
+              ].join(" · "),
+            },
           },
-          maxChapter: chapter,
-          spBonus: support ? 1 : 0,
-          maxGilda: gildaCap,
-          abilities,
-          abilitySource,
-          itemSets,
-          // Following the story, the model is larger: give it twice the time.
-          timeLimitSec: SOLVE_SECONDS[solveTime] * (story ? 2 : 1),
-          ...(story
-            ? {
-                progression:
-                  startIn > 1 ? { ...STORY_DEFAULTS, fromChapter: startIn } : STORY_DEFAULTS,
-              }
-            : {}),
-        },
-        setProgress,
+          setProgress,
+        ),
       );
-      setResult(r);
-      // The optimal search may start from a different weapon than the form's default.
-      const startUsed =
-        !customStart && r.plan?.stages[0]
-          ? freshState(getWeapon(r.plan.stages[0].weaponId))
-          : start;
-      setUsed({ start: startUsed, spBonus: support ? 1 : 0, goalLabel, fromChapter: startIn });
     } catch (e) {
       if (String(e).includes("cancelled")) return;
       const message = String(e instanceof Error ? e.message : e);
@@ -357,50 +272,15 @@ export function GeneratorSection() {
     }
   };
 
-  /** The generated build as a guide. */
-  const draft = useMemo(() => {
-    if (result?.status !== "ok" || !used) return null;
-    const kind = result.stageChapters
-      ? t("planner.mode.story")
-      : t(`planner.obj.${goalObjective}` as const);
-    const title = `${target.name} — ${kind}`;
-    return planResultToGuide({
-      title,
-      description: [
-        kind,
-        used.goalLabel,
-        ...(used.fromChapter > 1 ? [t("planner.fromChapterShort", { n: used.fromChapter })] : []),
-        t(result.stageChapters ? "planner.finishByShort" : "planner.chapterShort", { n: chapter }),
-      ].join(" · "),
-      result,
-      start: used.start,
-      spBonus: used.spBonus,
-      ...(result.acquire ? { acquire: result.acquire } : {}),
-      // Following the story, steps go after the sections the planner placed them in.
-      ...(result.stageChapters
-        ? {
-            placement: placeResult(result, "story", used.fromChapter),
-            tidySpheres: true,
-            splitEarly: {
-              absGrindShare: STORY_DEFAULTS.absGrindShare ?? STORY_DEFAULTS.grindShare,
-              gildaGrindShare: STORY_DEFAULTS.gildaGrindShare ?? STORY_DEFAULTS.grindShare,
-              ...(used.fromChapter > 1 ? { fromChapter: used.fromChapter } : {}),
-              ...(STORY_DEFAULTS.coinsFrom ? { coinsFrom: STORY_DEFAULTS.coinsFrom } : {}),
-            },
-          }
-        : {}),
-    });
-    // The description should describe the request that produced the result, not later form edits.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result]);
+  /** The generated build as a guide: only one finished in time and without simulator errors. */
+  const draft = result?.finished !== undefined && !result.errors ? result.guide : null;
 
   const summary = [
     target.name,
     goalLabel,
     customStart ? t("planner.startPoint.customShort") : t("planner.startPoint.optimalShort"),
-    story ? t("planner.mode.storyShort") : t(`planner.objShort.${objective}` as const),
     ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
-    t(story ? "planner.finishByShort" : "planner.chapterShort", { n: chapter }),
+    t("planner.finishByShort", { n: chapter }),
   ].join(" · ");
   const chapterSelect = (label: string) => (
     <Label className="flex flex-col items-start gap-1">
@@ -408,10 +288,9 @@ export function GeneratorSection() {
       <select
         className={selectClass}
         value={chapter}
-        disabled={gems}
         onChange={(e) => setMaxChapter(Number(e.target.value))}
       >
-        {CHAPTERS.map((n) => (
+        {CHAPTERS.filter((n) => n >= 2).map((n) => (
           <option key={n} value={n} disabled={n < minChapter}>
             {n < minChapter
               ? t("planner.chapterTooEarly", { n, weapon: target.name })
@@ -463,27 +342,12 @@ export function GeneratorSection() {
             <TargetSpecs
               weaponId={targetId}
               stats={endStats}
-              level={endLevel}
               du={endDu}
               onDu={setEndDu}
               onStats={setEndStats}
-              onLevel={setEndLevel}
             />
             <div className="flex min-w-0 flex-col gap-4">
               <AbilityPicker abilities={abilities} onChange={setAbilities} />
-              {abilities.length > 0 && (
-                <Label className="flex w-full flex-col items-start gap-1">
-                  {t("planner.abilitySource")}
-                  <select
-                    className={selectClass}
-                    value={abilitySource}
-                    onChange={(e) => setAbilitySource(e.target.value as AbilitySource)}
-                  >
-                    <option value="spheres">{t("planner.abilitySource.spheres")}</option>
-                    <option value="cheapest">{t("planner.abilitySource.cheapest")}</option>
-                  </select>
-                </Label>
-              )}
             </div>
           </div>
         </section>
@@ -528,136 +392,27 @@ export function GeneratorSection() {
             <h2 className="font-heading font-extrabold tracking-tight">
               {t("planner.optionsSection")}
             </h2>
-            {/* How to plan and its chapters on the left, what it may use and how long on the right. */}
-            <div className="grid gap-x-8 gap-y-4 @3xl:grid-cols-2">
-              <div className="flex min-w-0 flex-col gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <Segmented
-                    label={t("planner.mode")}
-                    value={story}
-                    options={[
-                      { value: true, label: t("planner.mode.story") },
-                      { value: false, label: t("planner.mode.free") },
-                    ]}
-                    onChange={setStory}
-                  />
-                  <span className="text-muted-foreground text-xs">
-                    {t(story ? "planner.mode.storyHint" : "planner.mode.freeHint")}
-                  </span>
-                </div>
-                {story ? (
-                  <div className="flex flex-col gap-1.5">
-                    <div className="grid grid-cols-2 gap-3">
-                      <Label className="flex flex-col items-start gap-1">
-                        {t("planner.fromChapter")}
-                        <select
-                          className={selectClass}
-                          value={startIn}
-                          disabled={gems}
-                          onChange={(e) => setFromChapter(Number(e.target.value))}
-                        >
-                          {CHAPTERS.filter((n) => n <= chapter).map((n) => (
-                            <option key={n} value={n}>
-                              {n === 1
-                                ? t("planner.fromChapter.start")
-                                : t("planner.chapterOption", { n })}
-                            </option>
-                          ))}
-                        </select>
-                      </Label>
-                      {chapterSelect(t("planner.finishBy"))}
-                    </div>
-                    <span className="text-muted-foreground text-xs">
-                      {gems ? t("planner.gemsChapter") : t("planner.chaptersHint")}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-1.5">
-                    {chapterSelect(t("planner.chapter"))}
-                    {gems && (
-                      <span className="text-muted-foreground text-xs">
-                        {t("planner.gemsChapter")}
-                      </span>
-                    )}
-                  </div>
-                )}
-                {!story && (
-                  <>
-                    <Label className="flex flex-col items-start gap-1">
-                      {t("planner.objective")}
-                      <select
-                        className={selectClass}
-                        value={objective}
-                        onChange={(e) => setObjective(e.target.value as Objective)}
-                      >
-                        {(["abs", "gilda", "steps"] as const).map((o) => (
-                          <option key={o} value={o}>
-                            {t(`planner.obj.${o}` as const)}
-                          </option>
-                        ))}
-                      </select>
-                    </Label>
-                    <div className="flex flex-col gap-1.5">
-                      <Label className="flex items-center gap-2 text-sm">
-                        <Switch checked={budgetOn} onCheckedChange={setBudgetOn} />
-                        {t("planner.budget")}
-                      </Label>
-                      <Input
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        aria-label={t("planner.budgetAmount")}
-                        placeholder={t("planner.budgetPlaceholder")}
-                        disabled={!budgetOn}
-                        value={budget}
-                        onChange={(e) => setBudget(e.target.value)}
-                      />
-                    </div>
-                  </>
-                )}
-              </div>
-              <div className="flex min-w-0 flex-col gap-4">
-                <fieldset className="flex w-full flex-col gap-2">
-                  <legend className="mb-1 text-sm font-medium">{t("planner.items")}</legend>
-                  {ITEM_SETS.map((set) => (
-                    <Label key={set} className="flex items-start gap-2 text-sm">
-                      <Checkbox
-                        className="mt-0.5"
-                        checked={itemSets.includes(set)}
-                        disabled={itemSets.length === 1 && itemSets[0] === set}
-                        onCheckedChange={(on) => toggleSet(set, on)}
-                      />
-                      <span className="flex flex-col gap-0.5">
-                        {t(`planner.items.${set}` as const)}
-                        <span className="text-muted-foreground text-xs font-normal">
-                          {t(`planner.items.${set}Hint` as const)}
-                        </span>
-                      </span>
-                    </Label>
-                  ))}
-                  {itemSets.some((x) => x !== "everyday") && (
-                    <p className="text-xs text-amber-700 dark:text-amber-400" role="note">
-                      {t("planner.items.slow")}
-                    </p>
-                  )}
-                </fieldset>
-                <Label className="flex w-full flex-col items-start gap-1">
-                  {t("planner.solveTime")}
+            <div className="flex flex-col gap-1.5">
+              <div className="grid grid-cols-2 gap-3">
+                <Label className="flex flex-col items-start gap-1">
+                  {t("planner.fromChapter")}
                   <select
                     className={selectClass}
-                    value={solveTime}
-                    onChange={(e) => setSolveTime(e.target.value as SolveTime)}
+                    value={startIn}
+                    onChange={(e) => setFromChapter(Number(e.target.value))}
                   >
-                    {(["quick", "thorough", "best", "excellent"] as const).map((v) => (
-                      <option key={v} value={v}>
-                        {t(`planner.solveTime.${v}` as const, {
-                          n: SOLVE_SECONDS[v] * (story ? 2 : 1),
-                        })}
+                    {CHAPTERS.filter((n) => n <= chapter).map((n) => (
+                      <option key={n} value={n}>
+                        {n === 1
+                          ? t("planner.fromChapter.start")
+                          : t("planner.chapterOption", { n })}
                       </option>
                     ))}
                   </select>
                 </Label>
+                {chapterSelect(t("planner.finishBy"))}
               </div>
+              <span className="text-muted-foreground text-xs">{t("planner.chaptersHint")}</span>
             </div>
           </section>
         </div>
@@ -688,8 +443,8 @@ export function GeneratorSection() {
           {running && (
             <div className="flex flex-col gap-1 pr-1" role="status" aria-live="polite">
               <p className="text-xs">
-                {t(`planner.progress.${progress?.phase ?? "templates"}` as const, {
-                  done: (progress?.done ?? 0) + 1,
+                {t("planner.progress", {
+                  done: Math.min((progress?.done ?? 0) + 1, progress?.total ?? 1),
                   total: progress?.total ?? 1,
                 })}{" "}
                 <span className="text-muted-foreground tabular-nums">
@@ -700,7 +455,7 @@ export function GeneratorSection() {
                 <div
                   className="bg-primary h-full transition-all"
                   style={{
-                    width: `${progress ? Math.round(((["templates", "rank", "solve", "finish"].indexOf(progress.phase) + progress.done / Math.max(1, progress.total)) / 4) * 100) : 5}%`,
+                    width: `${progress ? Math.round((progress.done / Math.max(1, progress.total)) * 100) : 5}%`,
                   }}
                 />
               </div>
@@ -712,28 +467,13 @@ export function GeneratorSection() {
       {error && (
         <p className="text-destructive text-sm">{t("planner.error", { message: error })}</p>
       )}
-      {result?.status === "no-path" && <p className="text-sm">{t("planner.noPath")}</p>}
-      {result?.status === "infeasible" && <p className="text-sm">{t("planner.infeasible")}</p>}
+      {result && !draft && <p className="text-sm">{t("planner.infeasible")}</p>}
 
       {draft && (
         <section aria-label={t("planner.result")} className="flex flex-col gap-4">
           <h2 className="font-heading text-xl font-extrabold tracking-tight">
             {t("planner.result")}
           </h2>
-          {result?.abilitiesMissing && (
-            <p className="text-sm">
-              {t("planner.abilitiesMissing", {
-                list: result.abilitiesMissing.map((a) => t(`ability.${a}` as const)).join(", "),
-              })}
-            </p>
-          )}
-          {result?.statsShort && (
-            <p className="text-sm">
-              {t("planner.statsShort", {
-                list: result.statsShort.map((k) => t(`stat.${k}` as const)).join(", "),
-              })}
-            </p>
-          )}
           <PlanPreview guide={draft} />
           <div className="flex flex-wrap items-center gap-2">
             <Button

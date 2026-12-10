@@ -1134,6 +1134,12 @@ export async function buildWith(
     for (let guard = 0; guard < 10000; guard++) {
       if (done()) {
         finished = c;
+        // Built up into the target with nothing left to do on it: a step of its own all the same,
+        // so the plan ends on the target (a stage is the build-up into its weapon).
+        if (steps.at(-1)?.weaponId !== route[at]) {
+          close();
+          open();
+        }
         break;
       }
       // Abilities first: the small solve keeps SP back for the abilities due, and they go in

@@ -6,23 +6,19 @@ import { NumberRow, StatGrid } from "./StatRows";
 
 /**
  * Required specs for the finished weapon: a Min / Max / Custom preset control over the stats, then
- * durability and level, as compact rows in two columns (each with a bar against the maximum).
+ * durability, as compact rows in two columns (each with a bar against the maximum).
  */
 export function TargetSpecs({
   weaponId,
   stats,
-  level,
   du,
   onStats,
-  onLevel,
   onDu,
 }: {
   weaponId: string;
   stats: Stats;
-  level: number;
   du: number;
   onStats: (s: Stats) => void;
-  onLevel: (n: number) => void;
   onDu: (n: number) => void;
 }) {
   const t = useTranslations();
@@ -93,9 +89,6 @@ export function TargetSpecs({
             ariaLabel={`${t("planner.durability")} ≤ ${weapon.maxDu}`}
             onChange={onDu}
           />
-        }
-        before={
-          <NumberRow label={t("planner.targetLevel")} value={level} cap={99} onChange={onLevel} />
         }
       />
       <p className="text-muted-foreground text-xs">{t("planner.targetSpecsHint")}</p>

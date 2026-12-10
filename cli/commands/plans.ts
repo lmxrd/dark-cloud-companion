@@ -16,6 +16,7 @@ import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { routeNeeds } from "@/lib/planner/needs";
 import { sphereDates } from "@/lib/planner/dates";
 import {
+  BALANCED_FLOOR,
   ITEM_SETS,
   PlanOptionsError,
   planWeapon,
@@ -84,17 +85,8 @@ const balanced = () =>
   expandPlans(parsePlansConfig(plansConfig)).filter((s) => s.route && s.id.endsWith("/balanced"));
 
 /**
- * The held weapon's floor in the built-in plans: a third of its maximum at the end of each chapter
- * but the last. Measured over the ten targets against none, 1/4 and 1/2: 5% more ABS, 7% more
- * gilda and 29% more earning effort than none, for a weapon 44% stronger at the end of chapter 2,
- * 84% at chapter 3 and 56% at chapter 4 (1/4: dearer in ABS and weaker in chapter 4; 1/2: 15% more
- * ABS for little more strength).
- */
-export const BUILTIN_FLOOR = 1 / 3;
-
-/**
  * A built-in Balanced plan's options (`--builtin`): its route, its abilities, the target's maximum
- * stats, its chapter to finish by, `BUILTIN_FLOOR`. With a start weapon the route is cut there (it
+ * stats, its chapter to finish by, `BALANCED_FLOOR`. With a start weapon the route is cut there (it
  * must be on it).
  */
 function builtinOptions(target: string, from?: string): PlanWeaponOptions {
@@ -116,7 +108,7 @@ function builtinOptions(target: string, from?: string): PlanWeaponOptions {
     endDurability: getWeapon(target).maxDu,
     spBonus: spec.spBonus,
     toChapter: spec.progression.finishBy ?? 7,
-    floor: BUILTIN_FLOOR,
+    floor: BALANCED_FLOOR,
   };
 }
 

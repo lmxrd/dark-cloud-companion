@@ -18,37 +18,27 @@ test.describe("guides, planner and editor", () => {
   test("generate a weapon build, save it as a guide and see it in My guides", async ({ page }) => {
     await go(page, "/tools/planner");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
-    await page.getByRole("button", { name: "Free build" }).click();
+    await page.getByRole("button", { name: "Min", exact: true }).click();
     await page.getByRole("button", { name: "Generate plan" }).click();
     await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
-    // With maxed target specs, building up the whole line from the root is still the cheapest
-    // route — the optimal-start search keeps it (it buys only when that is actually cheaper).
-    await expect(
-      page.getByText(/Battle Wrench → True Battle Wrench → Drill Wrench → Smash Wrench/),
-    ).toBeVisible();
+    // The optimal start is the first weapon of the longest build-up line to the target.
+    await expect(page.getByText(/^Build-up route: Battle Wrench → .*Smash Wrench$/)).toBeVisible();
     await page.getByRole("button", { name: "Save as guide" }).click();
     await go(page, "/guides");
     await expect(
       page
         .getByRole("region", { name: "My guides" })
-        .getByRole("link", { name: /Smash Wrench — Least ABS/ }),
+        .getByRole("link", { name: /Smash Wrench — Follow the story/ }),
     ).toBeVisible();
   });
 
   test("the planner remembers its inputs", async ({ page }) => {
     await go(page, "/tools/planner");
     await targetPicker(page).selectOption({ label: "LEGEND" });
-    // Following the story is the default; "Optimise for" is for a free build only.
-    await expect(page.getByLabel("Optimise for")).toHaveCount(0);
-    await page.getByRole("button", { name: "Free build" }).click();
-    await page.getByLabel("Optimise for").selectOption("gilda");
+    await page.getByLabel("Finish by").selectOption("8");
     await reload(page);
     await expect(targetPicker(page)).toHaveValue("legend");
-    await expect(page.getByRole("button", { name: "Free build" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(page.getByLabel("Optimise for")).toHaveValue("gilda");
+    await expect(page.getByLabel("Finish by")).toHaveValue("8");
   });
 
   test("a story plan can start in a later chapter, no later than it finishes", async ({ page }) => {
@@ -73,16 +63,6 @@ test.describe("guides, planner and editor", () => {
     await page.getByLabel("Finish by").selectOption("3");
     await expect(page.getByLabel("Start in")).toHaveValue("3");
     await expect(page.getByLabel("Start in").getByRole("option")).toHaveCount(3);
-    // A free build has no start chapter, only the content it may use; gems make it chapter 8.
-    await page.getByRole("button", { name: "Free build" }).click();
-    await expect(page.getByLabel("Start in")).toHaveCount(0);
-    // Its chapter only limits items and shops, so even Grade Zero can use chapter 1's.
-    await targetPicker(page).selectOption({ label: "Grade Zero" });
-    await page.getByLabel("Items and shops available by").selectOption("1");
-    await expect(page.getByText(/· shops by chapter 1$/)).toBeVisible();
-    await page.getByRole("checkbox", { name: /^Gems/ }).click();
-    await expect(page.getByLabel("Items and shops available by")).toHaveValue("8");
-    await expect(page.getByLabel("Items and shops available by")).toBeDisabled();
   });
 
   test("create a guide by hand: text step, checklist items and a referenced collectable", async ({
@@ -155,7 +135,7 @@ test.describe("guides, planner and editor", () => {
   test("a generated build opens in the guide editor, unsaved", async ({ page }) => {
     await go(page, "/tools/planner");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
-    await page.getByRole("button", { name: "Free build" }).click();
+    await page.getByRole("button", { name: "Min", exact: true }).click();
     await page.getByRole("button", { name: "Generate plan" }).click();
     await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
     await page.getByRole("button", { name: "Open in editor" }).click();
@@ -479,7 +459,6 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await targetSection.getByRole("button", { name: "Min", exact: true }).click();
     await targetSection.getByLabel(/^Flame ≤/).fill("30");
     await targetSection.getByLabel("Dark", { exact: true }).check();
-    await page.getByRole("button", { name: "Free build" }).click();
     await page.getByRole("button", { name: "Generate plan" }).click();
     await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
 
@@ -490,8 +469,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
       abilities: ["dark"],
     });
     expect(stored.planner.start).toMatchObject({ level: 3, abilities: ["poison"] });
-    // The route finishes in chapter 1: no side weapon with Dark is available then, so the plan
-    // falls back on the Dark Coin, a Spheda prize in chapter 1 (bought only from chapter 2).
+    // Dark comes from the Dark Coin, sold from chapter 2.
     await expect(
       page.getByRole("list", { name: "Items to synth" }).getByText("Dark Coin"),
     ).toBeVisible();
@@ -633,13 +611,13 @@ test.describe("several weapon plans together", () => {
   test("a side weapon a chapter can't pay for in full is bought and levelled there", async ({
     page,
   }) => {
-    // Island King and Griffon Fork on 30%: chapter 2 can't pay for another whole side weapon, but
+    // Island King and Griffon Fork on 30%: chapter 3 can't pay for another whole side weapon, but
     // one is bought and levelled there; the switch for what a chapter leaves over keeps it with
     // its step.
     const griffonFork = builtinPlan("griffon-fork/balanced");
     await go(page, `/tools/combine?plans=${islandKing.id},${griffonFork.id}`);
-    const chapter2 = page.getByRole("region", { name: "Chapter 2", exact: true });
-    await expect(chapter2).toContainText(/\+\d+: buy and level, for/);
+    const chapter3 = page.getByRole("region", { name: "Chapter 3", exact: true });
+    await expect(chapter3).toContainText(/\+\d+: buy and level, for/);
     const ahead = page.getByRole("switch", { name: /Use what a chapter leaves over/ });
     await ahead.click();
     await expect(page).toHaveURL(/ahead=off/);
@@ -697,7 +675,7 @@ test.describe("several weapon plans together", () => {
     // as soon as the story has paid for them, marked with the chapter the plan has them in.
     const ahead = page.getByRole("switch", { name: /Use what a chapter leaves over/ });
     await expect(ahead).toBeChecked();
-    await expect(chapter(3).getByText("ahead of chapter 4").first()).toBeVisible();
+    await expect(chapter(4).getByText("ahead of chapter 5").first()).toBeVisible();
     await ahead.click();
     await expect(page).toHaveURL(/ahead=off/);
     await expect(page.getByText(/ahead of chapter/)).toHaveCount(0);

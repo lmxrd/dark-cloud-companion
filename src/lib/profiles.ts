@@ -23,25 +23,27 @@ const viewSettings = z.object({
 /** The planner's last inputs, remembered per profile. */
 const plannerInputs = z.object({
   targetId: z.string(),
-  objective: z.enum(["abs", "gilda", "steps"]),
+  /** No longer asked (the old planner's objective outside the story): kept so saved data reads. */
+  objective: z.enum(["abs", "gilda", "steps"]).optional(),
   maxChapter: z.number().int().min(1).max(8),
-  budget: z.string(),
+  /** No longer asked (a gilda budget): kept so saved data reads. */
+  budget: z.string().optional(),
   abilities: z.array(abilityId),
   /** Which sets of bought items the planner may use (see ItemSet; added later: missing reads as the everyday items). */
   itemSets: z.array(z.enum(["everyday", "crystals", "gems"])).optional(),
-  /** How long the planner may work on each route (see SOLVE_SECONDS in the planner page). */
-  solveTime: z.enum(["quick", "thorough", "best", "excellent"]),
+  /** No longer asked (the old planner's search time, story switch, ability source, level): kept so saved data reads. */
+  solveTime: z.enum(["quick", "thorough", "best", "excellent"]).optional(),
   /** Plan like the built-in guides: each step in a chapter, within what the story pays by then. */
-  story: z.boolean(),
+  story: z.boolean().optional(),
   /** Following the story, the chapter the plan starts in (not set: from the beginning). */
   fromChapter: z.number().int().min(1).max(8).optional(),
   /** Where the abilities come from: side weapons' spheres first, or whichever is cheaper (see the planner's AbilitySource). */
-  abilitySource: z.enum(["spheres", "cheapest"]),
+  abilitySource: z.enum(["spheres", "cheapest"]).optional(),
   /** Whether the start weapon is chosen by the planner (the line's first weapon) or set by hand. */
   customStart: z.boolean(),
   /** Minimum stats and level required for the finished weapon; the UI prefills the target's max stats. */
   endStats: stats,
-  endLevel: z.number().int().min(0).max(99),
+  endLevel: z.number().int().min(0).max(99).optional(),
   /** Least durability on the finished weapon (0 or missing: none). */
   endDu: z.number().int().min(0).max(999).optional(),
   /** Start weapon and specs (also holds the support-character bonus). */

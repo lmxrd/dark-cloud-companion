@@ -1,7 +1,6 @@
-// A plan of the CLI's builder as a guide, the way the solver's plans become guides
-// (scripts/planner/plan-one.ts): its stages placed on the story in the chapters the builder chose,
-// side weapons' items shared out the tidy way. To measure it beside the committed plan and to write
-// it into the tree as a built-in plan. Pure: runs in the browser as well as in Node.
+// A plan of the builder as a guide: its stages placed on the story in the chapters the builder
+// chose, side weapons' items shared out the tidy way. A built-in plan (the CLI writes it into the
+// tree) or the player's own (the planner page). Pure: runs in the browser as well as in Node.
 import { planResultToGuide } from "@/lib/guide/fromPlan";
 import { guide as guideSchema, type Guide } from "@/lib/guide/types";
 import { names } from "@/lib/gamedata";
@@ -16,8 +15,13 @@ import { storyTotals } from "@/lib/planner/story";
 import { RULE, risingFloor, startState, STEPS, type BuildResult } from "./build";
 
 export interface GuideInfo {
-  id: string;
+  /** Default: a new id. */
+  id?: string;
   title: string;
+  /** Default `builtin`: a built-in plan (the CLI's); the planner page makes the player's own. */
+  kind?: Guide["kind"];
+  /** In place of the description made from the plan. */
+  description?: string;
   /** The plan's label, first in the description ("Balanced"). */
   label: string;
   /** What the plan aims for, second in the description ("maxed stats"). */
@@ -104,25 +108,27 @@ function guideOf(
   const done = placement.at(-1)!;
   const abs = r.spent.reduce((n, x) => n + x.abs, 0);
   const gilda = r.spent.reduce((n, x) => n + x.gilda, 0);
-  const description = [
-    info.label,
-    ...(info.goal ? [info.goal] : []),
-    `built by the CLI planner (steps: ${STEPS}; ${RULE})`,
-    `from ${getWeapon(stages[0].weaponId).name}`,
-    `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
-    `${num(abs)} ABS · ${num(gilda)} gilda`,
-  ].join(" · ");
+  const description =
+    info.description ??
+    [
+      info.label,
+      ...(info.goal ? [info.goal] : []),
+      `built by the CLI planner (steps: ${STEPS}; ${RULE})`,
+      `from ${getWeapon(stages[0].weaponId).name}`,
+      `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
+      `${num(abs)} ABS · ${num(gilda)} gilda`,
+    ].join(" · ");
   return guideSchema.parse(
     planResultToGuide({
-      id: info.id,
+      ...(info.id ? { id: info.id } : {}),
       title: info.title,
       description,
-      kind: "builtin",
+      kind: info.kind ?? "builtin",
       result,
       start,
       spBonus: info.spBonus,
       ...(r.acquire ? { acquire: r.acquire } : {}),
-      createdAt: 0,
+      ...((info.kind ?? "builtin") === "builtin" ? { createdAt: 0 } : {}),
       placement,
       tidySpheres: true,
       ...passes,

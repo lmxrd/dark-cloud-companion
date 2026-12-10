@@ -76,6 +76,15 @@ export interface PlanWeaponOptions {
   onProgress?: (done: number, total: number) => void;
 }
 
+/**
+ * The held weapon's floor in a Balanced plan (the built-in plans and the planner page's): a third of its maximum at the end of each chapter
+ * but the last. Measured over the ten targets against none, 1/4 and 1/2: 5% more ABS, 7% more
+ * gilda and 29% more earning effort than none, for a weapon 44% stronger at the end of chapter 2,
+ * 84% at chapter 3 and 56% at chapter 4 (1/4: dearer in ABS and weaker in chapter 4; 1/2: 15% more
+ * ABS for little more strength).
+ */
+export const BALANCED_FLOOR = 1 / 3;
+
 /** Options `planWeapon` can't plan: the message says which and why. */
 export class PlanOptionsError extends Error {
   override name = "PlanOptionsError";
