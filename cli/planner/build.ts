@@ -262,6 +262,12 @@ export interface BuildOptions {
   spBonus: number;
   /** The chapter the last weapon must be finished by (a start in a later chapter finishes in it). */
   finishBy?: number;
+  /** The stats wanted on the last weapon, each at least (default: its maximum). */
+  endStats?: Stats;
+  /** The durability wanted on the last weapon, at least (default: its maximum). */
+  endDurability?: number;
+  /** Called after each run of the builder (`RUNS_PER_PLAN` in all for a plan). */
+  onRun?: () => void;
   /** The first chapter work can be done in (by default 2: the allies who add SP join then). */
   startChapter?: number;
   /**
@@ -502,8 +508,8 @@ export async function buildWith(
       : 0;
   let finished: number | undefined;
 
-  /** The last weapon's durability goal: its maximum (99 on the final weapons). */
-  const duGoal = getWeapon(route[last]).maxDu;
+  /** The last weapon's durability goal: as asked, by default its maximum (99 on the final weapons). */
+  const duGoal = opts.endDurability ?? getWeapon(route[last]).maxDu;
   const done = () =>
     at === last &&
     STAT_KEYS.every((k) => state.stats[k] >= needs.target[k]) &&
@@ -1274,6 +1280,12 @@ export async function buildWith(
  * plan finishes by `finishBy`. A plan that cannot finish by then on what the story pays grinds in
  * the last chapter (C with all of each chapter's pay before it).
  */
+/**
+ * Runs of the builder for one plan, as `buildPlan` makes it by default: the twelve variants of the
+ * small solve, for a first plan with the usual levelling and again with its levels looked ahead.
+ */
+export const RUNS_PER_PLAN = 24;
+
 export async function buildPlan(
   opts: BuildOptions,
   rule: Rule = "C",
@@ -1305,6 +1317,7 @@ export async function buildPlan(
   const runs = [];
   for (const v of variants) {
     const r = await buildOne({ ...opts, ...v }, rule);
+    opts.onRun?.();
     log.debug("variant {variant}: finished in chapter {finished}, score {score}", {
       variant: v,
       finished: r.finished,
@@ -1348,6 +1361,7 @@ function bestOf<R extends BuildResult>(runs: R[], opts: BuildOptions): R {
 async function buildOne(opts: BuildOptions, rule: Rule): Promise<BuildResult & { needs: Needs }> {
   const needs = routeNeeds(opts.route, opts.wanted, {
     startChapter: opts.start?.chapter ?? opts.startChapter,
+    ...(opts.endStats ? { target: opts.endStats } : {}),
   });
   const cat = await catalogue(opts.spBonus, opts.wanted);
   const finishBy = finishByOf(opts);

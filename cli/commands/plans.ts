@@ -1,32 +1,30 @@
 import { createHash } from "node:crypto";
-// `cli plans`: the CLI's own planner, working backwards from the finished weapon (cli/planner/).
-// Balanced plans on the route of plans.config.ts. It reports what the route needs (the backward
-// pass) and a plan built greedily under each rule for spreading the work over the chapters.
-// `pnpm plans` keeps the solver.
+// `cli plans`: the planner (`planWeapon`, cli/planner/plan-weapon.ts), its options as flags. It
+// reports what the route needs (the backward pass) and the plan, measured as a guide; `--builtin`
+// plans as a built-in Balanced plan does (plans.config.ts) and compares it with the one in the
+// tree. `pnpm plans` keeps the solver.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { Writable } from "node:stream";
+import { ProgressBar } from "@std/cli/unstable-progress-bar";
 import { defineCommand, UsageError } from "@stdx/cli";
 import { names } from "@/lib/gamedata";
 import { getWeapon } from "@/lib/planner/sources";
 import { abilityId, STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
 import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
-import { routeNeeds, statTotal } from "../planner/needs.ts";
+import { routeNeeds } from "../planner/needs.ts";
 import { sphereDates } from "../planner/dates.ts";
 import {
-  planName,
-  SPHERE_MODES,
-  type SphereMode,
-  buildPlan,
-  LEVELLING_TRIED,
-  LEVELLINGS,
-  type Levelling,
-  DEFAULT_RULES,
-  RULES,
-  type BuildResult,
-  type Rule,
-  type Start,
-} from "../planner/build.ts";
+  ITEM_SETS,
+  PlanOptionsError,
+  planWeapon,
+  resolveOptions,
+  VARIANTS,
+  type ItemSet,
+  type PlanWeaponOptions,
+  type ResolvedOptions,
+} from "../planner/plan-weapon.ts";
 import {
   buildReport,
   measuredReport,
@@ -44,257 +42,302 @@ import {
   type PlanFile,
 } from "../../scripts/planner/plan-files.ts";
 
-interface StartFlags {
-  "from-chapter"?: string;
-  "from-weapon"?: string;
-  "from-level"?: string;
-  "from-sp"?: string;
-  "from-stats"?: string;
-  "from-abilities"?: string;
-}
-
 const count = (flag: string, value: string) => {
   const n = Number(value);
   if (!Number.isInteger(n) || n < 0) throw new UsageError(`--${flag} must be a whole number`);
   return n;
 };
-
-/**
- * The `--from-*` flags as a start, checked: a chapter to finish by, a weapon of the route, and the
- * weapon as held (level, SP, stats as `at=40,fl=12`, abilities as `poison,steal`).
- */
-function parseStart(route: string[], f: StartFlags, finishBy: number): Start | undefined {
-  if (f["from-chapter"] === undefined) {
-    const other = Object.keys(f).find((k) => k.startsWith("from-") && f[k as keyof StartFlags]);
-    if (other) throw new UsageError(`--${other} needs --from-chapter`);
-    return undefined;
+const list = (value: string | undefined) => value?.split(",").filter(Boolean);
+const statPairs = (flag: string, value: string | undefined): Partial<Stats> | undefined => {
+  if (value === undefined) return undefined;
+  const stats: Partial<Stats> = {};
+  for (const pair of list(value)!) {
+    const [k, v] = pair.split("=");
+    if (!STAT_KEYS.includes(k as StatKey) || v === undefined)
+      throw new UsageError(`--${flag} takes stat=value pairs of ${STAT_KEYS.join(", ")}`);
+    stats[k as StatKey] = count(flag, v);
   }
-  const c = Number(f["from-chapter"]);
-  // Chapter 8: a Balanced build with everything on sale then, finished in chapter 8.
-  if (!Number.isInteger(c) || c < 2 || c > Math.max(finishBy, 8))
-    throw new UsageError(`--from-chapter must be a chapter from 2 to ${Math.max(finishBy, 8)}`);
-  const id = f["from-weapon"] ?? route[0];
-  if (!route.includes(id))
-    throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
-  const start: Start = { chapter: c, weaponId: id };
-  if (f["from-level"] !== undefined) start.level = count("from-level", f["from-level"]);
-  if (f["from-sp"] !== undefined) start.sp = count("from-sp", f["from-sp"]);
-  if (f["from-stats"] !== undefined) {
-    const stats: Partial<Stats> = {};
-    for (const pair of f["from-stats"].split(",").filter(Boolean)) {
-      const [k, v] = pair.split("=");
-      if (!STAT_KEYS.includes(k as StatKey) || v === undefined)
-        throw new UsageError(`--from-stats takes stat=value pairs of ${STAT_KEYS.join(", ")}`);
-      stats[k as StatKey] = count("from-stats", v);
-    }
-    const max = getWeapon(id).maxStats;
-    const over = STAT_KEYS.find((k) => (stats[k] ?? 0) > max[k]);
-    if (over) throw new UsageError(`--from-stats: ${over} is over ${id}'s maximum ${max[over]}`);
-    start.stats = stats;
-  }
-  if (f["from-abilities"] !== undefined) {
-    const ids = f["from-abilities"].split(",").filter(Boolean);
-    const bad = ids.find((a) => !abilityId.safeParse(a).success);
-    if (bad)
-      throw new UsageError(
-        `--from-abilities: '${bad}' is not one of ${abilityId.options.join(", ")}`,
-      );
-    start.abilities = ids as AbilityId[];
-  }
-  return start;
-}
+  return stats;
+};
+const abilities = (flag: string, value: string | undefined): AbilityId[] | undefined => {
+  const ids = list(value);
+  const bad = ids?.find((a) => !abilityId.safeParse(a).success);
+  if (bad)
+    throw new UsageError(`--${flag}: '${bad}' is not one of ${abilityId.options.join(", ")}`);
+  return ids as AbilityId[] | undefined;
+};
+const oneOf = <T extends string>(flag: string, value: string | undefined, all: readonly T[]) => {
+  if (value !== undefined && !all.includes(value as T))
+    throw new UsageError(`--${flag} must be one of ${all.join(", ")}`);
+  return value as T | undefined;
+};
 
 /** The Balanced plans that follow a fixed route, by final weapon. */
 const balanced = () =>
   expandPlans(parsePlansConfig(plansConfig)).filter((s) => s.route && s.id.endsWith("/balanced"));
 
+/**
+ * A built-in Balanced plan's options (`--builtin`): its route, its abilities, the target's maximum
+ * stats, its chapter to finish by. With a start weapon the route is cut there (it must be on it).
+ */
+function builtinOptions(target: string, from?: string): PlanWeaponOptions {
+  const spec = balanced().find((s) => s.targetId === target);
+  if (!spec)
+    throw new UsageError(
+      `No Balanced plan with a route for '${target}'; the weapons are ${balanced()
+        .map((s) => s.targetId)
+        .join(", ")}`,
+    );
+  const route = spec.route!;
+  if (from && !route.includes(from))
+    throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
+  return {
+    target,
+    route: from ? route.slice(route.indexOf(from)) : route,
+    abilities: spec.abilities,
+    endStats: getWeapon(target).maxStats,
+    endDurability: getWeapon(target).maxDu,
+    spBonus: spec.spBonus,
+    toChapter: spec.progression.finishBy ?? 7,
+  };
+}
+
+/** Shows how far planning is on standard error, when it is a terminal. */
+function progressBar(): {
+  onProgress?: (done: number, total: number) => void;
+  stop: () => Promise<void>;
+} {
+  if (!process.stderr.isTTY) return { stop: async () => {} };
+  let bar: ProgressBar | undefined;
+  return {
+    onProgress: (done, total) => {
+      bar ??= new ProgressBar({
+        max: total,
+        writable: Writable.toWeb(process.stderr) as WritableStream<Uint8Array>,
+        clear: true,
+        formatter: (f) => `planning [${f.progressBar}] ${f.value}/${f.max} runs ${f.styledTime}`,
+      });
+      bar.value = done;
+    },
+    stop: async () => void (await bar?.stop()),
+  };
+}
+
 export const plans = defineCommand({
   name: "plans",
-  description: "Plan a Balanced build of a final weapon: what its route needs, and a plan per rule",
-  examples: ["cli plans island-king", "cli plans island-king --out /tmp/plans"],
+  description:
+    "Plan a weapon with the planner (planWeapon): what its route needs, the plan, and a report",
+  examples: [
+    "cli plans island-king --builtin",
+    "cli plans grade-zero --abilities abs-up,wealth --end-stats at=200",
+    "cli plans island-king --builtin --from-chapter 6 --from-weapon cross-heinder --from-level 4",
+  ],
   args: [
-    { name: "weapon", required: true, description: "The final weapon, by id (e.g. island-king)" },
+    { name: "weapon", required: true, description: "The target weapon, by id (e.g. island-king)" },
   ],
   flags: {
-    out: { type: "string", default: ".local/planner", description: "Where the reports go" },
-    write: {
+    builtin: {
+      type: "boolean",
+      description:
+        "Plan as the built-in Balanced plan does: its route, abilities, maximum stats (the other flags change them)",
+    },
+    route: {
       type: "string",
       description:
-        "Put this plan (e.g. solve-C) in the tree in place of the target's Balanced plan (only from the beginning)",
+        "The build-up chain, weapon ids from the start weapon to the target (default: the longest)",
+    },
+    "from-chapter": { type: "string", description: "The first chapter to work in (default 2)" },
+    "to-chapter": {
+      type: "string",
+      description: "The chapter the target is finished by the end of (default 7)",
+    },
+    "from-weapon": { type: "string", description: "The weapon held at the start, by id" },
+    "from-level": { type: "string", description: "Its level (default +0; its SP taken as spent)" },
+    "from-stats": {
+      type: "string",
+      description: "Its stats other than the base, e.g. at=40,fl=12",
+    },
+    "from-abilities": {
+      type: "string",
+      description: "Every ability it holds, e.g. poison,steal (default: its own)",
+    },
+    abilities: {
+      type: "string",
+      description: "Abilities wanted on the target, e.g. abs-up,wealth",
+    },
+    "end-stats": {
+      type: "string",
+      description: "Stats wanted on the target, e.g. at=200,fl=120, or max (default: its base)",
+    },
+    "end-durability": {
+      type: "string",
+      description: "Durability wanted on the target, or max (default 0)",
+    },
+    variant: { type: "string", description: `${VARIANTS.join(" or ")} (default balanced)` },
+    items: {
+      type: "string",
+      description: `Item sets to buy from: ${ITEM_SETS.join(", ")} (default everyday)`,
+    },
+    "start-gilda": { type: "string", description: "Gilda held at the start (default 0)" },
+    out: { type: "string", default: ".local/planner", description: "Where the reports go" },
+    write: {
+      type: "boolean",
+      description:
+        "With --builtin, from the beginning: put the plan in the tree in place of the target's Balanced plan",
     },
     "plans-dir": {
       type: "string",
       default: PLANS_DIR,
-      description: "Where each plan is also written as a standalone plan (the app's plans folder)",
-    },
-    rule: {
-      type: "string",
-      description: `The rule for spreading the work (${Object.keys(RULES).join(", ")}; default: ${DEFAULT_RULES.join(", ")})`,
-    },
-    uneven: {
-      type: "boolean",
-      description:
-        "Let a chapter cost less than the one before (by default none does; chapter 6 a little less than 5)",
-    },
-    levelling: {
-      type: "string",
-      description: `One way of levelling the weapons on the way (${LEVELLINGS.join(", ")}; default: the best of ${LEVELLING_TRIED.join(", ")})`,
-    },
-    spheres: {
-      type: "string",
-      description: `How side weapons are chosen (${Object.keys(SPHERE_MODES).join(", ")}; default: optimized)`,
-    },
-    "from-chapter": {
-      type: "string",
-      description:
-        "Start the plan in this chapter (2–8; 8: finished in chapter 8) instead of at the beginning",
-    },
-    "from-weapon": {
-      type: "string",
-      description: "With --from-chapter: the route weapon held then (default: the route's first)",
-    },
-    "from-level": { type: "string", description: "With --from-chapter: the weapon's level (+0)" },
-    "from-sp": {
-      type: "string",
-      description: "With --from-chapter: SP held (default: base SP and what the levels gave)",
-    },
-    "from-stats": {
-      type: "string",
-      description: "With --from-chapter: stats other than the base, e.g. at=40,fl=12",
-    },
-    "from-abilities": {
-      type: "string",
-      description: "With --from-chapter: every ability held, e.g. poison,steal (default: its own)",
+      description: "Where the plan is also written as a standalone plan (the app's plans folder)",
     },
   },
   async run({ args, flags, stdout }) {
-    const spec = balanced().find((s) => s.targetId === args.weapon);
-    if (!spec)
-      throw new UsageError(
-        `No Balanced plan with a route for '${args.weapon}'; the weapons are ${balanced()
-          .map((s) => s.targetId)
-          .join(", ")}`,
-      );
-    const needs = routeNeeds(spec.route!, spec.abilities);
-    const title = `${names.weapons[spec.targetId] ?? spec.targetId} (Balanced)`;
-    mkdirSync(flags.out, { recursive: true });
-    const file = join(flags.out, `${spec.targetId}-needs.md`);
-    writeFileSync(file, needsReport(title, needs, await sphereDates(spec.spBonus)));
-    for (const w of needs.weapons)
-      stdout(
-        `${(names.weapons[w.weaponId] ?? w.weaponId).padEnd(16)} from ch. ${w.from}   at least ${statTotal(w.least)} stat points, room for ${statTotal(w.room)} more`,
-      );
-    stdout(`\n${needs.leastTotal} stat points at least. Report: ${file}\n`);
-
-    if (flags.rule !== undefined && !(flags.rule in RULES))
-      throw new UsageError(`--rule must be one of ${Object.keys(RULES).join(", ")}`);
-    if (flags.levelling !== undefined && !LEVELLINGS.includes(flags.levelling as Levelling))
-      throw new UsageError(`--levelling must be one of ${LEVELLINGS.join(", ")}`);
-    if (flags.spheres !== undefined && !(flags.spheres in SPHERE_MODES))
-      throw new UsageError(`--spheres must be one of ${Object.keys(SPHERE_MODES).join(", ")}`);
-    const finishBy = spec.progression.finishBy ?? 7;
-    const start = parseStart(spec.route!, flags, finishBy);
-    if (flags.write !== undefined && start)
-      throw new UsageError("--write puts a plan from the beginning in the tree: no --from-*");
-    const opts = {
-      route: spec.route!,
-      wanted: spec.abilities,
-      spBonus: spec.spBonus,
-      finishBy,
-      ...(start ? { start } : {}),
-      ...(flags.levelling ? { levelling: flags.levelling as Levelling } : {}),
-      ...(flags.uneven ? { rising: false } : {}),
+    const target = args.weapon;
+    const fromWeapon = flags["from-weapon"];
+    const base: PlanWeaponOptions = flags.builtin ? builtinOptions(target, fromWeapon) : { target };
+    const endStats =
+      flags["end-stats"] === "max"
+        ? getWeapon(target).maxStats
+        : statPairs("end-stats", flags["end-stats"]);
+    const wanted = abilities("abilities", flags.abilities);
+    const fromStats = statPairs("from-stats", flags["from-stats"]);
+    const fromAbilities = abilities("from-abilities", flags["from-abilities"]);
+    const variant = oneOf("variant", flags.variant, VARIANTS);
+    const items = list(flags.items);
+    if (items) for (const i of items) oneOf("items", i, ITEM_SETS);
+    const start = {
+      ...(fromWeapon ? { weapon: fromWeapon } : {}),
+      ...(flags["from-level"] !== undefined
+        ? { level: count("from-level", flags["from-level"]) }
+        : {}),
+      ...(fromStats ? { stats: fromStats } : {}),
+      ...(fromAbilities ? { abilities: fromAbilities } : {}),
     };
-    const suffix = start ? `-from-${start.chapter}-${start.weaponId}` : "";
-    if (start)
-      stdout(
-        `From chapter ${start.chapter}, holding ${names.weapons[start.weaponId] ?? start.weaponId}:`,
-      );
-    const results: BuildResult[] = [];
-    const modes = [(flags.spheres ?? "optimized") as SphereMode];
-    for (const spheres of modes)
-      for (const rule of flags.rule ? [flags.rule as Rule] : DEFAULT_RULES) {
-        const built = await buildPlan({ ...opts, spheres }, rule);
-        results.push(built);
-        writeFileSync(
-          join(flags.out, `${spec.targetId}-${planName(built, "-")}${suffix}.md`),
-          buildReport(title, built),
-        );
-        const abs = built.spent.reduce((s, x) => s + x.abs, 0);
-        stdout(
-          `${planName(built).padEnd(15)} ${built.finished !== undefined ? `finished in ch. ${built.finished}` : "not finished"}, ${Math.round(abs)} ABS${built.grind.abs || built.grind.gilda ? ` (grinding ${Math.round(built.grind.abs)} ABS, ${Math.round(built.grind.gilda)} gilda in the last chapter)` : ""}, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}`,
-        );
-      }
-    // Each plan as a guide, measured beside the plan in the tree (from the beginning only: the plan
-    // in the tree starts there).
-    const planFiles = readAllPlanFiles();
-    const inTree = planFiles.find((f) => planKey(f) === spec.id);
-    // JungleJim's recipe for the target (data/manual/plans/), the baseline, when there is one.
-    const baseline = planFiles.find(
-      (f) => f.variant === "junglejim" && f.guide.id.startsWith(`${spec.targetId}-`),
-    );
-    const info = () => ({
-      id: inTree?.guide.id ?? `${spec.targetId}-cli`,
-      title: inTree?.guide.title ?? `${names.weapons[spec.targetId] ?? spec.targetId} — Balanced`,
-      label: spec.label,
-      spBonus: spec.spBonus,
+    const options: PlanWeaponOptions = {
+      ...base,
+      ...(flags.route ? { route: list(flags.route) } : {}),
+      ...(Object.keys(start).length ? { start } : {}),
+      ...(flags["from-chapter"] !== undefined
+        ? { fromChapter: count("from-chapter", flags["from-chapter"]) }
+        : {}),
+      ...(flags["to-chapter"] !== undefined
+        ? { toChapter: count("to-chapter", flags["to-chapter"]) }
+        : {}),
+      ...(wanted ? { abilities: wanted } : {}),
+      ...(endStats ? { endStats } : {}),
+      ...(flags["end-durability"] !== undefined
+        ? {
+            endDurability:
+              flags["end-durability"] === "max"
+                ? getWeapon(target).maxDu
+                : count("end-durability", flags["end-durability"]),
+          }
+        : {}),
+      ...(variant ? { variant } : {}),
+      ...(items ? { items: items as ItemSet[] } : {}),
+      ...(flags["start-gilda"] !== undefined
+        ? { startGilda: count("start-gilda", flags["start-gilda"]) }
+        : {}),
+    };
+    let resolved: ResolvedOptions;
+    try {
+      resolved = resolveOptions(options);
+    } catch (e) {
+      if (e instanceof PlanOptionsError) throw new UsageError(e.message);
+      throw e;
+    }
+    const later = resolved.start !== undefined;
+    if (flags.write && (!flags.builtin || later || flags.route))
+      throw new UsageError("--write takes a --builtin plan from the beginning, on its own route");
+
+    const targetName = names.weapons[target] ?? target;
+    const title = `${targetName} (${flags.builtin ? "Balanced" : "custom"})`;
+    stdout(`Route: ${resolved.route.map((w) => names.weapons[w] ?? w).join(" → ")}`);
+    const needs = routeNeeds(resolved.route, resolved.abilities, {
+      startChapter: resolved.fromChapter,
+      target: resolved.endStats,
     });
-    const guides = results.map((r) => ({ r, guide: resultToGuide(r, info()) }));
+    mkdirSync(flags.out, { recursive: true });
+    const name = `${target}${flags.builtin ? "-builtin" : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}`;
+    const needsFile = join(flags.out, `${name}-needs.md`);
+    writeFileSync(needsFile, needsReport(title, needs, await sphereDates(resolved.spBonus)));
+    stdout(`${needs.leastTotal} stat points at least. What the route needs: ${needsFile}`);
+
+    const bar = progressBar();
+    const began = Date.now();
+    const built = await planWeapon({
+      ...options,
+      ...(bar.onProgress ? { onProgress: bar.onProgress } : {}),
+    });
+    await bar.stop();
+    const planFile = join(flags.out, `${name}.md`);
+    writeFileSync(planFile, buildReport(title, built));
+    const abs = built.spent.reduce((s, x) => s + x.abs, 0);
+    stdout(
+      `${built.finished !== undefined ? `Finished in chapter ${built.finished}` : "Not finished"}, ${Math.round(abs)} ABS${built.grind.abs || built.grind.gilda ? ` (grinding ${Math.round(built.grind.abs)} ABS, ${Math.round(built.grind.gilda)} gilda in the last chapter)` : ""}, ${built.errors.length ? `${built.errors.length} simulator errors` : "valid"}, in ${((Date.now() - began) / 1000).toFixed(1)} s. Report: ${planFile}`,
+    );
+
+    // The plan as a guide, measured beside JungleJim's and the plan in the tree (a built-in plan
+    // from the beginning only: those start there).
+    const planFiles = readAllPlanFiles();
+    const spec = flags.builtin ? balanced().find((s) => s.targetId === target) : undefined;
+    const inTree = spec && planFiles.find((f) => planKey(f) === spec.id);
+    const baseline = planFiles.find(
+      (f) => f.variant === "junglejim" && f.guide.id.startsWith(`${target}-`),
+    );
+    const guide = resultToGuide(built, {
+      id: inTree?.guide.id ?? `${target}-cli`,
+      title: inTree?.guide.title ?? `${targetName} — ${flags.builtin ? "Balanced" : "custom"}`,
+      label: spec?.label ?? "Custom",
+      spBonus: resolved.spBonus,
+    });
+    const compare = flags.builtin && !later;
     const measured: MeasuredPlan[] = [
-      ...(baseline && !start
-        ? [{ label: "JungleJim", measure: measurePlan(baseline.guide, spec.abilities) }]
+      ...(baseline && compare
+        ? [{ label: "JungleJim", measure: measurePlan(baseline.guide, resolved.abilities) }]
         : []),
-      ...(inTree && !start
-        ? [{ label: "in the tree", measure: measurePlan(inTree.guide, spec.abilities) }]
+      ...(inTree && compare
+        ? [{ label: "in the tree", measure: measurePlan(inTree.guide, resolved.abilities) }]
         : []),
-      ...guides.map(({ r, guide }) => ({
-        label: planName(r),
-        measure: measurePlan(guide, spec.abilities),
-      })),
+      { label: "this plan", measure: measurePlan(guide, resolved.abilities) },
     ];
-    const rulesFile = join(flags.out, `${spec.targetId}-compared${suffix}.md`);
+    const comparedFile = join(flags.out, `${name}-compared.md`);
     writeFileSync(
-      rulesFile,
-      `${rulesReport(title, results)}\n${measuredReport(measured, spec.abilities)}`,
+      comparedFile,
+      `${rulesReport(title, [built])}\n${measuredReport(measured, resolved.abilities)}`,
     );
     for (const m of measured)
       stdout(
         `  as a guide: ${m.label.padEnd(11)} ${m.measure.abs} ABS, ${m.measure.gilda} gilda, effort ${m.measure.effort.toFixed(1)}, ch. ${m.measure.finish}, ${m.measure.errors ? `${m.measure.errors} simulator errors` : "valid"}`,
       );
-    stdout(`The plans compared: ${rulesFile}`);
+    stdout(`Compared: ${comparedFile}`);
 
-    // Every plan also as a standalone plan in the plans folder, to see in the app: a fixed id per
-    // target, rule, sphere mode and start (a rerun replaces it), no spec (never re-solved).
-    for (const { r, guide } of guides) {
-      const key = planName(r, "-").toLowerCase();
-      // Plan ids end in 6 hex digits: here a hash of the name, so a rerun keeps the id.
-      const name = `${spec.targetId}-cli-${key}${suffix}`;
-      const id = `${name}-${createHash("sha256").update(name).digest("hex").slice(0, 6)}`;
-      const startNote = start ? `, from chapter ${start.chapter}` : "";
-      const title = `${guide.title} (CLI planner, ${planName(r)}${startNote})`;
-      const file: PlanFile = { name: title, guide: { ...guide, id, title } };
-      writeFileSync(join(flags["plans-dir"], `${id}.json`), JSON.stringify(file, null, 2) + "\n");
-    }
-    stdout(
-      `The plans as standalone plans: ${flags["plans-dir"]}/${spec.targetId}-cli-*${suffix}-*.json`,
-    );
+    // The plan also as a standalone plan in the plans folder, to see in the app: an id from its
+    // name (a rerun replaces it), no spec (never re-solved).
+    const planName = `${target}-cli${name.slice(target.length)}`;
+    const id = `${planName}-${createHash("sha256").update(planName).digest("hex").slice(0, 6)}`;
+    const standaloneTitle = `${guide.title} (CLI planner${later ? `, from chapter ${resolved.fromChapter}` : ""})`;
+    const file: PlanFile = {
+      name: standaloneTitle,
+      guide: { ...guide, id, title: standaloneTitle },
+    };
+    const standalone = join(flags["plans-dir"], `${id}.json`);
+    writeFileSync(standalone, JSON.stringify(file, null, 2) + "\n");
+    stdout(`As a standalone plan: ${standalone}`);
 
-    if (flags.write !== undefined) {
-      const chosen = guides.find(({ r }) => planName(r, "-") === flags.write);
-      if (!chosen)
-        throw new UsageError(
-          `--write takes one of ${guides.map(({ r }) => planName(r, "-")).join(", ")}`,
-        );
-      const m = measurePlan(chosen.guide, spec.abilities);
-      if (m.errors) throw new Error(`${flags.write}: the guide has ${m.errors} simulator errors`);
-      const file: PlanFile = {
-        name: chosen.guide.title,
-        variant: spec.id.split("/")[1],
-        guide: chosen.guide,
-      };
-      const path = planPath(chosen.guide.id);
-      writeFileSync(path, JSON.stringify(file, null, 2) + "\n");
-      stdout(`Wrote ${flags.write} to ${path}, in place of the plan in the tree.`);
+    if (flags.write) {
+      const m = measured.at(-1)!.measure;
+      if (m.errors) throw new Error(`the guide has ${m.errors} simulator errors; nothing written`);
+      const path = planPath(guide.id);
+      writeFileSync(
+        path,
+        JSON.stringify(
+          { name: guide.title, variant: "balanced", guide } satisfies PlanFile,
+          null,
+          2,
+        ) + "\n",
+      );
+      stdout(`Wrote the plan to ${path}, in place of the plan in the tree.`);
     }
   },
 });
