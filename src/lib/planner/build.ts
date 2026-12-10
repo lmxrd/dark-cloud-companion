@@ -171,6 +171,12 @@ export interface BuildOptions {
   route: string[];
   wanted: readonly AbilityId[];
   spBonus: number;
+  /**
+   * The first chapter an ability's coin may be bought in. Default: the planner decides, making the
+   * plan with coins as soon as they are sold and with coins from `LATE_COINS`, and keeping the
+   * better (`coinChoices`).
+   */
+  coinsFrom?: number;
   /** The chapter the last weapon must be finished by (a start in a later chapter finishes in it). */
   finishBy?: number;
   /** The stats wanted on the last weapon, each at least (default: its maximum). */
@@ -801,12 +807,32 @@ async function buildWith(
         )
         .sort((a, b) => Number(!FIRST.includes(a)) - Number(!FIRST.includes(b)));
 
+    /**
+     * The ability's coin, when one may be bought now: a plan started in chapter 8 may buy any coin
+     * on sale then; otherwise only the coins sold before chapter 8 that stand in for a sphere
+     * (`ABILITY_SOURCES`), from chapter `coinsFrom` on.
+     */
+    const coinPick = (a: AbilityId): Pick | undefined => {
+      if (c < (opts.coinsFrom ?? 0)) return undefined;
+      const name = ABILITY_SOURCES[a]!.coin ?? (startChapter >= 8 ? coinFor(a)?.name : undefined);
+      const coin = name ? synthSourceByName.get(name) : undefined;
+      if (!coin || (coin.fromChapter ?? 99) > c || coin.price === undefined) return undefined;
+      return {
+        use: { kind: "item", name: coin.name, count: 1 },
+        sp: 1,
+        abs: 0,
+        gilda: coin.price,
+        gains: {},
+        abilities: [a],
+        sphere: false,
+        label: coin.name,
+      };
+    };
+
     /** The least SP the ability's sphere or coin takes (made by chapter `c`). */
     const abilitySp = (a: AbilityId) => {
       const src = ABILITY_SOURCES[a]!;
-      const coinName = src.coin ?? (startChapter >= 8 ? coinFor(a)?.name : undefined);
-      const coin = coinName ? synthSourceByName.get(coinName) : undefined;
-      if (coin && (coin.fromChapter ?? 99) <= c && coin.price !== undefined) return 1;
+      if (coinPick(a)) return 1;
       const sp = cat.spheres
         .filter((o) => o.template.weaponId === src.sphere && o.made <= c && o.aux.level >= 5)
         .map((o) => o.aux.level);
@@ -820,19 +846,8 @@ async function buildWith(
         .filter((o) => o.template.weaponId === src.sphere && o.made <= c)
         .map(spherePick)
         .filter((p) => p.abilities.includes(a) && p.gilda <= gildaLeft());
-      const coinName = src.coin ?? (startChapter >= 8 ? coinFor(a)?.name : undefined);
-      const coin = coinName ? synthSourceByName.get(coinName) : undefined;
-      if (coin && (coin.fromChapter ?? 99) <= c && coin.price !== undefined)
-        out.push({
-          use: { kind: "item", name: coin.name, count: 1 },
-          sp: 1,
-          abs: 0,
-          gilda: coin.price,
-          gains: {},
-          abilities: [a],
-          sphere: false,
-          label: coin.name,
-        });
+      const coin = coinPick(a);
+      if (coin) out.push(coin);
       return out;
     };
 
@@ -845,23 +860,7 @@ async function buildWith(
         .filter((p) => p.abilities.includes(a) && fits(p))
         .sort((x, y) => scoreOf(y) - scoreOf(x) || costOf(x) - costOf(y));
       const sphere = spheres[0];
-      // A plan started in chapter 8 may buy any coin on sale then; otherwise only the coins sold
-      // before chapter 8 that stand in for a sphere (`ABILITY_SOURCES`).
-      const coinName = src.coin ?? (startChapter >= 8 ? coinFor(a)?.name : undefined);
-      const coinItem = coinName ? synthSourceByName.get(coinName) : undefined;
-      const coin =
-        coinItem && (coinItem.fromChapter ?? 99) <= c && coinItem.price !== undefined
-          ? ({
-              use: { kind: "item", name: coinItem.name, count: 1 },
-              sp: 1,
-              abs: 0,
-              gilda: coinItem.price,
-              gains: {},
-              abilities: [a],
-              sphere: false,
-              label: coinItem.name,
-            } satisfies Pick)
-          : undefined;
+      const coin = coinPick(a);
       const coinFits = coin && fits(coin) ? coin : undefined;
       if (!sphere) return coinFits;
       if (!coinFits) return sphere;
@@ -1178,10 +1177,32 @@ async function buildWith(
 }
 
 /**
- * Runs of the builder for one plan, as `buildPlan` makes it by default: the twelve variants of the
- * small solve, for a first plan with the usual levelling and again with its levels looked ahead.
+ * The later chapter a plan may leave its ability coins to. A coin costs 1,500 gilda, half of what
+ * the story has paid by the end of chapter 2: bought then, it leaves little for the items and
+ * spheres that make the weapon strong early. Measured over the ten Balanced plans (2026-12-10), coins
+ * from chapter 4 made the weapon 49% stronger at the end of chapter 2 for 5% more ABS in all, and
+ * each plan went its own way (Love 18% dearer, Sigma Bazooka 13% cheaper): so the planner makes
+ * both and keeps the better, rather than following one rule (chapter 3 was no better than either).
  */
-export const RUNS_PER_PLAN = 24;
+export const LATE_COINS = 4;
+
+/**
+ * The coin chapters a plan is made with: `opts.coinsFrom` when given; otherwise as soon as sold and
+ * from `LATE_COINS`, when the plan starts before it and a wanted ability has a coin.
+ */
+function coinChoices(opts: BuildOptions): (number | undefined)[] {
+  if (opts.coinsFrom !== undefined) return [opts.coinsFrom];
+  const startChapter = opts.start?.chapter ?? opts.startChapter ?? 2;
+  const coins = opts.wanted.some((a) => ABILITY_SOURCES[a]?.coin);
+  return startChapter < LATE_COINS && coins ? [undefined, LATE_COINS] : [undefined];
+}
+
+/**
+ * Runs of the builder for one plan, as `buildPlan` makes it: the twelve variants of the small
+ * solve, for a first plan with the usual levelling and again with its levels looked ahead, for
+ * each of its coin chapters (`coinChoices`).
+ */
+export const runsPerPlan = (opts: BuildOptions) => 24 * coinChoices(opts).length;
 
 /**
  * The plan: the smallest share of each chapter's pay (to 1%) with which it finishes by
@@ -1190,6 +1211,13 @@ export const RUNS_PER_PLAN = 24;
  */
 
 export async function buildPlan(opts: BuildOptions): Promise<BuildResult & { needs: Needs }> {
+  const choices = coinChoices(opts);
+  if (choices.length > 1) {
+    const runs = [];
+    for (const coinsFrom of choices)
+      runs.push(await buildPlan({ ...opts, coinsFrom: coinsFrom ?? 0 }));
+    return bestOf(runs, opts);
+  }
   const levelling = opts.levelling ?? "lookahead";
   if (levelling === "lookahead" && !opts.levelTargets) {
     const first = await buildPlan({ ...opts, levelling: "usual" });

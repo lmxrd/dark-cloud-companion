@@ -20,7 +20,8 @@ import type { SynthUse } from "@/lib/planner/types";
 
 const plan = (target: string) =>
   weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === "balanced")!;
-const isCoin = (x: SynthUse) => x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
+const isCoin = (x: SynthUse): x is Extract<SynthUse, { kind: "item" }> =>
+  x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
 const five = ["island-king", "love", "grade-zero", "supernova", "flamingo"].map(plan);
 
 /** A plan's steps in the order the combined plan places them. */
@@ -293,7 +294,7 @@ describe("a combined plan", () => {
 });
 
 describe("levelling ahead", () => {
-  const two = [plan("island-king"), plan("griffon-fork")];
+  const two = [plan("griffon-fork"), plan("love")];
   const plain = combinePlans(two, { buffer: 0.3 });
   const ahead = combinePlans(two, { buffer: 0.3, levelAhead: true });
   const chapterOf = (c: CombinedPlan, g: Guide) =>
@@ -370,7 +371,7 @@ describe("levelling ahead", () => {
   });
 
   test("ABS that doesn't pay for every level is shared a level at a time", () => {
-    // Island King and Griffon Fork on 30%: chapter 4 leaves some of what the story has paid, and
+    // Griffon Fork and Love on 30%: chapter 4 leaves some of what the story has paid, and
     // both weapons held there have levels to come.
     const ch = ahead.chapters.find((x) => x.chapter === 4)!;
     const early = ch.steps.filter((s) => s.ahead);
@@ -440,8 +441,8 @@ describe("a single plan", () => {
 
 describe("side weapons made ahead", () => {
   const sets = {
-    two: [plan("island-king"), plan("griffon-fork")],
-    three: ["dark-cloud", "island-king", "last-resort"].map(plan),
+    two: [plan("last-resort"), plan("supernova")],
+    three: ["island-king", "griffon-fork", "last-resort"].map(plan),
   };
   const made = (c: CombinedPlan) =>
     c.chapters.flatMap((ch) =>
@@ -509,14 +510,14 @@ describe("side weapons made ahead", () => {
   });
 
   test("the weapon that got least of a chapter gets the side weapon", () => {
-    // Of Dark Cloud, Island King and Last Resort on 30%, each with a step still to do in chapter 3,
-    // Island King has had the least of what it costs by then (10% of it, the others 11 and 12%);
-    // what chapter 3 has left when no step fits pays for its Baselard, without the items.
+    // Of Island King, Griffon Fork and Last Resort on 30%, Island King has had the least of what it
+    // costs by the end of chapter 2; what the chapter has left when no step fits pays for its Drill
+    // Wrench, without the items.
     const c = combinePlans(sets.three, { buffer: 0.3, makeAhead: true });
     const early = made(c);
     expect(
       early.map((s) => [s.guide, s.chapter, s.step.prepare!.recipes[0].stages.at(-1)!.weaponId]),
-    ).toEqual([[plan("island-king"), 3, "baselard"]]);
+    ).toEqual([[plan("island-king"), 2, "drill-wrench"]]);
   });
 
   test("a prepared side weapon without its prepare step, or the other way round, is an error", () => {
@@ -719,5 +720,41 @@ describe("saving a combined plan", () => {
     });
     expect(own.find((c) => c.source === mine)!.guide.from).toEqual(mine.from);
     expect(own.find((c) => c.source === five[0])!.guide.from).toBeUndefined();
+  });
+});
+
+describe("coins float", () => {
+  test("a coin a plan leaves for a later chapter goes on the weapon once the story has paid for it", () => {
+    let earlier = 0;
+    for (const g of weaponGuides.filter((g) => planVariant(g.id) === "balanced")) {
+      // The plan with its first coin moved to its next work step in a later chapter.
+      const i = g.steps.findIndex((s) => s.build?.synths.some(isCoin));
+      if (i < 0) continue;
+      const coin = g.steps[i].build!.synths.find(isCoin)!;
+      const j = g.steps.findIndex(
+        (x, n) => n > i && !!x.build && Number(x.chapterId) > Number(g.steps[i].chapterId),
+      );
+      if (j < 0) continue;
+      const steps = g.steps.map((x, n) =>
+        n === i
+          ? { ...x, build: { ...x.build!, synths: x.build!.synths.filter((y) => y !== coin) } }
+          : n === j
+            ? { ...x, build: { ...x.build!, synths: [...x.build!.synths, coin] } }
+            : x,
+      );
+      const late: Guide = { ...g, steps };
+      if (deriveBuild(late).errors.length) continue;
+      const c = combinePlans([late], { buffer: 0.3, coinsAhead: true });
+      expect(deriveBuild(fitted(c, late)).errors, g.id).toEqual([]);
+      const at = c.chapters.find((ch) =>
+        ch.steps.some(
+          (x) =>
+            x.guide === late && x.step.build?.synths.some((y) => isCoin(y) && y.name === coin.name),
+        ),
+      )!.chapter;
+      expect(at, g.id).toBeLessThanOrEqual(Number(steps[j].chapterId));
+      if (at < Number(steps[j].chapterId)) earlier++;
+    }
+    expect(earlier).toBeGreaterThan(0);
   });
 });

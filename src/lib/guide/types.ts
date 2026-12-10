@@ -153,7 +153,7 @@ export const guide = z.object({
         .object({
           /** Grinding accepted per chapter, as a share of what the story pays (0.3 = 30%). */
           buffer: z.number().min(0).max(10),
-          /** What a chapter leaves over is used ahead (`levelAhead` and `makeAhead` together). */
+          /** What a chapter leaves over is used ahead (`levelAhead`, `makeAhead` and `coinsAhead` together). */
           ahead: z.boolean().default(true),
         })
         .optional(),

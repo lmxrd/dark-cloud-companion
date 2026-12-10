@@ -155,7 +155,8 @@ export function CombineSection() {
   const replaced = profile.guides.find((g) => g.collection?.id === replace)?.collection;
   const [name, setName] = useState<string | null>(null);
   // What a chapter leaves over goes to work that would come later: levels of the weapons held,
-  // and a side weapon bought and levelled (`?ahead=off` to keep everything with its step).
+  // ability coins, and a side weapon bought and levelled (`?ahead=off` to keep everything with its
+  // step).
   const [ahead, setAhead] = useQueryChoice("ahead", ["on", "off"] as const, "on");
   const percent = Math.min(MAX_BUFFER, Math.max(0, Math.round(Number(bufferText) || 0)));
   const setBuffer = (text: string) => {
@@ -216,6 +217,7 @@ export function CombineSection() {
             buffer: percent / 100,
             levelAhead: ahead === "on",
             makeAhead: ahead === "on",
+            coinsAhead: ahead === "on",
             current,
             // Only the user's own plans have progress; a built-in one starts fresh.
             isDone: (g, s) => g.kind === "custom" && isStepDone(g, s, checks),

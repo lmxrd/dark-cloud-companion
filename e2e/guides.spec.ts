@@ -634,13 +634,14 @@ test.describe("several weapon plans together", () => {
   test("a side weapon a chapter can't pay for in full is bought and levelled there", async ({
     page,
   }) => {
-    // Island King and Griffon Fork on 30%: chapter 3 can't pay for another whole side weapon, but
+    // Last Resort and Supernova on 30%: chapter 2 can't pay for another whole side weapon, but
     // one is bought and levelled there; the switch for what a chapter leaves over keeps it with
     // its step.
-    const griffonFork = builtinPlan("griffon-fork/balanced");
-    await go(page, `/tools/combine?plans=${islandKing.id},${griffonFork.id}`);
-    const chapter3 = page.getByRole("region", { name: "Chapter 3", exact: true });
-    await expect(chapter3).toContainText(/\+\d+: buy and level, for/);
+    const lastResort = builtinPlan("last-resort/balanced");
+    const supernova = builtinPlan("supernova/balanced");
+    await go(page, `/tools/combine?plans=${lastResort.id},${supernova.id}`);
+    const chapter2 = page.getByRole("region", { name: "Chapter 2", exact: true });
+    await expect(chapter2).toContainText(/\+\d+: buy and level, for/);
     const ahead = page.getByRole("switch", { name: /Use what a chapter leaves over/ });
     await ahead.click();
     await expect(page).toHaveURL(/ahead=off/);

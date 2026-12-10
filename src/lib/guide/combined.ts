@@ -7,7 +7,7 @@
 import { COMBINE_PATH } from "./paths";
 import { storyTotals } from "@/lib/planner/story";
 import { unfilled } from "@/lib/planner/simulate";
-import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
+import { getWeapon, itemFirstIndex, sectionIndex, synthSourceByName } from "@/lib/planner/sources";
 import { acquireGilda, type Stage } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/schemas";
 import { deriveBuild, problems, type DerivedBuild } from "./derive";
@@ -70,6 +70,11 @@ interface CombinedOptions {
    * Off unless asked for.
    */
   makeAhead?: boolean;
+  /**
+   * Coins float: an ability's coin goes on the weapon as soon as the story has paid for it, ahead
+   * of the step its plan has it in (see `coinsAhead`). Off unless asked for.
+   */
+  coinsAhead?: boolean;
 }
 
 /** The grinding buffer a combined plan starts with: what a Balanced plan allows itself. */
@@ -107,6 +112,12 @@ interface Working {
 }
 
 const keyOf = (r: unknown) => JSON.stringify(r);
+
+/** An ability's coin (an item that brings an ability). */
+const isCoin = (
+  x: Stage["synths"][number],
+): x is Extract<Stage["synths"][number], { kind: "item" }> =>
+  x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
 
 /**
  * The plan with the first side weapon of its step at `index` that isn't made yet bought and
@@ -295,9 +306,6 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
    * nothing there, so the weapons get their side weapons first. Returns whether it did; not when the
    * step can't be made smaller.
    */
-  const isCoin = (x: Stage["synths"][number]) =>
-    x.kind === "item" && !!synthSourceByName.get(x.name)?.ability;
-
   const split = (p: Working, absLeft: number, gildaLeft: number): boolean => {
     const s = nextOf(p);
     if (!s?.build) return false;
@@ -490,11 +498,10 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
       grindGilda: 0,
     });
   }
-  if (opts.levelAhead) {
-    // (On whole steps: the parts a step was placed in are one step again first.)
-    for (const p of plans) tidy(p, chapters, derive);
-    levelAhead(plans, chapters, current, derive);
-  }
+  // (On whole steps: the parts a step was placed in are one step again first.)
+  if (opts.coinsAhead || opts.levelAhead) for (const p of plans) tidy(p, chapters, derive);
+  if (opts.coinsAhead) coinsAhead(plans, chapters, current, derive);
+  if (opts.levelAhead) levelAhead(plans, chapters, current, derive);
   for (const p of plans) tidy(p, chapters, derive);
   let abs = 0;
   let gilda = 0;
@@ -509,6 +516,92 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
     ch.grindGilda = Math.max(0, Math.round(gilda - ch.storyGilda));
   }
   return { chapters, plans: plans.map((p) => ({ source: p.source, guide: p.guide })) };
+}
+
+/**
+ * Coins float. A plan has an ability's coin in the step it can pay for it in (the planner leaves
+ * them for a later chapter where that makes the weapon stronger early, `LATE_COINS`), but a coin
+ * can go on the weapon as soon as it is sold: so where a chapter ends with gilda the story has paid
+ * and no step has used, a coin of a later step goes into the plan's last work step there, the
+ * earliest chapter first. Only into what the story has paid by every chapter up to the coin's own
+ * step (never the grinding buffer), never into a chapter the player has left or a step done or
+ * from one, not before the coin is sold, and only when the simulator gives as good a build (not
+ * when a build-up into a weapon whose own ability cancels the coin's comes in between). A step
+ * that was only the coin is gone then.
+ */
+function coinsAhead(
+  plans: Working[],
+  chapters: CombinedChapter[],
+  current: number,
+  derive: (g: Guide) => DerivedBuild,
+) {
+  const costOf = (d: DerivedBuild, s: Step) => d.steps.get(s.id)?.cost ?? { abs: 0, gilda: 0 };
+  /** Moves one coin of the plan's later steps into chapter `ci`, if one fits there. */
+  const moveOne = (p: Working, ci: number): boolean => {
+    const here = chapters[ci];
+    const ti = here.steps.findLastIndex((x) => x.guide === p.source && !x.done && !!x.step.build);
+    if (ti < 0) return false;
+    const target = here.steps[ti];
+    // Gilda spent by the end of each chapter.
+    const spent: number[] = [];
+    chapters.forEach((ch, n) => {
+      spent[n] = (spent[n - 1] ?? 0) + ch.steps.reduce((m, x) => m + x.gilda, 0);
+    });
+    for (let cj = ci + 1; cj < chapters.length; cj++) {
+      let room = Infinity;
+      for (let n = ci; n < cj; n++) room = Math.min(room, chapters[n].storyGilda - spent[n]);
+      if (room <= 0) return false;
+      for (const [si, source] of chapters[cj].steps.entries()) {
+        if (source.guide !== p.source || source.done || !source.step.build) continue;
+        const coin = source.step.build.synths.find(isCoin);
+        const sold = coin && synthSourceByName.get(coin.name);
+        if (!coin || !sold || sold.price === undefined || sold.price > room) continue;
+        if ((sold.fromChapter ?? 99) > target.from) continue;
+        const section = target.step.sectionId && sectionIndex.get(target.step.sectionId);
+        if (typeof section === "number" && itemFirstIndex(coin.name) > section) continue;
+        const tb = target.step.build!;
+        const sb = source.step.build;
+        const moved: Step = { ...target.step, build: { ...tb, synths: [...tb.synths, coin] } };
+        const synths = sb.synths.filter((x) => x !== coin);
+        const held = p.derived.steps.get(source.step.id)?.start?.level ?? 0;
+        const gone = !synths.length && sb.levelTo <= held;
+        const left: Step = { ...source.step, build: { ...sb, synths } };
+        const steps = p.guide.steps.flatMap((x) =>
+          x === target.step ? [moved] : x === source.step ? (gone ? [] : [left]) : [x],
+        );
+        const guide: Guide = { ...p.guide, steps };
+        const derived = derive(guide);
+        if (problems(derived) || !asGood(p.derived, derived)) continue;
+        const was = {
+          target: costOf(p.derived, target.step),
+          source: costOf(p.derived, source.step),
+        };
+        const now = { target: costOf(derived, moved), source: costOf(derived, left) };
+        here.steps[ti] = {
+          ...target,
+          step: moved,
+          abs: target.abs + now.target.abs - was.target.abs,
+          gilda: target.gilda + now.target.gilda - was.target.gilda,
+        };
+        if (gone) chapters[cj].steps.splice(si, 1);
+        else
+          chapters[cj].steps[si] = {
+            ...source,
+            step: left,
+            abs: source.abs + now.source.abs - was.source.abs,
+            gilda: source.gilda + now.source.gilda - was.source.gilda,
+          };
+        p.guide = guide;
+        p.derived = derived;
+        return true;
+      }
+    }
+    return false;
+  };
+  for (let ci = 0; ci < chapters.length - 1; ci++) {
+    if (chapters[ci].chapter < current) continue;
+    for (const p of plans) while (moveOne(p, ci));
+  }
 }
 
 /**

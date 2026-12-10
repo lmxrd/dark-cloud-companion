@@ -195,6 +195,11 @@ export const plans = defineCommand({
       description:
         "The held weapon's least stats at each chapter's end but the last, as a share of its maximum, e.g. 0.25 or 1/4 (default 0)",
     },
+    "coins-from": {
+      type: "string",
+      description:
+        "The first chapter an ability's coin may be bought in (default: the planner decides)",
+    },
     variant: { type: "string", description: `${VARIANTS.join(" or ")} (default balanced)` },
     items: {
       type: "string",
@@ -259,6 +264,9 @@ export const plans = defineCommand({
           }
         : {}),
       ...(flags.floor !== undefined ? { floor: share("floor", flags.floor) } : {}),
+      ...(flags["coins-from"] !== undefined
+        ? { coinsFrom: count("coins-from", flags["coins-from"]) }
+        : {}),
       ...(variant ? { variant } : {}),
       ...(items ? { items: items as ItemSet[] } : {}),
       ...(flags["start-gilda"] !== undefined
@@ -284,7 +292,7 @@ export const plans = defineCommand({
     const title = `${targetName} (${flags.builtin ? kindName : "custom"})`;
     if (resolved.routes) stdout(`Searching ${resolved.routes.length} routes`);
     mkdirSync(flags.out, { recursive: true });
-    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== (base.floor ?? 0) ? `-floor-${Math.round(resolved.floor * 100)}` : ""}`;
+    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== (base.floor ?? 0) ? `-floor-${Math.round(resolved.floor * 100)}` : ""}${resolved.coinsFrom !== base.coinsFrom ? `-coins-${resolved.coinsFrom}` : ""}`;
 
     const bar = progressBar();
     const began = Date.now();

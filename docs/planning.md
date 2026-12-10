@@ -45,7 +45,8 @@ chapter the planner chose and at the section where what each step uses can first
 
 The builder is deterministic: each step's solve has a work limit (`SOLVE_LIMIT`) and a fixed seed,
 not a time limit, so the same options always give the same plan. It runs several variants of the
-step solve (`RUNS_PER_PLAN`) and keeps the cheapest valid plan; a built-in plan takes 10–30 s.
+step solve (`runsPerPlan`: 24 runs, twice that when it also tries late coins) and keeps the
+cheapest valid plan; a built-in plan takes 20–60 s.
 
 ### Rules
 
@@ -62,6 +63,15 @@ step solve (`RUNS_PER_PLAN`) and keeps the cheapest valid plan; a built-in plan 
 - **Caps**: weapons on the way to at most +7, the last to +15; a few spheres a step, more in later
   chapters (`sphereCap`), any number in the last chapter of a plan that cannot finish otherwise;
   Power Crystal (Attack alone) on the last weapon only.
+- **Coins** (`coinsFrom`, `LATE_COINS`): an ability's coin costs 1,500 gilda, half of what the
+  story has paid by the end of chapter 2, and bought then it leaves little for the items and
+  spheres that make the weapon strong early. A plan that starts before chapter 4 and wants an
+  ability a coin brings is made twice, with coins as soon as they are sold and with coins from
+  chapter 4, and the better kept (`bestOf`). Measured over the ten Balanced plans (December 2026):
+  coins from chapter 4 for all made the weapon 49% stronger at the end of chapter 2 for 5% more
+  ABS, but plans went both ways (Sigma Bazooka 13% cheaper, Love 18% dearer), and coins from
+  chapter 3 were no better than either. Combine plans can then bring a coin forward where a chapter
+  has gilda left (`coinsAhead`).
 - **A later start** (`fromChapter`, `start`): no work before it, the start weapon as held, and only
   what the story pays from that chapter on. A start in chapter 8 finishes there, with any coin on
   sale.
@@ -96,6 +106,32 @@ the guide passes (`src/lib/guide/`):
 - `placeOnSections` and `splitWithinChapters` (`sections.ts`, `split.ts`): each step to the section
   after which what it uses can be had, and what of a step can be had earlier in its chapter into a
   step there.
+
+## Combining plans
+
+Combine plans (`combinePlans`, `src/lib/guide/combined.ts`) fits one or more plans to the story,
+chapter by chapter, within what the story pays and the grinding the player accepts: the steps in
+order, the plans taking turns, a step that fits only in part split, an ability's coin placed last
+and moved to the plan's next work step while it can't be paid. It never plans again; the simulator
+checks every change.
+
+**Using what a chapter leaves over.** One switch on the page, "Use what a chapter leaves over" (on
+unless the URL has `?ahead=off`; an experiment), turns on three passes; `combinePlans` takes them
+one by one:
+
+- **Coins ahead** (`coinsAhead`): a coin of a later step goes into the plan's last work step of a
+  chapter that has gilda the story has paid and no step has used, the earliest chapter first; not
+  before the coin is sold, and not where a build-up in between would cancel its ability (the
+  simulator must give as good a build).
+- **Levelling ahead** (`levelAhead`): the weapons held in a chapter with ABS the story has paid and
+  no step has used get the levels of their next step, a level at a time in turns, as a step of
+  their own marked with the chapter the plan has them in ("ahead of chapter 4").
+- **Side weapons made ahead** (`makeAhead`): what a chapter has left when nothing else fits buys
+  and levels the first side weapon of a plan's next step, in a prepare step; its last items and the
+  synthing wait with the step.
+
+Each uses only what the story has paid by every chapter up to the work's own (never the grinding
+buffer) and no chapter the player has left; no other step moves.
 
 ## Items
 

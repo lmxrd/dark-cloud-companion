@@ -9,7 +9,7 @@ import { acquireChapter } from "@/lib/planner/types";
 import { logger } from "@/lib/log";
 import {
   buildPlan,
-  RUNS_PER_PLAN,
+  runsPerPlan,
   type BuildOptions,
   type BuildResult,
   type SolveLimit,
@@ -65,6 +65,11 @@ export interface PlanWeaponOptions {
    * maximum stats, from 0 to 1 (default 0: none).
    */
   floor?: number;
+  /**
+   * The first chapter an ability's coin may be bought in, from 2 to 8. Default: the planner
+   * decides, between coins as soon as they are sold and from chapter 4 (`LATE_COINS`).
+   */
+  coinsFrom?: number;
   /**
    * Default `balanced`: follows the story. `gilda-max`: the least ABS with any gilda, everything in
    * chapter 8 (outside the story: its ABS is ground), where every item and coin is on sale.
@@ -186,6 +191,7 @@ export interface ResolvedOptions {
   endStats: Stats;
   endDurability: number;
   floor: number;
+  coinsFrom?: number;
   variant: Variant;
   items: ItemSet[];
   startGilda: number;
@@ -291,6 +297,9 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   const floor = o.floor ?? 0;
   if (!(floor >= 0 && floor <= 1))
     throw new PlanOptionsError(`floor must be a share from 0 to 1 (got ${floor})`);
+  const coinsFrom = o.coinsFrom;
+  if (coinsFrom !== undefined && (!Number.isInteger(coinsFrom) || coinsFrom < 2 || coinsFrom > 8))
+    throw new PlanOptionsError(`coinsFrom must be a chapter from 2 to 8 (got ${coinsFrom})`);
   const items = o.items ?? (gildaMax ? ["crystals", "gems"] : ["everyday"]);
   if (!items.length) throw new PlanOptionsError("items: at least one item set");
   if (o.startGilda !== undefined && !(Number.isInteger(o.startGilda) && o.startGilda >= 0))
@@ -306,6 +315,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     endStats,
     endDurability,
     floor,
+    ...(coinsFrom !== undefined ? { coinsFrom } : {}),
     variant,
     items,
     startGilda: o.startGilda ?? 0,
@@ -341,8 +351,8 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     to: r.toChapter,
   });
   const routes = r.routes ?? [r.route];
-  const total = routes.length * RUNS_PER_PLAN;
   let done = 0;
+  let total = 0;
   const build = (route: string[]): BuildOptions => ({
     route,
     wanted: r.abilities,
@@ -351,6 +361,7 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     endStats: r.endStats,
     endDurability: r.endDurability,
     ...(r.floor ? { floor: r.floor } : {}),
+    ...(r.coinsFrom !== undefined ? { coinsFrom: r.coinsFrom } : {}),
     ...(r.startGilda ? { startGilda: r.startGilda } : {}),
     ...(options.solveLimit ? { solveLimit: options.solveLimit } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, total) } : {}),
@@ -358,6 +369,7 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     ...(r.items.length !== 1 || r.items[0] !== "everyday" ? { items: r.items } : {}),
     ...(r.variant === "gilda-max" ? { gildaFree: true, grind: true, startChapter: 8 } : {}),
   });
+  total = routes.reduce((n, route) => n + runsPerPlan(build(route)), 0);
   let best: PlanWeaponResult | undefined;
   for (const route of routes) {
     const made: PlanWeaponResult = { ...(await buildPlan(build(route))), options: { ...r, route } };
