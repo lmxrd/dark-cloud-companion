@@ -89,7 +89,7 @@ function backUp(raw: string): string | null {
 
 /**
  * Profiles saved by the first release followed built-in plans in place; each gets its own copy of
- * the plans it was using (see guide/adopt.ts). The plans are only loaded when a profile refers to a
+ * the plans it was using (see plans/adopt.ts). The plans are only loaded when a profile refers to a
  * guide that isn't its own; a state that needs nothing comes back as it is.
  */
 async function adopted(s: AppState): Promise<AppState> {

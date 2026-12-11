@@ -1,7 +1,7 @@
 // Two work steps on one weapon at the same point of the story are one step, where the build comes
 // out as good: the rule Combine plans joins them by (`tidy` in `combined.ts`), so that a plan
 // fitted on its own is the plan as made. The planner joins a weapon's stages in a chapter only when
-// the weapon comes out of the joined step as strong (`asStrong` in `fromStages.ts`); this pass
+// the weapon comes out of the joined step as strong (`asStrong` in `from-stages.ts`); this pass
 // asks only that the whole plan does, as Combine plans does.
 import { deriveBuild, problems } from "../../guide/derive";
 import { endsAsStrong } from "./split";
