@@ -1,8 +1,8 @@
 // Sub-steps: text and a checklist under a step, ticked like the step's own entries, filtered by
 // the same view filters, and checked when a guide is imported.
 import { describe, expect, test } from "vitest";
-import { checklist } from "@/lib/tracker/data";
-import { validateGuide } from "@/lib/state/transfer/content-validate";
+import { checklist } from "@/lib/gamedata/data";
+import { validateGuide } from "@/lib/state/content/validate";
 import { hasOwnTick, isStepDone, stepTickIds } from "./progress";
 import { shownSteps, visibleSubsteps, type StepFilters } from "./shown";
 import { substepTickId, textTickId, type Guide, type Step } from "./types";

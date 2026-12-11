@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
-import type { MonsterClass, MonsterForm } from "@/lib/game/data/types";
+import type { MonsterClass, MonsterForm } from "@/lib/gamedata/types";
 import { byId, enemiesOfClass, evolvesFrom, monsters, names } from "@/lib/db/data";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
 import { cn } from "cn";

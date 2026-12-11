@@ -1,6 +1,6 @@
 // Towns, dungeons and floors.
 import { useTranslations } from "@/i18n";
-import type { Dungeon, Section, Town } from "@/lib/game/data/types";
+import type { Dungeon, Section, Town } from "@/lib/gamedata/types";
 import {
   byId,
   collectables,
@@ -34,8 +34,8 @@ import {
   Row,
 } from "../kit";
 import { SectionRef } from "../sources";
-import { withBase } from "@/lib/site/base";
-import { num } from "@/lib/site/format";
+import { withBase } from "@/lib/app/base";
+import { num } from "@/lib/app/format";
 
 const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 

@@ -1,8 +1,8 @@
 import { TriangleAlertIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/site/base";
-import { downloadText } from "@/lib/site/download";
+import { withBase } from "@/lib/app/base";
+import { downloadText } from "@/lib/app/download";
 import { dismissStorageProblem, readBackup } from "@/lib/state/store";
 import { useStorageProblem } from "@/lib/state/use-app-store";
 

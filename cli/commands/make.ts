@@ -8,7 +8,7 @@ import { basename, join } from "node:path";
 import { Writable } from "node:stream";
 import { ProgressBar } from "@std/cli/unstable-progress-bar";
 import { defineCommand, UsageError } from "@stdx/cli";
-import { names } from "@/lib/game/data";
+import { names } from "@/lib/gamedata";
 import { getWeapon } from "@/lib/planner/sources";
 import {
   abilityId,
@@ -16,7 +16,7 @@ import {
   type AbilityId,
   type StatKey,
   type Stats,
-} from "@/lib/game/weapons/schemas";
+} from "@/lib/weapons/schemas";
 import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { sphereDates } from "@/lib/planner/dates";

@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { getTranslations } from "@/i18n";
-import { logger } from "@/lib/site/log";
+import { logger } from "@/lib/app/log";
 
 const log = logger("app", "render");
 

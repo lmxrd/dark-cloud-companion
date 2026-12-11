@@ -5,9 +5,9 @@ import { Ref } from "@/components/db/kit";
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "@/i18n";
 import { dbHref, type DbKind } from "@/lib/db/routes";
-import { collectables, names } from "@/lib/game/data";
-import { useChapterDetail } from "@/lib/game/data/use-chapter-detail";
-import type { medalItems, Section } from "@/lib/tracker/data";
+import { collectables, names } from "@/lib/gamedata";
+import { useChapterDetail } from "@/lib/gamedata/use-chapter-detail";
+import type { medalItems, Section } from "@/lib/gamedata/data";
 import { setChecked } from "@/lib/state/store";
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checklist } from "@/lib/tracker/data";
+import { checklist } from "@/lib/gamedata/data";
 import { planVariant, weaponGuides } from "../plans/builtin";
 import {
   carriedSteps,

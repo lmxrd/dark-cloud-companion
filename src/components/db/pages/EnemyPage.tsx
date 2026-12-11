@@ -1,10 +1,10 @@
 import { useTranslations } from "@/i18n";
-import type { Enemy } from "@/lib/game/data/types";
+import type { Enemy } from "@/lib/gamedata/types";
 import { byId, killRequiredBy, monsterUnlocksWithEnemy, names, trophiesFor } from "@/lib/db/data";
 import { dbHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { SectionRef } from "../sources";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 /** Damage taken per weapon kind and attribute, as the enemy table has them. */
 const EFFECTIVENESS = [

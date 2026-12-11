@@ -1,9 +1,9 @@
 // A plan's stages as a guide, placed on the story, with the guide passes run over it.
-import { chapterIdOf } from "@/lib/game/data/planner";
+import { chapterIdOf } from "@/lib/gamedata/planner";
 import { getWeapon } from "@/lib/planner/sources";
 import { buildUpSection, type PlacedStage } from "@/lib/planner/timeline";
 import type { Acquire, Stage } from "@/lib/planner/types";
-import type { WeaponState } from "@/lib/game/weapons/mechanics";
+import type { WeaponState } from "@/lib/weapons/mechanics";
 import { tidySpheres } from "./tidy";
 import { dropIdleSteps } from "./idle";
 import { joinSameSection } from "./join";
@@ -12,9 +12,9 @@ import { placeOnSections } from "./sections";
 import { newGuideId } from "../../guide/ops";
 import { splitStepsEarly, splitWithinChapters, type SplitBudget } from "./split";
 import type { BuildStart, Guide, Step } from "../../guide/types";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 import { simulatePlan } from "@/lib/planner/simulate";
-import { STAT_KEYS } from "@/lib/game/weapons/stat-keys";
+import { STAT_KEYS } from "@/lib/weapons/stat-keys";
 
 export function stateToBuildStart(s: WeaponState, spBonus: number, acquire?: Acquire): BuildStart {
   return {

@@ -6,14 +6,14 @@ import { useTranslations } from "@/i18n";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import type { Guide, Step } from "@/lib/guide/types";
 import type { ItemUse, Recipe } from "@/lib/planner/types";
-import type { AbilityId } from "@/lib/game/weapons/schemas";
+import type { AbilityId } from "@/lib/weapons/schemas";
 import { getWeapon } from "@/lib/planner/sources";
 import { finalWeaponIds } from "@/lib/planner/graph";
 import { addShoppingGoal } from "@/lib/state/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { CARD_STATS, StatPairs, type CardStat } from "@/components/weapons/BuildUpMap";
 import { acquireText, itemIdByName, Named } from "./BuildStepBody";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 export const PLAN_VIEWS = ["steps", "map", "detailed"] as const;
 export type PlanView = (typeof PLAN_VIEWS)[number];

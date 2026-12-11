@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { $installOffer, install, isInstalled } from "@/lib/site/install";
-import { isOldCopy } from "@/lib/site/moved";
+import { $installOffer, install, isInstalled } from "@/lib/app/install";
+import { isOldCopy } from "@/lib/app/moved";
 import { useHydrationSafe } from "@/lib/state/use-app-store";
 
 /**

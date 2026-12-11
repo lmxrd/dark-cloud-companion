@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { setupLogging } from "@/lib/site/log";
+import { setupLogging } from "@/lib/app/log";
 import type { Guide } from "@/lib/guide/types";
 import { resultToGuide, type GuideInfo } from "../to-guide/guide";
 import { planWeapon, type PlanWeaponOptions } from "../plan-weapon";

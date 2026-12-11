@@ -266,7 +266,7 @@ chapter-by-chapter spread with the schedule), for a club as strong as the other 
 the end of each chapter. Counted in with the other Balanced plans (`pnpm cli plans combined`, which
 left it out as the way up), 26% of the 2,047 sets fit the story with it against 27% with the way up.
 
-The Earliest plans were retired in December 2026 (`src/lib/plans/retired.ts`).
+The Earliest plans were retired in December 2026 (`src/lib/guide/compat/retired.ts`).
 
 ### Judging a plan run
 
@@ -281,7 +281,7 @@ Strength is the share of the enemies of the next chapter's first floor (each as 
 met there; the first floor alone since 2026-12-11, as the Attack goal: a weapon is strong enough
 for a chapter when it manages the chapter's start) that take more than three of the weapon's full
 combos of plain hits from the weapon held at the end
-of each chapter (`beyondCombos` in `src/lib/game/weapons/damage.ts`; less is stronger; an enemy it
+of each chapter (`beyondCombos` in `src/lib/weapons/damage.ts`; less is stronger; an enemy it
 cannot hurt counts as beyond). A combo is the weapon's `combo` hits (4 to 6 for wrenches and
 swords), 5 for guns and armbands, which have none. It uses the game's damage formula as
 DragonBlood87 measured it with a memory editor (GameFAQs, Dark Cloud 2 board, "The effects of
@@ -298,8 +298,8 @@ point of the story, not exact hits.
 
 The planner's Attack goal (the median enemy of the next chapter's first floor within three combos)
 uses the same formula, worked out once for each chapter, damage kind and combo length when the game
-data is exported (`firstFloorGoals` in `src/lib/game/weapons/hits.ts`, written to `attackGoals.json`,
-read by `src/lib/game/weapons/goals.ts`): the planner runs in the browser, and the table is 2.6 KB where
+data is exported (`firstFloorGoals` in `src/lib/weapons/hits.ts`, written to `attackGoals.json`,
+read by `src/lib/weapons/goals.ts`): the planner runs in the browser, and the table is 2.6 KB where
 the bestiary is 225 KB. `damage.test.ts` checks the table against the bestiary for every weapon.
 
 What Balanced plans are for comes first in judging them: a fun playthrough, any set of them

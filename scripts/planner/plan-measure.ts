@@ -7,8 +7,8 @@ import type { Guide } from "../../src/lib/guide/types.ts";
 import { isCoin } from "../../src/lib/planner/sources.ts";
 import { ABS_PER_FLOOR, storyTotals } from "../../src/lib/planner/story.ts";
 import { acquireGilda } from "../../src/lib/planner/types.ts";
-import type { AbilityId } from "../../src/lib/game/weapons/schemas.ts";
-import { beyondCombos } from "../../src/lib/game/weapons/damage.ts";
+import type { AbilityId } from "../../src/lib/weapons/schemas.ts";
+import { beyondCombos } from "../../src/lib/weapons/damage.ts";
 
 /** The chapters a plan's strength (`hits`) is listed for: where the plans differ (all end the same). */
 export const STRENGTH_CHAPTERS = [2, 3, 4, 5, 6] as const;
@@ -36,7 +36,7 @@ export interface PlanMeasure {
   coins: { name: string; chapter: number }[];
   /**
    * The share of the enemies of the next chapter's first floor that take more than three full combos from the weapon
-   * held at the end of each of `STRENGTH_CHAPTERS` (`beyondCombos`, src/lib/game/weapons/damage.ts: the
+   * held at the end of each of `STRENGTH_CHAPTERS` (`beyondCombos`, src/lib/weapons/damage.ts: the
    * game's damage formula, Attack and every element against each enemy); less is stronger.
    * Undefined before the plan's first step.
    */

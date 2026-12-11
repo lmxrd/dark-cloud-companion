@@ -6,8 +6,8 @@ import { ACROSS_ORDERS, packAcross, packFills, type AcrossOrder, type FillItem }
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
-import { STAT_KEYS } from "@/lib/game/weapons/stat-keys";
-import type { Stats } from "@/lib/game/weapons/schemas";
+import { STAT_KEYS } from "@/lib/weapons/stat-keys";
+import type { Stats } from "@/lib/weapons/schemas";
 import { deriveBuild, type DerivedBuild } from "../../guide/derive";
 import type { Guide } from "../../guide/types";
 

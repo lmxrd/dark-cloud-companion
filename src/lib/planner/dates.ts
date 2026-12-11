@@ -3,8 +3,8 @@
 // (`weaponDates`: the earliest it could be, whatever the stats cost). A sphere: a side weapon made
 // ready with real costs, and the first chapter the story pays for it (`sphereDates`: the dates the
 // planner goes by). An item: when a shop first sells it. Coins are in needs.ts.
-import { DAMAGE_STAT_KEYS } from "@/lib/game/weapons/stat-keys";
-import type { AbilityId, DamageStatKey } from "@/lib/game/weapons/schemas";
+import { DAMAGE_STAT_KEYS } from "@/lib/weapons/stat-keys";
+import type { AbilityId, DamageStatKey } from "@/lib/weapons/schemas";
 import { EVERYDAY_ITEMS, inItemSets, type ItemSet } from "@/lib/planner/candidates";
 import {
   acquisitionOptions,

@@ -3,10 +3,10 @@
 import { readFileSync } from "node:fs";
 import { deriveBuild } from "@/lib/guide/derive";
 import type { Guide } from "@/lib/guide/types";
-import { names } from "@/lib/game/data";
+import { names } from "@/lib/gamedata";
 import { getWeapon } from "@/lib/planner/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 import { planKey, readAllPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
 
 type Sphere = Extract<SynthUse, { kind: "sphere" }>;

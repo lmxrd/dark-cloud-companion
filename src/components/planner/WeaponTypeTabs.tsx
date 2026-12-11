@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { CircleDashedIcon, CrosshairIcon, GemIcon, SwordIcon, WrenchIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { WeaponType } from "@/lib/game/weapons/schemas";
+import type { WeaponType } from "@/lib/weapons/schemas";
 import { useTranslations } from "@/i18n";
 
 /** One tab per weapon type, in the order the planner shows them. */

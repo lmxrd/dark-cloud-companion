@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { STAT_KEYS } from "@/lib/game/weapons/schemas";
+import { STAT_KEYS } from "@/lib/weapons/schemas";
 import { deriveBuild } from "../../guide/derive";
 import flamingoRaw from "../../guide/fixtures/story-flamingo.json";
 import lastResortRaw from "../../guide/fixtures/story-last-resort.json";

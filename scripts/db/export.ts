@@ -1,7 +1,7 @@
 /**
  * Exports `drizzle/game.db` into the app's data files in `src/gamedata/` (generated, git-ignored).
  * Run by the `gamedata` Astro integration (dev, build, `astro sync`), by the test setup, and by
- * `pnpm cli db export`. The shapes are in `src/lib/game/data/types.ts`.
+ * `pnpm cli db export`. The shapes are in `src/lib/gamedata/types.ts`.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -27,8 +27,8 @@ import type {
   Shops,
   Sources,
   Weapons,
-} from "../../src/lib/game/data/types.ts";
-import { comboHitsOf, firstFloorGoals } from "../../src/lib/game/weapons/hits.ts";
+} from "../../src/lib/gamedata/types.ts";
+import { comboHitsOf, firstFloorGoals } from "../../src/lib/weapons/hits.ts";
 
 /** Columns stored as 0/1 that the app reads as booleans. */
 const BOOLEANS = new Set([

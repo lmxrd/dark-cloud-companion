@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STAT_KEYS } from "@/lib/game/weapons/schemas";
+import { STAT_KEYS } from "@/lib/weapons/schemas";
 import { getWeapon } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
 import { buildPlan, sphereCap, startState } from "./build";

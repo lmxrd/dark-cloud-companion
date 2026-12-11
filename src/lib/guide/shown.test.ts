@@ -1,7 +1,7 @@
 // The cards a view shows: steps with nothing left to show are left out, and in the main
 // walkthrough the cards between floors that end up next to each other are one card.
 import { describe, expect, test } from "vitest";
-import { checklist } from "@/lib/tracker/data";
+import { checklist } from "@/lib/gamedata/data";
 import { mainWalkthrough } from "./main";
 import { isStepDone, stepTickIds } from "./progress";
 import { shownSteps, type StepFilters } from "./shown";

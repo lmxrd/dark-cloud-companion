@@ -14,7 +14,7 @@ import { mainWalkthrough } from "../../guide/main";
 import { startedCopy } from "../../guide/ops";
 import { guide as guideSchema, type Guide } from "../../guide/types";
 import { getWeapon, isCoin } from "@/lib/planner/sources";
-import { absForNextLevel } from "@/lib/game/weapons/mechanics";
+import { absForNextLevel } from "@/lib/weapons/mechanics";
 import { unfilled } from "@/lib/planner/simulate";
 import { stepItems } from "../../guide/build-items";
 

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { InfoIcon } from "lucide-react";
-import { STAT_KEYS, type StatKey } from "@/lib/game/weapons/schemas";
+import { STAT_KEYS, type StatKey } from "@/lib/weapons/schemas";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { useTranslations } from "@/i18n";
-import { useQueryChoice, useQueryText } from "@/lib/state/url";
+import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
 import { dbHref, ITEM_TABS, type ItemTab } from "@/lib/db/routes";
 import type { ItemRow } from "@/lib/db/lists";
@@ -21,7 +21,7 @@ import {
   StickyBar,
   type SortDir,
 } from "@/components/db/kit";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 type Get = "all" | "buyable" | "found";
 const SORTS = ["chapter", "name", "price", "gain"] as const;

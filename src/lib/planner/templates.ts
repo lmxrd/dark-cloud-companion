@@ -1,8 +1,8 @@
 // Sphere templates: weapons prepared on the side (acquired, levelled, filled with items) purely to be
 // spectrumized onto the main weapon. Generated per option set (chapter limit, SP bonus) and cached.
-import { DAMAGE_STAT_KEYS } from "@/lib/game/weapons/stat-keys";
-import type { AbilityId, Stats } from "@/lib/game/weapons/schemas";
-import { MIN_SPHERE_LEVEL, sphereFromWeapon, type WeaponState } from "@/lib/game/weapons/mechanics";
+import { DAMAGE_STAT_KEYS } from "@/lib/weapons/stat-keys";
+import type { AbilityId, Stats } from "@/lib/weapons/schemas";
+import { MIN_SPHERE_LEVEL, sphereFromWeapon, type WeaponState } from "@/lib/weapons/mechanics";
 import { itemCandidates, type ItemFilter } from "./candidates";
 import { simulateRecipe, type SimOptions } from "./simulate";
 import { acquisitionOptions, getWeapon, weaponData, type SynthSource } from "./sources";
@@ -298,5 +298,5 @@ async function chainedTemplates(
   return out;
 }
 
-import { freshState } from "@/lib/game/weapons/mechanics";
+import { freshState } from "@/lib/weapons/mechanics";
 const freshOf = (id: string) => freshState(getWeapon(id));

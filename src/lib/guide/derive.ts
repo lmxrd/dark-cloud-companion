@@ -1,10 +1,10 @@
 // Derived data for a guide's weapon-build steps. Stats, costs and requirement checks are never stored: they are
 // recomputed with the rule-checking simulator so edited or imported guides always show the truth.
-import type { Stats } from "@/lib/game/weapons/schemas";
+import type { Stats } from "@/lib/weapons/schemas";
 import { simulatePlan, simulateRecipe, unfilled } from "@/lib/planner/simulate";
 import { getWeapon, weaponById } from "@/lib/planner/sources";
 import { acquireGilda, type AfterSynth, type Cost, type Stage } from "@/lib/planner/types";
-import { buildUpRequirements, type WeaponState } from "@/lib/game/weapons/mechanics";
+import { buildUpRequirements, type WeaponState } from "@/lib/weapons/mechanics";
 import type { BuildStart, Guide } from "./types";
 
 export function startToState(b: BuildStart): WeaponState {

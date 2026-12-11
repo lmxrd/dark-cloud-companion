@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeader } from "@/components/PageHeader";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/site/base";
-import { downloadJson } from "@/lib/site/download";
+import { withBase } from "@/lib/app/base";
+import { downloadJson } from "@/lib/app/download";
 import {
   asMoveMessage,
   isOldCopy,
@@ -13,7 +13,7 @@ import {
   OLD_MOVING_URL,
   OLD_ORIGIN,
   type MoveMessage,
-} from "@/lib/site/moved";
+} from "@/lib/app/moved";
 import {
   applyArrival,
   buildExport,

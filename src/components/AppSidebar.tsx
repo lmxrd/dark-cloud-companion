@@ -1,5 +1,5 @@
 import { useAppState, useProfile, useReady } from "@/lib/state/use-app-store";
-import { withBase, withRoot } from "@/lib/site/base";
+import { withBase, withRoot } from "@/lib/app/base";
 import { useEffect, useState } from "react";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -237,7 +237,7 @@ function useShoppingLeft(): number {
     if (!ready) return;
     if (!profile.shopping.goals.length) return setLeft(0);
     let live = true;
-    void Promise.all([import("@/lib/tracker/shopping"), import("@/lib/plans/builtin")]).then(
+    void Promise.all([import("@/lib/shopping/list"), import("@/lib/plans/builtin")]).then(
       ([{ shoppingList }, { findGuide }]) => {
         const list = shoppingList(profile.shopping, {
           chapter: 8,

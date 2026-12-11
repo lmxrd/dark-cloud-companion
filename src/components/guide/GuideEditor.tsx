@@ -18,7 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/i18n";
-import { chapters, checklist, sectionsOf, sections, chapterLabel } from "@/lib/tracker/data";
+import { chapters, checklist, sectionsOf, sections, chapterLabel } from "@/lib/gamedata/data";
 import { deriveBuild, startToState } from "@/lib/guide/derive";
 import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
 import { emptyStep } from "@/lib/guide/ops";
@@ -29,8 +29,8 @@ import type { Stage } from "@/lib/planner/types";
 import { ITEM_SETS } from "@/lib/planner/candidates";
 import { loadTemplates } from "@/lib/planner/worker/client";
 import type { Template } from "@/lib/planner/templates";
-import { freshState } from "@/lib/game/weapons/mechanics";
-import { num } from "@/lib/site/format";
+import { freshState } from "@/lib/weapons/mechanics";
+import { num } from "@/lib/app/format";
 
 const itemSources = synthSources.filter(
   (s) => s.ability || Object.keys(s.gains).some((k) => k !== "du"),
@@ -627,7 +627,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
   const importFile = async (file: File | undefined) => {
     if (!file) return;
     // The validator pulls in weapon/item data, so load it only when importing.
-    const { parseContentImport } = await import("@/lib/state/transfer/content-transfer");
+    const { parseContentImport } = await import("@/lib/state/content/transfer");
     const parsed = parseContentImport(await file.text());
     if (fileRef.current) fileRef.current.value = "";
     if (!parsed.ok) return setImportMessage(t("transfer.failed", { error: parsed.error }));

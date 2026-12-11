@@ -12,7 +12,7 @@ import type {
   RidepodCore,
   RidepodPart,
   Shop,
-} from "@/lib/game/data/types";
+} from "@/lib/gamedata/types";
 import {
   byId,
   fishing,
@@ -39,7 +39,7 @@ import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "
 import { LinkList, SectionRef, sourceRows, WhenRow } from "../sources";
 import { STAT_BY_NAME, STAT_NAMES } from "../stats";
 import { requirementText } from "../text";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 type T = ReturnType<typeof useTranslations>;
 

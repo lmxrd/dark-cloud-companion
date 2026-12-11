@@ -1,6 +1,6 @@
 import { useStore } from "@nanostores/react";
 import { useProfile } from "@/lib/state/use-app-store";
-import { guidePath, withBase } from "@/lib/site/base";
+import { guidePath, withBase } from "@/lib/app/base";
 import { useEffect, useState } from "react";
 import { GuideEditor } from "@/components/guide/GuideEditor";
 import { Button } from "@/components/ui/button";

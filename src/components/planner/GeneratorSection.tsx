@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { stepNeedsItems } from "@/lib/guide/build-items";
 import { useEffect, useMemo, useState } from "react";
-import { withBase } from "@/lib/site/base";
+import { withBase } from "@/lib/app/base";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -12,7 +12,7 @@ import {
   type Stats,
   type Weapon,
   type WeaponType,
-} from "@/lib/game/weapons/schemas";
+} from "@/lib/weapons/schemas";
 import { startToState } from "@/lib/guide/derive";
 import { EDITOR_PATH, handOverDraft } from "@/lib/guide/draft";
 import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
@@ -24,10 +24,10 @@ import { earliestFinish, type PlanWeaponOptions, type Variant } from "@/lib/plan
 import { VARIANT_RULES } from "@/lib/planner/variants";
 import { getWeapon, weaponById, weaponData } from "@/lib/planner/sources";
 import type { PlanProgress, WeaponPlan } from "@/lib/planner/worker/worker";
-import { freshState, type WeaponState } from "@/lib/game/weapons/mechanics";
+import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
 import { $profile, addShoppingGoal, saveGuide, setPlannerInputs } from "@/lib/state/store";
 import type { PlannerInputs } from "@/lib/state/profiles";
-import { queryParam, setQuery } from "@/lib/state/url";
+import { queryParam, setQuery } from "@/lib/app/url";
 import { AbilityPicker } from "./AbilityPicker";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { PlanPreview } from "./PlanPreview";

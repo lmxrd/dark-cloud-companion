@@ -1,6 +1,6 @@
 // Markdown reports of the planner's runs (`pnpm cli plans`).
-import { names } from "@/lib/game/data";
-import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/game/weapons/schemas";
+import { names } from "@/lib/gamedata";
+import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/weapons/schemas";
 import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-measure.ts";
 import { statTotal, type Needs } from "@/lib/planner/needs";
 import { everydayItemDates, firstSphere, type SphereDate } from "@/lib/planner/dates";

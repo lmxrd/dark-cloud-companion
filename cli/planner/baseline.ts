@@ -2,8 +2,8 @@
 // down as a plan (data/manual/plans/), measured the way `cli plans compare` measures plans
 // (plan-measure.ts); ABS, gilda and earning effort also as a share of the baseline's.
 import { getWeapon } from "@/lib/planner/sources";
-import type { AbilityId } from "@/lib/game/weapons/schemas";
-import { num } from "@/lib/site/format";
+import type { AbilityId } from "@/lib/weapons/schemas";
+import { num } from "@/lib/app/format";
 import { readAllPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
 import {
   measurePlan,

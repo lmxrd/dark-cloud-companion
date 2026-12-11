@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { useTranslations } from "@/i18n";
-import { core, names } from "@/lib/game/data";
-import { monsters } from "@/lib/game/data/monsters";
+import { core, names } from "@/lib/gamedata";
+import { monsters } from "@/lib/gamedata/monsters";
 import { dbHref, monsterFormHref, productHref, sectionHref } from "./routes";
 import { byId, floorDetail, floors, killRequiredBy, sphedaPrizesOf } from "./data";
 import { enemyRows, firstChapter, itemRows, personRows, placeRows } from "./lists";
@@ -73,7 +73,7 @@ describe("list rows", () => {
 
 describe("tiers", () => {
   it("puts every weapon in a chart column, and never builds up into a lower one", async () => {
-    const { weapons } = await import("@/lib/game/data/weapons");
+    const { weapons } = await import("@/lib/gamedata/weapons");
     const tier = new Map(weapons.weapons.map((w) => [w.id, w.tier]));
     for (const w of weapons.weapons) {
       expect(w.tier, w.id).toBeGreaterThanOrEqual(1);
@@ -87,7 +87,7 @@ describe("tiers", () => {
 
   it("sorts weapons by tier, keeping a line together", async () => {
     const { weaponData } = await import("@/lib/planner/sources");
-    const { byTier } = await import("@/lib/game/weapons/info");
+    const { byTier } = await import("@/lib/weapons/info");
     const swords = weaponData.weapons.filter((w) => w.type === "sword").sort(byTier);
     expect(swords[0].tier).toBe(2);
     expect(swords.at(-1)!.name).toBe("Island King");

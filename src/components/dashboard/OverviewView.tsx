@@ -1,10 +1,10 @@
 import { PlansLoad } from "./PlansLoad";
 import { useState } from "react";
 import { cn } from "cn";
-import { guidePath, withBase } from "@/lib/site/base";
+import { guidePath, withBase } from "@/lib/app/base";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { chapters, chapterLabel } from "@/lib/tracker/data";
+import { chapters, chapterLabel } from "@/lib/gamedata/data";
 import {
   CATEGORY_ORDER,
   chapterCategoryProgress,

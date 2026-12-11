@@ -1,9 +1,15 @@
 // The main walkthrough's layout: a card for each moment, everything listed once, and nothing
 // listed before it can be had.
 import { describe, expect, test } from "vitest";
-import { checklist, ITEM_GROUP_OF, ITEM_GROUPS, sectionById, sectionsOf } from "@/lib/tracker/data";
-import { collectables, core } from "@/lib/game/data";
-import { tick } from "@/lib/game/data/ticks";
+import {
+  checklist,
+  ITEM_GROUP_OF,
+  ITEM_GROUPS,
+  sectionById,
+  sectionsOf,
+} from "@/lib/gamedata/data";
+import { collectables, core } from "@/lib/gamedata";
+import { tick } from "@/lib/gamedata/ticks";
 import { mainWalkthrough } from "./main";
 
 const byId = new Map(checklist.map((i) => [i.id, i]));

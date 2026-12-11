@@ -1,11 +1,11 @@
 import { useMemo, useState, type MouseEvent } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/site/base";
+import { withBase } from "@/lib/app/base";
 import { dbHref } from "@/lib/db/routes";
 import { finalWeaponIds } from "@/lib/planner/graph";
-import { STAT_KEYS, type StatKey, type Weapon } from "@/lib/game/weapons/schemas";
-import { familyOf, layoutMap } from "@/lib/game/weapons/map";
+import { STAT_KEYS, type StatKey, type Weapon } from "@/lib/weapons/schemas";
+import { familyOf, layoutMap } from "@/lib/weapons/map";
 
 /** The stats on cards, in the stats' order: At, Du, Fl, Ch, Li, Cy, Sm, Ex, Be, Sc. */
 export const CARD_STATS = STAT_KEYS;

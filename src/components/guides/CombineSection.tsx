@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/site/base";
-import { chapterById } from "@/lib/tracker/data";
+import { withBase } from "@/lib/app/base";
+import { chapterById } from "@/lib/gamedata/data";
 import { buildTarget, planVersion, weaponGuides } from "@/lib/plans/builtin";
 import {
   combinedCopies,
@@ -27,8 +27,8 @@ import { derivedFor } from "@/lib/guide/use-derived";
 import { getWeapon } from "@/lib/planner/sources";
 import { COMBINE_PATH } from "@/lib/guide/paths";
 import { saveCollection } from "@/lib/state/store";
-import { useQueryChoice, useQueryText } from "@/lib/state/url";
-import { num } from "@/lib/site/format";
+import { useQueryChoice, useQueryText } from "@/lib/app/url";
+import { num } from "@/lib/app/format";
 
 /** The most grinding per chapter the buffer field takes (percent of what the story pays). */
 const MAX_BUFFER = 300;

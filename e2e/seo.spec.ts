@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { basePath } from "./helpers";
 import { builtinPlan } from "./plans";
-import { SITE_ORIGIN } from "../src/lib/site/site";
+import { SITE_ORIGIN } from "../src/lib/app/site";
 
 // What the pages tell search engines and link previews (Layout.astro), read from the built markup.
 const APP = "Georama Workshop";

@@ -1,6 +1,6 @@
 // Resolves checklist entries that point at data items.
-import { checklist, medalItems, sectionById, sections } from "@/lib/tracker/data";
-import type { ChecklistItem, Section } from "@/lib/tracker/data";
+import { checklist, medalItems, sectionById, sections } from "@/lib/gamedata/data";
+import type { ChecklistItem, Section } from "@/lib/gamedata/data";
 import type { Entry } from "./types";
 
 const itemById = new Map(checklist.map((i) => [i.id, i]));

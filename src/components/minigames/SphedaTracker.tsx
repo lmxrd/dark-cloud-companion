@@ -1,12 +1,12 @@
 import { useChecks } from "@/lib/state/use-app-store";
 import { cn } from "cn";
-import { withBase } from "@/lib/site/base";
+import { withBase } from "@/lib/app/base";
 import { CheckRow } from "@/components/chapter/CheckRow";
-import { weapons } from "@/lib/game/data/weapons";
-import { tick } from "@/lib/game/data/ticks";
+import { weapons } from "@/lib/gamedata/weapons";
+import { tick } from "@/lib/gamedata/ticks";
 import { useTranslations } from "@/i18n";
-import { chapters, sectionById } from "@/lib/tracker/data";
-import { sphedaMedals } from "@/lib/tracker/reference";
+import { chapters, sectionById } from "@/lib/gamedata/data";
+import { sphedaMedals } from "@/lib/gamedata/reference";
 import { setChecked } from "@/lib/state/store";
 import { TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { Ref } from "@/components/db/kit";

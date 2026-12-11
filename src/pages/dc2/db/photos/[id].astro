@@ -4,7 +4,7 @@ import { useTranslations } from "@/i18n";
 import { collectables } from "@/lib/db/data";
 import { PhotoPage } from "@/components/db/pages/MorePages";
 import { TickToggle } from "@/components/db/TickToggle";
-import { tick } from "@/lib/game/data/ticks";
+import { tick } from "@/lib/gamedata/ticks";
 
 export function getStaticPaths() {
   return collectables.photos.map((p) => ({ params: { id: p.id }, props: { photo: p } }));

@@ -1,7 +1,7 @@
 ---
 // A few lines at the foot of a page saying what it is and what it is for: read by first-time visitors
 // and by search engines (on pages whose tool renders in the browser only, the one text they get).
-import { withBase } from "@/lib/site/base";
+import { withBase } from "@/lib/app/base";
 
 interface Props {
   heading: string;
@@ -36,7 +36,7 @@ const { heading, paragraphs, links = [] } = Astro.props;
 <script>
   // Tabs that are paths (the dashboard's) change the address without loading the
   // page: the text about the page loaded then no longer fits the one shown.
-  import { NAVIGATE_EVENT } from "@/lib/state/url";
+  import { NAVIGATE_EVENT } from "@/lib/app/url";
 
   const trim = (path: string) => path.replace(/\/+$/, "");
   const sync = () => {

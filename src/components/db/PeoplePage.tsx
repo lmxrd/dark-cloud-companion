@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { useTranslations } from "@/i18n";
-import { useQueryChoice, useQueryText } from "@/lib/state/url";
+import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
 import { useChecks } from "@/lib/state/use-app-store";
-import { tick } from "@/lib/game/data/ticks";
+import { tick } from "@/lib/gamedata/ticks";
 import { dbHref } from "@/lib/db/routes";
 import type { PersonRow } from "@/lib/db/lists";
 import {

@@ -3,7 +3,7 @@ import flamingoRaw from "../../src/lib/guide/fixtures/story-flamingo.json";
 import { deriveBuild } from "../../src/lib/guide/derive";
 import type { Guide } from "../../src/lib/guide/types";
 import { acquireGilda } from "../../src/lib/planner/types";
-import { beyondCombos } from "@/lib/game/weapons/damage";
+import { beyondCombos } from "@/lib/weapons/damage";
 import { measurePlan, STRENGTH_CHAPTERS } from "./plan-measure";
 import { plansConfig } from "./plans.config";
 import { expandPlans, parsePlansConfig } from "./plans-config";

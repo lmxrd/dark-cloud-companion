@@ -5,7 +5,7 @@ import { useTranslations } from "@/i18n";
 import { byId, misc } from "@/lib/db/data";
 import { PersonPage } from "@/components/db/pages/MorePages";
 import { TickToggle } from "@/components/db/TickToggle";
-import { tick } from "@/lib/game/data/ticks";
+import { tick } from "@/lib/gamedata/ticks";
 
 export function getStaticPaths() {
   return misc.npcs.map((n) => ({ params: { id: n.id }, props: { npc: n } }));

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { STAT_KEYS, type StatKey, type Stats } from "@/lib/game/weapons/schemas";
-import { SPECTRUMIZE_KEEP, sphereFromWeapon } from "@/lib/game/weapons/mechanics";
+import { STAT_KEYS, type StatKey, type Stats } from "@/lib/weapons/schemas";
+import { SPECTRUMIZE_KEEP, sphereFromWeapon } from "@/lib/weapons/mechanics";
 import { ACROSS_ORDERS, packAcross, packFills, type FillItem } from "./fills";
 
 const stats = (v: Partial<Stats> = {}): Stats =>

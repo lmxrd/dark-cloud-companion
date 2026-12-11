@@ -1,6 +1,6 @@
 // What a built-in plan's own page says about it to search engines and to a first-time reader: its
 // weapon, where it starts, how many build-ups, when it is done and what it costs, all from the plan.
-import { chapterById } from "@/lib/tracker/data";
+import { chapterById } from "@/lib/gamedata/data";
 import { getWeapon } from "@/lib/planner/sources";
 import { buildTarget, planVariant } from "./builtin";
 import type { Guide } from "../guide/types";

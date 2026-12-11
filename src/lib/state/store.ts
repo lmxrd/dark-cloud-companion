@@ -1,10 +1,10 @@
 import { atom, computed } from "nanostores";
-import { mergeGuides, type ContentFile, type MergeSummary } from "./transfer/content-file";
-import { adoptPlans, foreignGuideIds } from "../plans/adopt";
+import { mergeGuides, type ContentFile, type MergeSummary } from "./content/file";
+import { adoptPlans, foreignGuideIds } from "../guide/compat/adopt";
 import { startedCopy } from "../guide/ops";
 import { movedCollection, movedGuide } from "../guide/order";
 import type { Guide } from "../guide/types";
-import { addGoal, type GoalInput } from "../tracker/shopping-goals";
+import { addGoal, type GoalInput } from "../shopping/goals";
 import {
   STATE_VERSION,
   STORAGE_KEY,
@@ -89,14 +89,14 @@ function backUp(raw: string): string | null {
 
 /**
  * Profiles saved by the first release followed built-in plans in place; each gets its own copy of
- * the plans it was using (see plans/adopt.ts). The plans are only loaded when a profile refers to a
+ * the plans it was using (see guide/compat/adopt.ts). The plans are only loaded when a profile refers to a
  * guide that isn't its own; a state that needs nothing comes back as it is.
  */
 async function adopted(s: AppState): Promise<AppState> {
   if (!Object.values(s.profiles).some((p) => foreignGuideIds(p).size)) return s;
   const [{ cataloguePlan }, { releasedPlan }] = await Promise.all([
     import("../plans/builtin"),
-    import("../plans/released"),
+    import("../guide/compat/released"),
   ]);
   // The released content where there is one: that is what the profile's ticks belong to.
   const source = (id: string) => releasedPlan(id) ?? cataloguePlan(id);
@@ -305,7 +305,7 @@ export function addShoppingGoal(input: GoalInput) {
 export async function completeShoppingGoal(goalId: string): Promise<() => void> {
   // The recipe data and the built-in guides are only needed here: load them on demand.
   const [{ completeGoal }, { findGuide }] = await Promise.all([
-    import("../tracker/shopping"),
+    import("../shopping/list"),
     import("../plans/builtin"),
   ]);
   const s0 = $state.get();
@@ -563,7 +563,7 @@ export async function readProfileImport(json: string): Promise<string | ProfileI
   });
   parsed = { ...parsed, profiles: parsed.profiles.map((_, i) => withCopies.profiles[String(i)]) };
   // Guides reference weapons, items and chapters: make sure they all exist before accepting.
-  const { validateGuide } = await import("./transfer/content-validate");
+  const { validateGuide } = await import("./content/validate");
   const errors = parsed.profiles.flatMap((p) =>
     p.guides.flatMap((g) => validateGuide(g).map((e) => `${p.name} / ${g.title}: ${e}`)),
   );

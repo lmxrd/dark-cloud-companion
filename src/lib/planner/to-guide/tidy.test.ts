@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
-import { STAT_KEYS } from "@/lib/game/weapons/schemas";
-import { freshState } from "@/lib/game/weapons/mechanics";
+import { STAT_KEYS } from "@/lib/weapons/schemas";
+import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild } from "../../guide/derive";
 import { stateToBuildStart } from "./from-stages";
 import { tidySpheres } from "./tidy";

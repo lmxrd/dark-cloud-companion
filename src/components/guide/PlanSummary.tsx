@@ -3,9 +3,9 @@ import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { Named, itemIdByName } from "@/components/guide/BuildStepBody";
 import { useTranslations } from "@/i18n";
-import { chapterById } from "@/lib/tracker/data";
+import { chapterById } from "@/lib/gamedata/data";
 import { dbHref } from "@/lib/db/routes";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import { planUse, type Use } from "@/lib/plans/summary";
 import type { Guide } from "@/lib/guide/types";
@@ -19,7 +19,7 @@ import {
   SparklesIcon,
   type LucideIcon,
 } from "lucide-react";
-import { weaponType } from "@/lib/game/weapons/schemas";
+import { weaponType } from "@/lib/weapons/schemas";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 
 /** Things as "Name ×n" links, separated by commas; "None" when there are none. */

@@ -1,7 +1,7 @@
 import { useTranslations } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { getWeapon } from "@/lib/planner/sources";
-import { freshState, type WeaponState } from "@/lib/game/weapons/mechanics";
+import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
 import { AbilityTiles } from "./AbilityPicker";
 import { NumberRow, StatGrid } from "./StatRows";
 

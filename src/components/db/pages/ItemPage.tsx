@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
-import type { Item } from "@/lib/game/data/types";
+import type { Item } from "@/lib/gamedata/types";
 import {
   byId,
   evolutionsNeedingItem,
@@ -21,7 +21,7 @@ import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "
 import { LinkList, SectionRef, sourceRows } from "../sources";
 import { effectText } from "../text";
 import { statGains } from "../stats";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 /** An item: what it does, every way to get it and everything it's used for. */
 export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode }) {

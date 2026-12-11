@@ -2,12 +2,12 @@ import { useMemo } from "react";
 import { ChevronRightIcon } from "lucide-react";
 import { useChecks } from "@/lib/state/use-app-store";
 import { useTranslations, type MessageKey } from "@/i18n";
-import { withBase } from "@/lib/site/base";
-import { useQueryText } from "@/lib/state/url";
+import { withBase } from "@/lib/app/base";
+import { useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
-import { collectables, core, names } from "@/lib/game/data";
-import { monsters } from "@/lib/game/data/monsters";
-import { tick } from "@/lib/game/data/ticks";
+import { collectables, core, names } from "@/lib/gamedata";
+import { monsters } from "@/lib/gamedata/monsters";
+import { tick } from "@/lib/gamedata/ticks";
 import {
   dbHref,
   dbListHref,
@@ -21,9 +21,9 @@ import {
   ridepodProgress,
   sphedaProgress,
   type Progress,
-} from "@/lib/tracker/reference";
+} from "@/lib/gamedata/reference";
 import { StickyBar } from "./kit";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 type Hit = { name: string; kind: MessageKey; href: string };

@@ -6,7 +6,7 @@
 import { combinePlans, DEFAULT_BUFFER } from "@/lib/plans/combine/combined";
 import { deriveBuild, type DerivedBuild } from "@/lib/guide/derive";
 import type { Guide } from "@/lib/guide/types";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 export interface SetMeasure {
   ids: string[];

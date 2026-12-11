@@ -3,7 +3,7 @@
 // weapon held must be good enough for the next chapter's enemies (`attackGoal`: three of its full
 // combos for the median enemy of its first floor, Attack alone); the builder works toward it, grinding in that chapter when the
 // story's pay falls short, and spreads the rest of the work by each chapter's pay as before.
-import { firstFloorGoal } from "@/lib/game/weapons/goals";
+import { firstFloorGoal } from "@/lib/weapons/goals";
 import { killChapter } from "./dates";
 import { getWeapon } from "./sources";
 

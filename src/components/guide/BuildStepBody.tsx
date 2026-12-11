@@ -1,9 +1,9 @@
-import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/game/weapons/schemas";
+import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/weapons/schemas";
 import { recipeItems, stageItems, stepItems } from "@/lib/guide/build-items";
 import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { Step } from "@/lib/guide/types";
-import { chapterById, sectionById } from "@/lib/tracker/data";
+import { chapterById, sectionById } from "@/lib/gamedata/data";
 import { getWeapon, itemAvailability, supportAllyByType } from "@/lib/planner/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { addShoppingGoal, setSynthChecked } from "@/lib/state/store";
@@ -17,9 +17,9 @@ import { Fragment, type ReactNode } from "react";
 import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { chapterHref, dbHref, type DbKind } from "@/lib/db/routes";
-import { names } from "@/lib/game/data";
+import { names } from "@/lib/gamedata";
 import type { Acquire, Recipe } from "@/lib/planner/types";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 const name = (id: string) => getWeapon(id).name;
 

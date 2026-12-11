@@ -2,16 +2,16 @@ import { useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { useEffect, useMemo } from "react";
 import { BookOpenIcon, StarIcon } from "lucide-react";
-import { withBase } from "@/lib/site/base";
-import { useQueryChoice, useQueryText } from "@/lib/state/url";
+import { withBase } from "@/lib/app/base";
+import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
-import { STAT_KEYS, weaponType, type Weapon, type WeaponType } from "@/lib/game/weapons/schemas";
+import { STAT_KEYS, weaponType, type Weapon, type WeaponType } from "@/lib/weapons/schemas";
 import { useTranslations } from "@/i18n";
 import { allGuides } from "@/lib/plans/builtin";
 import { finalWeaponIds } from "@/lib/planner/graph";
 import { weaponData } from "@/lib/planner/sources";
 import { dbHref } from "@/lib/db/routes";
-import { byTier } from "@/lib/game/weapons/info";
+import { byTier } from "@/lib/weapons/info";
 import { BuildUpMap } from "./BuildUpMap";
 import {
   directed,

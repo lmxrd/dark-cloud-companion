@@ -13,7 +13,7 @@ import {
   PlusIcon,
   SearchIcon,
 } from "lucide-react";
-import { guidePath, withBase } from "@/lib/site/base";
+import { guidePath, withBase } from "@/lib/app/base";
 import { editCombinedHref } from "@/lib/plans/combine/combined";
 import { useContentTransfer } from "@/components/ContentTransfer";
 import { PageHeader } from "@/components/PageHeader";
@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
-import { useQueryText } from "@/lib/state/url";
+import { useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
 import {
   buildTarget,

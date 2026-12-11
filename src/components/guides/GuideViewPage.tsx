@@ -3,10 +3,10 @@ import { stepNeedsItems } from "@/lib/guide/build-items";
 import { PageHeader } from "@/components/PageHeader";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
-import { guidePath, hasGuidePage, withBase } from "@/lib/site/base";
+import { guidePath, hasGuidePage, withBase } from "@/lib/app/base";
 import { Gate } from "@/components/Gate";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { queryParam, useQueryChoice, useQueryText } from "@/lib/state/url";
+import { queryParam, useQueryChoice, useQueryText } from "@/lib/app/url";
 import {
   PLAN_VIEWS,
   PlanDetailedMap,
@@ -32,7 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { ChapterNotes } from "@/components/chapter/ChapterNotes";
-import { chapterById, chapterLabel } from "@/lib/tracker/data";
+import { chapterById, chapterLabel } from "@/lib/gamedata/data";
 import { MAIN_GUIDE_ID } from "@/lib/guide/types";
 import { findGuide, isCataloguePlan, newerPlan } from "@/lib/plans/builtin";
 import { duplicateGuide, groupByChapter } from "@/lib/guide/ops";
@@ -43,7 +43,7 @@ import { stepTickId, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 import { deleteGuide, saveGuide, startPlan, toggleGuide } from "@/lib/state/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 const noop = () => () => {};

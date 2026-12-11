@@ -5,9 +5,9 @@
  */
 import type { Translate } from "@/i18n";
 import type { ItemTab } from "./routes";
-import type { Sources } from "@/lib/game/data/types";
-import { STAT_KEYS } from "@/lib/game/weapons/stat-keys";
-import type { StatKey } from "@/lib/game/weapons/schemas";
+import type { Sources } from "@/lib/gamedata/types";
+import { STAT_KEYS } from "@/lib/weapons/stat-keys";
+import type { StatKey } from "@/lib/weapons/schemas";
 import { statsOf } from "@/components/db/stats";
 import { effectText } from "@/components/db/text";
 import {

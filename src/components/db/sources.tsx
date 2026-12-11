@@ -1,11 +1,11 @@
 // "Where to get it": every way to get an item, weapon or Ridepod part, as linked rows. Server only.
 import type { ReactNode } from "react";
-import type { Sources } from "@/lib/game/data/types";
+import type { Sources } from "@/lib/gamedata/types";
 import { useTranslations } from "@/i18n";
 import { byId, chapterOf, collectables, floorBefore, names } from "@/lib/db/data";
 import { chapterHref, dbHref, dbListHref, FLOOR_TYPES, sectionHref } from "@/lib/db/routes";
 import { Detail, Ref, Row } from "./kit";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 /** A link to a section: its floor page, or its chapter. */
 export function SectionRef({ id }: { id: string }) {

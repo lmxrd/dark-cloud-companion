@@ -7,7 +7,7 @@ import { combinedUse, type Use } from "@/lib/plans/summary";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 import { storyTotals } from "@/lib/planner/story";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 /** A plan by its name, led by its weapon's type icon. */
 function PlanName({ guide }: { guide: Guide }) {

@@ -1,6 +1,6 @@
 import { InfoIcon } from "lucide-react";
 import { useTranslations } from "@/i18n";
-import { chapterById } from "@/lib/tracker/data";
+import { chapterById } from "@/lib/gamedata/data";
 
 /** What is good to know before playing a chapter (glitches, chances that come once), if anything. */
 export function ChapterNotes({ chapterId }: { chapterId: string }) {

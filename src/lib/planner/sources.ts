@@ -1,7 +1,7 @@
 // The planner's inputs (weapons, synth items, prices), built from the game data exported from
 // drizzle/game.db. The shapes are the planner's own (`Weapon`, `SynthItem` in lib/schemas), so the
 // verified mechanics and the planner stay as they are.
-import type { Sources } from "@/lib/game/data";
+import type { Sources } from "@/lib/gamedata";
 import {
   collectables,
   core,
@@ -10,9 +10,9 @@ import {
   names,
   shops as shopsFile,
   weapons as weaponsFile,
-} from "@/lib/game/data/planner";
-import { STAT_KEYS } from "@/lib/game/weapons/stat-keys";
-import type { AbilityId, StatKey, Stats, SynthItem, Weapon } from "@/lib/game/weapons/schemas";
+} from "@/lib/gamedata/planner";
+import { STAT_KEYS } from "@/lib/weapons/stat-keys";
+import type { AbilityId, StatKey, Stats, SynthItem, Weapon } from "@/lib/weapons/schemas";
 import type { Acquire, SynthUse } from "./types";
 
 const STAT_COLUMNS: Record<StatKey, string> = {

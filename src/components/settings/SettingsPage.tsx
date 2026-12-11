@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/site/base";
-import { chapterById } from "@/lib/tracker/data";
+import { withBase } from "@/lib/app/base";
+import { chapterById } from "@/lib/gamedata/data";
 import { allGuides } from "@/lib/plans/builtin";
 import { firstIncompleteChapter, unionProgress } from "@/lib/guide/dashboard";
 import { initialsOf, type Profile } from "@/lib/state/profiles";
@@ -29,8 +29,8 @@ import {
   renameProfile,
   switchProfile,
 } from "@/lib/state/store";
-import { readThemePref, setThemePref, type ThemePref } from "@/lib/site/theme";
-import { downloadJson } from "@/lib/site/download";
+import { readThemePref, setThemePref, type ThemePref } from "@/lib/app/theme";
+import { downloadJson } from "@/lib/app/download";
 
 /** Current chapter and overall progress of a profile's switched-on guides. */
 function summaryOf(p: Profile) {

@@ -19,7 +19,7 @@ import {
   itemNames,
   type GoalInput,
   type ShoppingLine,
-} from "@/lib/tracker/shopping";
+} from "@/lib/shopping/list";
 import {
   addShoppingGoal,
   clearShopping,
@@ -28,7 +28,7 @@ import {
 } from "@/lib/state/store";
 import { cn } from "cn";
 import { useShopping } from "./useShopping";
-import { num } from "@/lib/site/format";
+import { num } from "@/lib/app/format";
 
 type Kind = ShoppingGoal["kind"];
 type Filter = "all" | Kind;
