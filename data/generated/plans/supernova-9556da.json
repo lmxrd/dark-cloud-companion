@@ -4,7 +4,7 @@
   "guide": {
     "id": "supernova-9556da",
     "title": "Supernova — Balanced",
-    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Classic Gun · done after Lonely Machine (chapter 7) · 67,688 ABS · 53,320 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Classic Gun · done after Sun Chamber ~ The End of an Adventure Awaits (chapter 7) · 65,054 ABS · 55,240 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "classic-gun",
@@ -34,7 +34,7 @@
     },
     "steps": [
       {
-        "id": "classic-gun+4",
+        "id": "classic-gun+5",
         "title": "Classic Gun",
         "notes": "Farm about 56 gilda more than the story pays by this point.",
         "chapterId": "2",
@@ -42,7 +42,7 @@
         "entries": [],
         "build": {
           "weaponId": "classic-gun",
-          "levelTo": 4,
+          "levelTo": 5,
           "synths": [
             {
               "kind": "item",
@@ -93,15 +93,15 @@
         }
       },
       {
-        "id": "trumpet-gun+5",
+        "id": "trumpet-gun+4",
         "title": "Trumpet Gun",
-        "notes": "Grind about 576 ABS more than the story gives by this point. Farm about 560 gilda more than the story pays by this point.",
+        "notes": "Grind about 454 ABS more than the story gives by this point. Farm about 560 gilda more than the story pays by this point.",
         "chapterId": "2",
         "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "trumpet-gun",
-          "levelTo": 5,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "sphere",
@@ -731,15 +731,15 @@
         }
       },
       {
-        "id": "supernova+12",
+        "id": "supernova+11",
         "title": "Supernova",
         "notes": "",
         "chapterId": "7",
-        "sectionId": "lonely-machine",
+        "sectionId": "sun-chamber-the-end-of-an-adventure-awaits",
         "entries": [],
         "build": {
           "weaponId": "supernova",
-          "levelTo": 12,
+          "levelTo": 11,
           "synths": [
             {
               "kind": "sphere",
@@ -768,23 +768,24 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
+                  "kind": "shop",
+                  "shop": "Gerald's Guns",
+                  "price": 900,
+                  "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "heavy-hammer",
+                    "weaponId": "wild-cat",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 34
+                        "name": "Unknown Bone",
+                        "count": 24
                       },
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
+                        "name": "Bundle of Hay",
                         "count": 3
                       }
                     ]
@@ -797,23 +798,51 @@
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
+                  "shop": "G-Weapons",
+                  "price": 1100,
+                  "chapter": 6
                 },
                 "stages": [
                   {
-                    "weaponId": "wild-cat",
+                    "weaponId": "claymore",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Gunpowder",
-                        "count": 25
+                        "count": 20
                       },
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
+                        "name": "Bundle of Hay",
+                        "count": 7
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 7,
+                  "gilda": 2500
+                },
+                "stages": [
+                  {
+                    "weaponId": "twin-buster",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 35
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
                         "count": 2
                       }
                     ]
@@ -826,47 +855,24 @@
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
+                  "shop": "G-Weapons",
+                  "price": 960,
                   "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "wild-cat",
+                    "weaponId": "choora",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 23
+                        "name": "Antidote Drink",
+                        "count": 18
                       },
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 4
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 1260
-                },
-                "stages": [
-                  {
-                    "weaponId": "albatross",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 22
+                        "name": "Glass Material",
+                        "count": 9
                       }
                     ]
                   }
@@ -876,27 +882,27 @@
             {
               "kind": "item",
               "name": "Gunpowder",
-              "count": 14
-            },
-            {
-              "kind": "item",
-              "name": "Antidote Drink",
               "count": 7
             },
             {
               "kind": "item",
-              "name": "Sturdy Cloth",
-              "count": 19
+              "name": "Antidote Drink",
+              "count": 11
+            },
+            {
+              "kind": "item",
+              "name": "Glass Material",
+              "count": 7
+            },
+            {
+              "kind": "item",
+              "name": "Unknown Bone",
+              "count": 15
             },
             {
               "kind": "item",
               "name": "Power Crystal",
-              "count": 101
-            },
-            {
-              "kind": "item",
-              "name": "Scrap of Metal",
-              "count": 1
+              "count": 100
             }
           ]
         }

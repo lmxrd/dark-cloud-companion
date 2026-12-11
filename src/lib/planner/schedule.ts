@@ -1,7 +1,7 @@
 // The route schedule (`BuildOptions.schedule`; design in .local/planner/route-schedule.md): which
 // weapon on the route a plan holds at the end of each chapter, set before the plan is built. The
 // weapon held must be good enough for the next chapter's enemies (`attackGoal`: three of its full
-// combos on average on its first floor, Attack alone); the builder works toward it, grinding in that chapter when the
+// combos for the median enemy of its first floor, Attack alone); the builder works toward it, grinding in that chapter when the
 // story's pay falls short, and spreads the rest of the work by each chapter's pay as before.
 import { attackForFirstFloor, COMBOS, comboHits } from "@/lib/weapons/damage";
 import { killChapter } from "./dates";
@@ -9,7 +9,7 @@ import { getWeapon } from "./sources";
 
 /**
  * The Attack `chapter` calls for from a weapon of `weaponId`'s kind and combo: its first floor's
- * enemies within three full combos on average (asked for 2026-12-11: a weapon is strong enough
+ * middle enemy (the median) within three full combos (asked for 2026-12-11: a weapon is strong enough
  * for a chapter when it manages its first floor; it grows through the chapter).
  */
 export const attackGoal = (weaponId: string, chapter: number) =>

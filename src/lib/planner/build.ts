@@ -98,8 +98,8 @@ const LEVEL_CAP = 4;
 const EARLY_ROOM = 0.5;
 /*
  * With a floor or a schedule, the held weapon also leaves a chapter with the Attack at which the
- * enemies of the next chapter's first floor take at most `COMBOS` (three) of its full combos on
- * average (`attackGoal` in `schedule.ts`: the game's damage formula, no element stats), up to the
+ * median enemy of the next chapter's first floor takes at most `COMBOS` (three) of its full combos
+ * (`attackGoal` in `schedule.ts`: the game's damage formula, no element stats), up to the
  * weapon's own maximum. Without a schedule, a weapon whose maximum falls short of it builds up into
  * the next one; with one (the Balanced plans'), the chapter's milestone says which weapon. Measured
  * in docs/planning.md ("A floor for the weapon held", "The route schedule").

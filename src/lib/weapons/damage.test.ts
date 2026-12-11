@@ -10,6 +10,7 @@ import {
   floorEnemies,
   hitDamage,
   hitsToKill,
+  medianHits,
 } from "./damage";
 
 const enemy = (id: string) => (enemiesJson as unknown as Enemies).enemies.find((e) => e.id === id)!;
@@ -51,6 +52,22 @@ describe("the first floor of a chapter", () => {
   it("is its first dungeon floor with enemies", () => {
     expect(firstFloor(3)).toBe("headlong-dash");
     expect(floorEnemies("headlong-dash").length).toBeGreaterThan(0);
+  });
+
+  it("takes the middle enemy's hits, each enemy as often as it is there", () => {
+    const met = floorEnemies(firstFloor(3)!);
+    const plain = { at: 40, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
+    const hits = medianHits("battle-wrench", plain, met);
+    const n = met.reduce((m, x) => m + x.count, 0);
+    const within = (h: number) =>
+      met
+        .filter(({ enemy }) => {
+          const d = hitDamage("battle-wrench", plain, enemy);
+          return d > 0 && Math.ceil(Number(enemy.hp) / d) <= h;
+        })
+        .reduce((m, x) => m + x.count, 0);
+    expect(within(hits) * 2).toBeGreaterThanOrEqual(n);
+    expect(within(hits - 1) * 2).toBeLessThan(n);
   });
 
   it("asks no more Attack than the whole chapter does, and more for fewer hits", () => {

@@ -124,6 +124,31 @@ function averageHits(
   return n ? hits / n : 0;
 }
 
+/**
+ * How many plain hits the middle enemy of `met` takes (each enemy as often as it is there; the
+ * lower middle of an even count; at most `MOST_HITS`): a few tough enemies don't move it.
+ */
+export function medianHits(
+  weaponId: string,
+  stats: Stats,
+  met: { enemy: Enemy; count: number }[],
+): number {
+  const each = met
+    .map(({ enemy, count }) => {
+      const dmg = hitDamage(weaponId, stats, enemy);
+      const h = dmg > 0 ? Math.min(MOST_HITS, Math.ceil(Number(enemy.hp ?? 0) / dmg)) : MOST_HITS;
+      return { h, count };
+    })
+    .sort((a, b) => a.h - b.h);
+  const n = each.reduce((m, x) => m + x.count, 0);
+  let seen = 0;
+  for (const { h, count } of each) {
+    seen += count;
+    if (seen * 2 >= n) return h;
+  }
+  return 0;
+}
+
 /** Full combos an enemy should take at most: more is a slog (the measure of a weapon's strength). */
 export const COMBOS = 3;
 
@@ -164,13 +189,14 @@ export function attackForHits(weaponId: string, chapter: number, hits: number): 
 }
 
 /**
- * The least Attack at which the enemies of the first floor of `chapter` (`firstFloor`) take at
- * most `hits` plain hits on average from a weapon of `weaponId`'s kind, with no element or monster
- * stats (999 at most; 0 for a chapter with no floor).
+ * The least Attack at which the middle enemy of the first floor of `chapter` (`firstFloor`,
+ * `medianHits`; asked for 2026-12-11 in place of the average) takes at most `hits` plain hits from
+ * a weapon of `weaponId`'s kind, with no element or monster stats (999 at most; 0 for a chapter with
+ * no floor).
  */
 export function attackForFirstFloor(weaponId: string, chapter: number, hits: number): number {
   const floor = firstFloor(chapter);
-  return floor ? leastAttack(weaponId, floor, floorEnemies(floor), hits) : 0;
+  return floor ? leastAttack(weaponId, floor, floorEnemies(floor), hits, medianHits) : 0;
 }
 
 function leastAttack(
@@ -178,17 +204,18 @@ function leastAttack(
   where: string,
   met: { enemy: Enemy; count: number }[],
   hits: number,
+  of: typeof averageHits = averageHits,
 ): number {
-  const key = `${kindEffectiveness(weaponId)}:${where}:${hits}`;
+  const key = `${kindEffectiveness(weaponId)}:${where}:${hits}:${of === medianHits ? "median" : "average"}`;
   const known = averageMemo.get(key);
   if (known !== undefined) return known;
   const plain = { at: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
   let lo = 0;
   let hi = 999;
-  if (averageHits(weaponId, { ...plain, at: hi }, met) > hits) lo = hi;
+  if (of(weaponId, { ...plain, at: hi }, met) > hits) lo = hi;
   while (hi - lo > 1) {
     const mid = (lo + hi) >> 1;
-    if (averageHits(weaponId, { ...plain, at: mid }, met) <= hits) hi = mid;
+    if (of(weaponId, { ...plain, at: mid }, met) <= hits) hi = mid;
     else lo = mid;
   }
   averageMemo.set(key, hi);

@@ -66,10 +66,12 @@ the Balanced plans about 6% more ABS than the best of 48; a built-in plan takes 
 - **A floor for the weapon held** (`floor`; `BALANCED_FLOOR`, a third, in Balanced plans): its
   least stats at the end of each chapter but the last, as a share of its own maximum. Its Attack is
   also at least what the next chapter calls for, up to the weapon's own maximum: the Attack at
-  which the enemies of its first floor take at most three of its full combos on average
-  (`attackGoal` in `schedule.ts`; elements left out). The first floor, not the whole chapter (asked
-  for 2026-12-11): a weapon is good enough for a chapter when it manages the chapter's start, and it
-  grows through the chapter. A weapon whose maximum falls short of that builds up into the next one
+  which the median enemy of its first floor takes at most three of its full combos (`attackGoal` in
+  `schedule.ts`, `medianHits`; elements left out). The first floor, not the whole chapter, and the
+  median, not the average (both asked for 2026-12-11): a weapon is good enough for a chapter when it
+  manages the chapter's start, and it grows through the chapter; a few tough enemies don't set the
+  goal. Against the average: the same plans but Supernova's, 2,600 ABS cheaper, and 31% of the sets
+  of plans fitting the story against 30%. A weapon whose maximum falls short of that builds up into the next one
   at the chapter's end.
 - **The route schedule** (`schedule`, `milestones` in `schedule.ts`; Balanced plans): the weapon
   held at the end of each chapter but the last is set before the plan is built: the first on the
@@ -86,14 +88,15 @@ the Balanced plans about 6% more ABS than the best of 48; a built-in plan takes 
   | Attack goal on the whole chapter, best of runs | 488,658 |                   0 | 32/4/3/5/10%                      |           34% |
   | Attack goal on the whole chapter, one run      | 531,587 |                   0 | 32/3/3/6/10%                      |           27% |
   | Schedule, the whole chapter                    | 518,051 |               3,074 | 29/4/1/4/10%                      |           31% |
-  | Schedule, the first floor (the plans)          | 516,502 |                 245 | 40/8/3/5/11%                      |           30% |
+  | Schedule, the first floor's average            | 516,502 |                 245 | 40/8/3/5/11%                      |           30% |
+  | Schedule, the first floor's median (the plans) | 513,868 |                 245 |                                   |           31% |
 
   ("Beyond three combos" here is over the whole next chapter, the plan measure until 2026-12-11.
   Measured on the next chapter's first floor, as now, the same rows read 7/10/5/6/0%, 3/0/0/6/0%,
-  0/0/0/6/0%, 0/0/0/6/0% and 7/0/0/6/0%: in the plans, Grade Zero and LEGEND end chapter 2 with a
-  Battle Wrench that leaves a third of chapter 3's first floor beyond three combos, and Last Resort
-  and Sigma Bazooka end chapter 5 with a Dark Viper that leaves 30% of chapter 6's; the goal is an
-  average over the floor, the measure counts each enemy.) Two rules that only moved build-ups earlier, without a schedule, fitted about as many sets
+  0/0/0/6/0%, 0/0/0/6/0%, 7/0/0/6/0% and 7/0/0/6/0%: in the plans, Grade Zero and LEGEND end
+  chapter 2 with a Battle Wrench that leaves a third of chapter 3's first floor beyond three combos,
+  and Last Resort and Sigma Bazooka end chapter 5 with a Dark Viper that leaves 30% of chapter 6's;
+  the goal is the median enemy, the measure counts each.) Two rules that only moved build-ups earlier, without a schedule, fitted about as many sets
   (35% levelling for SP first, 32% building up at once) and were far weaker (25% and 18% beyond
   three combos after chapter 3).
 
