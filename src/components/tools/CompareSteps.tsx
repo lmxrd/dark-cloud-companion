@@ -1,11 +1,11 @@
 import { Fragment, type ReactNode } from "react";
 import { ArrowBigUpDashIcon, PackageIcon } from "lucide-react";
 import { Ref } from "@/components/db/kit";
-import { Named, itemIdByName } from "@/components/guide/BuildStepBody";
+import { Named, itemIdByName, momentText } from "@/components/guide/BuildStepBody";
+import { stepMoment } from "@/lib/guide/view/moment";
 import { useTranslations } from "@/i18n";
 import { num } from "@/lib/app/format";
 import { dbHref } from "@/lib/db/routes";
-import { sectionById } from "@/lib/gamedata/checklist/data";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import { groupSynths } from "@/lib/guide/synths";
 import type { Guide, Step } from "@/lib/guide/types";
@@ -116,8 +116,9 @@ function SideWeapon({
 function StepLines({ step, derived }: { step: Step; derived: DerivedBuild }) {
   const t = useTranslations();
   const d = derived.steps.get(step.id);
-  const section = step.sectionId ? sectionById.get(step.sectionId)?.title : undefined;
-  const where = section && <span className="text-muted-foreground text-xs"> · {section}</span>;
+  const where = (
+    <span className="text-muted-foreground text-xs"> · {momentText(t, stepMoment(step))}</span>
+  );
   const cost = d && (d.cost.abs > 0 || d.cost.gilda > 0) && (
     <span className="text-muted-foreground">
       {" · "}

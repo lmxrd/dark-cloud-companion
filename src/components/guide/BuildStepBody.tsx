@@ -3,7 +3,8 @@ import { recipeItems, stageItems, stepItems } from "@/lib/guide/build-items";
 import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { Step } from "@/lib/guide/types";
-import { chapterById, sectionById, sectionsOf } from "@/lib/gamedata/checklist/data";
+import { chapterById, sectionById } from "@/lib/gamedata/checklist/data";
+import { stepMoment, type Moment } from "@/lib/guide/view/moment";
 import {
   getWeapon,
   itemAvailability,
@@ -749,54 +750,39 @@ function PrepareBody({
   );
 }
 
-/** How a step's moment is worded by its section's kind: after a floor, a boss fight or a story beat. */
-const WHEN_KEY = {
-  dungeon: "planner.step.whenFloor",
-  boss: "planner.step.whenBoss",
-  story: "planner.step.when",
-} as const;
-
-/**
- * A chapter's closing story beat ("End of chapter 2"): nothing comes between it and the next
- * chapter's start, so a step placed after it is done before that chapter ends.
- */
-function closesChapter(section: { id: string; chapterId: string; kind: string }): boolean {
-  if (section.kind !== "story") return false;
-  const own = sectionsOf(section.chapterId);
-  return own.length > 1 && own[own.length - 1].id === section.id;
-}
-
-/** A story beat before a chapter's first floor or fight: a step after it is done as the chapter begins. */
-function opensChapter(section: { id: string; chapterId: string; kind: string }): boolean {
-  if (section.kind !== "story") return false;
-  const own = sectionsOf(section.chapterId);
-  const firstFight = own.findIndex((s) => s.kind !== "story");
-  const at = own.findIndex((s) => s.id === section.id);
-  return firstFight < 0 || at < firstFight;
+/** A step's moment in a few words, after its chapter: "after the beginning", "after floor X". */
+export function momentText(t: Translate, m: Moment): string {
+  if (m.kind === "begin") return t("step.at.begin");
+  if (m.kind === "end") return t("step.at.end");
+  return t(`step.at.${m.kind}` as const, { section: m.section.title });
 }
 
 /**
  * When to do a step: after the beginning of its chapter, after a floor, a boss fight or a story
- * beat, or before the end of its chapter.
+ * beat, or before the end of its chapter (`stepMoment`).
  */
 function When({ step }: { step: Step }) {
   const t = useTranslations();
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
-  const section = step.sectionId ? sectionById.get(step.sectionId) : undefined;
   if (chapter?.phase !== "main") return null;
+  const n = chapter.number;
+  const m = stepMoment(step);
   return (
     <p className="text-muted-foreground text-xs font-medium">
-      {!section || opensChapter(section)
-        ? t("planner.step.whenChapter", { n: chapter.number })
-        : closesChapter(section)
-          ? t("planner.step.whenEnd", { n: chapter.number })
-          : fill(
-              t(WHEN_KEY[section.kind], { section: SLOT, n: chapter.number }),
-              sectionLink(section),
-            )}
+      {m.kind === "begin"
+        ? t("planner.step.whenChapter", { n })
+        : m.kind === "end"
+          ? t("planner.step.whenEnd", { n })
+          : fill(t(WHEN_KEY[m.kind], { section: SLOT, n }), sectionLink(m.section))}
     </p>
   );
 }
+
+const WHEN_KEY = {
+  floor: "planner.step.whenFloor",
+  boss: "planner.step.whenBoss",
+  story: "planner.step.when",
+} as const;
 
 /** The enemies a weapon needs defeated before building up into it, with where each is first met. */
 function KillList({ weapon }: { weapon: ReturnType<typeof getWeapon> }) {

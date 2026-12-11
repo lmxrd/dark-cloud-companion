@@ -30,7 +30,8 @@ import {
   type Step,
 } from "@/lib/guide/types";
 import { setChecked } from "@/lib/state/store";
-import { BuildStepBody } from "./BuildStepBody";
+import { BuildStepBody, momentText } from "./BuildStepBody";
+import { stepMoment } from "@/lib/guide/view/moment";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { findGuide } from "@/lib/plans/builtin";
 import { ItemRow } from "./ItemRow";
@@ -223,7 +224,11 @@ export function StepCard({
         {showWhere && chapter && (
           <Badge variant="outline" title={chapterLabel(chapter)}>
             {chapter.phase === "main" ? chapter.number : chapter.title}
-            {section && !step.title.includes(section.title) ? ` › ${section.title}` : ""}
+            {buildKind && chapter.phase === "main"
+              ? ` › ${momentText(t, stepMoment(step))}`
+              : section && !step.title.includes(section.title)
+                ? ` › ${section.title}`
+                : ""}
           </Badge>
         )}
         {carriedFrom !== undefined && (
