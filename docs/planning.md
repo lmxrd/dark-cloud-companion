@@ -75,25 +75,18 @@ Balanced plans but made Island King from a Sword of Zeus in chapter 7 cost 300,4
 49,296. One run costs the Balanced plans about 6% more ABS than the best of 48; a built-in plan
 takes 5–15 s.
 
-**Rollouts** (`rollout`, `rolloutPlan` in `rollout.ts`; the CLI's built-in Balanced plans, `--rollout`
-on any run): the step solve's setup is chosen chapter by chapter by finishing the plan each way. The
-plan is built whole with each of the sixteen setups (`SETUPS`) and the best kept (by grinding, ABS,
-effort, gilda: `rolloutBetter`); then from the second chapter it works in, each setup is tried from
-that chapter on, the chapters before keeping theirs, and a better plan kept. The plan kept is always
-among those tried, so it is never worse than the best single setup. Measured 2026-12-11 over the
-eleven Balanced plans: 530,937 ABS with the one setup, 483,769 with the best of sixteen per plan,
-481,588 with rollouts (Grade Zero, Last Resort, Legend and Supernova a little cheaper still, a
-setup changing between chapters); 36% of the sets fitting the story against 27% (40% of the sets of
-five against 16%), effort 414 against 449. About a hundred builds a plan, 1–3½ minutes, so the
-planner page keeps the one setup. Gilda max gains nothing (its setup is already the best for every
-target), nor does Legend over chapters 2–7 (43,936 ABS, the best single setup). A route-wide LP's
-prices in the step solve (the old whole-route solve's prices, without its integer work) were tried
-first and made every measure worse (550,131 ABS, 25% fitting): its relaxed plan, built from
-fractions of many side weapons, is not one the step-wise builder can follow. Rollouts change the setup between
-chapters, which can leave two work steps on one weapon at one section that the guide's merge of
-stages (`asStrong`: the weapon as strong right after the joined step) keeps apart; the guide's last
-pass (`joinSameSection`, `src/lib/guide/join.ts`) joins them by Combine plans' rule (the whole plan
-ends as good for no more ABS), so that a plan fitted on its own is the plan as made.
+**Search over the setups, tried and dropped** (2026-12-11; one run kept, as asked): rollouts chose
+the step solve's setup chapter by chapter by finishing the plan each of the sixteen ways (about ninety
+builds a plan, 1–3½ minutes) and kept the best: 481,588 ABS over the eleven Balanced plans against
+530,937, 36% of the sets fitting the story against 27%. That is the best of many runs again, so the
+plans stay one run. A route-wide LP's prices in the step solve (one run, steered by the old whole-route
+solve's prices without its integer work) made every measure worse (550,131 ABS, 25% fitting): its
+relaxed plan, built from fractions of many side weapons, is not one the step-wise builder can follow.
+
+Two work steps on one weapon at one section that the guide's merge of stages keeps apart (`asStrong`:
+the weapon as strong right after the joined step) are joined by the guide's last pass
+(`joinSameSection`, `src/lib/guide/join.ts`) by Combine plans' rule (the whole plan ends as good for
+no more ABS), so that a plan fitted on its own is the plan as made.
 
 ### Rules
 

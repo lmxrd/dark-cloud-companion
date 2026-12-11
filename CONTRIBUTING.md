@@ -75,7 +75,7 @@ All game data lives in one SQLite database, `drizzle/game.db`, which is committe
 The built-in weapon guides are plans made by the planner, committed in `data/generated/plans/`. Builds and tests never make them again, so a planner change does not change them by itself. A user follows a plan by starting it, which copies it into their profile; a new plan never changes those copies (they show that a newer version exists), so making a plan again is safe, but each replaced plan shows that notice to the people following it.
 
 ```sh
-pnpm cli plans make <target> --builtin                      # make the target's Balanced plan again, in place of its file (by rollouts: 1–3 minutes)
+pnpm cli plans make <target> --builtin                      # make the target's Balanced plan again, in place of its file
 pnpm cli plans make <target> --builtin --variant gilda-max  # its Gilda max plan
 pnpm cli plans compare                                      # the changed plans against the last commit: cost, effort, strength by chapter (the next chapter's first floor beyond three combos), abilities
 pnpm cli plans baseline [<target>…]                         # every plan against JungleJim's recipe for its weapon

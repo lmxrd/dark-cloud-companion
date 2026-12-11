@@ -19,7 +19,6 @@ import {
 import { VARIANT_RULES, type Variant } from "./variants";
 import { killChapter } from "./dates";
 import { ABS_PER_FLOOR } from "./story";
-import { rolloutPlan, rolloutRuns } from "./rollout";
 import { firstFloorGoal } from "@/lib/weapons/goals";
 import type { Needs } from "./needs";
 
@@ -90,11 +89,6 @@ export interface PlanWeaponOptions {
   maxLevel?: number;
   /** The support allies' SP bonus per level (default: the variant's, 1, as in the game). */
   spBonus?: number;
-  /**
-   * The step solve's setup chosen chapter by chapter by rollouts (`rolloutPlan`): never worse than
-   * the best single setup, about a hundred builds a plan (minutes; the CLI's).
-   */
-  rollout?: boolean;
   /** Told how far the planning is: `done` of `total` runs. */
   onProgress?: (done: number, total: number) => void;
 }
@@ -212,7 +206,6 @@ export interface ResolvedOptions {
   items: ItemSet[];
   startGilda: number;
   spBonus: number;
-  rollout?: true;
 }
 
 /** Checks `o` and fills in the defaults; throws `PlanOptionsError` on options it can't plan. */
@@ -342,7 +335,6 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     items,
     startGilda: o.startGilda ?? 0,
     spBonus: o.spBonus ?? rules.spBonus,
-    ...(o.rollout ? { rollout: true as const } : {}),
   };
 }
 
@@ -449,15 +441,11 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     ...(!r.start && r.fromChapter > 2 ? { startChapter: r.fromChapter } : {}),
     maxLevel: r.maxLevel,
   });
-  const perPlan = (route: string[]) =>
-    runsPerPlan(build(route)) *
-    (r.rollout ? rolloutRuns(r.toChapter - Math.max(2, r.fromChapter) + 1) : 1);
-  total = routes.reduce((n, route) => n + perPlan(route), 0);
+  total = routes.reduce((n, route) => n + runsPerPlan(build(route)), 0);
   let best: PlanWeaponResult | undefined;
   const made: PlanWeaponResult[] = [];
   for (const route of routes) {
-    const built = r.rollout ? await rolloutPlan(build(route)) : await buildPlan(build(route));
-    const plan: PlanWeaponResult = { ...built, options: { ...r, route } };
+    const plan: PlanWeaponResult = { ...(await buildPlan(build(route))), options: { ...r, route } };
     made.push(plan);
     if (routes.length > 1)
       log.info("route {route}: {abs} ABS, {gilda} gilda{state}", {
