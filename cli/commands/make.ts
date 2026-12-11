@@ -204,7 +204,7 @@ export const make = defineCommand({
     "max-level": {
       type: "string",
       description:
-        "The highest level of a weapon on the way (default 6; the last weapon has no cap)",
+        "The level a weapon on the way is kept to, a soft cap passed where cheaper or needed (default 6; the last weapon has no cap)",
     },
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
     check: {

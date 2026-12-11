@@ -4,7 +4,7 @@
   "guide": {
     "id": "island-king-42c60d",
     "title": "Island King — Balanced",
-    "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Long Sword · done after Wandering Knight's Soul (chapter 7) · 47,072 ABS · 40,680 gilda",
+    "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Long Sword · done after Sun Chamber ~ The End of an Adventure Awaits (chapter 7) · 46,792 ABS · 42,520 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "long-sword",
@@ -450,7 +450,7 @@
         }
       },
       {
-        "id": "rulers-sword+4",
+        "id": "rulers-sword+3",
         "title": "Ruler's Sword",
         "notes": "",
         "chapterId": "5",
@@ -458,7 +458,7 @@
         "entries": [],
         "build": {
           "weaponId": "rulers-sword",
-          "levelTo": 4,
+          "levelTo": 3,
           "synths": [
             {
               "kind": "sphere",
@@ -736,36 +736,12 @@
         "title": "Island King",
         "notes": "",
         "chapterId": "7",
-        "sectionId": "wandering-knights-soul",
+        "sectionId": "sun-chamber-the-end-of-an-adventure-awaits",
         "entries": [],
         "build": {
           "weaponId": "island-king",
           "levelTo": 5,
           "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "wild-cat",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
             {
               "kind": "sphere",
               "recipe": {
@@ -817,29 +793,43 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
+                  "kind": "shop",
+                  "shop": "Starlight Weapons",
+                  "price": 1800,
+                  "chapter": 6
                 },
                 "stages": [
                   {
-                    "weaponId": "heavy-hammer",
+                    "weaponId": "moon-armlet",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 11
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 7,
+                  "gilda": 2500
+                },
+                "stages": [
+                  {
+                    "weaponId": "twin-buster",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 22
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 4
+                        "count": 37
                       }
                     ]
                   }
@@ -859,7 +849,13 @@
                   {
                     "weaponId": "claymore",
                     "levelTo": 5,
-                    "synths": []
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 12
+                      }
+                    ]
                   }
                 ]
               }
@@ -867,7 +863,7 @@
             {
               "kind": "item",
               "name": "Power Crystal",
-              "count": 67
+              "count": 63
             },
             {
               "kind": "item",

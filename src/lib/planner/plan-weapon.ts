@@ -82,8 +82,9 @@ export interface PlanWeaponOptions {
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
   /**
-   * The highest level of a weapon on the way, from 1 to 99 (default +6, `MAX_WAY_LEVEL`); the last
-   * weapon has no cap but the game's.
+   * The level a weapon on the way is kept to, from 1 to 99 (default +6, `MAX_WAY_LEVEL`): a soft
+   * cap, passed where banking SP there is cheaper overall or the plan could not finish otherwise
+   * (`BEYOND_CAP`); the last weapon has no cap but the game's.
    */
   maxLevel?: number;
   /** The support allies' SP bonus per level (default: the variant's, 1, as in the game). */

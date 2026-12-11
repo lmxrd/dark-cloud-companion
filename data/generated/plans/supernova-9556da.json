@@ -4,7 +4,7 @@
   "guide": {
     "id": "supernova-9556da",
     "title": "Supernova — Balanced",
-    "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Classic Gun · done after Sun Chamber ~ The End of an Adventure Awaits (chapter 7) · 65,054 ABS · 55,240 gilda",
+    "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Classic Gun · done after Lonely Machine (chapter 7) · 67,170 ABS · 54,010 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "classic-gun",
@@ -34,7 +34,7 @@
     },
     "steps": [
       {
-        "id": "classic-gun+5",
+        "id": "classic-gun+4",
         "title": "Classic Gun",
         "notes": "Farm about 56 gilda more than the story pays by this point.",
         "chapterId": "2",
@@ -42,7 +42,7 @@
         "entries": [],
         "build": {
           "weaponId": "classic-gun",
-          "levelTo": 5,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "item",
@@ -93,15 +93,15 @@
         }
       },
       {
-        "id": "trumpet-gun+4",
+        "id": "trumpet-gun+5",
         "title": "Trumpet Gun",
-        "notes": "Grind about 454 ABS more than the story gives by this point. Farm about 560 gilda more than the story pays by this point.",
+        "notes": "Grind about 576 ABS more than the story gives by this point. Farm about 560 gilda more than the story pays by this point.",
         "chapterId": "2",
         "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "trumpet-gun",
-          "levelTo": 4,
+          "levelTo": 5,
           "synths": [
             {
               "kind": "sphere",
@@ -141,7 +141,7 @@
         }
       },
       {
-        "id": "trumpet-gun+6",
+        "id": "trumpet-gun+8",
         "title": "Trumpet Gun",
         "notes": "",
         "chapterId": "3",
@@ -149,7 +149,7 @@
         "entries": [],
         "build": {
           "weaponId": "trumpet-gun",
-          "levelTo": 6,
+          "levelTo": 8,
           "synths": [
             {
               "kind": "item",
@@ -215,7 +215,7 @@
         }
       },
       {
-        "id": "bell-trigger+6",
+        "id": "bell-trigger+4",
         "title": "Bell Trigger",
         "notes": "",
         "chapterId": "3",
@@ -223,7 +223,7 @@
         "entries": [],
         "build": {
           "weaponId": "bell-trigger",
-          "levelTo": 6,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "sphere",
@@ -295,17 +295,12 @@
                 "stages": [
                   {
                     "weaponId": "battle-wrench",
-                    "levelTo": 3,
-                    "synths": []
-                  },
-                  {
-                    "weaponId": "true-battle-wrench",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 9
+                        "count": 2
                       },
                       {
                         "kind": "item",
@@ -315,12 +310,7 @@
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 4
+                        "count": 9
                       }
                     ]
                   }
@@ -331,30 +321,34 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 250,
-                  "chapter": 1
+                  "kind": "invent",
+                  "chapter": 3,
+                  "gilda": 400
                 },
                 "stages": [
                   {
-                    "weaponId": "baselard",
+                    "weaponId": "smash-wrench",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Unknown Bone",
-                        "count": 8
+                        "count": 13
                       },
                       {
                         "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 5
+                        "count": 3
                       },
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 8
+                        "count": 10
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 1
                       }
                     ]
                   }
@@ -415,12 +409,12 @@
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 20
+                        "count": 19
                       },
                       {
                         "kind": "item",
                         "name": "Unknown Bone",
-                        "count": 7
+                        "count": 8
                       }
                     ]
                   }
@@ -477,7 +471,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Unknown Bone",
+                        "name": "Antidote Drink",
                         "count": 1
                       }
                     ]
@@ -515,12 +509,12 @@
                       {
                         "kind": "item",
                         "name": "Gunpowder",
-                        "count": 25
+                        "count": 18
                       },
                       {
                         "kind": "item",
                         "name": "Glass Material",
-                        "count": 2
+                        "count": 9
                       }
                     ]
                   }
@@ -568,12 +562,12 @@
                       {
                         "kind": "item",
                         "name": "Glass Material",
-                        "count": 15
+                        "count": 8
                       },
                       {
                         "kind": "item",
                         "name": "Rolling Log",
-                        "count": 12
+                        "count": 19
                       }
                     ]
                   }
@@ -679,7 +673,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Rolling Log",
+                        "name": "Glass Material",
                         "count": 1
                       }
                     ]
@@ -709,7 +703,12 @@
                       {
                         "kind": "item",
                         "name": "Rolling Log",
-                        "count": 10
+                        "count": 9
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Unknown Bone",
+                        "count": 1
                       }
                     ]
                   }
@@ -731,15 +730,15 @@
         }
       },
       {
-        "id": "supernova+11",
+        "id": "supernova+12",
         "title": "Supernova",
         "notes": "",
         "chapterId": "7",
-        "sectionId": "sun-chamber-the-end-of-an-adventure-awaits",
+        "sectionId": "lonely-machine",
         "entries": [],
         "build": {
           "weaponId": "supernova",
-          "levelTo": 11,
+          "levelTo": 12,
           "synths": [
             {
               "kind": "sphere",
@@ -780,13 +779,42 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 24
-                      },
+                        "name": "Scrap of Metal",
+                        "count": 27
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Gerald's Guns",
+                  "price": 900,
+                  "chapter": 5
+                },
+                "stages": [
+                  {
+                    "weaponId": "wild-cat",
+                    "levelTo": 5,
+                    "synths": [
                       {
                         "kind": "item",
                         "name": "Bundle of Hay",
-                        "count": 3
+                        "count": 14
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 8
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
+                        "count": 5
                       }
                     ]
                   }
@@ -810,40 +838,12 @@
                       {
                         "kind": "item",
                         "name": "Gunpowder",
-                        "count": 20
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 7
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 7,
-                  "gilda": 2500
-                },
-                "stages": [
-                  {
-                    "weaponId": "twin-buster",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 35
+                        "count": 24
                       },
                       {
                         "kind": "item",
                         "name": "Glass Material",
-                        "count": 2
+                        "count": 3
                       }
                     ]
                   }
@@ -866,13 +866,13 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 18
+                        "name": "Unknown Bone",
+                        "count": 24
                       },
                       {
                         "kind": "item",
                         "name": "Glass Material",
-                        "count": 9
+                        "count": 3
                       }
                     ]
                   }
@@ -882,12 +882,7 @@
             {
               "kind": "item",
               "name": "Gunpowder",
-              "count": 7
-            },
-            {
-              "kind": "item",
-              "name": "Antidote Drink",
-              "count": 11
+              "count": 14
             },
             {
               "kind": "item",
@@ -897,12 +892,12 @@
             {
               "kind": "item",
               "name": "Unknown Bone",
-              "count": 15
+              "count": 14
             },
             {
               "kind": "item",
               "name": "Power Crystal",
-              "count": 100
+              "count": 106
             }
           ]
         }

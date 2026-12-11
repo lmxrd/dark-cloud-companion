@@ -4,7 +4,7 @@
   "guide": {
     "id": "dark-cloud-eb26a8",
     "title": "Dark Cloud — Balanced",
-    "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Baselard · done after Ancient Wind (chapter 7) · 69,944 ABS · 33,170 gilda",
+    "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Baselard · done after Ancient Wind (chapter 7) · 73,160 ABS · 33,170 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "baselard",
@@ -34,7 +34,7 @@
     },
     "steps": [
       {
-        "id": "baselard+5",
+        "id": "baselard+4",
         "title": "Baselard",
         "notes": "Farm about 216 gilda more than the story pays by this point.",
         "chapterId": "2",
@@ -42,7 +42,7 @@
         "entries": [],
         "build": {
           "weaponId": "baselard",
-          "levelTo": 5,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "item",
@@ -98,15 +98,15 @@
         }
       },
       {
-        "id": "broad-sword+3",
+        "id": "broad-sword+4",
         "title": "Broad Sword",
-        "notes": "Grind about 442 ABS more than the story gives by this point. Farm about 400 gilda more than the story pays by this point.",
+        "notes": "Grind about 538 ABS more than the story gives by this point. Farm about 400 gilda more than the story pays by this point.",
         "chapterId": "2",
         "sectionId": "end-of-chapter-2",
         "entries": [],
         "build": {
           "weaponId": "broad-sword",
-          "levelTo": 3,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "sphere",
@@ -141,7 +141,7 @@
         }
       },
       {
-        "id": "broad-sword+6",
+        "id": "broad-sword+7",
         "title": "Broad Sword",
         "notes": "",
         "chapterId": "3",
@@ -149,7 +149,7 @@
         "entries": [],
         "build": {
           "weaponId": "broad-sword",
-          "levelTo": 6,
+          "levelTo": 7,
           "synths": [
             {
               "kind": "item",
@@ -244,7 +244,7 @@
         }
       },
       {
-        "id": "kitchen-knife+5",
+        "id": "kitchen-knife+4",
         "title": "Kitchen Knife",
         "notes": "",
         "chapterId": "3",
@@ -252,7 +252,7 @@
         "entries": [],
         "build": {
           "weaponId": "kitchen-knife",
-          "levelTo": 5,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "sphere",
@@ -299,7 +299,7 @@
       {
         "id": "serpent-slicer+0",
         "title": "Serpent Slicer",
-        "notes": "Grind about 138 ABS more than the story gives by this point. Farm about 1 gilda more than the story pays by this point.",
+        "notes": "Farm about 1 gilda more than the story pays by this point.",
         "chapterId": "3",
         "sectionId": "end-of-chapter-3",
         "entries": [],
@@ -535,7 +535,7 @@
         }
       },
       {
-        "id": "tsukikage+5",
+        "id": "tsukikage+4",
         "title": "Tsukikage",
         "notes": "",
         "chapterId": "4",
@@ -543,7 +543,7 @@
         "entries": [],
         "build": {
           "weaponId": "tsukikage",
-          "levelTo": 5,
+          "levelTo": 4,
           "synths": [
             {
               "kind": "sphere",
@@ -782,7 +782,7 @@
         }
       },
       {
-        "id": "dark-cloud+15",
+        "id": "dark-cloud+16",
         "title": "Dark Cloud",
         "notes": "",
         "chapterId": "7",
@@ -790,7 +790,7 @@
         "entries": [],
         "build": {
           "weaponId": "dark-cloud",
-          "levelTo": 15,
+          "levelTo": 16,
           "synths": [
             {
               "kind": "sphere",

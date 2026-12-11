@@ -140,7 +140,8 @@ const LAST_LEVEL_CAP = GAME_MAX_LEVEL;
  */
 const LAST_LEVELS_COUNTED = 15;
 /**
- * The highest level of a weapon on the way, by default (`BuildOptions.maxLevel`): levels are earned
+ * The level a weapon on the way is kept to, by default (`BuildOptions.maxLevel`, a soft cap: see
+ * `BEYOND_CAP`): levels are earned
  * by fighting with the weapon, and more than a few on a weapon that is left behind is a grind.
  * Measured over the ten Balanced plans (2026-12-10) against the old cap of +15: +6 cost 1% more
  * ABS and 3% less effort, made the weapons 11–15% stronger in chapters 2 and 3, and combined almost
@@ -148,6 +149,18 @@ const LAST_LEVELS_COUNTED = 15;
  * cost 4% and 6% more ABS and combined worse (37%, 36%).
  */
 export const MAX_WAY_LEVEL = 6;
+/**
+ * The cap is soft: a level past it on a weapon on the way is priced this many times its SP's ABS
+ * when the levels are spread over the route (`levelTargets`), so SP is banked there only where
+ * that is still the cheaper way; and in the last chapter a weapon short of what it needs levels
+ * past it rather than the plan not finishing. Measured (2026-12-11) against the hard cap: over the
+ * eleven Balanced plans 1% less ABS (536,284 → 530,937) and 2% less effort, Legend 18% cheaper,
+ * 27% of their sets fitting the story against 26%; on late starts far cheaper (Legend from
+ * chapter 5: 66,400 → 45,720 ABS; Supernova from 4: 82,827 → 62,224; Dark Cloud from 6: 83,360 →
+ * 58,776), of which past the cap only when needed gave about half. 1.5 and 1.25: dearer (533,585
+ * and 543,962 ABS).
+ */
+export const BEYOND_CAP = 2;
 /** Gilda's weight against ABS when it costs nothing (`gildaFree`): only to break ties. */
 const GILDA_FREE = 1e-4;
 
@@ -181,7 +194,10 @@ export interface SolveLimit {
 export const SOLVE_LIMIT: Required<SolveLimit> = { nodes: 10_000, iterations: 1_000_000 };
 
 export interface BuildOptions {
-  /** The highest level of a weapon on the way (default `MAX_WAY_LEVEL`; the last has no cap). */
+  /**
+   * The level a weapon on the way is kept to, a soft cap (default `MAX_WAY_LEVEL`; past it at
+   * `BEYOND_CAP`; the last has no cap).
+   */
   maxLevel?: number;
   /** The way of levelling (by default `lookahead`, from a `usual` plan first). */
   levelling?: Levelling;
@@ -520,8 +536,8 @@ async function buildWith(
         : storyTotals.gilda[c] + startGilda - before.gilda - gildaSpent;
     const weapon = () => getWeapon(route[at]);
     const stdCap = () => (at === last ? LAST_LEVEL_CAP : Math.min(LEVEL_CAP, wayCap));
-    /** The highest level of the weapon held. */
-    const topCap = () => (at === last ? LAST_LEVEL_CAP : wayCap);
+    /** The highest level of the weapon held: the cap, or past it where the levels were spread so. */
+    const topCap = () => (at === last ? LAST_LEVEL_CAP : Math.max(wayCap, targets[at]));
     /** SP held now is short of the next requirement at an item's 2 points per SP. */
     const spShortNow = () => {
       const s = shortfall();
@@ -530,7 +546,7 @@ async function buildWith(
     const levelCap = (): number => {
       if (at === last) return LAST_LEVEL_CAP;
       if (opts.levelling !== "lookahead") return Math.min(LEVEL_CAP, wayCap);
-      return Math.min(wayCap, spShortNow() ? Math.max(LEVEL_CAP, targets[at]) : targets[at]);
+      return Math.min(topCap(), spShortNow() ? Math.max(LEVEL_CAP, targets[at]) : targets[at]);
     };
     // The next build-up's requirement guides the work whether or not its kills are met yet.
     // On the last weapon, the goal.
@@ -1178,6 +1194,13 @@ async function buildWith(
       if (capped && shortfall() && levelOnce(true)) continue;
       // An ability waiting for SP: level for it.
       if (abilitiesDue().length && levelOnce(capped)) continue;
+      // In the last chapter, short of what it needs with nothing else to do: past the cap.
+      if (
+        c === finishBy &&
+        (shortfall() || abilitiesDue().length) &&
+        levelOnce(false, GAME_MAX_LEVEL)
+      )
+        continue;
       break;
     }
     // Rising: the chapter spends at least its floor, on stats where they are worth it, otherwise
@@ -1374,15 +1397,14 @@ function levelTargets(
     reached.set(s.weaponId, Math.max(reached.get(s.weaponId) ?? 0, s.levelTo ?? 0));
   let sp = route.reduce((n, id) => n + (reached.get(id) ?? 0) * spPerLevelOf(id, spBonus), 0);
   const out = route.map(() => 0);
+  const last = route.length - 1;
+  // Past the cap on the way, a level is dearer (`BEYOND_CAP`).
+  const price = (j: number) =>
+    spPriceAt(route[j], out[j], spBonus) * (j < last && out[j] >= maxLevel ? BEYOND_CAP : 1);
   while (sp > 0) {
     let best = -1;
     for (let j = 0; j < route.length; j++)
-      if (
-        out[j] < (j === route.length - 1 ? LAST_LEVEL_CAP : maxLevel) &&
-        (best < 0 ||
-          spPriceAt(route[j], out[j], spBonus) < spPriceAt(route[best], out[best], spBonus))
-      )
-        best = j;
+      if (out[j] < LAST_LEVEL_CAP && (best < 0 || price(j) < price(best))) best = j;
     if (best < 0) break;
     out[best]++;
     sp -= spPerLevelOf(route[best], spBonus);

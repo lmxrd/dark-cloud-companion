@@ -117,8 +117,13 @@ takes 5–15 s.
 - **Levelling the weapons on the way** (`lookahead`): a first plan levels each weapon to +4 before
   its build-up; its levels are then moved onto the route's cheapest levels, as JungleJim banks SP on
   the early weapons.
-- **Caps**: weapons on the way to at most +6 (`maxLevel`, `--max-level`, a group's `maxLevel` in
-  `plans.config.ts`; `MAX_WAY_LEVEL`), the last with no cap but the game's (+99); a few spheres a step, more in later
+- **Caps**: weapons on the way kept to +6 (`maxLevel`, `--max-level`, a group's `maxLevel` in
+  `plans.config.ts`; `MAX_WAY_LEVEL`), a soft cap (`BEYOND_CAP`): when the levels are spread over
+  the route a level past it is priced at twice its SP's ABS, so SP is banked there only where that
+  is still cheaper, and in the last chapter a weapon short of what it needs levels past it rather
+  than the plan not finishing (measured 2026-12-11: 1% less ABS over the Balanced plans, 27% of
+  their sets fitting the story against 26%, and late starts a quarter to a third cheaper; prices
+  1.5 and 1.25 dearer); the last with no cap but the game's (+99); a few spheres a step, more in later
   chapters (`sphereCap`), any number in the last chapter of a plan that cannot finish otherwise;
   Power Crystal (Attack alone) on the last weapon only.
 - **Coins** (`coinsFrom`): an ability's coin costs 1,500 gilda, half of what the story has paid

@@ -401,10 +401,10 @@ describe("levelling ahead", () => {
   });
 
   test("ABS that doesn't pay for every level is shared a level at a time", () => {
-    // A plan followed twice on 30%, the first whose two weapons both level ahead in one chapter:
-    // that chapter leaves some of what the story has paid, and both weapons have levels to come.
-    // (Sets of different built-in plans seldom leave two weapons part of their levels in one
-    // chapter.)
+    // A plan followed twice on 30% whose two weapons both level ahead in one chapter: that chapter
+    // leaves some of what the story has paid, and both weapons have levels to come. The plans bank
+    // most of their levels themselves (the soft level cap), so each weapon's last step is given a
+    // few more levels (the first number of them, from 1 to 6, that shows it).
     // Two weapons levelled ahead in one chapter, each with levels still to come after.
     const twoAhead = (c: CombinedPlan) =>
       c.chapters.find((ch) => {
@@ -421,11 +421,27 @@ describe("levelling ahead", () => {
           })
         );
       });
-    const found = balanced
-      .map((g) =>
-        combinePlans([g, { ...g, id: `${g.id}-again` }], { buffer: 0.3, levelAhead: true }),
-      )
-      .find(twoAhead);
+    const more = (g: Guide, n: number): Guide => ({
+      ...g,
+      steps: g.steps.map((st, i) =>
+        st.build && !g.steps.slice(i + 1).some((x) => x.build?.weaponId === st.build!.weaponId)
+          ? { ...st, build: { ...st.build, levelTo: st.build.levelTo + n } }
+          : st,
+      ),
+    });
+    let found: CombinedPlan | undefined;
+    search: for (let n = 1; n <= 6; n++)
+      for (const g of balanced) {
+        const m = more(g, n);
+        const c = combinePlans([m, { ...m, id: `${g.id}-again` }], {
+          buffer: 0.3,
+          levelAhead: true,
+        });
+        if (twoAhead(c)) {
+          found = c;
+          break search;
+        }
+      }
     expect(found).toBeDefined();
     const shared = found!;
     const ch = twoAhead(shared)!;
