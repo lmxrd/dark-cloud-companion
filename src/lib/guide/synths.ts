@@ -53,29 +53,44 @@ export function groupSynths(stage: Stage): SynthGroup[] {
   return groups;
 }
 
+type ItemGroup = Extract<SynthGroup, { kind: "item" }>;
+type SphereGroup = Extract<SynthGroup, { kind: "sphere" }>;
+
 /**
- * The synths of a work step that can be ticked one by one: the items synthed straight onto the
- * weapon (one tick for them all) and each line of spheres, in the order the step shows them. Each
- * is keyed by what it is, not where it is, so a tick stays with its synth when a step is edited:
- * `items`, or the sphere's side weapon (`-2`, `-3`, … when the step has several lines of it). A step
- * with fewer than two has none: its own tick says it all.
+ * What a work step shows, line by line, in the order the synths are made: each run of items synthed
+ * straight onto the weapon one line (`at`: its synths' positions), each line of spheres one, placed
+ * at its first sphere.
  */
-export function synthTicks(
-  guideId: string,
-  stepId: string,
-  stage: Stage,
-): { items?: string; spheres: string[] } {
-  const groups = groupSynths(stage);
+export type SynthLine = { kind: "items"; items: ItemGroup[]; at: number[] } | SphereGroup;
+
+export function synthLines(stage: Stage): SynthLine[] {
+  const lines: SynthLine[] = [];
+  for (const g of groupSynths(stage)) {
+    const prev = lines.at(-1);
+    if (g.kind === "sphere") lines.push(g);
+    else if (prev?.kind === "items" && prev.at.at(-1) === g.at[0] - 1) {
+      prev.items.push(g);
+      prev.at.push(...g.at);
+    } else lines.push({ kind: "items", items: [g], at: [...g.at] });
+  }
+  return lines.sort((a, b) => a.at[0] - b.at[0]);
+}
+
+/**
+ * The synths of a work step that can be ticked one by one: its lines (`synthLines`), in the order
+ * the step shows them. Each is keyed by what it is, not where it is, so a tick stays with its synth
+ * when a step is edited: `items` for the items synthed straight onto the weapon, or the sphere's
+ * side weapon (`-2`, `-3`, … when the step has several lines of it). A step with fewer than two has
+ * none: its own tick says it all.
+ */
+export function synthTicks(guideId: string, stepId: string, stage: Stage): string[] {
   const seen = new Map<string, number>();
   const id = (key: string) => `${stepTickId(guideId, stepId)}:synth-${key}`;
-  const spheres = groups.flatMap((g) => {
-    if (g.kind !== "sphere") return [];
-    const weapon = g.recipe.stages[g.recipe.stages.length - 1].weaponId;
-    const n = (seen.get(weapon) ?? 0) + 1;
-    seen.set(weapon, n);
-    return [id(n > 1 ? `${weapon}-${n}` : weapon)];
+  const ticks = synthLines(stage).map((l) => {
+    const key = l.kind === "items" ? "items" : l.recipe.stages[l.recipe.stages.length - 1].weaponId;
+    const n = (seen.get(key) ?? 0) + 1;
+    seen.set(key, n);
+    return id(n > 1 ? `${key}-${n}` : key);
   });
-  const items = groups.some((g) => g.kind === "item") ? id("items") : undefined;
-  if (spheres.length + (items ? 1 : 0) < 2) return { spheres: [] };
-  return { items, spheres };
+  return ticks.length < 2 ? [] : ticks;
 }

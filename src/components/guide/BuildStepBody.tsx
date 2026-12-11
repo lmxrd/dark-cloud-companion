@@ -13,7 +13,7 @@ import {
 } from "@/lib/planner/inputs/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { addShoppingGoal, setSynthChecked } from "@/lib/state/store";
-import { groupSynths, synthTicks } from "@/lib/guide/synths";
+import { synthLines, synthTicks } from "@/lib/guide/synths";
 import { stepTickId } from "@/lib/guide/types";
 import { useChecks } from "@/lib/state/use-app-store";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -236,24 +236,22 @@ export function BuildStepBody({
   if (step.prepare) return <PrepareBody step={step} derived={derived} spBonus={spBonus} />;
   const stage = step.build;
   if (!stage) return null;
-  const groups = groupSynths(stage);
+  const lines = synthLines(stage);
   const last = (r: Recipe) => r.stages[r.stages.length - 1];
-  const items = groups.filter((g) => g.kind === "item");
-  const spheres = groups.filter((g) => g.kind === "sphere");
+  const spheres = lines.filter((g) => g.kind === "sphere");
   const weapon = getWeapon(stage.weaponId);
   const next = derived?.nextWeaponId ? getWeapon(derived.nextWeaponId) : undefined;
-  const ticks = guideId ? synthTicks(guideId, step.id, stage) : { spheres: [] };
+  const ticks = guideId ? synthTicks(guideId, step.id, stage) : [];
   // What each line of spheres costs to make (side weapons made ahead were paid for then), and what
   // the levelling costs: the step's ABS less its spheres'.
   const sphereCost = (g: (typeof spheres)[number]) => {
-    if (g.kind !== "sphere" || g.prepared) return undefined;
+    if (g.prepared) return undefined;
     const c = simulateRecipe(g.recipe, { spBonus }).cost;
     return { abs: c.abs * g.count, gilda: c.gilda * g.count };
   };
   const levelAbs =
     derived &&
     Math.max(0, derived.cost.abs - spheres.reduce((n, g) => n + (sphereCost(g)?.abs ?? 0), 0));
-  const allTicks = [...(ticks.items ? [ticks.items] : []), ...ticks.spheres];
   // The weapon right after a line of synths (`last`: its last synth's position).
   // The weapon after a line of synths (from its first to its last synth, by position), with what
   // the line added.
@@ -287,7 +285,7 @@ export function BuildStepBody({
       <SynthTick
         stepTick={stepTickId(guideId!, step.id)}
         synthTick={id}
-        synths={allTicks}
+        synths={ticks}
         label={label}
       >
         {body}
@@ -295,6 +293,72 @@ export function BuildStepBody({
     ) : (
       body
     );
+  const sphereLine = (g: (typeof spheres)[number], tickId: string | undefined) => {
+    const passed = derived?.spheres[g.first];
+    const sphereText = (weapon: string) =>
+      t(g.count > 1 ? "planner.step.sphereCount" : "planner.step.sphere", {
+        count: g.count,
+        weapon,
+        level: last(g.recipe).levelTo,
+        sp: last(g.recipe).levelTo,
+      });
+    return (
+      <>
+        {tick(
+          tickId,
+          sphereText(name(last(g.recipe).weaponId)),
+          <div>
+            <p>
+              {fill(sphereText(SLOT), weaponLink(last(g.recipe).weaponId))}
+              <Cost
+                abs={sphereCost(g)?.abs}
+                gilda={sphereCost(g)?.gilda}
+                suffix={t(g.count > 1 ? "planner.step.toMakeAll" : "planner.step.toMake")}
+              />
+              {g.prepared ? (
+                <span className="text-muted-foreground text-xs">
+                  {" "}
+                  · {t(g.itemsHere ? "planner.step.levelledEarlier" : "planner.step.prepared")}
+                </span>
+              ) : (
+                <AllyNote
+                  weaponIds={g.recipe.stages
+                    .filter((st) => st.levelTo > 0)
+                    .map((st) => st.weaponId)}
+                />
+              )}
+            </p>
+            {g.itemsHere && (
+              <p>
+                <Cost
+                  gilda={itemsGilda(last(g.recipe).synths) * g.count}
+                  suffix={t("planner.step.forItems")}
+                />
+              </p>
+            )}
+            {g.itemsHere && (
+              <ItemTable
+                className="my-0.5 text-xs"
+                items={[...stageItems(last(g.recipe))].map(([name, n]) => [name, n * g.count])}
+              />
+            )}
+            {!g.prepared && (
+              <>
+                <details>
+                  <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
+                    {t("planner.step.prepare")}
+                  </summary>
+                  <RecipeView recipe={g.recipe} spBonus={spBonus} />
+                </details>
+                <SphereMaterials recipe={g.recipe} count={g.count} />
+              </>
+            )}
+            {statsAfter(g.at, passed?.abilities)}
+          </div>,
+        )}
+      </>
+    );
+  };
   return (
     <WithStats
       stats={
@@ -324,118 +388,62 @@ export function BuildStepBody({
           <AllyNote weaponIds={[stage.weaponId]} />
         </p>
       )}
-      {items.length > 0 &&
-        tick(
-          ticks.items,
-          t("planner.step.items", {
-            weapon: weapon.name,
-            sp: items.reduce((n, g) => n + g.count, 0),
-          }).replace(/:$/, ""),
-          <div>
-            <p>
-              {fill(
-                t("planner.step.items", {
-                  weapon: SLOT,
-                  sp: items.reduce((n, g) => n + g.count, 0),
-                }).replace(/:$/, ""),
-                weaponLink(stage.weaponId),
-              )}
-              <Cost gilda={itemsGilda(items.flatMap((g) => g.at.map((a) => stage.synths[a])))} />:
-            </p>
-            <ul
-              className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
-              aria-label={t("planner.step.synths")}
-            >
-              {items.map((g, i) => {
-                const found = itemAvailability(g.name).kind === "found";
-                return (
-                  <li key={i} className="contents">
-                    <span className="text-right font-semibold">{g.count}×</span>
-                    <span>
-                      <Named kind="item" id={itemIdByName.get(g.name)}>
-                        {g.name}
-                      </Named>
-                      {found && (
-                        <span className="text-muted-foreground"> · {t("items.foundOnly")}</span>
-                      )}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-1">
-              <AddToListButton
-                label={t("shopping.addStepItems")}
-                onAdd={() => {
-                  for (const g of items)
-                    addShoppingGoal({ kind: "item", name: g.name, qty: g.count });
-                }}
-              />
-            </div>
-            {statsAfter(items.flatMap((g) => g.at))}
-          </div>,
-        )}
-      {spheres.map((g, i) => {
-        const passed = g.kind === "sphere" ? derived?.spheres[g.first] : undefined;
-        const sphereText = (weapon: string) =>
-          t(g.count > 1 ? "planner.step.sphereCount" : "planner.step.sphere", {
-            count: g.count,
-            weapon,
-            level: last(g.recipe).levelTo,
-            sp: last(g.recipe).levelTo,
-          });
+      {lines.map((line, i) => {
+        if (line.kind !== "items") return <Fragment key={i}>{sphereLine(line, ticks[i])}</Fragment>;
+        const items = line.items;
         return (
           <Fragment key={i}>
             {tick(
-              ticks.spheres[i],
-              sphereText(name(last(g.recipe).weaponId)),
+              ticks[i],
+              t("planner.step.items", {
+                weapon: weapon.name,
+                sp: items.reduce((n, g) => n + g.count, 0),
+              }).replace(/:$/, ""),
               <div>
                 <p>
-                  {fill(sphereText(SLOT), weaponLink(last(g.recipe).weaponId))}
-                  <Cost
-                    abs={sphereCost(g)?.abs}
-                    gilda={sphereCost(g)?.gilda}
-                    suffix={t(g.count > 1 ? "planner.step.toMakeAll" : "planner.step.toMake")}
-                  />
-                  {g.kind === "sphere" && g.prepared ? (
-                    <span className="text-muted-foreground text-xs">
-                      {" "}
-                      · {t(g.itemsHere ? "planner.step.levelledEarlier" : "planner.step.prepared")}
-                    </span>
-                  ) : (
-                    <AllyNote
-                      weaponIds={g.recipe.stages
-                        .filter((st) => st.levelTo > 0)
-                        .map((st) => st.weaponId)}
-                    />
+                  {fill(
+                    t("planner.step.items", {
+                      weapon: SLOT,
+                      sp: items.reduce((n, g) => n + g.count, 0),
+                    }).replace(/:$/, ""),
+                    weaponLink(stage.weaponId),
                   )}
-                </p>
-                {g.kind === "sphere" && g.itemsHere && (
-                  <p>
-                    <Cost
-                      gilda={itemsGilda(last(g.recipe).synths) * g.count}
-                      suffix={t("planner.step.forItems")}
-                    />
-                  </p>
-                )}
-                {g.kind === "sphere" && g.itemsHere && (
-                  <ItemTable
-                    className="my-0.5 text-xs"
-                    items={[...stageItems(last(g.recipe))].map(([name, n]) => [name, n * g.count])}
+                  <Cost
+                    gilda={itemsGilda(items.flatMap((g) => g.at.map((a) => stage.synths[a])))}
                   />
-                )}
-                {g.kind === "sphere" && !g.prepared && (
-                  <>
-                    <details>
-                      <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
-                        {t("planner.step.prepare")}
-                      </summary>
-                      <RecipeView recipe={g.recipe} spBonus={spBonus} />
-                    </details>
-                    <SphereMaterials recipe={g.recipe} count={g.count} />
-                  </>
-                )}
-                {statsAfter(g.at, passed?.abilities)}
+                  :
+                </p>
+                <ul
+                  className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
+                  aria-label={t("planner.step.synths")}
+                >
+                  {items.map((g, i) => {
+                    const found = itemAvailability(g.name).kind === "found";
+                    return (
+                      <li key={i} className="contents">
+                        <span className="text-right font-semibold">{g.count}×</span>
+                        <span>
+                          <Named kind="item" id={itemIdByName.get(g.name)}>
+                            {g.name}
+                          </Named>
+                          {found && (
+                            <span className="text-muted-foreground"> · {t("items.foundOnly")}</span>
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-1">
+                  <AddToListButton
+                    label={t("shopping.addStepItems")}
+                    onAdd={() => {
+                      for (const g of items)
+                        addShoppingGoal({ kind: "item", name: g.name, qty: g.count });
+                    }}
+                  />
+                </div>
+                {statsAfter(line.at)}
               </div>,
             )}
           </Fragment>
