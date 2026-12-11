@@ -9,7 +9,7 @@ import { chapters, chapterLabel } from "@/lib/tracker/data";
 import { guideProgress, isStepDone } from "@/lib/guide/progress";
 import { shownSteps } from "@/lib/guide/shown";
 import type { Guide } from "@/lib/guide/types";
-import { derivedFor } from "@/lib/guide/useDerived";
+import { derivedFor } from "@/lib/guide/use-derived";
 import { setQuery, useQueryParam } from "@/lib/state/url";
 import { ProgressBar } from "@/components/ui/progress-bar";
 

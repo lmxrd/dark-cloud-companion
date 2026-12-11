@@ -16,7 +16,7 @@ import { guide as guideSchema, type Guide } from "../../guide/types";
 import { getWeapon, isCoin } from "@/lib/planner/sources";
 import { absForNextLevel } from "@/lib/game/weapons/mechanics";
 import { unfilled } from "@/lib/planner/simulate";
-import { stepItems } from "../../guide/buildItems";
+import { stepItems } from "../../guide/build-items";
 
 const plan = (target: string) =>
   weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === "balanced")!;

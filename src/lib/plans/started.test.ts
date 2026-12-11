@@ -11,7 +11,7 @@ import { mainWalkthrough } from "../guide/main";
 import { freeTitle, startedCopy } from "../guide/ops";
 import releasedJson from "../../../data/generated/released-plans.json";
 import { releasedPlan, releasedPlans } from "./released";
-import { derivedFor } from "../guide/useDerived";
+import { derivedFor } from "../guide/use-derived";
 import { stepTickId } from "../guide/types";
 
 const plan = weaponGuides[0];

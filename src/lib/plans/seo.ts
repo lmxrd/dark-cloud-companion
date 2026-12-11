@@ -4,7 +4,7 @@ import { chapterById } from "@/lib/tracker/data";
 import { getWeapon } from "@/lib/planner/sources";
 import { buildTarget, planVariant } from "./builtin";
 import type { Guide } from "../guide/types";
-import { derivedFor } from "../guide/useDerived";
+import { derivedFor } from "../guide/use-derived";
 
 export interface PlanSummary {
   /** The weapon the plan ends in. */

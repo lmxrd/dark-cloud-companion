@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { stepNeedsItems } from "@/lib/guide/buildItems";
+import { stepNeedsItems } from "@/lib/guide/build-items";
 import { useEffect, useMemo, useState } from "react";
 import { withBase } from "@/lib/site/base";
 import { Button } from "@/components/ui/button";

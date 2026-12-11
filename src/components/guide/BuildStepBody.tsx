@@ -1,5 +1,5 @@
 import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/game/weapons/schemas";
-import { recipeItems, stageItems, stepItems } from "@/lib/guide/buildItems";
+import { recipeItems, stageItems, stepItems } from "@/lib/guide/build-items";
 import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { Step } from "@/lib/guide/types";

@@ -1,5 +1,5 @@
 import { EDITOR_PATH } from "@/lib/guide/draft";
-import { stepNeedsItems } from "@/lib/guide/buildItems";
+import { stepNeedsItems } from "@/lib/guide/build-items";
 import { PageHeader } from "@/components/PageHeader";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
@@ -38,7 +38,7 @@ import { findGuide, isCataloguePlan, newerPlan } from "@/lib/plans/builtin";
 import { duplicateGuide, groupByChapter } from "@/lib/guide/ops";
 import { isStepDone, stepsProgress } from "@/lib/guide/progress";
 import { shownSteps } from "@/lib/guide/shown";
-import { derivedFor } from "@/lib/guide/useDerived";
+import { derivedFor } from "@/lib/guide/use-derived";
 import { stepTickId, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 import { deleteGuide, saveGuide, startPlan, toggleGuide } from "@/lib/state/store";

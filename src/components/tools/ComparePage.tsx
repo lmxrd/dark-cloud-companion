@@ -10,7 +10,7 @@ import { num } from "@/lib/site/format";
 import { buildTarget, planVariant, variantName, weaponGuides } from "@/lib/plans/builtin";
 import { planBuildUps, planUse, type BuildUp, type PlanUse, type Use } from "@/lib/plans/summary";
 import type { Guide } from "@/lib/guide/types";
-import { derivedFor } from "@/lib/guide/useDerived";
+import { derivedFor } from "@/lib/guide/use-derived";
 import { getWeapon } from "@/lib/planner/sources";
 import { Ref } from "@/components/db/kit";
 import { dbHref } from "@/lib/db/routes";

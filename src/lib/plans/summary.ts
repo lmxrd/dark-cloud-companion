@@ -2,7 +2,7 @@
 // the summary at the top of a plan's page (`planUse`) and of the Combine plans result
 // (`combinedUse`). Counted from the steps, with the costs the simulator gives them.
 import { acquireGilda, type Recipe } from "@/lib/planner/types";
-import { stepItems } from "../guide/buildItems";
+import { stepItems } from "../guide/build-items";
 import type { CombinedPlan } from "./combine/combined";
 import type { DerivedBuild } from "../guide/derive";
 import type { Guide, Step } from "../guide/types";

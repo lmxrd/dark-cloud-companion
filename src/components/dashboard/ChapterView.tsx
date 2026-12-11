@@ -19,7 +19,7 @@ import {
   stepsInChapter,
 } from "@/lib/guide/dashboard";
 import { isStepDone } from "@/lib/guide/progress";
-import { derivedFor } from "@/lib/guide/useDerived";
+import { derivedFor } from "@/lib/guide/use-derived";
 import { MAIN_GUIDE_ID, type Guide, type Step } from "@/lib/guide/types";
 import { setCurrentChapter } from "@/lib/state/store";
 import { setQuery, useQueryParam } from "@/lib/state/url";

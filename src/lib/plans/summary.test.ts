@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { acquireGilda } from "@/lib/planner/types";
-import { stepItems } from "../guide/buildItems";
+import { stepItems } from "../guide/build-items";
 import { buildTarget, planVariant, weaponGuides } from "./builtin";
 import { deriveBuild } from "../guide/derive";
 import { combinedUse, planBuildUps, planUse, type Use } from "./summary";

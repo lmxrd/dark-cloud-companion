@@ -1,4 +1,4 @@
-import { stageItems, stageNeedsItems } from "@/lib/guide/buildItems";
+import { stageItems, stageNeedsItems } from "@/lib/guide/build-items";
 import { describe, expect, test } from "vitest";
 import { builtinGuideById, weaponGuides } from "@/lib/plans/builtin";
 import type { Guide } from "@/lib/guide/types";

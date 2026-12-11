@@ -23,7 +23,7 @@ import { firstIncompleteChapter } from "@/lib/guide/dashboard";
 import { isStoryPlan } from "@/lib/plans/combine/load";
 import { isStepDone } from "@/lib/guide/progress";
 import { titleWith, type Guide, type Step } from "@/lib/guide/types";
-import { derivedFor } from "@/lib/guide/useDerived";
+import { derivedFor } from "@/lib/guide/use-derived";
 import { getWeapon } from "@/lib/planner/sources";
 import { COMBINE_PATH } from "@/lib/guide/paths";
 import { saveCollection } from "@/lib/state/store";

@@ -5,7 +5,7 @@ import { georama } from "@/lib/game/data/georama";
 import { checklist } from "@/lib/tracker/data";
 import type { Guide } from "@/lib/guide/types";
 import { stepTickId } from "@/lib/guide/types";
-import { stepItems } from "@/lib/guide/buildItems";
+import { stepItems } from "@/lib/guide/build-items";
 import { shopItems, synthSources } from "@/lib/planner/sources";
 import type { Shopping, ShoppingGoal } from "@/lib/state/profiles";
 

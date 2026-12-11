@@ -1,4 +1,4 @@
-import { stepNeedsItems } from "@/lib/guide/buildItems";
+import { stepNeedsItems } from "@/lib/guide/build-items";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useChecks, useProfile, useReady } from "@/lib/state/use-app-store";
 import { CheckIcon } from "lucide-react";

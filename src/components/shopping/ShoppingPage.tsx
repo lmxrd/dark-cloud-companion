@@ -1,4 +1,4 @@
-import { stepItems, stepNeedsItems } from "@/lib/guide/buildItems";
+import { stepItems, stepNeedsItems } from "@/lib/guide/build-items";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MinusIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
