@@ -351,12 +351,17 @@ export function BuildStepBody({
             )}
             {!g.prepared && (
               <>
-                <details>
-                  <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
-                    {t("planner.step.prepare")}
-                  </summary>
+                {/* On the timeline the step is already opened to be done: its recipe is shown. */}
+                {compact ? (
                   <RecipeView recipe={g.recipe} spBonus={spBonus} />
-                </details>
+                ) : (
+                  <details>
+                    <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
+                      {t("planner.step.prepare")}
+                    </summary>
+                    <RecipeView recipe={g.recipe} spBonus={spBonus} />
+                  </details>
+                )}
                 {!compact && <SphereMaterials recipe={g.recipe} count={g.count} />}
               </>
             )}
