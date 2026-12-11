@@ -4,7 +4,7 @@
   "guide": {
     "id": "flamingo-bf6a8a",
     "title": "Flamingo — Balanced",
-    "description": "Balanced · maxed stats · the cheapest way up, each step as soon as the story has paid for it · from Turkey · done after End of chapter 5 (chapter 5) · 14,960 ABS · 14,820 gilda",
+    "description": "Balanced · maxed stats · the cheapest way up, each step as soon as the story has paid for it · from Turkey · done after End of chapter 5 (chapter 5) · 15,864 ABS · 14,370 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "turkey",
@@ -75,7 +75,7 @@
         }
       },
       {
-        "id": "turkey+5",
+        "id": "turkey+6",
         "title": "Turkey",
         "notes": "",
         "chapterId": "5",
@@ -83,7 +83,7 @@
         "entries": [],
         "build": {
           "weaponId": "turkey",
-          "levelTo": 5,
+          "levelTo": 6,
           "synths": [
             {
               "kind": "sphere",
@@ -158,7 +158,7 @@
         }
       },
       {
-        "id": "flamingo+4",
+        "id": "flamingo+3",
         "title": "Flamingo",
         "notes": "",
         "chapterId": "5",
@@ -166,41 +166,35 @@
         "entries": [],
         "build": {
           "weaponId": "flamingo",
-          "levelTo": 4,
+          "levelTo": 3,
           "synths": [
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 1890
                 },
                 "stages": [
                   {
-                    "weaponId": "wild-cat",
+                    "weaponId": "soul-breaker",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 22
+                        "name": "Glass Material",
+                        "count": 13
                       },
                       {
                         "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 2
+                        "name": "Gunpowder",
+                        "count": 13
                       }
                     ]
                   }
                 ]
               }
-            },
-            {
-              "kind": "item",
-              "name": "Dark Coin",
-              "count": 1
             },
             {
               "kind": "item",
@@ -223,8 +217,13 @@
                     "synths": [
                       {
                         "kind": "item",
+                        "name": "Scrap of Metal",
+                        "count": 13
+                      },
+                      {
+                        "kind": "item",
                         "name": "Antidote Drink",
-                        "count": 21
+                        "count": 1
                       }
                     ]
                   }
@@ -278,13 +277,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Glass Material",
-                        "count": 13
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 13
+                        "name": "Antidote Drink",
+                        "count": 27
                       }
                     ]
                   }

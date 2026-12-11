@@ -89,7 +89,7 @@ const builtins = (variant: Variant) =>
 /**
  * A built-in plan's options (`--builtin`): its abilities and the target's maximum stats; a
  * Balanced plan's route (with a start weapon cut there: it must be on it), chapter to finish by
- * and `BALANCED_FLOOR` (the way up, Flamingo's: `wayUp`, no floor and no durability goal); a
+ * `BALANCED_FLOOR` and the schedule (the way up, Flamingo's: `wayUp`, no floor and no durability goal); a
  * Gilda max plan's routes searched.
  */
 function builtinOptions(target: string, variant: Variant, from?: string): PlanWeaponOptions {
@@ -126,6 +126,7 @@ function builtinOptions(target: string, variant: Variant, from?: string): PlanWe
     route: from ? route.slice(route.indexOf(from)) : route,
     toChapter: spec.toChapter ?? 7,
     floor: BALANCED_FLOOR,
+    schedule: true,
     ...(spec.maxLevel ? { maxLevel: spec.maxLevel } : {}),
   };
 }
@@ -223,6 +224,11 @@ export const make = defineCommand({
       description:
         "The highest level of a weapon on the way (default 6; the last weapon has no cap)",
     },
+    schedule: {
+      type: "boolean",
+      description:
+        "The route schedule: the weapon held at each chapter's end the first on the route good enough for the next chapter's enemies, grinding for it if need be",
+    },
     "way-up": {
       type: "boolean",
       description:
@@ -295,6 +301,7 @@ export const make = defineCommand({
         ? { startGilda: count("start-gilda", flags["start-gilda"]) }
         : {}),
       ...(flags["way-up"] ? { wayUp: true } : {}),
+      ...(flags.schedule ? { schedule: true } : {}),
       ...(flags["max-level"] !== undefined
         ? { maxLevel: count("max-level", flags["max-level"]) }
         : {}),
@@ -318,7 +325,7 @@ export const make = defineCommand({
     const title = `${targetName} (${flags.builtin ? kindName : "custom"})`;
     if (resolved.routes) stdout(`Searching ${resolved.routes.length} routes`);
     mkdirSync(flags.out, { recursive: true });
-    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== (base.floor ?? 0) ? `-floor-${Math.round(resolved.floor * 100)}` : ""}${resolved.coinsFrom !== base.coinsFrom ? `-coins-${resolved.coinsFrom}` : ""}`;
+    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== (base.floor ?? 0) ? `-floor-${Math.round(resolved.floor * 100)}` : ""}${resolved.coinsFrom !== base.coinsFrom ? `-coins-${resolved.coinsFrom}` : ""}${resolved.schedule && !base.schedule ? "-schedule" : ""}`;
 
     const bar = progressBar();
     const began = Date.now();

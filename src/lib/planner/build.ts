@@ -49,6 +49,7 @@ import {
   type Catalogue,
   type SphereOption,
 } from "./catalogue";
+import { attackGoal as goalFor, milestones } from "./schedule";
 import { killChapter, type ItemDate } from "./dates";
 import { routeNeeds, type Needs } from "./needs";
 
@@ -95,6 +96,14 @@ const LEVEL_CAP = 4;
  * Tried on Island King (2026-12-09): 0.5 made A cheaper too (44,192 → 43,896 ABS).
  */
 const EARLY_ROOM = 0.5;
+/*
+ * With a floor or a schedule, the held weapon also leaves a chapter with the Attack at which the
+ * enemies of the next chapter's first floor take at most `COMBOS` (three) of its full combos on
+ * average (`attackGoal` in `schedule.ts`: the game's damage formula, no element stats), up to the
+ * weapon's own maximum. Without a schedule, a weapon whose maximum falls short of it builds up into
+ * the next one; with one (the Balanced plans'), the chapter's milestone says which weapon. Measured
+ * in docs/planning.md ("A floor for the weapon held", "The route schedule").
+ */
 /**
  * The early bonus in choosing between plans (`planScore`), in ABS: per stat point at the end of
  * chapters 2 to 6, and per chapter a wanted ability arrives early. Tried on Island King: 2 and 400
@@ -200,11 +209,17 @@ export interface BuildOptions {
   wanted: readonly AbilityId[];
   spBonus: number;
   /**
-   * The first chapter an ability's coin may be bought in. Default: the planner decides, making the
-   * plan with coins as soon as they are sold and with coins from `LATE_COINS`, and keeping the
-   * better (`coinChoices`).
+   * The first chapter an ability's coin may be bought in. Default: as soon as sold; with more than
+   * one run (`runs`), the plan is made with that and with coins from `LATE_COINS`, the better kept
+   * (`coinChoices`).
    */
   coinsFrom?: number;
+  /**
+   * The runs made of the plan, the best kept (`RUNS` by default): 1 makes it once, with coins as
+   * soon as sold and the first of the small solve's variants; more makes each coin chapter
+   * (`coinChoices`) with that many of the variants.
+   */
+  runs?: number;
   /** The chapter the last weapon must be finished by (a start in a later chapter finishes in it). */
   finishBy?: number;
   /** The stats wanted on the last weapon, each at least (default: its maximum). */
@@ -216,6 +231,14 @@ export interface BuildOptions {
    * own maximum stats (0 or undefined: none).
    */
   floor?: number;
+  /**
+   * The route schedule (`milestones` in `schedule.ts`): the weapon held at the end of each chapter
+   * but the last is set up front, the first on the route good enough for the next chapter's
+   * enemies, and the chapter reaches it and its Attack goal whatever the story has paid by then
+   * (grinding there if it must); no rising cost. Without it, a weapon builds up only when it cannot
+   * reach the goal at any level.
+   */
+  schedule?: boolean;
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
   /** The bought items the plan may synth (default the everyday items). */
@@ -470,6 +493,8 @@ async function buildWith(
     needs.abilities.map((a) => [a.ability, a.sphereFrom ? route.indexOf(a.sphereFrom) : 0]),
   );
 
+  const marks = opts.schedule ? milestones(route, startAt, startChapter, finishBy) : [];
+
   // The way up: the whole plan in one pass, in its last chapter, with all the story has paid.
   const whole = !!opts.wayUp;
   for (let c = whole ? finishBy : startChapter; c <= finishBy && finished === undefined; c++) {
@@ -529,13 +554,24 @@ async function buildWith(
      * share `opts.floor` of the held weapon's own maximum stats; the last chapter has the goal.
      */
     let flooring = false;
+    /** The floor is the Attack goal alone (the schedule's milestone, reached at any cost). */
+    let goalOnly = false;
     const floor = (): Stats | undefined => {
-      if (!flooring || !opts.floor) return undefined;
+      if (!flooring || !(opts.floor || opts.schedule)) return undefined;
       const max = weapon().maxStats;
-      return Object.fromEntries(
-        STAT_KEYS.map((k) => [k, Math.ceil(max[k] * opts.floor!)]),
-      ) as Stats;
+      const share = goalOnly ? 0 : (opts.floor ?? 0);
+      const out = Object.fromEntries(STAT_KEYS.map((k) => [k, Math.ceil(max[k] * share)])) as Stats;
+      out.at = Math.max(out.at, Math.min(attackGoal(), max.at));
+      return out;
     };
+    /** The Attack the next chapter's enemies call for (0 without a floor or a schedule). */
+    const attackGoal = () => (opts.floor || opts.schedule ? goalFor(route[at], c + 1) : 0);
+    /**
+     * Time for the next weapon: before the chapter's milestone with a schedule; otherwise the held
+     * weapon cannot reach the Attack goal at any level.
+     */
+    const outgrown = () =>
+      at < last && (opts.schedule ? at < (marks[c] ?? at) : weapon().maxStats.at < attackGoal());
     const short = (target: Stats | undefined) => {
       if (!target) return undefined;
       const out = Object.fromEntries(
@@ -786,15 +822,16 @@ async function buildWith(
       spent[c].abs += abs;
       return true;
     };
-    /** Builds up when ready. */
-    const tryBuildUp = () => {
+    /** Builds up when ready (`now`: without levelling for SP first). */
+    const tryBuildUp = (now = false) => {
       if (!buildUpOpen()) return false;
       const target = getWeapon(route[at + 1]);
       if (!canBuildUp(state, weapon(), target, new Set(target.requiresKills))) return false;
       // Levels before a build-up are the cheapest SP there is, and SP carries over: while SP is
       // short for the route, level to the cap first as far as the chapter's budget allows.
-      if (opts.levelling === "lookahead" && state.level < targets[at] && levelOnce()) return true;
-      if (routeScarce() && levelOnce()) return true;
+      if (!now && opts.levelling === "lookahead" && state.level < targets[at] && levelOnce())
+        return true;
+      if (!now && routeScarce() && levelOnce()) return true;
       open();
       close();
       state = buildUp(state, target);
@@ -1169,7 +1206,7 @@ async function buildWith(
     }
     // Rising: the chapter spends at least its floor, on stats where they are worth it, otherwise
     // on levels of the weapon held (the SP is carried on).
-    if (finished === undefined && c < finishBy) {
+    if (finished === undefined && c < finishBy && !opts.schedule) {
       const want = risingFloor(spent, c, startChapter);
       for (let guard = 0; guard < 1000 && spent[c].abs < want; guard++) {
         if (await solveStep()) continue;
@@ -1179,10 +1216,31 @@ async function buildWith(
     // The floor: the held weapon leaves the chapter with at least `opts.floor` of its own
     // maximum, spending past the chapter's share where it must (never past what the story has
     // paid).
+    // The schedule's milestone first: the weapon it names, with the Attack goal, whatever the story
+    // has paid (grinding in this chapter if it must).
+    if (finished === undefined && c < finishBy && opts.schedule) {
+      flooring = true;
+      goalOnly = true;
+      const kept = absLeft;
+      absLeft = Infinity;
+      for (let guard = 0; guard < 1000 && (outgrown() || short(floor())); guard++) {
+        if (outgrown()) {
+          if (tryBuildUp(true) || (await solveStep()) || levelOnce(true, topCap())) continue;
+          break;
+        }
+        if ((await solveStep()) || levelOnce(false, topCap())) continue;
+        break;
+      }
+      absLeft = Math.min(kept, unspent - spent[c].abs);
+      goalOnly = false;
+      flooring = false;
+    }
     if (finished === undefined && c < finishBy && opts.floor) {
       flooring = true;
       absLeft = Math.max(absLeft, unspent - spent[c].abs);
-      for (let guard = 0; guard < 1000 && short(floor()); guard++) {
+      for (let guard = 0; guard < 1000 && (short(floor()) || outgrown()); guard++) {
+        if (outgrown() && tryBuildUp(true)) continue;
+        if (!short(floor())) break;
         if (await solveStep()) continue;
         if (!levelOnce(false, topCap())) break;
       }
@@ -1234,22 +1292,48 @@ async function buildWith(
 export const LATE_COINS = 4;
 
 /**
+ * Runs of the builder a plan is made with, the best kept (`BuildOptions.runs`): one, so that a
+ * weapon's plan is the one way the rules give (asked for 2026-12-11), not the best of several. The
+ * one run: abilities placed in the solve, every sphere of a solve filled at once (not one sphere
+ * last), coins as soon as sold. One sphere last won most often over the ten Balanced plans
+ * (2026-12-11) but made Island King from Sword of Zeus in chapter 7 six times dearer (300,464
+ * against 49,296 ABS); no variant is best everywhere (Flamingo's way up: 11,072 to 14,992 ABS).
+ */
+export const RUNS = 1;
+/** The small solve's variants, the one run's first. */
+const VARIANTS: Partial<BuildOptions>[] = [
+  { abilitiesFirst: false, solveAbilities: true, lastSpFree: false, oneSphereLast: false },
+  ...[
+    { abilitiesFirst: false },
+    { abilitiesFirst: true },
+    { abilitiesFirst: false, solveAbilities: true },
+  ]
+    .flatMap((v) => [false, true].map((lastSpFree) => ({ ...v, lastSpFree })))
+    .flatMap((v) => [false, true].map((oneSphereLast) => ({ ...v, oneSphereLast })))
+    .filter((v) => !(v.solveAbilities && !v.lastSpFree && !v.oneSphereLast)),
+];
+
+/**
  * The coin chapters a plan is made with: `opts.coinsFrom` when given; otherwise as soon as sold and
  * from `LATE_COINS`, when the plan starts before it and a wanted ability has a coin.
  */
 function coinChoices(opts: BuildOptions): (number | undefined)[] {
   if (opts.coinsFrom !== undefined) return [opts.coinsFrom];
+  if ((opts.runs ?? RUNS) <= 1) return [undefined];
   const startChapter = opts.start?.chapter ?? opts.startChapter ?? 2;
   const coins = opts.wanted.some((a) => ABILITY_SOURCES[a]?.coin);
   return startChapter < LATE_COINS && coins ? [undefined, LATE_COINS] : [undefined];
 }
 
 /**
- * Runs of the builder for one plan, as `buildPlan` makes it: the twelve variants of the small
- * solve, for a first plan with the usual levelling and again with its levels looked ahead, for
- * each of its coin chapters (`coinChoices`).
+ * Runs of the builder for one plan, as `buildPlan` makes it: `runs` of the small solve's variants
+ * (`RUNS` by default), for a first plan with the usual levelling and again with its levels looked
+ * ahead, for each of its coin chapters (`coinChoices`).
  */
-export const runsPerPlan = (opts: BuildOptions) => 24 * coinChoices(opts).length;
+export const runsPerPlan = (opts: BuildOptions) =>
+  2 * variantsOf(opts).length * coinChoices(opts).length;
+const variantsOf = (opts: BuildOptions) =>
+  VARIANTS.slice(0, Math.max(1, Math.min(VARIANTS.length, opts.runs ?? RUNS)));
 
 /**
  * The plan: the smallest share of each chapter's pay (to 1%) with which it finishes by
@@ -1263,7 +1347,12 @@ export async function buildPlan(opts: BuildOptions): Promise<BuildResult & { nee
     const runs = [];
     for (const coinsFrom of choices)
       runs.push(await buildPlan({ ...opts, coinsFrom: coinsFrom ?? 0 }));
-    return bestOf(runs, opts);
+    const kept = bestOf(runs, opts);
+    log.info("{target}: coins from chapter {coins} kept", {
+      target: opts.route.at(-1),
+      coins: choices[runs.indexOf(kept)] ?? "sold",
+    });
+    return kept;
   }
   const levelling = opts.levelling ?? "lookahead";
   if (levelling === "lookahead" && !opts.levelTargets) {
@@ -1275,16 +1364,11 @@ export async function buildPlan(opts: BuildOptions): Promise<BuildResult & { nee
     });
   }
   if (opts.abilitiesFirst !== undefined) return buildOne(opts);
-  // The small solve in each of its variants (tried on Island King, 2026-12-09, each the best for
-  // some start): the abilities due placed before the solve, before the build-up with their SP kept
-  // back, or in the solve; SP on the last weapon charged or not. The one that finishes for less.
-  const variants: Partial<BuildOptions>[] = [
-    { abilitiesFirst: false },
-    { abilitiesFirst: true },
-    { abilitiesFirst: false, solveAbilities: true },
-  ]
-    .flatMap((v) => [false, true].map((lastSpFree) => ({ ...v, lastSpFree })))
-    .flatMap((v) => [false, true].map((oneSphereLast) => ({ ...v, oneSphereLast })));
+  // The small solve in `runs` of its variants (`VARIANTS`; tried on Island King, 2026-12-09, each the
+  // best for some start): the abilities due placed before the solve, before the build-up with their
+  // SP kept back, or in the solve; SP on the last weapon charged or not. The one that finishes for
+  // less.
+  const variants = variantsOf(opts);
   const runs = [];
   for (const v of variants) {
     const r = await buildOne({ ...opts, ...v });
@@ -1297,12 +1381,17 @@ export async function buildPlan(opts: BuildOptions): Promise<BuildResult & { nee
     runs.push(r);
   }
   const best = bestOf(runs, opts);
-  log.info("{target}, {levelling}: finished in chapter {finished}, score {score}", {
-    target: opts.route.at(-1),
-    levelling,
-    finished: best.finished,
-    score: planScore(best, opts.wanted),
-  });
+  log.info(
+    "{target}, {levelling}, coins {coins}: variant {variant} kept, finished in chapter {finished}, score {score}",
+    {
+      target: opts.route.at(-1),
+      levelling,
+      coins: opts.coinsFrom,
+      variant: variants[runs.indexOf(best)],
+      finished: best.finished,
+      score: planScore(best, opts.wanted),
+    },
+  );
   log.debug("step models: {distinct} solved, {hits} met again", {
     distinct: solved.size,
     hits: solvedHits,

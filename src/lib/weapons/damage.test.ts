@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import enemiesJson from "@/gamedata/enemies.json";
 import type { Enemies } from "@/lib/gamedata/types";
-import { attackForHits, beyondCombos, chapterEnemies, hitDamage, hitsToKill } from "./damage";
+import {
+  attackForFirstFloor,
+  attackForHits,
+  beyondCombos,
+  chapterEnemies,
+  firstFloor,
+  floorEnemies,
+  hitDamage,
+  hitsToKill,
+} from "./damage";
 
 const enemy = (id: string) => (enemiesJson as unknown as Enemies).enemies.find((e) => e.id === id)!;
 // A Drill Wrench at its maximum, as in the worked examples.
@@ -35,5 +44,21 @@ describe("beyond three combos", () => {
     const at = attackForHits("drill-wrench", 3, 15);
     expect(hitsToKill("drill-wrench", { ...plain, at }, 3)).toBeLessThanOrEqual(15);
     expect(hitsToKill("drill-wrench", { ...plain, at: at - 1 }, 3)).toBeGreaterThan(15);
+  });
+});
+
+describe("the first floor of a chapter", () => {
+  it("is its first dungeon floor with enemies", () => {
+    expect(firstFloor(3)).toBe("headlong-dash");
+    expect(floorEnemies("headlong-dash").length).toBeGreaterThan(0);
+  });
+
+  it("asks no more Attack than the whole chapter does, and more for fewer hits", () => {
+    for (const c of [3, 4, 5, 6, 7]) {
+      const floor = attackForFirstFloor("battle-wrench", c, 12);
+      expect(floor).toBeGreaterThan(0);
+      expect(floor).toBeLessThanOrEqual(attackForHits("battle-wrench", c, 12));
+      expect(attackForFirstFloor("battle-wrench", c, 6)).toBeGreaterThanOrEqual(floor);
+    }
   });
 });

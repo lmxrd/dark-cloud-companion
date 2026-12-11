@@ -44,19 +44,55 @@ chapter the planner chose and at the section where what each step uses can first
    later build-up would cancel them.
 
 The builder is deterministic: each step's solve has a work limit (`SOLVE_LIMIT`) and a fixed seed,
-not a time limit, so the same options always give the same plan. It runs several variants of the
-step solve (`runsPerPlan`: 24 runs, twice that when it also tries late coins) and keeps the
-cheapest valid plan; a built-in plan takes 20–60 s.
+not a time limit, so the same options always give the same plan. It makes a plan once (`RUNS`,
+`BuildOptions.runs`; asked for in December 2026: a weapon's plan is the one way the rules give, not
+the best of several): one variant of the step solve (the abilities placed in the solve, every
+sphere it picks filled at once) and coins as soon as sold. `runs` above 1 tries the other variants
+and late coins and keeps the best (`runsPerPlan` counts the runs). No variant is best everywhere,
+measured 2026-12-11: filling one sphere at a time on the last weapon won for most of the ten
+Balanced plans but made Island King from a Sword of Zeus in chapter 7 cost 300,464 ABS against
+49,296; the way up to Flamingo costs 11,072 to 14,992 ABS by variant, and with this one more than
+the club made chapter by chapter (the way up is cheaper at the best of the variants). One run costs
+the Balanced plans about 6% more ABS than the best of 48; a built-in plan takes 5–15 s.
 
 ### Rules
 
 - **Spreading the work** (`RULE`): every chapter spends the same share of its ABS pay, the smallest
   share that finishes by the end chapter.
-- **Rising cost** (`rising`, `risingFloor`): each chapter costs at least what the one before did.
+- **Rising cost** (`rising`, `risingFloor`; not with the route schedule): each chapter costs at
+  least what the one before did.
   Chapter 6, short and just before 7, costs at least chapter 4's and three quarters of chapter 5's.
   What a chapter would leave goes into stats or levels on the weapon held.
 - **A floor for the weapon held** (`floor`; `BALANCED_FLOOR`, a third, in Balanced plans): its
-  least stats at the end of each chapter but the last, as a share of its own maximum.
+  least stats at the end of each chapter but the last, as a share of its own maximum. Its Attack is
+  also at least what the next chapter calls for, up to the weapon's own maximum: the Attack at
+  which the enemies of its first floor take at most three of its full combos on average
+  (`attackGoal` in `schedule.ts`; elements left out). The first floor, not the whole chapter (asked
+  for 2026-12-11): a weapon is good enough for a chapter when it manages the chapter's start, and it
+  grows through the chapter. A weapon whose maximum falls short of that builds up into the next one
+  at the chapter's end.
+- **The route schedule** (`schedule`, `milestones` in `schedule.ts`; Balanced plans): the weapon
+  held at the end of each chapter but the last is set before the plan is built: the first on the
+  route whose maximum Attack meets the next chapter's goal and that can be had by then (its
+  build-ups' kills), or the furthest that can. The chapter reaches it, and the Attack goal, whatever
+  the story has paid by then, grinding there if it must (a late start from chapter 6 still ends
+  chapter 6 with a weapon fit for chapter 7); the rest of the work is spread by each chapter's pay
+  as before, with no rising cost. Design and measurements in `.local/planner/route-schedule.md`.
+  Measured over the ten Balanced plans (2026-12-11), one run each:
+
+  | Plans                                          |     ABS | Ground before ch. 7 | Beyond three combos after ch. 2–6 | Sets that fit |
+  | ---------------------------------------------- | ------: | ------------------: | --------------------------------- | ------------: |
+  | 2026-12-10 (no Attack goal, best of runs)      | 462,215 |                   0 | 40/29/11/6/11%                    |           41% |
+  | Attack goal on the whole chapter, best of runs | 488,658 |                   0 | 32/4/3/5/10%                      |           34% |
+  | Attack goal on the whole chapter, one run      | 531,587 |                   0 | 32/3/3/6/10%                      |           27% |
+  | Schedule, the whole chapter                    | 518,051 |               3,074 | 29/4/1/4/10%                      |           31% |
+  | Schedule, the first floor (the plans)          | 516,502 |                 245 | 40/8/3/5/11%                      |           30% |
+
+  ("Beyond three combos" is the plan measure, over the whole next chapter: see "Judging a plan
+  run".) Two rules that only moved build-ups earlier, without a schedule, fitted about as many sets
+  (35% levelling for SP first, 32% building up at once) and were far weaker (25% and 18% beyond
+  three combos after chapter 3).
+
 - **Levelling the weapons on the way** (`lookahead`): a first plan levels each weapon to +4 before
   its build-up; its levels are then moved onto the route's cheapest levels, as JungleJim banks SP on
   the early weapons.
@@ -66,9 +102,10 @@ cheapest valid plan; a built-in plan takes 20–60 s.
   Power Crystal (Attack alone) on the last weapon only.
 - **Coins** (`coinsFrom`, `LATE_COINS`): an ability's coin costs 1,500 gilda, half of what the
   story has paid by the end of chapter 2, and bought then it leaves little for the items and
-  spheres that make the weapon strong early. A plan that starts before chapter 4 and wants an
-  ability a coin brings is made twice, with coins as soon as they are sold and with coins from
-  chapter 4, and the better kept (`bestOf`). Measured over the ten Balanced plans (December 2026):
+  spheres that make the weapon strong early. With more than one run (`runs`), a plan that starts
+  before chapter 4 and wants an ability a coin brings is made twice, with coins as soon as they are
+  sold and with coins from chapter 4, and the better kept (`bestOf`); one run buys them as soon as
+  sold. Measured over the ten Balanced plans (December 2026):
   coins from chapter 4 for all made the weapon 49% stronger at the end of chapter 2 for 5% more
   ABS, but plans went both ways (Sigma Bazooka 13% cheaper, Love 18% dearer), and coins from
   chapter 3 were no better than either. Combine plans can then bring a coin forward where a chapter
@@ -206,8 +243,9 @@ busywork; then the least ABS and gilda. `pnpm cli plans combined` (`cli/commands
 `--from <folder>` for a run kept aside) fits every set of the Balanced plans, one to all ten (1,023
 sets), as the app does by default (30% grinding, what a chapter leaves over used) and reports, by
 the size of the set, how many fit (done by chapter 7, no chapter grinding more than 30%) and how
-much ABS they grind. Measured on the plans of 2026-12-10: every set of up to three fits, about 90%
-of the sets of four, a fifth of those of five, none larger.
+much ABS they grind. Measured on the plans of 2026-12-11: every set of up to three fits but two
+in a hundred, 63% of the sets of four, 2% of those of five, none larger (30% of all sets; 41% on
+the plans of 2026-12-10, before the Attack goal, the schedule and one run).
 
 What limits combining is the plans' total ABS. Each plan spreads its work over the chapters (`RULE`),
 so a set fits while its ABS stays under what the story pays by chapter 7 with the grinding allowed

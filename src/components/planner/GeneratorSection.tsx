@@ -285,10 +285,15 @@ export function GeneratorSection() {
       endDurability: endDu,
       spBonus,
       // As the built-in plans: Gilda max in chapter 8, every route tried; the story with the
-      // Balanced plans' floor.
+      // Balanced plans' floor and schedule.
       ...(gildaMax
         ? { variant }
-        : { fromChapter: Math.max(2, startIn), toChapter: chapter, floor: BALANCED_FLOOR }),
+        : {
+            fromChapter: Math.max(2, startIn),
+            toChapter: chapter,
+            floor: BALANCED_FLOOR,
+            schedule: true,
+          }),
     };
     const kind = t(gildaMax ? "planner.mode.gildaMax" : "planner.mode.story");
     try {

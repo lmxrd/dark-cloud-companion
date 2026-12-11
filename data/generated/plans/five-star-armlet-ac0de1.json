@@ -4,7 +4,7 @@
   "guide": {
     "id": "five-star-armlet-ac0de1",
     "title": "Five-Star Armlet — Balanced",
-    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Magic Brassard · done after Palace Watchdog (chapter 7) · 64,816 ABS · 36,910 gilda",
+    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Magic Brassard · done after Sun Chamber ~ The End of an Adventure Awaits (chapter 7) · 64,696 ABS · 39,350 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "magic-brassard",
@@ -524,7 +524,7 @@
         }
       },
       {
-        "id": "moon-armlet+6",
+        "id": "moon-armlet+5",
         "title": "Moon Armlet",
         "notes": "",
         "chapterId": "4",
@@ -532,7 +532,7 @@
         "entries": [],
         "build": {
           "weaponId": "moon-armlet",
-          "levelTo": 6,
+          "levelTo": 5,
           "synths": [
             {
               "kind": "sphere",
@@ -623,7 +623,7 @@
         }
       },
       {
-        "id": "moon-armlet+6-2",
+        "id": "moon-armlet+5-2",
         "title": "Moon Armlet",
         "notes": "",
         "chapterId": "5",
@@ -631,7 +631,7 @@
         "entries": [],
         "build": {
           "weaponId": "moon-armlet",
-          "levelTo": 6,
+          "levelTo": 5,
           "synths": [
             {
               "kind": "sphere",
@@ -827,7 +827,7 @@
         "title": "Five-Star Armlet",
         "notes": "",
         "chapterId": "7",
-        "sectionId": "palace-watchdog",
+        "sectionId": "sun-chamber-the-end-of-an-adventure-awaits",
         "entries": [],
         "build": {
           "weaponId": "five-star-armlet",
@@ -848,6 +848,52 @@
                     "synths": [
                       {
                         "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 37
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 800
+                },
+                "stages": [
+                  {
+                    "weaponId": "heavy-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 37
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 800
+                },
+                "stages": [
+                  {
+                    "weaponId": "heavy-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
                         "name": "Scrap of Metal",
                         "count": 37
                       }
@@ -883,20 +929,19 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "shop",
-                  "shop": "Gerald's Guns",
-                  "price": 900,
-                  "chapter": 5
+                  "kind": "invent",
+                  "chapter": 5,
+                  "gilda": 800
                 },
                 "stages": [
                   {
-                    "weaponId": "wild-cat",
+                    "weaponId": "heavy-hammer",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Scrap of Metal",
-                        "count": 27
+                        "count": 37
                       }
                     ]
                   }
@@ -943,8 +988,8 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 18
+                        "name": "Gunpowder",
+                        "count": 16
                       }
                     ]
                   }
@@ -972,13 +1017,13 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 7
+                        "name": "Scrap of Metal",
+                        "count": 8
                       },
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 3
+                        "name": "Bundle of Hay",
+                        "count": 2
                       }
                     ]
                   }
@@ -1001,7 +1046,7 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Gunpowder",
+                        "name": "Bundle of Hay",
                         "count": 27
                       }
                     ]
@@ -1066,63 +1111,12 @@
               "recipe": {
                 "acquire": {
                   "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
+                  "chapter": 7,
+                  "gilda": 2500
                 },
                 "stages": [
                   {
-                    "weaponId": "digi-hammer",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "digi-hammer",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "digi-hammer",
-                    "levelTo": 5,
-                    "synths": []
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "digi-hammer",
+                    "weaponId": "twin-buster",
                     "levelTo": 5,
                     "synths": []
                   }

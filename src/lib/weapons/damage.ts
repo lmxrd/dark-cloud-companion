@@ -86,7 +86,33 @@ export function chapterEnemies(chapter: number): { enemy: Enemy; count: number }
  * `stats` (each enemy as often as it is there; at most `MOST_HITS` an enemy).
  */
 export function hitsToKill(weaponId: string, stats: Stats, chapter: number): number {
-  const met = chapterEnemies(chapter);
+  return averageHits(weaponId, stats, chapterEnemies(chapter));
+}
+
+/** The first floor of `chapter`'s dungeons with enemies on it (its section id); none: undefined. */
+export function firstFloor(chapter: number): string | undefined {
+  return core.sections.find((s) => s.chapterNumber === chapter && floorEnemies(s.id).length)?.id;
+}
+
+/** The enemies of one floor (a dungeon section), each with how many of it there are. */
+export function floorEnemies(sectionId: string): { enemy: Enemy; count: number }[] {
+  const out: { enemy: Enemy; count: number }[] = [];
+  for (const enemy of enemies) {
+    if (enemy.type === "boss" || enemy.type === "sub-boss") continue;
+    const count = enemy.sections
+      .filter((s) => s.sectionId === sectionId)
+      .reduce((n, s) => n + s.count, 0);
+    if (count) out.push({ enemy, count });
+  }
+  return out;
+}
+
+/** How many plain hits the enemies `met` take on average (at most `MOST_HITS` an enemy). */
+function averageHits(
+  weaponId: string,
+  stats: Stats,
+  met: { enemy: Enemy; count: number }[],
+): number {
   let hits = 0;
   let n = 0;
   for (const { enemy, count } of met) {
@@ -131,16 +157,35 @@ const averageMemo = new Map<string, number>();
  * (999 at most).
  */
 export function attackForHits(weaponId: string, chapter: number, hits: number): number {
-  const key = `${kindEffectiveness(weaponId)}:${chapter}:${hits}`;
+  return leastAttack(weaponId, `${chapter}`, chapterEnemies(chapter), hits);
+}
+
+/**
+ * The least Attack at which the enemies of the first floor of `chapter` (`firstFloor`) take at
+ * most `hits` plain hits on average from a weapon of `weaponId`'s kind, with no element or monster
+ * stats (999 at most; 0 for a chapter with no floor).
+ */
+export function attackForFirstFloor(weaponId: string, chapter: number, hits: number): number {
+  const floor = firstFloor(chapter);
+  return floor ? leastAttack(weaponId, floor, floorEnemies(floor), hits) : 0;
+}
+
+function leastAttack(
+  weaponId: string,
+  where: string,
+  met: { enemy: Enemy; count: number }[],
+  hits: number,
+): number {
+  const key = `${kindEffectiveness(weaponId)}:${where}:${hits}`;
   const known = averageMemo.get(key);
   if (known !== undefined) return known;
   const plain = { at: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
   let lo = 0;
   let hi = 999;
-  if (hitsToKill(weaponId, { ...plain, at: hi }, chapter) > hits) lo = hi;
+  if (averageHits(weaponId, { ...plain, at: hi }, met) > hits) lo = hi;
   while (hi - lo > 1) {
     const mid = (lo + hi) >> 1;
-    if (hitsToKill(weaponId, { ...plain, at: mid }, chapter) <= hits) hi = mid;
+    if (averageHits(weaponId, { ...plain, at: mid }, met) <= hits) hi = mid;
     else lo = mid;
   }
   averageMemo.set(key, hi);

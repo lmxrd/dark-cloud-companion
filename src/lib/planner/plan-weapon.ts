@@ -66,6 +66,12 @@ export interface PlanWeaponOptions {
    */
   floor?: number;
   /**
+   * The route schedule (`BuildOptions.schedule`): the weapon held at the end of each chapter but
+   * the last is the first on the route good enough for the next chapter's enemies, reached with its
+   * Attack goal even where the chapter must grind for it (default off).
+   */
+  schedule?: boolean;
+  /**
    * The first chapter an ability's coin may be bought in, from 2 to 8. Default: the planner
    * decides, between coins as soon as they are sold and from chapter 4 (`LATE_COINS`).
    */
@@ -197,6 +203,7 @@ export interface ResolvedOptions {
   endStats: Stats;
   endDurability: number;
   floor: number;
+  schedule?: boolean;
   coinsFrom?: number;
   variant: Variant;
   wayUp?: boolean;
@@ -328,6 +335,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     endStats,
     endDurability,
     floor,
+    ...(o.schedule ? { schedule: true } : {}),
     ...(coinsFrom !== undefined ? { coinsFrom } : {}),
     variant,
     ...(o.wayUp ? { wayUp: true } : {}),
@@ -376,6 +384,7 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     endStats: r.endStats,
     endDurability: r.endDurability,
     ...(r.floor ? { floor: r.floor } : {}),
+    ...(r.schedule ? { schedule: true } : {}),
     ...(r.coinsFrom !== undefined ? { coinsFrom: r.coinsFrom } : {}),
     ...(r.startGilda ? { startGilda: r.startGilda } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, total) } : {}),

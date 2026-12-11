@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/sources";
+import { buildPlan } from "./build";
 import { longestChain, PlanOptionsError, planWeapon, resolveOptions } from "./plan-weapon";
 
 const GZ = [
@@ -126,10 +127,22 @@ describe("planWeapon", () => {
     expect(r.finished).toBe(5);
     expect(r.steps.every((s) => s.chapter === 5)).toBe(true);
     expect([...r.state.abilities].sort()).toEqual(expect.arrayContaining([...abilities].sort()));
-    // Cheaper than the same plan made chapter by chapter.
-    const abs = (x: typeof r) => x.spent.reduce((n, s) => n + s.abs, 0);
-    expect(abs(r)).toBeLessThan(abs(await planWeapon(opts)));
-  }, 120_000);
+    // Cheaper than the same plan made chapter by chapter, each the best of the small solve's
+    // variants (with one, the planner's default, either can be the cheaper: the variant suits
+    // one way more than the other).
+    const best = (wayUp: boolean) =>
+      buildPlan({
+        route: opts.route,
+        wanted: opts.abilities,
+        spBonus: 1,
+        finishBy: opts.toChapter,
+        endStats: opts.endStats,
+        endDurability: 0,
+        runs: 12,
+        ...(wayUp ? { wayUp } : {}),
+      }).then((x) => x.spent.reduce((n, s) => n + s.abs, 0));
+    expect(await best(true)).toBeLessThan(await best(false));
+  }, 600_000);
 
   test("keeps the weapons on the way to the highest level asked, +6 by default", async () => {
     expect(resolveOptions({ target: "grade-zero" }).maxLevel).toBe(6);
