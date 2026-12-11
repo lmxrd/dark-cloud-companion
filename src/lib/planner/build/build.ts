@@ -110,7 +110,7 @@ const LEVEL_CAP = 4;
 const EARLY_ROOM = 0.5;
 /*
  * With a floor or a schedule, the held weapon also leaves a chapter with the Attack at which the
- * median enemy of the next chapter's first floor takes at most `COMBOS` (three) of its full combos
+ * median enemy of the next chapter's first floor takes at most `GOAL_COMBOS` (four) of its full combos
  * (`attackGoal` in `schedule.ts`: the game's damage formula, no element stats), up to the
  * weapon's own maximum. Without a schedule, a weapon whose maximum falls short of it builds up into
  * the next one; with one (the Balanced plans'), the chapter's milestone says which weapon. Measured
@@ -508,6 +508,18 @@ async function buildWith(
   );
 
   const marks = opts.schedule ? milestones(route, startAt, startChapter, finishBy) : [];
+  // With the abilities placed first (Balanced's setup), a plan within one chapter (a start in the
+  // chapter it is finished by: Island King from Sword of Zeus in chapter 7) takes them in the solve
+  // and pays for the last weapon's SP, as the setup before did: placed first and with free SP, the
+  // abilities landed on the last weapon, which then levelled for their SP (55,064 ABS against
+  // under 50,000; in the solve with free SP, 50,448). Gilda max's own setup is left as it is.
+  const oneChapter = !opts.solveAbilities && startChapter >= finishBy;
+  // Abilities chosen in the solve with the stat work, by the setup, in a plan within one chapter,
+  // or when the schedule holds the last weapon before the last chapter (Flamingo's, from chapter 4
+  // of 5): placed first, they all land on it, which must then level for their SP, where the solve
+  // puts them on the weapon before its build-up (Flamingo 33,728 ABS against 22,416).
+  const solveAbilities =
+    !!opts.solveAbilities || oneChapter || marks.some((m) => m === route.length - 1);
 
   for (let c = startChapter; c <= finishBy && finished === undefined; c++) {
     const grinding = grind && c === finishBy;
@@ -982,7 +994,7 @@ async function buildWith(
         ]),
       ) as Stats;
       // The abilities due and the spheres and coins that can bring them now.
-      const dueNow = opts.solveAbilities
+      const dueNow = solveAbilities
         ? abilitiesDue()
             .map((a) => ({ a, picks: abilityPicks(a) }))
             .filter((d) => d.picks.length)
@@ -1024,7 +1036,7 @@ async function buildWith(
       // SP is charged as the greedy prices it (what later levels would cost), but on the last
       // weapon with `lastSpFree`: no later weapon needs it, and the levels' ABS is in the solve.
       const sp =
-        opts.lastSpFree && at === last
+        opts.lastSpFree && at === last && c >= finishBy && !oneChapter
           ? 0
           : spPrice() * (spScarce() || routeScarce() ? SCARCE_SP : 1);
       const big = 1e5;
@@ -1188,7 +1200,7 @@ async function buildWith(
       if (!solving && tryBuildUp()) continue;
       // Abilities first, levelling for their SP where needed.
       let placed = false;
-      for (const a of opts.solveAbilities ? [] : abilitiesDue()) {
+      for (const a of solveAbilities ? [] : abilitiesDue()) {
         const p = abilityPick(a);
         // An ability waits while its SP is needed for the next build-up.
         gainsOf.clear();

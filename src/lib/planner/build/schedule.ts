@@ -1,6 +1,6 @@
 // The route schedule (`BuildOptions.schedule`; design in .local/planner/route-schedule.md): which
 // weapon on the route a plan holds at the end of each chapter, set before the plan is built. The
-// weapon held must be good enough for the next chapter's enemies (`attackGoal`: three of its full
+// weapon held must be good enough for the next chapter's enemies (`attackGoal`: four of its full
 // combos for the median enemy of its first floor, Attack alone); the builder works toward it, grinding in that chapter when the
 // story's pay falls short, and spreads the rest of the work by each chapter's pay as before.
 import { firstFloorGoal } from "@/lib/weapons/goals";
@@ -9,7 +9,7 @@ import { getWeapon } from "../inputs/sources";
 
 /**
  * The Attack `chapter` calls for from a weapon of `weaponId`'s kind and combo: its first floor's
- * middle enemy (the median) within three full combos (asked for 2026-12-11: a weapon is strong enough
+ * middle enemy (the median) within four full combos (`GOAL_COMBOS`; three until 2026-12-11; asked for 2026-12-11: a weapon is strong enough
  * for a chapter when it manages its first floor; it grows through the chapter). Read from the table
  * the game-data export works out (`goals.ts`), so that the planner does not load the bestiary.
  */

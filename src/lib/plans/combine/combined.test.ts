@@ -251,7 +251,8 @@ describe("a combined plan", () => {
 
   test("a coin that can't be paid yet doesn't hold its weapon up", () => {
     // Coins added to the start of a plan: 1,500 gilda each, mostly in chapter 2, where the story
-    // has paid 3,024 (3,931 with 30% grinding) and the plan has its own side weapons to pay for.
+    // has paid 3,024 and the plan has its own side weapons to pay for. Fitted with no grinding:
+    // with 30%, 3,931, the Balanced plans of 2026-12-11 pay for their coins where they are.
     const coin = (name: string) => ({ kind: "item" as const, name, count: 1 });
     const sets = [
       [coin("Dark Coin"), coin("Indestructible Coin")],
@@ -275,7 +276,7 @@ describe("a combined plan", () => {
     };
     /** The chapter each step of the one plan combined lands in, and the plan as placed. */
     const alone = (g: Guide) => {
-      const c = combinePlans([g], { buffer: 0.3 });
+      const c = combinePlans([g], { buffer: 0 });
       const chapterOf = (id: string) =>
         c.chapters.find((ch) => ch.steps.some((s) => s.step.id === id))!.chapter;
       return { guide: c.plans[0].guide, chapterOf };

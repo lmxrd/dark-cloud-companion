@@ -13,7 +13,7 @@ import {
   hitsToKill,
   medianHits,
 } from "./damage";
-import { COMBOS, comboHits, firstFloorGoal } from "./goals";
+import { GOAL_COMBOS, comboHits, firstFloorGoal } from "./goals";
 
 const enemy = (id: string) => (enemiesJson as unknown as Enemies).enemies.find((e) => e.id === id)!;
 // A Drill Wrench at its maximum, as in the worked examples.
@@ -85,7 +85,7 @@ describe("the first floor of a chapter", () => {
     for (const w of weapons.weapons)
       for (const c of [2, 3, 4, 5, 6, 7, 8])
         expect(firstFloorGoal(w.id, c), `${w.id} in chapter ${c}`).toBe(
-          attackForFirstFloor(w.id, c, COMBOS * comboHits(w.id)),
+          attackForFirstFloor(w.id, c, GOAL_COMBOS * comboHits(w.id)),
         );
   });
 });

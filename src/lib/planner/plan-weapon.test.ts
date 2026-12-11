@@ -80,14 +80,13 @@ describe("planWeapon's options", () => {
   });
 
   test("a later start keeps the strongest start weapon within the allowance of the least ABS", async () => {
-    // Grade Zero from chapter 5: Poison Wrench meets the chapter's first floor as bought, Smash
-    // Wrench (the cheapest start, about 2.5% less ABS) only half way.
-    expect(startStrength("poison-wrench", 5)).toBe(1);
-    expect(startStrength("smash-wrench", 5)).toBeLessThan(1);
-    const r = await planWeapon({ target: "grade-zero", fromChapter: 5 });
+    // Last Resort from chapter 6: Wild Cat has 59% of the Attack the chapter's first floor calls
+    // for as bought, Star Breaker (the cheapest start, about 4% less ABS) 35%.
+    expect(startStrength("wild-cat", 6)).toBeGreaterThan(startStrength("star-breaker", 6));
+    const r = await planWeapon({ target: "last-resort", fromChapter: 6 });
     expect(r.errors).toEqual([]);
     expect(r.options.chooseStart).toBe(true);
-    expect(r.options.route[0]).toBe("poison-wrench");
+    expect(r.options.route[0]).toBe("wild-cat");
   }, 300_000);
 
   test("a later start with no weapon chooses it: the longest chain from each weapon to be had", () => {

@@ -4,9 +4,9 @@
 // equal.
 import { attackGoals } from "@/lib/gamedata/attack-goals";
 import { weapons } from "@/lib/gamedata/planner";
-import { COMBOS, comboHitsOf, damageKind } from "./hits";
+import { GOAL_COMBOS, comboHitsOf, damageKind } from "./hits";
 
-export { COMBOS } from "./hits";
+export { COMBOS, GOAL_COMBOS } from "./hits";
 
 const byId = new Map(weapons.weapons.map((w) => [w.id, w]));
 
@@ -16,10 +16,10 @@ export const comboHits = (weaponId: string): number =>
 
 /**
  * The least Attack at which the middle enemy (the median) of the first floor of `chapter` takes at
- * most `COMBOS` of the full combos of a weapon of `weaponId`'s kind and combo, with no element or
+ * most `GOAL_COMBOS` of the full combos of a weapon of `weaponId`'s kind and combo, with no element or
  * monster stats; 0 for a chapter with no floor.
  */
 export function firstFloorGoal(weaponId: string, chapter: number): number {
   const w = byId.get(weaponId) as { type?: string; subType?: string } | undefined;
-  return attackGoals[chapter]?.[damageKind(w ?? {})]?.[COMBOS * comboHits(weaponId)] ?? 0;
+  return attackGoals[chapter]?.[damageKind(w ?? {})]?.[GOAL_COMBOS * comboHits(weaponId)] ?? 0;
 }

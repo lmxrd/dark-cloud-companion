@@ -97,8 +97,8 @@ export const BALANCED_FLOOR = 1 / 3;
  */
 export const SOLVE_SETUP: SolveSetup = {
   abilitiesFirst: false,
-  solveAbilities: true,
-  lastSpFree: false,
+  solveAbilities: false,
+  lastSpFree: true,
   oneSphereLast: false,
 };
 

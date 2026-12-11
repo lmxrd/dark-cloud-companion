@@ -66,14 +66,32 @@ hand, as JungleJim's, has a variant of its own in the app but no rules: the plan
 The builder is deterministic: each step's solve has a work limit (`SOLVE_LIMIT`) and a fixed seed,
 not a time limit, so the same options always give the same plan. It makes a plan once, the one
 way the variant's rules give, not the best of several (asked for in December 2026): with the
-variant's setup of the step solve (`SolveSetup`; both variants: the abilities placed in the solve,
-every sphere it picks filled at once) and coins as soon as sold, a first pass with the usual
+variant's setup of the step solve (`SolveSetup`: in Balanced plans, `SOLVE_SETUP`, the abilities due
+placed before the solve and SP on the last weapon free in the chapter it is finished in; Gilda max's
+its own, `GILDA_MAX_SOLVE`) and coins as soon as sold, a first pass with the usual
 levelling and then the plan with its levels looked ahead (`runsPerPlan` counts the passes). The
 best of several setups and late coins (`runs`, removed 2026-12-11) was never best everywhere,
 measured 2026-12-11: filling one sphere at a time on the last weapon won for most of the ten
 Balanced plans but made Island King from a Sword of Zeus in chapter 7 cost 300,464 ABS against
 49,296. One run costs the Balanced plans about 6% more ABS than the best of 48; a built-in plan
 takes 5–15 s.
+
+**Balanced plans' setup** (2026-12-11). Of the sixteen setups, one run each, the abilities placed
+first with SP on the last weapon free (`0010`) cost the least: 518,666 ABS for the eleven Balanced
+plans against 530,937 with the abilities in the solve (`0100`, the setup before), 29% of the sets
+fitting at 30% grinding against 27%, but Flamingo 50% dearer: holding its last weapon from chapter
+4 of 5, every ability landed on it, which then levelled for their SP. Two rules fix that: the
+abilities are chosen in the solve when the schedule holds the last weapon before the last chapter,
+and the last weapon's SP is free only in the chapter it is finished by (neither alone gave
+Flamingo back its 22,416). With both, 507,354 ABS, effort 433 against 449, 31% of the sets fitting
+at 30% (sets of five 26% against 16%), every chapter end as strong; late starts (five weapons from
+chapters 3 to 7) 9.3% cheaper, the dearest Island King from chapter 3, 8% more. A plan within one chapter (a start in the chapter it is finished by) keeps the setup
+before, abilities in the solve and the last weapon's SP charged: Island King from Sword of Zeus in
+chapter 7 cost 55,064 ABS otherwise, against under 50,000. Late starts choose their weapon as
+before, but the cheapest start got cheaper: Grade Zero from chapter 5 now starts on Battle Wrench
+(27,560 ABS) rather than Poison Wrench (32,552, outside `START_ALLOWANCE`), as it is bought far too
+weak for chapter 5's first floor; Last Resort from chapter 6 still keeps Wild Cat over the cheapest,
+Star Breaker.
 
 **Search over the setups, tried and dropped** (2026-12-11; one run kept, as asked): rollouts chose
 the step solve's setup chapter by chapter by finishing the plan each of the sixteen ways (about ninety
@@ -106,8 +124,16 @@ no more ABS), so that a plan fitted on its own is the plan as made.
 - **A floor for the weapon held** (`floor`; `BALANCED_FLOOR`, a third, in Balanced plans): its
   least stats at the end of each chapter but the last, as a share of its own maximum. Its Attack is
   also at least what the next chapter calls for, up to the weapon's own maximum: the Attack at
-  which the median enemy of its first floor takes at most three of its full combos (`attackGoal` in
-  `schedule.ts`, `medianHits`; elements left out). The first floor, not the whole chapter, and the
+  which the median enemy of its first floor takes at most four of its full combos (`GOAL_COMBOS`;
+  three until 2026-12-11, `attackGoal` in `schedule.ts`, `medianHits`; elements left out). Four
+  combos lowered the goals by about 8% (chapter 4's first floor from 41 to 38 for a sword), not a
+  quarter: enemies' defence takes a share of each hit. The plans came out 0.2% cheaper, as strong
+  at every chapter end measured at three combos. It was asked for to make chapter 3 lighter (the
+  plans spent 71% of its ABS pay on average, 15% from chapter 5), which it did not: that is the
+  floor below, every stat of a weapon just built up into raised to a third of its maximum in a
+  chapter that pays 8,582 ABS. Without the floor, chapter 3 took 53% and chapter 2 42% (93% with
+  it), but the work moved to chapters 5 to 7 and 29% of the sets fitted against 31% (68% of the sets
+  of four against 87%); with a sixth, 26%. The first floor, not the whole chapter, and the
   median, not the average (both asked for 2026-12-11): a weapon is good enough for a chapter when it
   manages the chapter's start, and it grows through the chapter; a few tough enemies don't set the
   goal. Against the average: the same plans but Supernova's, 2,600 ABS cheaper, and 31% of the sets
@@ -308,7 +334,7 @@ hits, which those enemies dominate. The formula leaves out what changes from swi
 combo's own multipliers, charging, a gun's distance) and the abilities, so it compares weapons at a
 point of the story, not exact hits.
 
-The planner's Attack goal (the median enemy of the next chapter's first floor within three combos)
+The planner's Attack goal (the median enemy of the next chapter's first floor within four combos)
 uses the same formula, worked out once for each chapter, damage kind and combo length when the game
 data is exported (`firstFloorGoals` in `src/lib/weapons/hits.ts`, written to `attackGoals.json`,
 read by `src/lib/weapons/goals.ts`): the planner runs in the browser, and the table is 2.6 KB where

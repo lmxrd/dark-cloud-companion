@@ -12,6 +12,12 @@ export const BONUS_PER_POINT = 2 / 255;
 export const MOST_HITS = 99;
 /** Full combos an enemy should take at most: more is a slog (the measure of a weapon's strength). */
 export const COMBOS = 3;
+/**
+ * Full combos the planner's Attack goal allows the median enemy of the next chapter's first floor
+ * (`firstFloorGoal`): one more than the measure's, so that a chapter that pays little ABS (chapter
+ * 3, whose next floor calls for twice the Attack) need not spend most of it (asked 2026-12-11).
+ */
+export const GOAL_COMBOS = 4;
 
 type Effectiveness = Extract<keyof Enemy, `effectiveness${string}`>;
 /** The enemy effectiveness that applies to a weapon's attack; "plain" for a weapon with none (100%). */
@@ -152,7 +158,7 @@ export function firstFloorIn(
 
 /**
  * The Attack each chapter's first floor calls for, by chapter, damage kind and the hits allowed
- * (`COMBOS` full combos of each combo length `comboLengths`): its middle enemy (the median) within
+ * (`COMBOS` and `GOAL_COMBOS` full combos of each combo length `comboLengths`): its middle enemy (the median) within
  * that many plain hits, Attack alone. Chapters with no floor are left out (a goal of 0).
  */
 export type AttackGoals = Record<string, Partial<Record<DamageKind, Record<string, number>>>>;
@@ -171,10 +177,12 @@ export function firstFloorGoals(
       DAMAGE_KINDS.map((kind) => [
         kind,
         Object.fromEntries(
-          comboLengths.map((n) => [
-            COMBOS * n,
-            leastKindAttack(kind, met, COMBOS * n, medianKindHits),
-          ]),
+          comboLengths.flatMap((n) =>
+            [COMBOS * n, GOAL_COMBOS * n].map((hits) => [
+              hits,
+              leastKindAttack(kind, met, hits, medianKindHits),
+            ]),
+          ),
         ),
       ]),
     );
