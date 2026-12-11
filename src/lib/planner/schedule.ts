@@ -3,17 +3,17 @@
 // weapon held must be good enough for the next chapter's enemies (`attackGoal`: three of its full
 // combos for the median enemy of its first floor, Attack alone); the builder works toward it, grinding in that chapter when the
 // story's pay falls short, and spreads the rest of the work by each chapter's pay as before.
-import { attackForFirstFloor, COMBOS, comboHits } from "@/lib/weapons/damage";
+import { firstFloorGoal } from "@/lib/weapons/goals";
 import { killChapter } from "./dates";
 import { getWeapon } from "./sources";
 
 /**
  * The Attack `chapter` calls for from a weapon of `weaponId`'s kind and combo: its first floor's
  * middle enemy (the median) within three full combos (asked for 2026-12-11: a weapon is strong enough
- * for a chapter when it manages its first floor; it grows through the chapter).
+ * for a chapter when it manages its first floor; it grows through the chapter). Read from the table
+ * the game-data export works out (`goals.ts`), so that the planner does not load the bestiary.
  */
-export const attackGoal = (weaponId: string, chapter: number) =>
-  attackForFirstFloor(weaponId, chapter, COMBOS * comboHits(weaponId));
+export const attackGoal = (weaponId: string, chapter: number) => firstFloorGoal(weaponId, chapter);
 
 /** A route weapon can be had in `chapter`: every build-up up to it has its kills by then. */
 const reachable = (route: readonly string[], from: number, i: number, chapter: number) =>

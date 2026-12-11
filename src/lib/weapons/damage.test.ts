@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import enemiesJson from "@/gamedata/enemies.json";
 import type { Enemies } from "@/lib/gamedata/types";
+import { weapons } from "@/lib/gamedata/weapons";
 import {
   attackForFirstFloor,
   attackForHits,
@@ -12,6 +13,7 @@ import {
   hitsToKill,
   medianHits,
 } from "./damage";
+import { COMBOS, comboHits, firstFloorGoal } from "./goals";
 
 const enemy = (id: string) => (enemiesJson as unknown as Enemies).enemies.find((e) => e.id === id)!;
 // A Drill Wrench at its maximum, as in the worked examples.
@@ -77,5 +79,13 @@ describe("the first floor of a chapter", () => {
       expect(floor).toBeLessThanOrEqual(attackForHits("battle-wrench", c, 12));
       expect(attackForFirstFloor("battle-wrench", c, 6)).toBeGreaterThanOrEqual(floor);
     }
+  });
+
+  it("gives the planner the goals the bestiary does, from the exported table", () => {
+    for (const w of weapons.weapons)
+      for (const c of [2, 3, 4, 5, 6, 7, 8])
+        expect(firstFloorGoal(w.id, c), `${w.id} in chapter ${c}`).toBe(
+          attackForFirstFloor(w.id, c, COMBOS * comboHits(w.id)),
+        );
   });
 });

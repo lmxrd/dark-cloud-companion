@@ -9,58 +9,37 @@ import enemiesJson from "@/gamedata/enemies.json";
 import { core } from "@/lib/gamedata";
 import type { Enemies, Enemy } from "@/lib/gamedata/types";
 import { weapons } from "@/lib/gamedata/weapons";
-import type { StatKey, Stats } from "@/lib/schemas";
+import type { Stats } from "@/lib/schemas";
+import {
+  averageKindHits,
+  COMBOS,
+  damageKind,
+  firstFloorIn,
+  floorEnemiesIn,
+  kindDamage,
+  leastKindAttack,
+  medianKindHits,
+  type DamageKind,
+} from "./hits";
+import { comboHits } from "./goals";
+
+// The formula itself is in `hits.ts`, on plain data; this module applies it to the bestiary. The
+// planner reads its Attack goal from the table the export works out (`goals.ts`), not from here.
+export { BONUS_PER_POINT, COMBOS, MOST_HITS } from "./hits";
+export { comboHits } from "./goals";
 
 const enemies = (enemiesJson as unknown as Enemies).enemies;
 
-/** Each point of an element or monster stat adds this share of damage, times the enemy's weakness. */
-export const BONUS_PER_POINT = 2 / 255;
-/** Hits counted at most against one enemy: a weapon that barely scratches it. */
-export const MOST_HITS = 99;
-
-type Effectiveness = Extract<keyof Enemy, `effectiveness${string}`>;
-
-const STAT_EFFECTIVENESS: Record<Exclude<StatKey, "at">, Effectiveness> = {
-  fl: "effectivenessFlame",
-  ch: "effectivenessChill",
-  li: "effectivenessLightning",
-  cy: "effectivenessCyclone",
-  sm: "effectivenessSmash",
-  ex: "effectivenessExorcism",
-  be: "effectivenessBeast",
-  sc: "effectivenessScale",
-};
-
-/** The enemy effectiveness that applies to a weapon's attack, by its kind. */
-function kindEffectiveness(weaponId: string): Effectiveness | undefined {
-  const w = weapons.weapons.find((x) => x.id === weaponId);
-  if (!w) return undefined;
-  if (w.type === "wrench") return "effectivenessWrench";
-  if (w.type === "sword") return "effectivenessSword";
-  if (w.type === "armband") return "effectivenessMagic";
-  if (w.type === "gun") {
-    const sub = (w as { subType?: string }).subType;
-    return sub === "beam"
-      ? "effectivenessBeam"
-      : sub === "grenade"
-        ? "effectivenessGrenade"
-        : "effectivenessGun";
-  }
-  return undefined;
+/** The damage kind of `weaponId` (its type and sub-type). */
+function kindOf(weaponId: string): DamageKind {
+  return damageKind(
+    (weapons.weapons.find((x) => x.id === weaponId) as { type?: string; subType?: string }) ?? {},
+  );
 }
 
 /** The damage of one plain hit of `weaponId` with `stats` on `enemy`. */
 export function hitDamage(weaponId: string, stats: Stats, enemy: Enemy): number {
-  const kind = kindEffectiveness(weaponId);
-  const weaponPct = kind ? Number(enemy[kind] ?? 100) : 100;
-  const base = Math.ceil(Math.max(0, stats.at - Number(enemy.defense ?? 0)) * (weaponPct / 100));
-  let bonus = 1;
-  for (const [k, field] of Object.entries(STAT_EFFECTIVENESS) as [
-    Exclude<StatKey, "at">,
-    Effectiveness,
-  ][])
-    bonus += stats[k] * BONUS_PER_POINT * ((Number(enemy[field] ?? 100) - 100) / 100);
-  return Math.max(0, base * bonus);
+  return kindDamage(kindOf(weaponId), stats, enemy);
 }
 
 const chapterOfSection = new Map(core.sections.map((s) => [s.id, s.chapterNumber]));
@@ -91,37 +70,17 @@ export function hitsToKill(weaponId: string, stats: Stats, chapter: number): num
 
 /** The first floor of `chapter`'s dungeons with enemies on it (its section id); none: undefined. */
 export function firstFloor(chapter: number): string | undefined {
-  return core.sections.find((s) => s.chapterNumber === chapter && floorEnemies(s.id).length)?.id;
+  return firstFloorIn(core.sections, enemies, chapter);
 }
 
 /** The enemies of one floor (a dungeon section), each with how many of it there are. */
 export function floorEnemies(sectionId: string): { enemy: Enemy; count: number }[] {
-  const out: { enemy: Enemy; count: number }[] = [];
-  for (const enemy of enemies) {
-    if (enemy.type === "boss" || enemy.type === "sub-boss") continue;
-    const count = enemy.sections
-      .filter((s) => s.sectionId === sectionId)
-      .reduce((n, s) => n + s.count, 0);
-    if (count) out.push({ enemy, count });
-  }
-  return out;
+  return floorEnemiesIn(enemies, sectionId);
 }
 
 /** How many plain hits the enemies `met` take on average (at most `MOST_HITS` an enemy). */
-function averageHits(
-  weaponId: string,
-  stats: Stats,
-  met: { enemy: Enemy; count: number }[],
-): number {
-  let hits = 0;
-  let n = 0;
-  for (const { enemy, count } of met) {
-    const dmg = hitDamage(weaponId, stats, enemy);
-    const h = dmg > 0 ? Math.min(MOST_HITS, Math.ceil(Number(enemy.hp ?? 0) / dmg)) : MOST_HITS;
-    hits += h * count;
-    n += count;
-  }
-  return n ? hits / n : 0;
+function averageHits(weaponId: string, stats: Stats, met: { enemy: Enemy; count: number }[]) {
+  return averageKindHits(kindOf(weaponId), stats, met);
 }
 
 /**
@@ -133,29 +92,7 @@ export function medianHits(
   stats: Stats,
   met: { enemy: Enemy; count: number }[],
 ): number {
-  const each = met
-    .map(({ enemy, count }) => {
-      const dmg = hitDamage(weaponId, stats, enemy);
-      const h = dmg > 0 ? Math.min(MOST_HITS, Math.ceil(Number(enemy.hp ?? 0) / dmg)) : MOST_HITS;
-      return { h, count };
-    })
-    .sort((a, b) => a.h - b.h);
-  const n = each.reduce((m, x) => m + x.count, 0);
-  let seen = 0;
-  for (const { h, count } of each) {
-    seen += count;
-    if (seen * 2 >= n) return h;
-  }
-  return 0;
-}
-
-/** Full combos an enemy should take at most: more is a slog (the measure of a weapon's strength). */
-export const COMBOS = 3;
-
-/** Hits in a weapon's full combo (its `combo`, e.g. "5F"); 5 for guns and armbands, which have none. */
-export function comboHits(weaponId: string): number {
-  const w = weapons.weapons.find((x) => x.id === weaponId) as { combo?: string } | undefined;
-  return Number.parseInt(w?.combo ?? "", 10) || 5;
+  return medianKindHits(kindOf(weaponId), stats, met);
 }
 
 /**
@@ -196,7 +133,7 @@ export function attackForHits(weaponId: string, chapter: number, hits: number): 
  */
 export function attackForFirstFloor(weaponId: string, chapter: number, hits: number): number {
   const floor = firstFloor(chapter);
-  return floor ? leastAttack(weaponId, floor, floorEnemies(floor), hits, medianHits) : 0;
+  return floor ? leastAttack(weaponId, floor, floorEnemies(floor), hits, "median") : 0;
 }
 
 function leastAttack(
@@ -204,20 +141,13 @@ function leastAttack(
   where: string,
   met: { enemy: Enemy; count: number }[],
   hits: number,
-  of: typeof averageHits = averageHits,
+  of: "average" | "median" = "average",
 ): number {
-  const key = `${kindEffectiveness(weaponId)}:${where}:${hits}:${of === medianHits ? "median" : "average"}`;
+  const kind = kindOf(weaponId);
+  const key = `${kind}:${where}:${hits}:${of}`;
   const known = averageMemo.get(key);
   if (known !== undefined) return known;
-  const plain = { at: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
-  let lo = 0;
-  let hi = 999;
-  if (of(weaponId, { ...plain, at: hi }, met) > hits) lo = hi;
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if (of(weaponId, { ...plain, at: mid }, met) <= hits) hi = mid;
-    else lo = mid;
-  }
-  averageMemo.set(key, hi);
-  return hi;
+  const at = leastKindAttack(kind, met, hits, of === "median" ? medianKindHits : averageKindHits);
+  averageMemo.set(key, at);
+  return at;
 }

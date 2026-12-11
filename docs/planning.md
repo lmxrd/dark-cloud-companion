@@ -251,6 +251,12 @@ hits, which those enemies dominate. The formula leaves out what changes from swi
 combo's own multipliers, charging, a gun's distance) and the abilities, so it compares weapons at a
 point of the story, not exact hits.
 
+The planner's Attack goal (the median enemy of the next chapter's first floor within three combos)
+uses the same formula, worked out once for each chapter, damage kind and combo length when the game
+data is exported (`firstFloorGoals` in `src/lib/weapons/hits.ts`, written to `attackGoals.json`,
+read by `src/lib/weapons/goals.ts`): the planner runs in the browser, and the table is 2.6 KB where
+the bestiary is 225 KB. `damage.test.ts` checks the table against the bestiary for every weapon.
+
 What Balanced plans are for comes first in judging them: a fun playthrough, any set of them
 followed together (Combine plans), every weapon maxed by the end of chapter 7. In order: finished
 by chapter 7; combinable; the held weapon decent in every chapter, with its abilities early; little

@@ -27,6 +27,7 @@ import type {
   Sources,
   Weapons,
 } from "../../src/lib/gamedata/types.ts";
+import { comboHitsOf, firstFloorGoals } from "../../src/lib/weapons/hits.ts";
 
 /** Columns stored as 0/1 that the app reads as booleans. */
 const BOOLEANS = new Set([
@@ -640,6 +641,13 @@ export function buildGameData(db: DatabaseSync) {
     })) as never,
   };
 
+  // The Attack each chapter's first floor calls for (the planner's goal), worked out here so that
+  // the planner, which runs in the browser, needs this small table rather than the bestiary.
+  const comboLengths = [
+    ...new Set(weapons.weapons.map((w) => comboHitsOf((w as { combo?: string }).combo))),
+  ].sort((x, y) => x - y);
+  const attackGoals = firstFloorGoals(core.sections, enemies.enemies, comboLengths);
+
   return {
     names,
     core,
@@ -648,6 +656,7 @@ export function buildGameData(db: DatabaseSync) {
     weapons,
     items,
     enemies,
+    attackGoals,
     shops,
     ridepod,
     georama,
