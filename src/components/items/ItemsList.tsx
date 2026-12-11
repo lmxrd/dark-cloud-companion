@@ -35,8 +35,8 @@ const inTab = (r: ItemRow, tab: ItemTab) =>
  * Every item: what it does and how to get it. Tabs by kind; Synth adds the "gives" stat filter.
  * Sorted by the chapter it can first be had, lowest first.
  */
-/** What a synth item can give: the stats, and Durability after Attack. */
-const GIVES = STAT_KEYS.flatMap((k) => (k === "at" ? [k, "du" as const] : [k]));
+/** What a synth item can give: the stats, Durability after Attack. */
+const GIVES = STAT_KEYS;
 type Gives = (typeof GIVES)[number];
 
 export function ItemsList({ rows }: { rows: ItemRow[] }) {
@@ -170,9 +170,9 @@ export function ItemsList({ rows }: { rows: ItemRow[] }) {
   );
 }
 
-function ItemListRow({ row: r, gives }: { row: ItemRow; gives?: StatKey | "du" }) {
+function ItemListRow({ row: r, gives }: { row: ItemRow; gives?: StatKey }) {
   const t = useTranslations();
-  const gains = (Object.entries(r.gains) as [StatKey | "du", number][]).sort(([a], [b]) =>
+  const gains = (Object.entries(r.gains) as [StatKey, number][]).sort(([a], [b]) =>
     a === gives ? -1 : b === gives ? 1 : 0,
   );
   const extra = gains.length > 3 ? gains.length - 3 : 0;

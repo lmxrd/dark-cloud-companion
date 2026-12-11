@@ -72,7 +72,6 @@ function retarget(inputs: PlannerInputs, id: string): PlannerInputs {
     ...inputs,
     targetId: id,
     endStats: { ...w.maxStats },
-    endDu: w.maxDu,
     customStart: keepStart,
     maxChapter: defaultChapter(id),
   };
@@ -100,12 +99,11 @@ export function GeneratorSection() {
   const initialTarget = linked ?? saved0?.targetId ?? defaultTargetOf("wrench");
   const [typeTab, setTypeTab] = useState<WeaponType>(() => getWeapon(initialTarget).type);
   const [targetId, setTargetId] = useState(initialTarget);
-  // Target specs default to the weapon's max stats (all-zero inputs come from older remembered data).
+  // Target specs, durability included, default to the weapon's max stats (all-zero inputs come
+  // from older remembered data).
   const [endStats, setEndStats] = useState<Stats>(() =>
     saved0 && !isZero(saved0.endStats) ? saved0.endStats : { ...getWeapon(initialTarget).maxStats },
   );
-  // Saved inputs leave durability out when it is 0; with none saved, it starts at the maximum (Max).
-  const [endDu, setEndDu] = useState(saved0 ? (saved0.endDu ?? 0) : getWeapon(initialTarget).maxDu);
   const [abilities, setAbilities] = useState<AbilityId[]>(saved0?.abilities ?? []);
   const [fromChapter, setFromChapter] = useState(saved0?.fromChapter ?? 1);
   // Following the story (Balanced) or Gilda max, each with its own item sets unless others are
@@ -163,7 +161,6 @@ export function GeneratorSection() {
       ...(sameSets(itemSets, defaultItems(variant)) ? {} : { itemSets }),
       customStart,
       endStats,
-      ...(endDu ? { endDu } : {}),
       start: startPart,
     });
   }, [
@@ -176,7 +173,6 @@ export function GeneratorSection() {
     itemSets,
     customStart,
     endStats,
-    endDu,
     start,
     support,
   ]);
@@ -214,7 +210,6 @@ export function GeneratorSection() {
   const selectTarget = (id: string) => {
     setTargetId(id);
     setEndStats({ ...getWeapon(id).maxStats });
-    setEndDu(getWeapon(id).maxDu);
     if (!ancestorsOf(id).has(start.weaponId)) setStart(freshState(getWeapon(defaultStart(id))));
     setMaxChapter(defaultChapter(id));
     setResult(null);
@@ -278,7 +273,6 @@ export function GeneratorSection() {
         : {}),
       abilities,
       endStats,
-      endDurability: endDu,
       spBonus,
       // The variant's rules, as the built-in plans: Gilda max in chapter 8, every route tried;
       // Balanced following the story.
@@ -377,13 +371,7 @@ export function GeneratorSection() {
             </span>
           </Label>
           <div className="grid gap-x-8 gap-y-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            <TargetSpecs
-              weaponId={targetId}
-              stats={endStats}
-              du={endDu}
-              onDu={setEndDu}
-              onStats={setEndStats}
-            />
+            <TargetSpecs weaponId={targetId} stats={endStats} onStats={setEndStats} />
             <div className="flex min-w-0 flex-col gap-4">
               <AbilityPicker abilities={abilities} onChange={setAbilities} />
             </div>

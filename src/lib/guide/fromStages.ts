@@ -19,7 +19,6 @@ export function stateToBuildStart(s: WeaponState, spBonus: number, acquire?: Acq
     level: s.level,
     abs: s.abs,
     stats: { ...s.stats },
-    du: s.du,
     sp: s.sp,
     abilities: [...s.abilities],
     spBonus: spBonus ? 1 : 0,

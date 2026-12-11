@@ -1,6 +1,6 @@
 // Sphere templates: weapons prepared on the side (acquired, levelled, filled with items) purely to be
 // spectrumized onto the main weapon. Generated per option set (chapter limit, SP bonus) and cached.
-import { STAT_KEYS } from "@/lib/stat-keys";
+import { DAMAGE_STAT_KEYS } from "@/lib/stat-keys";
 import type { AbilityId, Stats } from "@/lib/schemas";
 import { MIN_SPHERE_LEVEL, sphereFromWeapon, type WeaponState } from "@/lib/weapons/mechanics";
 import { itemCandidates, type ItemFilter } from "./candidates";
@@ -67,7 +67,7 @@ function fillItems(state: WeaponState, weaponId: string, items: SynthSource[], m
     let bestGain = 0;
     for (const it of pool) {
       let gain = 0;
-      for (const k of STAT_KEYS)
+      for (const k of DAMAGE_STAT_KEYS)
         gain += Math.max(0, Math.min(it.gains[k] ?? 0, w.maxStats[k] - cur[k]));
       if (gain > bestGain || (gain === bestGain && best && (it.price ?? 0) < (best.price ?? 0))) {
         best = it;
@@ -75,7 +75,8 @@ function fillItems(state: WeaponState, weaponId: string, items: SynthSource[], m
       }
     }
     if (!best || bestGain === 0) break;
-    for (const k of STAT_KEYS) cur[k] = Math.min(cur[k] + (best.gains[k] ?? 0), w.maxStats[k]);
+    for (const k of DAMAGE_STAT_KEYS)
+      cur[k] = Math.min(cur[k] + (best.gains[k] ?? 0), w.maxStats[k]);
     counts.set(best.name, (counts.get(best.name) ?? 0) + 1);
   }
   return [...counts].map(([name, count]) => ({ kind: "item" as const, name, count }));
@@ -127,14 +128,14 @@ function dominates(a: Template, b: Template) {
   if (a.shell && b.shell) {
     if (a.shell.sp < b.shell.sp) return false;
     if (a.shell.sp > b.shell.sp) strict = true;
-    for (const k of STAT_KEYS) {
+    for (const k of DAMAGE_STAT_KEYS) {
       const ra = a.shell.maxStats[k] - a.shell.stats[k];
       const rb = b.shell.maxStats[k] - b.shell.stats[k];
       if (ra < rb) return false;
       if (ra > rb) strict = true;
     }
   }
-  for (const k of STAT_KEYS) {
+  for (const k of DAMAGE_STAT_KEYS) {
     const ga = a.gains[k] ?? 0;
     const gb = b.gains[k] ?? 0;
     if (ga < gb) return false;

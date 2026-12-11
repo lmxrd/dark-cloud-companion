@@ -141,7 +141,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
           </Row>,
         ]
       : []),
-    ...(gains.length || i.synthDurability
+    ...(gains.length
       ? [
           <Row
             key="synth"
@@ -151,15 +151,10 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
           >
             <Chips>
               {gains.map((g) => (
-                <Chip key={g.key}>
+                <Chip key={g.key} tone={g.key === "du" ? "dashed" : undefined}>
                   {t(`stat.${g.key}` as const)} +{g.value}
                 </Chip>
               ))}
-              {!!i.synthDurability && (
-                <Chip tone="dashed">
-                  {t("stat.short.du")} +{i.synthDurability}
-                </Chip>
-              )}
             </Chips>
           </Row>,
         ]
@@ -210,7 +205,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
         ]}
         actions={actions}
       >
-        {(i.effects.length > 0 || gains.length > 0 || !!i.synthDurability) && (
+        {(i.effects.length > 0 || gains.length > 0) && (
           <Chips>
             {i.effects.map((e, n) => (
               <Chip key={`e${n}`} tone="good">
@@ -218,15 +213,10 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
               </Chip>
             ))}
             {gains.map((g) => (
-              <Chip key={g.key}>
+              <Chip key={g.key} tone={g.key === "du" ? "dashed" : undefined}>
                 {t(`stat.short.${g.key}` as const)} +{g.value}
               </Chip>
             ))}
-            {!!i.synthDurability && (
-              <Chip tone="dashed">
-                {t("stat.short.du")} +{i.synthDurability}
-              </Chip>
-            )}
           </Chips>
         )}
       </Hero>

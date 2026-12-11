@@ -37,14 +37,6 @@ export function StartSpecs({
           stats={state.stats}
           max={weapon.maxStats}
           onChange={(stats) => onChange({ ...state, stats })}
-          durability={
-            <NumberRow
-              label={t("planner.durability")}
-              value={state.du}
-              max={weapon.maxDu}
-              onChange={(n) => onChange({ ...state, du: n })}
-            />
-          }
           before={
             <>
               <NumberRow

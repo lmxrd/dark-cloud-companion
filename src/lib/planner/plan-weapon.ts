@@ -57,10 +57,8 @@ export interface PlanWeaponOptions {
   toChapter?: number;
   /** Abilities wanted on the target (default: the variant's, `DEFAULT_ABILITIES`). */
   abilities?: AbilityId[];
-  /** Stats wanted on the target, each at least (default: its maximum). */
+  /** Stats wanted on the target, each at least, durability included (default: its maximum). */
   endStats?: Partial<Stats>;
-  /** Durability wanted on the target, at least (default: its maximum). */
-  endDurability?: number;
   /**
    * The weapon held at the end of each chapter but the last has at least this share of its own
    * maximum stats, from 0 to 1 (default: the variant's, a third in Balanced plans).
@@ -197,7 +195,6 @@ export interface ResolvedOptions {
   toChapter: number;
   abilities: AbilityId[];
   endStats: Stats;
-  endDurability: number;
   floor: number;
   coinsFrom?: number;
   variant: Variant;
@@ -308,11 +305,6 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
       }
     : undefined;
 
-  const endDurability = o.endDurability ?? target.maxDu;
-  if (!Number.isInteger(endDurability) || endDurability < 0 || endDurability > target.maxDu)
-    throw new PlanOptionsError(
-      `endDurability must be from 0 to ${target.id}'s maximum ${target.maxDu} (got ${endDurability})`,
-    );
   const floor = o.floor ?? rules.floor;
   if (!(floor >= 0 && floor <= 1))
     throw new PlanOptionsError(`floor must be a share from 0 to 1 (got ${floor})`);
@@ -335,7 +327,6 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     toChapter,
     abilities: [...(o.abilities ?? rules.abilities)].sort(),
     endStats,
-    endDurability,
     floor,
     ...(coinsFrom !== undefined ? { coinsFrom } : {}),
     variant,
@@ -384,7 +375,6 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     spBonus: r.spBonus,
     finishBy: r.toChapter,
     endStats: r.endStats,
-    endDurability: r.endDurability,
     ...(r.floor ? { floor: r.floor } : {}),
     ...(rules.schedule ? { schedule: true } : {}),
     ...(r.coinsFrom !== undefined ? { coinsFrom: r.coinsFrom } : {}),

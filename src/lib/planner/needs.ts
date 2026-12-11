@@ -6,7 +6,7 @@
 // it can go (after the last weapon that brings its opposite), the side weapons that carry it and
 // when they can first be had, and its coin.
 import { addAbilities, buildUpRequirements, OPPOSITES } from "@/lib/weapons/mechanics";
-import { STAT_KEYS } from "@/lib/stat-keys";
+import { DAMAGE_STAT_KEYS, STAT_KEYS } from "@/lib/stat-keys";
 import type { AbilityId, Stats } from "@/lib/schemas";
 import { coinChapter, coinFor, getWeapon, weaponData } from "@/lib/planner/sources";
 import { killChapter, weaponDates, type WeaponWay } from "./dates";
@@ -57,7 +57,7 @@ interface AbilityNeeds {
 
 export interface Needs {
   route: string[];
-  /** The target: the last weapon maxed (or exactly the given stats). */
+  /** The target: the last weapon maxed (or exactly the given stats), durability included. */
   target: Stats;
   weapons: WeaponNeeds[];
   abilities: AbilityNeeds[];
@@ -66,7 +66,8 @@ export interface Needs {
 }
 
 const gildaOf = (way?: WeaponWay) => (way && way.kind !== "buildUp" ? way.gilda : 0);
-const sum = (s: Stats) => STAT_KEYS.reduce((n, k) => n + s[k], 0);
+/** Stat points: the damage stats (durability is planned apart). */
+const sum = (s: Stats) => DAMAGE_STAT_KEYS.reduce((n, k) => n + s[k], 0);
 const each = (f: (k: (typeof STAT_KEYS)[number]) => number) =>
   Object.fromEntries(STAT_KEYS.map((k) => [k, f(k)])) as Stats;
 

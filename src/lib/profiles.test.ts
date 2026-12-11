@@ -31,7 +31,7 @@ describe("planner inputs", () => {
         story: false,
         abilitySource: "spheres" as const,
         customStart: false,
-        endStats: { at: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 },
+        endStats: { at: 0, du: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 },
         endLevel: 0,
         start,
       },
@@ -63,6 +63,47 @@ describe("planner inputs", () => {
       profiles: { [p.id]: { ...withInputs, planner: { ...withInputs.planner, maxChapter: 99 } } },
     };
     expect(parseState(JSON.stringify(bad)).profiles[p.id]?.planner).toBeUndefined();
+  });
+});
+
+describe("durability saved beside the stats", () => {
+  test("planner inputs and guides saved before it was one of the stats read with it in them", () => {
+    const p = createProfile("p");
+    const nine = { at: 50, fl: 1, ch: 2, li: 3, cy: 4, sm: 5, ex: 6, be: 7, sc: 8 };
+    const oldStart = {
+      weaponId: "battle-wrench",
+      level: 3,
+      abs: 0,
+      stats: nine,
+      du: 12,
+      sp: 4,
+      abilities: [],
+      spBonus: 1,
+    };
+    const old = {
+      ...p,
+      planner: {
+        targetId: "grade-zero",
+        maxChapter: 7,
+        abilities: [],
+        customStart: true,
+        endStats: nine,
+        endDu: 99,
+        start: oldStart,
+      },
+      guides: [{ id: "mine", title: "Mine", kind: "custom", build: oldStart, steps: [] }],
+    };
+    const state = { version: 3, activeProfile: p.id, profiles: { [p.id]: old } };
+    const read = parseState(JSON.stringify(state)).profiles[p.id];
+    expect(read.planner?.endStats).toEqual({ ...nine, du: 99 });
+    expect(read.planner).not.toHaveProperty("endDu");
+    expect(read.planner?.start.stats).toEqual({ ...nine, du: 12 });
+    expect(read.planner?.start).not.toHaveProperty("du");
+    expect(read.guides[0].build?.stats).toEqual({ ...nine, du: 12 });
+    // No durability saved for the target: none.
+    const { endDu: _d, ...noDu } = old.planner;
+    const none = { ...state, profiles: { [p.id]: { ...old, planner: noDu } } };
+    expect(parseState(JSON.stringify(none)).profiles[p.id].planner?.endStats.du).toBe(0);
   });
 });
 

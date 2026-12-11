@@ -17,7 +17,7 @@ import { COMBOS, comboHits, firstFloorGoal } from "./goals";
 
 const enemy = (id: string) => (enemiesJson as unknown as Enemies).enemies.find((e) => e.id === id)!;
 // A Drill Wrench at its maximum, as in the worked examples.
-const drill = { at: 35, fl: 34, ch: 0, li: 0, cy: 0, sm: 34, ex: 0, be: 0, sc: 0 };
+const drill = { at: 35, du: 0, fl: 34, ch: 0, li: 0, cy: 0, sm: 34, ex: 0, be: 0, sc: 0 };
 
 describe("damage", () => {
   it("matches DragonBlood87's worked examples", () => {
@@ -37,13 +37,13 @@ describe("damage", () => {
 
 describe("beyond three combos", () => {
   it("counts the enemies a weak weapon cannot finish in three combos, and none for a strong one", () => {
-    const weak = { at: 20, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
+    const weak = { at: 20, du: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
     expect(beyondCombos("true-battle-wrench", { ...weak, at: 10 }, 3)).toBeGreaterThan(0.5);
     expect(beyondCombos("true-battle-wrench", { ...weak, at: 200 }, 3)).toBe(0);
   });
 
   it("finds the least Attack for an average number of hits", () => {
-    const plain = { at: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
+    const plain = { at: 0, du: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
     const at = attackForHits("drill-wrench", 3, 15);
     expect(hitsToKill("drill-wrench", { ...plain, at }, 3)).toBeLessThanOrEqual(15);
     expect(hitsToKill("drill-wrench", { ...plain, at: at - 1 }, 3)).toBeGreaterThan(15);
@@ -58,7 +58,7 @@ describe("the first floor of a chapter", () => {
 
   it("takes the middle enemy's hits, each enemy as often as it is there", () => {
     const met = floorEnemies(firstFloor(3)!);
-    const plain = { at: 40, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
+    const plain = { at: 40, du: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
     const hits = medianHits("battle-wrench", plain, met);
     const n = met.reduce((m, x) => m + x.count, 0);
     const within = (h: number) =>

@@ -2,36 +2,27 @@ import { cn } from "cn";
 import { STAT_KEYS, type Stats } from "@/lib/schemas";
 import { useTranslations } from "@/i18n";
 import { getWeapon } from "@/lib/planner/sources";
-import { NumberRow, StatGrid } from "./StatRows";
+import { StatGrid } from "./StatRows";
 
 /**
- * Required specs for the finished weapon: a Min / Max / Custom preset control over the stats, then
- * durability, as compact rows in two columns (each with a bar against the maximum).
+ * Required specs for the finished weapon, durability included: a Min / Max / Custom preset
+ * control over the stats, as compact rows in two columns (each with a bar against the maximum).
  */
 export function TargetSpecs({
   weaponId,
   stats,
-  du,
   onStats,
-  onDu,
 }: {
   weaponId: string;
   stats: Stats;
-  du: number;
   onStats: (s: Stats) => void;
-  onDu: (n: number) => void;
 }) {
   const t = useTranslations();
   const weapon = getWeapon(weaponId);
   const max = weapon.maxStats;
   const equals = (s: Stats) => STAT_KEYS.every((k) => stats[k] === s[k]);
-  // Durability is part of the preset: none as first had, its maximum maxed.
-  const preset =
-    equals(weapon.maxStats) && du === weapon.maxDu
-      ? "max"
-      : equals(weapon.baseStats) && du === 0
-        ? "min"
-        : "custom";
+  // Durability is part of the preset: none as first had (its base), its maximum maxed.
+  const preset = equals(weapon.maxStats) ? "max" : equals(weapon.baseStats) ? "min" : "custom";
   const segment = (active: boolean) =>
     cn(
       "flex-1 rounded-[5px] border-2 px-3 py-1 text-xs font-semibold",
@@ -51,10 +42,7 @@ export function TargetSpecs({
             type="button"
             title={t("planner.specs.minHint")}
             aria-pressed={preset === "min"}
-            onClick={() => {
-              onStats({ ...weapon.baseStats });
-              onDu(0);
-            }}
+            onClick={() => onStats({ ...weapon.baseStats })}
             className={segment(preset === "min")}
           >
             {t("planner.specs.min")}
@@ -63,10 +51,7 @@ export function TargetSpecs({
             type="button"
             title={t("planner.specs.maxHint")}
             aria-pressed={preset === "max"}
-            onClick={() => {
-              onStats({ ...weapon.maxStats });
-              onDu(weapon.maxDu);
-            }}
+            onClick={() => onStats({ ...weapon.maxStats })}
             className={segment(preset === "max")}
           >
             {t("planner.specs.max")}
@@ -81,15 +66,6 @@ export function TargetSpecs({
         max={max}
         onChange={onStats}
         ariaLabel={(k, label) => `${label} ≤ ${max[k]}`}
-        durability={
-          <NumberRow
-            label={t("planner.durability")}
-            value={du}
-            max={weapon.maxDu}
-            ariaLabel={`${t("planner.durability")} ≤ ${weapon.maxDu}`}
-            onChange={onDu}
-          />
-        }
       />
       <p className="text-muted-foreground text-xs">{t("planner.targetSpecsHint")}</p>
     </div>

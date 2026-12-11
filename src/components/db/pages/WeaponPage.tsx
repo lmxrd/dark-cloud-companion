@@ -39,10 +39,12 @@ export function WeaponPage({
   const pw = weaponById.get(w.id)!;
   const isFinal = finalWeaponIds.includes(w.id);
   // Each stat's base and maximum, Durability after Attack (it starts at 0 on every weapon).
-  const statRows = STAT_KEYS.flatMap((k) => [
-    { key: k, label: t(`stat.${k}` as const), base: pw.baseStats[k], max: pw.maxStats[k] },
-    ...(k === "at" ? [{ key: "du", label: t("stat.du"), base: 0, max: pw.maxDu }] : []),
-  ]);
+  const statRows = STAT_KEYS.map((k) => ({
+    key: k,
+    label: t(`stat.${k}` as const),
+    base: pw.baseStats[k],
+    max: pw.maxStats[k],
+  }));
   const scale = Math.max(1, ...statRows.map((r) => r.max));
   // Everything this weapon is built from or into, on one map.
   const mapWeapons = weaponData.weapons.map((x) => ({

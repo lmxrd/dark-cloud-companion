@@ -179,11 +179,8 @@ export const make = defineCommand({
     },
     "end-stats": {
       type: "string",
-      description: "Stats wanted on the target, e.g. at=200,fl=120, or max (default: its maximum)",
-    },
-    "end-durability": {
-      type: "string",
-      description: "Durability wanted on the target, or max (default: its maximum)",
+      description:
+        "Stats wanted on the target, durability too, e.g. at=200,du=0,fl=120, or max (default: its maximum)",
     },
     floor: {
       type: "string",
@@ -255,14 +252,6 @@ export const make = defineCommand({
         : {}),
       ...(wanted ? { abilities: wanted } : {}),
       ...(endStats ? { endStats } : {}),
-      ...(flags["end-durability"] !== undefined
-        ? {
-            endDurability:
-              flags["end-durability"] === "max"
-                ? getWeapon(target).maxDu
-                : count("end-durability", flags["end-durability"]),
-          }
-        : {}),
       ...(flags.floor !== undefined ? { floor: share("floor", flags.floor) } : {}),
       ...(flags["coins-from"] !== undefined
         ? { coinsFrom: count("coins-from", flags["coins-from"]) }

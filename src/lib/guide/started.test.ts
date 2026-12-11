@@ -9,6 +9,7 @@ import { adoptPlans, foreignGuideIds } from "./adopt";
 import { cataloguePlan, isCataloguePlan, newerPlan, planVersion, weaponGuides } from "./builtin";
 import { mainWalkthrough } from "./main";
 import { freeTitle, startedCopy } from "./ops";
+import releasedJson from "../../../data/generated/released-plans.json";
 import { releasedPlan, releasedPlans } from "./released";
 import { derivedFor } from "./useDerived";
 import { stepTickId } from "./types";
@@ -79,7 +80,9 @@ describe("the released plans", () => {
 
   test("carry the version of their own content, and simulate without errors", () => {
     for (const g of releasedPlans) {
-      expect(releasedPlan(g.id)!.version, g.id).toBe(hashOf(g));
+      // As released: the guides saved then (durability beside the stats), not as read today.
+      const raw = releasedJson.guides.find((x) => x.id === g.id);
+      expect(releasedPlan(g.id)!.version, g.id).toBe(hashOf(raw));
       const d = derivedFor(g);
       expect([...d.errors, ...[...d.steps.values()].flatMap((s) => s.errors)], g.id).toEqual([]);
     }

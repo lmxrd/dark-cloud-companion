@@ -28,7 +28,6 @@ describe("planWeapon's options", () => {
     expect(r).toMatchObject({ floor: rules.floor, items: rules.items, spBonus: rules.spBonus });
     expect(r.abilities).toEqual([...rules.abilities].sort());
     expect(r.endStats).toEqual(getWeapon("grade-zero").maxStats);
-    expect(r.endDurability).toBe(getWeapon("grade-zero").maxDu);
     expect(r.start).toBeUndefined();
   });
 
@@ -44,12 +43,12 @@ describe("planWeapon's options", () => {
     const o = resolveOptions({
       target: "grade-zero",
       abilities: [],
-      endStats: { at: 100 },
-      endDurability: 0,
+      endStats: { at: 100, du: 0 },
       floor: 0,
       items: ["crystals"],
     });
-    expect(o).toMatchObject({ abilities: [], endDurability: 0, floor: 0, items: ["crystals"] });
+    expect(o).toMatchObject({ abilities: [], floor: 0, items: ["crystals"] });
+    expect(o.endStats.du).toBe(0);
     expect(o.endStats.at).toBe(100);
     expect(() => resolveOptions({ target: "grade-zero", variant: "nope" as "balanced" })).toThrow(
       PlanOptionsError,
@@ -115,7 +114,7 @@ describe("planWeapon's options", () => {
       { target: "grade-zero", variant: "gilda-max" as const, route: GZ, searchRoutes: true },
       /give no route/,
     ],
-    [{ target: "grade-zero", endDurability: 100 }, /endDurability/],
+    [{ target: "grade-zero", endStats: { du: 100 } }, /du 100 is over/],
     [{ target: "grade-zero", endStats: { attack: 1 } as never }, /'attack' is not one of/],
   ])("fail on options they can't plan (%#)", (o, message) => {
     expect(() => resolveOptions(o)).toThrow(PlanOptionsError);

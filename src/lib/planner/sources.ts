@@ -17,6 +17,7 @@ import type { Acquire, SynthUse } from "./types";
 
 const STAT_COLUMNS: Record<StatKey, string> = {
   at: "Attack",
+  du: "Durability",
   fl: "Flame",
   ch: "Chill",
   li: "Lightning",
@@ -52,7 +53,6 @@ const weaponList: Weapon[] = weaponsFile.weapons.map((w) => ({
   baseStats: statsOf(w, "base"),
   baseSp: w.baseSynthPoints,
   maxStats: statsOf(w, "max"),
-  maxDu: w.maxDurability,
 }));
 
 /** Every weapon, in the planner's shape, plus where kill-requirement enemies first appear. */
@@ -130,7 +130,6 @@ const statSources: SynthSource[] = itemsFile.items
       const v = (i as Record<string, unknown>)[`synth${STAT_COLUMNS[k]}`];
       if (typeof v === "number" && v) gains[k] = v;
     }
-    if (i.synthDurability) gains.du = i.synthDurability;
     const shop = shopItems.get(i.name);
     return {
       name: i.name,

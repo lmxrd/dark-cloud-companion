@@ -12,6 +12,7 @@
       "abs": 0,
       "stats": {
         "at": 22,
+        "du": 0,
         "fl": 0,
         "ch": 21,
         "li": 0,
@@ -21,7 +22,6 @@
         "be": 0,
         "sc": 0
       },
-      "du": 0,
       "sp": 1,
       "abilities": [
         "poison"

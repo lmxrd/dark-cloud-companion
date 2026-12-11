@@ -3,8 +3,8 @@
 // (`weaponDates`: the earliest it could be, whatever the stats cost). A sphere: a side weapon made
 // ready with real costs, and the first chapter the story pays for it (`sphereDates`: the dates the
 // planner goes by). An item: when a shop first sells it. Coins are in needs.ts.
-import { STAT_KEYS } from "@/lib/stat-keys";
-import type { AbilityId, StatKey } from "@/lib/schemas";
+import { DAMAGE_STAT_KEYS } from "@/lib/stat-keys";
+import type { AbilityId, DamageStatKey } from "@/lib/schemas";
 import { EVERYDAY_ITEMS, inItemSets, type ItemSet } from "@/lib/planner/candidates";
 import {
   acquisitionOptions,
@@ -80,7 +80,7 @@ export function weaponDates(): ReadonlyMap<string, WeaponDate> {
 /** An everyday item: what it adds, its price and the first chapter a shop sells it. */
 export interface ItemDate {
   name: string;
-  gains: Partial<Record<StatKey, number>>;
+  gains: Partial<Record<DamageStatKey, number>>;
   price: number;
   chapter: number;
 }
@@ -101,7 +101,7 @@ export function itemDates(sets: readonly ItemSet[]): ItemDate[] {
       const source = synthSourceByName.get(name);
       if (!shop || !source) return [];
       const gains = Object.fromEntries(
-        STAT_KEYS.filter((k) => source.gains[k]).map((k) => [k, source.gains[k]!]),
+        DAMAGE_STAT_KEYS.filter((k) => source.gains[k]).map((k) => [k, source.gains[k]!]),
       );
       if (!Object.keys(gains).length) return [];
       return [{ name, gains, price: shop.price, chapter: shop.fromChapter }];

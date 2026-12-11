@@ -1,4 +1,4 @@
-import { STAT_KEYS } from "@/lib/stat-keys";
+import { DAMAGE_STAT_KEYS } from "@/lib/stat-keys";
 import { synthSources, type SynthSource } from "./sources";
 
 /**
@@ -34,7 +34,7 @@ export interface ItemFilter {
   sets?: readonly ItemSet[];
 }
 
-const statGains = (s: SynthSource) => STAT_KEYS.map((k) => s.gains[k] ?? 0);
+const statGains = (s: SynthSource) => DAMAGE_STAT_KEYS.map((k) => s.gains[k] ?? 0);
 const hasStatGain = (s: SynthSource) => statGains(s).some((g) => g > 0);
 const inSet = (s: SynthSource, set: ItemSet) =>
   set === "everyday"

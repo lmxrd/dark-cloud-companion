@@ -145,7 +145,6 @@ describe("packFills against the game's rules", () => {
                   level: 5,
                   abs: 0,
                   stats: { ...base, [k]: base[k] + gain * x },
-                  du: 0,
                   sp: 0,
                   abilities: [],
                 },

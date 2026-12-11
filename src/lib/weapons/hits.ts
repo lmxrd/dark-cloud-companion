@@ -4,7 +4,7 @@
 // needs a small table rather than the bestiary. Imports are types only: the export runs this file
 // in Node as it is.
 import type { Enemy, Section } from "../gamedata/types.ts";
-import type { StatKey, Stats } from "../schemas.ts";
+import type { DamageStatKey, Stats } from "../schemas.ts";
 
 /** Each point of an element or monster stat adds this share of damage, times the enemy's weakness. */
 export const BONUS_PER_POINT = 2 / 255;
@@ -27,7 +27,7 @@ export const DAMAGE_KINDS: readonly DamageKind[] = [
   "plain",
 ];
 
-const STAT_EFFECTIVENESS: Record<Exclude<StatKey, "at">, Effectiveness> = {
+const STAT_EFFECTIVENESS: Record<Exclude<DamageStatKey, "at">, Effectiveness> = {
   fl: "effectivenessFlame",
   ch: "effectivenessChill",
   li: "effectivenessLightning",
@@ -62,7 +62,7 @@ export function kindDamage(kind: DamageKind, stats: Stats, enemy: Enemy): number
   const base = Math.ceil(Math.max(0, stats.at - Number(enemy.defense ?? 0)) * (weaponPct / 100));
   let bonus = 1;
   for (const [k, field] of Object.entries(STAT_EFFECTIVENESS) as [
-    Exclude<StatKey, "at">,
+    Exclude<DamageStatKey, "at">,
     Effectiveness,
   ][])
     bonus += stats[k] * BONUS_PER_POINT * ((Number(enemy[field] ?? 100) - 100) / 100);
@@ -104,7 +104,7 @@ export function medianKindHits(kind: DamageKind, stats: Stats, met: Met): number
   return 0;
 }
 
-const PLAIN: Stats = { at: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
+const PLAIN: Stats = { at: 0, du: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
 
 /**
  * The least Attack at which `of` (average or median hits) of the enemies `met` is at most `hits`

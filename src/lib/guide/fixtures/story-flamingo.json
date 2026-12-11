@@ -7,12 +7,24 @@
     "weaponId": "turkey",
     "level": 0,
     "abs": 0,
-    "stats": { "at": 25, "fl": 10, "ch": 0, "li": 0, "cy": 10, "sm": 0, "ex": 0, "be": 0, "sc": 0 },
-    "du": 0,
+    "stats": {
+      "at": 25,
+      "du": 0,
+      "fl": 10,
+      "ch": 0,
+      "li": 0,
+      "cy": 10,
+      "sm": 0,
+      "ex": 0,
+      "be": 0,
+      "sc": 0
+    },
     "sp": 1,
     "abilities": [],
     "spBonus": 1,
-    "acquire": { "kind": "have" }
+    "acquire": {
+      "kind": "have"
+    }
   },
   "steps": [
     {
@@ -40,11 +52,31 @@
                   "weaponId": "battle-wrench",
                   "levelTo": 5,
                   "synths": [
-                    { "kind": "item", "name": "Flour", "count": 6 },
-                    { "kind": "item", "name": "Glass Material", "count": 1 },
-                    { "kind": "item", "name": "Gunpowder", "count": 2 },
-                    { "kind": "item", "name": "Scrap of Metal", "count": 5 },
-                    { "kind": "item", "name": "Sturdy Cloth", "count": 7 }
+                    {
+                      "kind": "item",
+                      "name": "Flour",
+                      "count": 6
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Glass Material",
+                      "count": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Gunpowder",
+                      "count": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Scrap of Metal",
+                      "count": 5
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Sturdy Cloth",
+                      "count": 7
+                    }
                   ]
                 }
               ]
@@ -60,17 +92,45 @@
                 "chapter": 1
               },
               "stages": [
-                { "weaponId": "battle-wrench", "levelTo": 3, "synths": [] },
+                {
+                  "weaponId": "battle-wrench",
+                  "levelTo": 3,
+                  "synths": []
+                },
                 {
                   "weaponId": "true-battle-wrench",
                   "levelTo": 5,
                   "synths": [
-                    { "kind": "item", "name": "Antidote Drink", "count": 5 },
-                    { "kind": "item", "name": "Flour", "count": 5 },
-                    { "kind": "item", "name": "Glass Material", "count": 9 },
-                    { "kind": "item", "name": "Rolling Log", "count": 5 },
-                    { "kind": "item", "name": "Scrap of Metal", "count": 6 },
-                    { "kind": "item", "name": "Sturdy Cloth", "count": 3 }
+                    {
+                      "kind": "item",
+                      "name": "Antidote Drink",
+                      "count": 5
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Flour",
+                      "count": 5
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Glass Material",
+                      "count": 9
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Rolling Log",
+                      "count": 5
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Scrap of Metal",
+                      "count": 6
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Sturdy Cloth",
+                      "count": 3
+                    }
                   ]
                 }
               ]
@@ -79,23 +139,58 @@
           {
             "kind": "sphere",
             "recipe": {
-              "acquire": { "kind": "shop", "shop": "Julia's Ringware", "price": 200, "chapter": 2 },
+              "acquire": {
+                "kind": "shop",
+                "shop": "Julia's Ringware",
+                "price": 200,
+                "chapter": 2
+              },
               "stages": [
                 {
                   "weaponId": "magic-brassard",
                   "levelTo": 4,
-                  "synths": [{ "kind": "item", "name": "Bundle of Hay", "count": 9 }]
+                  "synths": [
+                    {
+                      "kind": "item",
+                      "name": "Bundle of Hay",
+                      "count": 9
+                    }
+                  ]
                 },
                 {
                   "weaponId": "bandit-brassard",
                   "levelTo": 5,
                   "synths": [
-                    { "kind": "item", "name": "Antidote Drink", "count": 8 },
-                    { "kind": "item", "name": "Flour", "count": 1 },
-                    { "kind": "item", "name": "Glass Material", "count": 4 },
-                    { "kind": "item", "name": "Rolling Log", "count": 2 },
-                    { "kind": "item", "name": "Scrap of Metal", "count": 1 },
-                    { "kind": "item", "name": "Sturdy Cloth", "count": 3 }
+                    {
+                      "kind": "item",
+                      "name": "Antidote Drink",
+                      "count": 8
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Flour",
+                      "count": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Glass Material",
+                      "count": 4
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Rolling Log",
+                      "count": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Scrap of Metal",
+                      "count": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Sturdy Cloth",
+                      "count": 3
+                    }
                   ]
                 }
               ]
@@ -111,7 +206,9 @@
       "chapterId": "2",
       "sectionId": "end-of-chapter-2",
       "entries": [],
-      "buildUp": { "weaponId": "flamingo" }
+      "buildUp": {
+        "weaponId": "flamingo"
+      }
     },
     {
       "id": "flamingo+9",
@@ -127,12 +224,23 @@
           {
             "kind": "sphere",
             "recipe": {
-              "acquire": { "kind": "shop", "shop": "Jurak Arms", "price": 500, "chapter": 2 },
+              "acquire": {
+                "kind": "shop",
+                "shop": "Jurak Arms",
+                "price": 500,
+                "chapter": 2
+              },
               "stages": [
                 {
                   "weaponId": "bone-rapier",
                   "levelTo": 5,
-                  "synths": [{ "kind": "item", "name": "Glass Material", "count": 2 }]
+                  "synths": [
+                    {
+                      "kind": "item",
+                      "name": "Glass Material",
+                      "count": 2
+                    }
+                  ]
                 }
               ]
             }
@@ -140,12 +248,22 @@
           {
             "kind": "sphere",
             "recipe": {
-              "acquire": { "kind": "invent", "chapter": 4, "gilda": 840 },
+              "acquire": {
+                "kind": "invent",
+                "chapter": 4,
+                "gilda": 840
+              },
               "stages": [
                 {
                   "weaponId": "dark-viper",
                   "levelTo": 5,
-                  "synths": [{ "kind": "item", "name": "Scrap of Metal", "count": 14 }]
+                  "synths": [
+                    {
+                      "kind": "item",
+                      "name": "Scrap of Metal",
+                      "count": 14
+                    }
+                  ]
                 }
               ]
             }
@@ -153,19 +271,40 @@
           {
             "kind": "sphere",
             "recipe": {
-              "acquire": { "kind": "invent", "chapter": 5, "gilda": 1890 },
-              "stages": [{ "weaponId": "soul-breaker", "levelTo": 5, "synths": [] }]
+              "acquire": {
+                "kind": "invent",
+                "chapter": 5,
+                "gilda": 1890
+              },
+              "stages": [
+                {
+                  "weaponId": "soul-breaker",
+                  "levelTo": 5,
+                  "synths": []
+                }
+              ]
             }
           },
           {
             "kind": "sphere",
             "recipe": {
-              "acquire": { "kind": "shop", "shop": "G-Weapons", "price": 950, "chapter": 5 },
+              "acquire": {
+                "kind": "shop",
+                "shop": "G-Weapons",
+                "price": 950,
+                "chapter": 5
+              },
               "stages": [
                 {
                   "weaponId": "cubic-hammer",
                   "levelTo": 5,
-                  "synths": [{ "kind": "item", "name": "Antidote Drink", "count": 15 }]
+                  "synths": [
+                    {
+                      "kind": "item",
+                      "name": "Antidote Drink",
+                      "count": 15
+                    }
+                  ]
                 }
               ]
             }
@@ -173,22 +312,54 @@
           {
             "kind": "sphere",
             "recipe": {
-              "acquire": { "kind": "shop", "shop": "G-Weapons", "price": 900, "chapter": 5 },
-              "stages": [{ "weaponId": "platinum-brassard", "levelTo": 5, "synths": [] }]
+              "acquire": {
+                "kind": "shop",
+                "shop": "G-Weapons",
+                "price": 900,
+                "chapter": 5
+              },
+              "stages": [
+                {
+                  "weaponId": "platinum-brassard",
+                  "levelTo": 5,
+                  "synths": []
+                }
+              ]
             }
           },
           {
             "kind": "sphere",
             "recipe": {
-              "acquire": { "kind": "shop", "shop": "Jurak Arms", "price": 880, "chapter": 5 },
-              "stages": [{ "weaponId": "antique-sword", "levelTo": 5, "synths": [] }]
+              "acquire": {
+                "kind": "shop",
+                "shop": "Jurak Arms",
+                "price": 880,
+                "chapter": 5
+              },
+              "stages": [
+                {
+                  "weaponId": "antique-sword",
+                  "levelTo": 5,
+                  "synths": []
+                }
+              ]
             }
           },
           {
             "kind": "sphere",
             "recipe": {
-              "acquire": { "kind": "invent", "chapter": 5, "gilda": 4400 },
-              "stages": [{ "weaponId": "rulers-sword", "levelTo": 5, "synths": [] }]
+              "acquire": {
+                "kind": "invent",
+                "chapter": 5,
+                "gilda": 4400
+              },
+              "stages": [
+                {
+                  "weaponId": "rulers-sword",
+                  "levelTo": 5,
+                  "synths": []
+                }
+              ]
             }
           }
         ]

@@ -12,6 +12,7 @@
       "abs": 0,
       "stats": {
         "at": 44,
+        "du": 0,
         "fl": 45,
         "ch": 0,
         "li": 0,
@@ -21,7 +22,6 @@
         "be": 30,
         "sc": 0
       },
-      "du": 0,
       "sp": 2,
       "abilities": [
         "absorb"

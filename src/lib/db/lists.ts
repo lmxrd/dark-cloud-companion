@@ -117,7 +117,8 @@ export interface ItemRow {
   tab: Exclude<ItemTab, "all">;
   /** Also listed under Synth (materials and synth-only items that add stats). */
   synth: boolean;
-  gains: Partial<Record<StatKey | "du", number>>;
+  /** What it adds when synthed, durability included. */
+  gains: Partial<Record<StatKey, number>>;
   ability?: string;
   effects: string[];
   price?: number;
@@ -144,7 +145,6 @@ export function itemRows(t: Translate): ItemRow[] {
     const s = statsOf(i, "synth");
     const gains: ItemRow["gains"] = {};
     for (const k of STAT_KEYS) if (s[k]) gains[k] = s[k];
-    if (i.synthDurability) gains.du = i.synthDurability;
     const shop = cheapest(i.sources);
     return {
       id: i.id,

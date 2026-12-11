@@ -208,7 +208,7 @@ export function BuildStepBody({
     const first = made[0];
     const after = made.at(-1);
     // What the line carries in all: what its synths would add were no stat at its maximum.
-    const carried: Partial<Stats> & { du?: number } = {};
+    const carried: Partial<Stats> = {};
     for (const m of made)
       for (const [k, v] of Object.entries(m.carried) as [keyof typeof carried, number][])
         carried[k] = (carried[k] ?? 0) + v;
@@ -219,7 +219,6 @@ export function BuildStepBody({
           weapon={weapon}
           sp={after.sp}
           stats={after.stats}
-          du={after.du}
           abilities={after.abilities}
           requirements={derived?.requirements}
           before={first?.before}
@@ -251,7 +250,6 @@ export function BuildStepBody({
             weapon={weapon}
             sp={derived.sp}
             stats={derived.stats}
-            du={derived.du}
             abilities={derived.abilities}
             requirements={derived.requirements}
             before={derived.start}
@@ -410,15 +408,9 @@ export function BuildStepBody({
  * What a stage adds to its weapon: the levelling (from the stage's start to its first synth, or to
  * its end) and all that its synths pass on, in full even where a stat at its maximum takes less.
  */
-function stageAdds(
-  start: { stats: Stats; du: number },
-  derived: DerivedStep,
-): Partial<Stats> & { du?: number } {
-  const levelled = derived.synths[0]?.before ?? {
-    stats: derived.stats,
-    du: derived.du ?? start.du,
-  };
-  const adds: Partial<Stats> & { du?: number } = { du: levelled.du - start.du };
+function stageAdds(start: { stats: Stats }, derived: DerivedStep): Partial<Stats> {
+  const levelled = derived.synths[0]?.before ?? { stats: derived.stats };
+  const adds: Partial<Stats> = {};
   for (const k of STAT_KEYS) adds[k] = levelled.stats[k] - start.stats[k];
   for (const m of derived.synths)
     for (const [k, v] of Object.entries(m.carried) as [keyof typeof adds, number][])
@@ -469,7 +461,6 @@ function StatsPanel({
   weapon,
   sp,
   stats,
-  du,
   abilities,
   requirements,
   before,
@@ -480,14 +471,14 @@ function StatsPanel({
   weapon: ReturnType<typeof getWeapon>;
   /** SP the weapon has left to synth with. */
   sp: number;
+  /** Its stats, durability after Attack as in the game (no build-up requires it). */
   stats: Stats;
-  du?: number;
   abilities: string[];
   requirements?: Stats;
   /** After a synth: the weapon before it, so what it added shows (in blue). */
-  before?: { stats: Stats; du: number };
+  before?: { stats: Stats };
   /** After a synth: what it carries, shown in full even where a stat at its maximum took less. */
-  carried?: Partial<Stats> & { du?: number };
+  carried?: Partial<Stats>;
   /** Abilities the synth passed on, marked in the list. */
   passed?: string[];
 }) {
@@ -498,8 +489,8 @@ function StatsPanel({
         {t(requirements ? STATS_TEXT[when].legendNeeds : STATS_TEXT[when].legend)}
       </p>
       <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-        {STAT_KEYS.flatMap((k) => [
-          {
+        {STAT_KEYS.filter((k) => stats[k] !== undefined)
+          .map((k) => ({
             key: k as string,
             label: t(`stat.${k}` as const),
             value: stats[k],
@@ -507,86 +498,71 @@ function StatsPanel({
             carries: carried[k] ?? 0,
             of: weapon.maxStats[k],
             need: requirements?.[k] ?? 0,
-          },
-          // Durability goes after Attack. No build-up requires it, but it is part of the
-          // weapon all the same.
-          ...(k === "at" && du !== undefined
-            ? [
-                {
-                  key: "du",
-                  label: t("stat.du"),
-                  value: du,
-                  from: before?.du ?? du,
-                  carries: carried.du ?? 0,
-                  of: weapon.maxDu,
-                  need: 0,
-                },
-              ]
-            : []),
-        ]).map(({ key, label, value, from, carries, of, need }) => {
-          const max = of || 1;
-          const share = (n: number) => Math.min(100, (100 * n) / max);
-          const pct = (n: number) => `${share(n)}%`;
-          const gain = value - from;
-          return (
-            <div
-              key={key}
-              className={cn("flex flex-col gap-0.5", need > value && "text-destructive")}
-            >
-              {/* With what was added (`before`), the numbers get a line of their own under the
-                  label, in every cell alike; otherwise they share the label's. */}
-              <span
-                className={cn(
-                  "flex justify-between gap-x-1",
-                  before ? "flex-col" : "items-baseline",
-                )}
+          }))
+          .map(({ key, label, value, from, carries, of, need }) => {
+            const max = of || 1;
+            const share = (n: number) => Math.min(100, (100 * n) / max);
+            const pct = (n: number) => `${share(n)}%`;
+            const gain = value - from;
+            return (
+              <div
+                key={key}
+                className={cn("flex flex-col gap-0.5", need > value && "text-destructive")}
               >
-                <span className="truncate">{label}</span>
-                <span className="self-end whitespace-nowrap tabular-nums">
-                  {/* After a synth: before, what it carries, and what the stat is now. */}
-                  {carries !== 0 && (
-                    <>
-                      <span className="text-muted-foreground">{from} </span>
-                      <span className="text-gain font-semibold">
-                        {carries > 0 ? `+${carries}` : `−${-carries}`}
-                      </span>
-                      <span className="text-muted-foreground"> → </span>
-                    </>
+                {/* With what was added (`before`), the numbers get a line of their own under the
+                  label, in every cell alike; otherwise they share the label's. */}
+                <span
+                  className={cn(
+                    "flex justify-between gap-x-1",
+                    before ? "flex-col" : "items-baseline",
                   )}
-                  <span className="font-semibold">{value}</span>
-                  <span className="text-muted-foreground"> / {of}</span>
+                >
+                  <span className="truncate">{label}</span>
+                  <span className="self-end whitespace-nowrap tabular-nums">
+                    {/* After a synth: before, what it carries, and what the stat is now. */}
+                    {carries !== 0 && (
+                      <>
+                        <span className="text-muted-foreground">{from} </span>
+                        <span className="text-gain font-semibold">
+                          {carries > 0 ? `+${carries}` : `−${-carries}`}
+                        </span>
+                        <span className="text-muted-foreground"> → </span>
+                      </>
+                    )}
+                    <span className="font-semibold">{value}</span>
+                    <span className="text-muted-foreground"> / {of}</span>
+                  </span>
                 </span>
-              </span>
-              {/* The bar fills to the stat, what the synth added in blue; a tick marks what the
+                {/* The bar fills to the stat, what the synth added in blue; a tick marks what the
                   next weapon needs. */}
-              <span aria-hidden className="bg-muted relative h-1 rounded-full">
-                <span className="absolute inset-0 overflow-hidden rounded-full">
-                  <span
-                    className="bg-primary absolute inset-y-0 left-0"
-                    style={{ width: pct(from) }}
-                  />
-                  {gain > 0 && (
+                <span aria-hidden className="bg-muted relative h-1 rounded-full">
+                  <span className="absolute inset-0 overflow-hidden rounded-full">
                     <span
-                      className="bg-gain absolute inset-y-0"
-                      style={{ left: pct(from), width: `${share(value) - share(from)}%` }}
+                      className="bg-primary absolute inset-y-0 left-0"
+                      style={{ width: pct(from) }}
+                    />
+                    {gain > 0 && (
+                      <span
+                        className="bg-gain absolute inset-y-0"
+                        style={{ left: pct(from), width: `${share(value) - share(from)}%` }}
+                      />
+                    )}
+                  </span>
+                  {need > 0 && (
+                    <span
+                      className="bg-foreground absolute -top-0.5 h-2 w-0.5 -translate-x-1/2"
+                      style={{ left: pct(need) }}
                     />
                   )}
                 </span>
                 {need > 0 && (
-                  <span
-                    className="bg-foreground absolute -top-0.5 h-2 w-0.5 -translate-x-1/2"
-                    style={{ left: pct(need) }}
-                  />
+                  <span className="text-muted-foreground text-[0.7rem] tabular-nums">
+                    {t("planner.step.needs", { n: need })}
+                  </span>
                 )}
-              </span>
-              {need > 0 && (
-                <span className="text-muted-foreground text-[0.7rem] tabular-nums">
-                  {t("planner.step.needs", { n: need })}
-                </span>
-              )}
-            </div>
-          );
-        })}
+              </div>
+            );
+          })}
       </div>
       <p className="mt-1.5 text-xs">
         <span className="text-muted-foreground">{t("planner.step.spLeft")}: </span>
@@ -768,7 +744,6 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
             weapon={from}
             sp={derived.sp}
             stats={derived.stats}
-            du={derived.du}
             abilities={derived.abilities}
             requirements={derived.requirements}
           />

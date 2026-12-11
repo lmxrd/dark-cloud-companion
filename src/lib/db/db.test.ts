@@ -118,11 +118,11 @@ describe("plan views data", () => {
     if (!g) throw new Error("no built-in weapon guide");
     const d = deriveBuild(g);
     const work = g.steps.filter((s) => s.build).map((s) => d.steps.get(s.id)!);
-    expect(work[0].start).toMatchObject({ level: 0, du: 0 });
+    expect(work[0].start).toMatchObject({ level: 0, stats: { du: 0 } });
     for (const s of work) {
       expect(s.start).toBeDefined();
-      expect(s.du).toBeGreaterThanOrEqual(s.start!.du);
-      for (const sp of s.spheres) expect(sp.du).toBeGreaterThanOrEqual(0);
+      expect(s.stats.du).toBeGreaterThanOrEqual(s.start!.stats.du);
+      for (const sp of s.spheres) expect(sp.gains.du ?? 0).toBeGreaterThanOrEqual(0);
     }
   });
 });

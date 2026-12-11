@@ -10,7 +10,7 @@
 //   e[j][k] ≥ requirement of the next weapon                                           (build-up gate)
 //   Σ SP gained from levelling (cumulative) ≥ Σ SP spent on items (cumulative)
 // ABS for levelling is the exact convex cost curve, linearised with secants (tight at integers).
-import { STAT_KEYS } from "@/lib/stat-keys";
+import { DAMAGE_STAT_KEYS } from "@/lib/stat-keys";
 import {
   absBetween,
   buildUpBonus,
@@ -181,7 +181,7 @@ function addStage(build: Build, j: number) {
   coef(`cGb${j}`, L, -1);
 
   // Stat rows first so item/sphere columns can attach to them.
-  for (const k of STAT_KEYS) {
+  for (const k of DAMAGE_STAT_KEYS) {
     const base = j === 0 ? start.stats[k] : cont ? 0 : buildUpBonus(w.baseStats[k]);
     row(`cSt${j}_${k}`, { max: base });
     coef(`cSt${j}_${k}`, `vE${j}_${k}`, 1);
@@ -217,7 +217,7 @@ function addItems(build: Build, j: number) {
     upper.set(v, it.ability ? 0 : Math.floor(spCap[j]));
     cost(v, 0, it.price ?? 0);
     spend[j].push({ v, amount: 1 });
-    for (const k of STAT_KEYS) coef(`cSt${j}_${k}`, v, -(it.gains[k] ?? 0));
+    for (const k of DAMAGE_STAT_KEYS) coef(`cSt${j}_${k}`, v, -(it.gains[k] ?? 0));
   });
 }
 

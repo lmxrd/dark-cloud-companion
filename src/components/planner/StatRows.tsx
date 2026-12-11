@@ -56,15 +56,14 @@ export function NumberRow({
 
 /**
  * The stats in two columns as the game's weapon screen shows them, row by row: Attack and
- * Durability, Flame and Chill, Lightning and Cyclone, Smash and Exorcism, Beast and Scale. `durability`
- * is the Durability row; the rows in `before` (level, SP) go on top, side by side.
+ * Durability, Flame and Chill, Lightning and Cyclone, Smash and Exorcism, Beast and Scale (the
+ * stats' own order). The rows in `before` (level, SP) go on top, side by side.
  */
 export function StatGrid({
   stats,
   max,
   onChange,
   ariaLabel,
-  durability,
   before,
 }: {
   stats: Stats;
@@ -72,7 +71,6 @@ export function StatGrid({
   onChange: (s: Stats) => void;
   /** The input's accessible name (default: the stat's name). */
   ariaLabel?: (k: StatKey, label: string) => string;
-  durability: React.ReactNode;
   before?: React.ReactNode;
 }) {
   const t = useTranslations();
@@ -89,13 +87,10 @@ export function StatGrid({
       />
     );
   };
-  const [at, ...rest] = STAT_KEYS;
   return (
     <div className="@container grid grid-cols-2 gap-x-3 @md:gap-x-5">
       {before && <div className="col-span-2 grid grid-cols-subgrid">{before}</div>}
-      {row(at)}
-      {durability}
-      {rest.map(row)}
+      {STAT_KEYS.map(row)}
     </div>
   );
 }

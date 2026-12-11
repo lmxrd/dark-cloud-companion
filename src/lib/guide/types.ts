@@ -3,7 +3,10 @@
 import { z } from "zod";
 import { abilityId, STAT_KEYS, type StatKey } from "@/lib/schemas";
 import type { Recipe, Stage } from "@/lib/planner/types";
+import { durabilityInStats } from "./durability";
 import { TITLE_MAX } from "./ids";
+
+export { durabilityInStats } from "./durability";
 
 const stat = z.number().int().min(0).max(999);
 const stats = z.object(
@@ -104,13 +107,13 @@ export const step = z.object({
 });
 export type Step = z.infer<typeof step>;
 
-/** Start state of a build: a weapon and its current specs. */
-export const buildStart = z.object({
+/** Start state of a build: a weapon and its current specs (as saved; see `buildStart`). */
+export const buildStartShape = z.object({
   weaponId: z.string(),
   level: z.number().int().min(0).max(99),
   abs: z.number().min(0),
+  /** Its stats, durability included. */
   stats,
-  du: z.number().int().min(0),
   sp: z.number().int().min(0).max(999),
   abilities: z.array(abilityId),
   /** Extra SP per level from the matching support character. */
@@ -122,7 +125,9 @@ export const buildStart = z.object({
     )
     .optional(),
 });
-export type BuildStart = z.infer<typeof buildStart>;
+/** Start state of a build, older saved ones read too (`durabilityInStats`). */
+export const buildStart = z.preprocess(durabilityInStats, buildStartShape);
+export type BuildStart = z.infer<typeof buildStartShape>;
 
 export const guide = z.object({
   id: z.string().min(1),

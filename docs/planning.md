@@ -20,8 +20,9 @@ chapter the planner chose and at the section where what each step uses can first
 The variant is the switch at the top (`VARIANT_RULES`, `variants.ts`): each has its rules and its
 defaults (chapters, items, the floor, the schedule, route search, gilda, the abilities, the ally
 bonus and the step solve's setup), so a target and a variant make a solid plan, and every other
-option of `planWeapon` overrides a default. By default the target is finished maxed, stats and
-durability, with the eight abilities every plan carries (`DEFAULT_ABILITIES`). A plan written by
+option of `planWeapon` overrides a default. By default the target is finished maxed, all its
+stats, durability among them (`endStats`; the planner's point sums leave durability out, and
+`build.ts` plans it on its own, with its own row), with the eight abilities every plan carries (`DEFAULT_ABILITIES`). A plan written by
 hand, as JungleJim's, has a variant of its own in the app but no rules: the planner never makes it.
 
 - **Balanced** (`variant: "balanced"`, the default): follows the story. Work starts in chapter 2
@@ -300,6 +301,6 @@ minutes a plan, the new planner 10–30 s, so that it also runs in the browser.
 ## The planner page
 
 `/tools/planner` runs `planWeapon` in a worker (`worker.ts`, `client.ts`: `runPlanner`): a target,
-where the player is now (start weapon, level, stats, abilities and chapter), the end stats,
-durability and abilities, Balanced or Gilda max, and the item sets. The result is the player's own
+where the player is now (start weapon, level, stats, abilities and chapter), the end stats
+(durability one of them) and abilities, Balanced or Gilda max, and the item sets. The result is the player's own
 guide, saved under My guides.

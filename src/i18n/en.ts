@@ -672,7 +672,6 @@ export const en = {
   "sphere.stat": "Stat",
   "sphere.own": "{weapon}",
   "sphere.passes": "Passes on",
-  "sphere.du": "Durability",
   "sphere.cost": "Costs {sp} SP on the receiving weapon",
   "sphere.abilities": "passes on {list}",
   "sphere.noAbilities": "no abilities",

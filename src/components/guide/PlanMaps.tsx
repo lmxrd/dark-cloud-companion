@@ -73,9 +73,9 @@ export function PlanStepMap({
           const d = derived.steps.get(s.id);
           const w = getWeapon(s.build.weaponId);
           if (!d) return null;
-          const start: Stat = { ...d.start?.stats, du: d.start?.du ?? 0 };
-          const end: Stat = { ...d.stats, du: d.du ?? 0 };
-          const max: Stat = { ...w.maxStats, du: w.maxDu };
+          const start: Stat = { du: 0, ...d.start?.stats };
+          const end: Stat = d.stats;
+          const max: Stat = w.maxStats;
           return (
             <li key={s.id} className="flex flex-col items-stretch sm:flex-row">
               {i > 0 && (
@@ -217,8 +217,7 @@ export function PlanDetailedMap({
           spheres.forEach((_, i) => {
             const g = d?.spheres[i];
             if (!g) return;
-            for (const k of CARD_STATS)
-              total[k] = (total[k] ?? 0) + ((k === "du" ? g.du : g.gains[k]) ?? 0);
+            for (const k of CARD_STATS) total[k] = (total[k] ?? 0) + (g.gains[k] ?? 0);
           });
           return (
             <li
@@ -287,7 +286,7 @@ export function PlanDetailedMap({
                             {t("plan.passesOn")}
                           </span>
                           <StatPairs
-                            values={plus({ ...g.gains, du: g.du })}
+                            values={plus(g.gains)}
                             className="overflow-hidden rounded-md border-[1.5px] font-extrabold"
                           />
                           {g.abilities.length > 0 && (

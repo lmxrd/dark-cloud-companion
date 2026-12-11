@@ -1,7 +1,7 @@
 // Profile/state schema (state version 3) and reading it back from storage and export files. Only
 // the current version is read: data from anything else counts as unreadable (see `loadState`).
 import { z } from "zod";
-import { buildStart, guide, MAIN_GUIDE_ID } from "./guide/types";
+import { buildStartShape, durabilityInStats, guide, MAIN_GUIDE_ID } from "./guide/types";
 import { abilityId, stats } from "@/lib/schemas";
 import { renamedTicks } from "@/lib/gamedata/ticks";
 
@@ -20,8 +20,21 @@ const viewSettings = z.object({
   showFacts: z.boolean(),
 });
 
+/**
+ * Planner inputs saved before durability was one of the stats (`endDu` beside `endStats`,
+ * 2026-12-11): its durability moved into the stats (missing: none).
+ */
+function endDuInStats(v: unknown): unknown {
+  if (typeof v !== "object" || v === null) return v;
+  const { endDu, ...rest } = v as { endDu?: unknown; endStats?: unknown };
+  const stats = rest.endStats;
+  return typeof stats === "object" && stats !== null && !("du" in stats)
+    ? { ...rest, endStats: { ...stats, du: endDu ?? 0 } }
+    : rest;
+}
+
 /** The planner's last inputs, remembered per profile. */
-const plannerInputs = z.object({
+const plannerInputsShape = z.object({
   targetId: z.string(),
   /** No longer asked (the old planner's objective outside the story): kept so saved data reads. */
   objective: z.enum(["abs", "gilda", "steps"]).optional(),
@@ -43,16 +56,18 @@ const plannerInputs = z.object({
   abilitySource: z.enum(["spheres", "cheapest"]).optional(),
   /** Whether the start weapon is chosen by the planner (the line's first weapon) or set by hand. */
   customStart: z.boolean(),
-  /** Minimum stats and level required for the finished weapon; the UI prefills the target's max stats. */
+  /**
+   * Minimum stats, durability included, and level required for the finished weapon; the UI
+   * prefills the target's max stats.
+   */
   endStats: stats,
   endLevel: z.number().int().min(0).max(99).optional(),
-  /** Least durability on the finished weapon (0 or missing: none). */
-  endDu: z.number().int().min(0).max(999).optional(),
   /** Start weapon and specs (also holds the support-character bonus). */
-  start: buildStart.omit({ acquire: true }),
+  start: z.preprocess(durabilityInStats, buildStartShape.omit({ acquire: true })),
 });
 
-export type PlannerInputs = z.infer<typeof plannerInputs>;
+const plannerInputs = z.preprocess(endDuInStats, plannerInputsShape);
+export type PlannerInputs = z.infer<typeof plannerInputsShape>;
 
 /** Steve's build on the Ridepod page: a part per slot, the Shield Kits and the core Steve has. */
 const ridepodBuild = z.object({

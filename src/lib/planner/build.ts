@@ -8,8 +8,8 @@
 // is spent by a chapter never exceeds what the story has paid by then. Every result is replayed by
 // the simulator (`simulatePlan`). How it works and what was measured: docs/planning.md.
 import { SOLVE_SETUP } from "./variants";
-import { STAT_KEYS } from "@/lib/stat-keys";
-import type { AbilityId, StatKey, Stats } from "@/lib/schemas";
+import { DAMAGE_STAT_KEYS } from "@/lib/stat-keys";
+import type { AbilityId, DamageStatKey, Stats } from "@/lib/schemas";
 import {
   absForNextLevel,
   attackTransfer,
@@ -227,10 +227,8 @@ export interface BuildOptions {
   coinsFrom?: number;
   /** The chapter the last weapon must be finished by (a start in a later chapter finishes in it). */
   finishBy?: number;
-  /** The stats wanted on the last weapon, each at least (default: its maximum). */
+  /** The stats wanted on the last weapon, each at least, durability included (default: its maximum). */
   endStats?: Stats;
-  /** The durability wanted on the last weapon, at least (default: its maximum). */
-  endDurability?: number;
   /**
    * The held weapon's least strength at the end of each chapter but the last, as a share of its
    * own maximum stats (0 or undefined: none).
@@ -291,7 +289,7 @@ export function startState(start: Start, spBonus: number): WeaponState {
   const fresh = freshState(w);
   const level = start.level ?? 0;
   const stats = { ...fresh.stats, ...start.stats };
-  for (const k of STAT_KEYS)
+  for (const k of DAMAGE_STAT_KEYS)
     if (stats[k] > w.maxStats[k])
       throw new Error(`${w.id}: ${k} ${stats[k]} is over its maximum ${w.maxStats[k]}`);
   return {
@@ -385,7 +383,7 @@ function usefulCaps(needs: Needs): Stats[] {
   const n = needs.weapons.length;
   return needs.weapons.map((w, i) => {
     const cap = { ...w.max };
-    for (const k of STAT_KEYS) {
+    for (const k of DAMAGE_STAT_KEYS) {
       let bonus = 0;
       for (let j = i + 1; j < n; j++) {
         bonus += buildUpBonus(getWeapon(needs.weapons[j].weaponId).baseStats[k]);
@@ -479,11 +477,11 @@ async function buildWith(
   let finished: number | undefined;
 
   /** The last weapon's durability goal: as asked, by default its maximum (99 on the final weapons). */
-  const duGoal = opts.endDurability ?? getWeapon(route[last]).maxDu;
+  const duGoal = needs.target.du;
   const done = () =>
     at === last &&
-    STAT_KEYS.every((k) => state.stats[k] >= needs.target[k]) &&
-    state.du >= duGoal &&
+    DAMAGE_STAT_KEYS.every((k) => state.stats[k] >= needs.target[k]) &&
+    state.stats.du >= duGoal &&
     opts.wanted.every((a) => state.abilities.includes(a));
 
   // Abilities the route brings itself need no sphere; one that comes later is not placed before
@@ -563,7 +561,9 @@ async function buildWith(
       if (!flooring || !(opts.floor || opts.schedule)) return undefined;
       const max = weapon().maxStats;
       const share = goalOnly ? 0 : (opts.floor ?? 0);
-      const out = Object.fromEntries(STAT_KEYS.map((k) => [k, Math.ceil(max[k] * share)])) as Stats;
+      const out = Object.fromEntries(
+        DAMAGE_STAT_KEYS.map((k) => [k, Math.ceil(max[k] * share)]),
+      ) as Stats;
       out.at = Math.max(out.at, Math.min(attackGoal(), max.at));
       return out;
     };
@@ -578,9 +578,9 @@ async function buildWith(
     const short = (target: Stats | undefined) => {
       if (!target) return undefined;
       const out = Object.fromEntries(
-        STAT_KEYS.map((k) => [k, Math.max(0, target[k] - state.stats[k])]),
+        DAMAGE_STAT_KEYS.map((k) => [k, Math.max(0, target[k] - state.stats[k])]),
       ) as Stats;
-      return STAT_KEYS.some((k) => out[k] > 0) ? out : undefined;
+      return DAMAGE_STAT_KEYS.some((k) => out[k] > 0) ? out : undefined;
     };
     /** What the next build-up (on the last weapon, the goal) still needs (undefined: nothing). */
     const shortfall = () => short(nextReq());
@@ -590,7 +590,9 @@ async function buildWith(
       const below = short(floor());
       if (!below) return need;
       if (!need) return below;
-      return Object.fromEntries(STAT_KEYS.map((k) => [k, Math.max(need[k], below[k])])) as Stats;
+      return Object.fromEntries(
+        DAMAGE_STAT_KEYS.map((k) => [k, Math.max(need[k], below[k])]),
+      ) as Stats;
     };
     /** The next build-up can happen in this chapter: its kills are met. */
     const buildUpOpen = () => at < last && killChapter(route[at + 1]) <= c;
@@ -601,7 +603,7 @@ async function buildWith(
     const value = (gains: Partial<Stats>) => {
       const want = wanted();
       let v = 0;
-      for (const k of STAT_KEYS) {
+      for (const k of DAMAGE_STAT_KEYS) {
         const g = gains[k] ?? 0;
         if (g <= 0) continue;
         v += want ? Math.min(g, want[k]) : Math.min(g, Math.max(0, caps[at][k] - state.stats[k]));
@@ -637,7 +639,7 @@ async function buildWith(
           (w.spPerLevel + allyBonus(w, opts.spBonus));
       }
       let missing = 0;
-      for (const k of STAT_KEYS) {
+      for (const k of DAMAGE_STAT_KEYS) {
         let bonus = 0;
         for (let j = at + 1; j <= last; j++)
           bonus += buildUpBonus(getWeapon(route[j]).baseStats[k]);
@@ -676,13 +678,13 @@ async function buildWith(
     const fill = (o: SphereOption, gildaFor: number): Filled => {
       const pool = items().filter((it) => it.name !== ATTACK_ITEM);
       const want = wanted();
-      const room = STAT_KEYS.map((k) => Math.max(0, caps[at][k] - state.stats[k]));
+      const room = DAMAGE_STAT_KEYS.map((k) => Math.max(0, caps[at][k] - state.stats[k]));
       const heldAt = state.stats.at;
       // The same side weapon filled for the same weapon, from the same items, is filled the same
       // way: remembered across the plan's runs. Filled with no gilda limit, it is also the fill
       // under any limit its gilda stays within (each item chosen was affordable when chosen, and
       // the best of all items is then the best of those affordable).
-      const key = `${pool.map((it) => it.name).join()}|${want ? STAT_KEYS.map((k) => want[k]).join() : "-"}|${room.join()}|${heldAt}`;
+      const key = `${pool.map((it) => it.name).join()}|${want ? DAMAGE_STAT_KEYS.map((k) => want[k]).join() : "-"}|${room.join()}|${heldAt}`;
       let known = fills.get(o);
       if (!known) fills.set(o, (known = new Map()));
       let free = known.get(key);
@@ -708,8 +710,8 @@ async function buildWith(
       const worth = (s: WeaponState) => {
         let v = 0;
         let r = 0;
-        for (let i = 0; i < STAT_KEYS.length; i++) {
-          const k = STAT_KEYS[i];
+        for (let i = 0; i < DAMAGE_STAT_KEYS.length; i++) {
+          const k = DAMAGE_STAT_KEYS[i];
           const g = k === "at" ? attackTransfer(heldAt, s.stats.at) : SPECTRUMIZE_KEEP * s.stats[k];
           if (g <= 0) continue;
           v += want ? Math.min(g, want[k]) : Math.min(g, room[i]);
@@ -768,7 +770,7 @@ async function buildWith(
         abs: o.template.abs,
         gilda: o.template.gilda + filled.gilda,
         gains: sphere.gains,
-        du: sphere.du,
+        du: sphere.gains.du ?? 0,
         abilities: o.aux.level >= 5 ? [...o.aux.abilities] : [],
         sphere: true,
         weaponId: o.template.weaponId,
@@ -776,13 +778,13 @@ async function buildWith(
       };
     };
     /** Durability the last weapon still lacks. */
-    const duShort = () => Math.max(0, duGoal - state.du);
+    const duShort = () => Math.max(0, duGoal - state.stats.du);
     const itemPick = (it: ItemDate & { du?: number }, count = 1): Pick => ({
       use: { kind: "item", name: it.name, count },
       sp: count,
       abs: 0,
       gilda: it.price * count,
-      gains: Object.fromEntries(STAT_KEYS.map((k) => [k, (it.gains[k] ?? 0) * count])),
+      gains: Object.fromEntries(DAMAGE_STAT_KEYS.map((k) => [k, (it.gains[k] ?? 0) * count])),
       du: (it.du ?? 0) * count,
       abilities: [],
       sphere: false,
@@ -855,7 +857,7 @@ async function buildWith(
       const short = shortfall();
       if (!short) return [];
       return items().filter((it) =>
-        STAT_KEYS.every((k) => !it.gains[k] || (short[k] > 0 && short[k] <= LOOSE_POINTS)),
+        DAMAGE_STAT_KEYS.every((k) => !it.gains[k] || (short[k] > 0 && short[k] <= LOOSE_POINTS)),
       );
     };
     const bestItem = () => {
@@ -955,12 +957,15 @@ async function buildWith(
     const solveStep = async () => {
       const want = wanted();
       const target = Object.fromEntries(
-        STAT_KEYS.map((k) => [k, want ? want[k] : Math.max(0, caps[at][k] - state.stats[k])]),
+        DAMAGE_STAT_KEYS.map((k) => [
+          k,
+          want ? want[k] : Math.max(0, caps[at][k] - state.stats[k]),
+        ]),
       ) as Stats;
       // With the next requirement still to meet: the points beyond it that last to the goal, at a
       // price (a sphere filled past the requirement is worth its fill).
       const room = Object.fromEntries(
-        STAT_KEYS.map((k) => [
+        DAMAGE_STAT_KEYS.map((k) => [
           k,
           shortfall() ? Math.max(0, caps[at][k] - state.stats[k] - target[k]) : 0,
         ]),
@@ -1020,7 +1025,7 @@ async function buildWith(
       const absRow = new Map<string, number>();
       const gildaRow = new Map<string, number>();
       const sphereRow = new Map<string, number>();
-      const statRows = new Map(STAT_KEYS.map((k) => [k, new Map<string, number>()]));
+      const statRows = new Map(DAMAGE_STAT_KEYS.map((k) => [k, new Map<string, number>()]));
       // The last weapon's durability, to its maximum, like a requirement: levels (+1 each), items
       // and spheres bring it.
       const duRow = new Map<string, number>();
@@ -1042,7 +1047,7 @@ async function buildWith(
         spRow.set(v, 1);
         gildaRow.set(v, it.price);
         objective.set(v, it.price * lambda + sp);
-        for (const k of STAT_KEYS) if (it.gains[k]) statRows.get(k)!.set(v, -it.gains[k]!);
+        for (const k of DAMAGE_STAT_KEYS) if (it.gains[k]) statRows.get(k)!.set(v, -it.gains[k]!);
         if (duNeed && it.du) duRow.set(v, -it.du);
       });
       spheres.forEach(({ p }, i) => {
@@ -1053,10 +1058,10 @@ async function buildWith(
         gildaRow.set(v, p.gilda);
         sphereRow.set(v, 1);
         objective.set(v, p.abs + p.gilda * lambda + p.sp * sp);
-        for (const k of STAT_KEYS) if (p.gains[k]) statRows.get(k)!.set(v, -p.gains[k]!);
+        for (const k of DAMAGE_STAT_KEYS) if (p.gains[k]) statRows.get(k)!.set(v, -p.gains[k]!);
         if (duNeed && p.du) duRow.set(v, -p.du);
       });
-      for (const k of STAT_KEYS) {
+      for (const k of DAMAGE_STAT_KEYS) {
         if (target[k] <= 0 && room[k] <= 0) continue;
         if (target[k] > 0) {
           const v = `u_${k}`;
@@ -1088,7 +1093,7 @@ async function buildWith(
           gildaRow.set(v, p.gilda);
           if (p.sphere) sphereRow.set(v, 1);
           objective.set(v, p.abs + p.gilda * lambda + p.sp * sp - big * 100);
-          for (const k of STAT_KEYS)
+          for (const k of DAMAGE_STAT_KEYS)
             if (p.gains[k] && (target[k] > 0 || room[k] > 0)) statRows.get(k)!.set(v, -p.gains[k]!);
         });
         rows.push({ name: `ab${d}`, coeffs: row, max: 1 });
@@ -1117,7 +1122,7 @@ async function buildWith(
       );
       if (sol.status !== "optimal" && sol.status !== "timedout") return false;
       const val = (v: string) => Math.round(sol.values.get(v) ?? 0);
-      const before = statSum(state.stats) + state.level + state.abilities.length + state.du;
+      const before = statSum(state.stats) + state.level + state.abilities.length + state.stats.du;
       // Levels first: the simulator levels a stage before its synths.
       const to = levels.find((_, i) => val(`z${i}`) === 1)?.level ?? state.level;
       while (state.level < to && levelOnce());
@@ -1151,7 +1156,7 @@ async function buildWith(
         const p = itemPick(it, n);
         if (fits(p)) apply(p);
       });
-      return statSum(state.stats) + state.level + state.abilities.length + state.du > before;
+      return statSum(state.stats) + state.level + state.abilities.length + state.stats.du > before;
     };
 
     for (let guard = 0; guard < 10000; guard++) {
@@ -1187,7 +1192,8 @@ async function buildWith(
       if (await solveStep()) continue;
       // Nothing to synth: level for SP (and Attack), as long as the weapon still has room.
       const room =
-        STAT_KEYS.some((k) => state.stats[k] < caps[at][k]) || (at === last && duShort() > 0);
+        DAMAGE_STAT_KEYS.some((k) => state.stats[k] < caps[at][k]) ||
+        (at === last && duShort() > 0);
       if (room && levelOnce()) continue;
       // Short of the next requirement, whatever the way of levelling's cap: level for it.
       const capped = opts.levelling === "lookahead";
@@ -1371,7 +1377,7 @@ function planScore(r: BuildResult, wanted: readonly AbilityId[]): number {
   return abs - bonus;
 }
 
-const statSum = (s: Stats) => STAT_KEYS.reduce((n, k: StatKey) => n + s[k], 0);
+const statSum = (s: Stats) => DAMAGE_STAT_KEYS.reduce((n, k: DamageStatKey) => n + s[k], 0);
 
 /** SP a level of `id` gives. */
 const spPerLevelOf = (id: string, spBonus: number) => {

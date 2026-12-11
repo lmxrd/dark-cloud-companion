@@ -54,7 +54,7 @@ describe("leveling", () => {
     expect(s5.stats.at).toBe(8 + 5 * 2);
     expect(s5.sp).toBe(1 + 5 * 3);
     expect(levelUpTo(freshState(bw), bw, 7).stats.at).toBe(8 + 10 + 2);
-    expect(levelUpTo(freshState(bw), bw, 5).du).toBe(5);
+    expect(levelUpTo(freshState(bw), bw, 5).stats.du).toBe(5);
   });
 
   test("weapons with kill requirements gain +3 At for the first five levels", () => {

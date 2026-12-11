@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { STAT_KEYS, type StatKey } from "./stat-keys";
 
-export { STAT_KEYS, type StatKey } from "./stat-keys";
+export { DAMAGE_STAT_KEYS, STAT_KEYS, type DamageStatKey, type StatKey } from "./stat-keys";
 
 const statValue = z.number().int().min(0);
 export const stats = z.object(
@@ -60,15 +60,15 @@ export const weapon = z.object({
   requiresKills: z.array(z.string()),
   baseStats: stats,
   baseSp: z.number().int(),
+  /** The highest stats, durability included. */
   maxStats: stats,
-  maxDu: z.number().int(),
 });
 export type Weapon = z.infer<typeof weapon>;
 
 const synthItem = z.object({
   name: z.string(),
   category: z.string(),
-  /** Stat points gained when spectrumized; du is durability. */
-  gains: stats.partial().extend({ du: statValue.optional() }),
+  /** Stat points gained when spectrumized. */
+  gains: stats.partial(),
 });
 export type SynthItem = z.infer<typeof synthItem>;
