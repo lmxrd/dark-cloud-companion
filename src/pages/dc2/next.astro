@@ -1,0 +1,12 @@
+---
+// A preview of a new dashboard, beside the current one (kept out of search engines: NOINDEX).
+import Layout from "@/layouts/Layout.astro";
+import { NextDashboard } from "@/components/next/NextDashboard";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
+---
+
+<Layout title={t("next.title")}>
+  <NextDashboard client:only="react" />
+</Layout>

@@ -19,7 +19,7 @@ const recruitOf = new Map(collectables.recruits.map((r) => [r.npcId, r]));
  * the section whose card the row is listed in and `cardTitle` that card's title: the name of that
  * section, or of one the title names (a card can cover several), is not repeated on its items. `notYet`:
  * listed where it is already there but is to be left until its own section, with a warning and
- * nothing to tick.
+ * nothing to tick. `hideCategory`: the row's category goes unsaid where a heading above says it.
  */
 export function ItemRow({
   item,
@@ -27,12 +27,14 @@ export function ItemRow({
   inSection,
   cardTitle,
   notYet,
+  hideCategory = false,
 }: {
   item: ChecklistItem;
   checks: Record<string, true>;
   inSection?: string;
   cardTitle?: string;
   notYet?: boolean;
+  hideCategory?: boolean;
 }) {
   const t = useTranslations();
   const section = item.sectionId ? sectionById.get(item.sectionId) : undefined;
@@ -120,7 +122,7 @@ export function ItemRow({
       detail={detail}
       badges={
         <>
-          <Badge variant="outline">{t(`cat.${item.category}` as const)}</Badge>
+          {!hideCategory && <Badge variant="outline">{t(`cat.${item.category}` as const)}</Badge>}
           {item.missable && <Badge variant="destructive">{t("missable.badge")}</Badge>}
           {item.ghost && <Badge variant="outline">{t("ghost.badge")}</Badge>}
           {item.postgame && <Badge variant="secondary">{t("postgame.badge")}</Badge>}

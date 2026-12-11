@@ -1,41 +1,26 @@
-import { stepNeedsItems } from "@/lib/guide/build-items";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useChecks, useProfile, useReady } from "@/lib/state/use-app-store";
 import { CheckIcon } from "lucide-react";
-import { CheckRow } from "@/components/chapter/CheckRow";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "@/i18n";
 import { chapterById, sectionById, chapterLabel } from "@/lib/gamedata/checklist/data";
 import type { DerivedStep } from "@/lib/guide/derive";
-import { hasOwnTick, stepProgress, substepTickIds } from "@/lib/guide/view/progress";
+import { hasOwnTick, stepProgress } from "@/lib/guide/view/progress";
 import { Ref } from "@/components/db/kit";
-import { ITEM_GROUP_OF, type ItemGroup } from "@/lib/gamedata/checklist/data";
 import { dbHref } from "@/lib/db/routes";
-import { resolveEntry } from "@/lib/guide/refs";
-import type { Section } from "@/lib/gamedata/checklist/data";
 import {
   cardShown,
   visibleEntries,
   visibleSubsteps,
   type StepFilters,
 } from "@/lib/guide/view/shown";
-import {
-  stepTickId,
-  substepTickId,
-  textTickId,
-  type Entry,
-  type Guide,
-  type Step,
-} from "@/lib/guide/types";
+import { stepTickId, type Guide, type Step } from "@/lib/guide/types";
 import { setChecked } from "@/lib/state/store";
-import { BuildStepBody, momentText } from "./BuildStepBody";
+import { momentText } from "./BuildStepBody";
+import { StepContent, stepHeader } from "./StepContent";
 import { stepMoment } from "@/lib/guide/view/moment";
-import { AddToListButton } from "@/components/shopping/AddToListButton";
-import { findGuide } from "@/lib/plans/builtin";
-import { ItemRow } from "./ItemRow";
-import { SectionFacts } from "./SectionFacts";
 
 export type { StepFilters } from "@/lib/guide/view/shown";
 
@@ -67,7 +52,7 @@ export function StepCard({
 }: Props) {
   const t = useTranslations();
   const checks = useChecks();
-  const profile = useProfile(); // re-render with the profile (guide edits)
+  useProfile(); // re-render with the profile (guide edits)
   const entries = useMemo(
     () => visibleEntries(guide, step, checks, filters),
     [guide, step, checks, filters],
@@ -103,25 +88,11 @@ export function StepCard({
         ? "prepare"
         : undefined;
   // The step header carries the section kind; entries of other sections keep their own badge.
-  const headerSection =
-    section ??
-    entries.reduce<Section | undefined>((found, e) => {
-      if (found || e.kind !== "section") return found;
-      const r = resolveEntry(e);
-      return r.kind === "section" ? r.section : undefined;
-    }, undefined);
+  const { headerSection, groups } = stepHeader(step, entries);
   // The card says what it is: the kind of work of a weapon build step, "Dungeon" or "Boss" for a
   // floor (the card with its facts), and otherwise the one kind of thing it lists (nothing when
   // it lists several).
   const hasFacts = step.entries.some((e) => e.kind === "section");
-  let shownGroup: ItemGroup | undefined;
-  const groups = new Set(
-    step.entries.flatMap((e) => {
-      if (e.kind !== "item") return [];
-      const r = resolveEntry(e);
-      return r.kind === "item" ? [ITEM_GROUP_OF[r.item.category]] : [];
-    }),
-  );
   const headerLabel = buildKind
     ? t(`step.kind.${buildKind}` as const)
     : headerSection && headerSection.kind !== "story" && hasFacts
@@ -141,57 +112,6 @@ export function StepCard({
         ? dbHref("weapon", weaponId)
         : undefined;
   const linkedTitle = titleHref ? <Ref href={titleHref}>{step.title}</Ref> : title;
-
-  const renderEntries = (list: Entry[], withGroups: boolean) =>
-    list.map((e, i) => {
-      if (e.kind === "text") {
-        const id = textTickId(guide.id, step.id, e.id);
-        return (
-          <CheckRow
-            key={`t${e.id}`}
-            dense
-            checked={!!checks[id]}
-            onChange={(v) => setChecked(id, v)}
-            label={e.text}
-          />
-        );
-      }
-      const r = resolveEntry(e);
-      if (r.kind === "item") {
-        // A card with several kinds of things names each kind where it starts.
-        const group = ITEM_GROUP_OF[r.item.category];
-        const heading = withGroups && groups.size > 1 && group !== shownGroup;
-        shownGroup = group;
-        return (
-          <Fragment key={`i${e.ref}${e.kind === "item" && e.notYet ? "-not-yet" : ""}`}>
-            {heading && (
-              <h4 className="text-muted-foreground px-2 pt-2 text-[11px] font-bold tracking-wider uppercase first:pt-1">
-                {t(`step.group.${group}` as const)}
-              </h4>
-            )}
-            <ItemRow
-              item={r.item}
-              checks={checks}
-              inSection={headerSection?.id}
-              cardTitle={step.title}
-              notYet={e.kind === "item" && e.notYet}
-            />
-          </Fragment>
-        );
-      }
-      if (r.kind === "section")
-        return (
-          <SectionFacts
-            key={`s${e.ref}-${i}`}
-            section={r.section}
-            medals={r.medals}
-            checks={checks}
-            showFacts={filters.showFacts}
-            showKind={r.section.id !== headerSection?.id}
-          />
-        );
-      return null;
-    });
 
   return (
     <Card size="sm" className="gap-0 py-0 shadow-none">
@@ -254,57 +174,14 @@ export function StepCard({
       </div>
       {!isFolded && (
         <CardContent className="flex flex-col gap-1 px-1 py-1">
-          {(step.notes || step.build || step.buildUp || step.prepare) && (
-            <div className="flex flex-col gap-2 px-2 py-1">
-              {step.notes && <p className="text-sm whitespace-pre-wrap">{step.notes}</p>}
-              <BuildStepBody
-                step={step}
-                derived={derived}
-                spBonus={guide.build?.spBonus ?? 1}
-                guideId={ownTick ? guide.id : undefined}
-              />
-              {/* Only saved guides: the shopping list follows the guide by id. */}
-              {!readOnly && stepNeedsItems(step) && findGuide(guide.id, profile.guides) && (
-                <div>
-                  <AddToListButton
-                    label={t("shopping.addMaterials")}
-                    goal={{ kind: "build", guideId: guide.id, stepIds: [step.id] }}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-          {renderEntries(entries, true)}
-          {substeps.map(({ sub, entries: subEntries }) => {
-            const ids = substepTickIds(guide, step, sub);
-            const own = sub.entries.length ? undefined : substepTickId(guide.id, step.id, sub.id);
-            const done = ids.filter((id) => checks[id]).length;
-            return (
-              <div key={sub.id} className="mx-1 mb-1 flex flex-col gap-0.5 border-l-2 pl-2">
-                <div className="flex items-center gap-2 px-1 pt-1">
-                  {own && !readOnly && (
-                    <Checkbox
-                      checked={!!checks[own]}
-                      onCheckedChange={(v) => setChecked(own, v === true)}
-                      aria-label={sub.title || t("step.markDone")}
-                    />
-                  )}
-                  <span
-                    className={`text-sm font-medium ${done === ids.length ? "text-muted-foreground" : ""}`}
-                  >
-                    {sub.title}
-                  </span>
-                  {!own && (
-                    <span className="text-muted-foreground ml-auto text-xs tabular-nums">
-                      {t("step.progress", { done, total: ids.length })}
-                    </span>
-                  )}
-                </div>
-                {sub.notes && <p className="px-1 text-sm whitespace-pre-wrap">{sub.notes}</p>}
-                {renderEntries(subEntries, false)}
-              </div>
-            );
-          })}
+          <StepContent
+            guide={guide}
+            step={step}
+            derived={derived}
+            filters={filters}
+            headerSection={headerSection}
+            readOnly={readOnly}
+          />
         </CardContent>
       )}
     </Card>
