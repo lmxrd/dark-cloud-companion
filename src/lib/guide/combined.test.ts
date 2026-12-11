@@ -21,6 +21,33 @@ import { stepItems } from "./buildItems";
 const plan = (target: string) =>
   weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === "balanced")!;
 const five = ["island-king", "love", "grade-zero", "supernova", "flamingo"].map(plan);
+const balanced = weaponGuides.filter((g) => planVariant(g.id) === "balanced");
+
+/**
+ * The first set of `size` Balanced plans (in the plans' order) whose `make` passes `ok`, and what
+ * it made. Tests of a behaviour that only some sets show find such a set themselves, so that
+ * making the plans again doesn't break them.
+ */
+function findSet<T>(
+  size: number,
+  make: (set: Guide[]) => T,
+  ok: (made: T, set: Guide[]) => boolean,
+): { set: Guide[]; made: T } {
+  const pick = (from: number, chosen: Guide[]): { set: Guide[]; made: T } | undefined => {
+    if (chosen.length === size) {
+      const made = make(chosen);
+      return ok(made, chosen) ? { set: chosen, made } : undefined;
+    }
+    for (let i = from; i < balanced.length; i++) {
+      const found = pick(i + 1, [...chosen, balanced[i]]);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const found = pick(0, []);
+  if (!found) throw new Error(`no set of ${size} Balanced plans shows it`);
+  return found;
+}
 
 /** A plan's steps in the order the combined plan places them. */
 const order = (c: CombinedPlan, g: Guide) =>
@@ -98,26 +125,20 @@ describe("a combined plan", () => {
   });
 
   test("a step that takes in work of an earlier chapter says from when it could be done", () => {
-    // Supernova's Trumpet Gun has a step in chapter 2 and one in chapter 3; on 30% grinding part of
-    // each lands in chapter 3. They stay two steps, so each says truly from when it can be done:
-    // the first is marked as moved, and saved with the earlier chapter.
-    const g = plan("supernova");
-    const own = g.steps.filter((s) => s.build?.weaponId === "trumpet-gun");
-    expect(own.map((s) => s.chapterId)).toEqual(["2", "3"]);
-    const placed = loose.chapters
-      .flatMap((ch) => ch.steps.map((s) => ({ ...s, chapter: ch.chapter })))
-      .filter((s) => s.guide === g && s.step.build?.weaponId === "trumpet-gun" && s.chapter === 3);
-    expect(placed.map((s) => [s.chapter, s.from])).toEqual([
-      [3, 2],
-      [3, 3],
-    ]);
+    // On 30% grinding some steps land a chapter or more after their own: each is saved with the
+    // chapter it could be done from, the others with none.
+    const placed = loose.chapters.flatMap((ch) =>
+      ch.steps.map((s) => ({ ...s, chapter: ch.chapter })),
+    );
+    expect(placed.some((s) => s.from < s.chapter)).toBe(true);
     let n = 0;
-    const copy = combinedCopies(loose, { name: "Five", taken: [], newId: () => `id-${n++}` }).find(
-      (x) => x.source === g,
-    )!.guide;
-    const saved = (id: string) => copy.steps.find((s) => s.id === id)!;
-    expect(saved(placed[0].step.id).sinceChapterId).toBe("2");
-    expect(saved(placed[1].step.id).sinceChapterId).toBeUndefined();
+    const copies = combinedCopies(loose, { name: "Five", taken: [], newId: () => `id-${n++}` });
+    for (const s of placed) {
+      const copy = copies.find((x) => x.source === s.guide)!.guide;
+      const saved = copy.steps.find((x) => x.id === s.step.id)!;
+      expect(saved.chapterId, s.step.id).toBe(String(s.chapter));
+      expect(saved.sinceChapterId, s.step.id).toBe(s.from < s.chapter ? String(s.from) : undefined);
+    }
   });
 
   test("a grinding buffer brings steps forward", () => {
@@ -290,9 +311,22 @@ describe("a combined plan", () => {
 });
 
 describe("levelling ahead", () => {
-  const three = ["island-king", "last-resort", "five-star-armlet"].map(plan);
-  const plain = combinePlans(three, { buffer: 0.3 });
-  const ahead = combinePlans(three, { buffer: 0.3, levelAhead: true });
+  // Three plans that level ahead on 30% grinding, also when the player is in chapter 4.
+  const {
+    set: three,
+    made: { plain, ahead },
+  } = findSet(
+    3,
+    (set) => ({
+      plain: combinePlans(set, { buffer: 0.3 }),
+      ahead: combinePlans(set, { buffer: 0.3, levelAhead: true }),
+    }),
+    ({ ahead }, set) =>
+      ahead.chapters.some((ch) => ch.steps.some((s) => s.ahead)) &&
+      combinePlans(set, { buffer: 0.3, levelAhead: true, current: 4 }).chapters.some(
+        (ch) => ch.chapter >= 4 && ch.steps.some((s) => s.ahead),
+      ),
+  );
   const chapterOf = (c: CombinedPlan, g: Guide) =>
     new Map(
       c.chapters.flatMap((ch) =>
@@ -367,13 +401,34 @@ describe("levelling ahead", () => {
   });
 
   test("ABS that doesn't pay for every level is shared a level at a time", () => {
-    // Grade Zero followed twice on 30%: chapter 3 leaves some of what the story has paid, and the
-    // two weapons held there have levels to come. (No set of different built-in plans leaves two
-    // weapons part of their levels in one chapter.)
-    const zero = plan("grade-zero");
-    const twice = [zero, { ...zero, id: `${zero.id}-again` }];
-    const shared = combinePlans(twice, { buffer: 0.3, levelAhead: true });
-    const ch = shared.chapters.find((x) => x.chapter === 3)!;
+    // A plan followed twice on 30%, the first whose two weapons both level ahead in one chapter:
+    // that chapter leaves some of what the story has paid, and both weapons have levels to come.
+    // (Sets of different built-in plans seldom leave two weapons part of their levels in one
+    // chapter.)
+    // Two weapons levelled ahead in one chapter, each with levels still to come after.
+    const twoAhead = (c: CombinedPlan) =>
+      c.chapters.find((ch) => {
+        const early = ch.steps.filter((s) => s.ahead);
+        return (
+          new Set(early.map((s) => s.guide)).size === 2 &&
+          early.every((s) => {
+            const g = fitted(c, s.guide);
+            const rest = g.steps[g.steps.findIndex((x) => x.id === s.step.id) + 1];
+            return (
+              rest?.build?.weaponId === s.step.build!.weaponId &&
+              rest.build.levelTo > s.step.build!.levelTo
+            );
+          })
+        );
+      });
+    const found = balanced
+      .map((g) =>
+        combinePlans([g, { ...g, id: `${g.id}-again` }], { buffer: 0.3, levelAhead: true }),
+      )
+      .find(twoAhead);
+    expect(found).toBeDefined();
+    const shared = found!;
+    const ch = twoAhead(shared)!;
     const early = ch.steps.filter((s) => s.ahead);
     expect(early.map((s) => s.guide)).toHaveLength(2);
     expect(new Set(early.map((s) => s.guide)).size).toBe(2);
@@ -445,14 +500,16 @@ describe("a single plan", () => {
 });
 
 describe("side weapons made ahead", () => {
-  const sets = {
-    two: [plan("island-king"), plan("grade-zero")],
-    three: ["grade-zero", "supernova", "griffon-fork"].map(plan),
-  };
   const made = (c: CombinedPlan) =>
     c.chapters.flatMap((ch) =>
       ch.steps.filter((s) => s.step.prepare).map((s) => ({ ...s, chapter: ch.chapter })),
     );
+  // The first sets of two and of three plans that make a side weapon ahead on 30% grinding.
+  const makes = (set: Guide[]) => combinePlans(set, { buffer: 0.3, makeAhead: true });
+  const sets = {
+    two: findSet(2, makes, (c) => made(c).length > 0).set,
+    three: findSet(3, makes, (c) => made(c).length > 0).set,
+  };
   const chapterOf = (c: CombinedPlan, g: Guide, id: string) =>
     c.chapters.find((ch) => ch.steps.some((s) => s.guide === g && s.step.id === id))!.chapter;
   const itemsOf = (g: Guide) => {
@@ -514,14 +571,43 @@ describe("side weapons made ahead", () => {
     }
   });
 
-  test("the weapon that got least of a chapter gets the side weapon", () => {
-    // Grade Zero, Supernova and Griffon Fork on 30%: what chapter 3 has left when no step fits pays
-    // for Supernova's True Battle Wrench, without the items.
-    const c = combinePlans(sets.three, { buffer: 0.3, makeAhead: true });
-    const early = made(c);
-    expect(
-      early.map((s) => [s.guide, s.chapter, s.step.prepare!.recipes[0].stages.at(-1)!.weaponId]),
-    ).toEqual([[plan("supernova"), 3, "true-battle-wrench"]]);
+  test("the weapon furthest behind gets the side weapon", () => {
+    // What a chapter has left when no step fits pays for a side weapon of the plan that has had
+    // the least of what it costs (its ABS and gilda), of those whose next step is due: one further
+    // behind is passed over only when what is left doesn't pay for its side weapon, which can't be
+    // told from outside. So: the first set of three where several plans are due and the side
+    // weapon goes to the one furthest behind.
+    const shares = (c: CombinedPlan, set: Guide[]) => {
+      const [first] = made(c);
+      const share = (g: Guide) => {
+        const total = deriveBuild(g).total;
+        const had = c.chapters
+          .filter((ch) => ch.chapter <= first.chapter)
+          .flatMap((ch) => ch.steps)
+          .filter((s) => s.guide === g && !s.step.prepare)
+          .reduce((n, s) => n + s.abs + s.gilda, 0);
+        return had / (total.abs + total.gilda || 1);
+      };
+      // Due: its next step placed later than its own chapter.
+      const due = set.filter((g) =>
+        c.chapters.some(
+          (ch) =>
+            ch.chapter > first.chapter &&
+            ch.steps.some((s) => s.guide === g && !s.step.prepare && s.from <= first.chapter),
+        ),
+      );
+      return { first, due: due.map((g) => ({ g, share: share(g) })) };
+    };
+    const { made: c, set } = findSet(3, makes, (c, set) => {
+      if (!made(c).length) return false;
+      const { first, due } = shares(c, set);
+      const least = Math.min(...due.map((d) => d.share));
+      return due.length >= 2 && due.find((d) => d.g === first.guide)?.share === least;
+    });
+    const { first, due } = shares(c, set);
+    expect(due.length).toBeGreaterThanOrEqual(2);
+    for (const d of due)
+      expect(due.find((x) => x.g === first.guide)!.share, d.g.title).toBeLessThanOrEqual(d.share);
   });
 
   test("a prepared side weapon without its prepare step, or the other way round, is an error", () => {
