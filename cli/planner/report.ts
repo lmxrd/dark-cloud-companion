@@ -4,11 +4,10 @@ import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
 import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-measure.ts";
 import { statTotal, type Needs } from "@/lib/planner/needs";
 import { everydayItemDates, firstSphere, type SphereDate } from "@/lib/planner/dates";
-import { RULE, SCHEDULE_RULE, STEPS, WAY_UP, type BuildResult } from "@/lib/planner/build";
+import { RULE, SCHEDULE_RULE, STEPS, type BuildResult } from "@/lib/planner/build";
 
 /** The rule a plan was built by. */
-const ruleOf = (r: BuildResult | undefined) =>
-  r?.wayUp ? WAY_UP : r?.schedule ? SCHEDULE_RULE : RULE;
+const ruleOf = (r: BuildResult | undefined) => (r?.schedule ? SCHEDULE_RULE : RULE);
 import { ABS_PER_FLOOR } from "@/lib/planner/story";
 import { storyTotals } from "@/lib/planner/story";
 import type { SynthUse } from "@/lib/planner/types";

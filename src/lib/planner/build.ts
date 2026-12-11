@@ -7,6 +7,7 @@
 // happens once its kills are met and the weapon meets its requirement (SP carries over). Gilda: what
 // is spent by a chapter never exceeds what the story has paid by then. Every result is replayed by
 // the simulator (`simulatePlan`). How it works and what was measured: docs/planning.md.
+import { SOLVE_SETUP } from "./variants";
 import { STAT_KEYS } from "@/lib/stat-keys";
 import type { AbilityId, StatKey, Stats } from "@/lib/schemas";
 import {
@@ -64,8 +65,6 @@ export const RULE = "every chapter spends the same share of its ABS pay";
  */
 export const SCHEDULE_RULE =
   "each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay";
-/** The way up's rule (`BuildOptions.wayUp`), as `RULE` is a story plan's. */
-export const WAY_UP = "the cheapest way up, each step as soon as the story has paid for it";
 
 /** Abilities placed first: they pay for the rest. */
 const FIRST: AbilityId[] = ["abs-up", "wealth"];
@@ -184,22 +183,15 @@ export const SOLVE_LIMIT: Required<SolveLimit> = { nodes: 10_000, iterations: 1_
 export interface BuildOptions {
   /** The highest level of a weapon on the way (default `MAX_WAY_LEVEL`; the last has no cap). */
   maxLevel?: number;
-  /**
-   * The way up to the weapon rather than a weapon used through the story (Flamingo, a Spheda club):
-   * the plan in one pass in its last chapter, with all the story has paid by then (no share per
-   * chapter, any number of spheres a step; the guide passes place the steps on the story), and the
-   * wanted abilities required on the last weapon only, an earlier weapon taking one where the
-   * step's solve finds it worth its cost less what its cheapest source would cost later.
-   */
-  wayUp?: boolean;
   /** The way of levelling (by default `lookahead`, from a `usual` plan first). */
   levelling?: Levelling;
   /** `lookahead`: the level each route weapon is taken to (from `levelTargets`). */
   levelTargets?: number[];
   /**
-   * The small solve only: the abilities due go in before a build-up, the solve keeping their SP
-   * back. Better when many are still to place on a late start (Island King from Sword of Zeus in
-   * chapter 7), worse otherwise: `buildPlan` makes both and keeps the cheaper.
+   * How the small solve is set up (`SolveSetup` in `variants.ts`, the variant's; by default
+   * `SOLVE_SETUP`, set as a whole with `abilitiesFirst`). The abilities due go in before a
+   * build-up, the solve keeping their SP back: better when many are still to place on a late start
+   * (Island King from Sword of Zeus in chapter 7), worse otherwise.
    */
   abilitiesFirst?: boolean;
   /** The small solve only: the abilities due are chosen in the solve with the stat work. */
@@ -209,24 +201,14 @@ export interface BuildOptions {
   /**
    * The small solve only: on the last weapon, one sphere per solve, the next filled for what is
    * still missing (a solve otherwise fills every sphere it picks for the same shortfall). On Island
-   * King (2026-12-09): C 44,984 → 43,712 ABS, A 44,344 → 44,528; `buildPlan` makes both.
+   * King (2026-12-09): C 44,984 → 43,712 ABS, A 44,344 → 44,528.
    */
   oneSphereLast?: boolean;
   route: string[];
   wanted: readonly AbilityId[];
   spBonus: number;
-  /**
-   * The first chapter an ability's coin may be bought in. Default: as soon as sold; with more than
-   * one run (`runs`), the plan is made with that and with coins from `LATE_COINS`, the better kept
-   * (`coinChoices`).
-   */
+  /** The first chapter an ability's coin may be bought in (default: as soon as sold). */
   coinsFrom?: number;
-  /**
-   * The runs made of the plan, the best kept (`RUNS` by default): 1 makes it once, with coins as
-   * soon as sold and the first of the small solve's variants; more makes each coin chapter
-   * (`coinChoices`) with that many of the variants.
-   */
-  runs?: number;
   /** The chapter the last weapon must be finished by (a start in a later chapter finishes in it). */
   finishBy?: number;
   /** The stats wanted on the last weapon, each at least (default: its maximum). */
@@ -262,7 +244,7 @@ export interface BuildOptions {
   grind?: boolean;
   /** The most work a step's solve may do (default `SOLVE_LIMIT`). */
   solveLimit?: SolveLimit;
-  /** Called after each run of the builder (`runsPerPlan` in all for a plan). */
+  /** Called after each pass of the builder (`runsPerPlan` in all for a plan). */
   onRun?: () => void;
   /** The first chapter work can be done in (by default 2: the allies who add SP join then). */
   startChapter?: number;
@@ -318,8 +300,6 @@ export interface Step extends Stage {
 export interface BuildResult {
   /** The way of levelling the plan was built with. */
   levelling: Levelling;
-  /** Built as the way up (`BuildOptions.wayUp`): in one pass, its steps all in its last chapter. */
-  wayUp?: boolean;
   /** Built on the route schedule (`BuildOptions.schedule`). */
   schedule?: boolean;
   /** The share of each chapter's ABS pay the plan may spend. */
@@ -504,17 +484,15 @@ async function buildWith(
 
   const marks = opts.schedule ? milestones(route, startAt, startChapter, finishBy) : [];
 
-  // The way up: the whole plan in one pass, in its last chapter, with all the story has paid.
-  const whole = !!opts.wayUp;
-  for (let c = whole ? finishBy : startChapter; c <= finishBy && finished === undefined; c++) {
+  for (let c = startChapter; c <= finishBy && finished === undefined; c++) {
     const grinding = grind && c === finishBy;
     // Grinding in the last chapter pays for any number of spheres a step: the level caps leave a
     // late start too little SP otherwise.
-    const stepCap = () => (grinding || whole ? Infinity : sphereCap(c));
+    const stepCap = () => (grinding ? Infinity : sphereCap(c));
     // Never more than the story has paid by the end of the chapter (no grinding), but in the last
     // chapter when the plan cannot finish otherwise.
     const unspent = storyTotals.abs[c] - before.abs - spent.reduce((n, x) => n + x.abs, 0);
-    let absLeft = grinding ? Infinity : whole ? unspent : Math.min(unspent, level * pay[c]);
+    let absLeft = grinding ? Infinity : Math.min(unspent, level * pay[c]);
     let step: Step | undefined;
     let spheresInStep = 0;
     const open = () => {
@@ -877,17 +855,13 @@ async function buildWith(
     };
 
     /** The wanted abilities due now that the weapon lacks, in the order they are placed. */
-    /** The way up: the abilities are required on the last weapon only. */
-    const optional = () => !!opts.wayUp && at < last;
-    /** (`any`: the way up's optional ones before the last weapon too.) */
-    const abilitiesDue = (any = false) =>
+    const abilitiesDue = () =>
       opts.wanted
         .filter(
           (a) =>
             !state.abilities.includes(a) &&
             !byRoute.has(a) &&
             at >= (sphereFrom.get(a) ?? 0) &&
-            (any || !optional()) &&
             ABILITY_SOURCES[a],
         )
         .sort((a, b) => Number(!FIRST.includes(a)) - Number(!FIRST.includes(b)));
@@ -976,12 +950,11 @@ async function buildWith(
         ]),
       ) as Stats;
       // The abilities due and the spheres and coins that can bring them now.
-      const dueNow =
-        opts.solveAbilities || optional()
-          ? abilitiesDue(true)
-              .map((a) => ({ a, picks: abilityPicks(a) }))
-              .filter((d) => d.picks.length)
-          : [];
+      const dueNow = opts.solveAbilities
+        ? abilitiesDue()
+            .map((a) => ({ a, picks: abilityPicks(a) }))
+            .filter((d) => d.picks.length)
+        : [];
       if (statSum(target) <= 0 && !dueNow.length) return false;
       const w = weapon();
       // Levels: the ABS, SP and Attack of each level the weapon could reach in this step.
@@ -1086,12 +1059,9 @@ async function buildWith(
         rows.push({ name: `stat_${k}`, coeffs: statRows.get(k)!, max: 0 });
       }
       // Each ability due from one of its sources at most, placed whenever the step can afford it
-      // (worth more than any stat point; on the way up before the last weapon, only where worth
-      // it); its sphere's stats count with the rest.
+      // (worth more than any stat point); its sphere's stats count with the rest.
       dueNow.forEach(({ picks }, d) => {
         const row = new Map<string, number>();
-        // (Optional on the way up: placed here, the ability saves its cheapest source later.)
-        const credit = Math.min(...picks.map((p) => p.abs + p.gilda * lambda + p.sp * sp));
         picks.forEach((p, i) => {
           const v = `a${d}_${i}`;
           integers.push(v);
@@ -1101,10 +1071,7 @@ async function buildWith(
           absRow.set(v, p.abs);
           gildaRow.set(v, p.gilda);
           if (p.sphere) sphereRow.set(v, 1);
-          objective.set(
-            v,
-            p.abs + p.gilda * lambda + p.sp * sp - (optional() ? credit : big * 100),
-          );
+          objective.set(v, p.abs + p.gilda * lambda + p.sp * sp - big * 100);
           for (const k of STAT_KEYS)
             if (p.gains[k] && (target[k] > 0 || room[k] > 0)) statRows.get(k)!.set(v, -p.gains[k]!);
         });
@@ -1270,7 +1237,6 @@ async function buildWith(
   });
   return {
     levelling: opts.levelling ?? "usual",
-    ...(opts.wayUp ? { wayUp: true } : {}),
     ...(opts.schedule ? { schedule: true } : {}),
     level,
     steps,
@@ -1292,58 +1258,11 @@ async function buildWith(
 }
 
 /**
- * The later chapter a plan may leave its ability coins to. A coin costs 1,500 gilda, half of what
- * the story has paid by the end of chapter 2: bought then, it leaves little for the items and
- * spheres that make the weapon strong early. Measured over the ten Balanced plans (2026-12-10), coins
- * from chapter 4 made the weapon 49% stronger at the end of chapter 2 for 5% more ABS in all, and
- * each plan went its own way (Love 18% dearer, Sigma Bazooka 13% cheaper): so the planner makes
- * both and keeps the better, rather than following one rule (chapter 3 was no better than either).
- */
-export const LATE_COINS = 4;
-
-/**
- * Runs of the builder a plan is made with, the best kept (`BuildOptions.runs`): one, so that a
- * weapon's plan is the one way the rules give (asked for 2026-12-11), not the best of several. The
- * one run: abilities placed in the solve, every sphere of a solve filled at once (not one sphere
- * last), coins as soon as sold. One sphere last won most often over the ten Balanced plans
- * (2026-12-11) but made Island King from Sword of Zeus in chapter 7 six times dearer (300,464
- * against 49,296 ABS); no variant is best everywhere (Flamingo's way up: 11,072 to 14,992 ABS).
- */
-export const RUNS = 1;
-/** The small solve's variants, the one run's first. */
-const VARIANTS: Partial<BuildOptions>[] = [
-  { abilitiesFirst: false, solveAbilities: true, lastSpFree: false, oneSphereLast: false },
-  ...[
-    { abilitiesFirst: false },
-    { abilitiesFirst: true },
-    { abilitiesFirst: false, solveAbilities: true },
-  ]
-    .flatMap((v) => [false, true].map((lastSpFree) => ({ ...v, lastSpFree })))
-    .flatMap((v) => [false, true].map((oneSphereLast) => ({ ...v, oneSphereLast })))
-    .filter((v) => !(v.solveAbilities && !v.lastSpFree && !v.oneSphereLast)),
-];
-
-/**
- * The coin chapters a plan is made with: `opts.coinsFrom` when given; otherwise as soon as sold and
- * from `LATE_COINS`, when the plan starts before it and a wanted ability has a coin.
- */
-function coinChoices(opts: BuildOptions): (number | undefined)[] {
-  if (opts.coinsFrom !== undefined) return [opts.coinsFrom];
-  if ((opts.runs ?? RUNS) <= 1) return [undefined];
-  const startChapter = opts.start?.chapter ?? opts.startChapter ?? 2;
-  const coins = opts.wanted.some((a) => ABILITY_SOURCES[a]?.coin);
-  return startChapter < LATE_COINS && coins ? [undefined, LATE_COINS] : [undefined];
-}
-
-/**
- * Runs of the builder for one plan, as `buildPlan` makes it: `runs` of the small solve's variants
- * (`RUNS` by default), for a first plan with the usual levelling and again with its levels looked
- * ahead, for each of its coin chapters (`coinChoices`).
+ * Passes of the builder for one plan, as `buildPlan` makes it: a first plan with the usual
+ * levelling and then the plan with its levels looked ahead (one, when the levelling is given).
  */
 export const runsPerPlan = (opts: BuildOptions) =>
-  2 * variantsOf(opts).length * coinChoices(opts).length;
-const variantsOf = (opts: BuildOptions) =>
-  VARIANTS.slice(0, Math.max(1, Math.min(VARIANTS.length, opts.runs ?? RUNS)));
+  (opts.levelling ?? "lookahead") === "lookahead" && !opts.levelTargets ? 2 : 1;
 
 /**
  * The plan: the smallest share of each chapter's pay (to 1%) with which it finishes by
@@ -1351,19 +1270,9 @@ const variantsOf = (opts: BuildOptions) =>
  * (with all of each chapter's pay before it).
  */
 
-export async function buildPlan(opts: BuildOptions): Promise<BuildResult & { needs: Needs }> {
-  const choices = coinChoices(opts);
-  if (choices.length > 1) {
-    const runs = [];
-    for (const coinsFrom of choices)
-      runs.push(await buildPlan({ ...opts, coinsFrom: coinsFrom ?? 0 }));
-    const kept = bestOf(runs, opts);
-    log.info("{target}: coins from chapter {coins} kept", {
-      target: opts.route.at(-1),
-      coins: choices[runs.indexOf(kept)] ?? "sold",
-    });
-    return kept;
-  }
+export async function buildPlan(given: BuildOptions): Promise<BuildResult & { needs: Needs }> {
+  // The step solve's setup, unless given (`SOLVE_SETUP`, both variants').
+  const opts = given.abilitiesFirst === undefined ? { ...SOLVE_SETUP, ...given } : given;
   const levelling = opts.levelling ?? "lookahead";
   if (levelling === "lookahead" && !opts.levelTargets) {
     const first = await buildPlan({ ...opts, levelling: "usual" });
@@ -1373,60 +1282,19 @@ export async function buildPlan(opts: BuildOptions): Promise<BuildResult & { nee
       levelTargets: levelTargets(first, opts.route, opts.spBonus, opts.maxLevel ?? MAX_WAY_LEVEL),
     });
   }
-  if (opts.abilitiesFirst !== undefined) return buildOne(opts);
-  // The small solve in `runs` of its variants (`VARIANTS`; tried on Island King, 2026-12-09, each the
-  // best for some start): the abilities due placed before the solve, before the build-up with their
-  // SP kept back, or in the solve; SP on the last weapon charged or not. The one that finishes for
-  // less.
-  const variants = variantsOf(opts);
-  const runs = [];
-  for (const v of variants) {
-    const r = await buildOne({ ...opts, ...v });
-    opts.onRun?.();
-    log.debug("variant {variant}: finished in chapter {finished}, score {score}", {
-      variant: v,
-      finished: r.finished,
-      score: planScore(r, opts.wanted),
-    });
-    runs.push(r);
-  }
-  const best = bestOf(runs, opts);
-  log.info(
-    "{target}, {levelling}, coins {coins}: variant {variant} kept, finished in chapter {finished}, score {score}",
-    {
-      target: opts.route.at(-1),
-      levelling,
-      coins: opts.coinsFrom,
-      variant: variants[runs.indexOf(best)],
-      finished: best.finished,
-      score: planScore(best, opts.wanted),
-    },
-  );
+  const r = await buildOne(opts);
+  opts.onRun?.();
+  log.info("{target}, {levelling}: finished in chapter {finished}, score {score}", {
+    target: opts.route.at(-1),
+    levelling,
+    finished: r.finished,
+    score: planScore(r, opts.wanted),
+  });
   log.debug("step models: {distinct} solved, {hits} met again", {
     distinct: solved.size,
     hits: solvedHits,
   });
-  return best;
-}
-
-/**
- * The best of several runs: finished in time, valid, the least grinding, a cost that rises
- * chapter by chapter (`rises`), then the least `planScore`.
- */
-function bestOf<R extends BuildResult>(runs: R[], opts: BuildOptions): R {
-  const finishBy = finishByOf(opts);
-  const key = (r: BuildResult) => [
-    r.finished !== undefined && r.finished <= finishBy ? 0 : 1,
-    r.errors.length ? 1 : 0,
-    r.grind.abs + r.grind.gilda,
-    rises(r) ? 0 : 1,
-    planScore(r, opts.wanted),
-  ];
-  const lex = (x: number[], y: number[]) => {
-    const i = x.findIndex((v, n) => v !== y[n]);
-    return i < 0 ? 0 : x[i] - y[i];
-  };
-  return [...runs].sort((a, b) => lex(key(a), key(b)))[0];
+  return r;
 }
 
 async function buildOne(opts: BuildOptions): Promise<BuildResult & { needs: Needs }> {

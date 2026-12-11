@@ -28,8 +28,7 @@ export const combined = defineCommand({
       .filter((f) => f.endsWith(".json"))
       .sort()
       .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as PlanFile)
-      // Flamingo's plan is the way up to a club, not a weapon used through the story.
-      .filter((p) => p.variant === "balanced" && p.guide.build?.weaponId !== "turkey")
+      .filter((p) => p.variant === "balanced")
       .map((p) => p.guide);
     const sets = measureSets(plans, (done, total) => {
       if (done % 100 === 0) stderr(`${done} of ${total} sets`);

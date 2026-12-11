@@ -14,12 +14,7 @@ import { WORKER_FAILED, cancelPlanner, runPlanner } from "@/lib/planner/client";
 import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/graph";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
-import {
-  BALANCED_FLOOR,
-  earliestFinish,
-  type PlanWeaponOptions,
-  type Variant,
-} from "@/lib/planner/plan-weapon";
+import { earliestFinish, type PlanWeaponOptions, type Variant } from "@/lib/planner/plan-weapon";
 import { getWeapon, weaponById, weaponData } from "@/lib/planner/sources";
 import type { PlanProgress, WeaponPlan } from "@/lib/planner/worker";
 import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
@@ -285,16 +280,9 @@ export function GeneratorSection() {
       endStats,
       endDurability: endDu,
       spBonus,
-      // As the built-in plans: Gilda max in chapter 8, every route tried; the story with the
-      // Balanced plans' floor and schedule.
-      ...(gildaMax
-        ? { variant }
-        : {
-            fromChapter: Math.max(2, startIn),
-            toChapter: chapter,
-            floor: BALANCED_FLOOR,
-            schedule: true,
-          }),
+      // The variant's rules, as the built-in plans: Gilda max in chapter 8, every route tried;
+      // Balanced following the story.
+      ...(gildaMax ? { variant } : { fromChapter: Math.max(2, startIn), toChapter: chapter }),
     };
     const kind = t(gildaMax ? "planner.mode.gildaMax" : "planner.mode.story");
     try {

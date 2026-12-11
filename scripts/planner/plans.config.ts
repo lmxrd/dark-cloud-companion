@@ -1,13 +1,12 @@
 // The built-in plans: a Balanced plan per final weapon on the route given here, and a Gilda max
 // plan per final weapon. `pnpm cli plans make <target> --builtin [--variant gilda-max]` makes one into
 // data/generated/plans/ (builds only assemble the files, integrations/plans.ts), with the options
-// of `builtinOptions` in cli/commands/plans.ts. One plan per target × variant.
+// of `builtinOptions` in cli/commands/make.ts. One plan per target × variant; everything not given
+// here (abilities, stats, the rules) is the variant's (`VARIANT_RULES` in src/lib/planner/variants.ts).
 //
 //   targets    Weapon ids; the entry "finals" expands to every final-tier weapon and can be mixed
 //              with explicit ids.
 //   route      the build-up route (first weapon … target) of the group's plans.
-//   abilities  carried by the finished weapon.
-//   spBonus    the support ally's bonus.
 //
 // Each plan's config key is <targetId>/<variantId>. The guide's own id is <targetId>-<content hash>,
 // given when it is first generated and kept when it is made again (see plan-files.ts).
@@ -16,10 +15,6 @@ import type { PlansConfigInput } from "./plans-config.ts";
 const BALANCED = { id: "balanced", label: "Balanced" };
 
 export const plansConfig = {
-  defaults: {
-    spBonus: 1,
-    abilities: ["poison", "stop", "abs-up", "steal", "wealth", "dark", "durable", "absorb"],
-  },
   groups: [
     {
       // A Balanced plan per final weapon that follows the story on one route, like the weapon
@@ -168,13 +163,11 @@ export const plansConfig = {
       variants: [BALANCED],
     },
     {
-      // Flamingo, the best Spheda club, is a special case: its plan is about the best way from a
-      // starter club to a maxed Flamingo, not about a weapon used through the story (`wayUp`: in
-      // one pass, the abilities required on Flamingo only), finished by chapter 5.
+      // Flamingo, the best Spheda club, finished by chapter 5: a club fights like any weapon with
+      // the stats for it, so its plan follows the same rules.
       targets: ["flamingo"],
       route: ["turkey", "flamingo"],
       toChapter: 5,
-      wayUp: true,
       variants: [BALANCED],
     },
     {

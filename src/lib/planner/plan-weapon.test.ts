@@ -1,8 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { acquisitionOptions, getWeapon } from "@/lib/planner/sources";
 import { acquireChapter } from "@/lib/planner/types";
-import { buildPlan } from "./build";
-import { longestChain, PlanOptionsError, planWeapon, resolveOptions } from "./plan-weapon";
+import {
+  longestChain,
+  PlanOptionsError,
+  planWeapon,
+  resolveOptions,
+  VARIANT_RULES,
+} from "./plan-weapon";
 
 const GZ = [
   "battle-wrench",
@@ -16,12 +21,39 @@ const GZ = [
 ];
 
 describe("planWeapon's options", () => {
-  test("default to chapters 2–7, no abilities, the target's base stats and the longest chain", () => {
+  test("default to the variant's rules: Balanced, chapters 2–7, a maxed weapon on the longest chain", () => {
     const r = resolveOptions({ target: "grade-zero" });
-    expect(r).toMatchObject({ fromChapter: 2, toChapter: 7, abilities: [], route: GZ });
-    expect(r.endStats).toEqual(getWeapon("grade-zero").baseStats);
-    expect(r.endDurability).toBe(0);
+    const rules = VARIANT_RULES.balanced;
+    expect(r).toMatchObject({ variant: "balanced", fromChapter: 2, toChapter: 7, route: GZ });
+    expect(r).toMatchObject({ floor: rules.floor, items: rules.items, spBonus: rules.spBonus });
+    expect(r.abilities).toEqual([...rules.abilities].sort());
+    expect(r.endStats).toEqual(getWeapon("grade-zero").maxStats);
+    expect(r.endDurability).toBe(getWeapon("grade-zero").maxDu);
     expect(r.start).toBeUndefined();
+  });
+
+  test("Gilda max defaults to chapter 8 and every route; any option overrides a default", () => {
+    const g = resolveOptions({ target: "grade-zero", variant: "gilda-max" });
+    expect(g).toMatchObject({
+      fromChapter: 8,
+      toChapter: 8,
+      floor: 0,
+      items: ["crystals", "gems"],
+    });
+    expect(g.routes!.length).toBeGreaterThan(1);
+    const o = resolveOptions({
+      target: "grade-zero",
+      abilities: [],
+      endStats: { at: 100 },
+      endDurability: 0,
+      floor: 0,
+      items: ["crystals"],
+    });
+    expect(o).toMatchObject({ abilities: [], endDurability: 0, floor: 0, items: ["crystals"] });
+    expect(o.endStats.at).toBe(100);
+    expect(() => resolveOptions({ target: "grade-zero", variant: "nope" as "balanced" })).toThrow(
+      PlanOptionsError,
+    );
   });
 
   test("the default route is the same every time and starts from the start weapon when given", () => {
@@ -130,39 +162,14 @@ describe("planWeapon", () => {
     }
   }, 120_000);
 
-  test("plans the way up in one pass, the abilities required on the target only", async () => {
-    const abilities = ["poison", "steal", "wealth", "absorb"] as const;
-    const opts = {
-      target: "flamingo",
-      route: ["turkey", "flamingo"],
-      toChapter: 5,
-      abilities: [...abilities],
-      endStats: getWeapon("flamingo").maxStats,
-    };
-    expect(() => resolveOptions({ ...opts, wayUp: true, variant: "gilda-max" })).toThrow(
-      PlanOptionsError,
-    );
-    const r = await planWeapon({ ...opts, wayUp: true });
-    expect(r.wayUp).toBe(true);
+  test("plans Flamingo by the same rules as any weapon", async () => {
+    const r = await planWeapon({ target: "flamingo", route: ["turkey", "flamingo"], toChapter: 5 });
     expect(r.errors).toEqual([]);
     expect(r.finished).toBe(5);
-    expect(r.steps.every((s) => s.chapter === 5)).toBe(true);
-    expect([...r.state.abilities].sort()).toEqual(expect.arrayContaining([...abilities].sort()));
-    // Cheaper than the same plan made chapter by chapter, each the best of the small solve's
-    // variants (with one, the planner's default, either can be the cheaper: the variant suits
-    // one way more than the other).
-    const best = (wayUp: boolean) =>
-      buildPlan({
-        route: opts.route,
-        wanted: opts.abilities,
-        spBonus: 1,
-        finishBy: opts.toChapter,
-        endStats: opts.endStats,
-        endDurability: 0,
-        runs: 12,
-        ...(wayUp ? { wayUp } : {}),
-      }).then((x) => x.spent.reduce((n, s) => n + s.abs, 0));
-    expect(await best(true)).toBeLessThan(await best(false));
+    expect(r.schedule).toBe(true);
+    expect([...r.state.abilities].sort()).toEqual(
+      expect.arrayContaining([...VARIANT_RULES.balanced.abilities].sort()),
+    );
   }, 600_000);
 
   test("keeps the weapons on the way to the highest level asked, +6 by default", async () => {

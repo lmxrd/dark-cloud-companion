@@ -17,6 +17,13 @@ chapter the planner chose and at the section where what each step uses can first
 
 ## Kinds of plan
 
+The variant is the switch at the top (`VARIANT_RULES`, `variants.ts`): each has its rules and its
+defaults (chapters, items, the floor, the schedule, route search, gilda, the abilities, the ally
+bonus and the step solve's setup), so a target and a variant make a solid plan, and every other
+option of `planWeapon` overrides a default. By default the target is finished maxed, stats and
+durability, with the eight abilities every plan carries (`DEFAULT_ABILITIES`). A plan written by
+hand, as JungleJim's, has a variant of its own in the app but no rules: the planner never makes it.
+
 - **Balanced** (`variant: "balanced"`, the default): follows the story. Work starts in chapter 2
   (no ally-dependent work before; a later start with `fromChapter`), each chapter spends only what
   the story has paid by then, gilda included, and the target is finished by the end chapter (7 for
@@ -44,16 +51,16 @@ chapter the planner chose and at the section where what each step uses can first
    later build-up would cancel them.
 
 The builder is deterministic: each step's solve has a work limit (`SOLVE_LIMIT`) and a fixed seed,
-not a time limit, so the same options always give the same plan. It makes a plan once (`RUNS`,
-`BuildOptions.runs`; asked for in December 2026: a weapon's plan is the one way the rules give, not
-the best of several): one variant of the step solve (the abilities placed in the solve, every
-sphere it picks filled at once) and coins as soon as sold. `runs` above 1 tries the other variants
-and late coins and keeps the best (`runsPerPlan` counts the runs). No variant is best everywhere,
+not a time limit, so the same options always give the same plan. It makes a plan once, the one
+way the variant's rules give, not the best of several (asked for in December 2026): with the
+variant's setup of the step solve (`SolveSetup`; both variants: the abilities placed in the solve,
+every sphere it picks filled at once) and coins as soon as sold, a first pass with the usual
+levelling and then the plan with its levels looked ahead (`runsPerPlan` counts the passes). The
+best of several setups and late coins (`runs`, removed 2026-12-11) was never best everywhere,
 measured 2026-12-11: filling one sphere at a time on the last weapon won for most of the ten
 Balanced plans but made Island King from a Sword of Zeus in chapter 7 cost 300,464 ABS against
-49,296; the way up to Flamingo costs 11,072 to 14,992 ABS by variant, and with this one more than
-the club made chapter by chapter (the way up is cheaper at the best of the variants). One run costs
-the Balanced plans about 6% more ABS than the best of 48; a built-in plan takes 5–15 s.
+49,296. One run costs the Balanced plans about 6% more ABS than the best of 48; a built-in plan
+takes 5–15 s.
 
 ### Rules
 
@@ -114,12 +121,10 @@ the Balanced plans about 6% more ABS than the best of 48; a built-in plan takes 
   `plans.config.ts`; `MAX_WAY_LEVEL`), the last with no cap but the game's (+99); a few spheres a step, more in later
   chapters (`sphereCap`), any number in the last chapter of a plan that cannot finish otherwise;
   Power Crystal (Attack alone) on the last weapon only.
-- **Coins** (`coinsFrom`, `LATE_COINS`): an ability's coin costs 1,500 gilda, half of what the
-  story has paid by the end of chapter 2, and bought then it leaves little for the items and
-  spheres that make the weapon strong early. With more than one run (`runs`), a plan that starts
-  before chapter 4 and wants an ability a coin brings is made twice, with coins as soon as they are
-  sold and with coins from chapter 4, and the better kept (`bestOf`); one run buys them as soon as
-  sold. Measured over the ten Balanced plans (December 2026):
+- **Coins** (`coinsFrom`): an ability's coin costs 1,500 gilda, half of what the story has paid
+  by the end of chapter 2, and bought then it leaves little for the items and spheres that make the
+  weapon strong early. A plan buys them as soon as sold (`coinsFrom` sets a later chapter; Combine
+  plans moves them within what the story pays). Measured over the ten Balanced plans (December 2026):
   coins from chapter 4 for all made the weapon 49% stronger at the end of chapter 2 for 5% more
   ABS, but plans went both ways (Sigma Bazooka 13% cheaper, Love 18% dearer), and coins from
   chapter 3 were no better than either. Combine plans can then bring a coin forward where a chapter
@@ -215,18 +220,14 @@ tree (same guide id) when the simulator agrees with it. Any other run writes a s
 beside them, to look at in the app, not for committing. The reports (what the route needs, the plan,
 the plan compared with the committed one and JungleJim's) go to `.local/planner/`.
 
-Flamingo's Balanced plan is the way up (`wayUp`, `--way-up`; in `plans.config.ts` with its route,
-Turkey → Flamingo, and finished by chapter 5): the club's plan is about the cheapest way up to a
-maxed Flamingo, not a weapon used through the story. It is built in one pass in its last chapter
-with all the story has paid by then (no share per chapter, any number of spheres a step), the
-wanted abilities required on Flamingo only, an earlier weapon taking one where the step's solve
-finds it worth its cost less what its cheapest source would cost on Flamingo (so Turkey's ability
-side weapons also meet the build-up); no floor and no durability goal. Its steps then move earlier
-as far as the story has paid for them, with no chapter bound to cost at least the one before.
-Measured (December 2026): 14,960 ABS and 14,820 gilda, against the old solver's 12,744 and 14,860
-(the plan it replaced); the planner chapter by chapter made 15,840 at best, in one pass 15,728,
-with the abilities on Flamingo only 15,344. What is left is a side weapon and a level more on
-Flamingo: the step's solve on Turkey can't see what Flamingo will still need.
+Flamingo's Balanced plan (`plans.config.ts`: Turkey → Flamingo, finished by chapter 5) follows the
+same rules as every other: a club fights like any weapon with the stats for it. Until 2026-12-11
+it was the way up (`wayUp`), built in one pass with all the story had paid, the abilities on
+Flamingo only, no floor and no durability goal: 15,864 ABS. By the Balanced rules it costs 22,416
+ABS (of the difference, the floor about 3,000, maxed durability about 1,200, the rest the
+chapter-by-chapter spread with the schedule), for a club as strong as the other plans' weapons at
+the end of each chapter. Counted in with the other Balanced plans (`pnpm cli plans combined`, which
+left it out as the way up), 26% of the 2,047 sets fit the story with it against 27% with the way up.
 
 The Earliest plans were retired in December 2026 (`src/lib/guide/retired.ts`).
 

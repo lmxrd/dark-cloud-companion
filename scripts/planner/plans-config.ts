@@ -2,8 +2,9 @@
 // plans.config.ts (typed via `PlansConfigInput`); this module validates that declaration at
 // runtime and turns it into one plan spec per target × variant.
 import { z } from "zod";
-import { type AbilityId, abilityId } from "../../src/lib/schemas.ts";
+import type { AbilityId } from "../../src/lib/schemas.ts";
 import { finalWeaponIds } from "../../src/lib/planner/graph.ts";
+import { VARIANT_RULES, type Variant } from "../../src/lib/planner/variants.ts";
 
 const variantSchema = z.object({
   /** With the target, the plan's config key <targetId>/<id> (unique; the guide id is a hash, see plan-files.ts). */
@@ -19,20 +20,11 @@ const groupSchema = z.object({
   route: z.array(z.string()).optional(),
   /** The chapter the target is finished by (default 7). */
   toChapter: z.number().int().min(2).max(8).optional(),
-  /**
-   * The way up to the target, not a weapon used through the story (`PlanWeaponOptions.wayUp`):
-   * no floor and no durability goal.
-   */
-  wayUp: z.boolean().optional(),
-  /** The highest level of a weapon on the way (default +7). */
+  /** The highest level of a weapon on the way (default +6, `MAX_WAY_LEVEL`). */
   maxLevel: z.number().int().min(1).max(99).optional(),
 });
 
 const configSchema = z.object({
-  defaults: z.object({
-    spBonus: z.number().default(1),
-    abilities: z.array(abilityId).default([]),
-  }),
   groups: z.array(groupSchema).min(1),
 });
 
@@ -51,12 +43,11 @@ export interface PlanSpec {
   id: string;
   targetId: string;
   label: string;
-  spBonus: number;
+  /** The abilities the finished weapon carries: its variant's (`VARIANT_RULES`). */
   abilities: AbilityId[];
   /** The build-up route (first weapon … target). */
   route?: string[];
   toChapter?: number;
-  wayUp?: boolean;
   maxLevel?: number;
 }
 
@@ -78,11 +69,9 @@ export function expandPlans(config: PlansConfig): PlanSpec[] {
           id,
           targetId,
           label: v.label,
-          spBonus: config.defaults.spBonus,
-          abilities: config.defaults.abilities,
+          abilities: (VARIANT_RULES[v.id as Variant] ?? VARIANT_RULES.balanced).abilities,
           ...(group.route ? { route: group.route } : {}),
           ...(group.toChapter ? { toChapter: group.toChapter } : {}),
-          ...(group.wayUp ? { wayUp: true } : {}),
           ...(group.maxLevel ? { maxLevel: group.maxLevel } : {}),
         });
       }

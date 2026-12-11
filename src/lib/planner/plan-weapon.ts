@@ -1,7 +1,7 @@
 // The planner's one entry point, for the CLI and the planner page: `planWeapon(options)`. The
-// options say what to plan; anything left out takes a neutral default (no abilities, the target's
-// base stats, the longest build-up chain), so a built-in plan passes its own (`builtinOptions` in
-// cli/commands/plans.ts). No Node APIs: it runs in the browser too.
+// variant (`variants.ts`) is the switch at the top: its rules and defaults make a solid plan from
+// a target alone, and every other option overrides them (a built-in plan passes its route and
+// abilities, `builtinOptions` in cli/commands/make.ts). No Node APIs: it runs in the browser too.
 import { STAT_KEYS } from "@/lib/stat-keys";
 import type { AbilityId, Stats } from "@/lib/schemas";
 import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/sources";
@@ -16,6 +16,7 @@ import {
   type BuildResult,
   type Start,
 } from "./build";
+import { VARIANT_RULES, type Variant } from "./variants";
 import { killChapter } from "./dates";
 import type { Needs } from "./needs";
 
@@ -23,21 +24,20 @@ const log = logger("planner", "plan");
 
 export { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
 
-export const VARIANTS = ["balanced", "gilda-max"] as const;
-export type Variant = (typeof VARIANTS)[number];
+export { BALANCED_FLOOR, VARIANTS, VARIANT_RULES, type Variant } from "./variants";
 
 export interface PlanWeaponOptions {
   /** The weapon to finish with. */
   target: string;
   /**
    * The build-up chain, weapon ids from the start weapon to the target, each building up into the
-   * next. Default: the longest chain to the target (from `start.weapon` when given); Gilda max
-   * plans every chain and keeps the one that costs least (`searchRoutes`).
+   * next. Default: the longest chain to the target (from `start.weapon` when given), or the
+   * variant's choice (`searchRoutes`, `chooseStart`).
    */
   route?: string[];
   /**
    * Plan every chain to the target (from `start.weapon` when given) and keep the plan with the
-   * least ABS, then gilda (default: Gilda max without a route).
+   * least ABS, then gilda (default: the variant's, Gilda max's; only without a route).
    */
   searchRoutes?: boolean;
   /** The weapon held at the start, when not as it is when first had. */
@@ -51,45 +51,34 @@ export interface PlanWeaponOptions {
     /** Every ability it holds (default: its own). */
     abilities?: AbilityId[];
   };
-  /** The first chapter work is done in (default 2; Gilda max: 8, the only chapter it may have). */
+  /** The first chapter work is done in (default: the variant's; Gilda max has chapter 8 alone). */
   fromChapter?: number;
-  /** The chapter by the end of which the target is finished (default 7; 8 for Gilda max). */
+  /** The chapter by the end of which the target is finished (default: the variant's). */
   toChapter?: number;
-  /** Abilities wanted on the target (default none). */
+  /** Abilities wanted on the target (default: the variant's, `DEFAULT_ABILITIES`). */
   abilities?: AbilityId[];
-  /** Stats wanted on the target, each at least (default: its base stats). */
+  /** Stats wanted on the target, each at least (default: its maximum). */
   endStats?: Partial<Stats>;
-  /** Durability wanted on the target, at least (default 0, as first had). */
+  /** Durability wanted on the target, at least (default: its maximum). */
   endDurability?: number;
   /**
    * The weapon held at the end of each chapter but the last has at least this share of its own
-   * maximum stats, from 0 to 1 (default 0: none).
+   * maximum stats, from 0 to 1 (default: the variant's, a third in Balanced plans).
    */
   floor?: number;
   /**
-   * The route schedule (`BuildOptions.schedule`): the weapon held at the end of each chapter but
-   * the last is the first on the route good enough for the next chapter's enemies, reached with its
-   * Attack goal even where the chapter must grind for it (default off).
-   */
-  schedule?: boolean;
-  /**
-   * The first chapter an ability's coin may be bought in, from 2 to 8. Default: the planner
-   * decides, between coins as soon as they are sold and from chapter 4 (`LATE_COINS`).
+   * The first chapter an ability's coin may be bought in, from 2 to 8 (default: as soon as sold;
+   * Combine plans moves them within what the story pays).
    */
   coinsFrom?: number;
   /**
-   * Default `balanced`: follows the story. `gilda-max`: the least ABS with any gilda, everything in
-   * chapter 8 (outside the story: its ABS is ground), where every item and coin is on sale.
+   * The rules and defaults (`VARIANT_RULES`). Default `balanced`: follows the story. `gilda-max`:
+   * the least ABS with any gilda, everything in chapter 8 (outside the story: its ABS is ground),
+   * where every item and coin is on sale.
    */
   variant?: Variant;
-  /** Default `["everyday"]`; Gilda max `["crystals", "gems"]`. */
+  /** Default: the variant's (`["everyday"]`; Gilda max `["crystals", "gems"]`). */
   items?: ItemSet[];
-  /**
-   * The way up to the target rather than a weapon used through the story (Flamingo's plan): the
-   * plan made in one pass with all the story has paid by `toChapter`, the abilities required on
-   * the target only (`BuildOptions.wayUp`). Not with Gilda max.
-   */
-  wayUp?: boolean;
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda?: number;
   /**
@@ -97,20 +86,11 @@ export interface PlanWeaponOptions {
    * weapon has no cap but the game's.
    */
   maxLevel?: number;
-  /** The support allies' SP bonus per level (default 1, as in the game). */
+  /** The support allies' SP bonus per level (default: the variant's, 1, as in the game). */
   spBonus?: number;
   /** Told how far the planning is: `done` of `total` runs. */
   onProgress?: (done: number, total: number) => void;
 }
-
-/**
- * The held weapon's floor in a Balanced plan (the built-in plans and the planner page's): a third
- * of its maximum at the end of each chapter but the last. Measured over the ten targets against none, 1/4 and 1/2: 5% more ABS, 7% more
- * gilda and 29% more earning effort than none, for a weapon 44% stronger at the end of chapter 2,
- * 84% at chapter 3 and 56% at chapter 4 (1/4: dearer in ABS and weaker in chapter 4; 1/2: 15% more
- * ABS for little more strength).
- */
-export const BALANCED_FLOOR = 1 / 3;
 
 /** Options `planWeapon` can't plan: the message says which and why. */
 export class PlanOptionsError extends Error {
@@ -218,10 +198,8 @@ export interface ResolvedOptions {
   endStats: Stats;
   endDurability: number;
   floor: number;
-  schedule?: boolean;
   coinsFrom?: number;
   variant: Variant;
-  wayUp?: boolean;
   maxLevel: number;
   items: ItemSet[];
   startGilda: number;
@@ -232,9 +210,11 @@ export interface ResolvedOptions {
 export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   known(o.target, "target");
   const variant = o.variant ?? "balanced";
+  const rules = VARIANT_RULES[variant];
+  if (!rules) throw new PlanOptionsError(`variant: no variant '${variant}'`);
   const gildaMax = variant === "gilda-max";
-  const fromChapter = o.fromChapter ?? (gildaMax ? 8 : 2);
-  const toChapter = o.toChapter ?? (gildaMax ? 8 : 7);
+  const fromChapter = o.fromChapter ?? rules.fromChapter;
+  const toChapter = o.toChapter ?? rules.toChapter;
   if (gildaMax && (fromChapter !== 8 || toChapter !== 8))
     throw new PlanOptionsError(
       "a Gilda max plan is in chapter 8 alone (fromChapter and toChapter 8)",
@@ -278,9 +258,9 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   }
   // A later start with no weapon held: the start weapon is chosen, each weapon to be bought or
   // invented by then tried on its longest chain (`startChains`), the plan bought there.
-  const choose = fromChapter > 2 && !gildaMax && !o.route && !o.start && !o.searchRoutes;
+  const choose = rules.chooseStart && fromChapter > 2 && !o.route && !o.start && !o.searchRoutes;
   if (choose) route = startChains(o.target, toChapter, fromChapter)[0] ?? route;
-  const search = o.searchRoutes ?? (gildaMax && !o.route);
+  const search = o.searchRoutes ?? (rules.searchRoutes && !o.route);
   if (search && o.route)
     throw new PlanOptionsError("searchRoutes plans every route: give no route");
   const routes = search
@@ -304,7 +284,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
         `start stats: ${k} ${s.stats![k]} is over ${first.id}'s maximum ${first.maxStats[k]}`,
       );
   const target = getWeapon(o.target);
-  const endStats = { ...target.baseStats, ...o.endStats };
+  const endStats = { ...target.maxStats, ...o.endStats };
   for (const k of STAT_KEYS)
     if (endStats[k] > target.maxStats[k])
       throw new PlanOptionsError(
@@ -327,12 +307,12 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
       }
     : undefined;
 
-  const endDurability = o.endDurability ?? 0;
+  const endDurability = o.endDurability ?? target.maxDu;
   if (!Number.isInteger(endDurability) || endDurability < 0 || endDurability > target.maxDu)
     throw new PlanOptionsError(
       `endDurability must be from 0 to ${target.id}'s maximum ${target.maxDu} (got ${endDurability})`,
     );
-  const floor = o.floor ?? 0;
+  const floor = o.floor ?? rules.floor;
   if (!(floor >= 0 && floor <= 1))
     throw new PlanOptionsError(`floor must be a share from 0 to 1 (got ${floor})`);
   const coinsFrom = o.coinsFrom;
@@ -341,9 +321,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   const maxLevel = o.maxLevel ?? MAX_WAY_LEVEL;
   if (!Number.isInteger(maxLevel) || maxLevel < 1 || maxLevel > 99)
     throw new PlanOptionsError(`maxLevel must be a level from 1 to 99 (got ${maxLevel})`);
-  if (o.wayUp && gildaMax)
-    throw new PlanOptionsError("wayUp is a story plan's: not with Gilda max");
-  const items = o.items ?? (gildaMax ? ["crystals", "gems"] : ["everyday"]);
+  const items = o.items ?? rules.items;
   if (!items.length) throw new PlanOptionsError("items: at least one item set");
   if (o.startGilda !== undefined && !(Number.isInteger(o.startGilda) && o.startGilda >= 0))
     throw new PlanOptionsError(`startGilda must be a whole number of gilda (got ${o.startGilda})`);
@@ -354,18 +332,16 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     ...(start ? { start } : {}),
     fromChapter,
     toChapter,
-    abilities: [...(o.abilities ?? [])].sort(),
+    abilities: [...(o.abilities ?? rules.abilities)].sort(),
     endStats,
     endDurability,
     floor,
-    ...(o.schedule ? { schedule: true } : {}),
     ...(coinsFrom !== undefined ? { coinsFrom } : {}),
     variant,
-    ...(o.wayUp ? { wayUp: true } : {}),
     maxLevel,
     items,
     startGilda: o.startGilda ?? 0,
-    spBonus: o.spBonus ?? 1,
+    spBonus: o.spBonus ?? rules.spBonus,
   };
 }
 
@@ -399,7 +375,9 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
   const routes = r.routes ?? [r.route];
   let done = 0;
   let total = 0;
+  const rules = VARIANT_RULES[r.variant];
   const build = (route: string[]): BuildOptions => ({
+    ...rules.solve,
     route,
     wanted: r.abilities,
     spBonus: r.spBonus,
@@ -407,18 +385,16 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     endStats: r.endStats,
     endDurability: r.endDurability,
     ...(r.floor ? { floor: r.floor } : {}),
-    ...(r.schedule ? { schedule: true } : {}),
+    ...(rules.schedule ? { schedule: true } : {}),
     ...(r.coinsFrom !== undefined ? { coinsFrom: r.coinsFrom } : {}),
     ...(r.startGilda ? { startGilda: r.startGilda } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, total) } : {}),
     ...(r.start ? { start: r.start } : {}),
     ...(r.items.length !== 1 || r.items[0] !== "everyday" ? { items: r.items } : {}),
-    ...(r.variant === "gilda-max" ? { gildaFree: true, grind: true, startChapter: 8 } : {}),
-    // A later start bought where it starts (the start weapon chosen, `startChains`).
-    ...(!r.start && r.variant !== "gilda-max" && r.fromChapter > 2
-      ? { startChapter: r.fromChapter }
-      : {}),
-    ...(r.wayUp ? { wayUp: true } : {}),
+    ...(rules.gildaFree ? { gildaFree: true, grind: true } : {}),
+    // A later start with no weapon held: bought where it starts (Gilda max's in chapter 8; a
+    // chosen start weapon, `startChains`).
+    ...(!r.start && r.fromChapter > 2 ? { startChapter: r.fromChapter } : {}),
     maxLevel: r.maxLevel,
   });
   total = routes.reduce((n, route) => n + runsPerPlan(build(route)), 0);

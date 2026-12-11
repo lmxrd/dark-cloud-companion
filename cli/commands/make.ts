@@ -15,7 +15,6 @@ import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-confi
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { sphereDates } from "@/lib/planner/dates";
 import {
-  BALANCED_FLOOR,
   ITEM_SETS,
   PlanOptionsError,
   planWeapon,
@@ -69,6 +68,7 @@ const statPairs = (flag: string, value: string | undefined): Partial<Stats> | un
   return stats;
 };
 const abilities = (flag: string, value: string | undefined): AbilityId[] | undefined => {
+  if (value === "none") return [];
   const ids = list(value);
   const bad = ids?.find((a) => !abilityId.safeParse(a).success);
   if (bad)
@@ -88,10 +88,9 @@ const builtins = (variant: Variant) =>
   );
 
 /**
- * A built-in plan's options (`--builtin`): its abilities and the target's maximum stats; a
- * Balanced plan's route (with a start weapon cut there: it must be on it), chapter to finish by
- * `BALANCED_FLOOR` and the schedule (the way up, Flamingo's: `wayUp`, no floor and no durability goal); a
- * Gilda max plan's routes searched.
+ * A built-in plan's options (`--builtin`): the variant's, with a Balanced plan's route from the
+ * config (with a start weapon cut there: it must be on it), its chapter to finish by and its
+ * highest level on the way.
  */
 function builtinOptions(target: string, variant: Variant, from?: string): PlanWeaponOptions {
   const spec = builtins(variant).find((s) => s.targetId === target);
@@ -101,33 +100,14 @@ function builtinOptions(target: string, variant: Variant, from?: string): PlanWe
         .map((s) => s.targetId)
         .join(", ")}`,
     );
-  const common = {
-    target,
-    abilities: spec.abilities,
-    endStats: getWeapon(target).maxStats,
-    endDurability: getWeapon(target).maxDu,
-    spBonus: spec.spBonus,
-  };
-  if (variant === "gilda-max") return { ...common, variant };
+  if (variant === "gilda-max") return { target, variant };
   const route = spec.route!;
-  if (spec.wayUp)
-    return {
-      ...common,
-      // The way up: no durability goal and no floor.
-      endDurability: 0,
-      route: from ? route.slice(route.indexOf(from)) : route,
-      toChapter: spec.toChapter ?? 7,
-      wayUp: true,
-      ...(spec.maxLevel ? { maxLevel: spec.maxLevel } : {}),
-    };
   if (from && !route.includes(from))
     throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
   return {
-    ...common,
+    target,
     route: from ? route.slice(route.indexOf(from)) : route,
-    toChapter: spec.toChapter ?? 7,
-    floor: BALANCED_FLOOR,
-    schedule: true,
+    ...(spec.toChapter ? { toChapter: spec.toChapter } : {}),
     ...(spec.maxLevel ? { maxLevel: spec.maxLevel } : {}),
   };
 }
@@ -194,20 +174,21 @@ export const make = defineCommand({
     },
     abilities: {
       type: "string",
-      description: "Abilities wanted on the target, e.g. abs-up,wealth",
+      description:
+        "Abilities wanted on the target, e.g. abs-up,wealth, or none (default: the variant's eight)",
     },
     "end-stats": {
       type: "string",
-      description: "Stats wanted on the target, e.g. at=200,fl=120, or max (default: its base)",
+      description: "Stats wanted on the target, e.g. at=200,fl=120, or max (default: its maximum)",
     },
     "end-durability": {
       type: "string",
-      description: "Durability wanted on the target, or max (default 0)",
+      description: "Durability wanted on the target, or max (default: its maximum)",
     },
     floor: {
       type: "string",
       description:
-        "The held weapon's least stats at each chapter's end but the last, as a share of its maximum, e.g. 0.25 or 1/4 (default 0)",
+        "The held weapon's least stats at each chapter's end but the last, as a share of its maximum, e.g. 0.25 or 1/4 (default: the variant's, 1/3 in Balanced)",
     },
     "coins-from": {
       type: "string",
@@ -217,23 +198,13 @@ export const make = defineCommand({
     variant: { type: "string", description: `${VARIANTS.join(" or ")} (default balanced)` },
     items: {
       type: "string",
-      description: `Item sets to buy from: ${ITEM_SETS.join(", ")} (default everyday)`,
+      description: `Item sets to buy from: ${ITEM_SETS.join(", ")} (default: the variant's, everyday in Balanced)`,
     },
     "start-gilda": { type: "string", description: "Gilda held at the start (default 0)" },
     "max-level": {
       type: "string",
       description:
         "The highest level of a weapon on the way (default 6; the last weapon has no cap)",
-    },
-    schedule: {
-      type: "boolean",
-      description:
-        "The route schedule: the weapon held at each chapter's end the first on the route good enough for the next chapter's enemies, grinding for it if need be",
-    },
-    "way-up": {
-      type: "boolean",
-      description:
-        "The way up to the weapon, not a weapon used through the story: planned in one pass, the abilities required on the target only",
     },
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
     check: {
@@ -301,8 +272,6 @@ export const make = defineCommand({
       ...(flags["start-gilda"] !== undefined
         ? { startGilda: count("start-gilda", flags["start-gilda"]) }
         : {}),
-      ...(flags["way-up"] ? { wayUp: true } : {}),
-      ...(flags.schedule ? { schedule: true } : {}),
       ...(flags["max-level"] !== undefined
         ? { maxLevel: count("max-level", flags["max-level"]) }
         : {}),
@@ -326,7 +295,7 @@ export const make = defineCommand({
     const title = `${targetName} (${flags.builtin ? kindName : "custom"})`;
     if (resolved.routes) stdout(`Searching ${resolved.routes.length} routes`);
     mkdirSync(flags.out, { recursive: true });
-    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== (base.floor ?? 0) ? `-floor-${Math.round(resolved.floor * 100)}` : ""}${resolved.coinsFrom !== base.coinsFrom ? `-coins-${resolved.coinsFrom}` : ""}${resolved.schedule && !base.schedule ? "-schedule" : ""}`;
+    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== resolveOptions(base).floor ? `-floor-${Math.round(resolved.floor * 100)}` : ""}${resolved.coinsFrom !== base.coinsFrom ? `-coins-${resolved.coinsFrom}` : ""}`;
 
     const bar = progressBar();
     const began = Date.now();

@@ -519,8 +519,8 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
 }
 
 /**
- * Coins float. A plan has an ability's coin in the step it can pay for it in (the planner leaves
- * them for a later chapter where that makes the weapon stronger early, `LATE_COINS`), but a coin
+ * Coins float. A plan has an ability's coin in the step it can pay for it in (a plan buys them
+ * as soon as sold, or from `coinsFrom`), but a coin
  * can go on the weapon as soon as it is sold: so where a chapter ends with gilda the story has paid
  * and no step has used, a coin of a later step goes into the plan's last work step there, the
  * earliest chapter first. Only into what the story has paid by every chapter up to the coin's own
