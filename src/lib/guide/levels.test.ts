@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/sources";
 import type { Recipe } from "@/lib/planner/types";
-import { freshState } from "@/lib/weapons/mechanics";
+import { freshState } from "@/lib/game/weapons/mechanics";
 import { deriveBuild, problems } from "./derive";
 import { stateToBuildStart } from "./fromStages";
 import { levelsForItems, weightedCost } from "./levels";

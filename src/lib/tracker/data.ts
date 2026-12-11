@@ -1,8 +1,8 @@
 // Chapters, sections and everything that can be ticked off, in the shapes the dashboard, guides and
-// trackers use. Built from the game data exported from drizzle/game.db (`@/lib/gamedata`).
-import { collectables, core, names, type Reward } from "@/lib/gamedata";
+// trackers use. Built from the game data exported from drizzle/game.db (`@/lib/game/data`).
+import { collectables, core, names, type Reward } from "@/lib/game/data";
 import type { DbKind } from "@/lib/db/routes";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/game/data/ticks";
 
 export const CHECKLIST_CATEGORIES = [
   "scoop",

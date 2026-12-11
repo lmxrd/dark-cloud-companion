@@ -4,11 +4,11 @@ import { CheckRow } from "@/components/chapter/CheckRow";
 import { Ref } from "@/components/db/kit";
 import { requirementText } from "@/components/db/text";
 import { Badge } from "@/components/ui/badge";
-import type { ChecklistItem } from "@/lib/data";
+import type { ChecklistItem } from "@/lib/tracker/data";
 import { useTranslations } from "@/i18n";
-import { inventionReady, sectionById } from "@/lib/data";
+import { inventionReady, sectionById } from "@/lib/tracker/data";
 import { dbHref } from "@/lib/db/routes";
-import { collectables, names } from "@/lib/gamedata";
+import { collectables, names } from "@/lib/game/data";
 import { setChecked } from "@/lib/state/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 

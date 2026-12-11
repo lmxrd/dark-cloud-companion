@@ -8,8 +8,8 @@
 // is spent by a chapter never exceeds what the story has paid by then. Every result is replayed by
 // the simulator (`simulatePlan`). How it works and what was measured: docs/planning.md.
 import { SOLVE_SETUP } from "./variants";
-import { DAMAGE_STAT_KEYS } from "@/lib/stat-keys";
-import type { AbilityId, DamageStatKey, Stats } from "@/lib/schemas";
+import { DAMAGE_STAT_KEYS } from "@/lib/game/weapons/stat-keys";
+import type { AbilityId, DamageStatKey, Stats } from "@/lib/game/weapons/schemas";
 import {
   absForNextLevel,
   attackTransfer,
@@ -24,7 +24,7 @@ import {
   SPECTRUMIZE_KEEP,
   synth,
   type WeaponState,
-} from "@/lib/weapons/mechanics";
+} from "@/lib/game/weapons/mechanics";
 import { simulatePlan } from "@/lib/planner/simulate";
 import {
   acquisitionOptions,

@@ -9,9 +9,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslations } from "@/i18n";
-import { chapters, chapterLabel } from "@/lib/data";
+import { chapters, chapterLabel } from "@/lib/tracker/data";
 import type { ChapterCategory } from "@/lib/guide/dashboard";
-import type { Chapter } from "@/lib/data";
+import type { Chapter } from "@/lib/tracker/data";
 import { setCurrentChapter } from "@/lib/state/store";
 import { ProgressBar } from "@/components/ui/progress-bar";
 

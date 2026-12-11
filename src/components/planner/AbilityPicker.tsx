@@ -1,9 +1,9 @@
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import type { AbilityId } from "@/lib/schemas";
+import type { AbilityId } from "@/lib/game/weapons/schemas";
 import { HelpPopover } from "@/components/ui/help-popover";
-import { weapons } from "@/lib/gamedata/weapons";
+import { weapons } from "@/lib/game/data/weapons";
 
 /** The four pairs that exclude each other, left / right. */
 const PAIRS: [AbilityId, AbilityId][] = [

@@ -2,12 +2,12 @@
 // checklist items and medals, the trackers' and the main walkthrough's own step ticks. Used to
 // guard released tick ids (see ticks.test.ts and data/released-ticks.json), not by the app itself.
 import { allMedals, checklist } from "./data";
-import { collectables } from "./gamedata";
-import { ridepod } from "./gamedata/ridepod";
-import { tick } from "./gamedata/ticks";
-import { weapons } from "./gamedata/weapons";
-import { mainWalkthrough } from "./guide/main";
-import { stepTickIds } from "./guide/progress";
+import { collectables } from "../game/data";
+import { ridepod } from "../game/data/ridepod";
+import { tick } from "../game/data/ticks";
+import { weapons } from "../game/data/weapons";
+import { mainWalkthrough } from "../guide/main";
+import { stepTickIds } from "../guide/progress";
 
 export function allTickIds(): string[] {
   return [

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loadChapterDetail, type ChapterDetail } from "@/lib/gamedata";
+import { loadChapterDetail, type ChapterDetail } from "@/lib/game/data";
 
 /**
  * One chapter's floor detail, loaded on demand. `undefined` until it has loaded, also on the server

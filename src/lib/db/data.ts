@@ -3,17 +3,17 @@
  * Those pages render at build time only, so this module may load every data file, the bestiary and
  * all floor detail included; islands must not import it.
  */
-import { collectables, core, names } from "@/lib/gamedata";
-import { weapons } from "@/lib/gamedata/weapons";
-import { items } from "@/lib/gamedata/items";
-import { shops } from "@/lib/gamedata/shops";
-import { ridepod } from "@/lib/gamedata/ridepod";
-import { georama } from "@/lib/gamedata/georama";
-import { monsters } from "@/lib/gamedata/monsters";
-import { fishing } from "@/lib/gamedata/fishing";
-import { misc } from "@/lib/gamedata/misc";
+import { collectables, core, names } from "@/lib/game/data";
+import { weapons } from "@/lib/game/data/weapons";
+import { items } from "@/lib/game/data/items";
+import { shops } from "@/lib/game/data/shops";
+import { ridepod } from "@/lib/game/data/ridepod";
+import { georama } from "@/lib/game/data/georama";
+import { monsters } from "@/lib/game/data/monsters";
+import { fishing } from "@/lib/game/data/fishing";
+import { misc } from "@/lib/game/data/misc";
 import enemiesJson from "@/gamedata/enemies.json";
-import type { ChapterDetail, Enemies, FloorDetail, Section } from "@/lib/gamedata/types";
+import type { ChapterDetail, Enemies, FloorDetail, Section } from "@/lib/game/data/types";
 import { FLOOR_TYPES } from "./routes";
 
 export {

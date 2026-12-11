@@ -1,6 +1,6 @@
 // What the story pays: the ABS and gilda of clearing every section once, by the end of each chapter.
 // Story plans may only spend this, and the dashboard compares the plans a player follows with it.
-import { core } from "@/lib/gamedata/planner";
+import { core } from "@/lib/game/data/planner";
 
 /** ABS and gilda paid out by the end of each chapter (index 1…8; index 0 is nothing). */
 export const storyTotals: { abs: number[]; gilda: number[] } = (() => {

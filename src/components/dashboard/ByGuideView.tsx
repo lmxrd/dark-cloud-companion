@@ -5,7 +5,7 @@ import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { useTranslations } from "@/i18n";
-import { chapters, chapterLabel } from "@/lib/data";
+import { chapters, chapterLabel } from "@/lib/tracker/data";
 import { guideProgress, isStepDone } from "@/lib/guide/progress";
 import { shownSteps } from "@/lib/guide/shown";
 import type { Guide } from "@/lib/guide/types";

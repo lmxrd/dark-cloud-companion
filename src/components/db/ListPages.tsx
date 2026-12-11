@@ -5,7 +5,7 @@ import { useQueryChoice, useQueryText } from "@/lib/state/url";
 import { Gate } from "@/components/Gate";
 import { useChecks } from "@/lib/state/use-app-store";
 import { setChecked } from "@/lib/state/store";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/game/data/ticks";
 import { CheckRow } from "@/components/chapter/CheckRow";
 import { dbHref, sectionHref } from "@/lib/db/routes";
 import type {

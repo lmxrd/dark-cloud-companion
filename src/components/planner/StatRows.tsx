@@ -1,4 +1,4 @@
-import { STAT_KEYS, type StatKey, type Stats } from "@/lib/schemas";
+import { STAT_KEYS, type StatKey, type Stats } from "@/lib/game/weapons/schemas";
 import { useTranslations } from "@/i18n";
 
 const whole = (v: string) => Math.max(0, Math.floor(Number(v) || 0));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildUpRequirements, OPPOSITES } from "@/lib/weapons/mechanics";
-import { STAT_KEYS, type AbilityId } from "@/lib/schemas";
+import { buildUpRequirements, OPPOSITES } from "@/lib/game/weapons/mechanics";
+import { STAT_KEYS, type AbilityId } from "@/lib/game/weapons/schemas";
 import { getWeapon, weaponData } from "@/lib/planner/sources";
 import { routeNeeds, statTotal } from "./needs";
 

@@ -3,9 +3,9 @@ import { CheckIcon, LockIcon, Undo2Icon } from "lucide-react";
 import { cn } from "cn";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { useTranslations } from "@/i18n";
-import { names, type MonsterForm } from "@/lib/gamedata";
-import { monsters } from "@/lib/gamedata/monsters";
-import { tick } from "@/lib/gamedata/ticks";
+import { names, type MonsterForm } from "@/lib/game/data";
+import { monsters } from "@/lib/game/data/monsters";
+import { tick } from "@/lib/game/data/ticks";
 import { addShoppingGoal, setBadgeProgress, setChecked } from "@/lib/state/store";
 import { openGroup, TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { Ref } from "@/components/db/kit";
@@ -24,7 +24,7 @@ import {
   monsterForm,
   rewardLevels,
   type BadgeState,
-} from "@/lib/monsters";
+} from "@/lib/game/monsters";
 
 /** Notes on forms whose names mislead: one guide's other name, a name used twice. */
 const FORM_NOTES: Record<string, "monsters.note.hunterFox" | "monsters.note.secondSpiderLady"> = {

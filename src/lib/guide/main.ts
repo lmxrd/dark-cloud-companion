@@ -13,7 +13,7 @@ import {
   itemsOf,
   sectionsOf,
   type ChecklistItem,
-} from "@/lib/data";
+} from "@/lib/tracker/data";
 import { MAIN_GUIDE_ID, type Entry, type Guide, type Step } from "./types";
 
 const itemOf = new Map(checklist.map((i) => [i.id, i]));

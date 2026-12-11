@@ -10,13 +10,13 @@
 //   e[j][k] ≥ requirement of the next weapon                                           (build-up gate)
 //   Σ SP gained from levelling (cumulative) ≥ Σ SP spent on items (cumulative)
 // ABS for levelling is the exact convex cost curve, linearised with secants (tight at integers).
-import { DAMAGE_STAT_KEYS } from "@/lib/stat-keys";
+import { DAMAGE_STAT_KEYS } from "@/lib/game/weapons/stat-keys";
 import {
   absBetween,
   buildUpBonus,
   buildUpRequirements,
   type WeaponState,
-} from "@/lib/weapons/mechanics";
+} from "@/lib/game/weapons/mechanics";
 import { solveLp, type LpModel, type LpRow } from "./highs";
 import { allyBonus, getWeapon, type SynthSource } from "./sources";
 import type { Plan, Stage, SynthUse } from "./types";

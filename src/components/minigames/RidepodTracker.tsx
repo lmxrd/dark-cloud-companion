@@ -3,9 +3,9 @@ import { CheckIcon } from "lucide-react";
 import { cn } from "cn";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { openGroup, TrackerLayout, type TrackerGroup } from "./TrackerLayout";
-import { collectables, names, type Invention, type RidepodPart } from "@/lib/gamedata";
-import { ridepod } from "@/lib/gamedata/ridepod";
-import { tick } from "@/lib/gamedata/ticks";
+import { collectables, names, type Invention, type RidepodPart } from "@/lib/game/data";
+import { ridepod } from "@/lib/game/data/ridepod";
+import { tick } from "@/lib/game/data/ticks";
 import { useTranslations } from "@/i18n";
 import { Ref } from "@/components/db/kit";
 import { STAT_BY_NAME, STAT_NAMES } from "@/components/db/stats";
@@ -28,8 +28,8 @@ import {
   startingParts,
   xpPrice,
   type Slot,
-} from "@/lib/ridepod";
-import type { MaterialCost } from "@/lib/ridepod-materials";
+} from "@/lib/game/ridepod";
+import type { MaterialCost } from "@/lib/game/ridepod-materials";
 
 const categories = ["short", "long", "armor", "legs", "pack"] as const;
 type Category = (typeof categories)[number];

@@ -1,4 +1,4 @@
-import { weaponType } from "@/lib/schemas";
+import { weaponType } from "@/lib/game/weapons/schemas";
 import { useTranslations } from "@/i18n";
 import { weaponData } from "@/lib/planner/sources";
 

@@ -4,7 +4,7 @@ import { adoptPlans, foreignGuideIds } from "../guide/adopt";
 import { startedCopy } from "../guide/ops";
 import { movedCollection, movedGuide } from "../guide/order";
 import type { Guide } from "../guide/types";
-import { addGoal, type GoalInput } from "../shopping-goals";
+import { addGoal, type GoalInput } from "../tracker/shopping-goals";
 import {
   STATE_VERSION,
   STORAGE_KEY,
@@ -305,7 +305,7 @@ export function addShoppingGoal(input: GoalInput) {
 export async function completeShoppingGoal(goalId: string): Promise<() => void> {
   // The recipe data and the built-in guides are only needed here: load them on demand.
   const [{ completeGoal }, { findGuide }] = await Promise.all([
-    import("../shopping"),
+    import("../tracker/shopping"),
     import("../guide/builtin"),
   ]);
   const s0 = $state.get();

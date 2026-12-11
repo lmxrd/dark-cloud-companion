@@ -5,7 +5,7 @@ import { collectables } from "@/lib/db/data";
 import { InventionPage } from "@/components/db/pages/MorePages";
 import { TickToggle } from "@/components/db/TickToggle";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/game/data/ticks";
 
 export function getStaticPaths() {
   return collectables.inventions.map((v) => ({ params: { id: v.id }, props: { invention: v } }));

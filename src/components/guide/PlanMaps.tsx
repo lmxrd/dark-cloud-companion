@@ -6,7 +6,7 @@ import { useTranslations } from "@/i18n";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import type { Guide, Step } from "@/lib/guide/types";
 import type { ItemUse, Recipe } from "@/lib/planner/types";
-import type { AbilityId } from "@/lib/schemas";
+import type { AbilityId } from "@/lib/game/weapons/schemas";
 import { getWeapon } from "@/lib/planner/sources";
 import { finalWeaponIds } from "@/lib/planner/graph";
 import { addShoppingGoal } from "@/lib/state/store";

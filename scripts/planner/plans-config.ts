@@ -2,7 +2,7 @@
 // plans.config.ts (typed via `PlansConfigInput`); this module validates that declaration at
 // runtime and turns it into one plan spec per target × variant.
 import { z } from "zod";
-import type { AbilityId } from "../../src/lib/schemas.ts";
+import type { AbilityId } from "../../src/lib/game/weapons/schemas.ts";
 import { finalWeaponIds } from "../../src/lib/planner/graph.ts";
 import { VARIANT_RULES, type Variant } from "../../src/lib/planner/variants.ts";
 

@@ -2,8 +2,8 @@
 // the current version is read: data from anything else counts as unreadable (see `loadState`).
 import { z } from "zod";
 import { buildStartShape, durabilityInStats, guide, MAIN_GUIDE_ID } from "../guide/types";
-import { abilityId, stats } from "@/lib/schemas";
-import { renamedTicks } from "@/lib/gamedata/ticks";
+import { abilityId, stats } from "@/lib/game/weapons/schemas";
+import { renamedTicks } from "@/lib/game/data/ticks";
 
 export const STORAGE_KEY = "dcc:state";
 export const STATE_VERSION = 3;
@@ -87,7 +87,7 @@ const badgeProgress = z.object({
 });
 export type BadgeProgressInputs = z.infer<typeof badgeProgress>;
 
-/** One thing the player wants to make; the shopping list is derived from these (see `src/lib/shopping.ts`). */
+/** One thing the player wants to make; the shopping list is derived from these (see `src/lib/tracker/shopping.ts`). */
 const shoppingGoal = z.discriminatedUnion("kind", [
   z.object({
     id: z.string(),

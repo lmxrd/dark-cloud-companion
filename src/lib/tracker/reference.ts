@@ -1,6 +1,6 @@
-import { collectables, names } from "@/lib/gamedata";
-import { tick } from "@/lib/gamedata/ticks";
-import { allMedals } from "@/lib/data";
+import { collectables, names } from "@/lib/game/data";
+import { tick } from "@/lib/game/data/ticks";
+import { allMedals } from "@/lib/tracker/data";
 
 /** Tracker progress shown on the database home: the active profile's ticks. */
 

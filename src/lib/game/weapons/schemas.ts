@@ -1,5 +1,5 @@
 // Zod schemas and TypeScript types for the weapon planner: stats, abilities and the planner's view of
-// a weapon and a synth item. Game data itself comes from drizzle/game.db (see lib/gamedata); these
+// a weapon and a synth item. Game data itself comes from drizzle/game.db (see lib/game/data); these
 // shapes are what the verified mechanics and the solver work on, and what saved planner inputs use.
 import { z } from "zod";
 

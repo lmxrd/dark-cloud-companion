@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { acquisitionOptions, getWeapon } from "@/lib/planner/sources";
 import type { Recipe } from "@/lib/planner/types";
-import { freshState } from "@/lib/weapons/mechanics";
+import { freshState } from "@/lib/game/weapons/mechanics";
 import { stateToBuildStart } from "./fromStages";
 import { placeOnSections } from "./sections";
 import { splitWithinChapters } from "./split";

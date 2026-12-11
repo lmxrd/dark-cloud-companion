@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { Named, itemIdByName } from "@/components/guide/BuildStepBody";
 import { useTranslations } from "@/i18n";
-import { chapterById } from "@/lib/data";
+import { chapterById } from "@/lib/tracker/data";
 import { dbHref } from "@/lib/db/routes";
 import { num } from "@/lib/site/format";
 import type { DerivedBuild } from "@/lib/guide/derive";
@@ -19,7 +19,7 @@ import {
   SparklesIcon,
   type LucideIcon,
 } from "lucide-react";
-import { weaponType } from "@/lib/schemas";
+import { weaponType } from "@/lib/game/weapons/schemas";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 
 /** Things as "Name ×n" links, separated by commas; "None" when there are none. */

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
-import type { Item } from "@/lib/gamedata/types";
+import type { Item } from "@/lib/game/data/types";
 import {
   byId,
   evolutionsNeedingItem,

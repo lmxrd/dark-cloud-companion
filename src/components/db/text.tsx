@@ -1,8 +1,8 @@
 // Wording of database rows that several pages share: item effects, recruit and housing requirements.
 import type { ReactNode } from "react";
 import type { Translate } from "@/i18n";
-import type { Item, Recruit } from "@/lib/gamedata/types";
-import { names } from "@/lib/gamedata";
+import type { Item, Recruit } from "@/lib/game/data/types";
+import { names } from "@/lib/game/data";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
 import { Ref } from "./kit";
 import { STAT_BY_NAME } from "./stats";

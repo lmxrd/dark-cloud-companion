@@ -1,8 +1,8 @@
 // Shopping list: derived from the profile's goals (inventions, Georama parts, weapon-build steps, plain items).
 // Nothing here is stored; `shoppingList()` recomputes the lines from `profile.shopping` every time.
-import { collectables, names } from "@/lib/gamedata";
-import { georama } from "@/lib/gamedata/georama";
-import { checklist } from "@/lib/data";
+import { collectables, names } from "@/lib/game/data";
+import { georama } from "@/lib/game/data/georama";
+import { checklist } from "@/lib/tracker/data";
 import type { Guide } from "@/lib/guide/types";
 import { stepTickId } from "@/lib/guide/types";
 import { stepItems } from "@/lib/guide/buildItems";

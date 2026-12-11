@@ -2,8 +2,8 @@
 // form, gains a level from ABS like a weapon does (its own curve, below), and at levels 26, 51 and 76
 // can evolve into a next form; where there are two, the choice is for good. All its forms share the
 // level. Every evolution gives a Monster Drop, the last one gemstones too (`levelRewards`).
-import { collectables, type MonsterForm } from "@/lib/gamedata";
-import { monsters } from "@/lib/gamedata/monsters";
+import { collectables, type MonsterForm } from "@/lib/game/data";
+import { monsters } from "@/lib/game/data/monsters";
 
 export const MAX_MONSTER_LEVEL = 99;
 

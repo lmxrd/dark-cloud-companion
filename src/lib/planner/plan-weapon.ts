@@ -2,8 +2,8 @@
 // variant (`variants.ts`) is the switch at the top: its rules and defaults make a solid plan from
 // a target alone, and every other option overrides them (a built-in plan passes its route and
 // abilities, `builtinOptions` in cli/commands/make.ts). No Node APIs: it runs in the browser too.
-import { STAT_KEYS } from "@/lib/stat-keys";
-import type { AbilityId, Stats } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/game/weapons/stat-keys";
+import type { AbilityId, Stats } from "@/lib/game/weapons/schemas";
 import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/sources";
 import type { ItemSet } from "@/lib/planner/candidates";
 import { acquireChapter } from "@/lib/planner/types";
@@ -19,7 +19,7 @@ import {
 import { VARIANT_RULES, type Variant } from "./variants";
 import { killChapter } from "./dates";
 import { ABS_PER_FLOOR } from "./story";
-import { firstFloorGoal } from "@/lib/weapons/goals";
+import { firstFloorGoal } from "@/lib/game/weapons/goals";
 import type { Needs } from "./needs";
 
 const log = logger("planner", "plan");

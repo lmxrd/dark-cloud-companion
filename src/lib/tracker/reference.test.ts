@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { collectables, names } from "@/lib/gamedata";
-import { tick } from "@/lib/gamedata/ticks";
+import { collectables, names } from "@/lib/game/data";
+import { tick } from "@/lib/game/data/ticks";
 import { monsterProgress, ridepodProgress, sphedaMedals, sphedaProgress } from "./reference";
 
 describe("database home tracker counts", () => {

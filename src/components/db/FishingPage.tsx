@@ -2,11 +2,11 @@ import { useMemo } from "react";
 import { useTranslations } from "@/i18n";
 import { useQueryChoice, useQueryText } from "@/lib/state/url";
 import { Gate } from "@/components/Gate";
-import { fishing } from "@/lib/gamedata/fishing";
-import { misc } from "@/lib/gamedata/misc";
-import type { Fish } from "@/lib/gamedata/types";
+import { fishing } from "@/lib/game/data/fishing";
+import { misc } from "@/lib/game/data/misc";
+import type { Fish } from "@/lib/game/data/types";
 import { dbHref, sectionHref, productHref } from "@/lib/db/routes";
-import { core } from "@/lib/gamedata";
+import { core } from "@/lib/game/data";
 import {
   chapterOfSection,
   Chip,

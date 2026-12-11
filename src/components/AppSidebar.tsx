@@ -237,7 +237,7 @@ function useShoppingLeft(): number {
     if (!ready) return;
     if (!profile.shopping.goals.length) return setLeft(0);
     let live = true;
-    void Promise.all([import("@/lib/shopping"), import("@/lib/guide/builtin")]).then(
+    void Promise.all([import("@/lib/tracker/shopping"), import("@/lib/guide/builtin")]).then(
       ([{ shoppingList }, { findGuide }]) => {
         const list = shoppingList(profile.shopping, {
           chapter: 8,

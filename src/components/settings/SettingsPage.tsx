@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/site/base";
-import { chapterById } from "@/lib/data";
+import { chapterById } from "@/lib/tracker/data";
 import { allGuides } from "@/lib/guide/builtin";
 import { firstIncompleteChapter, unionProgress } from "@/lib/guide/dashboard";
 import { initialsOf, type Profile } from "@/lib/state/profiles";

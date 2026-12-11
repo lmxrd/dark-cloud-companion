@@ -3,12 +3,12 @@
 // tree) or the player's own (the planner page). Pure: runs in the browser as well as in Node.
 import { stagesToGuide } from "@/lib/guide/fromStages";
 import type { Guide } from "@/lib/guide/types";
-import { names } from "@/lib/gamedata/planner";
+import { names } from "@/lib/game/data/planner";
 import { num } from "@/lib/site/format";
 import { getWeapon } from "@/lib/planner/sources";
 import { simulatePlan } from "@/lib/planner/simulate";
 import { placeResult } from "@/lib/planner/timeline";
-import { freshState } from "@/lib/weapons/mechanics";
+import { freshState } from "@/lib/game/weapons/mechanics";
 import { deriveBuild, problems } from "@/lib/guide/derive";
 import { storyTotals } from "@/lib/planner/story";
 import { RULE, SCHEDULE_RULE, risingFloor, startState, type BuildResult } from "./build";

@@ -18,7 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/i18n";
-import { chapters, checklist, sectionsOf, sections, chapterLabel } from "@/lib/data";
+import { chapters, checklist, sectionsOf, sections, chapterLabel } from "@/lib/tracker/data";
 import { deriveBuild, startToState } from "@/lib/guide/derive";
 import { stateToBuildStart } from "@/lib/guide/fromStages";
 import { emptyStep } from "@/lib/guide/ops";
@@ -29,7 +29,7 @@ import type { Stage } from "@/lib/planner/types";
 import { ITEM_SETS } from "@/lib/planner/candidates";
 import { loadTemplates } from "@/lib/planner/client";
 import type { Template } from "@/lib/planner/templates";
-import { freshState } from "@/lib/weapons/mechanics";
+import { freshState } from "@/lib/game/weapons/mechanics";
 import { num } from "@/lib/site/format";
 
 const itemSources = synthSources.filter(

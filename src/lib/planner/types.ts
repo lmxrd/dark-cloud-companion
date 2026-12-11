@@ -1,4 +1,4 @@
-import type { AbilityId, Stats } from "@/lib/schemas";
+import type { AbilityId, Stats } from "@/lib/game/weapons/schemas";
 
 /** How a weapon enters the plan. */
 export type Acquire =

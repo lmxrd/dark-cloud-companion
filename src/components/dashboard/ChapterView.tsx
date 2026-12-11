@@ -7,7 +7,7 @@ import { ItemRow } from "@/components/guide/ItemRow";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/i18n";
-import { chapterById, chapters } from "@/lib/data";
+import { chapterById, chapters } from "@/lib/tracker/data";
 import {
   carriedSteps,
   anytimeSteps,

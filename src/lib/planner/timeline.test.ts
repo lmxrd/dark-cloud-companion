@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { core } from "@/lib/gamedata";
+import { core } from "@/lib/game/data";
 import { placeStages } from "./timeline";
 
 const index = (id: string) => core.sections.findIndex((s) => s.id === id);

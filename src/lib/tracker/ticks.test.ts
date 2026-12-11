@@ -5,11 +5,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { allTickIds } from "./all-ticks";
-import { renamedTicks, TICK_RENAMES, TICK_RETIRED } from "./gamedata/ticks";
-import { createProfile, loadState, STATE_VERSION } from "./state/profiles";
+import { renamedTicks, TICK_RENAMES, TICK_RETIRED } from "../game/data/ticks";
+import { createProfile, loadState, STATE_VERSION } from "../state/profiles";
 
 const released: string[] = JSON.parse(
-  readFileSync(new URL("../../data/released-ticks.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../../data/released-ticks.json", import.meta.url), "utf8"),
 );
 const now = new Set(allTickIds());
 
@@ -20,7 +20,7 @@ describe("released tick ids", () => {
       (id) => !now.has(id) && !(id in TICK_RENAMES) && !TICK_RETIRED.includes(id),
     );
     // A missing id would silently drop every user's tick for it: rename it in TICK_RENAMES (in
-    // src/lib/gamedata/ticks.ts), or list it in TICK_RETIRED if the thing is gone for good.
+    // src/lib/game/data/ticks.ts), or list it in TICK_RETIRED if the thing is gone for good.
     expect(lost).toEqual([]);
   });
 

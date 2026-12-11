@@ -1,6 +1,6 @@
 // Which chapter the dashboard follows, and which steps of a guide belong to a chapter.
-import { allMedals, chapters, checklist } from "@/lib/data";
-import { CHECKLIST_CATEGORIES, type ChecklistItem } from "@/lib/data";
+import { allMedals, chapters, checklist } from "@/lib/tracker/data";
+import { CHECKLIST_CATEGORIES, type ChecklistItem } from "@/lib/tracker/data";
 import { stepTickIds } from "./progress";
 import type { Guide, Step } from "./types";
 

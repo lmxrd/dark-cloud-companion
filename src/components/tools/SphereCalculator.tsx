@@ -6,11 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { selectClass, WeaponSelect } from "@/components/planner/WeaponSelect";
 import { useTranslations } from "@/i18n";
-import { STAT_KEYS, type Stats, type StatKey } from "@/lib/schemas";
+import { STAT_KEYS, type Stats, type StatKey } from "@/lib/game/weapons/schemas";
 import { getWeapon, synthSources, weaponData } from "@/lib/planner/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import type { Recipe } from "@/lib/planner/types";
-import { attackTransfer, MIN_SPHERE_LEVEL, SPECTRUMIZE_KEEP } from "@/lib/weapons/mechanics";
+import { attackTransfer, MIN_SPHERE_LEVEL, SPECTRUMIZE_KEEP } from "@/lib/game/weapons/mechanics";
 import { num } from "@/lib/site/format";
 
 /** Items that add stats or durability (coins and other ability items are left out). */

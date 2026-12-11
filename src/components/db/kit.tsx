@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, SearchIcon } from "lucide-react";
 import { cn } from "cn";
-import { core, names } from "@/lib/gamedata";
+import { core, names } from "@/lib/game/data";
 import { withBase } from "@/lib/site/base";
 import { useTranslations } from "@/i18n";
 

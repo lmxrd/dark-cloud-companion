@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/site/base";
-import { chapterById } from "@/lib/data";
+import { chapterById } from "@/lib/tracker/data";
 import { buildTarget, planVersion, weaponGuides } from "@/lib/guide/builtin";
 import {
   combinedCopies,

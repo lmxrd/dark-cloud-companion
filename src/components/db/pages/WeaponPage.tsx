@@ -1,14 +1,14 @@
 import { guidePath } from "@/lib/site/base";
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
-import { STAT_KEYS } from "@/lib/schemas";
-import type { Weapon } from "@/lib/gamedata/types";
+import { STAT_KEYS } from "@/lib/game/weapons/schemas";
+import type { Weapon } from "@/lib/game/data/types";
 import { names, trophiesFor, weapons } from "@/lib/db/data";
 import { dbHref } from "@/lib/db/routes";
 import { weaponById, weaponData } from "@/lib/planner/sources";
 import { finalWeaponIds } from "@/lib/planner/graph";
 import { weaponGuides } from "@/lib/guide/builtin";
-import { familyOf } from "@/lib/weapons/map";
+import { familyOf } from "@/lib/game/weapons/map";
 import { BuildUpMap } from "@/components/weapons/BuildUpMap";
 import { cn } from "cn";
 import {

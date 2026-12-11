@@ -1,6 +1,6 @@
 // Towns, dungeons and floors.
 import { useTranslations } from "@/i18n";
-import type { Dungeon, Section, Town } from "@/lib/gamedata/types";
+import type { Dungeon, Section, Town } from "@/lib/game/data/types";
 import {
   byId,
   collectables,

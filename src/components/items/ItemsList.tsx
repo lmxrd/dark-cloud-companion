@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { InfoIcon } from "lucide-react";
-import { STAT_KEYS, type StatKey } from "@/lib/schemas";
+import { STAT_KEYS, type StatKey } from "@/lib/game/weapons/schemas";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { useTranslations } from "@/i18n";
 import { useQueryChoice, useQueryText } from "@/lib/state/url";

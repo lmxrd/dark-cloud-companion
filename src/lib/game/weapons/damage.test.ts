@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import enemiesJson from "@/gamedata/enemies.json";
-import type { Enemies } from "@/lib/gamedata/types";
-import { weapons } from "@/lib/gamedata/weapons";
+import type { Enemies } from "@/lib/game/data/types";
+import { weapons } from "@/lib/game/data/weapons";
 import {
   attackForFirstFloor,
   attackForHits,

@@ -2,8 +2,8 @@
 // (`attackGoals.json`), so that the planner, which runs in the browser, does not load the bestiary.
 // `damage.ts` works the same goal out from the bestiary (`attackForFirstFloor`); a test keeps them
 // equal.
-import { attackGoals } from "@/lib/gamedata/attackGoals";
-import { weapons } from "@/lib/gamedata/planner";
+import { attackGoals } from "@/lib/game/data/attack-goals";
+import { weapons } from "@/lib/game/data/planner";
 import { COMBOS, comboHitsOf, damageKind } from "./hits";
 
 export { COMBOS } from "./hits";

@@ -5,9 +5,9 @@ import { useTranslations, type MessageKey } from "@/i18n";
 import { withBase } from "@/lib/site/base";
 import { useQueryText } from "@/lib/state/url";
 import { Gate } from "@/components/Gate";
-import { collectables, core, names } from "@/lib/gamedata";
-import { monsters } from "@/lib/gamedata/monsters";
-import { tick } from "@/lib/gamedata/ticks";
+import { collectables, core, names } from "@/lib/game/data";
+import { monsters } from "@/lib/game/data/monsters";
+import { tick } from "@/lib/game/data/ticks";
 import {
   dbHref,
   dbListHref,
@@ -16,7 +16,12 @@ import {
   type DbKind,
   type DbList,
 } from "@/lib/db/routes";
-import { monsterProgress, ridepodProgress, sphedaProgress, type Progress } from "@/lib/reference";
+import {
+  monsterProgress,
+  ridepodProgress,
+  sphedaProgress,
+  type Progress,
+} from "@/lib/tracker/reference";
 import { StickyBar } from "./kit";
 import { num } from "@/lib/site/format";
 import { ProgressBar } from "@/components/ui/progress-bar";

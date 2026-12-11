@@ -7,14 +7,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "@/i18n";
-import { chapterById, sectionById, chapterLabel } from "@/lib/data";
+import { chapterById, sectionById, chapterLabel } from "@/lib/tracker/data";
 import type { DerivedStep } from "@/lib/guide/derive";
 import { hasOwnTick, stepProgress, substepTickIds } from "@/lib/guide/progress";
 import { Ref } from "@/components/db/kit";
-import { ITEM_GROUP_OF, type ItemGroup } from "@/lib/data";
+import { ITEM_GROUP_OF, type ItemGroup } from "@/lib/tracker/data";
 import { dbHref } from "@/lib/db/routes";
 import { resolveEntry } from "@/lib/guide/refs";
-import type { Section } from "@/lib/data";
+import type { Section } from "@/lib/tracker/data";
 import { cardShown, visibleEntries, visibleSubsteps, type StepFilters } from "@/lib/guide/shown";
 import {
   stepTickId,

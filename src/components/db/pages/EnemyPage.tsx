@@ -1,5 +1,5 @@
 import { useTranslations } from "@/i18n";
-import type { Enemy } from "@/lib/gamedata/types";
+import type { Enemy } from "@/lib/game/data/types";
 import { byId, killRequiredBy, monsterUnlocksWithEnemy, names, trophiesFor } from "@/lib/db/data";
 import { dbHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";

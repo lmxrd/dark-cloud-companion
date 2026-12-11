@@ -5,7 +5,7 @@ import { Items, SideWeapons } from "@/components/guide/PlanSummary";
 import { PlanPicker } from "@/components/guides/PlanPicker";
 import { useTranslations } from "@/i18n";
 import { guidePath, withBase } from "@/lib/site/base";
-import { chapterById, chapters } from "@/lib/data";
+import { chapterById, chapters } from "@/lib/tracker/data";
 import { num } from "@/lib/site/format";
 import { buildTarget, planVariant, variantName, weaponGuides } from "@/lib/guide/builtin";
 import { planBuildUps, planUse, type BuildUp, type PlanUse, type Use } from "@/lib/guide/summary";

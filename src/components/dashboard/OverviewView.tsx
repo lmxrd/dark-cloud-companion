@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { guidePath, withBase } from "@/lib/site/base";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { chapters, chapterLabel } from "@/lib/data";
+import { chapters, chapterLabel } from "@/lib/tracker/data";
 import {
   CATEGORY_ORDER,
   chapterCategoryProgress,

@@ -19,7 +19,7 @@ import {
   itemNames,
   type GoalInput,
   type ShoppingLine,
-} from "@/lib/shopping";
+} from "@/lib/tracker/shopping";
 import {
   addShoppingGoal,
   clearShopping,

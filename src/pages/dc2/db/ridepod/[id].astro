@@ -4,8 +4,8 @@ import { useTranslations } from "@/i18n";
 import { ridepod } from "@/lib/db/data";
 import { RidepodCorePage, RidepodPartPage } from "@/components/db/pages/MorePages";
 import { TickToggle } from "@/components/db/TickToggle";
-import { tick } from "@/lib/gamedata/ticks";
-import type { RidepodCore, RidepodPart } from "@/lib/gamedata/types";
+import { tick } from "@/lib/game/data/ticks";
+import type { RidepodCore, RidepodPart } from "@/lib/game/data/types";
 
 // Body parts and cores share the page: one of the two is given.
 interface Props {

@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
-import { STAT_KEYS, type AbilityId, type Stats, type Weapon, type WeaponType } from "@/lib/schemas";
+import {
+  STAT_KEYS,
+  type AbilityId,
+  type Stats,
+  type Weapon,
+  type WeaponType,
+} from "@/lib/game/weapons/schemas";
 import { startToState } from "@/lib/guide/derive";
 import { EDITOR_PATH, handOverDraft } from "@/lib/guide/draft";
 import { stateToBuildStart } from "@/lib/guide/fromStages";
@@ -18,7 +24,7 @@ import { earliestFinish, type PlanWeaponOptions, type Variant } from "@/lib/plan
 import { VARIANT_RULES } from "@/lib/planner/variants";
 import { getWeapon, weaponById, weaponData } from "@/lib/planner/sources";
 import type { PlanProgress, WeaponPlan } from "@/lib/planner/worker";
-import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
+import { freshState, type WeaponState } from "@/lib/game/weapons/mechanics";
 import { $profile, addShoppingGoal, saveGuide, setPlannerInputs } from "@/lib/state/store";
 import type { PlannerInputs } from "@/lib/state/profiles";
 import { queryParam, setQuery } from "@/lib/state/url";

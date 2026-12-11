@@ -1,4 +1,4 @@
-import { DAMAGE_STAT_KEYS } from "@/lib/stat-keys";
+import { DAMAGE_STAT_KEYS } from "@/lib/game/weapons/stat-keys";
 import { synthSources, type SynthSource } from "./sources";
 
 /**

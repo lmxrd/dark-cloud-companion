@@ -1,7 +1,7 @@
 // Clearing the shopping list (the Clear list button).
 import { describe, expect, test } from "vitest";
-import { createProfile, STATE_VERSION, type Profile } from "./state/profiles";
-import { $profile, $state, clearShopping } from "./state/store";
+import { createProfile, STATE_VERSION, type Profile } from "../state/profiles";
+import { $profile, $state, clearShopping } from "../state/store";
 
 const use = (...profiles: Profile[]) =>
   $state.set({

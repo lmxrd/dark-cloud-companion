@@ -6,10 +6,10 @@
 // a gun's distance, lunges) and the abilities (Dark, Critical), so it compares weapons of one kind
 // at a point of the story, not exact hits.
 import enemiesJson from "@/gamedata/enemies.json";
-import { core } from "@/lib/gamedata";
-import type { Enemies, Enemy } from "@/lib/gamedata/types";
-import { weapons } from "@/lib/gamedata/weapons";
-import type { Stats } from "@/lib/schemas";
+import { core } from "@/lib/game/data";
+import type { Enemies, Enemy } from "@/lib/game/data/types";
+import { weapons } from "@/lib/game/data/weapons";
+import type { Stats } from "@/lib/game/weapons/schemas";
 import {
   averageKindHits,
   COMBOS,

@@ -12,7 +12,7 @@ import type {
   RidepodCore,
   RidepodPart,
   Shop,
-} from "@/lib/gamedata/types";
+} from "@/lib/game/data/types";
 import {
   byId,
   fishing,

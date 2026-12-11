@@ -1,5 +1,5 @@
 import data from "@/gamedata/attackGoals.json";
-import type { AttackGoals } from "@/lib/weapons/hits";
+import type { AttackGoals } from "@/lib/game/weapons/hits";
 
 /**
  * `attackGoals.json` from the game-data export: the Attack each chapter's first floor calls for, by

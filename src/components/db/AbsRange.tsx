@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useTranslations } from "@/i18n";
-import { MAX_LEVEL, absBetween, absForNextLevel } from "@/lib/weapons/mechanics";
+import { MAX_LEVEL, absBetween, absForNextLevel } from "@/lib/game/weapons/mechanics";
 import { num } from "@/lib/site/format";
 
 const clamp = (n: number) => Math.max(0, Math.min(MAX_LEVEL, Math.round(n) || 0));

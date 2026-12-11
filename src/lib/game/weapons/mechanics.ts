@@ -1,7 +1,7 @@
 // Pure game mechanics for weapon leveling, synthing and building up.
 // Formulas follow the weapon FAQ (sections 4.1–4.5). No React or DOM here.
-import { STAT_KEYS } from "@/lib/stat-keys";
-import type { AbilityId, StatKey, Stats, Weapon } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/game/weapons/stat-keys";
+import type { AbilityId, StatKey, Stats, Weapon } from "@/lib/game/weapons/schemas";
 
 export const MAX_LEVEL = 99;
 const MAX_SP = 999;

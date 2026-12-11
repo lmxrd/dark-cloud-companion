@@ -5,9 +5,9 @@
 // For each wanted ability: the weapons on the route that bring it or cancel it, where a sphere for
 // it can go (after the last weapon that brings its opposite), the side weapons that carry it and
 // when they can first be had, and its coin.
-import { addAbilities, buildUpRequirements, OPPOSITES } from "@/lib/weapons/mechanics";
-import { DAMAGE_STAT_KEYS, STAT_KEYS } from "@/lib/stat-keys";
-import type { AbilityId, Stats } from "@/lib/schemas";
+import { addAbilities, buildUpRequirements, OPPOSITES } from "@/lib/game/weapons/mechanics";
+import { DAMAGE_STAT_KEYS, STAT_KEYS } from "@/lib/game/weapons/stat-keys";
+import type { AbilityId, Stats } from "@/lib/game/weapons/schemas";
 import { coinChapter, coinFor, getWeapon, weaponData } from "@/lib/planner/sources";
 import { killChapter, weaponDates, type WeaponWay } from "./dates";
 

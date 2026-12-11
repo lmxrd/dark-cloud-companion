@@ -7,7 +7,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useViewToggles, ViewToggles } from "./ViewToggles";
 import type { StepFilters } from "@/components/guide/StepCard";
 import { useTranslations } from "@/i18n";
-import { chapterById } from "@/lib/data";
+import { chapterById } from "@/lib/tracker/data";
 import { firstIncompleteChapter } from "@/lib/guide/dashboard";
 import type { DashboardView } from "@/lib/state/profiles";
 import { stripBase, withBase } from "@/lib/site/base";

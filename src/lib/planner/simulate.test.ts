@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { freshState } from "@/lib/weapons/mechanics";
+import { freshState } from "@/lib/game/weapons/mechanics";
 import { getWeapon } from "./sources";
 import { simulatePlan, simulateRecipe } from "./simulate";
 import type { Recipe } from "./types";

@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
-import { chapterById } from "@/lib/data";
+import { chapterById } from "@/lib/tracker/data";
 import { findGuide } from "@/lib/guide/builtin";
 import { firstIncompleteChapter } from "@/lib/guide/dashboard";
-import { shoppingList } from "@/lib/shopping";
+import { shoppingList } from "@/lib/tracker/shopping";
 
 /** The active profile's shopping list, derived for its current chapter (as the dashboard picks it). */
 export function useShopping() {

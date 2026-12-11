@@ -5,12 +5,12 @@
 // story's ABS and gilda by then cover them and the simulator still gives
 // a valid build that ends as strong. A sphere on a later weapon that is ready chapters before it moves
 // onto the weapon held then, the same way (stats carry over the build-ups in between).
-import { chapterIdOf as chapterIdIn, core } from "@/lib/gamedata/planner";
+import { chapterIdOf as chapterIdIn, core } from "@/lib/game/data/planner";
 import { paidUpTo, storyTotals } from "@/lib/planner/story";
 import { enemyChapter, stageResourceChapter } from "@/lib/planner/timeline";
 import { chapterStartIndex, getWeapon } from "@/lib/planner/sources";
 import { acquireChapter, type Recipe, type SynthUse } from "@/lib/planner/types";
-import { STAT_KEYS } from "@/lib/stat-keys";
+import { STAT_KEYS } from "@/lib/game/weapons/stat-keys";
 import { deriveBuild, problems, type DerivedBuild } from "./derive";
 import { chapterNumber, stepIndex, synthIndex } from "./sections";
 import type { Guide, Step } from "./types";

@@ -1,5 +1,5 @@
-import { ridepod } from "@/lib/gamedata/ridepod";
-import type { RidepodCore, RidepodPart } from "@/lib/gamedata";
+import { ridepod } from "@/lib/game/data/ridepod";
+import type { RidepodCore, RidepodPart } from "@/lib/game/data";
 
 /** Steve's slots: one part in each (the arm part is both arms). */
 export const SLOTS = ["arm", "body", "legs", "pack"] as const;

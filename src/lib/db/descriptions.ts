@@ -5,8 +5,8 @@
  */
 import { useTranslations } from "@/i18n";
 import { num } from "@/lib/site/format";
-import type { Enemy, Item, Section, Shop, Sources, Weapon } from "@/lib/gamedata/types";
-import type { Dungeon, Npc } from "@/lib/gamedata/types";
+import type { Enemy, Item, Section, Shop, Sources, Weapon } from "@/lib/game/data/types";
+import type { Dungeon, Npc } from "@/lib/game/data/types";
 import { byId, floorDetail, inventionsUsingItem, names, sectionsOfDungeon } from "./data";
 
 const t = useTranslations();

@@ -3,8 +3,8 @@
 // chapter's first floor calls for (`attackGoals`), so that the planner, which runs in the browser,
 // needs a small table rather than the bestiary. Imports are types only: the export runs this file
 // in Node as it is.
-import type { Enemy, Section } from "../gamedata/types.ts";
-import type { DamageStatKey, Stats } from "../schemas.ts";
+import type { Enemy, Section } from "../data/types.ts";
+import type { DamageStatKey, Stats } from "./schemas.ts";
 
 /** Each point of an element or monster stat adds this share of damage, times the enemy's weakness. */
 export const BONUS_PER_POINT = 2 / 255;

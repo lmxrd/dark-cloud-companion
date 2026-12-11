@@ -1,8 +1,8 @@
 // The builder's catalogue: the items a plan may synth and the side weapons it may synth as spheres
 // (levelled and left empty, filled by the builder for what the weapon needs), made once per SP
 // bonus, wanted abilities and item sets.
-import type { AbilityId } from "@/lib/schemas";
-import type { WeaponState } from "@/lib/weapons/mechanics";
+import type { AbilityId } from "@/lib/game/weapons/schemas";
+import type { WeaponState } from "@/lib/game/weapons/mechanics";
 import { ITEM_SETS, type ItemSet } from "./candidates";
 import { itemDates, killChapter, type ItemDate } from "./dates";
 import { simulateRecipe } from "./simulate";
