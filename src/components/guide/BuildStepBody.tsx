@@ -3,7 +3,7 @@ import { recipeItems, stageItems, stepItems } from "@/lib/guide/build-items";
 import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { Step } from "@/lib/guide/types";
-import { chapterById, sectionById } from "@/lib/gamedata/checklist/data";
+import { chapterById, sectionById, sectionsOf } from "@/lib/gamedata/checklist/data";
 import {
   getWeapon,
   itemAvailability,
@@ -749,7 +749,27 @@ function PrepareBody({
   );
 }
 
-/** When to do a step: after its section, or in its chapter. */
+/** How a step's moment is worded by its section's kind: after a floor, a boss fight or a story beat. */
+const WHEN_KEY = {
+  dungeon: "planner.step.whenFloor",
+  boss: "planner.step.whenBoss",
+  story: "planner.step.when",
+} as const;
+
+/**
+ * A chapter's closing story beat ("End of chapter 2"): nothing comes between it and the next
+ * chapter's start, so a step placed after it is done before that chapter ends.
+ */
+function closesChapter(section: { id: string; chapterId: string; kind: string }): boolean {
+  if (section.kind !== "story") return false;
+  const own = sectionsOf(section.chapterId);
+  return own.length > 1 && own[own.length - 1].id === section.id;
+}
+
+/**
+ * When to do a step: after the beginning of its chapter, after a floor, a boss fight or a story
+ * beat, or before the end of its chapter.
+ */
 function When({ step }: { step: Step }) {
   const t = useTranslations();
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
@@ -757,9 +777,14 @@ function When({ step }: { step: Step }) {
   if (chapter?.phase !== "main") return null;
   return (
     <p className="text-muted-foreground text-xs font-medium">
-      {section
-        ? fill(t("planner.step.when", { section: SLOT, n: chapter.number }), sectionLink(section))
-        : t("planner.step.whenChapter", { n: chapter.number })}
+      {!section
+        ? t("planner.step.whenChapter", { n: chapter.number })
+        : closesChapter(section)
+          ? t("planner.step.whenEnd", { n: chapter.number })
+          : fill(
+              t(WHEN_KEY[section.kind], { section: SLOT, n: chapter.number }),
+              sectionLink(section),
+            )}
     </p>
   );
 }
