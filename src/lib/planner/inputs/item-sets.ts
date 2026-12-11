@@ -8,6 +8,6 @@ import * as z from "zod/mini";
  * crystals and gems once they are; no clothing, which doesn't stack); the planner page lets the
  * player tick any.
  */
-export const itemSet = z.enum(["everyday", "crystals", "gems", "all"]);
-export type ItemSet = z.infer<typeof itemSet>;
-export const ITEM_SETS: readonly ItemSet[] = itemSet.options;
+export const ItemSet = z.enum(["everyday", "crystals", "gems", "all"]);
+export type ItemSet = z.infer<typeof ItemSet>;
+export const ITEM_SETS: readonly ItemSet[] = ItemSet.options;

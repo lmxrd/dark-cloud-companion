@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { measurePlan } from "../../../../scripts/planner/plan-measure";
 import { buildPlan } from "../build/build";
-import { guide as guideSchema } from "@/lib/guide/types";
+import { Guide } from "@/lib/guide/types";
 import { resultToGuide } from "./guide";
 
 const ROUTE = [
@@ -35,7 +35,7 @@ describe("a plan as a guide", () => {
       spBonus: 1,
     });
     // Whoever takes the guide checks it: it passes the schema unchanged.
-    expect(guideSchema.parse(guide)).toEqual(guide);
+    expect(Guide.parse(guide)).toEqual(guide);
     expect(guide.kind).toBe("builtin");
     const m = measurePlan(guide, WANTED);
     expect(m.errors).toBe(0);

@@ -1,4 +1,4 @@
-import { contentFile, type ContentFile } from "./file";
+import { ContentFile } from "./file";
 import { validateGuide } from "./validate";
 
 type ParseResult = { ok: true; file: ContentFile } | { ok: false; error: string };
@@ -14,7 +14,7 @@ export function parseContentImport(json: string): ParseResult {
   if (typeof data === "object" && data !== null && "profiles" in data) {
     return { ok: false, error: "This is a profile export. Import it under Settings → Profiles." };
   }
-  const parsed = contentFile.safeParse(data);
+  const parsed = ContentFile.safeParse(data);
   if (!parsed.success) return { ok: false, error: "Not a Georama Workshop guides export" };
   const file = parsed.data;
   const errors = file.guides.flatMap((g) =>

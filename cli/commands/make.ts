@@ -10,13 +10,7 @@ import { ProgressBar } from "@std/cli/unstable-progress-bar";
 import { defineCommand, UsageError } from "@stdx/cli";
 import { names } from "@/lib/gamedata";
 import { getWeapon } from "@/lib/planner/inputs/sources";
-import {
-  abilityId,
-  STAT_KEYS,
-  type AbilityId,
-  type StatKey,
-  type Stats,
-} from "@/lib/weapons/schemas";
+import { AbilityId, STAT_KEYS, type StatKey, type Stats } from "@/lib/weapons/schemas";
 import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { sphereDates } from "@/lib/planner/build/dates";
@@ -39,7 +33,7 @@ import {
   type MeasuredPlan,
 } from "../planner/report.ts";
 import { resultToGuide } from "@/lib/planner/to-guide/guide";
-import { guide as guideSchema } from "@/lib/guide/types";
+import { Guide } from "@/lib/guide/types";
 import { measurePlan } from "../../scripts/planner/plan-measure.ts";
 import { PLANS_DIR } from "../../integrations/plans.ts";
 import {
@@ -76,9 +70,9 @@ const statPairs = (flag: string, value: string | undefined): Partial<Stats> | un
 const abilities = (flag: string, value: string | undefined): AbilityId[] | undefined => {
   if (value === "none") return [];
   const ids = list(value);
-  const bad = ids?.find((a) => !abilityId.safeParse(a).success);
+  const bad = ids?.find((a) => !AbilityId.safeParse(a).success);
   if (bad)
-    throw new UsageError(`--${flag}: '${bad}' is not one of ${abilityId.options.join(", ")}`);
+    throw new UsageError(`--${flag}: '${bad}' is not one of ${AbilityId.options.join(", ")}`);
   return ids as AbilityId[] | undefined;
 };
 const oneOf = <T extends string>(flag: string, value: string | undefined, all: readonly T[]) => {
@@ -325,7 +319,7 @@ export const make = defineCommand({
     const baseline = planFiles.find(
       (f) => f.variant === "junglejim" && f.guide.id.startsWith(`${target}-`),
     );
-    const guide = guideSchema.parse(
+    const guide = Guide.parse(
       resultToGuide(built, {
         id: inTree?.guide.id ?? `${target}-cli`,
         title: inTree?.guide.title ?? `${targetName} — ${flags.builtin ? kindName : "custom"}`,

@@ -6,9 +6,9 @@ import * as z from "zod/mini";
 import type { AbilityId } from "@/lib/weapons/schemas";
 import type { ItemSet } from "./inputs/candidates";
 
-export const variant = z.enum(["balanced", "gilda-max"]);
-export type Variant = z.infer<typeof variant>;
-export const VARIANTS: readonly Variant[] = variant.options;
+export const Variant = z.enum(["balanced", "gilda-max"]);
+export type Variant = z.infer<typeof Variant>;
+export const VARIANTS: readonly Variant[] = Variant.options;
 
 /**
  * How each step's small solve is set up (`BuildOptions`): one way per variant, no runs of several

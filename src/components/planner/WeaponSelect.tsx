@@ -1,4 +1,4 @@
-import { weaponType } from "@/lib/weapons/schemas";
+import { WeaponType } from "@/lib/weapons/schemas";
 import { useTranslations } from "@/i18n";
 import { weaponData } from "@/lib/planner/inputs/sources";
 
@@ -24,7 +24,7 @@ export function WeaponSelect({
   const t = useTranslations();
   return (
     <select className={className} value={value} onChange={(e) => onChange(e.target.value)}>
-      {weaponType.options.map((type) => {
+      {WeaponType.options.map((type) => {
         let ws = weaponData.weapons.filter((w) => w.type === type && (!ids || ids.has(w.id)));
         if (!ws.length) return null;
         if (tierOrder)

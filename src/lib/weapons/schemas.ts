@@ -10,13 +10,14 @@ import { STAT_KEYS, type StatKey } from "./stat-keys";
 export { DAMAGE_STAT_KEYS, STAT_KEYS, type DamageStatKey, type StatKey } from "./stat-keys";
 
 /** A stat's value: a whole number from 0 to 999. */
-export const stat = z.int().check(z.minimum(0), z.maximum(999));
-export const stats = z.object(
-  Object.fromEntries(STAT_KEYS.map((k) => [k, stat])) as Record<StatKey, typeof stat>,
+export const Stat = z.int().check(z.minimum(0), z.maximum(999));
+export type Stat = z.infer<typeof Stat>;
+export const Stats = z.object(
+  Object.fromEntries(STAT_KEYS.map((k) => [k, Stat])) as Record<StatKey, typeof Stat>,
 );
-export type Stats = z.infer<typeof stats>;
+export type Stats = z.infer<typeof Stats>;
 
-export const abilityId = z.enum([
+export const AbilityId = z.enum([
   "wealth",
   "poverty",
   "poison",
@@ -30,16 +31,16 @@ export const abilityId = z.enum([
   "dark",
   "abs-up",
 ]);
-export type AbilityId = z.infer<typeof abilityId>;
+export type AbilityId = z.infer<typeof AbilityId>;
 
-export const weaponType = z.enum(["wrench", "club", "gun", "sword", "armband"]);
-export type WeaponType = z.infer<typeof weaponType>;
+export const WeaponType = z.enum(["wrench", "club", "gun", "sword", "armband"]);
+export type WeaponType = z.infer<typeof WeaponType>;
 
-export const weapon = z.object({
+export const Weapon = z.object({
   id: z.string(),
   name: z.string(),
   character: z.enum(["max", "monica"]),
-  type: weaponType,
+  type: WeaponType,
   /** Gun damage type: N normal, M machine gun, G grenade, B beam. */
   gunType: z.optional(z.enum(["N", "M", "G", "B"])),
   /** Combo length as printed in the source (e.g. "5", "5F" fast, "5b" variant). */
@@ -54,22 +55,22 @@ export const weapon = z.object({
   tier: z.optional(z.int()),
   /** SP gained per level (3 low / 4 mid / 6 high tier). */
   spPerLevel: z.int(),
-  abilities: z.array(abilityId),
+  abilities: z.array(AbilityId),
   /** Weapon ids this weapon can build up to. */
   buildsUpTo: z.array(z.string()),
   /** Enemy types that must have been killed before building up *to* this weapon. */
   requiresKills: z.array(z.string()),
-  baseStats: stats,
+  baseStats: Stats,
   baseSp: z.int(),
   /** The highest stats, durability included. */
-  maxStats: stats,
+  maxStats: Stats,
 });
-export type Weapon = z.infer<typeof weapon>;
+export type Weapon = z.infer<typeof Weapon>;
 
-const synthItem = z.object({
+const SynthItem = z.object({
   name: z.string(),
   category: z.string(),
   /** Stat points gained when spectrumized. */
-  gains: z.partial(stats),
+  gains: z.partial(Stats),
 });
-export type SynthItem = z.infer<typeof synthItem>;
+export type SynthItem = z.infer<typeof SynthItem>;

@@ -8,11 +8,11 @@ import * as z from "zod/mini";
 import { hasMessage, type Translate } from "@/i18n";
 import { VARIANTS } from "@/lib/planner/variants";
 import { mainWalkthrough } from "../guide/main";
-import { guide, MAIN_GUIDE_ID, type Guide } from "../guide/types";
+import { Guide, MAIN_GUIDE_ID } from "../guide/types";
 
 const plans = z
   .object({
-    guides: z.array(guide),
+    guides: z.array(Guide),
     variants: z.record(z.string(), z.string()),
     versions: z.record(z.string(), z.string()),
   })

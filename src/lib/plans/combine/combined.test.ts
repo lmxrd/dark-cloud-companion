@@ -12,7 +12,7 @@ import { deriveBuild } from "../../guide/derive";
 import { isStoryPlan, plansLoad } from "./load";
 import { mainWalkthrough } from "../../guide/main";
 import { startedCopy } from "../../guide/edit/ops";
-import { guide as guideSchema, type Guide } from "../../guide/types";
+import { Guide } from "../../guide/types";
 import { getWeapon, isCoin } from "@/lib/planner/inputs/sources";
 import { absForNextLevel } from "@/lib/weapons/mechanics";
 import { unfilled } from "@/lib/planner/simulate";
@@ -522,7 +522,7 @@ describe("levelling ahead", () => {
     let n = 0;
     const copies = combinedCopies(ahead, { name: "Two", taken: [], newId: () => `id-${n++}` });
     for (const { guide, source } of copies) {
-      expect(guideSchema.safeParse(guide).success, guide.title).toBe(true);
+      expect(Guide.safeParse(guide).success, guide.title).toBe(true);
       expect(isStoryPlan(guide)).toBe(true);
       const at = chapterOf(ahead, source);
       for (const s of guide.steps) expect(s.chapterId, s.id).toBe(String(at.get(s.id)));
@@ -699,7 +699,7 @@ describe("side weapons made ahead", () => {
     const c = combinePlans(sets.two, opts);
     let n = 0;
     const copies = combinedCopies(c, { name: "Two", taken: [], newId: () => `id-${n++}` });
-    for (const { guide } of copies) expect(guideSchema.safeParse(guide).success).toBe(true);
+    for (const { guide } of copies) expect(Guide.safeParse(guide).success).toBe(true);
     const where = (x: CombinedPlan, g: Guide) =>
       x.chapters.flatMap((ch) =>
         ch.steps.filter((s) => s.guide === g).map((s) => `${s.step.id}@${ch.chapter}`),
@@ -784,7 +784,7 @@ describe("saving a combined plan", () => {
       // A built-in plan's copy remembers the plan it came from, as a started plan does.
       expect(guide.from).toEqual({ id: source.id, version: planVersion(source.id) });
       expect(newerPlan(guide)).toBeUndefined();
-      expect(guideSchema.safeParse(guide).success, guide.title).toBe(true);
+      expect(Guide.safeParse(guide).success, guide.title).toBe(true);
     }
     expect(new Set(copies.map((c) => c.guide.id)).size).toBe(5);
     // A title already among the user's guides gets a number.
@@ -834,7 +834,7 @@ describe("saving a combined plan", () => {
     const guides = first.map((c) => c.guide);
     for (const g of guides) {
       expect(g.collection).toEqual({ id: guides[0].collection!.id, name: "Two", fit });
-      expect(guideSchema.safeParse(g).success).toBe(true);
+      expect(Guide.safeParse(g).success).toBe(true);
     }
     // The link to edit it: its plans, the collection to save over, and what differs from the start.
     expect(editCombinedHref(guides)).toBe(

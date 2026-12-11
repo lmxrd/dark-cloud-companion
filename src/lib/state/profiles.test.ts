@@ -2,14 +2,14 @@ import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import { freshState } from "@/lib/weapons/mechanics";
 import {
-  appState,
+  AppState,
   createProfile,
   importProfiles,
   importProfilesAsCopies,
   isUntouched,
   loadState,
   parseState,
-  profile,
+  Profile,
 } from "./profiles";
 
 describe("planner inputs", () => {
@@ -317,7 +317,7 @@ describe("shopping list state", () => {
       group: "az",
     };
     const state = { version: 3 as const, activeProfile: p.id, profiles: { [p.id]: p } };
-    expect(appState.parse(JSON.parse(JSON.stringify(state)))).toEqual(state);
+    expect(AppState.parse(JSON.parse(JSON.stringify(state)))).toEqual(state);
     // A broken goal makes the state fall back instead of reaching the UI.
     const bad = JSON.stringify({
       ...state,
@@ -338,7 +338,7 @@ describe("an untouched profile", () => {
     expect(isUntouched(fresh)).toBe(true);
     expect(isUntouched({ ...fresh, name: "Mine", createdAt: 1 })).toBe(true);
     // As read back from storage: the same values, the keys in another order.
-    const stored = profile.parse(JSON.parse(JSON.stringify(fresh)));
+    const stored = Profile.parse(JSON.parse(JSON.stringify(fresh)));
     expect(isUntouched(stored)).toBe(true);
   });
 

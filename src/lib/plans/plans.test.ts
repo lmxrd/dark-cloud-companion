@@ -1,6 +1,6 @@
 // Checks the committed plan files (the planner's in data/generated/plans/, the hand-written ones in
 // data/manual/plans/, assembled into src/data/plans.json) for their form only: each passes the
-// schema (`planFile`, checked as they are read), guide ids are <target>-<6 hex digits>, and every configured plan has exactly one file.
+// schema (`PlanFile`, checked as they are read), guide ids are <target>-<6 hex digits>, and every configured plan has exactly one file.
 // Whether a plan builds what it says is checked when it is made (the planner writes only a plan
 // the simulator agrees with); a hand-written plan the simulator disagrees with is still shown, with
 // a warning.
@@ -10,9 +10,9 @@ import { describe, expect, test } from "vitest";
 import { plansConfig } from "../../../scripts/planner/plans.config";
 import { expandPlans, parsePlansConfig } from "../../../scripts/planner/plans-config";
 import { planKey, readAllPlanFiles } from "../../../scripts/planner/plan-files";
-import { guide } from "../guide/types";
+import { Guide } from "../guide/types";
 
-const assembled = z.object({ guides: z.array(guide) }).parse(plansJson);
+const assembled = z.object({ guides: z.array(Guide) }).parse(plansJson);
 const specs = expandPlans(parsePlansConfig(plansConfig));
 // Every plan file in both folders, found by reading them: a file added there is tested too.
 const files = readAllPlanFiles();

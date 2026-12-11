@@ -19,7 +19,7 @@ import {
   SparklesIcon,
   type LucideIcon,
 } from "lucide-react";
-import { weaponType } from "@/lib/weapons/schemas";
+import { WeaponType } from "@/lib/weapons/schemas";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 
 /** Things as "Name ×n" links, separated by commas; "None" when there are none. */
@@ -83,7 +83,7 @@ function IconLines({
 /** Side weapons a line per weapon type (in the game's order), led by the type's icon. */
 export function SideWeapons({ entries }: { entries: [string, number][] }) {
   const t = useTranslations();
-  const lines = weaponType.options
+  const lines = WeaponType.options
     .map((type) => ({
       key: type,
       Icon: TYPE_ICON[type],

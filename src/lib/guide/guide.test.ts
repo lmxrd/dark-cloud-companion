@@ -5,11 +5,11 @@ import { deriveBuild } from "./derive";
 import lastResortRaw from "./fixtures/story-last-resort.json";
 import { mainWalkthrough } from "./main";
 import { entryTickIds, knownItemIds, knownSectionIds } from "./refs";
-import { guide as guideSchema, type Guide } from "./types";
+import { Guide } from "./types";
 
 describe("main walkthrough", () => {
   test("validates and has unique step ids", () => {
-    expect(guideSchema.safeParse(mainWalkthrough).success).toBe(true);
+    expect(Guide.safeParse(mainWalkthrough).success).toBe(true);
     const ids = mainWalkthrough.steps.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });

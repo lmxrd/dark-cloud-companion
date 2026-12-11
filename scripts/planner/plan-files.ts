@@ -10,10 +10,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as z from "zod/mini";
-import { guide, type Guide } from "../../src/lib/guide/types.ts";
+import { Guide } from "../../src/lib/guide/types.ts";
 import { MANUAL_PLANS_DIR, PLANS_DIR } from "../../integrations/plans.ts";
 
-export const planFile = z.strictObject({
+export const PlanFile = z.strictObject({
   /** Readable name (the guide's title). */
   name: z.string().check(z.minLength(1)),
   /**
@@ -21,13 +21,13 @@ export const planFile = z.strictObject({
    * with the target, its plans.config.ts entry. Absent for a standalone guide.
    */
   variant: z.optional(z.string().check(z.regex(/^[a-z0-9-]+$/))),
-  guide,
+  guide: Guide,
 });
-export type PlanFile = z.infer<typeof planFile>;
+export type PlanFile = z.infer<typeof PlanFile>;
 
 /** A plan file's text read (`where` names it in the error when it isn't one). */
 export function parsePlanFile(text: string, where: string): PlanFile {
-  const parsed = planFile.safeParse(JSON.parse(text));
+  const parsed = PlanFile.safeParse(JSON.parse(text));
   if (!parsed.success)
     throw new Error(`${where}: not a plan file\n${z.prettifyError(parsed.error)}`);
   return parsed.data;

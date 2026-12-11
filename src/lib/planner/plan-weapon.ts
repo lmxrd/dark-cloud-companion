@@ -4,9 +4,9 @@
 // abilities, `builtinOptions` in cli/commands/make.ts). No Node APIs: it runs in the browser too.
 import * as z from "zod/mini";
 import { STAT_KEYS, type StatKey } from "@/lib/weapons/stat-keys";
-import { abilityId, type AbilityId, type Stats } from "@/lib/weapons/schemas";
+import { AbilityId, type Stats } from "@/lib/weapons/schemas";
 import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/inputs/sources";
-import { ITEM_SETS, itemSet, type ItemSet } from "@/lib/planner/inputs/item-sets";
+import { ITEM_SETS, ItemSet } from "@/lib/planner/inputs/item-sets";
 import { acquireChapter } from "@/lib/planner/types";
 import { logger } from "@/lib/app/log";
 import {
@@ -17,7 +17,7 @@ import {
   type BuildResult,
   type Start,
 } from "./build/build";
-import { VARIANT_RULES, VARIANTS, variant as variantSchema, type Variant } from "./variants";
+import { VARIANT_RULES, VARIANTS, Variant } from "./variants";
 import { killChapter } from "./build/dates";
 import { ABS_PER_FLOOR } from "./story/story";
 import { firstFloorGoal } from "@/lib/weapons/goals";
@@ -31,16 +31,19 @@ export { BALANCED_FLOOR, VARIANTS, VARIANT_RULES, type Variant } from "./variant
 
 /** A whole number from `min` to `max`. */
 const between = (min: number, max: number) => z.int().check(z.minimum(min), z.maximum(max));
-const chapterFrom2 = between(2, 8);
+/** A chapter work can be done in: 2 to 8. */
+const WorkChapter = between(2, 8);
+type WorkChapter = z.infer<typeof WorkChapter>;
 /** Stats given: any of the ten, each a whole number from 0 (a weapon's maximum is checked after). */
-const statsGiven = z.strictObject(
+const StatsGiven = z.strictObject(
   Object.fromEntries(STAT_KEYS.map((k) => [k, z.optional(z.int().check(z.minimum(0)))])) as Record<
     StatKey,
     z.ZodMiniOptional<z.ZodMiniInt>
   >,
 );
+type StatsGiven = z.infer<typeof StatsGiven>;
 
-export const planWeaponOptions = z.object({
+export const PlanWeaponOptions = z.object({
   /** The weapon to finish with. */
   target: z.string(),
   /**
@@ -62,19 +65,19 @@ export const planWeaponOptions = z.object({
       /** Its level (+0 by default); its SP is taken as spent: none held. */
       level: z.optional(between(0, 99)),
       /** Stats that differ from its base. */
-      stats: z.optional(statsGiven),
+      stats: z.optional(StatsGiven),
       /** Every ability it holds (default: its own). */
-      abilities: z.optional(z.array(abilityId)),
+      abilities: z.optional(z.array(AbilityId)),
     }),
   ),
   /** The first chapter work is done in (default: the variant's; Gilda max has chapter 8 alone). */
-  fromChapter: z.optional(chapterFrom2),
+  fromChapter: z.optional(WorkChapter),
   /** The chapter by the end of which the target is finished (default: the variant's). */
-  toChapter: z.optional(chapterFrom2),
+  toChapter: z.optional(WorkChapter),
   /** Abilities wanted on the target (default: the variant's, `DEFAULT_ABILITIES`). */
-  abilities: z.optional(z.array(abilityId)),
+  abilities: z.optional(z.array(AbilityId)),
   /** Stats wanted on the target, each at least, durability included (default: its maximum). */
-  endStats: z.optional(statsGiven),
+  endStats: z.optional(StatsGiven),
   /**
    * The weapon held at the end of each chapter but the last has at least this share of its own
    * maximum stats, from 0 to 1 (default: the variant's, a third in Balanced plans).
@@ -84,15 +87,15 @@ export const planWeaponOptions = z.object({
    * The first chapter an ability's coin may be bought in, from 2 to 8 (default: as soon as sold;
    * Combine plans moves them within what the story pays).
    */
-  coinsFrom: z.optional(chapterFrom2),
+  coinsFrom: z.optional(WorkChapter),
   /**
    * The rules and defaults (`VARIANT_RULES`). Default `balanced`: follows the story. `gilda-max`:
    * the least ABS with any gilda, everything in chapter 8 (outside the story: its ABS is ground),
    * where every item and coin is on sale.
    */
-  variant: z.optional(variantSchema),
+  variant: z.optional(Variant),
   /** Default: the variant's (`["everyday"]`; Gilda max `["crystals", "gems"]`). */
-  items: z.optional(z.array(itemSet).check(z.minLength(1))),
+  items: z.optional(z.array(ItemSet).check(z.minLength(1))),
   /** Gilda held at the start, beyond what the story pays (default 0). */
   startGilda: z.optional(z.int().check(z.minimum(0))),
   /**
@@ -105,7 +108,7 @@ export const planWeaponOptions = z.object({
   spBonus: z.optional(between(0, 1)),
 });
 
-export type PlanWeaponOptions = z.infer<typeof planWeaponOptions> & {
+export type PlanWeaponOptions = z.infer<typeof PlanWeaponOptions> & {
   /** Told how far the planning is: `done` of `total` runs. */
   onProgress?: (done: number, total: number) => void;
 };
@@ -119,10 +122,10 @@ const MUST_BE: Record<string, string> = {
   "start.weapon": "a weapon id",
   "start.level": "a level from 0 to 99",
   "start.stats": "whole numbers from 0",
-  "start.abilities": `abilities (${abilityId.options.join(", ")})`,
+  "start.abilities": `abilities (${AbilityId.options.join(", ")})`,
   fromChapter: "a chapter from 2 to 8",
   toChapter: "a chapter from 2 to 8",
-  abilities: `abilities (${abilityId.options.join(", ")})`,
+  abilities: `abilities (${AbilityId.options.join(", ")})`,
   endStats: "whole numbers from 0",
   floor: "a share from 0 to 1",
   coinsFrom: "a chapter from 2 to 8",
@@ -266,7 +269,7 @@ export interface ResolvedOptions {
 
 /** Checks `o` and fills in the defaults; throws `PlanOptionsError` on options it can't plan. */
 export function resolveOptions(given: PlanWeaponOptions): ResolvedOptions {
-  const parsed = planWeaponOptions.safeParse(given);
+  const parsed = PlanWeaponOptions.safeParse(given);
   if (!parsed.success) throw optionsError(parsed.error, given);
   const o = parsed.data;
   known(o.target, "target");

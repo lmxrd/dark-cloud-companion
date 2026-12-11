@@ -1,16 +1,16 @@
 import * as z from "zod/mini";
-import { guide, titleWith, type Guide } from "@/lib/guide/types";
+import { Guide, titleWith } from "@/lib/guide/types";
 
 const CONTENT_VERSION = 3;
 
 /** Shareable guides only (no progress). Distinct from a profile export, which also carries ticks. */
-export const contentFile = z.object({
+export const ContentFile = z.object({
   app: z.literal("dark-chronicle-companion"),
   kind: z.literal("content"),
   version: z.literal(CONTENT_VERSION),
-  guides: z.array(z.extend(guide, { kind: z.literal("custom") })).check(z.maxLength(200)),
+  guides: z.array(z.extend(Guide, { kind: z.literal("custom") })).check(z.maxLength(200)),
 });
-export type ContentFile = z.infer<typeof contentFile>;
+export type ContentFile = z.infer<typeof ContentFile>;
 
 export function buildContentExport(guides: Guide[]): ContentFile {
   return {
