@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import plansJson from "@/data/plans.json";
-import { releasedPlans } from "@/lib/guide/released";
+import { releasedPlans } from "@/lib/plans/released";
 import type { Guide } from "@/lib/guide/types";
 import { validateGuide } from "./content-validate";
 

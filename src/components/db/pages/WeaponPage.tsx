@@ -7,7 +7,7 @@ import { names, trophiesFor, weapons } from "@/lib/db/data";
 import { dbHref } from "@/lib/db/routes";
 import { weaponById, weaponData } from "@/lib/planner/sources";
 import { finalWeaponIds } from "@/lib/planner/graph";
-import { weaponGuides } from "@/lib/guide/builtin";
+import { weaponGuides } from "@/lib/plans/builtin";
 import { familyOf } from "@/lib/game/weapons/map";
 import { BuildUpMap } from "@/components/weapons/BuildUpMap";
 import { cn } from "cn";

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { PlusIcon, SearchIcon, UserIcon } from "lucide-react";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 import { useTranslations } from "@/i18n";
-import { buildTarget, byVariant, planVariant, variantName } from "@/lib/guide/builtin";
+import { buildTarget, byVariant, planVariant, variantName } from "@/lib/plans/builtin";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 

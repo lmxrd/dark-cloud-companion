@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { storyTotals } from "@/lib/planner/story";
-import { planVariant, weaponGuides } from "./builtin";
-import { deriveBuild } from "./derive";
+import { planVariant, weaponGuides } from "../builtin";
+import { deriveBuild } from "../../guide/derive";
 import { isStoryPlan, plansLoad } from "./load";
-import { mainWalkthrough } from "./main";
+import { mainWalkthrough } from "../../guide/main";
 
 const plan = (target: string, variant: string) =>
   weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === variant)!;

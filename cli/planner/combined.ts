@@ -3,7 +3,7 @@
 // used), and how much ABS each set grinds. Players follow any set, so every set is counted, grouped
 // by its size. A set fits when it is done by the end of chapter 7 with no chapter grinding more
 // than the 30% the app allows by default.
-import { combinePlans, DEFAULT_BUFFER } from "@/lib/guide/combined";
+import { combinePlans, DEFAULT_BUFFER } from "@/lib/plans/combine/combined";
 import { deriveBuild, type DerivedBuild } from "@/lib/guide/derive";
 import type { Guide } from "@/lib/guide/types";
 import { num } from "@/lib/site/format";

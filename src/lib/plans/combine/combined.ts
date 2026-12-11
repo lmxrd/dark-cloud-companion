@@ -4,7 +4,7 @@
 // quick calculation over the plans as they are, not a new solve: steps stay in their plan's order,
 // one that doesn't fit yet waits for a later chapter, and a work step that only fits in part is
 // split, so the weapon still gets somewhere in the chapter.
-import { COMBINE_PATH } from "./paths";
+import { COMBINE_PATH } from "../../guide/paths";
 import { storyTotals } from "@/lib/planner/story";
 import { unfilled } from "@/lib/planner/simulate";
 import {
@@ -15,11 +15,11 @@ import {
   synthSourceByName,
 } from "@/lib/planner/sources";
 import { acquireGilda, type Stage } from "@/lib/planner/types";
-import { deriveBuild, problems, type DerivedBuild } from "./derive";
+import { deriveBuild, problems, type DerivedBuild } from "../../guide/derive";
 import { isStoryPlan } from "./load";
-import { freeTitle, newGuideId } from "./ops";
-import { endsAsStrong } from "./split";
-import type { Guide, Step } from "./types";
+import { freeTitle, newGuideId } from "../../guide/ops";
+import { endsAsStrong } from "../../planner/to-guide/split";
+import type { Guide, Step } from "../../guide/types";
 
 export interface CombinedStep {
   /** The plan the step belongs to, as it was given. */

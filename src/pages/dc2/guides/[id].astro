@@ -6,9 +6,9 @@ import Layout from "@/layouts/Layout.astro";
 import Redirect from "@/components/Redirect.astro";
 import { GuideViewPage } from "@/components/guides/GuideViewPage";
 import { hasMessage, useTranslations } from "@/i18n";
-import { builtinGuideById, variantName, weaponGuides } from "@/lib/guide/builtin";
-import { RETIRED_PLANS } from "@/lib/guide/retired";
-import { planSummary } from "@/lib/guide/seo";
+import { builtinGuideById, variantName, weaponGuides } from "@/lib/plans/builtin";
+import { RETIRED_PLANS } from "@/lib/plans/retired";
+import { planSummary } from "@/lib/plans/seo";
 import { num } from "@/lib/site/format";
 
 export function getStaticPaths() {

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { acquireGilda } from "@/lib/planner/types";
-import { stepItems } from "./buildItems";
+import { stepItems } from "../guide/buildItems";
 import { buildTarget, planVariant, weaponGuides } from "./builtin";
-import { deriveBuild } from "./derive";
+import { deriveBuild } from "../guide/derive";
 import { combinedUse, planBuildUps, planUse, type Use } from "./summary";
-import { combinePlans } from "./combined";
+import { combinePlans } from "./combine/combined";
 import { inItemSets, itemGroup } from "@/lib/planner/candidates";
 
 describe("planUse", () => {

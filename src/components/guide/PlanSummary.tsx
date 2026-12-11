@@ -7,7 +7,7 @@ import { chapterById } from "@/lib/tracker/data";
 import { dbHref } from "@/lib/db/routes";
 import { num } from "@/lib/site/format";
 import type { DerivedBuild } from "@/lib/guide/derive";
-import { planUse, type Use } from "@/lib/guide/summary";
+import { planUse, type Use } from "@/lib/plans/summary";
 import type { Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 import { ITEM_GROUPS, itemGroup, type ItemGroup } from "@/lib/planner/candidates";

@@ -1,8 +1,8 @@
 // Work steps without work: a weapon that is built up and built up again at once, or that waits at
 // the level it has for a build-up that unlocks later. A plan's stages include them; a guide needs
 // no step for them, the build-up steps on either side say what happens.
-import { deriveBuild, problems } from "./derive";
-import type { Guide } from "./types";
+import { deriveBuild, problems } from "../../guide/derive";
+import type { Guide } from "../../guide/types";
 
 /** The guide without its work steps that do nothing: no levels, no items, no side weapons. */
 export function dropIdleSteps(guide: Guide): Guide {

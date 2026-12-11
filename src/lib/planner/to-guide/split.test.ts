@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { STAT_KEYS } from "@/lib/game/weapons/schemas";
-import { deriveBuild } from "./derive";
-import flamingoRaw from "./fixtures/story-flamingo.json";
-import lastResortRaw from "./fixtures/story-last-resort.json";
+import { deriveBuild } from "../../guide/derive";
+import flamingoRaw from "../../guide/fixtures/story-flamingo.json";
+import lastResortRaw from "../../guide/fixtures/story-last-resort.json";
 import { splitStepsEarly } from "./split";
-import type { Guide } from "./types";
+import type { Guide } from "../../guide/types";
 
 // Two story plans frozen as the old solver gave them, before splitting: one work step per weapon (and
 // chapter). Flamingo Balanced has work that fits earlier on the same weapon; in Last Resort

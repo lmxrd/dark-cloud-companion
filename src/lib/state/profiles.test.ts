@@ -16,7 +16,7 @@ describe("planner inputs", () => {
   test("are optional, validated and round-trip through state", async () => {
     const p = createProfile("p");
     expect(p.planner).toBeUndefined();
-    const { stateToBuildStart } = await import("@/lib/guide/fromStages");
+    const { stateToBuildStart } = await import("@/lib/planner/to-guide/from-stages");
     const { acquire: _a, ...start } = stateToBuildStart(freshState(getWeapon("battle-wrench")), 1);
     const withInputs = {
       ...p,

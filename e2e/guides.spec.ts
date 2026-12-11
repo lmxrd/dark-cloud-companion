@@ -10,7 +10,7 @@ import {
   typeTabs,
   testProfile,
 } from "./helpers";
-import type { CombinedPlan } from "../src/lib/guide/combined";
+import type { CombinedPlan } from "../src/lib/plans/combine/combined";
 import { findPair, stepsIn } from "./combine";
 import { builtinPlan, firstKills } from "./plans";
 

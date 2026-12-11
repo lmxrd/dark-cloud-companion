@@ -6,9 +6,9 @@
 import { effortWeights, gildaWeights } from "@/lib/planner/story";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
-import { deriveBuild, type DerivedBuild } from "./derive";
+import { deriveBuild, type DerivedBuild } from "../../guide/derive";
 import { asStrong } from "./tidy";
-import type { Guide } from "./types";
+import type { Guide } from "../../guide/types";
 
 /** How far a side weapon on the way is levelled at most. */
 const MAX_LEVEL = 7;

@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDownIcon } from "lucide-react";
-import { allGuides } from "@/lib/guide/builtin";
+import { allGuides } from "@/lib/plans/builtin";
 import { editableCopy, isBlankGuide } from "@/lib/guide/editable";
 import { useProfile } from "@/lib/state/use-app-store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,14 +20,14 @@ import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/i18n";
 import { chapters, checklist, sectionsOf, sections, chapterLabel } from "@/lib/tracker/data";
 import { deriveBuild, startToState } from "@/lib/guide/derive";
-import { stateToBuildStart } from "@/lib/guide/fromStages";
+import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
 import { emptyStep } from "@/lib/guide/ops";
 import { resolveEntry } from "@/lib/guide/refs";
 import { newId, type Entry, type Guide, type Step, type Substep } from "@/lib/guide/types";
 import { getWeapon, itemAvailability, synthSources } from "@/lib/planner/sources";
 import type { Stage } from "@/lib/planner/types";
 import { ITEM_SETS } from "@/lib/planner/candidates";
-import { loadTemplates } from "@/lib/planner/client";
+import { loadTemplates } from "@/lib/planner/worker/client";
 import type { Template } from "@/lib/planner/templates";
 import { freshState } from "@/lib/game/weapons/mechanics";
 import { num } from "@/lib/site/format";

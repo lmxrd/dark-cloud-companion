@@ -8,7 +8,7 @@ import { core } from "@/lib/game/data/planner";
 import { chapterStartIndex, itemFirstIndex, sectionIndex } from "@/lib/planner/sources";
 import { recipeIndex } from "@/lib/planner/timeline";
 import type { SynthUse } from "@/lib/planner/types";
-import type { Guide, Step } from "./types";
+import type { Guide, Step } from "../../guide/types";
 
 /** A step's chapter as a number (8, after the story, for none; chapter ids are their numbers). */
 export const chapterNumber = (id: string | undefined) => Number(id ?? 8);

@@ -38,7 +38,7 @@ import {
   rulesReport,
   type MeasuredPlan,
 } from "../planner/report.ts";
-import { resultToGuide } from "@/lib/planner/guide";
+import { resultToGuide } from "@/lib/planner/to-guide/guide";
 import { guide as guideSchema } from "@/lib/guide/types";
 import { measurePlan } from "../../scripts/planner/plan-measure.ts";
 import { PLANS_DIR } from "../../integrations/plans.ts";

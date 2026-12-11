@@ -2,11 +2,11 @@ import { describe, expect, test } from "vitest";
 import { acquisitionOptions, getWeapon } from "@/lib/planner/sources";
 import type { Recipe } from "@/lib/planner/types";
 import { freshState } from "@/lib/game/weapons/mechanics";
-import { stateToBuildStart } from "./fromStages";
+import { stateToBuildStart } from "./from-stages";
 import { placeOnSections } from "./sections";
 import { splitWithinChapters } from "./split";
-import { deriveBuild, problems } from "./derive";
-import type { Guide, Step } from "./types";
+import { deriveBuild, problems } from "../../guide/derive";
+import type { Guide, Step } from "../../guide/types";
 
 const viper: Recipe = {
   acquire: acquisitionOptions("dark-viper").find((a) => a.kind === "invent")!,

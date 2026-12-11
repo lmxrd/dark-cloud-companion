@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
 import { chapterById } from "@/lib/tracker/data";
-import { findGuide } from "@/lib/guide/builtin";
+import { findGuide } from "@/lib/plans/builtin";
 import { firstIncompleteChapter } from "@/lib/guide/dashboard";
 import { shoppingList } from "@/lib/tracker/shopping";
 

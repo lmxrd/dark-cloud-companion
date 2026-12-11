@@ -14,7 +14,7 @@ import {
   SearchIcon,
 } from "lucide-react";
 import { guidePath, withBase } from "@/lib/site/base";
-import { editCombinedHref } from "@/lib/guide/combined";
+import { editCombinedHref } from "@/lib/plans/combine/combined";
 import { useContentTransfer } from "@/components/ContentTransfer";
 import { PageHeader } from "@/components/PageHeader";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
@@ -39,7 +39,7 @@ import {
   planVariant,
   variantName,
   weaponGuides,
-} from "@/lib/guide/builtin";
+} from "@/lib/plans/builtin";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { mainWalkthrough } from "@/lib/guide/main";
 import { guideEntries } from "@/lib/guide/order";

@@ -1,6 +1,6 @@
 import { atom, computed } from "nanostores";
 import { mergeGuides, type ContentFile, type MergeSummary } from "./transfer/content-file";
-import { adoptPlans, foreignGuideIds } from "../guide/adopt";
+import { adoptPlans, foreignGuideIds } from "../plans/adopt";
 import { startedCopy } from "../guide/ops";
 import { movedCollection, movedGuide } from "../guide/order";
 import type { Guide } from "../guide/types";
@@ -95,8 +95,8 @@ function backUp(raw: string): string | null {
 async function adopted(s: AppState): Promise<AppState> {
   if (!Object.values(s.profiles).some((p) => foreignGuideIds(p).size)) return s;
   const [{ cataloguePlan }, { releasedPlan }] = await Promise.all([
-    import("../guide/builtin"),
-    import("../guide/released"),
+    import("../plans/builtin"),
+    import("../plans/released"),
   ]);
   // The released content where there is one: that is what the profile's ticks belong to.
   const source = (id: string) => releasedPlan(id) ?? cataloguePlan(id);
@@ -306,7 +306,7 @@ export async function completeShoppingGoal(goalId: string): Promise<() => void> 
   // The recipe data and the built-in guides are only needed here: load them on demand.
   const [{ completeGoal }, { findGuide }] = await Promise.all([
     import("../tracker/shopping"),
-    import("../guide/builtin"),
+    import("../plans/builtin"),
   ]);
   const s0 = $state.get();
   const before = s0.profiles[s0.activeProfile];
@@ -338,7 +338,7 @@ export function toggleGuide(id: string, on: boolean) {
  */
 export async function startPlan(planId: string): Promise<string | undefined> {
   // (The built-in guides are large: loaded on demand.)
-  const { cataloguePlan } = await import("../guide/builtin");
+  const { cataloguePlan } = await import("../plans/builtin");
   const plan = cataloguePlan(planId);
   if (!plan) return undefined;
   const s = $state.get();
@@ -465,7 +465,7 @@ const importedId = (old: string) =>
 
 /** Built-in guide ids (loaded on demand: the built-in guides are large). */
 async function builtinIds(): Promise<(id: string) => boolean> {
-  const { builtinGuideById } = await import("../guide/builtin");
+  const { builtinGuideById } = await import("../plans/builtin");
   return (id) => builtinGuideById.has(id);
 }
 

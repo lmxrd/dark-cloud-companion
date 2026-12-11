@@ -85,7 +85,7 @@ relaxed plan, built from fractions of many side weapons, is not one the step-wis
 
 Two work steps on one weapon at one section that the guide's merge of stages keeps apart (`asStrong`:
 the weapon as strong right after the joined step) are joined by the guide's last pass
-(`joinSameSection`, `src/lib/guide/join.ts`) by Combine plans' rule (the whole plan ends as good for
+(`joinSameSection`, `src/lib/planner/to-guide/join.ts`) by Combine plans' rule (the whole plan ends as good for
 no more ABS), so that a plan fitted on its own is the plan as made.
 
 ### Rules
@@ -190,7 +190,7 @@ no more ABS), so that a plan fitted on its own is the plan as made.
 
 ## Guides from plans
 
-`resultToGuide` turns a plan into a guide (`stagesToGuide`, `src/lib/guide/fromStages.ts`) and runs
+`resultToGuide` turns a plan into a guide (`stagesToGuide`, `src/lib/planner/to-guide/from-stages.ts`) and runs
 the guide passes (`src/lib/guide/`):
 
 - `splitStepsEarly` (`split.ts`): what can be done earlier on a weapon moves into an earlier step,
@@ -207,7 +207,7 @@ the guide passes (`src/lib/guide/`):
 
 ## Combining plans
 
-Combine plans (`combinePlans`, `src/lib/guide/combined.ts`) fits one or more plans to the story,
+Combine plans (`combinePlans`, `src/lib/plans/combine/combined.ts`) fits one or more plans to the story,
 chapter by chapter, within what the story pays and the grinding the player accepts: the steps in
 order, the plans taking turns, a step that fits only in part split, an ability's coin placed last
 and moved to the plan's next work step while it can't be paid. It never plans again; the simulator
@@ -266,7 +266,7 @@ chapter-by-chapter spread with the schedule), for a club as strong as the other 
 the end of each chapter. Counted in with the other Balanced plans (`pnpm cli plans combined`, which
 left it out as the way up), 26% of the 2,047 sets fit the story with it against 27% with the way up.
 
-The Earliest plans were retired in December 2026 (`src/lib/guide/retired.ts`).
+The Earliest plans were retired in December 2026 (`src/lib/plans/retired.ts`).
 
 ### Judging a plan run
 

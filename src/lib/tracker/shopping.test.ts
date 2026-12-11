@@ -1,6 +1,6 @@
 import { stageItems, stageNeedsItems } from "@/lib/guide/buildItems";
 import { describe, expect, test } from "vitest";
-import { builtinGuideById, weaponGuides } from "@/lib/guide/builtin";
+import { builtinGuideById, weaponGuides } from "@/lib/plans/builtin";
 import type { Guide } from "@/lib/guide/types";
 import { emptyShopping, type Shopping } from "@/lib/state/profiles";
 import {

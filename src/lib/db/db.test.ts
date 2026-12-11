@@ -111,7 +111,7 @@ describe("tiers", () => {
 
 describe("plan views data", () => {
   it("gives each work step its stats and durability at the start and the end", async () => {
-    const { builtinGuideById } = await import("@/lib/guide/builtin");
+    const { builtinGuideById } = await import("@/lib/plans/builtin");
     const { deriveBuild } = await import("@/lib/guide/derive");
     // Any built-in weapon guide will do.
     const g = [...builtinGuideById.values()].find((x) => x.steps.some((s) => s.build));

@@ -10,7 +10,7 @@ import { describe, expect, test } from "vitest";
 import { plansConfig } from "../../../scripts/planner/plans.config";
 import { expandPlans, parsePlansConfig } from "../../../scripts/planner/plans-config";
 import { planKey, readAllPlanFiles } from "../../../scripts/planner/plan-files";
-import { guide } from "./types";
+import { guide } from "../guide/types";
 
 const planFile = z
   .object({

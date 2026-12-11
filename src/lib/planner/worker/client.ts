@@ -1,6 +1,6 @@
 import { guide as guideSchema } from "@/lib/guide/types";
-import type { Template } from "./templates";
-import type { TemplateOptions } from "./templates";
+import type { Template } from "../templates";
+import type { TemplateOptions } from "../templates";
 import type {
   PlanProgress,
   WeaponPlan,

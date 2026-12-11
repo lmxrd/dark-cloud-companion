@@ -3,10 +3,10 @@ import { getWeapon } from "@/lib/planner/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/game/weapons/schemas";
 import { freshState } from "@/lib/game/weapons/mechanics";
-import { deriveBuild } from "./derive";
-import { stateToBuildStart } from "./fromStages";
+import { deriveBuild } from "../../guide/derive";
+import { stateToBuildStart } from "./from-stages";
 import { tidySpheres } from "./tidy";
-import type { Guide } from "./types";
+import type { Guide } from "../../guide/types";
 
 const item = (name: string, count: number): SynthUse => ({ kind: "item", name, count });
 /** A side weapon bought and levelled to +5 with these items in it. */

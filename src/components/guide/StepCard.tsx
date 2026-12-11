@@ -27,7 +27,7 @@ import {
 import { setChecked } from "@/lib/state/store";
 import { BuildStepBody } from "./BuildStepBody";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
-import { findGuide } from "@/lib/guide/builtin";
+import { findGuide } from "@/lib/plans/builtin";
 import { ItemRow } from "./ItemRow";
 import { SectionFacts } from "./SectionFacts";
 

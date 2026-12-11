@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { GuideEditor } from "@/components/guide/GuideEditor";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { builtinGuideById } from "@/lib/guide/builtin";
+import { builtinGuideById } from "@/lib/plans/builtin";
 import { $draft, takeHandedOverDraft } from "@/lib/guide/draft";
 import { editableCopy, isBlankGuide } from "@/lib/guide/editable";
 import { emptyGuide } from "@/lib/guide/ops";

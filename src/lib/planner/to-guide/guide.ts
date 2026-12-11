@@ -1,7 +1,7 @@
 // A plan of the builder as a guide: its stages placed on the story in the chapters the builder
 // chose, side weapons' items shared out the tidy way. A built-in plan (the CLI writes it into the
 // tree) or the player's own (the planner page). Pure: runs in the browser as well as in Node.
-import { stagesToGuide } from "@/lib/guide/fromStages";
+import { stagesToGuide } from "@/lib/planner/to-guide/from-stages";
 import type { Guide } from "@/lib/guide/types";
 import { names } from "@/lib/game/data/planner";
 import { num } from "@/lib/site/format";
@@ -11,7 +11,7 @@ import { placeResult } from "@/lib/planner/timeline";
 import { freshState } from "@/lib/game/weapons/mechanics";
 import { deriveBuild, problems } from "@/lib/guide/derive";
 import { storyTotals } from "@/lib/planner/story";
-import { RULE, SCHEDULE_RULE, risingFloor, startState, type BuildResult } from "./build";
+import { RULE, SCHEDULE_RULE, risingFloor, startState, type BuildResult } from "../build";
 
 export interface GuideInfo {
   /** Default: a new id. */

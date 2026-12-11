@@ -7,12 +7,12 @@ import { createProfile, loadState, STATE_VERSION, type Profile } from "../state/
 import { readProfileImport } from "../state/store";
 import { adoptPlans, foreignGuideIds } from "./adopt";
 import { cataloguePlan, isCataloguePlan, newerPlan, planVersion, weaponGuides } from "./builtin";
-import { mainWalkthrough } from "./main";
-import { freeTitle, startedCopy } from "./ops";
+import { mainWalkthrough } from "../guide/main";
+import { freeTitle, startedCopy } from "../guide/ops";
 import releasedJson from "../../../data/generated/released-plans.json";
 import { releasedPlan, releasedPlans } from "./released";
-import { derivedFor } from "./useDerived";
-import { stepTickId } from "./types";
+import { derivedFor } from "../guide/useDerived";
+import { stepTickId } from "../guide/types";
 
 const plan = weaponGuides[0];
 

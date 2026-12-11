@@ -8,8 +8,8 @@ import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/game/weapons/stat-keys";
 import type { Stats } from "@/lib/game/weapons/schemas";
-import { deriveBuild, type DerivedBuild } from "./derive";
-import type { Guide } from "./types";
+import { deriveBuild, type DerivedBuild } from "../../guide/derive";
+import type { Guide } from "../../guide/types";
 
 type Sphere = Extract<SynthUse, { kind: "sphere" }>;
 

@@ -11,9 +11,9 @@ import { enemyChapter, stageResourceChapter } from "@/lib/planner/timeline";
 import { chapterStartIndex, getWeapon } from "@/lib/planner/sources";
 import { acquireChapter, type Recipe, type SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/game/weapons/stat-keys";
-import { deriveBuild, problems, type DerivedBuild } from "./derive";
+import { deriveBuild, problems, type DerivedBuild } from "../../guide/derive";
 import { chapterNumber, stepIndex, synthIndex } from "./sections";
-import type { Guide, Step } from "./types";
+import type { Guide, Step } from "../../guide/types";
 
 /** The first chapter a side weapon can be made in: its purchase, items, spheres and build-up kills. */
 function readyChapter(r: Recipe): number {

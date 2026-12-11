@@ -3,9 +3,9 @@
 // fitted on its own is the plan as made. The planner joins a weapon's stages in a chapter only when
 // the weapon comes out of the joined step as strong (`asStrong` in `fromStages.ts`); this pass
 // asks only that the whole plan does, as Combine plans does.
-import { deriveBuild, problems } from "./derive";
+import { deriveBuild, problems } from "../../guide/derive";
 import { endsAsStrong } from "./split";
-import type { Guide, Step } from "./types";
+import type { Guide, Step } from "../../guide/types";
 
 /** The guide with its neighbouring work steps on one weapon at one section joined where as good. */
 export function joinSameSection(guide: Guide): Guide {

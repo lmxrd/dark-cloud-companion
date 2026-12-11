@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { storyTotals } from "@/lib/planner/story";
-import { newerPlan, planVariant, planVersion, weaponGuides } from "./builtin";
+import { newerPlan, planVariant, planVersion, weaponGuides } from "../builtin";
 import {
   combinedCopies,
   combinedPlans,
@@ -8,15 +8,15 @@ import {
   editCombinedHref,
   type CombinedPlan,
 } from "./combined";
-import { deriveBuild } from "./derive";
+import { deriveBuild } from "../../guide/derive";
 import { isStoryPlan, plansLoad } from "./load";
-import { mainWalkthrough } from "./main";
-import { startedCopy } from "./ops";
-import { guide as guideSchema, type Guide } from "./types";
+import { mainWalkthrough } from "../../guide/main";
+import { startedCopy } from "../../guide/ops";
+import { guide as guideSchema, type Guide } from "../../guide/types";
 import { getWeapon, isCoin } from "@/lib/planner/sources";
 import { absForNextLevel } from "@/lib/game/weapons/mechanics";
 import { unfilled } from "@/lib/planner/simulate";
-import { stepItems } from "./buildItems";
+import { stepItems } from "../../guide/buildItems";
 
 const plan = (target: string) =>
   weaponGuides.find((g) => g.id.startsWith(`${target}-`) && planVariant(g.id) === "balanced")!;

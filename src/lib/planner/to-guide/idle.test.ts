@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/sources";
 import { freshState } from "@/lib/game/weapons/mechanics";
-import { deriveBuild } from "./derive";
-import { stateToBuildStart } from "./fromStages";
+import { deriveBuild } from "../../guide/derive";
+import { stateToBuildStart } from "./from-stages";
 import { dropIdleSteps } from "./idle";
-import type { Guide, Step } from "./types";
+import type { Guide, Step } from "../../guide/types";
 
 const work = (weaponId: string, levelTo: number, id = `${weaponId}+${levelTo}`): Step => ({
   id,

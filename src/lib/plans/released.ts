@@ -7,7 +7,7 @@
 // (https://github.com/lmxrd/dark-cloud-companion/issues/35).
 import releasedJson from "../../../data/generated/released-plans.json";
 import { z } from "zod";
-import { guide, type Guide } from "./types";
+import { guide, type Guide } from "../guide/types";
 
 const released = z
   .object({ guides: z.array(guide), versions: z.record(z.string(), z.string()) })

@@ -7,7 +7,7 @@ import { useQueryChoice, useQueryText } from "@/lib/state/url";
 import { Gate } from "@/components/Gate";
 import { STAT_KEYS, weaponType, type Weapon, type WeaponType } from "@/lib/game/weapons/schemas";
 import { useTranslations } from "@/i18n";
-import { allGuides } from "@/lib/guide/builtin";
+import { allGuides } from "@/lib/plans/builtin";
 import { finalWeaponIds } from "@/lib/planner/graph";
 import { weaponData } from "@/lib/planner/sources";
 import { dbHref } from "@/lib/db/routes";

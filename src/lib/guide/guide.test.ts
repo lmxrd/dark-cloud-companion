@@ -86,7 +86,7 @@ describe("build-up steps", () => {
   const base = async () => {
     const { getWeapon } = await import("@/lib/planner/sources");
     const { freshState } = await import("@/lib/game/weapons/mechanics");
-    const { stateToBuildStart } = await import("./fromStages");
+    const { stateToBuildStart } = await import("../planner/to-guide/from-stages");
     return stateToBuildStart(freshState(getWeapon("battle-wrench")), 1);
   };
   const work = (id: string, weaponId: string, levelTo: number) => ({

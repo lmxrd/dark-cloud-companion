@@ -2,10 +2,10 @@ import { describe, expect, test } from "vitest";
 import { getWeapon } from "@/lib/planner/sources";
 import type { Recipe } from "@/lib/planner/types";
 import { freshState } from "@/lib/game/weapons/mechanics";
-import { deriveBuild, problems } from "./derive";
-import { stateToBuildStart } from "./fromStages";
+import { deriveBuild, problems } from "../../guide/derive";
+import { stateToBuildStart } from "./from-stages";
 import { levelsForItems, weightedCost } from "./levels";
-import type { Guide } from "./types";
+import type { Guide } from "../../guide/types";
 
 // A True Battle Wrench made the way Five-Star Armlet's Balanced plan made it in chapter 3: a Battle
 // Wrench +1 given 2 Knight Boots for the build-up's Attack, then filled.

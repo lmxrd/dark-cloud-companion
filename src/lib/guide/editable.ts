@@ -1,4 +1,4 @@
-import { cataloguePlan } from "./builtin";
+import { cataloguePlan } from "../plans/builtin";
 import { duplicateGuide, startedCopy } from "./ops";
 import type { Guide } from "./types";
 

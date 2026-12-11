@@ -34,7 +34,7 @@ import { useTranslations } from "@/i18n";
 import { ChapterNotes } from "@/components/chapter/ChapterNotes";
 import { chapterById, chapterLabel } from "@/lib/tracker/data";
 import { MAIN_GUIDE_ID } from "@/lib/guide/types";
-import { findGuide, isCataloguePlan, newerPlan } from "@/lib/guide/builtin";
+import { findGuide, isCataloguePlan, newerPlan } from "@/lib/plans/builtin";
 import { duplicateGuide, groupByChapter } from "@/lib/guide/ops";
 import { isStepDone, stepsProgress } from "@/lib/guide/progress";
 import { shownSteps } from "@/lib/guide/shown";

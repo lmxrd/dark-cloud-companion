@@ -6,8 +6,8 @@
 import plansJson from "@/data/plans.json";
 import { z } from "zod";
 import { hasMessage, type Translate } from "@/i18n";
-import { mainWalkthrough } from "./main";
-import { guide, MAIN_GUIDE_ID, type Guide } from "./types";
+import { mainWalkthrough } from "../guide/main";
+import { guide, MAIN_GUIDE_ID, type Guide } from "../guide/types";
 
 const plans = z
   .object({

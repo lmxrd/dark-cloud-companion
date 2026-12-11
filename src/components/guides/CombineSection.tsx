@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/site/base";
 import { chapterById } from "@/lib/tracker/data";
-import { buildTarget, planVersion, weaponGuides } from "@/lib/guide/builtin";
+import { buildTarget, planVersion, weaponGuides } from "@/lib/plans/builtin";
 import {
   combinedCopies,
   combinePlans,
@@ -18,9 +18,9 @@ import {
   editCombinedHref,
   type CombinedChapter,
   type CombinedStep,
-} from "@/lib/guide/combined";
+} from "@/lib/plans/combine/combined";
 import { firstIncompleteChapter } from "@/lib/guide/dashboard";
-import { isStoryPlan } from "@/lib/guide/load";
+import { isStoryPlan } from "@/lib/plans/combine/load";
 import { isStepDone } from "@/lib/guide/progress";
 import { titleWith, type Guide, type Step } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";

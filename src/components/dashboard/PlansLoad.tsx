@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/site/base";
-import { isStoryPlan, plansLoad } from "@/lib/guide/load";
+import { isStoryPlan, plansLoad } from "@/lib/plans/combine/load";
 import type { Guide } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { num } from "@/lib/site/format";
