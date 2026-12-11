@@ -59,6 +59,15 @@ describe("main walkthrough", () => {
 /** A story plan as the old solver gave it (see split.test.ts). */
 const lastResort = lastResortRaw as unknown as Guide;
 
+describe("guide schema", () => {
+  test("an author is optional: a name, kept as given", () => {
+    const g = { id: "mine", title: "Mine", kind: "custom", steps: [] };
+    expect(Guide.parse(g)).not.toHaveProperty("author");
+    expect(Guide.parse({ ...g, author: "JungleJim" }).author).toBe("JungleJim");
+    expect(Guide.safeParse({ ...g, author: "" }).success).toBe(false);
+  });
+});
+
 describe("deriveBuild", () => {
   test("a guide without build steps derives nothing", () => {
     expect(deriveBuild(mainWalkthrough).steps.size).toBe(0);

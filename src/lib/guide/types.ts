@@ -139,6 +139,8 @@ export const Guide = z.object({
   id: z.string().check(z.minLength(1)),
   title: z.string().check(z.minLength(1), z.maxLength(TITLE_MAX)),
   description: z.optional(z.string().check(z.maxLength(2000))),
+  /** Who wrote the guide, by name (absent: not said). Not set or shown by the app yet. */
+  author: z.optional(z.string().check(z.minLength(1), z.maxLength(TITLE_MAX))),
   /** Built-in guides are generated and read-only; custom guides are the user's. */
   kind: z.enum(["builtin", "custom"]),
   /**
