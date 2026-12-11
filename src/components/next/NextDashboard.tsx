@@ -225,7 +225,7 @@ function NextInner() {
   const isMobile = useIsMobile();
   const [needle, setNeedle] = useQueryText("q");
   const [searchOpen, setSearchOpen] = useState(false);
-  const { activeCount } = useViewToggles();
+  const { activeCount } = useViewToggles("timeline");
   const asked = useQueryParam("chapter");
   const cat = useQueryParam("cat");
   const only = useQueryParam("guide");
@@ -245,9 +245,9 @@ function NextInner() {
   const filters: StepFilters = useMemo(
     () => ({
       hideDone: profile.view.hideDone,
-      hidePostgame: profile.view.hidePostgame,
+      hidePostgame: false,
       hideMedalOnly: profile.view.hideMedalOnly,
-      showFacts: profile.view.showFacts,
+      showFacts: false,
       needle: needle.trim().toLowerCase(),
       ...(category ? { category } : {}),
     }),
@@ -353,7 +353,7 @@ function NextInner() {
                 <SheetHeader>
                   <SheetTitle>{t("dash.viewMenu")}</SheetTitle>
                 </SheetHeader>
-                <ViewToggles className="px-4 pb-4" />
+                <ViewToggles set="timeline" className="px-4 pb-4" />
                 <div className="flex flex-col gap-2 px-4 pb-4">
                   {chapterId !== currentId && (
                     <Button

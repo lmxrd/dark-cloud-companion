@@ -7,7 +7,7 @@ import { resolveEntry } from "../refs";
 import { MAIN_GUIDE_ID, type Guide, type Step } from "../types";
 import { anytimeSteps, carriedSteps, stepsInChapter } from "./dashboard";
 import { isStepDone, stepProgress, type Progress } from "./progress";
-import { shownSteps, type StepFilters } from "./shown";
+import { onlyMedalsLeft, shownSteps, type StepFilters } from "./shown";
 
 /** What a line is: a floor or boss fight, what lies between floors, weapon work, or a step of the player's own. */
 export type LineKind = "floor" | "boss" | "between" | "work" | "buildUp" | "prepare" | "step";
@@ -49,6 +49,16 @@ function kindOf(guide: Guide, step: Step, section: Section | undefined): LineKin
 }
 
 /**
+ * Whether a step keeps its line under the filters: not finished, with "hide completed"; not a
+ * floor with only its medals left, with "hide floors with only medals" (on the timeline a setting
+ * of its own). Hidden before the main walkthrough's cards are joined, so its neighbours join.
+ */
+function kept(guide: Guide, step: Step, checks: Record<string, true>, f: StepFilters) {
+  if (f.hideDone && isStepDone(guide, step, checks)) return false;
+  return !(f.hideMedalOnly && onlyMedalsLeft(guide, step, checks, f));
+}
+
+/**
  * The lines of a chapter, from the switched-on guides, under the view filters (`shownSteps`; with
  * `hideDone` finished steps are left out). Other guides' unfinished steps of earlier chapters come
  * first, marked with the chapter they are from (not under a category chip, whose counts are this
@@ -74,9 +84,7 @@ export function chapterTimeline(
       main || filters.category
         ? []
         : carriedSteps(guide, chapterId, (s) => isStepDone(guide, s, checks));
-    const placed = [...carried, ...here].filter(
-      (p) => !filters.hideDone || !isStepDone(guide, p.step, checks),
-    );
+    const placed = [...carried, ...here].filter((p) => kept(guide, p.step, checks, filters));
     for (const { step, index, from } of shownSteps(guide, placed, checks, filters)) {
       const section = sectionOf(step);
       const kind = kindOf(guide, step, section);
@@ -123,9 +131,7 @@ export function anytimeTimeline(
   return guides
     .filter((g) => !only || g.id === only)
     .flatMap((guide) => {
-      const placed = anytimeSteps(guide).filter(
-        (p) => !filters.hideDone || !isStepDone(guide, p.step, checks),
-      );
+      const placed = anytimeSteps(guide).filter((p) => kept(guide, p.step, checks, filters));
       return shownSteps(guide, placed, checks, filters).map(({ step, index }) => {
         const section = sectionOf(step);
         const progress = stepProgress(guide, step, checks);

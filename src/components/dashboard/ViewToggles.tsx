@@ -4,10 +4,22 @@ import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { setView } from "@/lib/state/store";
 
-/** The view settings shared by the dashboard's filter sheet and Settings. */
-export function useViewToggles() {
+/**
+ * The view settings shared by the dashboard's filter sheet and Settings. The timeline (the new
+ * dashboard) asks for fewer: its section facts are always folded, the post-game is a chapter of
+ * its own, and hiding floors with only medals works without hiding what is done.
+ */
+export function useViewToggles(set: "all" | "timeline" = "all") {
   const t = useTranslations();
   const { view } = useProfile();
+  if (set === "timeline") {
+    const toggles = [
+      { key: "hideDone", label: t("view.hideDone") },
+      { key: "hideMedalOnly", label: t("view.hideMedalOnly"), hint: t("view.hideMedalOnlyHint") },
+    ] as const satisfies { key: keyof typeof view; label: string; hint?: string }[];
+    const on = (x: { key: keyof typeof view }) => !!view[x.key];
+    return { toggles, view, on, activeCount: toggles.filter(on).length };
+  }
   const toggles = [
     { key: "showFacts", label: t("view.facts") },
     { key: "hideDone", label: t("view.hideDone") },
@@ -25,14 +37,14 @@ export function useViewToggles() {
     hint?: string;
     parent?: keyof typeof view;
   }[];
-  const on = (x: (typeof toggles)[number]) =>
-    !!view[x.key] && (!("parent" in x) || !!view[x.parent]);
+  const on = (x: { key: keyof typeof view; parent?: keyof typeof view }) =>
+    !!view[x.key] && (!x.parent || !!view[x.parent]);
   return { toggles, view, on, activeCount: toggles.filter(on).length };
 }
 
 /** One switch row per view setting. */
-export function ViewToggles({ className }: { className?: string }) {
-  const { toggles, view, on } = useViewToggles();
+export function ViewToggles({ className, set }: { className?: string; set?: "all" | "timeline" }) {
+  const { toggles, view, on } = useViewToggles(set);
   return (
     <div className={cn("flex flex-col", className)}>
       {toggles.map((x) => {

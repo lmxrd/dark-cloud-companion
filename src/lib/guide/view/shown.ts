@@ -116,6 +116,27 @@ export function cardShown(
 }
 
 /**
+ * Whether a step is a floor (or boss fight) with nothing left to tick but its medals, whatever
+ * "hide completed" says: the dashboard's timeline leaves these out with `hideMedalOnly` alone.
+ */
+export function onlyMedalsLeft(
+  guide: Guide,
+  step: Step,
+  checks: Record<string, true>,
+  f: StepFilters,
+): boolean {
+  if (f.category === "medal" || step.build || step.buildUp || step.prepare || step.notes)
+    return false;
+  const left = { ...f, hideDone: true };
+  const visible = visibleEntries(guide, step, checks, left);
+  return (
+    visible.length > 0 &&
+    visible.every((e) => e.kind === "section") &&
+    visibleSubsteps(guide, step, checks, left).length === 0
+  );
+}
+
+/**
  * The steps a view shows as cards, from the steps it has for them. In the main walkthrough the
  * cards between two floors are one card, and so are those left next to each other when the floor
  * between them is not shown (it is finished and hidden, or has nothing under the chip or the

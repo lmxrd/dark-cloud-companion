@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { sectionsOf } from "@/lib/gamedata/checklist/data";
 import { planVariant, weaponGuides } from "../../plans/builtin";
 import { mainWalkthrough } from "../main";
+import { entryTickIds } from "../refs";
 import { stepTickIds } from "./progress";
 import type { StepFilters } from "./shown";
 import { anytimeTimeline, chapterTimeline } from "./timeline";
@@ -63,6 +64,21 @@ describe("a chapter as one line of moments", () => {
     expect(hidden.some((l) => l.key === first.key)).toBe(false);
     const only = chapterTimeline(guides, "2", {}, filters, plan.id);
     expect(only.every((l) => l.guide === plan)).toBe(true);
+  });
+});
+
+describe("floors with only medals left", () => {
+  it("are left out with that setting alone, finished things still shown", () => {
+    const floor = chapterTimeline(guides, "2", {}, filters).find((l) => l.kind === "floor")!;
+    const checks = Object.fromEntries(
+      floor.step.entries
+        .filter((e) => e.kind !== "section")
+        .flatMap((e) => entryTickIds(mainWalkthrough.id, floor.step.id, e))
+        .map((id) => [id, true as const]),
+    );
+    const keys = (f: StepFilters) => chapterTimeline(guides, "2", checks, f).map((l) => l.key);
+    expect(keys(filters)).toContain(floor.key);
+    expect(keys({ ...filters, hideMedalOnly: true })).not.toContain(floor.key);
   });
 });
 
