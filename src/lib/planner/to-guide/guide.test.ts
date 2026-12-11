@@ -34,7 +34,7 @@ describe("a plan as a guide", () => {
       label: "Balanced",
       spBonus: 1,
     });
-    // The worker doesn't check it (no zod there): the guide passes the schema unchanged.
+    // Whoever takes the guide checks it: it passes the schema unchanged.
     expect(guideSchema.parse(guide)).toEqual(guide);
     expect(guide.kind).toBe("builtin");
     const m = measurePlan(guide, WANTED);

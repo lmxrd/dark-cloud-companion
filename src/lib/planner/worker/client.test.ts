@@ -56,7 +56,7 @@ describe("planner client", () => {
     const p = runPlanner({} as never);
     const w = FakeWorker.instances[0];
     const { id } = w.posted[0] as { id: number };
-    // A real plan's guide: the client checks it against the guide schema (the worker has no zod).
+    // A real plan's guide: the client checks it against the guide schema.
     const guide = plans.guides[0];
     w.onmessage?.({ data: { id, result: { guide, errors: 0, grind: 0 } } } as MessageEvent);
     await expect(p).resolves.toEqual({ guide, errors: 0, grind: 0 });

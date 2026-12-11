@@ -1,7 +1,7 @@
 // Profile/state schema (state version 3) and reading it back from storage and export files. Only
 // the current version is read: data from anything else counts as unreadable (see `loadState`).
-import { z } from "zod";
-import { buildStartShape, durabilityInStats, guide, MAIN_GUIDE_ID } from "../guide/types";
+import * as z from "zod/mini";
+import { buildStartShape, guide, MAIN_GUIDE_ID, orDuBeside } from "../guide/types";
 import { abilityId, stats } from "@/lib/weapons/schemas";
 import { renamedTicks } from "@/lib/gamedata/checklist/ticks";
 
@@ -15,45 +15,32 @@ const viewSettings = z.object({
   hideDone: z.boolean(),
   hidePostgame: z.boolean(),
   /** Leave out floors with nothing to tick but their medals (added later: missing reads as off). */
-  hideMedalOnly: z.boolean().default(false),
+  hideMedalOnly: z._default(z.boolean(), false),
   /** Show section facts (enemies, totals, medals) inside steps. */
   showFacts: z.boolean(),
 });
-
-/**
- * Planner inputs saved before durability was one of the stats (`endDu` beside `endStats`,
- * 2026-12-11): its durability moved into the stats (missing: none).
- */
-function endDuInStats(v: unknown): unknown {
-  if (typeof v !== "object" || v === null) return v;
-  const { endDu, ...rest } = v as { endDu?: unknown; endStats?: unknown };
-  const stats = rest.endStats;
-  return typeof stats === "object" && stats !== null && !("du" in stats)
-    ? { ...rest, endStats: { ...stats, du: endDu ?? 0 } }
-    : rest;
-}
 
 /** The planner's last inputs, remembered per profile. */
 const plannerInputsShape = z.object({
   targetId: z.string(),
   /** No longer asked (the old planner's objective outside the story): kept so saved data reads. */
-  objective: z.enum(["abs", "gilda", "steps"]).optional(),
-  maxChapter: z.number().int().min(1).max(8),
+  objective: z.optional(z.enum(["abs", "gilda", "steps"])),
+  maxChapter: z.int().check(z.minimum(1), z.maximum(8)),
   /** No longer asked (a gilda budget): kept so saved data reads. */
-  budget: z.string().optional(),
+  budget: z.optional(z.string()),
   abilities: z.array(abilityId),
   /** Which sets of bought items the planner may use (see ItemSet; missing: the variant's own). */
-  itemSets: z.array(z.enum(["everyday", "crystals", "gems", "all"])).optional(),
+  itemSets: z.optional(z.array(z.enum(["everyday", "crystals", "gems", "all"]))),
   /** The kind of plan: following the story (missing) or Gilda max. */
-  variant: z.enum(["balanced", "gilda-max"]).optional(),
+  variant: z.optional(z.enum(["balanced", "gilda-max"])),
   /** No longer asked (the old planner's search time, story switch, ability source, level): kept so saved data reads. */
-  solveTime: z.enum(["quick", "thorough", "best", "excellent"]).optional(),
+  solveTime: z.optional(z.enum(["quick", "thorough", "best", "excellent"])),
   /** No longer asked (the old planner's switch between the story and a free build): kept so saved data reads. */
-  story: z.boolean().optional(),
+  story: z.optional(z.boolean()),
   /** Following the story, the chapter the plan starts in (not set: from the beginning). */
-  fromChapter: z.number().int().min(1).max(8).optional(),
+  fromChapter: z.optional(z.int().check(z.minimum(1), z.maximum(8))),
   /** Where the abilities come from: side weapons' spheres first, or whichever is cheaper (see the planner's AbilitySource). */
-  abilitySource: z.enum(["spheres", "cheapest"]).optional(),
+  abilitySource: z.optional(z.enum(["spheres", "cheapest"])),
   /** Whether the start weapon is chosen by the planner (the line's first weapon) or set by hand. */
   customStart: z.boolean(),
   /**
@@ -61,13 +48,30 @@ const plannerInputsShape = z.object({
    * prefills the target's max stats.
    */
   endStats: stats,
-  endLevel: z.number().int().min(0).max(99).optional(),
+  endLevel: z.optional(z.int().check(z.minimum(0), z.maximum(99))),
   /** Start weapon and specs (also holds the support-character bonus). */
-  start: z.preprocess(durabilityInStats, buildStartShape.omit({ acquire: true })),
+  start: orDuBeside(z.omit(buildStartShape, { acquire: true })),
 });
 
-const plannerInputs = z.preprocess(endDuInStats, plannerInputsShape);
 export type PlannerInputs = z.infer<typeof plannerInputsShape>;
+
+/**
+ * The planner's last inputs, or as saved before durability was one of the stats (2026-12-11), with
+ * `endDu` beside `endStats`: read with it moved in (missing: none).
+ */
+const plannerInputs = z.union([
+  plannerInputsShape,
+  z.pipe(
+    z.extend(plannerInputsShape, {
+      endStats: z.omit(stats, { du: true }),
+      endDu: z.optional(z.int().check(z.minimum(0))),
+    }),
+    z.transform(({ endDu, endStats, ...rest }): PlannerInputs => ({
+      ...rest,
+      endStats: { ...endStats, du: endDu ?? 0 },
+    })),
+  ),
+]);
 
 /** Steve's build on the Ridepod page: a part per slot, the Shield Kits and the core Steve has. */
 const ridepodBuild = z.object({
@@ -75,14 +79,14 @@ const ridepodBuild = z.object({
   body: z.string(),
   legs: z.string(),
   pack: z.string(),
-  kits: z.number().int().min(0).max(99),
+  kits: z.int().check(z.minimum(0), z.maximum(99)),
   core: z.string(),
 });
 export type RidepodBuildInputs = z.infer<typeof ridepodBuild>;
 
 /** A monster badge's progress: its level and the forms it has evolved into, in order. */
 const badgeProgress = z.object({
-  level: z.number().int().min(1).max(99),
+  level: z.int().check(z.minimum(1), z.maximum(99)),
   forms: z.array(z.string()),
 });
 export type BadgeProgressInputs = z.infer<typeof badgeProgress>;
@@ -93,14 +97,14 @@ const shoppingGoal = z.discriminatedUnion("kind", [
     id: z.string(),
     kind: z.enum(["item", "invention", "georama"]),
     name: z.string(),
-    qty: z.number().int().min(1),
+    qty: z.int().check(z.minimum(1)),
   }),
   z.object({
     id: z.string(),
     kind: z.literal("build"),
     /** Build goals follow their guide: steps are resolved from the guide every time. */
     guideId: z.string(),
-    stepIds: z.array(z.string()).min(1),
+    stepIds: z.array(z.string()).check(z.minLength(1)),
   }),
 ]);
 export type ShoppingGoal = z.infer<typeof shoppingGoal>;
@@ -109,7 +113,7 @@ export type ShoppingGoal = z.infer<typeof shoppingGoal>;
 export const shopping = z.object({
   goals: z.array(shoppingGoal),
   /** Items already carried, per item name; shared by every goal. */
-  have: z.record(z.string(), z.number().int().min(0)),
+  have: z.record(z.string(), z.int().check(z.minimum(0))),
   /** Components that are inventions themselves and should be invented instead of bought. */
   invent: z.array(z.string()),
   group: z.enum(["stops", "az"]),
@@ -119,13 +123,13 @@ export const emptyShopping = (): Shopping => ({ goals: [], have: {}, invent: [],
 
 export const profile = z.object({
   id: z.string(),
-  name: z.string().min(1),
+  name: z.string().check(z.minLength(1)),
   createdAt: z.number(),
   /**
    * Ticks: data item ids, medal ids, and `g:<guide>:<step>[:<entry>]` for steps and text entries.
    * Ids renamed in the game data since they were stored are moved to their new ids when read.
    */
-  checks: z.record(z.string(), z.literal(true)).transform(renamedTicks),
+  checks: z.pipe(z.record(z.string(), z.literal(true)), z.transform(renamedTicks)),
   view: viewSettings,
   /** Guides switched on (built-in ids and the ids of the user's own guides). */
   activeGuides: z.array(z.string()),
@@ -138,33 +142,37 @@ export const profile = z.object({
    * The guides listed before the main walkthrough, by id (left out: the walkthrough is first).
    * Only a place in a list: a value that doesn't parse is dropped.
    */
-  walkthroughAfter: z.array(z.string()).optional().catch(undefined),
+  walkthroughAfter: z.catch(z.optional(z.array(z.string())), undefined),
   /** Remembered planner inputs are only a convenience: inputs that don't parse are dropped. */
-  planner: plannerInputs.optional().catch(undefined),
+  planner: z.catch(z.optional(plannerInputs), undefined),
   /**
    * Steve's build is only a convenience too: one that doesn't parse is dropped. Part and core ids
    * the game data no longer has fall back to Steve's starting parts when shown.
    */
-  ridepod: ridepodBuild.optional().catch(undefined),
+  ridepod: z.catch(z.optional(ridepodBuild), undefined),
   /**
    * Monster badges' levels and evolutions, by class id; a class that doesn't parse is dropped. Owning
    * a badge and mastering its class are ticks (`badge:`, `mastered:`), set along with these.
    */
-  monsters: z
-    .record(z.string(), badgeProgress.optional().catch(undefined))
-    .transform(
-      (r) =>
-        Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)) as Record<
-          string,
-          BadgeProgressInputs
-        >,
-    )
-    .optional()
-    .catch(undefined),
+  monsters: z.catch(
+    z.optional(
+      z.pipe(
+        z.record(z.string(), z.catch(z.optional(badgeProgress), undefined)),
+        z.transform(
+          (r) =>
+            Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)) as Record<
+              string,
+              BadgeProgressInputs
+            >,
+        ),
+      ),
+    ),
+    undefined,
+  ),
   dashboard: z.object({
     view: dashboardView,
     /** Chapter shown by the dashboard's chapter view ("1"…"8"); null follows progress. */
-    currentChapter: z.string().nullable(),
+    currentChapter: z.nullable(z.string()),
   }),
   shopping,
 });
@@ -307,7 +315,7 @@ export const initialState = (): AppState => {
 const exportFile = z.object({
   app: z.literal("dark-chronicle-companion"),
   version: z.literal(STATE_VERSION),
-  profiles: z.array(profile).min(1),
+  profiles: z.array(profile).check(z.minLength(1)),
 });
 export type ExportFile = z.infer<typeof exportFile>;
 

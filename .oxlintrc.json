@@ -4,7 +4,19 @@
   "categories": {
     "correctness": "error"
   },
-  "rules": {},
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "zod",
+            "message": "Use zod mini, as a namespace: import * as z from \"zod/mini\" (tree-shakable)."
+          }
+        ]
+      }
+    ]
+  },
   "env": {
     "builtin": true
   }

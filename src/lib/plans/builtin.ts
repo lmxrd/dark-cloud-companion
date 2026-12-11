@@ -4,7 +4,7 @@
 // The plans are a catalogue: read-only, never ticked or switched on. A user starts one, which
 // copies it into their profile (`startedCopy`); that copy is theirs and never changes with the app.
 import plansJson from "@/data/plans.json";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { hasMessage, type Translate } from "@/i18n";
 import { mainWalkthrough } from "../guide/main";
 import { guide, MAIN_GUIDE_ID, type Guide } from "../guide/types";

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 import { guide, titleWith, type Guide } from "@/lib/guide/types";
 
 const CONTENT_VERSION = 3;
@@ -8,7 +8,7 @@ export const contentFile = z.object({
   app: z.literal("dark-chronicle-companion"),
   kind: z.literal("content"),
   version: z.literal(CONTENT_VERSION),
-  guides: z.array(guide.extend({ kind: z.literal("custom") })).max(200),
+  guides: z.array(z.extend(guide, { kind: z.literal("custom") })).check(z.maxLength(200)),
 });
 export type ContentFile = z.infer<typeof contentFile>;
 

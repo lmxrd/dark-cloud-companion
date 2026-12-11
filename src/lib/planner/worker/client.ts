@@ -80,7 +80,7 @@ export const runPlanner = async (
   onProgress?: (p: PlanProgress) => void,
 ): Promise<WeaponPlan> => {
   const plan = await send<WeaponPlan>({ kind: "plan", req }, onProgress);
-  // The worker doesn't load zod: the guide is checked here, as any guide that reaches the app.
+  // The guide is checked here, as any guide that reaches the app.
   return { ...plan, guide: guideSchema.parse(plan.guide) };
 };
 

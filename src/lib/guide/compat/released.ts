@@ -6,7 +6,7 @@
 // Temporary: to be removed once those profiles have had time to load the app, from June 2027
 // (https://github.com/lmxrd/dark-cloud-companion/issues/35).
 import releasedJson from "../../../../data/generated/released-plans.json";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { guide, type Guide } from "../types";
 
 const released = z

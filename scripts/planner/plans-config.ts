@@ -1,31 +1,33 @@
 // Schema and expansion for the built-in plans. The plans themselves are declared in
 // plans.config.ts (typed via `PlansConfigInput`); this module validates that declaration at
 // runtime and turns it into one plan spec per target × variant.
-import { z } from "zod";
+import * as z from "zod/mini";
 import type { AbilityId } from "../../src/lib/weapons/schemas.ts";
 import { finalWeaponIds } from "../../src/lib/planner/inputs/graph.ts";
 import { VARIANT_RULES, type Variant } from "../../src/lib/planner/variants.ts";
 
 const variantSchema = z.object({
   /** With the target, the plan's config key <targetId>/<id> (unique; the guide id is a hash, see plan-files.ts). */
-  id: z.string().min(1),
-  label: z.string().min(1),
+  id: z.string().check(z.minLength(1)),
+  label: z.string().check(z.minLength(1)),
 });
 
 const groupSchema = z.object({
   /** Weapon ids to plan for; the entry "finals" expands to every final-tier weapon and can be mixed with ids. */
-  targets: z.array(z.union([z.literal("finals"), z.string().min(1)])).min(1),
-  variants: z.array(variantSchema).min(1),
+  targets: z
+    .array(z.union([z.literal("finals"), z.string().check(z.minLength(1))]))
+    .check(z.minLength(1)),
+  variants: z.array(variantSchema).check(z.minLength(1)),
   /** The build-up route (first weapon … target) of every variant of the group. */
-  route: z.array(z.string()).optional(),
+  route: z.optional(z.array(z.string())),
   /** The chapter the target is finished by (default 7). */
-  toChapter: z.number().int().min(2).max(8).optional(),
+  toChapter: z.optional(z.int().check(z.minimum(2), z.maximum(8))),
   /** The highest level of a weapon on the way (default +6, `MAX_WAY_LEVEL`). */
-  maxLevel: z.number().int().min(1).max(99).optional(),
+  maxLevel: z.optional(z.int().check(z.minimum(1), z.maximum(99))),
 });
 
 const configSchema = z.object({
-  groups: z.array(groupSchema).min(1),
+  groups: z.array(groupSchema).check(z.minLength(1)),
 });
 
 /** What plans.config.ts must satisfy (editor-checked), before defaults are filled in. */

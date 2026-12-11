@@ -112,8 +112,8 @@ function guideOf(
       `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
       `${num(abs)} ABS · ${num(gilda)} gilda`,
     ].join(" · ");
-  // Not checked against the guide schema here: this runs in the planner's worker, which doesn't
-  // load zod. Whoever takes the guide checks it (`runPlanner` on the page, the CLI).
+  // Not checked against the guide schema here: whoever takes the guide checks it (`runPlanner` on
+  // the page, the CLI), as any guide that reaches the app.
   return stagesToGuide({
     ...(info.id ? { id: info.id } : {}),
     title: info.title,

@@ -5,23 +5,18 @@
 // the simulator agrees with); a hand-written plan the simulator disagrees with is still shown, with
 // a warning.
 import plansJson from "@/data/plans.json";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { describe, expect, test } from "vitest";
 import { plansConfig } from "../../../scripts/planner/plans.config";
 import { expandPlans, parsePlansConfig } from "../../../scripts/planner/plans-config";
 import { planKey, readAllPlanFiles } from "../../../scripts/planner/plan-files";
 import { guide } from "../guide/types";
 
-const planFile = z
-  .object({
-    name: z.string().min(1),
-    variant: z
-      .string()
-      .regex(/^[a-z0-9-]+$/)
-      .optional(),
-    guide,
-  })
-  .strict();
+const planFile = z.strictObject({
+  name: z.string().check(z.minLength(1)),
+  variant: z.optional(z.string().check(z.regex(/^[a-z0-9-]+$/))),
+  guide,
+});
 const assembled = z.object({ guides: z.array(guide) }).parse(plansJson);
 const specs = expandPlans(parsePlansConfig(plansConfig));
 // Every plan file in both folders, found by reading them: a file added there is tested too.
