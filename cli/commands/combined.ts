@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { defineCommand } from "@stdx/cli";
 import { PLANS_DIR } from "../../integrations/plans.ts";
 import type { PlanFile } from "../../scripts/planner/plan-files.ts";
-import { combinedReport, measureSets } from "../planner/combined.ts";
+import { combinedReport, MEASURE_GRIND, measureSets } from "../planner/combined.ts";
 
 export const combined = defineCommand({
   name: "combined",
@@ -21,6 +21,11 @@ export const combined = defineCommand({
       description: "A folder of plan files to measure (default: the built-in plans)",
     },
     json: { type: "string", description: "Also write every set's numbers to this file" },
+    grind: {
+      type: "string",
+      description:
+        "The grinding allowed in every chapter, in percent of what the story pays (default: 10; the app's default is 30)",
+    },
   },
   run({ flags, stdout, stderr }) {
     const dir = flags.from ?? PLANS_DIR;
@@ -30,9 +35,15 @@ export const combined = defineCommand({
       .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as PlanFile)
       .filter((p) => p.variant === "balanced")
       .map((p) => p.guide);
-    const sets = measureSets(plans, (done, total) => {
-      if (done % 100 === 0) stderr(`${done} of ${total} sets`);
-    });
+    const grind = flags.grind === undefined ? MEASURE_GRIND : Number(flags.grind) / 100;
+    if (!(grind >= 0)) throw new Error(`--grind must be a percentage, not ${flags.grind}`);
+    const sets = measureSets(
+      plans,
+      (done, total) => {
+        if (done % 100 === 0) stderr(`${done} of ${total} sets`);
+      },
+      grind,
+    );
     stdout(`${plans.length} Balanced plans from ${dir}, ${sets.length} sets\n`);
     stdout(combinedReport(sets));
     if (flags.json) writeFileSync(flags.json, JSON.stringify(sets));

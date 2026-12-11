@@ -307,9 +307,16 @@ followed together (Combine plans), every weapon maxed by the end of chapter 7. I
 by chapter 7; combinable; the held weapon decent in every chapter, with its abilities early; little
 busywork; then the least ABS and gilda. `pnpm cli plans combined` (`cli/commands/combined.ts`, `cli/planner/combined.ts`;
 `--from <folder>` for a run kept aside) fits every set of the Balanced plans, one to all ten (1,023
-sets), as the app does by default (30% grinding, what a chapter leaves over used) and reports, by
-the size of the set, how many fit (done by chapter 7, no chapter grinding more than 30%) and how
-much ABS they grind. Measured on the plans of 2026-12-11: every set of up to three fits but two
+sets), as the app does (what a chapter leaves over used) with 10% grinding (`--grind 30` for the
+app's default; 10% since 2026-12-11, asked for: the 30% the app allows hid how much the plans
+crowd each other), and reports, by the size of the set, how many fit (done by chapter 7, no chapter
+grinding more than allowed), how much ABS they grind, and how strong the weapons are once fitted:
+the share of the plans' chapter ends (2 to 6) whose weapon falls short of the Attack the planner's
+goal asks for the next chapter's first floor, fitted together and each plan alone. Combine plans
+moves a step that can't be paid yet to a later chapter, so a plan's weapon in a set is weaker than
+alone: on the plans of 2026-12-11 (the step solve `0010` and the four-combo goal), 4% of chapter ends short alone, 8% in sets of two, 20% of
+three, 35% of four, 48% of five, 55% over all sets at 10% grinding (46% at 30%), while 19% of the sets
+fit at 10% (31% at 30%). Before that, measured at 30% on the plans of 2026-12-11: every set of up to three fits but two
 in a hundred, 63% of the sets of four, 2% of those of five, none larger (30% of all sets; 41% on
 the plans of 2026-12-10, before the Attack goal, the schedule and one run).
 
