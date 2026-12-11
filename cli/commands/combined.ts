@@ -1,10 +1,10 @@
 // `cli plans combined`: how well the Balanced plans combine (cli/planner/combined.ts), the first check of
 // a planner change or a plan run (docs/planning.md, "Judging a plan run").
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineCommand } from "@stdx/cli";
 import { PLANS_DIR } from "../../integrations/plans.ts";
-import type { PlanFile } from "../../scripts/planner/plan-files.ts";
+import { readPlanFile } from "../../scripts/planner/plan-files.ts";
 import { combinedReport, MEASURE_GRIND, measureSets } from "../planner/combined.ts";
 
 export const combined = defineCommand({
@@ -32,7 +32,7 @@ export const combined = defineCommand({
     const plans = readdirSync(dir)
       .filter((f) => f.endsWith(".json"))
       .sort()
-      .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as PlanFile)
+      .map((f) => readPlanFile(join(dir, f)))
       .filter((p) => p.variant === "balanced")
       .map((p) => p.guide);
     const grind = flags.grind === undefined ? MEASURE_GRIND : Number(flags.grind) / 100;

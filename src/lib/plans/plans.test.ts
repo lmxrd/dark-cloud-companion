@@ -1,6 +1,6 @@
 // Checks the committed plan files (the planner's in data/generated/plans/, the hand-written ones in
 // data/manual/plans/, assembled into src/data/plans.json) for their form only: each passes the
-// schema, guide ids are <target>-<6 hex digits>, and every configured plan has exactly one file.
+// schema (`planFile`, checked as they are read), guide ids are <target>-<6 hex digits>, and every configured plan has exactly one file.
 // Whether a plan builds what it says is checked when it is made (the planner writes only a plan
 // the simulator agrees with); a hand-written plan the simulator disagrees with is still shown, with
 // a warning.
@@ -12,11 +12,6 @@ import { expandPlans, parsePlansConfig } from "../../../scripts/planner/plans-co
 import { planKey, readAllPlanFiles } from "../../../scripts/planner/plan-files";
 import { guide } from "../guide/types";
 
-const planFile = z.strictObject({
-  name: z.string().check(z.minLength(1)),
-  variant: z.optional(z.string().check(z.regex(/^[a-z0-9-]+$/))),
-  guide,
-});
 const assembled = z.object({ guides: z.array(guide) }).parse(plansJson);
 const specs = expandPlans(parsePlansConfig(plansConfig));
 // Every plan file in both folders, found by reading them: a file added there is tested too.
@@ -39,9 +34,8 @@ describe("predefined plans (src/data/plans.json)", () => {
   });
 });
 
-describe.each(files.map((f) => [f.guide?.id ?? f.name, f] as const))("plan file %s", (_, f) => {
-  test("passes the schema, with a hash id, as a built-in guide", () => {
-    expect(planFile.safeParse(f).error).toBeUndefined();
+describe.each(files.map((f) => [f.guide.id, f] as const))("plan file %s", (_, f) => {
+  test("has a hash id, as a built-in guide", () => {
     expect(f.guide.id).toMatch(/-[0-9a-f]{6}$/);
     expect(f.guide.kind).toBe("builtin");
   });
