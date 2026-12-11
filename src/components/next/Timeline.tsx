@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
+  FlagIcon,
   CheckIcon,
   HammerIcon,
   ListChecksIcon,
@@ -16,7 +17,9 @@ import { cn } from "cn";
 import { ItemRow } from "@/components/guide/ItemRow";
 import { CompactSteps } from "@/components/guide/compact";
 import { StepContent } from "@/components/guide/StepContent";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import {
   Trace,
   TraceCollapsible,
@@ -186,7 +189,7 @@ export function Timeline({
   anytime?: TimelineLine[];
   missable: ChecklistItem[];
   filters: StepFilters;
-  /** The last line: on to the next chapter. */
+  /** The last line, the chapter's end (`ChapterEnd`). */
   after?: ReactNode;
 }) {
   const t = useTranslations();
@@ -323,16 +326,72 @@ export function Timeline({
               <ol className="relative flex flex-col gap-1 pl-2">{anytime.map(lineRow)}</ol>
             </Row>
           )}
-          {after && (
-            <li className="relative flex items-center gap-3">
-              <Marker tone="plain">
-                <ArrowRightIcon />
-              </Marker>
-              {after}
-            </li>
-          )}
+          {after}
         </ol>
       </Trace>
     </CompactSteps>
+  );
+}
+
+/**
+ * The chapter's finish line, at the end of its rail: how much of it is left, and the way on to the
+ * next chapter, made much of once everything here is done.
+ */
+export function ChapterEnd({
+  title,
+  doneTitle,
+  progress,
+  next,
+  onNext,
+}: {
+  /** "End of chapter 3", and "Chapter 3 done!" once it is. */
+  title: string;
+  doneTitle: string;
+  progress: { done: number; total: number };
+  /** The next chapter's label, if there is one. */
+  next?: string;
+  onNext: () => void;
+}) {
+  const t = useTranslations();
+  const left = progress.total - progress.done;
+  const done = left === 0;
+  const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 100;
+  return (
+    // The rail ends at the flag: below it the page's background covers it.
+    <li className="after:bg-background relative mt-2 flex gap-3 after:absolute after:top-8 after:bottom-0 after:left-[13px] after:w-1.5">
+      <Marker tone={done ? "now" : "plain"}>
+        <FlagIcon />
+      </Marker>
+      <section
+        aria-label={title}
+        className={cn(
+          "flex min-w-0 flex-1 flex-col gap-2 rounded-lg border-2 p-3",
+          done ? "border-border bg-accent/15" : "border-border/50 border-dashed",
+        )}
+      >
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="font-heading text-base font-extrabold tracking-tight">
+            {done ? doneTitle : title}
+          </h3>
+          <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+            {t("step.progress", { done: progress.done, total: progress.total })}
+          </span>
+        </div>
+        <ProgressBar label={title} percent={percent} className="h-1.5" fillClassName="bg-accent" />
+        <p className="text-muted-foreground text-xs">
+          {done ? t("next.allHere") : t("next.leftHere", { n: num(left) })}
+        </p>
+        {next && (
+          <Button
+            variant={done ? "secondary" : "outline"}
+            className="mt-1 h-auto w-fit max-w-full justify-start py-1.5 text-left whitespace-normal"
+            onClick={onNext}
+          >
+            {t("dash.goNext", { title: next })}
+            <ArrowRightIcon data-icon="inline-end" />
+          </Button>
+        )}
+      </section>
+    </li>
   );
 }

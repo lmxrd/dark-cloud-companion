@@ -37,7 +37,7 @@ import { anytimeTimeline, chapterTimeline } from "@/lib/guide/view/timeline";
 import { derivedFor } from "@/lib/guide/view/use-derived";
 import { isStoryPlan, plansLoad } from "@/lib/plans/combine/load";
 import { setCurrentChapter } from "@/lib/state/store";
-import { Timeline } from "./Timeline";
+import { ChapterEnd, Timeline } from "./Timeline";
 
 type Count = { done: number; total: number };
 const pct = (c: Count | undefined) => (c?.total ? Math.round((c.done / c.total) * 100) : 0);
@@ -263,6 +263,11 @@ function NextInner() {
   );
   const progress = chapterProgressOfGuides(guides, chapterId, checks);
   const categories = chapterCategoryProgress(guides, chapterId, checks);
+  // How far the chapter is as shown: one guide's part, or one category's, when only that is shown.
+  const shownGuides = shownOnly ? guides.filter((g) => g.id === shownOnly) : guides;
+  const endProgress = (category
+    ? chapterCategoryProgress(shownGuides, chapterId, checks).find((c) => c.category === category)
+    : chapterProgressOfGuides(shownGuides, chapterId, checks)) ?? { done: 0, total: 0 };
   const missable = shownOnly ? [] : openMissable(guides, checks, chapter.number);
   const chip = (active: boolean) =>
     cn(
@@ -461,16 +466,24 @@ function NextInner() {
                 missable={missable}
                 filters={filters}
                 after={
-                  next && (
-                    // The way on, in the text's own colour: the app's red is for warnings.
-                    <Button
-                      variant="link"
-                      className="text-foreground h-auto px-0 font-semibold"
-                      onClick={() => openChapter(next.id)}
-                    >
-                      {t("dash.goNext", { title: chapterLabel(next) })}
-                    </Button>
-                  )
+                  <ChapterEnd
+                    title={
+                      chapter.phase === "main"
+                        ? t("next.endOf", { n: chapter.number })
+                        : t("next.endOfPostgame")
+                    }
+                    doneTitle={
+                      chapter.phase === "main"
+                        ? t("next.chapterDone", { n: chapter.number })
+                        : t("next.postgameDone")
+                    }
+                    progress={endProgress}
+                    next={next && chapterLabel(next)}
+                    onNext={() => {
+                      if (next) openChapter(next.id);
+                      window.scrollTo({ top: 0 });
+                    }}
+                  />
                 }
               />
             )}
