@@ -1,10 +1,10 @@
 import { atom, computed } from "nanostores";
-import { mergeGuides, type ContentFile, type MergeSummary } from "./content-file";
-import { adoptPlans, foreignGuideIds } from "./guide/adopt";
-import { startedCopy } from "./guide/ops";
-import { movedCollection, movedGuide } from "./guide/order";
-import type { Guide } from "./guide/types";
-import { addGoal, type GoalInput } from "./shopping-goals";
+import { mergeGuides, type ContentFile, type MergeSummary } from "./transfer/content-file";
+import { adoptPlans, foreignGuideIds } from "../guide/adopt";
+import { startedCopy } from "../guide/ops";
+import { movedCollection, movedGuide } from "../guide/order";
+import type { Guide } from "../guide/types";
+import { addGoal, type GoalInput } from "../shopping-goals";
 import {
   STATE_VERSION,
   STORAGE_KEY,
@@ -95,8 +95,8 @@ function backUp(raw: string): string | null {
 async function adopted(s: AppState): Promise<AppState> {
   if (!Object.values(s.profiles).some((p) => foreignGuideIds(p).size)) return s;
   const [{ cataloguePlan }, { releasedPlan }] = await Promise.all([
-    import("./guide/builtin"),
-    import("./guide/released"),
+    import("../guide/builtin"),
+    import("../guide/released"),
   ]);
   // The released content where there is one: that is what the profile's ticks belong to.
   const source = (id: string) => releasedPlan(id) ?? cataloguePlan(id);
@@ -305,8 +305,8 @@ export function addShoppingGoal(input: GoalInput) {
 export async function completeShoppingGoal(goalId: string): Promise<() => void> {
   // The recipe data and the built-in guides are only needed here: load them on demand.
   const [{ completeGoal }, { findGuide }] = await Promise.all([
-    import("./shopping"),
-    import("./guide/builtin"),
+    import("../shopping"),
+    import("../guide/builtin"),
   ]);
   const s0 = $state.get();
   const before = s0.profiles[s0.activeProfile];
@@ -338,7 +338,7 @@ export function toggleGuide(id: string, on: boolean) {
  */
 export async function startPlan(planId: string): Promise<string | undefined> {
   // (The built-in guides are large: loaded on demand.)
-  const { cataloguePlan } = await import("./guide/builtin");
+  const { cataloguePlan } = await import("../guide/builtin");
   const plan = cataloguePlan(planId);
   if (!plan) return undefined;
   const s = $state.get();
@@ -465,7 +465,7 @@ const importedId = (old: string) =>
 
 /** Built-in guide ids (loaded on demand: the built-in guides are large). */
 async function builtinIds(): Promise<(id: string) => boolean> {
-  const { builtinGuideById } = await import("./guide/builtin");
+  const { builtinGuideById } = await import("../guide/builtin");
   return (id) => builtinGuideById.has(id);
 }
 
@@ -563,7 +563,7 @@ export async function readProfileImport(json: string): Promise<string | ProfileI
   });
   parsed = { ...parsed, profiles: parsed.profiles.map((_, i) => withCopies.profiles[String(i)]) };
   // Guides reference weapons, items and chapters: make sure they all exist before accepting.
-  const { validateGuide } = await import("./content-validate");
+  const { validateGuide } = await import("./transfer/content-validate");
   const errors = parsed.profiles.flatMap((p) =>
     p.guides.flatMap((g) => validateGuide(g).map((e) => `${p.name} / ${g.title}: ${e}`)),
   );

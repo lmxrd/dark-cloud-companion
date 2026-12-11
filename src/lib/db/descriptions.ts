@@ -4,7 +4,7 @@
  * so that no two pages read alike. Build time only: reads the whole database (`./data`).
  */
 import { useTranslations } from "@/i18n";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 import type { Enemy, Item, Section, Shop, Sources, Weapon } from "@/lib/gamedata/types";
 import type { Dungeon, Npc } from "@/lib/gamedata/types";
 import { byId, floorDetail, inventionsUsingItem, names, sectionsOfDungeon } from "./data";

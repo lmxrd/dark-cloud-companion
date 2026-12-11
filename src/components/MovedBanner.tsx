@@ -1,6 +1,6 @@
 import { useTranslations } from "@/i18n";
-import { withRoot } from "@/lib/base";
-import { isOldCopy } from "@/lib/moved";
+import { withRoot } from "@/lib/site/base";
+import { isOldCopy } from "@/lib/site/moved";
 
 /**
  * On the copy left at the old address: a bar on every page, which cannot be closed, saying that the

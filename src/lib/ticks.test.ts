@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { allTickIds } from "./all-ticks";
 import { renamedTicks, TICK_RENAMES, TICK_RETIRED } from "./gamedata/ticks";
-import { createProfile, loadState, STATE_VERSION } from "./profiles";
+import { createProfile, loadState, STATE_VERSION } from "./state/profiles";
 
 const released: string[] = JSON.parse(
   readFileSync(new URL("../../data/released-ticks.json", import.meta.url), "utf8"),

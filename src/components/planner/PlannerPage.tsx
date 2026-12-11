@@ -1,6 +1,6 @@
 import { useTranslations } from "@/i18n";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { clearPlannerInputs } from "@/lib/store";
+import { clearPlannerInputs } from "@/lib/state/store";
 import { GeneratorSection } from "./GeneratorSection";
 
 /**

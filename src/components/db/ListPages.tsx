@@ -1,10 +1,10 @@
 // The smaller database lists: inventions and photos, Georama parts, places, abilities and trophies.
 import { useMemo } from "react";
 import { useTranslations } from "@/i18n";
-import { useQueryChoice, useQueryText } from "@/lib/url";
+import { useQueryChoice, useQueryText } from "@/lib/state/url";
 import { Gate } from "@/components/Gate";
-import { useChecks } from "@/lib/useAppStore";
-import { setChecked } from "@/lib/store";
+import { useChecks } from "@/lib/state/use-app-store";
+import { setChecked } from "@/lib/state/store";
 import { tick } from "@/lib/gamedata/ticks";
 import { CheckRow } from "@/components/chapter/CheckRow";
 import { dbHref, sectionHref } from "@/lib/db/routes";

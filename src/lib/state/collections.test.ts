@@ -1,10 +1,10 @@
 // Saving a combined plan as a collection: what happens to the plans it was made from.
 import { beforeEach, describe, expect, test } from "vitest";
-import { planVariant, planVersion, weaponGuides } from "./guide/builtin";
-import { combinedCopies, combinePlans } from "./guide/combined";
-import { deriveBuild } from "./guide/derive";
-import { startedCopy } from "./guide/ops";
-import { stepTickId, type Guide } from "./guide/types";
+import { planVariant, planVersion, weaponGuides } from "../guide/builtin";
+import { combinedCopies, combinePlans } from "../guide/combined";
+import { deriveBuild } from "../guide/derive";
+import { startedCopy } from "../guide/ops";
+import { stepTickId, type Guide } from "../guide/types";
 import { createProfile, STATE_VERSION, type Profile } from "./profiles";
 import { $profile, $state, deleteGuides, saveCollection } from "./store";
 

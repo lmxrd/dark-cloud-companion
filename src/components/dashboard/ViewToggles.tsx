@@ -1,8 +1,8 @@
-import { useProfile } from "@/lib/useAppStore";
+import { useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
-import { setView } from "@/lib/store";
+import { setView } from "@/lib/state/store";
 
 /** The view settings shared by the dashboard's filter sheet and Settings. */
 export function useViewToggles() {

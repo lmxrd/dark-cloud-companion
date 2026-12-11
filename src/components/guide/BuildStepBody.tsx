@@ -6,10 +6,10 @@ import type { Step } from "@/lib/guide/types";
 import { chapterById, sectionById } from "@/lib/data";
 import { getWeapon, itemAvailability, supportAllyByType } from "@/lib/planner/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
-import { addShoppingGoal, setSynthChecked } from "@/lib/store";
+import { addShoppingGoal, setSynthChecked } from "@/lib/state/store";
 import { groupSynths, synthTicks } from "@/lib/guide/synths";
 import { stepTickId } from "@/lib/guide/types";
-import { useChecks } from "@/lib/useAppStore";
+import { useChecks } from "@/lib/state/use-app-store";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { enemyFirstSection } from "@/lib/planner/timeline";
@@ -19,7 +19,7 @@ import { Ref } from "@/components/db/kit";
 import { chapterHref, dbHref, type DbKind } from "@/lib/db/routes";
 import { names } from "@/lib/gamedata";
 import type { Acquire, Recipe } from "@/lib/planner/types";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 
 const name = (id: string) => getWeapon(id).name;
 

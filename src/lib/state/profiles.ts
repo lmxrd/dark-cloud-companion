@@ -1,7 +1,7 @@
 // Profile/state schema (state version 3) and reading it back from storage and export files. Only
 // the current version is read: data from anything else counts as unreadable (see `loadState`).
 import { z } from "zod";
-import { buildStartShape, durabilityInStats, guide, MAIN_GUIDE_ID } from "./guide/types";
+import { buildStartShape, durabilityInStats, guide, MAIN_GUIDE_ID } from "../guide/types";
 import { abilityId, stats } from "@/lib/schemas";
 import { renamedTicks } from "@/lib/gamedata/ticks";
 

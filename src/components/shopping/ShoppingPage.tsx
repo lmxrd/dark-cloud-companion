@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { useTranslations, type Translate } from "@/i18n";
 import type { Guide } from "@/lib/guide/types";
-import type { ShoppingGoal } from "@/lib/profiles";
+import type { ShoppingGoal } from "@/lib/state/profiles";
 import {
   georamaPartByName,
   georamaParts,
@@ -20,10 +20,15 @@ import {
   type GoalInput,
   type ShoppingLine,
 } from "@/lib/shopping";
-import { addShoppingGoal, clearShopping, completeShoppingGoal, updateShopping } from "@/lib/store";
+import {
+  addShoppingGoal,
+  clearShopping,
+  completeShoppingGoal,
+  updateShopping,
+} from "@/lib/state/store";
 import { cn } from "cn";
 import { useShopping } from "./useShopping";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 
 type Kind = ShoppingGoal["kind"];
 type Filter = "all" | Kind;

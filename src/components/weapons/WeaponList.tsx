@@ -1,9 +1,9 @@
-import { useProfile } from "@/lib/useAppStore";
+import { useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { useEffect, useMemo } from "react";
 import { BookOpenIcon, StarIcon } from "lucide-react";
-import { withBase } from "@/lib/base";
-import { useQueryChoice, useQueryText } from "@/lib/url";
+import { withBase } from "@/lib/site/base";
+import { useQueryChoice, useQueryText } from "@/lib/state/url";
 import { Gate } from "@/components/Gate";
 import { STAT_KEYS, weaponType, type Weapon, type WeaponType } from "@/lib/schemas";
 import { useTranslations } from "@/i18n";

@@ -1,6 +1,6 @@
 import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { useChecks, useProfile, useReady } from "@/lib/useAppStore";
+import { useChecks, useProfile, useReady } from "@/lib/state/use-app-store";
 import { CheckIcon } from "lucide-react";
 import { CheckRow } from "@/components/chapter/CheckRow";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +24,7 @@ import {
   type Guide,
   type Step,
 } from "@/lib/guide/types";
-import { setChecked } from "@/lib/store";
+import { setChecked } from "@/lib/state/store";
 import { BuildStepBody } from "./BuildStepBody";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { findGuide } from "@/lib/guide/builtin";

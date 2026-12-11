@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslations } from "@/i18n";
-import { useQueryChoice, useQueryText } from "@/lib/url";
+import { useQueryChoice, useQueryText } from "@/lib/state/url";
 import { Gate } from "@/components/Gate";
 import { dbHref } from "@/lib/db/routes";
 import type { EnemyRow } from "@/lib/db/lists";
@@ -17,7 +17,7 @@ import {
   Detail,
   type SortDir,
 } from "./kit";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 
 const TYPES = ["all", "normal", "sub-boss", "boss", "mimic"] as const;
 type TypeFilter = (typeof TYPES)[number];

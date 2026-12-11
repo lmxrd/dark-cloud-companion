@@ -14,7 +14,7 @@ import {
 } from "../../scripts/planner/plan-measure.ts";
 import { plansConfig } from "../../scripts/planner/plans.config.ts";
 import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 
 export interface CompareOptions {
   /** Only these plans (`<target>/<variant>`); all changed plans when empty. */

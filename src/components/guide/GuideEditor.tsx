@@ -13,7 +13,7 @@ import {
 import { ChevronDownIcon } from "lucide-react";
 import { allGuides } from "@/lib/guide/builtin";
 import { editableCopy, isBlankGuide } from "@/lib/guide/editable";
-import { useProfile } from "@/lib/useAppStore";
+import { useProfile } from "@/lib/state/use-app-store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,7 +30,7 @@ import { ITEM_SETS } from "@/lib/planner/candidates";
 import { loadTemplates } from "@/lib/planner/client";
 import type { Template } from "@/lib/planner/templates";
 import { freshState } from "@/lib/weapons/mechanics";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 
 const itemSources = synthSources.filter(
   (s) => s.ability || Object.keys(s.gains).some((k) => k !== "du"),
@@ -627,7 +627,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
   const importFile = async (file: File | undefined) => {
     if (!file) return;
     // The validator pulls in weapon/item data, so load it only when importing.
-    const { parseContentImport } = await import("@/lib/content-transfer");
+    const { parseContentImport } = await import("@/lib/state/transfer/content-transfer");
     const parsed = parseContentImport(await file.text());
     if (fileRef.current) fileRef.current.value = "";
     if (!parsed.ok) return setImportMessage(t("transfer.failed", { error: parsed.error }));

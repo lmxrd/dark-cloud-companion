@@ -1,7 +1,7 @@
 // Profiles saved before plans were copied when started (the first release) followed built-in plans
 // in place. `adoptPlans` gives such a profile its own copy of each built-in plan it was using and
 // points its ticks, dashboard switch and shopping goals at the copy.
-import type { Profile } from "../profiles";
+import type { Profile } from "../state/profiles";
 import { newGuideId, startedCopy } from "./ops";
 import { MAIN_GUIDE_ID, type Guide } from "./types";
 

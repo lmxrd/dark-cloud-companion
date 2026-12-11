@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { basePath, goRoot } from "./helpers";
-import { SITE_ORIGIN } from "../src/lib/site";
+import { SITE_ORIGIN } from "../src/lib/site/site";
 
 // With one game the site's root leads straight to it; each game's app is under its own path.
 test("the site's root leads to the game's dashboard", async ({ page }) => {

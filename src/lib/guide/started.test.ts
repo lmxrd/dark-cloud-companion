@@ -3,8 +3,8 @@
 import { describe, expect, test } from "vitest";
 import { RETIRED_PLANS } from "./retired";
 import { planVersion as hashOf } from "../../../integrations/plans.ts";
-import { createProfile, loadState, STATE_VERSION, type Profile } from "../profiles";
-import { readProfileImport } from "../store";
+import { createProfile, loadState, STATE_VERSION, type Profile } from "../state/profiles";
+import { readProfileImport } from "../state/store";
 import { adoptPlans, foreignGuideIds } from "./adopt";
 import { cataloguePlan, isCataloguePlan, newerPlan, planVersion, weaponGuides } from "./builtin";
 import { mainWalkthrough } from "./main";

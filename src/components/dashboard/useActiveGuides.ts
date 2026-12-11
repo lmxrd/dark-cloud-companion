@@ -1,4 +1,4 @@
-import { useChecks, useProfile } from "@/lib/useAppStore";
+import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { useMemo } from "react";
 import { findGuide, isCataloguePlan } from "@/lib/guide/builtin";
 import { activeOrder } from "@/lib/guide/order";

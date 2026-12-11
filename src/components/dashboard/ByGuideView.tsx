@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDownIcon } from "lucide-react";
-import { guidePath, withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/site/base";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
@@ -10,7 +10,7 @@ import { guideProgress, isStepDone } from "@/lib/guide/progress";
 import { shownSteps } from "@/lib/guide/shown";
 import type { Guide } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
-import { setQuery, useQueryParam } from "@/lib/url";
+import { setQuery, useQueryParam } from "@/lib/state/url";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 const PAGE = 5;

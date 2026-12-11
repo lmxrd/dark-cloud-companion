@@ -2,11 +2,11 @@ import { COMBINE_PATH } from "@/lib/guide/paths";
 import { useMemo } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
+import { withBase } from "@/lib/site/base";
 import { isStoryPlan, plansLoad } from "@/lib/guide/load";
 import type { Guide } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/useDerived";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 
 /** A cost next to what the story pays, and its share of it (marked when it is more). */
 function Share({ need, story }: { need: number; story: number }) {

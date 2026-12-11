@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { CheckIcon, LockIcon, Undo2Icon } from "lucide-react";
 import { cn } from "cn";
-import { useChecks, useProfile } from "@/lib/useAppStore";
+import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { useTranslations } from "@/i18n";
 import { names, type MonsterForm } from "@/lib/gamedata";
 import { monsters } from "@/lib/gamedata/monsters";
 import { tick } from "@/lib/gamedata/ticks";
-import { addShoppingGoal, setBadgeProgress, setChecked } from "@/lib/store";
+import { addShoppingGoal, setBadgeProgress, setChecked } from "@/lib/state/store";
 import { openGroup, TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { Ref } from "@/components/db/kit";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
@@ -14,7 +14,7 @@ import { fillSlots, joined, SLOTS } from "@/components/sentence";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { selectClass } from "@/components/planner/WeaponSelect";
 import { Button } from "@/components/ui/button";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 import {
   badgeState,
   gemstonesOf,

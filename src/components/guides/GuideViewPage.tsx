@@ -1,12 +1,12 @@
 import { EDITOR_PATH } from "@/lib/guide/draft";
 import { stepNeedsItems } from "@/lib/guide/buildItems";
 import { PageHeader } from "@/components/PageHeader";
-import { useChecks, useProfile } from "@/lib/useAppStore";
+import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
-import { guidePath, hasGuidePage, withBase } from "@/lib/base";
+import { guidePath, hasGuidePage, withBase } from "@/lib/site/base";
 import { Gate } from "@/components/Gate";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { queryParam, useQueryChoice, useQueryText } from "@/lib/url";
+import { queryParam, useQueryChoice, useQueryText } from "@/lib/state/url";
 import {
   PLAN_VIEWS,
   PlanDetailedMap,
@@ -41,9 +41,9 @@ import { shownSteps } from "@/lib/guide/shown";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { stepTickId, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
-import { deleteGuide, saveGuide, startPlan, toggleGuide } from "@/lib/store";
+import { deleteGuide, saveGuide, startPlan, toggleGuide } from "@/lib/state/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 const noop = () => () => {};

@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeader } from "@/components/PageHeader";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
-import { downloadJson } from "@/lib/download";
+import { withBase } from "@/lib/site/base";
+import { downloadJson } from "@/lib/site/download";
 import {
   asMoveMessage,
   isOldCopy,
@@ -13,9 +13,14 @@ import {
   OLD_MOVING_URL,
   OLD_ORIGIN,
   type MoveMessage,
-} from "@/lib/moved";
-import { applyArrival, buildExport, readProfileImport, type ProfileImport } from "@/lib/store";
-import { useAppState, useReady } from "@/lib/useAppStore";
+} from "@/lib/site/moved";
+import {
+  applyArrival,
+  buildExport,
+  readProfileImport,
+  type ProfileImport,
+} from "@/lib/state/store";
+import { useAppState, useReady } from "@/lib/state/use-app-store";
 
 const EXPORT_FILE = "georama-workshop-progress.json";
 const linkClass = "font-semibold underline underline-offset-4";

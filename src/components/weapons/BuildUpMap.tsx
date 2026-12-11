@@ -1,7 +1,7 @@
 import { useMemo, useState, type MouseEvent } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
+import { withBase } from "@/lib/site/base";
 import { dbHref } from "@/lib/db/routes";
 import { finalWeaponIds } from "@/lib/planner/graph";
 import { STAT_KEYS, type StatKey, type Weapon } from "@/lib/schemas";

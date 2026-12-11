@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { $installOffer, install, isInstalled } from "@/lib/install";
-import { isOldCopy } from "@/lib/moved";
-import { useHydrationSafe } from "@/lib/useAppStore";
+import { $installOffer, install, isInstalled } from "@/lib/site/install";
+import { isOldCopy } from "@/lib/site/moved";
+import { useHydrationSafe } from "@/lib/state/use-app-store";
 
 /**
  * Under the Help page's install steps: an Install button where the browser offers one (Chrome and

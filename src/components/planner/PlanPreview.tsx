@@ -12,7 +12,7 @@ import {
   PlanStepMap,
   type PlanView,
 } from "@/components/guide/PlanMaps";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 
 /** Read-only preview of a generated guide's build steps (nothing is saved). */
 export function PlanPreview({ guide }: { guide: Guide }) {

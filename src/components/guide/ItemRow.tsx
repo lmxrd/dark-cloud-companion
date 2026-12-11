@@ -9,7 +9,7 @@ import { useTranslations } from "@/i18n";
 import { inventionReady, sectionById } from "@/lib/data";
 import { dbHref } from "@/lib/db/routes";
 import { collectables, names } from "@/lib/gamedata";
-import { setChecked } from "@/lib/store";
+import { setChecked } from "@/lib/state/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 
 const recruitOf = new Map(collectables.recruits.map((r) => [r.npcId, r]));

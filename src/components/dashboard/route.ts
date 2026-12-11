@@ -1,4 +1,4 @@
-import type { DashboardView } from "@/lib/profiles";
+import type { DashboardView } from "@/lib/state/profiles";
 
 /** The dashboard's views and chapters are paths, so a reload or a link lands on the same view. */
 export type DashboardRoute = { view: DashboardView; chapter: string | null };

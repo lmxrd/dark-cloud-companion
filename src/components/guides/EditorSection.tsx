@@ -1,6 +1,6 @@
 import { useStore } from "@nanostores/react";
-import { useProfile } from "@/lib/useAppStore";
-import { guidePath, withBase } from "@/lib/base";
+import { useProfile } from "@/lib/state/use-app-store";
+import { guidePath, withBase } from "@/lib/site/base";
 import { useEffect, useState } from "react";
 import { GuideEditor } from "@/components/guide/GuideEditor";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { builtinGuideById } from "@/lib/guide/builtin";
 import { $draft, takeHandedOverDraft } from "@/lib/guide/draft";
 import { editableCopy, isBlankGuide } from "@/lib/guide/editable";
 import { emptyGuide } from "@/lib/guide/ops";
-import { saveGuide } from "@/lib/store";
+import { saveGuide } from "@/lib/state/store";
 
 /**
  * Creates or edits a guide: the editor opens at once, on a new guide unless the address names one.

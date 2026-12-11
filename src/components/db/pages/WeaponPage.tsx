@@ -1,4 +1,4 @@
-import { guidePath } from "@/lib/base";
+import { guidePath } from "@/lib/site/base";
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
 import { STAT_KEYS } from "@/lib/schemas";

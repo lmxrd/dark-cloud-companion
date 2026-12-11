@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
+import { withBase } from "@/lib/site/base";
 import { isSectionActive, mainNav } from "@/components/nav";
 
 /** Phone-only tab bar with the four main sections; clears the home indicator of installed PWAs. */

@@ -1,4 +1,4 @@
-import { guidePath } from "@/lib/base";
+import { guidePath } from "@/lib/site/base";
 import {
   BookOpenIcon,
   DatabaseIcon,

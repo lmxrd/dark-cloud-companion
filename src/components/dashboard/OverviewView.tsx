@@ -1,7 +1,7 @@
 import { PlansLoad } from "./PlansLoad";
 import { useState } from "react";
 import { cn } from "cn";
-import { guidePath, withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/site/base";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
 import { chapters, chapterLabel } from "@/lib/data";

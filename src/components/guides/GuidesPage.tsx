@@ -1,6 +1,6 @@
 import { EDITOR_PATH } from "@/lib/guide/draft";
 import { COMPARE_PATH } from "@/lib/guide/paths";
-import { useChecks, useProfile } from "@/lib/useAppStore";
+import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { useMemo } from "react";
 import {
@@ -13,7 +13,7 @@ import {
   PlusIcon,
   SearchIcon,
 } from "lucide-react";
-import { guidePath, withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/site/base";
 import { editCombinedHref } from "@/lib/guide/combined";
 import { useContentTransfer } from "@/components/ContentTransfer";
 import { PageHeader } from "@/components/PageHeader";
@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
-import { useQueryText } from "@/lib/url";
+import { useQueryText } from "@/lib/state/url";
 import { Gate } from "@/components/Gate";
 import {
   buildTarget,
@@ -47,7 +47,13 @@ import { guideProgress } from "@/lib/guide/progress";
 import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/sources";
 import { deriveBuild } from "@/lib/guide/derive";
-import { deleteGuides, moveCollection, moveGuide, toggleGuide, toggleGuides } from "@/lib/store";
+import {
+  deleteGuides,
+  moveCollection,
+  moveGuide,
+  toggleGuide,
+  toggleGuides,
+} from "@/lib/state/store";
 
 const viewHref = (g: Guide) => withBase(guidePath(g.id));
 /** A weapon's plans in the table: those with a variant (a column). */

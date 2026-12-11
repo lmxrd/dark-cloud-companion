@@ -1,10 +1,10 @@
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
-import { guidePath, withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/site/base";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import type { PlacedStep } from "@/lib/guide/dashboard";
 import { shownSteps } from "@/lib/guide/shown";
 import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
-import { useChecks } from "@/lib/useAppStore";
+import { useChecks } from "@/lib/state/use-app-store";
 
 /** One guide's steps inside a view. `carried` steps come from earlier chapters. */
 export function GuideBlock({

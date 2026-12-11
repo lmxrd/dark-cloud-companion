@@ -4,7 +4,7 @@ import { byId, killRequiredBy, monsterUnlocksWithEnemy, names, trophiesFor } fro
 import { dbHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { SectionRef } from "../sources";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 
 /** Damage taken per weapon kind and attribute, as the enemy table has them. */
 const EFFECTIVENESS = [

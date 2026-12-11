@@ -1,10 +1,10 @@
 import { TriangleAlertIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
-import { downloadText } from "@/lib/download";
-import { dismissStorageProblem, readBackup } from "@/lib/store";
-import { useStorageProblem } from "@/lib/useAppStore";
+import { withBase } from "@/lib/site/base";
+import { downloadText } from "@/lib/site/download";
+import { dismissStorageProblem, readBackup } from "@/lib/state/store";
+import { useStorageProblem } from "@/lib/state/use-app-store";
 
 /** Explains a problem with the data stored in this browser, and how to keep it safe. */
 export function StorageBanner() {

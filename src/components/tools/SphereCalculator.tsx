@@ -11,7 +11,7 @@ import { getWeapon, synthSources, weaponData } from "@/lib/planner/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import type { Recipe } from "@/lib/planner/types";
 import { attackTransfer, MIN_SPHERE_LEVEL, SPECTRUMIZE_KEEP } from "@/lib/weapons/mechanics";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 
 /** Items that add stats or durability (coins and other ability items are left out). */
 const statItems = synthSources

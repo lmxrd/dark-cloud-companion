@@ -1,4 +1,4 @@
-import { RETIRED_PLANS } from "./guide/retired";
+import { RETIRED_PLANS } from "../guide/retired";
 
 /**
  * Where the app lives. Canonical links, link previews, the sitemap and robots.txt always name this

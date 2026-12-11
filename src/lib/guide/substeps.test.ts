@@ -2,7 +2,7 @@
 // the same view filters, and checked when a guide is imported.
 import { describe, expect, test } from "vitest";
 import { checklist } from "@/lib/data";
-import { validateGuide } from "@/lib/content-validate";
+import { validateGuide } from "@/lib/state/transfer/content-validate";
 import { hasOwnTick, isStepDone, stepTickIds } from "./progress";
 import { shownSteps, visibleSubsteps, type StepFilters } from "./shown";
 import { substepTickId, textTickId, type Guide, type Step } from "./types";

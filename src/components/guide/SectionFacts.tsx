@@ -8,7 +8,7 @@ import { dbHref, type DbKind } from "@/lib/db/routes";
 import { collectables, names } from "@/lib/gamedata";
 import { useChapterDetail } from "@/lib/gamedata/useChapterDetail";
 import type { medalItems, Section } from "@/lib/data";
-import { setChecked } from "@/lib/store";
+import { setChecked } from "@/lib/state/store";
 
 /**
  * A section's medals and prizes as a strip of tiles (yellow once won), plus its facts (enemies, totals, boss, …) as one summary

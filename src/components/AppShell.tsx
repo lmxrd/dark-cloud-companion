@@ -18,7 +18,7 @@ import { MovedBanner } from "@/components/MovedBanner";
 import { StorageBanner } from "@/components/StorageBanner";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { crumbsFor, type Crumb } from "@/components/nav";
-import { withBase, withRoot } from "@/lib/base";
+import { withBase, withRoot } from "@/lib/site/base";
 import { useTranslations } from "@/i18n";
 
 function AppHeader({

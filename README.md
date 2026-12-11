@@ -30,7 +30,7 @@ Node 26 (the LTS release) and pnpm 12. Setting up, the checks and how the game d
 
 ### Deploying
 
-`pnpm build` writes a static site to `dist/`; any static host works. Set `PUBLIC_SITE_URL` to the final URL: its path becomes the site's base (a Netlify production build takes its address from Netlify). The Dark Chronicle pages are under `/dc2`; the root leads there while it is the only game. Canonical links, link previews and `robots.txt` always name the app's own address (`SITE_ORIGIN` in `src/lib/site.ts`), whatever host a build is for; change it when you publish a copy of your own. The sitemap (`sitemap-index.xml`, by `@astrojs/sitemap`) is written by builds that know their address. Recommended headers: `Cache-Control: no-cache` for `sw.js`, long-lived caching for `_astro/*` (hashed file names), and `application/wasm` for the planner's solver file.
+`pnpm build` writes a static site to `dist/`; any static host works. Set `PUBLIC_SITE_URL` to the final URL: its path becomes the site's base (a Netlify production build takes its address from Netlify). The Dark Chronicle pages are under `/dc2`; the root leads there while it is the only game. Canonical links, link previews and `robots.txt` always name the app's own address (`SITE_ORIGIN` in `src/lib/site/site.ts`), whatever host a build is for; change it when you publish a copy of your own. The sitemap (`sitemap-index.xml`, by `@astrojs/sitemap`) is written by builds that know their address. Recommended headers: `Cache-Control: no-cache` for `sw.js`, long-lived caching for `_astro/*` (hashed file names), and `application/wasm` for the planner's solver file.
 
 ## Documentation
 

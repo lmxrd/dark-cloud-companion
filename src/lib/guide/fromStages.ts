@@ -12,7 +12,7 @@ import { placeOnSections } from "./sections";
 import { newGuideId } from "./ops";
 import { splitStepsEarly, splitWithinChapters, type SplitBudget } from "./split";
 import type { BuildStart, Guide, Step } from "./types";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 import { simulatePlan } from "@/lib/planner/simulate";
 import { STAT_KEYS } from "@/lib/stat-keys";
 

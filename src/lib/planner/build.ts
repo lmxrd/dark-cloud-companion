@@ -36,7 +36,7 @@ import {
 import type { ItemSet } from "@/lib/planner/candidates";
 import { ABS_PER_FLOOR, storyTotals } from "@/lib/planner/story";
 import { solveLp, toLp, type LpModel, type LpRow, type LpSolution } from "@/lib/planner/highs";
-import { logger } from "@/lib/log";
+import { logger } from "@/lib/site/log";
 import {
   acquireChapter,
   acquireGilda,

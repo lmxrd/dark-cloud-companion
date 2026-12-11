@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { SITE_ORIGIN } from "@/lib/site";
+import { SITE_ORIGIN } from "@/lib/site/site";
 
 // The sitemap is written by @astrojs/sitemap (astro.config.ts).
 export const GET: APIRoute = () =>

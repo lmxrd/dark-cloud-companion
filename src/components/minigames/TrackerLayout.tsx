@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { ChevronDownIcon } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useTranslations } from "@/i18n";
-import { useReady } from "@/lib/useAppStore";
+import { useReady } from "@/lib/state/use-app-store";
 import { Gate } from "@/components/Gate";
 import { ProgressBar } from "@/components/ui/progress-bar";
 

@@ -4,7 +4,7 @@
 import { stagesToGuide } from "@/lib/guide/fromStages";
 import type { Guide } from "@/lib/guide/types";
 import { names } from "@/lib/gamedata/planner";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 import { getWeapon } from "@/lib/planner/sources";
 import { simulatePlan } from "@/lib/planner/simulate";
 import { placeResult } from "@/lib/planner/timeline";

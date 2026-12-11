@@ -21,9 +21,9 @@ import {
 import { isStepDone } from "@/lib/guide/progress";
 import { derivedFor } from "@/lib/guide/useDerived";
 import { MAIN_GUIDE_ID, type Guide, type Step } from "@/lib/guide/types";
-import { setCurrentChapter } from "@/lib/store";
-import { setQuery, useQueryParam } from "@/lib/url";
-import type { Profile } from "@/lib/profiles";
+import { setCurrentChapter } from "@/lib/state/store";
+import { setQuery, useQueryParam } from "@/lib/state/url";
+import type { Profile } from "@/lib/state/profiles";
 import { ChapterHero } from "./ChapterHero";
 import { GuideBlock } from "./GuideBlock";
 

@@ -1,8 +1,8 @@
 ---
 // A page that only sends the browser on to `to` (a path from the game's home), query and hash
-// kept: for addresses that moved. Keep such pages in NOINDEX (src/lib/site.ts).
-import { withBase } from "@/lib/base";
-import { canonicalUrl, GAME_PATH } from "@/lib/site";
+// kept: for addresses that moved. Keep such pages in NOINDEX (src/lib/site/site.ts).
+import { withBase } from "@/lib/site/base";
+import { canonicalUrl, GAME_PATH } from "@/lib/site/site";
 
 interface Props {
   to: string;

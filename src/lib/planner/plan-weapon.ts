@@ -7,7 +7,7 @@ import type { AbilityId, Stats } from "@/lib/schemas";
 import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/sources";
 import type { ItemSet } from "@/lib/planner/candidates";
 import { acquireChapter } from "@/lib/planner/types";
-import { logger } from "@/lib/log";
+import { logger } from "@/lib/site/log";
 import {
   buildPlan,
   MAX_WAY_LEVEL,

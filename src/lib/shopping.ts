@@ -7,7 +7,7 @@ import type { Guide } from "@/lib/guide/types";
 import { stepTickId } from "@/lib/guide/types";
 import { stepItems } from "@/lib/guide/buildItems";
 import { shopItems, synthSources } from "@/lib/planner/sources";
-import type { Shopping, ShoppingGoal } from "@/lib/profiles";
+import type { Shopping, ShoppingGoal } from "@/lib/state/profiles";
 
 export { addGoal, type GoalInput } from "./shopping-goals";
 

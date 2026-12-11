@@ -1,5 +1,5 @@
 import loadHighs from "highs";
-import { logger } from "@/lib/log";
+import { logger } from "@/lib/site/log";
 
 const log = logger("planner", "highs");
 

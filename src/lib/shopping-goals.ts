@@ -1,5 +1,5 @@
 // Adding goals to the shopping list. Kept free of game data so the store (loaded on every page) stays small.
-import type { Shopping, ShoppingGoal } from "@/lib/profiles";
+import type { Shopping, ShoppingGoal } from "@/lib/state/profiles";
 
 const newGoalId = () =>
   globalThis.crypto?.randomUUID?.() ??

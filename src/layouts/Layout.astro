@@ -2,11 +2,11 @@
 import "../styles/global.css";
 import { AppShell } from "@/components/AppShell";
 import { useTranslations } from "@/i18n";
-import { stripBase, stripRoot, withRoot } from "@/lib/base";
-import { FRONT_PAGE } from "@/lib/games";
-import { OLD_HOST } from "@/lib/moved";
-import { canonicalUrl, isIndexed, SITE_ORIGIN } from "@/lib/site";
-import { pageTitle } from "@/lib/pageTitle";
+import { stripBase, stripRoot, withRoot } from "@/lib/site/base";
+import { FRONT_PAGE } from "@/lib/site/games";
+import { OLD_HOST } from "@/lib/site/moved";
+import { canonicalUrl, isIndexed, SITE_ORIGIN } from "@/lib/site/site";
+import { pageTitle } from "@/lib/site/page-title";
 
 interface Props {
   /** The page's own title ("Island King"): the game and the app's name are added. The home has none. */
@@ -117,10 +117,10 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
       )
     }
     <script>
-      import { withRoot } from "@/lib/base";
-      import { watchInstall } from "@/lib/install";
-      import { setupLogging } from "@/lib/log";
-      import { registerServiceWorker } from "@/lib/sw";
+      import { withRoot } from "@/lib/site/base";
+      import { watchInstall } from "@/lib/site/install";
+      import { setupLogging } from "@/lib/site/log";
+      import { registerServiceWorker } from "@/lib/site/sw";
       void setupLogging(import.meta.env.DEV ? "info" : "warning");
       watchInstall();
       if ("serviceWorker" in navigator) {

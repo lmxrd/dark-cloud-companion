@@ -5,7 +5,7 @@ import { Named, itemIdByName } from "@/components/guide/BuildStepBody";
 import { useTranslations } from "@/i18n";
 import { chapterById } from "@/lib/data";
 import { dbHref } from "@/lib/db/routes";
-import { num } from "@/lib/format";
+import { num } from "@/lib/site/format";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import { planUse, type Use } from "@/lib/guide/summary";
 import type { Guide } from "@/lib/guide/types";

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import type { Recipe, Stage } from "@/lib/planner/types";
-import { createProfile, STATE_VERSION } from "@/lib/profiles";
-import { $profile, $state, setSynthChecked } from "@/lib/store";
+import { createProfile, STATE_VERSION } from "@/lib/state/profiles";
+import { $profile, $state, setSynthChecked } from "@/lib/state/store";
 import { weaponGuides } from "./builtin";
 import { deriveBuild } from "./derive";
 import { synthTicks } from "./synths";
