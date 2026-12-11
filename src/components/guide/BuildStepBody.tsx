@@ -766,6 +766,15 @@ function closesChapter(section: { id: string; chapterId: string; kind: string })
   return own.length > 1 && own[own.length - 1].id === section.id;
 }
 
+/** A story beat before a chapter's first floor or fight: a step after it is done as the chapter begins. */
+function opensChapter(section: { id: string; chapterId: string; kind: string }): boolean {
+  if (section.kind !== "story") return false;
+  const own = sectionsOf(section.chapterId);
+  const firstFight = own.findIndex((s) => s.kind !== "story");
+  const at = own.findIndex((s) => s.id === section.id);
+  return firstFight < 0 || at < firstFight;
+}
+
 /**
  * When to do a step: after the beginning of its chapter, after a floor, a boss fight or a story
  * beat, or before the end of its chapter.
@@ -777,7 +786,7 @@ function When({ step }: { step: Step }) {
   if (chapter?.phase !== "main") return null;
   return (
     <p className="text-muted-foreground text-xs font-medium">
-      {!section
+      {!section || opensChapter(section)
         ? t("planner.step.whenChapter", { n: chapter.number })
         : closesChapter(section)
           ? t("planner.step.whenEnd", { n: chapter.number })
