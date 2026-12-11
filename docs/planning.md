@@ -118,7 +118,13 @@ the Balanced plans about 6% more ABS than the best of 48; a built-in plan takes 
   chapter 3 were no better than either. Combine plans can then bring a coin forward where a chapter
   has gilda left (`coinsAhead`).
 - **A later start** (`fromChapter`, `start`): no work before it, the start weapon as held, and only
-  what the story pays from that chapter on. A start in chapter 8 finishes there, with any coin on
+  what the story pays from that chapter on. With no start weapon and no route, the start weapon is
+  chosen (`startChains`): the longest chain from each weapon that can be bought or invented by then
+  is planned, bought in that chapter, and the plan with the least ABS kept (then gilda). Measured
+  2026-12-11 on Island King, Supernova, LEGEND and Grade Zero from chapters 4 and 6, maxed stats:
+  the longest chain was the cheapest in four of eight; elsewhere the chosen start saved 1–10% (Supernova
+  from chapter 6 on a Trumpet Gun, Island King from chapter 6 on a Dusack: 7%); 4–14 chains a plan,
+  10–30 s. A start in chapter 8 finishes there, with any coin on
   sale.
 
 ### Measured and dropped

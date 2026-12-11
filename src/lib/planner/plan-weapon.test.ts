@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { getWeapon } from "@/lib/planner/sources";
+import { acquisitionOptions, getWeapon } from "@/lib/planner/sources";
+import { acquireChapter } from "@/lib/planner/types";
 import { buildPlan } from "./build";
 import { longestChain, PlanOptionsError, planWeapon, resolveOptions } from "./plan-weapon";
 
@@ -44,6 +45,26 @@ describe("planWeapon's options", () => {
       sp: 0,
       stats: { at: 60 },
     });
+  });
+
+  test("a later start with no weapon chooses it: the longest chain from each weapon to be had", () => {
+    const r = resolveOptions({ target: "grade-zero", fromChapter: 6 });
+    expect(r.start).toBeUndefined();
+    const starts = r.routes!.map((x) => x[0]);
+    expect(new Set(starts).size).toBe(starts.length);
+    expect(starts).toEqual(expect.arrayContaining(["battle-wrench", "poison-wrench"]));
+    for (const x of r.routes!) {
+      expect(x.at(-1)).toBe("grade-zero");
+      expect(
+        acquisitionOptions(x[0]).some((a) => a.kind !== "have" && acquireChapter(a) <= 6),
+      ).toBe(true);
+    }
+    expect(r.route).toEqual(r.routes![0]);
+    // From the beginning, or with a route or a start weapon, the route is the one given or the longest.
+    expect(resolveOptions({ target: "grade-zero" }).routes).toBeUndefined();
+    expect(
+      resolveOptions({ target: "grade-zero", fromChapter: 6, route: GZ }).routes,
+    ).toBeUndefined();
   });
 
   test.each([

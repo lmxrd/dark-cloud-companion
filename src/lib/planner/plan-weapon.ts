@@ -163,6 +163,20 @@ export function allChains(
 }
 
 /**
+ * The longest chain to `target` from each weapon that can be had by `fromChapter` other than by a
+ * build-up (`allChains`, one a start weapon): the start weapons a later start chooses between.
+ */
+export function startChains(target: string, byChapter: number, fromChapter: number): string[][] {
+  const seen = new Set<string>();
+  return allChains(target, byChapter, undefined, fromChapter).filter(
+    (c) =>
+      !seen.has(c[0]) &&
+      !!seen.add(c[0]) &&
+      acquisitionOptions(c[0]).some((a) => a.kind !== "have" && acquireChapter(a) <= fromChapter),
+  );
+}
+
+/**
  * The first chapter `target` can be finished by from `from` (or from any weapon had by
  * `fromChapter`): the first whose kills some chain meets (9: none).
  */
@@ -261,10 +275,18 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
       );
     route = found;
   }
+  // A later start with no weapon held: the start weapon is chosen, each weapon to be bought or
+  // invented by then tried on its longest chain (`startChains`), the plan bought there.
+  const choose = fromChapter > 2 && !gildaMax && !o.route && !o.start && !o.searchRoutes;
+  if (choose) route = startChains(o.target, toChapter, fromChapter)[0] ?? route;
   const search = o.searchRoutes ?? (gildaMax && !o.route);
   if (search && o.route)
     throw new PlanOptionsError("searchRoutes plans every route: give no route");
-  const routes = search ? allChains(o.target, toChapter, o.start?.weapon, fromChapter) : undefined;
+  const routes = search
+    ? allChains(o.target, toChapter, o.start?.weapon, fromChapter)
+    : choose
+      ? startChains(o.target, toChapter, fromChapter)
+      : undefined;
 
   for (const [what, stats] of [
     ["start stats", o.start?.stats],
@@ -290,7 +312,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   // The builder plans a held start weapon from `start`; from the beginning (chapter 2, as first
   // had; Gilda max in chapter 8) it buys or invents the first weapon itself.
   const held =
-    (fromChapter !== 2 && !gildaMax) ||
+    (fromChapter !== 2 && !gildaMax && !choose) ||
     s.level !== undefined ||
     s.stats !== undefined ||
     s.abilities !== undefined;
@@ -391,6 +413,10 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     ...(r.start ? { start: r.start } : {}),
     ...(r.items.length !== 1 || r.items[0] !== "everyday" ? { items: r.items } : {}),
     ...(r.variant === "gilda-max" ? { gildaFree: true, grind: true, startChapter: 8 } : {}),
+    // A later start bought where it starts (the start weapon chosen, `startChains`).
+    ...(!r.start && r.variant !== "gilda-max" && r.fromChapter > 2
+      ? { startChapter: r.fromChapter }
+      : {}),
     ...(r.wayUp ? { wayUp: true } : {}),
     maxLevel: r.maxLevel,
   });

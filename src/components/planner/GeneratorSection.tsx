@@ -269,7 +269,8 @@ export function GeneratorSection() {
     const options: Omit<PlanWeaponOptions, "onProgress"> = {
       target: targetId,
       ...items,
-      // "Optimal" takes the longest build-up line to the target; a custom start is used as given.
+      // "Optimal" takes the longest build-up line to the target, or from a later chapter the start
+      // weapon to buy that makes the cheapest plan (`startChains`); a custom start is used as given.
       ...(customStart
         ? {
             start: {
