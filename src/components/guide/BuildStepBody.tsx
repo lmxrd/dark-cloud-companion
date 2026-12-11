@@ -4,7 +4,12 @@ import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { Step } from "@/lib/guide/types";
 import { chapterById, sectionById } from "@/lib/gamedata/checklist/data";
-import { getWeapon, itemAvailability, supportAllyByType } from "@/lib/planner/inputs/sources";
+import {
+  getWeapon,
+  itemAvailability,
+  supportAllyByType,
+  synthSourceByName,
+} from "@/lib/planner/inputs/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { addShoppingGoal, setSynthChecked } from "@/lib/state/store";
 import { groupSynths, synthTicks } from "@/lib/guide/synths";
@@ -18,7 +23,7 @@ import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { chapterHref, dbHref, type DbKind } from "@/lib/db/routes";
 import { names } from "@/lib/gamedata";
-import type { Acquire, Recipe } from "@/lib/planner/types";
+import type { Acquire, Recipe, SynthUse } from "@/lib/planner/types";
 import { num } from "@/lib/app/format";
 
 const name = (id: string) => getWeapon(id).name;
@@ -43,6 +48,31 @@ function fill(text: string, link: ReactNode): ReactNode {
     </>
   );
 }
+/** "128 ABS", "940 gilda" or "688 ABS and 940 gilda"; nothing when both are 0. */
+function costText(t: Translate, abs: number, gilda: number): string | undefined {
+  if (abs > 0 && gilda > 0) return t("planner.step.costBoth", { abs: num(abs), gilda: num(gilda) });
+  if (abs > 0) return t("planner.totalAbs", { n: num(abs) });
+  if (gilda > 0) return t("planner.totalGilda", { n: num(gilda) });
+  return undefined;
+}
+/** A sub-step's cost after its line, muted: " · 688 ABS and 940 gilda". */
+function Cost({ abs = 0, gilda = 0, suffix }: { abs?: number; gilda?: number; suffix?: string }) {
+  const t = useTranslations();
+  const text = costText(t, abs, gilda);
+  if (!text) return null;
+  return (
+    <span className="text-muted-foreground text-xs"> · {suffix ? `${text} ${suffix}` : text}</span>
+  );
+}
+/** The gilda of buying `synths`' items (those found cost nothing). */
+function itemsGilda(synths: readonly SynthUse[]): number {
+  let gilda = 0;
+  for (const x of synths)
+    if (x.kind === "item" && !x.found)
+      gilda += (synthSourceByName.get(x.name)?.price ?? 0) * x.count;
+  return gilda;
+}
+
 /** A weapon's name as a link to its page. */
 const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{name(id)}</Ref>;
 /** A section's name as a link to its floor's page, or to its chapter. */
@@ -104,9 +134,21 @@ function ItemTable({
 function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: number }) {
   const t = useTranslations();
   // SP per stage: what its items use, out of what the weapon has after levelling.
-  const snaps = simulateRecipe(recipe, { spBonus }).log.filter(
-    (l) => l.type === "state" && l.depth === 1,
-  );
+  const log = simulateRecipe(recipe, { spBonus }).log;
+  const snaps = log.filter((l) => l.type === "state" && l.depth === 1);
+  // What each stage costs: its levelling's ABS and its items' gilda (the log's entries up to the
+  // stage's state).
+  const stageCost: { abs: number; gilda: number }[] = [];
+  let open = { abs: 0, gilda: 0 };
+  for (const l of log) {
+    if (l.depth !== 1) continue;
+    if (l.type === "level") open.abs += l.abs;
+    else if (l.type === "item") open.gilda += l.gilda;
+    else if (l.type === "state") {
+      stageCost.push(open);
+      open = { abs: 0, gilda: 0 };
+    }
+  }
   return (
     <ol className="text-muted-foreground mt-1 flex list-decimal flex-col gap-1 pl-5 text-xs">
       <li>
@@ -135,6 +177,7 @@ function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: number 
               </span>
             )}
             +{s.levelTo}
+            <Cost abs={stageCost[i]?.abs} gilda={stageCost[i]?.gilda} />
             {s.synths.length > 0 && (
               <ItemTable
                 className="text-foreground my-0.5"
@@ -276,12 +319,7 @@ export function BuildStepBody({
             t("planner.step.levelOnly", { weapon: SLOT, to: stage.levelTo }),
             weaponLink(stage.weaponId),
           )}
-          {levelAbs !== undefined && levelAbs > 0 && (
-            <span className="text-muted-foreground text-xs">
-              {" "}
-              · {t("planner.totalAbs", { n: num(levelAbs) })}
-            </span>
-          )}
+          <Cost abs={levelAbs} />
           <AllyNote weaponIds={[stage.weaponId]} />
         </p>
       )}
@@ -298,9 +336,10 @@ export function BuildStepBody({
                 t("planner.step.items", {
                   weapon: SLOT,
                   sp: items.reduce((n, g) => n + g.count, 0),
-                }),
+                }).replace(/:$/, ""),
                 weaponLink(stage.weaponId),
               )}
+              <Cost gilda={itemsGilda(items.flatMap((g) => g.at.map((a) => stage.synths[a])))} />:
             </p>
             <ul
               className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
@@ -352,24 +391,11 @@ export function BuildStepBody({
               <div>
                 <p>
                   {fill(sphereText(SLOT), weaponLink(last(g.recipe).weaponId))}
-                  {(() => {
-                    const c = sphereCost(g);
-                    return (
-                      c && (
-                        <span className="text-muted-foreground text-xs">
-                          {" "}
-                          ·{" "}
-                          {t(
-                            g.count > 1 ? "planner.step.sphereCostAll" : "planner.step.sphereCost",
-                            {
-                              abs: num(c.abs),
-                              gilda: num(c.gilda),
-                            },
-                          )}
-                        </span>
-                      )
-                    );
-                  })()}
+                  <Cost
+                    abs={sphereCost(g)?.abs}
+                    gilda={sphereCost(g)?.gilda}
+                    suffix={t(g.count > 1 ? "planner.step.toMakeAll" : "planner.step.toMake")}
+                  />
                   {g.kind === "sphere" && g.prepared ? (
                     <span className="text-muted-foreground text-xs">
                       {" "}
@@ -383,6 +409,14 @@ export function BuildStepBody({
                     />
                   )}
                 </p>
+                {g.kind === "sphere" && g.itemsHere && (
+                  <p>
+                    <Cost
+                      gilda={itemsGilda(last(g.recipe).synths) * g.count}
+                      suffix={t("planner.step.forItems")}
+                    />
+                  </p>
+                )}
                 {g.kind === "sphere" && g.itemsHere && (
                   <ItemTable
                     className="my-0.5 text-xs"
@@ -678,6 +712,11 @@ function PrepareBody({
                 }),
                 weaponLink(last.weaponId),
               )}
+              <Cost
+                abs={simulateRecipe(g.recipe, { spBonus }).cost.abs * g.count}
+                gilda={simulateRecipe(g.recipe, { spBonus }).cost.gilda * g.count}
+                suffix={t(g.count > 1 ? "planner.step.toMakeAll" : "planner.step.toMake")}
+              />
               <AllyNote
                 weaponIds={g.recipe.stages.filter((st) => st.levelTo > 0).map((st) => st.weaponId)}
               />
