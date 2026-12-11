@@ -150,11 +150,15 @@ takes 5–15 s.
 - **A later start** (`fromChapter`, `start`): no work before it, the start weapon as held, and only
   what the story pays from that chapter on. With no start weapon and no route, the start weapon is
   chosen (`startChains`): the longest chain from each weapon that can be bought or invented by then
-  is planned, bought in that chapter, and the plan with the least ABS kept (then gilda). Measured
-  2026-12-11 on Island King, Supernova, LEGEND and Grade Zero from chapters 4 and 6, maxed stats:
-  the longest chain was the cheapest in four of eight; elsewhere the chosen start saved 1–10% (Supernova
-  from chapter 6 on a Trumpet Gun, Island King from chapter 6 on a Dusack: 7%); 4–14 chains a plan,
-  10–30 s. A start in chapter 8 finishes there, with any coin on
+  is planned and bought in that chapter. Of the plans within 5% of the least ABS
+  (`START_ALLOWANCE`), the one whose start weapon is strongest where it starts is kept: its Attack as
+  bought against what the start chapter's first floor calls for (`startStrength`), then the least
+  ABS. The cheapest start is often far too weak for the chapter (Classic Gun from chapter 6: 6% of
+  that Attack), while the ends of chapters hardly differ, since the schedule holds every start weapon
+  to its goals. Measured 2026-12-11 on ten final weapons from chapters 3 to 7: the start weapon
+  changes in 21 of 50, for 1.1% more ABS in all, its strength 0.46 → 0.57 on average (Grade Zero from
+  chapter 3 on a Smash Wrench, 1.00, for 3.4% more than a Battle Wrench, 0.42; 3%: 0.6% more ABS,
+  0.54; 10%: 2.9%, 0.66). 3–8 chains a plan, 10–30 s. A start in chapter 8 finishes there, with any coin on
   sale.
 
 ### Measured and dropped

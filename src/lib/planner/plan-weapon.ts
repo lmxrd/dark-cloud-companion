@@ -19,6 +19,7 @@ import {
 import { VARIANT_RULES, type Variant } from "./variants";
 import { killChapter } from "./dates";
 import { ABS_PER_FLOOR } from "./story";
+import { firstFloorGoal } from "@/lib/weapons/goals";
 import type { Needs } from "./needs";
 
 const log = logger("planner", "plan");
@@ -191,6 +192,8 @@ export interface ResolvedOptions {
   route: string[];
   /** When the routes are searched: every chain to plan, `route` among them. */
   routes?: string[][];
+  /** A later start choosing its weapon: `routes` are the start weapons' chains (`startChains`). */
+  chooseStart?: true;
   start?: Start;
   fromChapter: number;
   toChapter: number;
@@ -319,6 +322,7 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   return {
     route,
     ...(routes ? { routes } : {}),
+    ...(choose ? { chooseStart: true as const } : {}),
     ...(start ? { start } : {}),
     fromChapter,
     toChapter,
@@ -352,6 +356,50 @@ function better(a: PlanWeaponResult, b: PlanWeaponResult): boolean {
   const [x, y] = [key(a), key(b)];
   const i = x.findIndex((v, n) => v !== y[n]);
   return i >= 0 && x[i] < y[i];
+}
+
+/**
+ * How much more ABS than the cheapest a later start may spend for a stronger start weapon
+ * (`chosenStart`): 5%. Measured on late starts of ten final weapons from chapters 3 to 7
+ * (2026-12-11): the start weapon changes in 21 of 50, for 1.1% more ABS in all, its Attack against
+ * the start chapter's first floor 0.46 → 0.57 on average (3%: 0.6% more ABS, 0.54; 10%: 2.9%, 0.66).
+ * Strength at the ends of chapters hardly differs: the schedule holds it for every start weapon.
+ */
+export const START_ALLOWANCE = 0.05;
+
+/**
+ * How strong a start weapon is where the plan starts: its Attack as bought against the Attack the
+ * first floor of the start chapter calls for (`firstFloorGoal`), at most 1, to two decimals.
+ */
+export function startStrength(weaponId: string, chapter: number): number {
+  const goal = firstFloorGoal(weaponId, chapter);
+  if (goal <= 0) return 1;
+  return Math.round(Math.min(1, getWeapon(weaponId).baseStats.at / goal) * 100) / 100;
+}
+
+/**
+ * The plan a later start keeps of its start weapons' plans: of those finished and valid within
+ * `START_ALLOWANCE` of the least ABS, the one with the strongest start weapon (`startStrength`),
+ * then the better (`better`). The cheapest start weapon is often far too weak for the chapter it
+ * starts in (Classic Gun from chapter 6: 6% of the Attack its first floor calls for).
+ */
+function chosenStart(made: PlanWeaponResult[], fromChapter: number): PlanWeaponResult {
+  let best = made[0];
+  for (const m of made.slice(1)) if (better(m, best)) best = m;
+  if (best.finished === undefined || best.errors.length) return best;
+  const absOf = (r: PlanWeaponResult) => Math.round(r.spent.reduce((n, x) => n + x.abs, 0));
+  const limit = absOf(best) * (1 + START_ALLOWANCE);
+  const strength = (r: PlanWeaponResult) => startStrength(r.options.route[0], fromChapter);
+  let pick = best;
+  for (const m of made)
+    if (
+      m.finished !== undefined &&
+      !m.errors.length &&
+      absOf(m) <= limit &&
+      (strength(m) > strength(pick) || (strength(m) === strength(pick) && better(m, pick)))
+    )
+      pick = m;
+  return pick;
 }
 
 /** Plans `options.target` (see `PlanWeaponOptions`); the same options give the same plan. */
@@ -395,17 +443,19 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
   });
   total = routes.reduce((n, route) => n + runsPerPlan(build(route)), 0);
   let best: PlanWeaponResult | undefined;
+  const made: PlanWeaponResult[] = [];
   for (const route of routes) {
-    const made: PlanWeaponResult = { ...(await buildPlan(build(route))), options: { ...r, route } };
+    const plan: PlanWeaponResult = { ...(await buildPlan(build(route))), options: { ...r, route } };
+    made.push(plan);
     if (routes.length > 1)
       log.info("route {route}: {abs} ABS, {gilda} gilda{state}", {
         route: route.join(" → "),
-        abs: Math.round(made.spent.reduce((n, x) => n + x.abs, 0)),
-        gilda: Math.round(made.spent.reduce((n, x) => n + x.gilda, 0)),
+        abs: Math.round(plan.spent.reduce((n, x) => n + x.abs, 0)),
+        gilda: Math.round(plan.spent.reduce((n, x) => n + x.gilda, 0)),
         state:
-          made.finished === undefined ? ", not finished" : made.errors.length ? ", invalid" : "",
+          plan.finished === undefined ? ", not finished" : plan.errors.length ? ", invalid" : "",
       });
-    if (!best || better(made, best)) best = made;
+    if (!best || better(plan, best)) best = plan;
   }
-  return best!;
+  return r.chooseStart ? chosenStart(made, r.fromChapter) : best!;
 }

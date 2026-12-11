@@ -6,6 +6,7 @@ import {
   PlanOptionsError,
   planWeapon,
   resolveOptions,
+  startStrength,
   VARIANT_RULES,
 } from "./plan-weapon";
 
@@ -78,6 +79,17 @@ describe("planWeapon's options", () => {
     });
   });
 
+  test("a later start keeps the strongest start weapon within the allowance of the least ABS", async () => {
+    // Grade Zero from chapter 5: Poison Wrench meets the chapter's first floor as bought, Smash
+    // Wrench (the cheapest start, about 2.5% less ABS) only half way.
+    expect(startStrength("poison-wrench", 5)).toBe(1);
+    expect(startStrength("smash-wrench", 5)).toBeLessThan(1);
+    const r = await planWeapon({ target: "grade-zero", fromChapter: 5 });
+    expect(r.errors).toEqual([]);
+    expect(r.options.chooseStart).toBe(true);
+    expect(r.options.route[0]).toBe("poison-wrench");
+  }, 300_000);
+
   test("a later start with no weapon chooses it: the longest chain from each weapon to be had", () => {
     const r = resolveOptions({ target: "grade-zero", fromChapter: 6 });
     expect(r.start).toBeUndefined();
@@ -91,6 +103,7 @@ describe("planWeapon's options", () => {
       ).toBe(true);
     }
     expect(r.route).toEqual(r.routes![0]);
+    expect(r.chooseStart).toBe(true);
     // From the beginning, or with a route or a start weapon, the route is the one given or the longest.
     expect(resolveOptions({ target: "grade-zero" }).routes).toBeUndefined();
     expect(

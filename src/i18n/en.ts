@@ -475,7 +475,7 @@ export const en = {
   "planner.startPoint.optimalShort": "optimal start",
   "planner.startPoint.customShort": "custom start",
   "planner.startPoint.optimalHint":
-    "From the beginning, starts from the first weapon of the longest build-up line to the target. From a later chapter, buys the start weapon that makes the cheapest plan: every weapon on a line to the target that can be bought or invented by then is tried.",
+    "From the beginning, starts from the first weapon of the longest build-up line to the target. From a later chapter, buys a start weapon: every weapon on a line to the target that can be bought or invented by then is tried, and of the plans within 5% of the cheapest, the one whose start weapon is strongest for that chapter is kept.",
   "planner.startPoint.custom": "Custom",
   "planner.pickStart": "Choose the start weapon",
   "planner.pickTarget": "Choose the end weapon",
