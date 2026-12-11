@@ -219,8 +219,9 @@ export const en = {
   "fishing.feedNote": "The arrows are what feeding the bait to an aquarium fish does to it.",
   "fishing.breedingIntro":
     "Two fish in the Breeding Tank can produce these (a pair can give several).",
-  "fishing.rod": "Fishing rod",
-  "fishing.rodStart": "starts at {n}",
+  "fishing.rod": "Fishing rods",
+  "fishing.rodStart": "starts at {bait} (Bait Rod), {lure} (Lure Rod)",
+  "fishing.rodMax": "up to {n}",
   "fishing.fpPerPoint": "{n} FP per point",
   "fishing.every": "every {n} days, for {hours} hours",
   "fishing.contest.catch": "Weigh-in",
