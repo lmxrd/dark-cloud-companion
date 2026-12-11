@@ -2,13 +2,15 @@
 // the current version is read: data from anything else counts as unreadable (see `loadState`).
 import * as z from "zod/mini";
 import { buildStartShape, guide, MAIN_GUIDE_ID, orDuBeside } from "../guide/types";
-import { abilityId, stats } from "@/lib/weapons/schemas";
+import { abilityId, stat, stats } from "@/lib/weapons/schemas";
+import { itemSet } from "@/lib/planner/inputs/item-sets";
+import { variant } from "@/lib/planner/variants";
 import { renamedTicks } from "@/lib/gamedata/checklist/ticks";
 
 export const STORAGE_KEY = "dcc:state";
 export const STATE_VERSION = 3;
 
-const dashboardView = z.enum(["chapter", "overview", "byGuide"]);
+export const dashboardView = z.enum(["chapter", "overview", "byGuide"]);
 export type DashboardView = z.infer<typeof dashboardView>;
 
 const viewSettings = z.object({
@@ -30,9 +32,9 @@ const plannerInputsShape = z.object({
   budget: z.optional(z.string()),
   abilities: z.array(abilityId),
   /** Which sets of bought items the planner may use (see ItemSet; missing: the variant's own). */
-  itemSets: z.optional(z.array(z.enum(["everyday", "crystals", "gems", "all"]))),
+  itemSets: z.optional(z.array(itemSet)),
   /** The kind of plan: following the story (missing) or Gilda max. */
-  variant: z.optional(z.enum(["balanced", "gilda-max"])),
+  variant: z.optional(variant),
   /** No longer asked (the old planner's search time, story switch, ability source, level): kept so saved data reads. */
   solveTime: z.optional(z.enum(["quick", "thorough", "best", "excellent"])),
   /** No longer asked (the old planner's switch between the story and a free build): kept so saved data reads. */
@@ -64,7 +66,7 @@ const plannerInputs = z.union([
   z.pipe(
     z.extend(plannerInputsShape, {
       endStats: z.omit(stats, { du: true }),
-      endDu: z.optional(z.int().check(z.minimum(0))),
+      endDu: z.optional(stat),
     }),
     z.transform(({ endDu, endStats, ...rest }): PlannerInputs => ({
       ...rest,
@@ -89,7 +91,7 @@ const badgeProgress = z.object({
   level: z.int().check(z.minimum(1), z.maximum(99)),
   forms: z.array(z.string()),
 });
-export type BadgeProgressInputs = z.infer<typeof badgeProgress>;
+export type BadgeProgress = z.infer<typeof badgeProgress>;
 
 /** One thing the player wants to make; the shopping list is derived from these (see `src/lib/shopping/list.ts`). */
 const shoppingGoal = z.discriminatedUnion("kind", [
@@ -162,7 +164,7 @@ export const profile = z.object({
           (r) =>
             Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)) as Record<
               string,
-              BadgeProgressInputs
+              BadgeProgress
             >,
         ),
       ),

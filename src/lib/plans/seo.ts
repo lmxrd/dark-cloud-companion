@@ -4,13 +4,14 @@ import { chapterById } from "@/lib/gamedata/checklist/data";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import { buildTarget, planVariant } from "./builtin";
 import type { Guide } from "../guide/types";
+import type { Weapon } from "@/lib/weapons/schemas";
 import { derivedFor } from "../guide/view/use-derived";
 
 export interface PlanSummary {
   /** The weapon the plan ends in. */
   weapon: string;
   /** Max's or Monica's. */
-  character: "max" | "monica";
+  character: Weapon["character"];
   /** The weapon it starts from. */
   start: string;
   /** The weapons on the way, the start and the end included. */

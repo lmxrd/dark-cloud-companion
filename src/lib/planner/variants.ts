@@ -2,11 +2,13 @@
 // (`planWeapon`). A target and a variant are enough for a solid plan; every other option of
 // `PlanWeaponOptions` overrides the variant's default. (A plan written by hand, as JungleJim's, has
 // a variant of its own in the app, but no rules: the planner never makes it.)
+import * as z from "zod/mini";
 import type { AbilityId } from "@/lib/weapons/schemas";
 import type { ItemSet } from "./inputs/candidates";
 
-export const VARIANTS = ["balanced", "gilda-max"] as const;
-export type Variant = (typeof VARIANTS)[number];
+export const variant = z.enum(["balanced", "gilda-max"]);
+export type Variant = z.infer<typeof variant>;
+export const VARIANTS: readonly Variant[] = variant.options;
 
 /**
  * How each step's small solve is set up (`BuildOptions`): one way per variant, no runs of several

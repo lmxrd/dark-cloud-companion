@@ -20,7 +20,7 @@ import {
   type ExportFile,
   type PlannerInputs,
   type RidepodBuildInputs,
-  type BadgeProgressInputs,
+  type BadgeProgress,
   type Profile,
   type Shopping,
   type ViewSettings,
@@ -256,7 +256,7 @@ export function setRidepodBuild(base: RidepodBuildInputs, patch: Partial<Ridepod
  */
 export function setBadgeProgress(
   classId: string,
-  progress: BadgeProgressInputs,
+  progress: BadgeProgress,
   ticks: Record<string, boolean> = {},
 ) {
   updateProfile((p) => {

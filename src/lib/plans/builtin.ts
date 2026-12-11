@@ -6,6 +6,7 @@
 import plansJson from "@/data/plans.json";
 import * as z from "zod/mini";
 import { hasMessage, type Translate } from "@/i18n";
+import { VARIANTS } from "@/lib/planner/variants";
 import { mainWalkthrough } from "../guide/main";
 import { guide, MAIN_GUIDE_ID, type Guide } from "../guide/types";
 
@@ -22,11 +23,10 @@ export const weaponGuides: Guide[] = plans.guides;
  * other); nothing for a guide that is not a built-in plan, or a plan file without one.
  */
 export const planVariant = (id: string): string | undefined => plans.variants[id];
-/** The variants listed first, in this order; any others follow by name. */
-const FIRST_VARIANTS = ["balanced", "gilda-max"];
+/** The planner's variants are listed first, in its order; any others follow by name. */
 const variantRank = (v: string) => {
-  const i = FIRST_VARIANTS.indexOf(v);
-  return i < 0 ? FIRST_VARIANTS.length : i;
+  const i = (VARIANTS as readonly string[]).indexOf(v);
+  return i < 0 ? VARIANTS.length : i;
 };
 /** Sorts variants: Balanced, Gilda max, then the others by name. */
 export const byVariant = (a: string, b: string) =>

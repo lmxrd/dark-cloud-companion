@@ -1,14 +1,9 @@
 // Unified guide model (D15). A guide is an ordered list of steps; a step may be pinned to a chapter/section,
 // carries a checklist of entries, and may be one stage of a weapon build.
 import * as z from "zod/mini";
-import { abilityId, STAT_KEYS, type StatKey } from "@/lib/weapons/schemas";
+import { abilityId, stat, stats } from "@/lib/weapons/schemas";
 import type { Recipe, Stage } from "@/lib/planner/types";
 import { TITLE_MAX } from "./ids";
-
-const stat = z.int().check(z.minimum(0), z.maximum(999));
-const stats = z.object(
-  Object.fromEntries(STAT_KEYS.map((k) => [k, stat])) as Record<StatKey, typeof stat>,
-);
 
 /** Free-text checklist line; ticked per guide. */
 const textEntry = z.object({

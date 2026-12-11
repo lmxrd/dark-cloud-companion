@@ -1,14 +1,9 @@
 import { DAMAGE_STAT_KEYS } from "@/lib/weapons/stat-keys";
 import { synthSources, type SynthSource } from "./sources";
 
-/**
- * The sets of bought items a plan may synth (`docs/planning.md`, "Items"). Story plans use the
- * everyday items; Gilda max every item sold (`all`: of them the best sold by each chapter, the
- * crystals and gems once they are; no clothing, which doesn't stack); the planner page lets the
- * player tick any.
- */
-export type ItemSet = "everyday" | "crystals" | "gems" | "all";
-export const ITEM_SETS: readonly ItemSet[] = ["everyday", "crystals", "gems", "all"];
+import type { ItemSet } from "./item-sets";
+
+export { ITEM_SETS, type ItemSet } from "./item-sets";
 
 /**
  * One +2 item per stat, sold at Conda's Goods (in the dungeons) or in Palm Brinks, and of its twins

@@ -9,7 +9,7 @@ import type { StepFilters } from "@/components/guide/StepCard";
 import { useTranslations } from "@/i18n";
 import { chapterById } from "@/lib/gamedata/checklist/data";
 import { firstIncompleteChapter } from "@/lib/guide/view/dashboard";
-import type { DashboardView } from "@/lib/state/profiles";
+import { dashboardView, type DashboardView } from "@/lib/state/profiles";
 import { stripBase, withBase } from "@/lib/app/base";
 import { navigate, usePageTitle, usePathname, useQueryText } from "@/lib/app/url";
 import { pageTitle } from "@/lib/app/page-title";
@@ -20,7 +20,7 @@ import { ChapterView, FilterBar } from "./ChapterView";
 import { OverviewView } from "./OverviewView";
 import { useActiveGuides } from "./useActiveGuides";
 
-const views: DashboardView[] = ["chapter", "overview", "byGuide"];
+const views = dashboardView.options;
 
 const isChapter = (id: string) => chapterById.has(id);
 

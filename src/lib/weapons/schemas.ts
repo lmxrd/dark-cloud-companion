@@ -9,9 +9,10 @@ import { STAT_KEYS, type StatKey } from "./stat-keys";
 
 export { DAMAGE_STAT_KEYS, STAT_KEYS, type DamageStatKey, type StatKey } from "./stat-keys";
 
-const statValue = z.int().check(z.minimum(0));
+/** A stat's value: a whole number from 0 to 999. */
+export const stat = z.int().check(z.minimum(0), z.maximum(999));
 export const stats = z.object(
-  Object.fromEntries(STAT_KEYS.map((k) => [k, statValue])) as Record<StatKey, typeof statValue>,
+  Object.fromEntries(STAT_KEYS.map((k) => [k, stat])) as Record<StatKey, typeof stat>,
 );
 export type Stats = z.infer<typeof stats>;
 

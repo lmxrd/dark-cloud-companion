@@ -4,6 +4,7 @@
 // level. Every evolution gives a Monster Drop, the last one gemstones too (`levelRewards`).
 import { collectables, type MonsterForm } from "@/lib/gamedata";
 import { monsters } from "@/lib/gamedata/monsters";
+import type { BadgeProgress } from "@/lib/state/profiles";
 
 export const MAX_MONSTER_LEVEL = 99;
 
@@ -25,12 +26,6 @@ const evolvedInto = new Set(monsters.forms.flatMap((f) => f.evolvesInto.map((e) 
 /** The form a class's badge starts as. */
 export const firstForm = (classId: string): MonsterForm | undefined =>
   monsters.forms.find((f) => f.classId === classId && !evolvedInto.has(f.id));
-
-/** A badge's progress: its level and the forms it has evolved into, in order. */
-export interface BadgeProgress {
-  level: number;
-  forms: string[];
-}
 
 /** The forms a badge has been, first form first, keeping only evolutions the data allows. */
 export function badgePath(classId: string, forms: readonly string[]): MonsterForm[] {
