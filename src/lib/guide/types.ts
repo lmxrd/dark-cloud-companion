@@ -2,7 +2,7 @@
 // carries a checklist of entries, and may be one stage of a weapon build.
 import * as z from "zod/mini";
 import { abilityId, stat, stats } from "@/lib/weapons/schemas";
-import type { Recipe, Stage } from "@/lib/planner/types";
+import { acquire, recipe, stage } from "@/lib/planner/types";
 import { TITLE_MAX } from "./ids";
 
 /** Free-text checklist line; ticked per guide. */
@@ -29,16 +29,6 @@ const sectionEntry = z.object({
 
 export const entry = z.discriminatedUnion("kind", [textEntry, itemEntry, sectionEntry]);
 export type Entry = z.infer<typeof entry>;
-
-/** One stage of a weapon build (planner `Stage`); stats and costs are derived, never stored. */
-const stage = z.custom<Stage>(
-  (v) =>
-    typeof v === "object" &&
-    v !== null &&
-    typeof (v as Stage).weaponId === "string" &&
-    typeof (v as Stage).levelTo === "number" &&
-    Array.isArray((v as Stage).synths),
-);
 
 /**
  * A sub-step of a step: text and a checklist only (never weapon work, which stays one step per
@@ -71,7 +61,10 @@ export const step = z.object({
   entries: z.array(entry).check(z.maxLength(300)),
   /** Sub-steps, after the step's own checklist (optional; guides from before them have none). */
   substeps: z.optional(z.array(substep).check(z.maxLength(100))),
-  /** Present when this step is a stage of the guide's weapon build (work on one weapon). */
+  /**
+   * Present when this step is a stage of the guide's weapon build (work on one weapon); its stats
+   * and costs are derived, never stored.
+   */
   build: z.optional(stage),
   /**
    * Present when this step builds the weapon up into another one. Without such a step, two build
@@ -85,15 +78,7 @@ export const step = z.object({
   prepare: z.optional(
     z.object({
       weaponId: z.string(),
-      recipes: z.array(
-        z.custom<Recipe>(
-          (v) =>
-            typeof v === "object" &&
-            v !== null &&
-            "acquire" in v &&
-            Array.isArray((v as Recipe).stages),
-        ),
-      ),
+      recipes: z.array(recipe),
     }),
   ),
 });
@@ -111,11 +96,7 @@ export const buildStartShape = z.object({
   /** Extra SP per level from the matching support character. */
   spBonus: z.int().check(z.minimum(0), z.maximum(1)),
   /** How the start weapon is obtained (for the first line of a generated guide). */
-  acquire: z.optional(
-    z.custom<import("@/lib/planner/types").Acquire>(
-      (v) => typeof v === "object" && v !== null && "kind" in v,
-    ),
-  ),
+  acquire: z.optional(acquire),
 });
 export type BuildStart = z.infer<typeof buildStartShape>;
 

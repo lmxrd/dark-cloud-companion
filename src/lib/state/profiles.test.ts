@@ -204,6 +204,53 @@ describe("loadState", () => {
     expect(r.state.activeProfile).toBe(ok.id);
   });
 
+  test("a weapon build is read whole: its side weapons' stages are checked too", () => {
+    const s = valid();
+    const p = Object.values(s.profiles)[0];
+    const stage = { weaponId: "battle-wrench", levelTo: 3, synths: [] };
+    const withSphere = (inner: object) => ({
+      ...p,
+      guides: [
+        {
+          id: "mine",
+          title: "Mine",
+          kind: "custom",
+          steps: [
+            {
+              id: "s1",
+              title: "",
+              notes: "",
+              entries: [],
+              build: {
+                ...stage,
+                synths: [
+                  { kind: "item", name: "Gunpowder", count: 2 },
+                  { kind: "sphere", recipe: { acquire: { kind: "have" }, stages: [inner] } },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    });
+    // A whole one round-trips as it is.
+    const good = { ...s, profiles: { [p.id]: withSphere(stage) } };
+    expect(loadState(JSON.stringify(good))).toEqual({ state: good });
+    // One whose side weapon has a stage without its synths costs its profile, not the others.
+    const other = createProfile("Other");
+    const r = loadState(
+      JSON.stringify({
+        ...s,
+        profiles: {
+          [p.id]: withSphere({ weaponId: "battle-wrench", levelTo: 3 }),
+          [other.id]: other,
+        },
+      }),
+    );
+    expect(r.problem).toBe("partial");
+    expect(Object.keys(r.state.profiles)).toEqual([other.id]);
+  });
+
   test("remembered planner inputs that don't parse are dropped, the profile is kept", () => {
     const s = valid();
     const p = Object.values(s.profiles)[0];
