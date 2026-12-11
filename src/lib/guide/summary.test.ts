@@ -5,7 +5,7 @@ import { buildTarget, planVariant, weaponGuides } from "./builtin";
 import { deriveBuild } from "./derive";
 import { combinedUse, planBuildUps, planUse, type Use } from "./summary";
 import { combinePlans } from "./combined";
-import { itemGroup } from "@/lib/planner/candidates";
+import { inItemSets, itemGroup } from "@/lib/planner/candidates";
 
 describe("planUse", () => {
   it.each(weaponGuides.map((g) => [g.id, g] as const))("adds up %s", (_, guide) => {
@@ -68,12 +68,16 @@ describe("itemGroup", () => {
 
   // The planner's plans (a plan written by hand from a guide uses what the guide uses).
   it("knows every item the planners' built-in plans synth", () => {
-    // Sticky Clay, for durability alone, is the one item of no set ("other").
-    const solved = ["balanced", "gilda-max"];
-    for (const g of weaponGuides.filter((g) => solved.includes(planVariant(g.id) ?? "")))
+    // Balanced plans' items are in a set of their own; Gilda max takes every item sold (`all`),
+    // of which the ones in no smaller set are "other". Sticky Clay, for durability alone, is
+    // "other" in any plan.
+    for (const g of weaponGuides.filter((g) => planVariant(g.id) === "balanced"))
       for (const s of g.steps)
         for (const name of stepItems(s).keys())
           if (name !== "Sticky Clay") expect(itemGroup(name), name).not.toBe("other");
+    for (const g of weaponGuides.filter((g) => planVariant(g.id) === "gilda-max"))
+      for (const s of g.steps)
+        for (const name of stepItems(s).keys()) expect(inItemSets(name, ["all"]), name).toBe(true);
   });
 });
 

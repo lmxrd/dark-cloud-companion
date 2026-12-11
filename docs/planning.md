@@ -30,10 +30,22 @@ hand, as JungleJim's, has a variant of its own in the app but no rules: the plan
   the story has paid by then, gilda included, and the target is finished by the end chapter (7 for
   the built-in plans, `toChapter`). Bought everyday items only (one +2 item per stat, Power Crystal
   for Attack).
-- **Gilda max** (`variant: "gilda-max"`): the least ABS when money is no object. All in chapter 8,
-  where the coins and the gems are sold: gilda free (it only breaks ties), the ABS ground from the
-  start, crystals and gems. Every build-up chain to the target is planned and the one with the
-  least ABS kept (`searchRoutes`, `allChains`).
+- **Gilda max** (`variant: "gilda-max"`): the least ABS when money is no object, then the least
+  effort; gilda free (it only breaks ties, `gildaFree`, `leastAbs`). Every item sold that adds
+  stats (`all`: of them the best each chapter's shops sell, no clothing, which doesn't stack).
+  Every build-up chain to the target is planned and the best kept (`searchRoutes`, `allChains`).
+  By default in chapter 8, where the coins and the gems are sold, the ABS ground from the start
+  (`grind`). Over several chapters (`fromChapter`, `toChapter`) each chapter spends what the story
+  pays and ends with a weapon strong enough for the next chapter's first floor (the schedule), as
+  in a Balanced plan, without the floor. Its step solve is its own (`GILDA_MAX_SOLVE`: SP on the
+  last weapon not charged for, the abilities placed before a build-up), measured on its eleven
+  plans: 103,923 ABS against 138,439 with Balanced's setup. Measured against these defaults
+  (2026-12-11): no level cap 1% more ABS, no ally 9% more, no abilities 3% less. In chapter 8
+  every item sold gives the same plans as crystals and gems; it matters for a plan that starts
+  earlier. Over several chapters a Gilda max plan can still cost more ABS than the Balanced plan
+  (Legend, chapters 2 to 7: 48,744 with the floor against 47,616): with gilda free it pays in
+  gilda early where Balanced levels and banks SP, and needs more levels later; the builder works a
+  chapter at a time, so it doesn't see that.
 
 ## How a plan is made
 
@@ -205,8 +217,10 @@ buffer) and no chapter the player has left; no other step moves.
 ## Items
 
 The planner only uses items that can be bought (`itemAvailability` in `sources.ts`). The item sets
-(`candidates.ts`): `everyday` (Balanced), `crystals` and `gems` (Gilda max; gems are sold from
-chapter 8 only, so a story plan uses them only there). The planner page lets a player tick any.
+(`candidates.ts`): `everyday` (Balanced), `crystals`, `gems` (sold from chapter 8 only, so a story
+plan uses them only there) and `all` (Gilda max's: every item sold that adds stats but clothing,
+of them only those no other item sold as early beats in every stat and price). The planner page
+lets a player tick any.
 
 ## Built-in plans
 

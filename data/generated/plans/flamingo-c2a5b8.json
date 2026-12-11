@@ -4,17 +4,17 @@
   "guide": {
     "id": "flamingo-c2a5b8",
     "title": "Flamingo — Gilda max",
-    "description": "Gilda max · maxed stats · from Swan · done after Mr. Big Shot Shadow (chapter 8) · 4,448 ABS · 399,560 gilda",
+    "description": "Gilda max · maxed stats · from Turkey · done after Mr. Big Shot Shadow (chapter 8) · 3,968 ABS · 467,910 gilda",
     "kind": "builtin",
     "build": {
-      "weaponId": "swan",
+      "weaponId": "turkey",
       "level": 0,
       "abs": 0,
       "stats": {
-        "at": 24,
+        "at": 25,
         "du": 0,
-        "fl": 0,
-        "ch": 10,
+        "fl": 10,
+        "ch": 0,
         "li": 0,
         "cy": 10,
         "sm": 0,
@@ -23,31 +23,64 @@
         "sc": 0
       },
       "sp": 1,
-      "abilities": [
-        "fragile"
-      ],
+      "abilities": [],
       "spBonus": 1,
       "acquire": {
         "kind": "invent",
-        "chapter": 2,
-        "gilda": 240
+        "chapter": 4,
+        "gilda": 90
       }
     },
     "steps": [
       {
-        "id": "swan+6",
-        "title": "Swan",
-        "notes": "Farm about 211,684 gilda more than the story pays by this point.",
+        "id": "turkey+6",
+        "title": "Turkey",
+        "notes": "Farm about 246,534 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "swan",
+          "weaponId": "turkey",
           "levelTo": 6,
           "synths": [
             {
               "kind": "item",
               "name": "Experience Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Wealth Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Absorption Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Dark Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Indestructible Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Poison Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Bandit Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Time Coin",
               "count": 1
             },
             {
@@ -113,7 +146,7 @@
       },
       {
         "id": "to-flamingo",
-        "title": "Swan → Flamingo",
+        "title": "Turkey → Flamingo",
         "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
@@ -123,95 +156,25 @@
         }
       },
       {
-        "id": "flamingo+6",
+        "id": "flamingo+5",
         "title": "Flamingo",
-        "notes": "Farm about 116,920 gilda more than the story pays by this point.",
+        "notes": "Farm about 150,420 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "flamingo",
-          "levelTo": 6,
+          "levelTo": 5,
           "synths": [
             {
               "kind": "item",
-              "name": "Emerald",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Opal",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Pearl",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Peridot",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Ruby",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Topaz",
-              "count": 2
-            },
-            {
-              "kind": "item",
-              "name": "Turquoise",
-              "count": 1
+              "name": "Diamond",
+              "count": 5
             },
             {
               "kind": "item",
               "name": "Sticky Clay",
               "count": 21
-            },
-            {
-              "kind": "item",
-              "name": "Wealth Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Absorption Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Dark Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Indestructible Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Indestructible Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Poison Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Bandit Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Time Coin",
-              "count": 1
             }
           ]
         }

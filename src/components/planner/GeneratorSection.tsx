@@ -15,6 +15,7 @@ import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/graph"
 import { Checkbox } from "@/components/ui/checkbox";
 import { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
 import { earliestFinish, type PlanWeaponOptions, type Variant } from "@/lib/planner/plan-weapon";
+import { VARIANT_RULES } from "@/lib/planner/variants";
 import { getWeapon, weaponById, weaponData } from "@/lib/planner/sources";
 import type { PlanProgress, WeaponPlan } from "@/lib/planner/worker";
 import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
@@ -54,9 +55,8 @@ const isZero = (s: Stats) => STAT_KEYS.every((k) => s[k] === 0);
  * The chapter a plan for a target finishes by, by default: chapter 7, as the built-in plans, or the
  * first the target can be finished by when that is later.
  */
-/** The item sets a kind of plan uses unless others are ticked (as the built-in plans). */
-const defaultItems = (v: Variant): ItemSet[] =>
-  v === "gilda-max" ? ["crystals", "gems"] : ["everyday"];
+/** The item sets a kind of plan uses unless others are ticked: its variant's own. */
+const defaultItems = (v: Variant): ItemSet[] => [...VARIANT_RULES[v].items];
 const sameSets = (a: readonly ItemSet[], b: readonly ItemSet[]) =>
   a.length === b.length && a.every((x) => b.includes(x));
 
@@ -113,9 +113,12 @@ export function GeneratorSection() {
   const [itemSets, setItemSets] = useState<ItemSet[]>(
     saved0?.itemSets?.length ? saved0.itemSets : defaultItems(saved0?.variant ?? "balanced"),
   );
+  // Each variant's own items and chapters (Gilda max in chapter 8; the player may set others).
   const chooseVariant = (v: Variant) => {
     setVariant(v);
     setItemSets(defaultItems(v));
+    setFromChapter(v === "gilda-max" ? VARIANT_RULES[v].fromChapter : 1);
+    setMaxChapter(v === "gilda-max" ? VARIANT_RULES[v].toChapter : defaultChapter(targetId));
   };
   const toggleSet = (set: ItemSet, on: boolean) =>
     setItemSets((cur) => {
@@ -211,7 +214,7 @@ export function GeneratorSection() {
     setTargetId(id);
     setEndStats({ ...getWeapon(id).maxStats });
     if (!ancestorsOf(id).has(start.weaponId)) setStart(freshState(getWeapon(defaultStart(id))));
-    setMaxChapter(defaultChapter(id));
+    setMaxChapter(gildaMax ? Math.max(maxChapter, earliestFinish(id)) : defaultChapter(id));
     setResult(null);
   };
 
@@ -235,13 +238,11 @@ export function GeneratorSection() {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** When the plan is: a story plan's chapters (a Gilda max plan is in chapter 8). */
-  const chapterParts = gildaMax
-    ? []
-    : [
-        ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
-        t("planner.finishByShort", { n: chapter }),
-      ];
+  /** When the plan is: its chapters. */
+  const chapterParts = [
+    ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
+    t("planner.finishByShort", { n: chapter }),
+  ];
   const goalLabel = STAT_KEYS.every((k) => endStats[k] >= target.maxStats[k])
     ? t("planner.goal.max")
     : isZero(endStats)
@@ -276,7 +277,9 @@ export function GeneratorSection() {
       spBonus,
       // The variant's rules, as the built-in plans: Gilda max in chapter 8, every route tried;
       // Balanced following the story.
-      ...(gildaMax ? { variant } : { fromChapter: Math.max(2, startIn), toChapter: chapter }),
+      ...(gildaMax ? { variant } : {}),
+      fromChapter: Math.max(2, startIn),
+      toChapter: chapter,
     };
     const kind = t(gildaMax ? "planner.mode.gildaMax" : "planner.mode.story");
     try {
@@ -432,30 +435,28 @@ export function GeneratorSection() {
                 {t(gildaMax ? "planner.mode.gildaMaxHint" : "planner.mode.storyHint")}
               </span>
             </div>
-            {!gildaMax && (
-              <div className="flex flex-col gap-1.5">
-                <div className="grid grid-cols-2 gap-3">
-                  <Label className="flex flex-col items-start gap-1">
-                    {t("planner.fromChapter")}
-                    <select
-                      className={selectClass}
-                      value={startIn}
-                      onChange={(e) => setFromChapter(Number(e.target.value))}
-                    >
-                      {CHAPTERS.filter((n) => n <= chapter).map((n) => (
-                        <option key={n} value={n}>
-                          {n === 1
-                            ? t("planner.fromChapter.start")
-                            : t("planner.chapterOption", { n })}
-                        </option>
-                      ))}
-                    </select>
-                  </Label>
-                  {chapterSelect(t("planner.finishBy"))}
-                </div>
-                <span className="text-muted-foreground text-xs">{t("planner.chaptersHint")}</span>
+            <div className="flex flex-col gap-1.5">
+              <div className="grid grid-cols-2 gap-3">
+                <Label className="flex flex-col items-start gap-1">
+                  {t("planner.fromChapter")}
+                  <select
+                    className={selectClass}
+                    value={startIn}
+                    onChange={(e) => setFromChapter(Number(e.target.value))}
+                  >
+                    {CHAPTERS.filter((n) => n <= chapter).map((n) => (
+                      <option key={n} value={n}>
+                        {n === 1
+                          ? t("planner.fromChapter.start")
+                          : t("planner.chapterOption", { n })}
+                      </option>
+                    ))}
+                  </select>
+                </Label>
+                {chapterSelect(t("planner.finishBy"))}
               </div>
-            )}
+              <span className="text-muted-foreground text-xs">{t("planner.chaptersHint")}</span>
+            </div>
             <fieldset className="flex w-full flex-col gap-2">
               <legend className="mb-1 text-sm font-medium">{t("planner.items")}</legend>
               {ITEM_SETS.map((set) => (

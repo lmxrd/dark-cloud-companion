@@ -37,7 +37,7 @@ describe("planWeapon's options", () => {
       fromChapter: 8,
       toChapter: 8,
       floor: 0,
-      items: ["crystals", "gems"],
+      items: ["all"],
     });
     expect(g.routes!.length).toBeGreaterThan(1);
     const o = resolveOptions({
@@ -109,7 +109,6 @@ describe("planWeapon's options", () => {
     [{ target: "grade-zro" }, /did you mean grade-zero/],
     [{ target: "grade-zero", fromChapter: 5, toChapter: 4 }, /toChapter/],
     [{ target: "grade-zero", endStats: { at: 9999 } }, /over grade-zero's maximum/],
-    [{ target: "grade-zero", variant: "gilda-max" as const, toChapter: 7 }, /chapter 8 alone/],
     [
       { target: "grade-zero", variant: "gilda-max" as const, route: GZ, searchRoutes: true },
       /give no route/,
@@ -137,9 +136,9 @@ describe("planWeapon", () => {
     expect(b.spent).toEqual(a.spent);
   }, 120_000);
 
-  test("a Gilda max plan is in chapter 8, with crystals and gems, every route searched", () => {
+  test("a Gilda max plan is in chapter 8 by default, with every item sold, every route searched", () => {
     const r = resolveOptions({ target: "grade-zero", variant: "gilda-max" });
-    expect([r.fromChapter, r.toChapter, r.items]).toEqual([8, 8, ["crystals", "gems"]]);
+    expect([r.fromChapter, r.toChapter, r.items]).toEqual([8, 8, ["all"]]);
     expect(r.start).toBeUndefined();
     expect(r.routes!.length).toBeGreaterThan(1);
     expect(r.routes).toContainEqual(r.route);
@@ -159,6 +158,41 @@ describe("planWeapon", () => {
       if (one.finished !== undefined && !one.errors.length)
         expect(abs(r)).toBeLessThanOrEqual(abs(one));
     }
+  }, 120_000);
+
+  test("plans Gilda max over several chapters by the story's rules, gilda free", async () => {
+    const r = await planWeapon({
+      target: "flamingo",
+      variant: "gilda-max",
+      route: ["turkey", "flamingo"],
+      fromChapter: 2,
+      toChapter: 5,
+    });
+    expect(r.errors).toEqual([]);
+    expect(r.finished).toBeLessThanOrEqual(5);
+    // The schedule's Attack goal over several chapters; no grinding from the start.
+    expect(r.schedule).toBe(true);
+    expect(r.steps.some((s) => s.chapter < 5)).toBe(true);
+    const one = await planWeapon({ target: "flamingo", variant: "gilda-max" });
+    expect(one.schedule).toBeUndefined();
+  }, 120_000);
+
+  test("brings durability with items once the stats are met, not with levels alone", async () => {
+    // Low stats and durability maxed: the solve used to stop once the stats were met and level
+    // the rest (Grade Zero +41, 297,344 ABS).
+    const r = await planWeapon({
+      target: "grade-zero",
+      variant: "gilda-max",
+      route: ["poison-wrench", "sigma-breaker", "grade-zero"],
+      abilities: [],
+      endStats: { at: 150, du: 99, fl: 100, ch: 0, li: 150, cy: 0, sm: 0, ex: 0, be: 150, sc: 100 },
+    });
+    expect(r.errors).toEqual([]);
+    expect(r.state.stats.du).toBe(99);
+    expect(r.spent.reduce((n, x) => n + x.abs, 0)).toBeLessThan(20_000);
+    expect(r.steps.at(-1)!.synths.some((u) => u.kind === "item" && u.name === "Sticky Clay")).toBe(
+      true,
+    );
   }, 120_000);
 
   test("plans Flamingo by the same rules as any weapon", async () => {

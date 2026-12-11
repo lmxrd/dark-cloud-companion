@@ -34,7 +34,7 @@ import {
   synthSourceByName,
 } from "@/lib/planner/sources";
 import type { ItemSet } from "@/lib/planner/candidates";
-import { storyTotals } from "@/lib/planner/story";
+import { ABS_PER_FLOOR, storyTotals } from "@/lib/planner/story";
 import { solveLp, toLp, type LpModel, type LpRow, type LpSolution } from "@/lib/planner/highs";
 import { logger } from "@/lib/log";
 import {
@@ -256,6 +256,11 @@ export interface BuildOptions {
    * a plan in chapter 8 alone (Gilda max), where the story pays next to nothing.
    */
   grind?: boolean;
+  /**
+   * Of the plans made, keep the least ABS, then the least effort (Gilda max), not the least ABS
+   * less the early bonus (`planScore`).
+   */
+  leastAbs?: boolean;
   /** The most work a step's solve may do (default `SOLVE_LIMIT`). */
   solveLimit?: SolveLimit;
   /** Called after each pass of the builder (`runsPerPlan` in all for a plan). */
@@ -976,7 +981,8 @@ async function buildWith(
             .map((a) => ({ a, picks: abilityPicks(a) }))
             .filter((d) => d.picks.length)
         : [];
-      if (statSum(target) <= 0 && !dueNow.length) return false;
+      // (On the last weapon durability short of the goal is work too: items and spheres bring it.)
+      if (statSum(target) <= 0 && !dueNow.length && !(at === last && duShort() > 0)) return false;
       const w = weapon();
       // Levels: the ABS, SP and Attack of each level the weapon could reach in this step.
       const levels: { level: number; abs: number; sp: number; at: number }[] = [
@@ -1317,7 +1323,7 @@ export async function buildPlan(given: BuildOptions): Promise<BuildResult & { ne
     target: opts.route.at(-1),
     levelling,
     finished: r.finished,
-    score: planScore(r, opts.wanted),
+    score: planScore(r, opts),
   });
   log.debug("step models: {distinct} solved, {hits} met again", {
     distinct: solved.size,
@@ -1355,7 +1361,7 @@ async function buildOne(opts: BuildOptions): Promise<BuildResult & { needs: Need
   for (const more of SHARE_STEPS) {
     if (hi + more > 100) break;
     const r = await buildWith(needs, cat, opts, (top * (hi + more)) / 100);
-    if (ok(r) && planScore(r, opts.wanted) < planScore(best, opts.wanted)) best = r;
+    if (ok(r) && planScore(r, opts) < planScore(best, opts)) best = r;
   }
   return { ...best, needs };
 }
@@ -1363,10 +1369,17 @@ async function buildOne(opts: BuildOptions): Promise<BuildResult & { needs: Need
 /**
  * What a plan costs, less a bonus for being strong early (2026-12-09, asked for as a bonus, not a
  * penalty): `EARLY_POINT` ABS for each stat point held at the end of chapters 2 to 6, and
- * `EARLY_ABILITY` ABS for each chapter a wanted ability arrives before the last.
+ * `EARLY_ABILITY` ABS for each chapter a wanted ability arrives before the last. With `leastAbs`
+ * the ABS alone, the effort (each chapter's ABS in floors' worth of it) breaking ties.
  */
-function planScore(r: BuildResult, wanted: readonly AbilityId[]): number {
+function planScore(
+  r: BuildResult,
+  opts: { wanted: readonly AbilityId[]; leastAbs?: boolean },
+): number {
+  const wanted = opts.wanted;
   const abs = r.spent.reduce((n, x) => n + x.abs, 0);
+  if (opts.leastAbs)
+    return abs + 1e-3 * r.spent.reduce((n, x, c) => n + x.abs / (ABS_PER_FLOOR[c] || 1), 0);
   let bonus = 0;
   for (const e of r.ends) if (e.chapter <= 6) bonus += EARLY_POINT * statSum(e.state.stats);
   const last = r.ends.at(-1)?.chapter ?? 7;

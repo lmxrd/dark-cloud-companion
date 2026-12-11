@@ -4,44 +4,45 @@
   "guide": {
     "id": "last-resort-db69ad",
     "title": "Last Resort — Gilda max",
-    "description": "Gilda max · maxed stats · from Sexy Panther · done after Mr. Big Shot Shadow (chapter 8) · 11,961 ABS · 822,600 gilda",
+    "description": "Gilda max · maxed stats · from Dryer Gun · done after Mr. Big Shot Shadow (chapter 8) · 9,457 ABS · 1,448,560 gilda",
     "kind": "builtin",
     "build": {
-      "weaponId": "sexy-panther",
+      "weaponId": "dryer-gun",
       "level": 0,
       "abs": 0,
       "stats": {
-        "at": 77,
+        "at": 12,
         "du": 0,
-        "fl": 80,
+        "fl": 5,
         "ch": 0,
         "li": 0,
-        "cy": 95,
-        "sm": 95,
+        "cy": 5,
+        "sm": 0,
         "ex": 0,
-        "be": 85,
-        "sc": 95
+        "be": 0,
+        "sc": 0
       },
-      "sp": 2,
+      "sp": 1,
       "abilities": [],
       "spBonus": 1,
       "acquire": {
-        "kind": "invent",
-        "chapter": 8,
-        "gilda": 13100
+        "kind": "shop",
+        "shop": "Jurak Arms",
+        "price": 160,
+        "chapter": 2
       }
     },
     "steps": [
       {
-        "id": "sexy-panther+5",
-        "title": "Sexy Panther",
-        "notes": "Farm about 319,944 gilda more than the story pays by this point.",
+        "id": "dryer-gun+7",
+        "title": "Dryer Gun",
+        "notes": "Farm about 175,424 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "sexy-panther",
-          "levelTo": 5,
+          "weaponId": "dryer-gun",
+          "levelTo": 7,
           "synths": [
             {
               "kind": "item",
@@ -56,11 +57,6 @@
             {
               "kind": "item",
               "name": "Absorption Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Dark Coin",
               "count": 1
             },
             {
@@ -87,89 +83,6 @@
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "heavy-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Diamond",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Emerald",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Pearl",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Amethyst",
-                        "count": 11
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Turquoise",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sapphire",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Ruby",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Garnet",
-                        "count": 1
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-desperado",
-        "title": "Sexy Panther → Desperado",
-        "notes": "",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "desperado"
-        }
-      },
-      {
-        "id": "desperado+5",
-        "title": "Desperado",
-        "notes": "Farm about 210,700 gilda more than the story pays by this point.",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "build": {
-          "weaponId": "desperado",
-          "levelTo": 5,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
                   "kind": "shop",
                   "shop": "Jurak Arms",
                   "price": 700,
@@ -182,8 +95,18 @@
                     "synths": [
                       {
                         "kind": "item",
+                        "name": "Sapphire",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
                         "name": "Diamond",
-                        "count": 5
+                        "count": 4
                       },
                       {
                         "kind": "item",
@@ -193,16 +116,251 @@
                       {
                         "kind": "item",
                         "name": "Turquoise",
-                        "count": 1
+                        "count": 2
                       },
                       {
                         "kind": "item",
-                        "name": "Pearl",
-                        "count": 3
+                        "name": "Amethyst",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Gunpowder",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-bell-trigger",
+        "title": "Dryer Gun → Bell Trigger",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "bell-trigger"
+        }
+      },
+      {
+        "id": "bell-trigger+4",
+        "title": "Bell Trigger",
+        "notes": "Farm about 150,250 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "bell-trigger",
+          "levelTo": 4,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Jurak Arms",
+                  "price": 250,
+                  "chapter": 2
+                },
+                "stages": [
+                  {
+                    "weaponId": "long-sword",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-magic-gun",
+        "title": "Bell Trigger → Magic Gun",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "magic-gun"
+        }
+      },
+      {
+        "id": "magic-gun+4",
+        "title": "Magic Gun",
+        "notes": "Farm about 160,090 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "magic-gun",
+          "levelTo": 4,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 4,
+                  "gilda": 90
+                },
+                "stages": [
+                  {
+                    "weaponId": "turkey",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 5
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sapphire",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-soul-breaker",
+        "title": "Magic Gun → Soul Breaker",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "soul-breaker"
+        }
+      },
+      {
+        "id": "soul-breaker+2",
+        "title": "Soul Breaker",
+        "notes": "Farm about 510,860 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "soul-breaker",
+          "levelTo": 2,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "G-Weapons",
+                  "price": 860,
+                  "chapter": 5
+                },
+                "stages": [
+                  {
+                    "weaponId": "dusack",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 12
                       },
                       {
                         "kind": "item",
                         "name": "Emerald",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Ruby",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 4
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Topaz",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-desperado",
+        "title": "Soul Breaker → Desperado",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "desperado"
+        }
+      },
+      {
+        "id": "desperado+2",
+        "title": "Desperado",
+        "notes": "Farm about 160,320 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "desperado",
+          "levelTo": 2,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Milane's Weapon Shop",
+                  "price": 300,
+                  "chapter": 2
+                },
+                "stages": [
+                  {
+                    "weaponId": "turtle-shell-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 5
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Turquoise",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Glass Material",
                         "count": 1
                       }
                     ]
@@ -225,35 +383,30 @@
         }
       },
       {
-        "id": "last-resort+3",
+        "id": "last-resort+0",
         "title": "Last Resort",
-        "notes": "Farm about 221,000 gilda more than the story pays by this point.",
+        "notes": "Farm about 220,660 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "last-resort",
-          "levelTo": 3,
+          "levelTo": 0,
           "synths": [
             {
               "kind": "item",
-              "name": "Power Crystal",
-              "count": 1
-            },
-            {
-              "kind": "item",
               "name": "Amethyst",
-              "count": 10
+              "count": 11
             },
             {
               "kind": "item",
               "name": "Garnet",
-              "count": 3
+              "count": 1
             },
             {
               "kind": "item",
               "name": "Peridot",
-              "count": 5
+              "count": 6
             },
             {
               "kind": "item",
@@ -263,7 +416,7 @@
             {
               "kind": "item",
               "name": "Sticky Clay",
-              "count": 40
+              "count": 33
             }
           ]
         }

@@ -588,7 +588,7 @@ export const en = {
     "Like the built-in Balanced plans: chapter by chapter, within the ABS and gilda the story has given by then, each chapter taking an even share.",
   "planner.mode.gildaMax": "Gilda max",
   "planner.mode.gildaMaxHint":
-    "Like the built-in Gilda max plans: the least ABS when gilda is no object, everything in chapter 8, where every item and coin is on sale. Every build-up route is tried.",
+    "Like the built-in Gilda max plans: the least ABS when gilda is no object, with every item on sale. By default everything in chapter 8, where every item and coin is sold; over several chapters, each one ending with a weapon strong enough for the next. Every build-up route is tried.",
   "planner.fromChapter": "Start in",
   "planner.fromChapter.start": "The beginning",
   "planner.fromChapterShort": "from chapter {n}",
@@ -601,6 +601,9 @@ export const en = {
   "planner.items.gems": "Gems",
   "planner.items.gemsHint":
     "Up to +15 to several stats for 10,000 gilda or more, sold from chapter 8 only: a story plan uses them only in chapter 8.",
+  "planner.items.all": "Every item sold",
+  "planner.items.allHint":
+    "Any item a shop sells that adds stats, the best of them that each chapter's shops sell; Gilda max's own.",
   "planner.specs.reset": "Reset to a fresh weapon",
   "planner.specs.min": "Min",
   "planner.specs.max": "Max",
@@ -1046,7 +1049,7 @@ export const en = {
   "help.own.plannerLabel": "The Planner",
   "help.own.editorLabel": "The editor",
   "help.own.planner":
-    "builds a weapon plan along the story, the way the built-in Balanced plans are made. Pick the weapon you want, the stats, durability and abilities it should end with, and where you are now, and press Generate plan. It spreads the work over the chapters, within what the story pays, and finishes by the chapter you pick; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Switched to Gilda max, it plans as the built-in Gilda max plans are made instead: the least ABS when money is no object, all in chapter 8, every build-up route tried. Save as guide puts the result under My guides.",
+    "builds a weapon plan along the story, the way the built-in Balanced plans are made. Pick the weapon you want, the stats, durability and abilities it should end with, and where you are now, and press Generate plan. It spreads the work over the chapters, within what the story pays, and finishes by the chapter you pick; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Switched to Gilda max, it plans as the built-in Gilda max plans are made instead: the least ABS when money is no object, every item on sale and every build-up route tried, by default all in chapter 8; over chapters you pick, each one ends with a weapon strong enough for the next. Save as guide puts the result under My guides.",
   "help.own.editor":
     "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it, ready to write in. Import fills it with a copy of an existing guide or a guide file, in place of what is there. Download saves the guide in the editor as a file you can edit in any text editor, and Import → From a file loads it back in.",
   "help.own.sharing":

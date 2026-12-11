@@ -18,6 +18,7 @@ import {
 } from "./build";
 import { VARIANT_RULES, type Variant } from "./variants";
 import { killChapter } from "./dates";
+import { ABS_PER_FLOOR } from "./story";
 import type { Needs } from "./needs";
 
 const log = logger("planner", "plan");
@@ -213,10 +214,6 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
   const gildaMax = variant === "gilda-max";
   const fromChapter = o.fromChapter ?? rules.fromChapter;
   const toChapter = o.toChapter ?? rules.toChapter;
-  if (gildaMax && (fromChapter !== 8 || toChapter !== 8))
-    throw new PlanOptionsError(
-      "a Gilda max plan is in chapter 8 alone (fromChapter and toChapter 8)",
-    );
   if (!Number.isInteger(fromChapter) || fromChapter < 2 || fromChapter > 8)
     throw new PlanOptionsError(`fromChapter must be a chapter from 2 to 8 (got ${fromChapter})`);
   if (!Number.isInteger(toChapter) || toChapter < fromChapter || toChapter > 8)
@@ -340,14 +337,16 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
 type PlanWeaponResult = BuildResult & { needs: Needs; options: ResolvedOptions };
 
 /**
- * The better of two plans: finished, valid, then the least ABS, then gilda (a route search; for a
- * story plan the builder weighs more than that within a route).
+ * The better of two plans: finished, valid, then the least ABS, then the least effort (each
+ * chapter's ABS in floors' worth of it, `ABS_PER_FLOOR`, as the plan measure counts it), then
+ * gilda (a route search; for a story plan the builder weighs more than that within a route).
  */
 function better(a: PlanWeaponResult, b: PlanWeaponResult): boolean {
   const key = (r: PlanWeaponResult) => [
     r.finished === undefined ? 1 : 0,
     r.errors.length ? 1 : 0,
     Math.round(r.spent.reduce((n, x) => n + x.abs, 0)),
+    Math.round(r.spent.reduce((n, x, c) => n + x.abs / (ABS_PER_FLOOR[c] || 1), 0) * 100),
     Math.round(r.spent.reduce((n, x) => n + x.gilda, 0)),
   ];
   const [x, y] = [key(a), key(b)];
@@ -376,13 +375,19 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     finishBy: r.toChapter,
     endStats: r.endStats,
     ...(r.floor ? { floor: r.floor } : {}),
-    ...(rules.schedule ? { schedule: true } : {}),
+    // The schedule over several chapters only: a plan of one has no chapter to end strong for.
+    ...(rules.schedule && r.toChapter > r.fromChapter ? { schedule: true } : {}),
     ...(r.coinsFrom !== undefined ? { coinsFrom: r.coinsFrom } : {}),
     ...(r.startGilda ? { startGilda: r.startGilda } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, total) } : {}),
     ...(r.start ? { start: r.start } : {}),
     ...(r.items.length !== 1 || r.items[0] !== "everyday" ? { items: r.items } : {}),
-    ...(rules.gildaFree ? { gildaFree: true, grind: true } : {}),
+    ...(rules.leastAbs ? { leastAbs: true } : {}),
+    // Free gilda; in a plan of one chapter (Gilda max's own, chapter 8) the ABS ground from the
+    // start, over several what the story pays.
+    ...(rules.gildaFree
+      ? { gildaFree: true, ...(r.fromChapter === r.toChapter ? { grind: true } : {}) }
+      : {}),
     // A later start with no weapon held: bought where it starts (Gilda max's in chapter 8; a
     // chosen start weapon, `startChains`).
     ...(!r.start && r.fromChapter > 2 ? { startChapter: r.fromChapter } : {}),

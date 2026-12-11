@@ -37,9 +37,10 @@ test.describe("guides, planner and editor", () => {
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
     await page.getByRole("button", { name: "Min", exact: true }).click();
     await page.getByRole("button", { name: "Gilda max", exact: true }).click();
-    // No chapters to pick, and its own item sets.
-    await expect(page.getByLabel("Finish by")).toHaveCount(0);
-    await expect(page.getByRole("checkbox", { name: /^Crystals/ })).toBeChecked();
+    // Chapter 8 by default (other chapters can be picked), and its own item set.
+    await expect(page.getByLabel("Start in")).toHaveValue("8");
+    await expect(page.getByLabel("Finish by")).toHaveValue("8");
+    await expect(page.getByRole("checkbox", { name: /^Every item sold/ })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: /^Everyday items/ })).not.toBeChecked();
     await page.getByRole("button", { name: "Generate plan" }).click();
     await expect(page.getByText(/^Build-up route: .*Smash Wrench$/)).toBeVisible({

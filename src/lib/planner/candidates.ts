@@ -3,10 +3,12 @@ import { synthSources, type SynthSource } from "./sources";
 
 /**
  * The sets of bought items a plan may synth (`docs/planning.md`, "Items"). Story plans use the
- * everyday items; Gilda max the crystals and gems; the planner page lets the player tick any.
+ * everyday items; Gilda max every item sold (`all`: of them the best sold by each chapter, the
+ * crystals and gems once they are; no clothing, which doesn't stack); the planner page lets the
+ * player tick any.
  */
-export type ItemSet = "everyday" | "crystals" | "gems";
-export const ITEM_SETS: readonly ItemSet[] = ["everyday", "crystals", "gems"];
+export type ItemSet = "everyday" | "crystals" | "gems" | "all";
+export const ITEM_SETS: readonly ItemSet[] = ["everyday", "crystals", "gems", "all"];
 
 /**
  * One +2 item per stat, sold at Conda's Goods (in the dungeons) or in Palm Brinks, and of its twins
@@ -41,7 +43,9 @@ const inSet = (s: SynthSource, set: ItemSet) =>
     ? EVERYDAY_ITEMS.includes(s.name)
     : set === "crystals"
       ? s.name.endsWith(" Crystal")
-      : s.category === "Gems" && s.price !== undefined;
+      : set === "gems"
+        ? s.category === "Gems" && s.price !== undefined
+        : s.price !== undefined && !s.clothing;
 
 /**
  * Whether a plan with these item sets may synth this item: one of the sets' items, or an ability's
@@ -55,8 +59,11 @@ export function inItemSets(name: string, sets: readonly ItemSet[]): boolean {
   return s.price !== undefined && own.some((set) => inSet(s, set));
 }
 
-/** The kinds of synth item a plan is summed up by: its item sets, then coins (the rest: other). */
-export const ITEM_GROUPS = [...ITEM_SETS, "other", "coins"] as const;
+/**
+ * The kinds of synth item a plan is summed up by: the item sets but `all` (an item is summed up
+ * by the smaller set it is in, or as other), then coins.
+ */
+export const ITEM_GROUPS = ["everyday", "crystals", "gems", "other", "coins"] as const;
 export type ItemGroup = (typeof ITEM_GROUPS)[number];
 
 /**

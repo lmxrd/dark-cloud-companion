@@ -36,15 +36,24 @@ export interface VariantRules {
   floor: number;
   /**
    * The route schedule and the Attack goal (`BuildOptions.schedule`): the weapon held at the end
-   * of each chapter but the last is strong enough for the next chapter's first floor.
+   * of each chapter but the last is strong enough for the next chapter's first floor (nothing in
+   * a plan of one chapter).
    */
   schedule: boolean;
   /** With no route given, every chain to the target is planned and the least ABS kept. */
   searchRoutes: boolean;
   /** A later start with no start weapon chooses it (`startChains`). */
   chooseStart: boolean;
-  /** Gilda costs nothing (only a tie-break), and the plan's ABS is ground from the start. */
+  /**
+   * Gilda costs nothing (only a tie-break). A plan of one chapter grinds its ABS from the start;
+   * one over several chapters spends what the story pays, as a Balanced plan does.
+   */
   gildaFree: boolean;
+  /**
+   * Plans are chosen by the least ABS, then the least effort, not the least ABS less a bonus for
+   * a weapon strong early (`BuildOptions.leastAbs`).
+   */
+  leastAbs: boolean;
   /** Abilities on the target, and the support ally's SP bonus per level. */
   abilities: AbilityId[];
   spBonus: number;
@@ -93,6 +102,20 @@ export const SOLVE_SETUP: SolveSetup = {
   oneSphereLast: false,
 };
 
+/**
+ * Gilda max's step solve: the abilities due placed before a build-up and in the solve, SP on the
+ * last weapon not charged for. Measured over the eleven Gilda max plans (2026-12-11), all sixteen
+ * setups: 103,923 ABS against 138,439 with Balanced's (25% less), the least of all; charging no
+ * SP on the last weapon did most of it (Legend 13,488 → 8,688). Tried then too, against these
+ * defaults: no level cap 1% more ABS, no ally 9% more, no abilities 3% less.
+ */
+export const GILDA_MAX_SOLVE: SolveSetup = {
+  abilitiesFirst: true,
+  solveAbilities: true,
+  lastSpFree: true,
+  oneSphereLast: false,
+};
+
 export const VARIANT_RULES: Record<Variant, VariantRules> = {
   /**
    * Follows the story: chapter 2 to 7, each chapter spending what the story has paid, the weapon
@@ -107,25 +130,31 @@ export const VARIANT_RULES: Record<Variant, VariantRules> = {
     searchRoutes: false,
     chooseStart: true,
     gildaFree: false,
+    leastAbs: false,
     abilities: DEFAULT_ABILITIES,
     spBonus: 1,
     solve: SOLVE_SETUP,
   },
   /**
-   * The least ABS when money is no object: in chapter 8, where the coins and the gems are sold,
-   * gilda only a tie-break and the ABS ground, every route planned and the least ABS kept.
+   * The least ABS when money is no object, then the least effort, gilda only a tie-break: every
+   * item sold (the best of them by each chapter), every route planned and the best kept. By
+   * default in chapter 8, where the coins and the gems are sold, the ABS ground; over several
+   * chapters (`fromChapter`, `toChapter`) each chapter spends what the story pays and ends with a
+   * weapon strong enough for the next chapter's first floor, as in a Balanced plan (asked
+   * 2026-12-11).
    */
   "gilda-max": {
     fromChapter: 8,
     toChapter: 8,
-    items: ["crystals", "gems"],
+    items: ["all"],
     floor: 0,
-    schedule: false,
+    schedule: true,
     searchRoutes: true,
     chooseStart: false,
     gildaFree: true,
+    leastAbs: true,
     abilities: DEFAULT_ABILITIES,
     spBonus: 1,
-    solve: SOLVE_SETUP,
+    solve: GILDA_MAX_SOLVE,
   },
 };

@@ -43,7 +43,7 @@ const plannerInputsShape = z.object({
   budget: z.string().optional(),
   abilities: z.array(abilityId),
   /** Which sets of bought items the planner may use (see ItemSet; missing: the variant's own). */
-  itemSets: z.array(z.enum(["everyday", "crystals", "gems"])).optional(),
+  itemSets: z.array(z.enum(["everyday", "crystals", "gems", "all"])).optional(),
   /** The kind of plan: following the story (missing) or Gilda max. */
   variant: z.enum(["balanced", "gilda-max"]).optional(),
   /** No longer asked (the old planner's search time, story switch, ability source, level): kept so saved data reads. */

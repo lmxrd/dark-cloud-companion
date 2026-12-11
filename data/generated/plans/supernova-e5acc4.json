@@ -4,43 +4,44 @@
   "guide": {
     "id": "supernova-e5acc4",
     "title": "Supernova — Gilda max",
-    "description": "Gilda max · maxed stats · from Magic Gun · done after Mr. Big Shot Shadow (chapter 8) · 13,956 ABS · 1,523,980 gilda",
+    "description": "Gilda max · maxed stats · from Classic Gun · done after Mr. Big Shot Shadow (chapter 8) · 9,903 ABS · 1,962,810 gilda",
     "kind": "builtin",
     "build": {
-      "weaponId": "magic-gun",
+      "weaponId": "classic-gun",
       "level": 0,
       "abs": 0,
       "stats": {
-        "at": 34,
+        "at": 7,
         "du": 0,
         "fl": 0,
         "ch": 0,
         "li": 0,
-        "cy": 25,
-        "sm": 25,
+        "cy": 0,
+        "sm": 0,
         "ex": 0,
-        "be": 25,
-        "sc": 25
+        "be": 0,
+        "sc": 0
       },
-      "sp": 2,
+      "sp": 1,
       "abilities": [],
       "spBonus": 1,
       "acquire": {
-        "kind": "invent",
-        "chapter": 3,
-        "gilda": 1510
+        "kind": "shop",
+        "shop": "Milane's Weapon Shop",
+        "price": 150,
+        "chapter": 1
       }
     },
     "steps": [
       {
-        "id": "magic-gun+6",
-        "title": "Magic Gun",
-        "notes": "Farm about 300,434 gilda more than the story pays by this point.",
+        "id": "classic-gun+6",
+        "title": "Classic Gun",
+        "notes": "Farm about 144,904 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "magic-gun",
+          "weaponId": "classic-gun",
           "levelTo": 6,
           "synths": [
             {
@@ -69,23 +70,38 @@
               "count": 1
             },
             {
+              "kind": "item",
+              "name": "Time Coin",
+              "count": 1
+            },
+            {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
-                  "chapter": 5
+                  "shop": "Julia's Ringware",
+                  "price": 200,
+                  "chapter": 2
                 },
                 "stages": [
                   {
-                    "weaponId": "antique-sword",
+                    "weaponId": "magic-brassard",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
+                        "name": "Sapphire",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 5
+                      },
+                      {
+                        "kind": "item",
                         "name": "Garnet",
-                        "count": 2
+                        "count": 1
                       },
                       {
                         "kind": "item",
@@ -94,22 +110,7 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Opal",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Diamond",
-                        "count": 8
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Aquamarine",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Emerald",
+                        "name": "Scrap of Metal",
                         "count": 1
                       }
                     ]
@@ -118,6 +119,117 @@
               }
             }
           ]
+        }
+      },
+      {
+        "id": "to-trumpet-gun",
+        "title": "Classic Gun → Trumpet Gun",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "trumpet-gun"
+        }
+      },
+      {
+        "id": "trumpet-gun+6",
+        "title": "Trumpet Gun",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "trumpet-gun",
+          "levelTo": 6,
+          "synths": []
+        }
+      },
+      {
+        "id": "to-bell-trigger",
+        "title": "Trumpet Gun → Bell Trigger",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "bell-trigger"
+        }
+      },
+      {
+        "id": "bell-trigger+3",
+        "title": "Bell Trigger",
+        "notes": "Farm about 240,090 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "bell-trigger",
+          "levelTo": 3,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 4,
+                  "gilda": 90
+                },
+                "stages": [
+                  {
+                    "weaponId": "turkey",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 7
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Turquoise",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-magic-gun",
+        "title": "Bell Trigger → Magic Gun",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "magic-gun"
+        }
+      },
+      {
+        "id": "magic-gun+3",
+        "title": "Magic Gun",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "magic-gun",
+          "levelTo": 3,
+          "synths": []
         }
       },
       {
@@ -132,63 +244,73 @@
         }
       },
       {
-        "id": "question-shooter+5",
+        "id": "question-shooter+3",
         "title": "Question Shooter",
-        "notes": "Farm about 351,010 gilda more than the story pays by this point.",
+        "notes": "Farm about 495,360 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "question-shooter",
-          "levelTo": 5,
+          "levelTo": 3,
           "synths": [
+            {
+              "kind": "item",
+              "name": "Wealth Coin",
+              "count": 1
+            },
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Julia's Ringware",
+                  "shop": "G-Weapons",
                   "price": 860,
                   "chapter": 5
                 },
                 "stages": [
                   {
-                    "weaponId": "pocklekul",
+                    "weaponId": "dusack",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Amethyst",
-                        "count": 1
+                        "count": 2
                       },
                       {
                         "kind": "item",
-                        "name": "Turquoise",
+                        "name": "Diamond",
+                        "count": 11
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
                         "count": 3
                       },
                       {
                         "kind": "item",
                         "name": "Pearl",
-                        "count": 1
+                        "count": 3
                       },
                       {
                         "kind": "item",
-                        "name": "Diamond",
-                        "count": 9
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Emerald",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Ruby",
+                        "name": "Topaz",
                         "count": 2
                       },
                       {
                         "kind": "item",
-                        "name": "Sea Dragon Crystal",
+                        "name": "Sapphire",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Ruby",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Aquamarine",
                         "count": 1
                       }
                     ]
@@ -211,7 +333,7 @@
         }
       },
       {
-        "id": "steal-gun+4",
+        "id": "steal-gun+2",
         "title": "Steal Gun",
         "notes": "Farm about 310,860 gilda more than the story pays by this point.",
         "chapterId": "8",
@@ -219,7 +341,7 @@
         "entries": [],
         "build": {
           "weaponId": "steal-gun",
-          "levelTo": 4,
+          "levelTo": 2,
           "synths": [
             {
               "kind": "sphere",
@@ -275,25 +397,25 @@
         }
       },
       {
-        "id": "supernova+3",
+        "id": "supernova+0",
         "title": "Supernova",
-        "notes": "Farm about 490,720 gilda more than the story pays by this point.",
+        "notes": "Farm about 700,640 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "supernova",
-          "levelTo": 3,
+          "levelTo": 0,
           "synths": [
             {
               "kind": "item",
               "name": "Amethyst",
-              "count": 27
+              "count": 25
             },
             {
               "kind": "item",
               "name": "Peridot",
-              "count": 12
+              "count": 5
             },
             {
               "kind": "item",
@@ -303,12 +425,17 @@
             {
               "kind": "item",
               "name": "Topaz",
-              "count": 9
+              "count": 3
+            },
+            {
+              "kind": "item",
+              "name": "Diamond",
+              "count": 12
             },
             {
               "kind": "item",
               "name": "Sticky Clay",
-              "count": 36
+              "count": 32
             }
           ]
         }

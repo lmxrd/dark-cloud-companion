@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ITEM_SETS, itemCandidates } from "./candidates";
+import { itemCandidates } from "./candidates";
 import { itemAvailability, synthSources } from "./sources";
 
 describe("buyable vs found-only items", () => {
@@ -25,7 +25,23 @@ describe("buyable vs found-only items", () => {
 test("a later item never knocks out an earlier one (story plans use items by chapter)", () => {
   // Power Crystal (Attack, chapter 3) and the gems (chapter 8, Attack among their stats) would
   // dominate nothing earlier: the earlier crystals all stay.
-  const all = itemCandidates({ maxChapter: 8, sets: ITEM_SETS }).map((i) => i.name);
+  const all = itemCandidates({ maxChapter: 8, sets: ["everyday", "crystals", "gems"] }).map(
+    (i) => i.name,
+  );
   for (const name of ["Flame Crystal", "Chill Crystal", "Power Crystal"])
     expect(all).toContain(name);
+});
+
+test("every item sold: of them the best by each chapter, the everyday items' betters among them", () => {
+  const early = itemCandidates({ maxChapter: 3, sets: ["all"] }).map((i) => i.name);
+  const late = itemCandidates({ maxChapter: 8, sets: ["all"] }).map((i) => i.name);
+  // Bought items only, no coins (they are chosen for the abilities).
+  for (const name of late) expect(synthSources.find((s) => s.name === name)?.price).toBeDefined();
+  expect(late.some((n) => n.endsWith("Crystal"))).toBe(true);
+  // Clothing doesn't stack: Power Crystal for Attack, not its twin Knight Boots.
+  expect(early).toContain("Power Crystal");
+  expect(late).not.toContain("Knight Boots");
+  expect(early.length).toBeGreaterThan(0);
+  expect(late.length).toBeGreaterThanOrEqual(early.length);
+  expect(late).toEqual(expect.arrayContaining(early));
 });

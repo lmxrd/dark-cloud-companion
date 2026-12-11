@@ -116,6 +116,8 @@ export interface SynthSource extends SynthItem {
   fromChapter?: number;
   /** Coins add this ability instead of stats (opposites cancel). */
   ability?: AbilityId;
+  /** Clothing: it doesn't stack, so a weapon that takes many would need as many inventory slots. */
+  clothing?: true;
 }
 
 const CATEGORY_LABELS: Record<string, string> = { gems: "Gems", durable: "Durable" };
@@ -136,6 +138,7 @@ const statSources: SynthSource[] = itemsFile.items
       category: label(i.synthCategory!),
       gains,
       ...(shop ? { price: shop.price, fromChapter: shop.fromChapter } : {}),
+      ...(i.type === "clothing" ? { clothing: true as const } : {}),
     };
   });
 

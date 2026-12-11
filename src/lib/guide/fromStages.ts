@@ -12,6 +12,8 @@ import { newGuideId } from "./ops";
 import { splitStepsEarly, splitWithinChapters, type SplitBudget } from "./split";
 import type { BuildStart, Guide, Step } from "./types";
 import { num } from "@/lib/format";
+import { simulatePlan } from "@/lib/planner/simulate";
+import { STAT_KEYS } from "@/lib/stat-keys";
 
 export function stateToBuildStart(s: WeaponState, spBonus: number, acquire?: Acquire): BuildStart {
   return {
@@ -24,6 +26,30 @@ export function stateToBuildStart(s: WeaponState, spBonus: number, acquire?: Acq
     spBonus: spBonus ? 1 : 0,
     ...(acquire ? { acquire } : {}),
   };
+}
+
+/**
+ * Whether two stages on one weapon can be one step: a step levels before its synths, and a
+ * sphere's Attack depends on the weapon's Attack when it goes in, so where the later stage levels
+ * after the earlier one's synths the step is kept only when the weapon comes out of it at least
+ * as strong, in every stat and SP, and as valid (the plan stays what was simulated, or better).
+ */
+function asStrong(
+  start: WeaponState,
+  spBonus: number,
+  before: Stage[],
+  stage: Stage,
+  merged: Stage,
+): boolean {
+  const prev = before.at(-1)!;
+  if (prev.synths.length === 0 || stage.levelTo <= prev.levelTo) return true;
+  const apart = simulatePlan(start, { stages: [...before, stage] }, { spBonus });
+  const one = simulatePlan(start, { stages: [...before.slice(0, -1), merged] }, { spBonus });
+  return (
+    one.errors.length <= apart.errors.length &&
+    one.state.sp >= apart.state.sp &&
+    STAT_KEYS.every((k) => one.state.stats[k] >= apart.state.stats[k])
+  );
 }
 
 /**
@@ -51,19 +77,27 @@ export function stagesToGuide(args: {
 }): Guide {
   if (!args.stages.length) throw new Error("no plan to convert");
   // Work on one weapon that falls in the same chapter is one step: merge consecutive stages on the
-  // same weapon placed in the same chapter (the later one's level and placement win).
+  // same weapon placed in the same chapter (the later one's level and placement win), where the
+  // weapon comes out as strong (`asStrong`).
   const stages: Stage[] = [];
   const placements: PlacedStage[] = [];
   args.stages.forEach((stage, i) => {
     const placed = args.placement[i];
     const prev = stages.at(-1);
     const prevPlaced = placements.at(-1);
-    if (prev && prev.weaponId === stage.weaponId && prevPlaced?.chapter === placed.chapter) {
-      stages[stages.length - 1] = {
-        weaponId: stage.weaponId,
-        levelTo: Math.max(prev.levelTo, stage.levelTo),
-        synths: [...prev.synths, ...stage.synths],
-      };
+    const merged = prev && {
+      weaponId: stage.weaponId,
+      levelTo: Math.max(prev.levelTo, stage.levelTo),
+      synths: [...prev.synths, ...stage.synths],
+    };
+    if (
+      prev &&
+      merged &&
+      prev.weaponId === stage.weaponId &&
+      prevPlaced?.chapter === placed.chapter &&
+      asStrong(args.start, args.spBonus, stages, stage, merged)
+    ) {
+      stages[stages.length - 1] = merged;
       placements[placements.length - 1] = {
         ...placed,
         grindAbs: placed.grindAbs + prevPlaced.grindAbs,

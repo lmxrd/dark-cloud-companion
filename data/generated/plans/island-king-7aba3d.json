@@ -4,22 +4,22 @@
   "guide": {
     "id": "island-king-7aba3d",
     "title": "Island King — Gilda max",
-    "description": "Gilda max · maxed stats · from Baselard · done after Mr. Big Shot Shadow (chapter 8) · 12,368 ABS · 1,697,230 gilda",
+    "description": "Gilda max · maxed stats · from Long Sword · done after Mr. Big Shot Shadow (chapter 8) · 10,768 ABS · 2,125,520 gilda",
     "kind": "builtin",
     "build": {
-      "weaponId": "baselard",
+      "weaponId": "long-sword",
       "level": 0,
       "abs": 0,
       "stats": {
-        "at": 21,
+        "at": 15,
         "du": 0,
         "fl": 0,
         "ch": 0,
         "li": 0,
-        "cy": 10,
-        "sm": 0,
-        "ex": 10,
-        "be": 0,
+        "cy": 0,
+        "sm": 10,
+        "ex": 0,
+        "be": 10,
         "sc": 0
       },
       "sp": 1,
@@ -27,22 +27,22 @@
       "spBonus": 1,
       "acquire": {
         "kind": "shop",
-        "shop": "Milane's Weapon Shop",
+        "shop": "Jurak Arms",
         "price": 250,
-        "chapter": 1
+        "chapter": 2
       }
     },
     "steps": [
       {
-        "id": "baselard+8",
-        "title": "Baselard",
-        "notes": "Farm about 232,194 gilda more than the story pays by this point.",
+        "id": "long-sword+6",
+        "title": "Long Sword",
+        "notes": "Farm about 228,914 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "baselard",
-          "levelTo": 8,
+          "weaponId": "long-sword",
+          "levelTo": 6,
           "synths": [
             {
               "kind": "item",
@@ -51,17 +51,12 @@
             },
             {
               "kind": "item",
-              "name": "Absorption Coin",
+              "name": "Wealth Coin",
               "count": 1
             },
             {
               "kind": "item",
               "name": "Dark Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Indestructible Coin",
               "count": 1
             },
             {
@@ -75,33 +70,19 @@
               "count": 1
             },
             {
-              "kind": "item",
-              "name": "Time Coin",
-              "count": 1
-            },
-            {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "invent",
-                  "chapter": 3,
-                  "gilda": 400
+                  "kind": "shop",
+                  "shop": "Milane's Weapon Shop",
+                  "price": 600,
+                  "chapter": 4
                 },
                 "stages": [
                   {
-                    "weaponId": "smash-wrench",
+                    "weaponId": "shamshir",
                     "levelTo": 5,
                     "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Sapphire",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Emerald",
-                        "count": 1
-                      },
                       {
                         "kind": "item",
                         "name": "Diamond",
@@ -109,22 +90,27 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Turquoise",
+                        "name": "Garnet",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sapphire",
                         "count": 2
                       },
                       {
                         "kind": "item",
-                        "name": "Garnet",
+                        "name": "Ruby",
                         "count": 1
                       },
                       {
                         "kind": "item",
-                        "name": "Aquamarine",
-                        "count": 2
+                        "name": "Amethyst",
+                        "count": 3
                       },
                       {
                         "kind": "item",
-                        "name": "Amethyst",
+                        "name": "Gunpowder",
                         "count": 1
                       }
                     ]
@@ -136,65 +122,75 @@
         }
       },
       {
-        "id": "to-broad-sword",
-        "title": "Baselard → Broad Sword",
+        "id": "to-bastard-sword",
+        "title": "Long Sword → Bastard Sword",
         "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
-          "weaponId": "broad-sword"
+          "weaponId": "bastard-sword"
         }
       },
       {
-        "id": "broad-sword+4",
-        "title": "Broad Sword",
+        "id": "bastard-sword+4",
+        "title": "Bastard Sword",
         "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "broad-sword",
+          "weaponId": "bastard-sword",
           "levelTo": 4,
           "synths": []
         }
       },
       {
-        "id": "to-wise-owl-sword",
-        "title": "Broad Sword → Wise Owl Sword",
+        "id": "to-sand-breaker",
+        "title": "Bastard Sword → Sand Breaker",
         "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
-          "weaponId": "wise-owl-sword"
+          "weaponId": "sand-breaker"
         }
       },
       {
-        "id": "wise-owl-sword+3",
-        "title": "Wise Owl Sword",
-        "notes": "Farm about 220,860 gilda more than the story pays by this point.",
+        "id": "sand-breaker+4",
+        "title": "Sand Breaker",
+        "notes": "Farm about 211,850 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "wise-owl-sword",
-          "levelTo": 3,
+          "weaponId": "sand-breaker",
+          "levelTo": 4,
           "synths": [
+            {
+              "kind": "item",
+              "name": "Indestructible Coin",
+              "count": 1
+            },
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
                   "kind": "shop",
                   "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
+                  "price": 350,
+                  "chapter": 3
                 },
                 "stages": [
                   {
-                    "weaponId": "pocklekul",
+                    "weaponId": "gold-brassard",
                     "levelTo": 5,
                     "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Pearl",
+                        "count": 2
+                      },
                       {
                         "kind": "item",
                         "name": "Diamond",
@@ -202,8 +198,71 @@
                       },
                       {
                         "kind": "item",
+                        "name": "Topaz",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-antique-sword",
+        "title": "Sand Breaker → Antique Sword",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "antique-sword"
+        }
+      },
+      {
+        "id": "antique-sword+3",
+        "title": "Antique Sword",
+        "notes": "Farm about 371,320 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "antique-sword",
+          "levelTo": 3,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 4,
+                  "gilda": 1320
+                },
+                "stages": [
+                  {
+                    "weaponId": "cubic-hammer",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
                         "name": "Turquoise",
-                        "count": 4
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Pearl",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 9
                       },
                       {
                         "kind": "item",
@@ -212,7 +271,17 @@
                       },
                       {
                         "kind": "item",
-                        "name": "Ruby",
+                        "name": "Sapphire",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Topaz",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
                         "count": 1
                       }
                     ]
@@ -224,133 +293,84 @@
         }
       },
       {
-        "id": "to-lambs-sword",
-        "title": "Wise Owl Sword → Lamb's Sword",
+        "id": "to-halloween-blade",
+        "title": "Antique Sword → Halloween Blade",
         "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
-          "weaponId": "lambs-sword"
+          "weaponId": "halloween-blade"
         }
       },
       {
-        "id": "lambs-sword+2",
-        "title": "Lamb's Sword",
-        "notes": "Farm about 460,860 gilda more than the story pays by this point.",
+        "id": "halloween-blade+2",
+        "title": "Halloween Blade",
+        "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "lambs-sword",
+          "weaponId": "halloween-blade",
           "levelTo": 2,
+          "synths": []
+        }
+      },
+      {
+        "id": "to-shining-bravado",
+        "title": "Halloween Blade → Shining Bravado",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "shining-bravado"
+        }
+      },
+      {
+        "id": "shining-bravado+3",
+        "title": "Shining Bravado",
+        "notes": "Farm about 461,820 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "shining-bravado",
+          "levelTo": 3,
           "synths": [
+            {
+              "kind": "item",
+              "name": "Absorption Coin",
+              "count": 1
+            },
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
+                  "shop": "Starlight Weapons",
+                  "price": 1800,
+                  "chapter": 6
                 },
                 "stages": [
                   {
-                    "weaponId": "pocklekul",
+                    "weaponId": "moon-armlet",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Diamond",
-                        "count": 12
+                        "count": 13
                       },
                       {
                         "kind": "item",
-                        "name": "Garnet",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Turquoise",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Ruby",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Amethyst",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-7th-heaven",
-        "title": "Lamb's Sword → 7th Heaven",
-        "notes": "",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "7th-heaven"
-        }
-      },
-      {
-        "id": "7th-heaven+2",
-        "title": "7th Heaven",
-        "notes": "Farm about 350,800 gilda more than the story pays by this point.",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "build": {
-          "weaponId": "7th-heaven",
-          "levelTo": 2,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 800
-                },
-                "stages": [
-                  {
-                    "weaponId": "heavy-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Turquoise",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Diamond",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sapphire",
-                        "count": 7
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Ruby",
+                        "name": "Emerald",
                         "count": 6
                       },
                       {
                         "kind": "item",
-                        "name": "Amethyst",
-                        "count": 9
+                        "name": "Bundle of Hay",
+                        "count": 1
                       }
                     ]
                   }
@@ -362,7 +382,7 @@
       },
       {
         "id": "to-island-king",
-        "title": "7th Heaven → Island King",
+        "title": "Shining Bravado → Island King",
         "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
@@ -372,35 +392,40 @@
         }
       },
       {
-        "id": "island-king+2",
+        "id": "island-king+0",
         "title": "Island King",
-        "notes": "Farm about 361,560 gilda more than the story pays by this point.",
+        "notes": "Farm about 780,660 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "island-king",
-          "levelTo": 2,
+          "levelTo": 0,
           "synths": [
             {
               "kind": "item",
-              "name": "Flame Crystal",
-              "count": 6
+              "name": "Absorption Coin",
+              "count": 1
             },
             {
               "kind": "item",
               "name": "Amethyst",
-              "count": 27
+              "count": 24
             },
             {
               "kind": "item",
               "name": "Peridot",
-              "count": 4
+              "count": 3
             },
             {
               "kind": "item",
               "name": "Topaz",
-              "count": 5
+              "count": 2
+            },
+            {
+              "kind": "item",
+              "name": "Diamond",
+              "count": 16
             },
             {
               "kind": "item",

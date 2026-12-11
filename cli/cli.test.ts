@@ -122,7 +122,8 @@ describe("the cli", () => {
     expect(await usage("--from-weapon", "classic-gun")).toContain("no build-up path");
     expect(await usage("--from-stats", "at=999")).toContain("maximum");
     expect(await usage("--from-abilities", "flying")).toContain("flying");
-    expect(await usage("--variant", "gilda-max", "--to-chapter", "7")).toContain("chapter 8 alone");
+    // Gilda max starts in chapter 8 unless told otherwise.
+    expect(await usage("--variant", "gilda-max", "--to-chapter", "7")).toContain("toChapter");
     expect(await usage("--floor", "2")).toContain("--floor");
   });
 

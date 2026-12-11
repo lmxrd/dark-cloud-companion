@@ -203,6 +203,11 @@ export const make = defineCommand({
       description:
         "The level a weapon on the way is kept to, a soft cap passed where cheaper or needed (default 6; the last weapon has no cap)",
     },
+    "sp-bonus": {
+      type: "string",
+      description:
+        "SP per level from the support ally, for the weapon kinds it helps (default the variant's, 1; 0: no ally)",
+    },
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
     check: {
       type: "boolean",
@@ -264,6 +269,7 @@ export const make = defineCommand({
       ...(flags["max-level"] !== undefined
         ? { maxLevel: count("max-level", flags["max-level"]) }
         : {}),
+      ...(flags["sp-bonus"] !== undefined ? { spBonus: count("sp-bonus", flags["sp-bonus"]) } : {}),
     };
     let resolved: ResolvedOptions;
     try {
@@ -284,7 +290,7 @@ export const make = defineCommand({
     const title = `${targetName} (${flags.builtin ? kindName : "custom"})`;
     if (resolved.routes) stdout(`Searching ${resolved.routes.length} routes`);
     mkdirSync(flags.out, { recursive: true });
-    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== resolveOptions(base).floor ? `-floor-${Math.round(resolved.floor * 100)}` : ""}${resolved.coinsFrom !== base.coinsFrom ? `-coins-${resolved.coinsFrom}` : ""}`;
+    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== resolveOptions(base).floor ? `-floor-${Math.round(resolved.floor * 100)}` : ""}${resolved.coinsFrom !== base.coinsFrom ? `-coins-${resolved.coinsFrom}` : ""}${resolved.spBonus !== resolveOptions(base).spBonus ? `-sp-${resolved.spBonus}` : ""}`;
 
     const bar = progressBar();
     const began = Date.now();
