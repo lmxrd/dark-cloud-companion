@@ -5,9 +5,8 @@
 // story's ABS and gilda by then cover them and the simulator still gives
 // a valid build that ends as strong. A sphere on a later weapon that is ready chapters before it moves
 // onto the weapon held then, the same way (stats carry over the build-ups in between).
-import { core } from "@/lib/gamedata";
+import { chapterIdOf as chapterIdIn, core } from "@/lib/gamedata/planner";
 import { paidUpTo, storyTotals } from "@/lib/planner/story";
-import { chapters } from "@/lib/data";
 import { enemyChapter, stageResourceChapter } from "@/lib/planner/timeline";
 import { chapterStartIndex, getWeapon } from "@/lib/planner/sources";
 import { acquireChapter, type Recipe, type SynthUse } from "@/lib/planner/types";
@@ -36,7 +35,7 @@ export interface SplitBudget {
   fromChapter?: number;
 }
 
-const chapterIdOf = (n: number) => chapters.find((c) => c.number === n)?.id ?? String(n);
+const chapterIdOf = (n: number) => chapterIdIn(n) ?? String(n);
 
 /** The first chapter a synth can be done in: its item on sale, or its side weapon made. */
 function synthChapter(u: SynthUse): number {

@@ -1,5 +1,5 @@
 // A plan's stages as a guide, placed on the story, with the guide passes run over it.
-import { chapters } from "@/lib/data";
+import { chapterIdOf } from "@/lib/gamedata/planner";
 import { getWeapon } from "@/lib/planner/sources";
 import { buildUpSection, type PlacedStage } from "@/lib/planner/timeline";
 import type { Acquire, Stage } from "@/lib/planner/types";
@@ -12,8 +12,6 @@ import { newGuideId } from "./ops";
 import { splitStepsEarly, splitWithinChapters, type SplitBudget } from "./split";
 import type { BuildStart, Guide, Step } from "./types";
 import { num } from "@/lib/format";
-
-const chapterIdOf = (n: number) => chapters.find((c) => c.number === n)?.id;
 
 export function stateToBuildStart(s: WeaponState, spBonus: number, acquire?: Acquire): BuildStart {
   return {

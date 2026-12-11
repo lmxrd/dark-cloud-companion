@@ -3,8 +3,7 @@
 // the stage's chapter. Both come from clearing each section once in play order; all ABS goes to the
 // weapon being built (from when it is obtained), gilda is the player's from the start. Whatever a
 // stage still lacks has to be ground out.
-import { core, names } from "@/lib/gamedata";
-import { weapons as weaponsFile } from "@/lib/gamedata/weapons";
+import { core, names, weapons as weaponsFile } from "@/lib/gamedata/planner";
 import {
   acquireIndex,
   chapterStartIndex,

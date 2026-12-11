@@ -20,6 +20,7 @@ import type {
   Misc,
   Monsters,
   Names,
+  PlannerData,
   Ridepod,
   Reward,
   Section,
@@ -648,6 +649,77 @@ export function buildGameData(db: DatabaseSync) {
   ].sort((x, y) => x - y);
   const attackGoals = firstFloorGoals(core.sections, enemies.enemies, comboLengths);
 
+  // What the weapon planner reads, nothing more (`PlannerData`): it runs in a web worker, which
+  // would otherwise load the whole of names, core, collectables, weapons, items, shops and misc.
+  const plannerItemNames = new Set<string>();
+  for (const inv of collectables.inventions)
+    if (inv.weaponId) for (const m of inv.items) plannerItemNames.add(m.itemId);
+  const pick = <T extends object, K extends keyof T>(o: T, keys: K[]): Pick<T, K> =>
+    Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])) as Pick<T, K>;
+  const shopsOnly = (src: { shops?: unknown }) => (src.shops ? { shops: src.shops } : {});
+  const planner: PlannerData = {
+    weapons: {
+      weapons: weapons.weapons.map((w) => ({
+        ...(without(w as never, "description", "sources") as object),
+        sources: shopsOnly(w.sources),
+      })) as never,
+      killEnemyChapters: weapons.killEnemyChapters,
+      killEnemySections: weapons.killEnemySections,
+    },
+    items: {
+      items: items.items
+        .filter(
+          (i) =>
+            i.synthCategory || (i.type === "coin" && i.abilityId) || plannerItemNames.has(i.id),
+        )
+        .map((i) => ({
+          ...(without(
+            i as never,
+            "description",
+            "effects",
+            "sources",
+            "equipCharacter",
+            "equipSlot",
+            "powerupCharacter",
+            "powerupStat",
+            "powerupAmount",
+          ) as object),
+          sources: {
+            ...shopsOnly(i.sources),
+            ...(i.sources.sphedaPrizes
+              ? { sphedaPrizes: i.sources.sphedaPrizes.map((p) => ({ sectionId: p.sectionId })) }
+              : {}),
+          },
+        })) as never,
+    },
+    shops: { shops: shops.shops.map((x) => without(x as never, "stock", "name")) as never },
+    misc: {
+      npcs: misc.npcs
+        .filter((n) => n.skills.some((sk) => sk.weaponType))
+        .map((n) => ({
+          id: n.id,
+          name: n.name,
+          skills: n.skills
+            .filter((sk) => sk.weaponType)
+            .map((sk) => ({ weaponType: sk.weaponType })),
+        })),
+    },
+    collectables: {
+      recruits: collectables.recruits.map((r) =>
+        pick(r, ["npcId", "chapterNumber", "sectionId", "untilChapterNumber"]),
+      ),
+      photos: collectables.photos.map((x) => pick(x, ["id", "chapterNumber", "sectionId"])),
+      inventions: collectables.inventions
+        .filter((i) => i.weaponId)
+        .map((i) => ({ weaponId: i.weaponId!, recipes: i.recipes, items: i.items })),
+    },
+    core: { sections: core.sections.map((x) => pick(x, ["id", "chapterNumber", "abs", "gilda"])) },
+    names: pick(names, ["items", "enemies", "shops", "sections"]),
+  };
+  planner.names.items = Object.fromEntries(
+    planner.items.items.map((i) => [i.id, names.items[i.id] ?? i.name]),
+  );
+
   return {
     names,
     core,
@@ -657,6 +729,7 @@ export function buildGameData(db: DatabaseSync) {
     items,
     enemies,
     attackGoals,
+    planner,
     shops,
     ridepod,
     georama,

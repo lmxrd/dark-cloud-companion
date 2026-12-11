@@ -3,7 +3,7 @@
 // `damage.ts` works the same goal out from the bestiary (`attackForFirstFloor`); a test keeps them
 // equal.
 import { attackGoals } from "@/lib/gamedata/attackGoals";
-import { weapons } from "@/lib/gamedata/weapons";
+import { weapons } from "@/lib/gamedata/planner";
 import { COMBOS, comboHitsOf, damageKind } from "./hits";
 
 export { COMBOS } from "./hits";

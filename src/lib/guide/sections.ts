@@ -4,16 +4,14 @@
 // chapter: Dark Viper can be invented only once Puppet Shingala has been photographed, halfway
 // through chapter 4. This moves each step to the section after which what it uses can be had, never
 // earlier than it was nor than the step before it, and never out of its chapter.
-import { chapters } from "@/lib/data";
-import { core } from "@/lib/gamedata";
+import { core } from "@/lib/gamedata/planner";
 import { chapterStartIndex, itemFirstIndex, sectionIndex } from "@/lib/planner/sources";
 import { recipeIndex } from "@/lib/planner/timeline";
 import type { SynthUse } from "@/lib/planner/types";
 import type { Guide, Step } from "./types";
 
-/** A step's chapter as a number (8, after the story, for none). */
-export const chapterNumber = (id: string | undefined) =>
-  chapters.find((c) => c.id === id)?.number ?? Number(id ?? 8);
+/** A step's chapter as a number (8, after the story, for none; chapter ids are their numbers). */
+export const chapterNumber = (id: string | undefined) => Number(id ?? 8);
 
 /**
  * Index of the section after which a synth can be done: its item on sale, its side weapon made.

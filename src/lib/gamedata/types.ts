@@ -291,3 +291,44 @@ export interface Misc {
   trophies: Trophy[];
   npcs: Npc[];
 }
+
+// ─── planner.json: what the weapon planner reads, nothing more ───────────────────────────────────
+// The planner runs in a web worker; this file holds only the rows and fields it uses, cut from the
+// files above, so that the worker doesn't load them whole.
+
+type PlannerSources = Pick<Sources, "shops"> & {
+  sphedaPrizes?: Pick<NonNullable<Sources["sphedaPrizes"]>[number], "sectionId">[];
+};
+export interface PlannerData {
+  weapons: {
+    weapons: (Omit<Weapon, "description" | "sources"> & { sources: Pick<Sources, "shops"> })[];
+    killEnemyChapters: Weapons["killEnemyChapters"];
+    killEnemySections: Weapons["killEnemySections"];
+  };
+  /** Items that are synth materials, coins or invention materials. */
+  items: {
+    items: (Omit<
+      Item,
+      | "description"
+      | "effects"
+      | "sources"
+      | "equipCharacter"
+      | "equipSlot"
+      | "powerupCharacter"
+      | "powerupStat"
+      | "powerupAmount"
+    > & { sources: PlannerSources })[];
+  };
+  shops: { shops: Omit<Shop, "stock" | "name">[] };
+  /** Allies whose skills help build weapons. */
+  misc: {
+    npcs: (Pick<Npc, "id" | "name"> & { skills: Pick<Npc["skills"][number], "weaponType">[] })[];
+  };
+  collectables: {
+    recruits: Pick<Recruit, "npcId" | "chapterNumber" | "sectionId" | "untilChapterNumber">[];
+    photos: Pick<Photo, "id" | "chapterNumber" | "sectionId">[];
+    inventions: (Pick<Invention, "weaponId" | "recipes" | "items"> & { weaponId: string })[];
+  };
+  core: { sections: Pick<Section, "id" | "chapterNumber" | "abs" | "gilda">[] };
+  names: Pick<Names, "items" | "enemies" | "shops" | "sections">;
+}

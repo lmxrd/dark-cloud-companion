@@ -3,7 +3,7 @@
 // tree) or the player's own (the planner page). Pure: runs in the browser as well as in Node.
 import { stagesToGuide } from "@/lib/guide/fromStages";
 import { guide as guideSchema, type Guide } from "@/lib/guide/types";
-import { names } from "@/lib/gamedata";
+import { names } from "@/lib/gamedata/planner";
 import { num } from "@/lib/format";
 import { getWeapon } from "@/lib/planner/sources";
 import { simulatePlan } from "@/lib/planner/simulate";
