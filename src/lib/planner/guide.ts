@@ -2,7 +2,7 @@
 // chose, side weapons' items shared out the tidy way. A built-in plan (the CLI writes it into the
 // tree) or the player's own (the planner page). Pure: runs in the browser as well as in Node.
 import { stagesToGuide } from "@/lib/guide/fromStages";
-import { guide as guideSchema, type Guide } from "@/lib/guide/types";
+import type { Guide } from "@/lib/guide/types";
 import { names } from "@/lib/gamedata/planner";
 import { num } from "@/lib/format";
 import { getWeapon } from "@/lib/planner/sources";
@@ -116,19 +116,19 @@ function guideOf(
       `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
       `${num(abs)} ABS · ${num(gilda)} gilda`,
     ].join(" · ");
-  return guideSchema.parse(
-    stagesToGuide({
-      ...(info.id ? { id: info.id } : {}),
-      title: info.title,
-      description,
-      kind: info.kind ?? "builtin",
-      stages,
-      start,
-      spBonus: info.spBonus,
-      ...(r.acquire ? { acquire: r.acquire } : {}),
-      ...((info.kind ?? "builtin") === "builtin" ? { createdAt: 0 } : {}),
-      placement,
-      ...passes,
-    }),
-  );
+  // Not checked against the guide schema here: this runs in the planner's worker, which doesn't
+  // load zod. Whoever takes the guide checks it (`runPlanner` on the page, the CLI).
+  return stagesToGuide({
+    ...(info.id ? { id: info.id } : {}),
+    title: info.title,
+    description,
+    kind: info.kind ?? "builtin",
+    stages,
+    start,
+    spBonus: info.spBonus,
+    ...(r.acquire ? { acquire: r.acquire } : {}),
+    ...((info.kind ?? "builtin") === "builtin" ? { createdAt: 0 } : {}),
+    placement,
+    ...passes,
+  });
 }

@@ -1,4 +1,5 @@
-import { newId, titleWith, type Guide, type Step } from "./types";
+import { newId, titleWith } from "./ids";
+import type { Guide, Step } from "./types";
 
 export const newGuideId = () => `g-${Date.now().toString(36)}-${newId()}`;
 

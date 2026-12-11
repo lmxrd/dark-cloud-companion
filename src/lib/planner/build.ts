@@ -7,7 +7,8 @@
 // happens once its kills are met and the weapon meets its requirement (SP carries over). Gilda: what
 // is spent by a chapter never exceeds what the story has paid by then. Every result is replayed by
 // the simulator (`simulatePlan`). How it works and what was measured: docs/planning.md.
-import { STAT_KEYS, type AbilityId, type StatKey, type Stats } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/stat-keys";
+import type { AbilityId, StatKey, Stats } from "@/lib/schemas";
 import {
   absForNextLevel,
   attackTransfer,

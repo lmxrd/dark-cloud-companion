@@ -12,7 +12,8 @@ import {
   MIN_SPHERE_LEVEL,
   type WeaponState,
 } from "@/lib/weapons/mechanics";
-import { STAT_KEYS, type AbilityId } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/stat-keys";
+import type { AbilityId } from "@/lib/schemas";
 import { allyBonus, getWeapon, synthSourceByName } from "./sources";
 import {
   acquireGilda,

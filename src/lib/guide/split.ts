@@ -10,7 +10,7 @@ import { paidUpTo, storyTotals } from "@/lib/planner/story";
 import { enemyChapter, stageResourceChapter } from "@/lib/planner/timeline";
 import { chapterStartIndex, getWeapon } from "@/lib/planner/sources";
 import { acquireChapter, type Recipe, type SynthUse } from "@/lib/planner/types";
-import { STAT_KEYS } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/stat-keys";
 import { deriveBuild, problems, type DerivedBuild } from "./derive";
 import { chapterNumber, stepIndex, synthIndex } from "./sections";
 import type { Guide, Step } from "./types";

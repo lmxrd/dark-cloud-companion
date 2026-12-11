@@ -11,14 +11,8 @@ import {
   shops as shopsFile,
   weapons as weaponsFile,
 } from "@/lib/gamedata/planner";
-import {
-  STAT_KEYS,
-  type AbilityId,
-  type StatKey,
-  type Stats,
-  type SynthItem,
-  type Weapon,
-} from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/stat-keys";
+import type { AbilityId, StatKey, Stats, SynthItem, Weapon } from "@/lib/schemas";
 import type { Acquire, SynthUse } from "./types";
 
 const STAT_COLUMNS: Record<StatKey, string> = {

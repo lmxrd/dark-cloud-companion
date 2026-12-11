@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { measurePlan } from "../../../scripts/planner/plan-measure";
 import { buildPlan } from "./build";
+import { guide as guideSchema } from "@/lib/guide/types";
 import { resultToGuide } from "./guide";
 
 const ROUTE = [
@@ -33,6 +34,8 @@ describe("a plan as a guide", () => {
       label: "Balanced",
       spBonus: 1,
     });
+    // The worker doesn't check it (no zod there): the guide passes the schema unchanged.
+    expect(guideSchema.parse(guide)).toEqual(guide);
     expect(guide.kind).toBe("builtin");
     const m = measurePlan(guide, WANTED);
     expect(m.errors).toBe(0);

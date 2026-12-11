@@ -6,7 +6,8 @@
 import type { Translate } from "@/i18n";
 import type { ItemTab } from "./routes";
 import type { Sources } from "@/lib/gamedata/types";
-import { STAT_KEYS, type StatKey } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/stat-keys";
+import type { StatKey } from "@/lib/schemas";
 import { statsOf } from "@/components/db/stats";
 import { effectText } from "@/components/db/text";
 import {

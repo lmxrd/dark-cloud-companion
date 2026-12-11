@@ -6,7 +6,8 @@
 // it can go (after the last weapon that brings its opposite), the side weapons that carry it and
 // when they can first be had, and its coin.
 import { addAbilities, buildUpRequirements, OPPOSITES } from "@/lib/weapons/mechanics";
-import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/stat-keys";
+import type { AbilityId, Stats } from "@/lib/schemas";
 import { coinChapter, coinFor, getWeapon, weaponData } from "@/lib/planner/sources";
 import { killChapter, weaponDates, type WeaponWay } from "./dates";
 

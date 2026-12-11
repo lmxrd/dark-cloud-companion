@@ -1,7 +1,8 @@
 // Sharing a batch of synth items out over the copies of one side weapon in a step. A plan only
 // chooses the batch; any split within each copy's SP and stat caps passes on at least what the
 // model counted, so the split is free to be the one that is easiest to follow.
-import { STAT_KEYS, type Stats } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/stat-keys";
+import type { Stats } from "@/lib/schemas";
 
 export interface FillItem {
   name: string;

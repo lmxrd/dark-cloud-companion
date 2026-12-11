@@ -1,4 +1,4 @@
-import { STAT_KEYS } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/stat-keys";
 import { synthSources, type SynthSource } from "./sources";
 
 /**

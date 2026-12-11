@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { abilityId, STAT_KEYS, type StatKey } from "@/lib/schemas";
 import type { Recipe, Stage } from "@/lib/planner/types";
+import { TITLE_MAX } from "./ids";
 
 const stat = z.number().int().min(0).max(999);
 const stats = z.object(
@@ -123,8 +124,6 @@ export const buildStart = z.object({
 });
 export type BuildStart = z.infer<typeof buildStart>;
 
-const TITLE_MAX = 200;
-
 export const guide = z.object({
   id: z.string().min(1),
   title: z.string().min(1).max(TITLE_MAX),
@@ -170,19 +169,4 @@ export type Guide = z.infer<typeof guide>;
 /** The built-in main walkthrough's id. */
 export const MAIN_GUIDE_ID = "main";
 
-/** A title with a suffix such as " (copy)", shortened to stay within the limit. */
-export const titleWith = (title: string, suffix: string) =>
-  title.slice(0, TITLE_MAX - suffix.length) + suffix;
-
-// ---------- ids for progress ----------
-
-/** Tick id of a step (done) or of a text entry inside it. Item/section entries use the data item's own ids. */
-export const stepTickId = (guideId: string, stepId: string) => `g:${guideId}:${stepId}`;
-export const textTickId = (guideId: string, stepId: string, entryId: string) =>
-  `g:${guideId}:${stepId}:${entryId}`;
-/** A sub-step's own tick (one without a checklist); its id is unique among the step's ids. */
-export const substepTickId = textTickId;
-
-export function newId(): string {
-  return Math.random().toString(36).slice(2, 10);
-}
+export { newId, stepTickId, substepTickId, textTickId, titleWith } from "./ids";

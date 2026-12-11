@@ -34,6 +34,7 @@ import {
   type MeasuredPlan,
 } from "../planner/report.ts";
 import { resultToGuide } from "@/lib/planner/guide";
+import { guide as guideSchema } from "@/lib/guide/types";
 import { measurePlan } from "../../scripts/planner/plan-measure.ts";
 import { PLANS_DIR } from "../../integrations/plans.ts";
 import {
@@ -354,15 +355,17 @@ export const make = defineCommand({
     const baseline = planFiles.find(
       (f) => f.variant === "junglejim" && f.guide.id.startsWith(`${target}-`),
     );
-    const guide = resultToGuide(built, {
-      id: inTree?.guide.id ?? `${target}-cli`,
-      title: inTree?.guide.title ?? `${targetName} — ${flags.builtin ? kindName : "custom"}`,
-      label: spec?.label ?? "Custom",
-      ...(STAT_KEYS.every((k) => resolved.endStats[k] >= getWeapon(target).maxStats[k])
-        ? { goal: "maxed stats" }
-        : {}),
-      spBonus: resolved.spBonus,
-    });
+    const guide = guideSchema.parse(
+      resultToGuide(built, {
+        id: inTree?.guide.id ?? `${target}-cli`,
+        title: inTree?.guide.title ?? `${targetName} — ${flags.builtin ? kindName : "custom"}`,
+        label: spec?.label ?? "Custom",
+        ...(STAT_KEYS.every((k) => resolved.endStats[k] >= getWeapon(target).maxStats[k])
+          ? { goal: "maxed stats" }
+          : {}),
+        spBonus: resolved.spBonus,
+      }),
+    );
     const compare = flags.builtin && !later;
     const measured: MeasuredPlan[] = [
       ...(baseline && compare

@@ -5,8 +5,9 @@ import { z } from "zod";
 
 // ---------- weapons ----------
 
-export const STAT_KEYS = ["at", "fl", "ch", "li", "cy", "sm", "ex", "be", "sc"] as const;
-export type StatKey = (typeof STAT_KEYS)[number];
+import { STAT_KEYS, type StatKey } from "./stat-keys";
+
+export { STAT_KEYS, type StatKey } from "./stat-keys";
 
 const statValue = z.number().int().min(0);
 export const stats = z.object(
