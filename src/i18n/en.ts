@@ -1193,6 +1193,8 @@ export const en = {
   "guides.resumeStep": "Continue at {title}",
   "guides.chapterShort": "Ch. {n}",
   "planner.step.sphere": "Synth one {weapon} +{level} sphere ({sp} SP)",
+  "planner.step.sphereCost": "{abs} ABS and {gilda} gilda to make",
+  "planner.step.sphereCostAll": "{abs} ABS and {gilda} gilda to make them all",
   "planner.step.sphereCount": "Synth {count}× {weapon} +{level} spheres ({sp} SP each)",
   "planner.step.buildup": "Build up to {weapon}",
   "planner.step.kills": "{weapon} needs these enemies defeated first:",

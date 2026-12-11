@@ -199,6 +199,16 @@ export function BuildStepBody({
   const weapon = getWeapon(stage.weaponId);
   const next = derived?.nextWeaponId ? getWeapon(derived.nextWeaponId) : undefined;
   const ticks = guideId ? synthTicks(guideId, step.id, stage) : { spheres: [] };
+  // What each line of spheres costs to make (side weapons made ahead were paid for then), and what
+  // the levelling costs: the step's ABS less its spheres'.
+  const sphereCost = (g: (typeof spheres)[number]) => {
+    if (g.kind !== "sphere" || g.prepared) return undefined;
+    const c = simulateRecipe(g.recipe, { spBonus }).cost;
+    return { abs: c.abs * g.count, gilda: c.gilda * g.count };
+  };
+  const levelAbs =
+    derived &&
+    Math.max(0, derived.cost.abs - spheres.reduce((n, g) => n + (sphereCost(g)?.abs ?? 0), 0));
   const allTicks = [...(ticks.items ? [ticks.items] : []), ...ticks.spheres];
   // The weapon right after a line of synths (`last`: its last synth's position).
   // The weapon after a line of synths (from its first to its last synth, by position), with what
@@ -265,6 +275,12 @@ export function BuildStepBody({
           {fill(
             t("planner.step.levelOnly", { weapon: SLOT, to: stage.levelTo }),
             weaponLink(stage.weaponId),
+          )}
+          {levelAbs !== undefined && levelAbs > 0 && (
+            <span className="text-muted-foreground text-xs">
+              {" "}
+              · {t("planner.totalAbs", { n: num(levelAbs) })}
+            </span>
           )}
           <AllyNote weaponIds={[stage.weaponId]} />
         </p>
@@ -336,6 +352,24 @@ export function BuildStepBody({
               <div>
                 <p>
                   {fill(sphereText(SLOT), weaponLink(last(g.recipe).weaponId))}
+                  {(() => {
+                    const c = sphereCost(g);
+                    return (
+                      c && (
+                        <span className="text-muted-foreground text-xs">
+                          {" "}
+                          ·{" "}
+                          {t(
+                            g.count > 1 ? "planner.step.sphereCostAll" : "planner.step.sphereCost",
+                            {
+                              abs: num(c.abs),
+                              gilda: num(c.gilda),
+                            },
+                          )}
+                        </span>
+                      )
+                    );
+                  })()}
                   {g.kind === "sphere" && g.prepared ? (
                     <span className="text-muted-foreground text-xs">
                       {" "}
