@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { ChevronDownIcon, KeyRoundIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, KeyRoundIcon } from "lucide-react";
 import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { collectables, names } from "@/lib/gamedata";
 import { useChapterDetail } from "@/lib/gamedata/use-chapter-detail";
 import type { medalItems, Section } from "@/lib/gamedata/checklist/data";
 import { setChecked } from "@/lib/state/store";
+import { useCompactSteps } from "./compact";
 
 /**
  * A section's medals and prizes as a strip of tiles (yellow once won), plus its facts (enemies, totals, boss, …) as one summary
@@ -30,6 +31,7 @@ export function SectionFacts({
   showKind?: boolean;
 }) {
   const t = useTranslations();
+  const compact = useCompactSteps();
   const [open, setOpen] = useState(showFacts);
   useEffect(() => setOpen(showFacts), [showFacts]);
   const detail = useChapterDetail(Number(section.chapterId))?.[section.id];
@@ -94,7 +96,12 @@ export function SectionFacts({
         </div>
       )}
       {medals.length > 0 && (
-        <div className="grid grid-cols-3 gap-1.5 px-2 py-1">
+        <div
+          className={cn(
+            "px-2 py-1",
+            compact ? "flex flex-wrap gap-1.5" : "grid grid-cols-3 gap-1.5",
+          )}
+        >
           {medals.map((m) => {
             const won = !!checks[m.id];
             const kind = t(`medal.short.${m.kind}` as const);
@@ -104,6 +111,28 @@ export function SectionFacts({
                     `clearGoal.${m.value}` as `clearGoal.${NonNullable<NonNullable<Section["medals"]>["clearGoal"]>}`,
                   )
                 : m.value;
+            // On the timeline: a chip each, "Time 2:35".
+            if (compact)
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={won}
+                  aria-label={`${kind}: ${value}`}
+                  onClick={() => setChecked(m.id, !won)}
+                  className={cn(
+                    "flex max-w-full min-w-0 items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-xs transition-[translate,box-shadow]",
+                    won
+                      ? "border-border bg-accent text-accent-foreground shadow-sticker-sm"
+                      : "border-border/40 hover:border-border",
+                  )}
+                >
+                  {won && <CheckIcon className="size-3.5 shrink-0" aria-hidden />}
+                  <span className={cn("shrink-0", !won && "text-muted-foreground")}>{kind}</span>
+                  <span className="truncate font-semibold">{value}</span>
+                </button>
+              );
             return (
               <button
                 key={m.id}

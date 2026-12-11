@@ -4,7 +4,7 @@ import { planVariant, weaponGuides } from "../../plans/builtin";
 import { mainWalkthrough } from "../main";
 import { stepTickIds } from "./progress";
 import type { StepFilters } from "./shown";
-import { chapterTimeline } from "./timeline";
+import { anytimeTimeline, chapterTimeline } from "./timeline";
 
 const filters: StepFilters = { hideDone: false, hidePostgame: false, showFacts: false, needle: "" };
 const plan = weaponGuides.find(
@@ -63,5 +63,24 @@ describe("a chapter as one line of moments", () => {
     expect(hidden.some((l) => l.key === first.key)).toBe(false);
     const only = chapterTimeline(guides, "2", {}, filters, plan.id);
     expect(only.every((l) => l.guide === plan)).toBe(true);
+  });
+});
+
+describe("steps without a chapter", () => {
+  it("are lines of their own, from the guides that have them", () => {
+    const own = {
+      ...plan,
+      id: "own",
+      kind: "custom" as const,
+      build: undefined,
+      steps: [
+        { id: "a", title: "Fish everywhere", notes: "", entries: [] },
+        { id: "b", title: "Chapter one thing", notes: "", chapterId: "1", entries: [] },
+      ],
+    };
+    const lines = anytimeTimeline([mainWalkthrough, plan, own], {}, filters);
+    expect(lines.map((l) => [l.guide.id, l.step.title, l.kind])).toEqual([
+      ["own", "Fish everywhere", "step"],
+    ]);
   });
 });

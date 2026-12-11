@@ -875,6 +875,7 @@ export const en = {
   "next.loadShare": "{need} of {story}",
   "next.everyChapter": "Every chapter",
   "next.cost": "{abs} ABS · {gilda} gilda",
+  "next.anytimeHint": "Steps of your guides that belong to no chapter",
   "step.progress": "{done} / {total}",
   "step.carried": "Carried over from chapter {n}",
   "step.since": "Can be done since chapter {n}",

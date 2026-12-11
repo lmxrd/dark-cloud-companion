@@ -190,7 +190,7 @@ export function StepContent({
             entries.filter((e) => e.kind !== "item"),
             false,
           )}
-          <Trace className="gap-0 px-1">
+          <Trace className="gap-0 px-2">
             {[...byGroup].map(([group, list]) => {
               const ids = list.filter((e) => !e.notYet).map((e) => e.ref);
               const done = ids.filter((id) => checks[id]).length;

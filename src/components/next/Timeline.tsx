@@ -5,6 +5,7 @@ import {
   CheckIcon,
   HammerIcon,
   ListChecksIcon,
+  InfinityIcon,
   MapPinIcon,
   PackageIcon,
   SkullIcon,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { ItemRow } from "@/components/guide/ItemRow";
+import { CompactSteps } from "@/components/guide/compact";
 import { StepContent } from "@/components/guide/StepContent";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -110,10 +112,18 @@ function Row({
               danger && "text-destructive",
             )}
           >
-            <TraceLine className={cn("text-inherit", open && !muted && "font-semibold")}>
-              <TraceTitle className="text-sm">{title}</TraceTitle>
+            {/* On a phone the description goes under the title. */}
+            <TraceLine
+              className={cn(
+                "flex-col items-start gap-0 text-inherit sm:flex-row sm:items-center sm:gap-2",
+                open && !muted && "font-semibold",
+              )}
+            >
+              <TraceTitle className="max-w-full shrink-0 text-sm sm:max-w-[75%]">
+                {title}
+              </TraceTitle>
               {description && (
-                <TraceDescription className="text-muted-foreground hidden truncate text-xs font-normal sm:inline">
+                <TraceDescription className="text-muted-foreground max-w-full min-w-0 shrink truncate text-xs font-normal">
                   {description}
                 </TraceDescription>
               )}
@@ -121,8 +131,9 @@ function Row({
           </TraceCollapsibleTrigger>
           {aside}
         </div>
-        <TraceCollapsibleContent className="text-foreground mt-1 mb-3 ml-0 border-l-0 pl-0 leading-normal">
-          <div className="bg-card flex flex-col gap-1 rounded-lg border-2 p-1">{children}</div>
+        {/* What the line holds, under its title: no card of its own, the rail beside it. */}
+        <TraceCollapsibleContent className="text-foreground mt-0.5 mb-4 ml-0 border-l-0 pr-0 pl-0 leading-normal">
+          <div className="-ml-2 flex flex-col gap-0.5">{children}</div>
         </TraceCollapsibleContent>
       </TraceCollapsible>
     </li>
@@ -165,11 +176,14 @@ function useDescription() {
  */
 export function Timeline({
   lines,
+  anytime = [],
   missable,
   filters,
   after,
 }: {
   lines: TimelineLine[];
+  /** Steps without a chapter, folded into one line at the end. */
+  anytime?: TimelineLine[];
   missable: ChecklistItem[];
   filters: StepFilters;
   /** The last line: on to the next chapter. */
@@ -245,58 +259,80 @@ export function Timeline({
   }
 
   return (
-    <Trace className="gap-0">
-      <ol
-        aria-label={t("next.timeline")}
-        className="relative flex flex-col gap-1 before:absolute before:top-4 before:bottom-4 before:left-[15px] before:border-l-2 before:border-dashed"
-      >
-        {missable.length > 0 && (
-          <Row
-            marker={
-              <Marker tone="warn">
-                <TriangleAlertIcon />
-              </Marker>
-            }
-            title={t("dash.missableCount", { n: missable.length })}
-            danger
-            open={isOpen("missable", false)}
-            onOpenChange={toggle("missable")}
-          >
-            {missable.map((i) => (
-              <ItemRow key={i.id} item={i} checks={checks} />
-            ))}
-          </Row>
-        )}
-        {groups.map((g) =>
-          Array.isArray(g) ? (
+    <CompactSteps value>
+      <Trace className="gap-0">
+        <ol
+          aria-label={t("next.timeline")}
+          className="relative flex flex-col gap-1 before:absolute before:top-4 before:bottom-4 before:left-[15px] before:border-l-2 before:border-dashed"
+        >
+          {missable.length > 0 && (
             <Row
-              key={`done-${g[0].key}`}
               marker={
-                <Marker tone="done">
-                  <CheckIcon />
+                <Marker tone="warn">
+                  <TriangleAlertIcon />
                 </Marker>
               }
-              title={t("next.done", { n: g.length })}
-              description={g.map((l) => l.step.title).join(" · ")}
-              muted
-              open={isOpen(`done-${g[0].key}`, false)}
-              onOpenChange={toggle(`done-${g[0].key}`)}
+              title={t("dash.missableCount", { n: missable.length })}
+              danger
+              open={isOpen("missable", false)}
+              onOpenChange={toggle("missable")}
             >
-              <ol className="relative flex flex-col gap-1 p-1">{g.map(lineRow)}</ol>
+              {missable.map((i) => (
+                <ItemRow key={i.id} item={i} checks={checks} />
+              ))}
             </Row>
-          ) : (
-            lineRow(g)
-          ),
-        )}
-        {after && (
-          <li className="relative flex items-center gap-3">
-            <Marker tone="plain">
-              <ArrowRightIcon />
-            </Marker>
-            {after}
-          </li>
-        )}
-      </ol>
-    </Trace>
+          )}
+          {groups.map((g) =>
+            Array.isArray(g) ? (
+              <Row
+                key={`done-${g[0].key}`}
+                marker={
+                  <Marker tone="done">
+                    <CheckIcon />
+                  </Marker>
+                }
+                title={t("next.done", { n: g.length })}
+                description={g.map((l) => l.step.title).join(" · ")}
+                muted
+                open={isOpen(`done-${g[0].key}`, false)}
+                onOpenChange={toggle(`done-${g[0].key}`)}
+              >
+                <ol className="relative flex flex-col gap-1 pl-2">{g.map(lineRow)}</ol>
+              </Row>
+            ) : (
+              lineRow(g)
+            ),
+          )}
+          {anytime.length > 0 && (
+            <Row
+              marker={
+                <Marker tone="plain">
+                  <InfinityIcon />
+                </Marker>
+              }
+              title={t("dash.anytime")}
+              description={t("next.anytimeHint")}
+              aside={
+                <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                  {anytime.length}
+                </span>
+              }
+              open={isOpen("anytime", false)}
+              onOpenChange={toggle("anytime")}
+            >
+              <ol className="relative flex flex-col gap-1 pl-2">{anytime.map(lineRow)}</ol>
+            </Row>
+          )}
+          {after && (
+            <li className="relative flex items-center gap-3">
+              <Marker tone="plain">
+                <ArrowRightIcon />
+              </Marker>
+              {after}
+            </li>
+          )}
+        </ol>
+      </Trace>
+    </CompactSteps>
   );
 }

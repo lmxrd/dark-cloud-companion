@@ -26,6 +26,7 @@ import { chapterHref, dbHref, type DbKind } from "@/lib/db/routes";
 import { names } from "@/lib/gamedata";
 import type { Acquire, Recipe, SynthUse } from "@/lib/planner/types";
 import { num } from "@/lib/app/format";
+import { useCompactSteps } from "./compact";
 
 const name = (id: string) => getWeapon(id).name;
 
@@ -500,6 +501,14 @@ function stageAdds(start: { stats: Stats }, derived: DerivedStep): Partial<Stats
  * The card's own width decides (a container query), not the screen's.
  */
 function WithStats({ stats, children }: { stats: ReactNode; children: ReactNode }) {
+  // On the timeline the stats come last, folded away.
+  if (useCompactSteps())
+    return (
+      <div className="flex flex-col gap-2 text-sm">
+        {children}
+        {stats}
+      </div>
+    );
   if (!stats) return <div className="flex flex-col gap-2 text-sm">{children}</div>;
   return (
     <div className="@container">
@@ -560,6 +569,7 @@ function StatsPanel({
   passed?: string[];
 }) {
   const t = useTranslations();
+  const compact = useCompactSteps();
   const body = (
     <>
       <p className="text-muted-foreground mt-1 text-[0.7rem]">
@@ -665,8 +675,8 @@ function StatsPanel({
     </>
   );
   // After one synth it is one look among several, folded away; a stage's or a build-up's is the
-  // step's own and always shown.
-  if (when !== "synth")
+  // step's own and always shown (but on the timeline, where every look is folded).
+  if (when !== "synth" && !compact)
     return (
       <section>
         <h4 className="text-muted-foreground py-1 text-xs">{t(STATS_TEXT[when].summary)}</h4>
@@ -771,8 +781,10 @@ export function momentText(t: Translate, m: Moment): string {
  */
 function When({ step }: { step: Step }) {
   const t = useTranslations();
+  const compact = useCompactSteps();
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
-  if (chapter?.phase !== "main") return null;
+  // (On the timeline, the step's place says when.)
+  if (chapter?.phase !== "main" || compact) return null;
   const n = chapter.number;
   const m = stepMoment(step);
   return (

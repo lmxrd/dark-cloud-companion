@@ -5,7 +5,7 @@
 import { sectionById, sectionsOf, type Section } from "@/lib/gamedata/checklist/data";
 import { resolveEntry } from "../refs";
 import { MAIN_GUIDE_ID, type Guide, type Step } from "../types";
-import { carriedSteps, stepsInChapter } from "./dashboard";
+import { anytimeSteps, carriedSteps, stepsInChapter } from "./dashboard";
 import { isStepDone, stepProgress, type Progress } from "./progress";
 import { shownSteps, type StepFilters } from "./shown";
 
@@ -108,4 +108,37 @@ export function chapterTimeline(
   return lines
     .sort((a, b) => a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1] || a.rank[2] - b.rank[2])
     .map((x) => x.line);
+}
+
+/**
+ * The steps of the switched-on guides that have no chapter (a step of the player's own guide that
+ * can be done at any time), as lines, in the guides' order; under the same filters as a chapter's.
+ */
+export function anytimeTimeline(
+  guides: Guide[],
+  checks: Record<string, true>,
+  filters: StepFilters,
+  only?: string,
+): TimelineLine[] {
+  return guides
+    .filter((g) => !only || g.id === only)
+    .flatMap((guide) => {
+      const placed = anytimeSteps(guide).filter(
+        (p) => !filters.hideDone || !isStepDone(guide, p.step, checks),
+      );
+      return shownSteps(guide, placed, checks, filters).map(({ step, index }) => {
+        const section = sectionOf(step);
+        const progress = stepProgress(guide, step, checks);
+        return {
+          key: `${guide.id}:${step.id}`,
+          guide,
+          step,
+          index,
+          kind: kindOf(guide, step, section),
+          section,
+          progress,
+          done: progress.total > 0 && progress.done === progress.total,
+        };
+      });
+    });
 }
