@@ -333,7 +333,9 @@ test.describe("guides, planner and editor", () => {
     await expect(stepTick).not.toBeChecked();
 
     // The first step synths items and two spheres onto its weapon: one tick each.
-    const { synths: used } = step.build as unknown as { synths: { kind: string }[] };
+    const { synths: used } = step.build as unknown as {
+      synths: { kind: string; recipe?: { stages: { weaponId: string }[] } }[];
+    };
     const sphereCount = used.filter((s) => s.kind === "sphere").length;
     expect(sphereCount).toBeGreaterThan(1);
     const synths = page.getByRole("checkbox", { name: /^Done: Synth / });
@@ -343,7 +345,9 @@ test.describe("guides, planner and editor", () => {
     await expect(stepTick).not.toBeChecked();
     const own = (p: { checks: Record<string, true> }) =>
       Object.keys(p.checks).filter((k) => k.startsWith(`g:${copyId}:${step.id}`));
-    expect(own(await activeProfile(page))).toEqual([`g:${copyId}:${step.id}:synth-items`]);
+    // The step shows its synths in the order they are made: the first tick is the first synth's.
+    const firstKey = used[0].kind === "item" ? "items" : used[0].recipe!.stages.at(-1)!.weaponId;
+    expect(own(await activeProfile(page))).toEqual([`g:${copyId}:${step.id}:synth-${firstKey}`]);
 
     // Kept on reload.
     await reload(page);
