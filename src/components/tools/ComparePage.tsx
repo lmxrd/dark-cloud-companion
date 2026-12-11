@@ -3,6 +3,7 @@ import { ArrowBigUpDashIcon, UserIcon, XIcon } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Items, SideWeapons } from "@/components/guide/PlanSummary";
 import { PlanPicker } from "@/components/guides/PlanPicker";
+import { CompareSteps } from "@/components/tools/CompareSteps";
 import { useTranslations } from "@/i18n";
 import { guidePath, withBase } from "@/lib/app/base";
 import { chapterById, chapters } from "@/lib/gamedata/checklist/data";
@@ -10,6 +11,7 @@ import { num } from "@/lib/app/format";
 import { buildTarget, planVariant, variantName, weaponGuides } from "@/lib/plans/builtin";
 import { planBuildUps, planUse, type BuildUp, type PlanUse, type Use } from "@/lib/plans/summary";
 import type { Guide } from "@/lib/guide/types";
+import type { DerivedBuild } from "@/lib/guide/derive";
 import { derivedFor } from "@/lib/guide/view/use-derived";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import { Ref } from "@/components/db/kit";
@@ -39,6 +41,7 @@ function Share({ n, of }: { n: number; of: number | undefined }) {
 
 interface Compared {
   guide: Guide;
+  derived: DerivedBuild;
   use: PlanUse;
   errors: number;
   buildUps: BuildUp[];
@@ -77,6 +80,7 @@ function CompareSection() {
         const d = derivedFor(guide);
         return {
           guide,
+          derived: d,
           use: planUse(guide, d),
           errors: d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0),
           buildUps: planBuildUps(guide),
@@ -275,6 +279,22 @@ function CompareSection() {
             </table>
           </div>
         </section>
+      )}
+      {picked.length >= 2 && (
+        <CompareSteps
+          plans={compared}
+          chapterIds={[
+            ...new Set(
+              compared.flatMap((c) =>
+                c.guide.steps
+                  .filter((s) => s.build || s.buildUp || s.prepare)
+                  .map((s) => s.chapterId),
+              ),
+            ),
+          ].sort((a, b) => chapterRank(a) - chapterRank(b))}
+          chapterName={chapterName}
+          heading={heading}
+        />
       )}
     </div>
   );

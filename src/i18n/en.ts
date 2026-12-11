@@ -885,6 +885,16 @@ export const en = {
   "compare.buildUp": "Build-up",
   "compare.doneBy": "Done by",
   "compare.errors": "{n} errors",
+  "compare.steps": "Plans step by step",
+  "compare.steps.intro":
+    "Every step of each plan in its chapter: the weapon worked on and its level, what the step costs and the weapon's Attack after it, the side weapons synthed (what fills them and the abilities they pass on) and the items synthed straight onto the weapon.",
+  "compare.steps.work": "{weapon} to +{level}",
+  "compare.steps.after": "Attack {at} at +{level} after it",
+  "compare.steps.from": "from",
+  "compare.steps.noItems": "no items",
+  "compare.steps.prepared": "made ahead",
+  "compare.steps.prepare": "Side weapons made ahead",
+  "compare.steps.loose": "Straight on:",
   "plan.disagrees":
     "The calculator finds {n} problems with this plan, marked at the steps: it may not work in the game as written. It is shown as it is written.",
   "compare.weapon": "Compare",

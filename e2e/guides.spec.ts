@@ -193,6 +193,12 @@ test.describe("guides, planner and editor", () => {
       .getByRole("row")
       .filter({ has: page.getByRole("rowheader", { name: "Total" }) });
     await expect(total).toContainText(/\([+-]\d+%\)/);
+    // Under it, each plan's steps in their chapters: the weapon worked on, its level and Attack.
+    const steps = page.getByRole("region", { name: "Plans step by step" });
+    await expect(steps.getByRole("columnheader")).toHaveCount(3);
+    await expect(
+      steps.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Ch. 2" }) }),
+    ).toContainText(/ to \+\d+[\s\S]*Attack \d+ at \+\d+ after it/);
     // Any other plan can be the reference, and plans come and go with the picker.
     await glance.getByRole("button", { name: "Compare the others with this one" }).click();
     await expect(glance.getByRole("columnheader").nth(1)).toContainText("Gilda max · reference");
