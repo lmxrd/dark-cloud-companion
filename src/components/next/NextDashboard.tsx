@@ -462,9 +462,10 @@ function NextInner() {
                 filters={filters}
                 after={
                   next && (
+                    // The way on, in the text's own colour: the app's red is for warnings.
                     <Button
                       variant="link"
-                      className="h-auto px-0"
+                      className="text-foreground h-auto px-0 font-semibold"
                       onClick={() => openChapter(next.id)}
                     >
                       {t("dash.goNext", { title: chapterLabel(next) })}
