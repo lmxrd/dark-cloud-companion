@@ -4,12 +4,12 @@ import { CheckRow } from "@/components/chapter/CheckRow";
 import { Ref } from "@/components/db/kit";
 import { requirementText } from "@/components/db/text";
 import { Badge } from "@/components/ui/badge";
-import type { ChecklistItem } from "@/lib/data";
+import type { ChecklistItem } from "@/lib/gamedata/checklist/data";
 import { useTranslations } from "@/i18n";
-import { inventionReady, sectionById } from "@/lib/data";
+import { inventionReady, sectionById } from "@/lib/gamedata/checklist/data";
 import { dbHref } from "@/lib/db/routes";
 import { collectables, names } from "@/lib/gamedata";
-import { setChecked } from "@/lib/store";
+import { setChecked } from "@/lib/state/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 
 const recruitOf = new Map(collectables.recruits.map((r) => [r.npcId, r]));

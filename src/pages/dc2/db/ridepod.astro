@@ -3,12 +3,12 @@ import Layout from "@/layouts/Layout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { RidepodTracker } from "@/components/minigames/RidepodTracker";
 import { useTranslations } from "@/i18n";
-import { ridepodMaterialCosts } from "@/lib/ridepod-materials";
+import { ridepodMaterialCosts } from "@/lib/minigames/ridepod-materials";
 
 const t = useTranslations();
 ---
 
 <Layout title={t("seo.title.ridepod")} description={t("seo.ridepod")}>
-  <PageHeader title={t("ridepod.title")} />
+  <PageHeader title={t("ridepod.title")} description={t("ridepod.intro")} />
   <RidepodTracker client:load materialCosts={ridepodMaterialCosts()} />
 </Layout>

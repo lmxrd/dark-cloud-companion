@@ -1,15 +1,15 @@
-import { useProfile } from "@/lib/useAppStore";
+import { useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { useEffect, useMemo } from "react";
 import { BookOpenIcon, StarIcon } from "lucide-react";
-import { withBase } from "@/lib/base";
-import { useQueryChoice, useQueryText } from "@/lib/url";
+import { withBase } from "@/lib/app/base";
+import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
-import { STAT_KEYS, weaponType, type Weapon, type WeaponType } from "@/lib/schemas";
+import { STAT_KEYS, weaponType, type Weapon, type WeaponType } from "@/lib/weapons/schemas";
 import { useTranslations } from "@/i18n";
-import { allGuides } from "@/lib/guide/builtin";
-import { finalWeaponIds } from "@/lib/planner/graph";
-import { weaponData } from "@/lib/planner/sources";
+import { allGuides } from "@/lib/plans/builtin";
+import { finalWeaponIds } from "@/lib/planner/inputs/graph";
+import { weaponData } from "@/lib/planner/inputs/sources";
 import { dbHref } from "@/lib/db/routes";
 import { byTier } from "@/lib/weapons/info";
 import { BuildUpMap } from "./BuildUpMap";
@@ -38,6 +38,8 @@ const sorter = (sort: Sort, level: "base" | "max") => (a: Weapon, b: Weapon) => 
   if (sort === "name") return byName(a, b);
   if (sort === "abs") return a.baseAbs - b.baseAbs || byName(a, b);
   if (sort === "sp") return a.spPerLevel - b.spPerLevel || byName(a, b);
+  // Durability starts at 0 on every weapon: its maximum is what tells weapons apart.
+  if (sort === "du") return a.maxStats.du - b.maxStats.du || byName(a, b);
   const stats = level === "base" ? (w: Weapon) => w.baseStats : (w: Weapon) => w.maxStats;
   return stats(a)[sort] - stats(b)[sort] || byName(a, b);
 };
@@ -316,10 +318,12 @@ function WeaponTable({
   const stats = (w: Weapon) => (level === "base" ? w.baseStats : w.maxStats);
   const cols: { key: Sort; label: string; value: (w: Weapon) => number; best?: false }[] = [
     { key: "tier", label: t("db.tier"), value: (w) => w.tier ?? 0, best: false },
+    // Durability after Attack, as in the game; every weapon starts at 0.
     ...STAT_KEYS.map((k) => ({
       key: k as Sort,
       label: t(`stat.short.${k}` as const),
       value: (w: Weapon) => stats(w)[k],
+      ...(k === "du" && level === "base" ? { best: false as const } : {}),
     })),
     { key: "abs", label: t("db.sort.abs"), value: (w) => w.baseAbs },
     { key: "sp", label: t("db.sort.sp"), value: (w) => w.spPerLevel },
@@ -329,6 +333,7 @@ function WeaponTable({
   );
   const header = (key: Sort, label: string, className?: string) => (
     <th
+      key={key}
       scope="col"
       aria-sort={sort === key ? (dir === "asc" ? "ascending" : "descending") : undefined}
       className={cn("px-1.5 py-1.5 font-semibold", className)}

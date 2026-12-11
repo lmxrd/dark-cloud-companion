@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslations } from "@/i18n";
 import { deriveBuild } from "@/lib/guide/derive";
 import type { Guide } from "@/lib/guide/types";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 import { useMemo, useState } from "react";
 import { Segments } from "@/components/db/kit";
 import {
@@ -12,7 +12,7 @@ import {
   PlanStepMap,
   type PlanView,
 } from "@/components/guide/PlanMaps";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 
 /** Read-only preview of a generated guide's build steps (nothing is saved). */
 export function PlanPreview({ guide }: { guide: Guide }) {

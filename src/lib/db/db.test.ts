@@ -86,7 +86,7 @@ describe("tiers", () => {
   });
 
   it("sorts weapons by tier, keeping a line together", async () => {
-    const { weaponData } = await import("@/lib/planner/sources");
+    const { weaponData } = await import("@/lib/planner/inputs/sources");
     const { byTier } = await import("@/lib/weapons/info");
     const swords = weaponData.weapons.filter((w) => w.type === "sword").sort(byTier);
     expect(swords[0].tier).toBe(2);
@@ -111,18 +111,18 @@ describe("tiers", () => {
 
 describe("plan views data", () => {
   it("gives each work step its stats and durability at the start and the end", async () => {
-    const { builtinGuideById } = await import("@/lib/guide/builtin");
+    const { builtinGuideById } = await import("@/lib/plans/builtin");
     const { deriveBuild } = await import("@/lib/guide/derive");
     // Any built-in weapon guide will do.
     const g = [...builtinGuideById.values()].find((x) => x.steps.some((s) => s.build));
     if (!g) throw new Error("no built-in weapon guide");
     const d = deriveBuild(g);
     const work = g.steps.filter((s) => s.build).map((s) => d.steps.get(s.id)!);
-    expect(work[0].start).toMatchObject({ level: 0, du: 0 });
+    expect(work[0].start).toMatchObject({ level: 0, stats: { du: 0 } });
     for (const s of work) {
       expect(s.start).toBeDefined();
-      expect(s.du).toBeGreaterThanOrEqual(s.start!.du);
-      for (const sp of s.spheres) expect(sp.du).toBeGreaterThanOrEqual(0);
+      expect(s.stats.du).toBeGreaterThanOrEqual(s.start!.stats.du);
+      for (const sp of s.spheres) expect(sp.gains.du ?? 0).toBeGreaterThanOrEqual(0);
     }
   });
 });

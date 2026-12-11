@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type ReactNode } from "react";
-import { useReady } from "@/lib/useAppStore";
+import { useReady } from "@/lib/state/use-app-store";
 
 const noop = () => () => {};
 /** False on the server and while hydrating, true afterwards. */

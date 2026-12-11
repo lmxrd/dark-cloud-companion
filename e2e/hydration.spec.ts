@@ -13,7 +13,7 @@ const profile = (id: string, name: string) =>
       "badge:flora": true,
       "weapon:turkey": true,
     },
-    view: { hideDone: true, hidePostgame: false, showFacts: false, buyableOnly: true },
+    view: { hideDone: true, hidePostgame: false, showFacts: false },
     activeGuides: ["main", weaponGuide],
     dashboard: { view: "chapter", currentChapter: "2" },
   });

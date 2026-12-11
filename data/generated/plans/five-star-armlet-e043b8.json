@@ -1,10 +1,10 @@
 {
   "name": "Five-Star Armlet — Gilda max",
-  "spec": "five-star-armlet/gilda-max",
+  "variant": "gilda-max",
   "guide": {
     "id": "five-star-armlet-e043b8",
     "title": "Five-Star Armlet — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Magic Brassard) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 1,428,593 gilda to farm",
+    "description": "Gilda max · maxed stats · from Magic Brassard · done after Mr. Big Shot Shadow (chapter 8) · 11,696 ABS · 2,128,440 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "magic-brassard",
@@ -12,6 +12,7 @@
       "abs": 0,
       "stats": {
         "at": 14,
+        "du": 0,
         "fl": 10,
         "ch": 0,
         "li": 0,
@@ -21,7 +22,6 @@
         "be": 0,
         "sc": 0
       },
-      "du": 0,
       "sp": 1,
       "abilities": [],
       "spBonus": 1,
@@ -34,24 +34,93 @@
     },
     "steps": [
       {
-        "id": "magic-brassard+8",
+        "id": "magic-brassard+6",
         "title": "Magic Brassard",
-        "notes": "",
+        "notes": "Farm about 255,134 gilda more than the story pays by this point.",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "magic-brassard",
-          "levelTo": 8,
+          "levelTo": 6,
           "synths": [
             {
               "kind": "item",
-              "name": "Emerald",
-              "count": 3
+              "name": "Experience Coin",
+              "count": 1
             },
             {
               "kind": "item",
-              "name": "Topaz",
-              "count": 2
+              "name": "Absorption Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Dark Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Indestructible Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Poison Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Time Coin",
+              "count": 1
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 4,
+                  "gilda": 390
+                },
+                "stages": [
+                  {
+                    "weaponId": "flamingo",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Topaz",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 8
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Pearl",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         }
@@ -61,161 +130,281 @@
         "title": "Magic Brassard → Bandit Brassard",
         "notes": "",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "bandit-brassard"
         }
       },
       {
-        "id": "bandit-brassard+5",
+        "id": "bandit-brassard+4",
         "title": "Bandit Brassard",
         "notes": "",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "bandit-brassard",
+          "levelTo": 4,
+          "synths": []
+        }
+      },
+      {
+        "id": "to-crystal-brassard",
+        "title": "Bandit Brassard → Crystal Brassard",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "crystal-brassard"
+        }
+      },
+      {
+        "id": "crystal-brassard+5",
+        "title": "Crystal Brassard",
+        "notes": "Farm about 220,370 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "crystal-brassard",
           "levelTo": 5,
           "synths": [
             {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Topaz",
-              "count": 1
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Julia's Ringware",
+                  "price": 350,
+                  "chapter": 3
+                },
+                "stages": [
+                  {
+                    "weaponId": "gold-brassard",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Ruby",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 5
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sapphire",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Turquoise",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Bundle of Hay",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         }
       },
       {
-        "id": "to-thorn-armlet",
-        "title": "Bandit Brassard → Thorn Armlet",
+        "id": "to-platinum-brassard",
+        "title": "Crystal Brassard → Platinum Brassard",
         "notes": "",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
-          "weaponId": "thorn-armlet"
+          "weaponId": "platinum-brassard"
         }
       },
       {
-        "id": "thorn-armlet+4",
-        "title": "Thorn Armlet",
-        "notes": "",
+        "id": "platinum-brassard+3",
+        "title": "Platinum Brassard",
+        "notes": "Farm about 350,960 gilda more than the story pays by this point.",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "thorn-armlet",
-          "levelTo": 4,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 4
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-pocklekul",
-        "title": "Thorn Armlet → Pocklekul",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "pocklekul"
-        }
-      },
-      {
-        "id": "pocklekul+3",
-        "title": "Pocklekul",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "pocklekul",
+          "weaponId": "platinum-brassard",
           "levelTo": 3,
           "synths": [
             {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 8
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "G-Weapons",
+                  "price": 960,
+                  "chapter": 5
+                },
+                "stages": [
+                  {
+                    "weaponId": "choora",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Opal",
+                        "count": 5
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 7
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 4
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Aquamarine",
+                        "count": 4
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         }
       },
       {
-        "id": "to-moon-armlet",
-        "title": "Pocklekul → Moon Armlet",
+        "id": "to-destruction-brassard",
+        "title": "Platinum Brassard → Destruction Brassard",
         "notes": "",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
-          "weaponId": "moon-armlet"
+          "weaponId": "destruction-brassard"
         }
       },
       {
-        "id": "moon-armlet+3",
-        "title": "Moon Armlet",
+        "id": "destruction-brassard+3",
+        "title": "Destruction Brassard",
         "notes": "",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "moon-armlet",
+          "weaponId": "destruction-brassard",
+          "levelTo": 3,
+          "synths": []
+        }
+      },
+      {
+        "id": "to-satan-brassard",
+        "title": "Destruction Brassard → Satan Brassard",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "satan-brassard"
+        }
+      },
+      {
+        "id": "satan-brassard+3",
+        "title": "Satan Brassard",
+        "notes": "Farm about 210,400 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "satan-brassard",
           "levelTo": 3,
           "synths": [
             {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-star-armlet",
-        "title": "Moon Armlet → Star Armlet",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "star-armlet"
-        }
-      },
-      {
-        "id": "star-armlet+3",
-        "title": "Star Armlet",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "star-armlet",
-          "levelTo": 3,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 5
-            },
-            {
-              "kind": "item",
-              "name": "Emerald",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Topaz",
-              "count": 1
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 3,
+                  "gilda": 400
+                },
+                "stages": [
+                  {
+                    "weaponId": "smash-wrench",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Turquoise",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Aquamarine",
+                        "count": 4
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sapphire",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 3
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         }
       },
       {
         "id": "to-five-star-armlet",
-        "title": "Star Armlet → Five-Star Armlet",
+        "title": "Satan Brassard → Five-Star Armlet",
         "notes": "",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "buildUp": {
           "weaponId": "five-star-armlet"
@@ -224,8 +413,9 @@
       {
         "id": "five-star-armlet+2",
         "title": "Five-Star Armlet",
-        "notes": "",
+        "notes": "Farm about 1,020,620 gilda more than the story pays by this point.",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "five-star-armlet",
@@ -234,21 +424,11 @@
             {
               "kind": "item",
               "name": "Amethyst",
-              "count": 20
-            },
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 24
+              "count": 19
             },
             {
               "kind": "item",
               "name": "Peridot",
-              "count": 2
-            },
-            {
-              "kind": "item",
-              "name": "Sapphire",
               "count": 1
             },
             {
@@ -257,146 +437,14 @@
               "count": 1
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 500,
-                  "chapter": 2
-                },
-                "stages": [
-                  {
-                    "weaponId": "bone-rapier",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 21
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Diamond",
+              "count": 27
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "antique-sword",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "pocklekul",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 22
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 1890
-                },
-                "stages": [
-                  {
-                    "weaponId": "soul-breaker",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 950,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "cubic-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 4,
-                  "gilda": 840
-                },
-                "stages": [
-                  {
-                    "weaponId": "dark-viper",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Sticky Clay",
+              "count": 31
             }
           ]
         }
@@ -404,109 +452,5 @@
     ],
     "createdAt": 0,
     "updatedAt": 0
-  },
-  "solution": {
-    "chain": [
-      "magic-brassard",
-      "bandit-brassard",
-      "thorn-armlet",
-      "pocklekul",
-      "moon-armlet",
-      "star-armlet",
-      "five-star-armlet"
-    ],
-    "values": {
-      "vA0": 1184,
-      "vX0|item:Emerald": 3,
-      "vX0|item:Topaz": 2,
-      "vA1": 1024,
-      "vX1|item:Diamond": 1,
-      "vX1|item:Topaz": 1,
-      "vA2": 880,
-      "vX2|item:Diamond": 4,
-      "vA3": 784,
-      "vX3|item:Diamond": 8,
-      "vA4": 784,
-      "vX4|item:Diamond": 1,
-      "vA5": 1232,
-      "vX5|item:Diamond": 5,
-      "vX5|item:Emerald": 1,
-      "vX5|item:Topaz": 1,
-      "vA6": 832,
-      "vX6|item:Amethyst": 20,
-      "vX6|item:Diamond": 24,
-      "vX6|item:Peridot": 2,
-      "vX6|item:Sapphire": 1,
-      "vX6|item:Topaz": 1,
-      "vL0": 8,
-      "vG0": 11,
-      "vE0_at": 25,
-      "vE0_fl": 34,
-      "vE0_ch": 20,
-      "vE0_cy": 20,
-      "vE0_ex": 27,
-      "vE0_be": 30,
-      "vE0_sc": 20,
-      "vL1": 5,
-      "vE1_at": 32,
-      "vE1_fl": 39,
-      "vE1_ch": 34,
-      "vE1_cy": 36,
-      "vE1_ex": 32,
-      "vE1_be": 35,
-      "vE1_sc": 28,
-      "vL2": 4,
-      "vE2_at": 50,
-      "vE2_fl": 59,
-      "vE2_ch": 54,
-      "vE2_li": 20,
-      "vE2_cy": 59,
-      "vE2_ex": 52,
-      "vE2_be": 55,
-      "vE2_sc": 48,
-      "vL3": 3,
-      "vG3": 6,
-      "vE3_at": 101,
-      "vE3_fl": 99,
-      "vE3_ch": 99,
-      "vE3_li": 60,
-      "vE3_cy": 105,
-      "vE3_sm": 70,
-      "vE3_ex": 95,
-      "vE3_be": 95,
-      "vE3_sc": 88,
-      "vL4": 3,
-      "vG4": 6,
-      "vE4_at": 120,
-      "vE4_fl": 104,
-      "vE4_ch": 113,
-      "vE4_li": 65,
-      "vE4_cy": 110,
-      "vE4_sm": 80,
-      "vE4_ex": 100,
-      "vE4_be": 100,
-      "vE4_sc": 99,
-      "vL5": 3,
-      "vE5_at": 149,
-      "vE5_fl": 149,
-      "vE5_ch": 160,
-      "vE5_li": 90,
-      "vE5_cy": 145,
-      "vE5_sm": 135,
-      "vE5_ex": 135,
-      "vE5_be": 135,
-      "vE5_sc": 145,
-      "vL6": 2,
-      "vG6": 6,
-      "vE6_at": 500,
-      "vE6_fl": 300,
-      "vE6_ch": 300,
-      "vE6_li": 300,
-      "vE6_cy": 300,
-      "vE6_sm": 250,
-      "vE6_ex": 250,
-      "vE6_be": 250,
-      "vE6_sc": 250
-    }
   }
 }

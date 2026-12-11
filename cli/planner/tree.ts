@@ -1,0 +1,114 @@
+// Built-in plans as trees, for reviewing them (`cli plans tree`): chapters, the steps in each, and under
+// each step the side weapons synthed onto the weapon with what they carry.
+import { readFileSync } from "node:fs";
+import { deriveBuild } from "@/lib/guide/derive";
+import type { Guide } from "@/lib/guide/types";
+import { names } from "@/lib/gamedata";
+import { getWeapon } from "@/lib/planner/inputs/sources";
+import type { Recipe, SynthUse } from "@/lib/planner/types";
+import { num } from "@/lib/app/format";
+import { planKey, readAllPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
+
+type Sphere = Extract<SynthUse, { kind: "sphere" }>;
+const isSphere = (s: SynthUse): s is Sphere => s.kind === "sphere";
+
+/** "12 Flour, 5 Gunpowder": the items among `synths`, the same item counted once, most first. */
+function itemsText(synths: SynthUse[]): string {
+  const counts = new Map<string, number>();
+  for (const s of synths)
+    if (s.kind === "item") counts.set(s.name, (counts.get(s.name) ?? 0) + s.count);
+  return [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, n]) => `${n} ${name}`)
+    .join(", ");
+}
+
+/**
+ * A side weapon in one line: "Moon Armlet +5 ← 22 Gunpowder [Wealth]", with the weapons it is built
+ * up from and the abilities it passes on.
+ */
+function sphereLine(r: Recipe, abilities: string[] = []): string {
+  const last = r.stages.at(-1)!;
+  const via = r.stages.slice(0, -1).map((st) => `${getWeapon(st.weaponId).name} +${st.levelTo}`);
+  const items = itemsText(r.stages.flatMap((st) => st.synths));
+  const passes = abilities.map((a) => names.abilities[a] ?? a).join(", ");
+  return `${getWeapon(last.weaponId).name} +${last.levelTo}${via.length ? ` (from ${via.join(" → ")})` : ""} ← ${items || "no items"}${passes ? ` [${passes}]` : ""}`;
+}
+
+function tree(guide: Guide): string {
+  const d = deriveBuild(guide);
+  const out: string[] = [];
+  let chapter = "";
+  const steps = guide.steps.filter((s) => s.build || s.buildUp || s.prepare);
+  steps.forEach((step, n) => {
+    if (step.chapterId !== chapter) {
+      chapter = step.chapterId ?? "";
+      out.push(`Chapter ${chapter}`);
+    }
+    const lastInChapter = steps[n + 1]?.chapterId !== chapter;
+    const pre = lastInChapter ? "└─ " : "├─ ";
+    const sub = lastInChapter ? "   " : "│  ";
+    if (step.buildUp) {
+      out.push(`${pre}Build up → ${getWeapon(step.buildUp.weaponId).name}`);
+      return;
+    }
+    const abs = d.steps.get(step.id)?.cost.abs ?? 0;
+    const cost = abs ? ` · ${num(abs)} ABS` : "";
+    const lines: string[] = [];
+    if (step.prepare) {
+      out.push(`${pre}Prepare side weapons${cost}`);
+      for (const r of step.prepare.recipes ?? []) lines.push(sphereLine(r as Recipe));
+    } else {
+      const b = step.build!;
+      out.push(`${pre}${getWeapon(b.weaponId).name} to +${b.levelTo}${cost}`);
+      const counts = new Map<string, number>();
+      const passed = d.steps.get(step.id)?.spheres ?? [];
+      (b.synths as SynthUse[]).filter(isSphere).forEach((s, i) => {
+        const line = `${sphereLine(s.recipe, passed[i]?.abilities)}${s.prepared ? " (prepared)" : ""}`;
+        counts.set(line, (counts.get(line) ?? 0) + 1);
+      });
+      for (const [t, c] of counts) lines.push(`${c > 1 ? `${c}× ` : ""}${t}`);
+      const loose = itemsText(b.synths as SynthUse[]);
+      if (loose) lines.push(`loose items: ${loose}`);
+    }
+    lines.forEach((l, i) => out.push(`${sub}${i === lines.length - 1 ? "└─ " : "├─ "}${l}`));
+  });
+  return out.join("\n");
+}
+
+function summary(guide: Guide): string {
+  const d = deriveBuild(guide);
+  const spheres = guide.steps.flatMap((s) =>
+    ((s.build?.synths ?? []) as SynthUse[]).filter(isSphere),
+  );
+  const perStep = guide.steps.map(
+    (s) => ((s.build?.synths ?? []) as SynthUse[]).filter(isSphere).length,
+  );
+  const finish = Math.max(0, ...guide.steps.map((s) => Number(s.chapterId ?? 0)));
+  const errors = d.errors.length + [...d.steps.values()].reduce((n, s) => n + s.errors.length, 0);
+  return `${spheres.length} spheres (most in a step ${Math.max(0, ...perStep)}) · ${num(d.total.abs)} ABS · ${num(d.total.gilda)} gilda · finishes ch ${finish}${errors ? ` · ${errors} ERRORS` : ""}`;
+}
+
+export interface TreeOptions {
+  /** The plans to show (`<target>/<variant>`); every committed plan when empty. */
+  keys: readonly string[];
+  /** Plan files from anywhere (a run kept aside) instead of the committed ones. */
+  files?: readonly string[];
+  /** One line per plan instead of the tree. */
+  summary?: boolean;
+}
+
+/** Writes the plans as trees (or a line each) to `out`. */
+export function planTrees(opts: TreeOptions, out: (line: string) => void): void {
+  const files = opts.files?.length
+    ? opts.files.map((path) => JSON.parse(readFileSync(path, "utf8")) as PlanFile)
+    : readAllPlanFiles();
+  const chosen =
+    opts.files?.length || !opts.keys.length
+      ? files
+      : files.filter((f) => opts.keys.includes(planKey(f) ?? ""));
+  for (const f of chosen) {
+    out(`${planKey(f) ?? f.guide.id}: ${f.guide.title} — ${summary(f.guide)}`);
+    if (!opts.summary) out(`${tree(f.guide)}\n`);
+  }
+}

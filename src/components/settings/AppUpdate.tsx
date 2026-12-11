@@ -2,7 +2,7 @@ import { RefreshCwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { takeUpdateOutcome, updateAndReload, type UpdateOutcome } from "@/lib/sw";
+import { takeUpdateOutcome, updateAndReload, type UpdateOutcome } from "@/lib/app/pwa/sw";
 
 /**
  * "Update and reload": fetches the newest version of the app, switches to it and reloads the page,

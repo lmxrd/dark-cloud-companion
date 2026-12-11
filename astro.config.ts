@@ -5,8 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 import gamedata from "./integrations/gamedata";
 import plans from "./integrations/plans";
 import pwa from "./integrations/pwa";
-import { FRONT_PAGE } from "./src/lib/games";
-import { GAME_PATH, isIndexed } from "./src/lib/site";
+import { FRONT_PAGE } from "./src/lib/app/games";
+import { GAME_PATH, isIndexed } from "./src/lib/app/site";
 
 // The address the build is for: given (`PUBLIC_SITE_URL`), or Netlify's own in its production
 // build (`URL`). Previews and local builds have none, and write no sitemap.
@@ -27,7 +27,7 @@ export default defineConfig({
   site: url?.href,
   base,
   // sitemap() comes after pwa(): the files it writes are for crawlers and stay out of the offline
-  // cache. It lists the pages search engines may show (`NOINDEX` in src/lib/site.ts).
+  // cache. It lists the pages search engines may show (`NOINDEX` in src/lib/app/site.ts).
   integrations: [
     react(),
     gamedata(),

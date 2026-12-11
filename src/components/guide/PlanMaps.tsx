@@ -6,14 +6,14 @@ import { useTranslations } from "@/i18n";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import type { Guide, Step } from "@/lib/guide/types";
 import type { ItemUse, Recipe } from "@/lib/planner/types";
-import type { AbilityId } from "@/lib/schemas";
-import { getWeapon } from "@/lib/planner/sources";
-import { finalWeaponIds } from "@/lib/planner/graph";
-import { addShoppingGoal } from "@/lib/store";
+import type { AbilityId } from "@/lib/weapons/schemas";
+import { getWeapon } from "@/lib/planner/inputs/sources";
+import { finalWeaponIds } from "@/lib/planner/inputs/graph";
+import { addShoppingGoal } from "@/lib/state/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { CARD_STATS, StatPairs, type CardStat } from "@/components/weapons/BuildUpMap";
 import { acquireText, itemIdByName, Named } from "./BuildStepBody";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 
 export const PLAN_VIEWS = ["steps", "map", "detailed"] as const;
 export type PlanView = (typeof PLAN_VIEWS)[number];
@@ -73,9 +73,9 @@ export function PlanStepMap({
           const d = derived.steps.get(s.id);
           const w = getWeapon(s.build.weaponId);
           if (!d) return null;
-          const start: Stat = { ...d.start?.stats, du: d.start?.du ?? 0 };
-          const end: Stat = { ...d.stats, du: d.du ?? 0 };
-          const max: Stat = { ...w.maxStats, du: w.maxDu };
+          const start: Stat = { du: 0, ...d.start?.stats };
+          const end: Stat = d.stats;
+          const max: Stat = w.maxStats;
           return (
             <li key={s.id} className="flex flex-col items-stretch sm:flex-row">
               {i > 0 && (
@@ -126,12 +126,12 @@ export function PlanStepMap({
                               aria-hidden
                               className="block h-[7px] rounded-full border"
                               style={{
-                                background: `linear-gradient(90deg, var(--secondary) ${(100 * a) / m}%, var(--accent) ${(100 * a) / m}% ${(100 * b) / m}%, transparent ${(100 * b) / m}%)`,
+                                background: `linear-gradient(90deg, var(--primary) ${(100 * a) / m}%, var(--gain) ${(100 * a) / m}% ${(100 * b) / m}%, var(--muted) ${(100 * b) / m}%)`,
                               }}
                             />
                           </td>
                           <td className={cn("w-7 text-right", b > a && "font-extrabold")}>{b}</td>
-                          <td className="text-muted-foreground w-8 text-right text-[10px]">
+                          <td className="text-gain w-8 text-right text-[10px] font-semibold">
                             {b > a ? `+${b - a}` : ""}
                           </td>
                         </tr>
@@ -217,8 +217,7 @@ export function PlanDetailedMap({
           spheres.forEach((_, i) => {
             const g = d?.spheres[i];
             if (!g) return;
-            for (const k of CARD_STATS)
-              total[k] = (total[k] ?? 0) + ((k === "du" ? g.du : g.gains[k]) ?? 0);
+            for (const k of CARD_STATS) total[k] = (total[k] ?? 0) + (g.gains[k] ?? 0);
           });
           return (
             <li
@@ -287,7 +286,7 @@ export function PlanDetailedMap({
                             {t("plan.passesOn")}
                           </span>
                           <StatPairs
-                            values={plus({ ...g.gains, du: g.du })}
+                            values={plus(g.gains)}
                             className="overflow-hidden rounded-md border-[1.5px] font-extrabold"
                           />
                           {g.abilities.length > 0 && (

@@ -1,4 +1,4 @@
-import { guidePath } from "@/lib/base";
+import { guidePath } from "@/lib/app/base";
 import {
   BookOpenIcon,
   DatabaseIcon,
@@ -27,7 +27,7 @@ export type NavItem = {
 };
 
 /** The Tools pages, under /tools/. */
-const TOOL_PAGES = ["planner", "shopping", "spheres"] as const;
+const TOOL_PAGES = ["planner", "compare", "combine", "editor", "shopping", "spheres"] as const;
 
 /** The main sections: the sidebar on wide screens, the bottom tab bar on phones. */
 export function mainNav(t: Translate): NavItem[] {

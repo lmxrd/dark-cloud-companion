@@ -1,5 +1,5 @@
 import { useTranslations } from "@/i18n";
-import { useQueryChoice, useQueryText } from "@/lib/url";
+import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
 import { dbHref } from "@/lib/db/routes";
 import type { ShopRow } from "@/lib/db/lists";

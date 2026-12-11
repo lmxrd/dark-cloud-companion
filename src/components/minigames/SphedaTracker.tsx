@@ -1,13 +1,13 @@
-import { useChecks } from "@/lib/useAppStore";
+import { useChecks } from "@/lib/state/use-app-store";
 import { cn } from "cn";
-import { withBase } from "@/lib/base";
+import { withBase } from "@/lib/app/base";
 import { CheckRow } from "@/components/chapter/CheckRow";
 import { weapons } from "@/lib/gamedata/weapons";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/gamedata/checklist/ticks";
 import { useTranslations } from "@/i18n";
-import { chapters, sectionById } from "@/lib/data";
-import { sphedaMedals } from "@/lib/reference";
-import { setChecked } from "@/lib/store";
+import { chapters, sectionById } from "@/lib/gamedata/checklist/data";
+import { sphedaMedals } from "@/lib/gamedata/checklist/reference";
+import { setChecked } from "@/lib/state/store";
 import { TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { Ref } from "@/components/db/kit";
 import { chapterHref, dbHref } from "@/lib/db/routes";
@@ -68,7 +68,6 @@ export function SphedaTracker() {
 
   return (
     <TrackerLayout
-      intro={t("spheda.intro")}
       totals={[
         { label: t("spheda.medals"), done, total: sphedaMedals.length },
         { label: t("spheda.clubsOwned"), done: owned, total: clubs.length },

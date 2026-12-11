@@ -1,4 +1,4 @@
-import { useAppState, useReady } from "@/lib/useAppStore";
+import { useAppState, useReady } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon, MoreHorizontalIcon, PlusIcon } from "lucide-react";
@@ -14,11 +14,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
-import { chapterById } from "@/lib/data";
-import { allGuides } from "@/lib/guide/builtin";
-import { firstIncompleteChapter, unionProgress } from "@/lib/guide/dashboard";
-import { initialsOf, type Profile } from "@/lib/profiles";
+import { withBase } from "@/lib/app/base";
+import { chapterById } from "@/lib/gamedata/checklist/data";
+import { allGuides } from "@/lib/plans/builtin";
+import { firstIncompleteChapter, unionProgress } from "@/lib/guide/view/dashboard";
+import { initialsOf, type Profile } from "@/lib/state/profiles";
 import {
   addProfile,
   buildExport,
@@ -28,9 +28,9 @@ import {
   type ProfileImport,
   renameProfile,
   switchProfile,
-} from "@/lib/store";
-import { readThemePref, setThemePref, type ThemePref } from "@/lib/theme";
-import { downloadJson } from "@/lib/download";
+} from "@/lib/state/store";
+import { readThemePref, setThemePref, type ThemePref } from "@/lib/app/theme";
+import { downloadJson } from "@/lib/app/download";
 
 /** Current chapter and overall progress of a profile's switched-on guides. */
 function summaryOf(p: Profile) {

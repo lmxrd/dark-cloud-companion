@@ -1,8 +1,8 @@
 // Derived data for a guide's weapon-build steps. Stats, costs and requirement checks are never stored: they are
 // recomputed with the rule-checking simulator so edited or imported guides always show the truth.
-import type { Stats } from "@/lib/schemas";
+import type { Stats } from "@/lib/weapons/schemas";
 import { simulatePlan, simulateRecipe, unfilled } from "@/lib/planner/simulate";
-import { getWeapon, weaponById } from "@/lib/planner/sources";
+import { getWeapon, weaponById } from "@/lib/planner/inputs/sources";
 import { acquireGilda, type AfterSynth, type Cost, type Stage } from "@/lib/planner/types";
 import { buildUpRequirements, type WeaponState } from "@/lib/weapons/mechanics";
 import type { BuildStart, Guide } from "./types";
@@ -13,7 +13,6 @@ export function startToState(b: BuildStart): WeaponState {
     level: b.level,
     abs: b.abs,
     stats: { ...b.stats },
-    du: b.du,
     sp: b.sp,
     abilities: [...b.abilities],
   };
@@ -24,11 +23,10 @@ export interface DerivedStep {
   /** Work steps: the state after the stage's levelling and synths. Build-up steps: the state just before it. */
   level: number;
   sp: number;
+  /** Its stats at that point, durability included. */
   stats: Stats;
-  /** Durability at the same point. */
-  du?: number;
   /** Work steps: the weapon when the step begins (after the build-up into it). */
-  start?: { level: number; stats: Stats; du: number };
+  start?: { level: number; stats: Stats };
   abilities: string[];
   /** Requirements of the weapon the build builds up into next, when there is one. */
   requirements?: Stats;
@@ -41,8 +39,8 @@ export interface DerivedStep {
   spheres: {
     weaponId: string;
     level: number;
+    /** The stats it passed on, durability included. */
     gains: Partial<Stats>;
-    du: number;
     abilities: string[];
   }[];
   /** Work steps: the weapon right after each synth, in the order they are made. */
@@ -118,7 +116,6 @@ export function deriveBuild(guide: Guide): DerivedBuild {
         weaponId: l.weaponId,
         level: l.level,
         gains: l.gains,
-        du: l.du,
         abilities: l.abilities,
       });
     if (l.type === "state") {
@@ -133,7 +130,6 @@ export function deriveBuild(guide: Guide): DerivedBuild {
           level: snap.level,
           sp: snap.sp,
           stats: snap.stats,
-          du: snap.du,
           abilities: snap.abilities,
         }
       : { level: 0, sp: 0, stats: {} as Stats, abilities: [] };

@@ -190,7 +190,7 @@ export const dungeons = sqliteTable(
 /**
  * What kind of part of a chapter a section is: a dungeon floor, a boss fight, or a point in the
  * story between them. What is collected at such a point says what it is about (see `ITEM_GROUPS`
- * in src/lib/data.ts), so it has no kinds of its own.
+ * in src/lib/gamedata/checklist/data.ts), so it has no kinds of its own.
  */
 export const SECTION_TYPES = ["story", "dungeon", "boss"] as const;
 export const CLEAR_GOALS = [

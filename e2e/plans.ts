@@ -17,7 +17,7 @@ interface Step {
 }
 interface PlanFile {
   name: string;
-  spec?: string;
+  variant?: string;
   guide: { id: string; title: string; steps: Step[] };
 }
 
@@ -28,7 +28,7 @@ export function builtinPlan(spec: string) {
   const file = readdirSync(PLANS_DIR)
     .filter((f) => f.endsWith(".json"))
     .map((f) => readJson(join(PLANS_DIR, f)) as PlanFile)
-    .find((p) => p.spec === spec);
+    .find((p) => p.variant && `${p.guide.id.replace(/-[0-9a-f]{6}$/, "")}/${p.variant}` === spec);
   if (!file) throw new Error(`no committed plan for ${spec}`);
   return file.guide;
 }

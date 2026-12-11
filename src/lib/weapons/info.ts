@@ -1,5 +1,5 @@
-import { weaponData, weaponById } from "@/lib/planner/sources";
-import type { Weapon } from "@/lib/schemas";
+import { weaponData, weaponById } from "@/lib/planner/inputs/sources";
+import type { Weapon } from "@/lib/weapons/schemas";
 
 const buildsFrom = (id: string): Weapon[] =>
   weaponData.weapons.filter((w) => w.buildsUpTo.includes(id));

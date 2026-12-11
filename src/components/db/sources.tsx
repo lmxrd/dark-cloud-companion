@@ -5,7 +5,7 @@ import { useTranslations } from "@/i18n";
 import { byId, chapterOf, collectables, floorBefore, names } from "@/lib/db/data";
 import { chapterHref, dbHref, dbListHref, FLOOR_TYPES, sectionHref } from "@/lib/db/routes";
 import { Detail, Ref, Row } from "./kit";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 
 /** A link to a section: its floor page, or its chapter. */
 export function SectionRef({ id }: { id: string }) {

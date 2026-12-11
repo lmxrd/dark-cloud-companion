@@ -1,7 +1,7 @@
 import { CheckIcon } from "lucide-react";
 import { cn } from "cn";
-import { useChecks } from "@/lib/useAppStore";
-import { setChecked } from "@/lib/store";
+import { useChecks } from "@/lib/state/use-app-store";
+import { setChecked } from "@/lib/state/store";
 
 /** A tick on a database page (owned, taken, recruited…), shared with the dashboard and trackers. */
 export function TickToggle({ tickId, label }: { tickId: string; label: string }) {

@@ -1,17 +1,20 @@
-import { useChecks, useProfile } from "@/lib/useAppStore";
+import { EDITOR_PATH } from "@/lib/guide/edit/draft";
+import { COMPARE_PATH } from "@/lib/guide/edit/paths";
+import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { useMemo } from "react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
   BookOpenIcon,
+  ColumnsIcon,
   LayersIcon,
   MoreHorizontalIcon,
   PlusIcon,
   SearchIcon,
 } from "lucide-react";
-import { guidePath, withBase } from "@/lib/base";
-import { editCombinedHref } from "@/lib/guide/combined";
+import { guidePath, withBase } from "@/lib/app/base";
+import { editCombinedHref } from "@/lib/plans/combine/combined";
 import { useContentTransfer } from "@/components/ContentTransfer";
 import { PageHeader } from "@/components/PageHeader";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
@@ -24,18 +27,49 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
-import { useQueryText } from "@/lib/url";
+import { useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
-import { buildTarget, newerPlan, PLAN_KINDS, planKind, weaponGuides } from "@/lib/guide/builtin";
+import {
+  buildTarget,
+  BASELINE_VARIANT,
+  byVariant,
+  JUNGLEJIM_FAQ,
+  newerPlan,
+  PLAN_VARIANTS,
+  planVariant,
+  variantName,
+  weaponGuides,
+} from "@/lib/plans/builtin";
+import { HelpPopover } from "@/components/ui/help-popover";
 import { mainWalkthrough } from "@/lib/guide/main";
-import { guideEntries } from "@/lib/guide/order";
-import { guideProgress } from "@/lib/guide/progress";
+import { guideEntries } from "@/lib/guide/view/order";
+import { guideProgress } from "@/lib/guide/view/progress";
 import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 import { deriveBuild } from "@/lib/guide/derive";
-import { deleteGuides, moveCollection, moveGuide, toggleGuide, toggleGuides } from "@/lib/store";
+import {
+  deleteGuides,
+  moveCollection,
+  moveGuide,
+  toggleGuide,
+  toggleGuides,
+} from "@/lib/state/store";
 
 const viewHref = (g: Guide) => withBase(guidePath(g.id));
+/** A weapon's plans in the table: those with a variant (a column). */
+const tablePlans = (plans: Guide[]) => plans.filter((g) => planVariant(g.id));
+/** A weapon's built-in plans on the compare page: the baseline (JungleJim's recipe) first. */
+const compareHref = (plans: Guide[]) =>
+  `${COMPARE_PATH}?plans=${tablePlans(plans)
+    .map((g) => ({ g, v: planVariant(g.id)! }))
+    .sort(
+      (a, b) =>
+        Number(b.v === BASELINE_VARIANT) - Number(a.v === BASELINE_VARIANT) || byVariant(a.v, b.v),
+    )
+    .map(({ g }) => g.id)
+    .join(",")}`;
+/** The table's columns: the weapon, then one per variant (`--cols`, in the grid classes). */
+const columns = { "--cols": PLAN_VARIANTS.length } as React.CSSProperties;
 
 /** Owner and type groups, in the weapon list's order. */
 const BUILD_GROUPS = [
@@ -267,7 +301,7 @@ export function GuidesPage() {
       : undefined;
 
   // Built-in weapon builds: one row per starred weapon, grouped by owner and type, with a column
-  // per plan kind (always in the same order).
+  // per variant (always in the same order).
   const builds = useMemo(() => {
     const byTarget = new Map<string, Guide[]>();
     for (const g of weaponGuides) {
@@ -315,10 +349,7 @@ export function GuidesPage() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button
-              nativeButton={false}
-              render={<a href={withBase("/tools/planner/editor?new")} />}
-            >
+            <Button nativeButton={false} render={<a href={withBase(`${EDITOR_PATH}?new`)} />}>
               <PlusIcon />
               {t("guides.new")}
             </Button>
@@ -380,11 +411,27 @@ export function GuidesPage() {
           </ul>
         )}
         {guides.length === 0 && (
-          <div className="flex flex-col items-start gap-3 rounded-lg border-2 border-dashed p-4">
+          <div className="flex flex-col gap-3 rounded-lg border-2 border-dashed p-4">
             <p className="text-muted-foreground text-sm">{t("guides.customEmpty")}</p>
-            <Button nativeButton={false} render={<a href={withBase("/tools/planner")} />}>
-              {t("guides.openPlanner")}
-            </Button>
+            <ul className="flex flex-col gap-3">
+              {(
+                [
+                  ["guides.way.start", "guides.way.startAction", "#guides-builds"],
+                  ["guides.way.plan", "guides.openPlanner", withBase("/tools/planner")],
+                  ["guides.way.write", "guides.way.writeAction", withBase(EDITOR_PATH)],
+                ] as const
+              ).map(([text, action, href]) => (
+                <li
+                  key={text}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+                >
+                  <p className="min-w-0 flex-1 basis-60 text-sm">{t(text)}</p>
+                  <Button variant="outline" nativeButton={false} render={<a href={href} />}>
+                    {t(action)}
+                  </Button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
         <p className="text-muted-foreground text-xs">{t("transfer.hint")}</p>
@@ -397,12 +444,32 @@ export function GuidesPage() {
         <div className={cn(list, "divide-y-0")} role="table" aria-label={t("guides.weaponBuilds")}>
           <div
             role="row"
-            className="bg-muted/60 text-muted-foreground hidden items-center gap-1.5 border-b-2 px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_repeat(3,6.5rem)]"
+            style={columns}
+            className="bg-muted/60 text-muted-foreground hidden items-center gap-1.5 border-b-2 px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_repeat(var(--cols),6.5rem)]"
           >
             <span role="columnheader">{t("guides.buildsWeapon")}</span>
-            {PLAN_KINDS.map((k) => (
-              <span key={k} role="columnheader" className="text-center">
-                {t(`guides.kind.${k}` as const)}
+            {PLAN_VARIANTS.map((k) => (
+              <span
+                key={k}
+                role="columnheader"
+                className="flex items-center justify-center gap-1 text-center"
+              >
+                {variantName(t, k)}
+                {k === BASELINE_VARIANT && (
+                  <HelpPopover label={t("guides.junglejim.help")} align="end">
+                    <span className="flex flex-col gap-2">
+                      <span>{t("guides.junglejim.about")}</span>
+                      <a
+                        href={JUNGLEJIM_FAQ}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold underline"
+                      >
+                        {t("guides.junglejim.link")}
+                      </a>
+                    </span>
+                  </HelpPopover>
+                )}
               </span>
             ))}
           </div>
@@ -423,18 +490,30 @@ export function GuidesPage() {
                   <div
                     key={target}
                     role="row"
-                    // On phones the plans sit on a second line under the name, in the same three columns.
-                    className="border-border/20 grid grid-cols-3 items-center gap-x-1.5 gap-y-1.5 border-b px-3 py-2 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_repeat(3,6.5rem)]"
+                    // On phones the plans sit on a second line under the name, a column each.
+                    style={columns}
+                    className="border-border/20 grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] items-center gap-x-1.5 gap-y-1.5 border-b px-3 py-2 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_repeat(var(--cols),6.5rem)]"
                   >
                     <span
                       role="rowheader"
-                      className="col-span-3 flex min-w-0 items-center gap-2 sm:col-span-1"
+                      className="col-span-full flex min-w-0 items-center gap-2 sm:col-span-1"
                     >
                       <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
                       <span className="truncate text-sm font-semibold">{weapon.name}</span>
+                      {tablePlans(variants).length > 1 && (
+                        <a
+                          href={withBase(compareHref(variants))}
+                          aria-label={t("compare.weaponNamed", { weapon: weapon.name })}
+                          title={t("compare.weaponNamed", { weapon: weapon.name })}
+                          className="text-muted-foreground hover:text-foreground ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold underline sm:mr-2"
+                        >
+                          <ColumnsIcon className="size-3.5" aria-hidden />
+                          {t("compare.weapon")}
+                        </a>
+                      )}
                     </span>
-                    {PLAN_KINDS.map((k) => {
-                      const g = variants.find((v) => planKind(v.id) === k);
+                    {PLAN_VARIANTS.map((k) => {
+                      const g = variants.find((v) => planVariant(v.id) === k);
                       if (!g)
                         return (
                           <span
@@ -453,7 +532,7 @@ export function GuidesPage() {
                             aria-label={g.title}
                             className="border-border/40 text-muted-foreground hover:border-border w-full truncate rounded-full border-2 px-1.5 py-0.5 text-center text-xs font-semibold whitespace-nowrap"
                           >
-                            {t(`guides.kind.${k}` as const)}
+                            {variantName(t, k)}
                           </a>
                           {sum && (
                             <span className="text-muted-foreground text-[10px] whitespace-nowrap tabular-nums">

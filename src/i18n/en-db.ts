@@ -577,13 +577,21 @@ export const enDb = {
   "db.intro.places": "Towns, their dungeons and every floor.",
   "db.intro.abilities":
     "What each ability does, the weapons with it and the coins that pass it on.",
+  "db.intro.weapons":
+    "Every weapon with its stats, abilities and build-ups. Switch to the map to see what builds up into what.",
+  "db.intro.chart":
+    "Every weapon family by tier, left to right. Select a weapon to see where it comes from and what it builds into.",
   "db.intro.trophies": "Every trophy and what it takes, lowest tier first.",
 
   // Weapon builds table
   "guides.buildsWeapon": "Starred weapon",
   "guides.kind.balanced": "Balanced",
-  "guides.kind.earliest": "Earliest",
-  "guides.kind.gildaMax": "Gilda max",
+  "guides.kind.gilda-max": "Gilda max",
+  "guides.kind.junglejim": "JungleJim",
+  "guides.junglejim.help": "About the JungleJim plans",
+  "guides.junglejim.about":
+    "The weapon recipes in JungleJim's Weapon FAQ (v3.1; Island King from v2.4), step by step as written: the classic way to build these weapons, and the baseline the Balanced and Gilda max plans are measured against. Where the app's calculator finds a recipe a few SP or stat points short, its page says so.",
+  "guides.junglejim.link": "Read the Weapon FAQ on GameFAQs",
   "guides.buildSummary": "ch {ch} · {abs} ABS",
 
   // Plan views
@@ -592,7 +600,7 @@ export const enDb = {
   "plan.view.map": "Map",
   "plan.view.detailed": "Detailed map",
   "plan.mapHint":
-    "One card per step: each stat when the step starts and when it ends (bars run to the weapon's maximum; the lighter part is what the step adds). Tap a weapon to open its step.",
+    "One card per step: each stat when the step starts and when it ends (bars run to the weapon's maximum; the blue part is what the step adds). Tap a weapon to open its step.",
   "plan.detailedHint":
     "Everything synthed in each step: items put straight on the weapon, and each sphere with how to get its weapon, the items to synth into it and what it passes on. The cart buttons add items to the shopping list.",
   "plan.buildsUp": "builds up into",
@@ -605,6 +613,23 @@ export const enDb = {
   "plan.itemsToSynth": "Items to synth",
   "plan.itemsFor": "items for {what}",
   "plan.passesOn": "Passes on",
+  "plan.summary": "Plan at a glance",
+  "plan.summary.sideWeapons": "Side weapons",
+  "plan.summary.none": "None",
+  "plan.summary.chapter": "Chapter",
+  "plan.summary.abs": "ABS",
+  "plan.summary.gilda": "Gilda",
+  "plan.summary.items": "Synth items",
+  "plan.summary.total": "Total",
+  "plan.summary.plan": "Plan",
+  "plan.summary.chapterTotal": "Chapter total",
+  "plan.summary.allPlans": "All plans",
+  "plan.summary.count": "×{n}",
+  "plan.summary.group.everyday": "Everyday items",
+  "plan.summary.group.crystals": "Crystals",
+  "plan.summary.group.gems": "Gems",
+  "plan.summary.group.other": "Other",
+  "plan.summary.group.coins": "Coins",
   "plan.spheresAdd": "Spheres add",
   "plan.madeEarlier": "Made in an earlier step",
   "plan.levelledOnly": "No items: levelled only",

@@ -4,7 +4,8 @@ import { PageHeader } from "@/components/PageHeader";
 import Shot from "@/components/help/Shot.astro";
 import { InstallButton } from "@/components/help/InstallButton";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
+import { withBase } from "@/lib/app/base";
+import { COMBINE_PATH } from "@/lib/guide/edit/paths";
 import buildsDark from "@/assets/help/builds-dark.png";
 import buildsLight from "@/assets/help/builds-light.png";
 import dashboardDark from "@/assets/help/dashboard-dark.png";
@@ -17,7 +18,7 @@ const t = useTranslations();
 // One section per thing people come to do; each ends with a link to where it is done. The section
 // ids are linked from the app (e.g. /help#plans from a plan's Start button).
 const sections = ["install", "track", "plans", "own", "shopping", "lookup", "data"] as const;
-const PLAN_KINDS = ["balanced", "earliest", "gildaMax"] as const;
+const PLAN_KINDS = ["balanced", "gilda-max", "junglejim"] as const;
 
 const section = "flex flex-col gap-2";
 const heading = "scroll-mt-20 pt-2 text-lg font-semibold";
@@ -111,7 +112,7 @@ const more = "font-semibold underline";
       <p>{t("help.plans.p3")}</p>
       <p>
         <a href={withBase("/guides")} class={more}>{t("help.plans.link")} →</a>
-        <a href={withBase("/tools/planner/combine")} class={`${more} ml-4`}>
+        <a href={withBase(COMBINE_PATH)} class={`${more} ml-4`}>
           {t("help.plans.combinedLink")} →
         </a>
       </p>

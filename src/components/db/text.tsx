@@ -6,7 +6,7 @@ import { names } from "@/lib/gamedata";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
 import { Ref } from "./kit";
 import { STAT_BY_NAME } from "./stats";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 
 type Effect = Item["effects"][number];
 

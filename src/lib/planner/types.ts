@@ -1,4 +1,4 @@
-import type { AbilityId, Stats } from "@/lib/schemas";
+import type { AbilityId, Stats } from "@/lib/weapons/schemas";
 
 /** How a weapon enters the plan. */
 export type Acquire =
@@ -18,9 +18,11 @@ export interface ItemUse {
   /** Synth item name (see `synthItems`). */
   name: string;
   count: number;
+  /** Won or found rather than bought (a guide's recipe that wins it at Spheda): costs no gilda. */
+  found?: true;
 }
 
-export interface SphereUse {
+interface SphereUse {
   kind: "sphere";
   recipe: Recipe;
   /**
@@ -72,12 +74,11 @@ export interface AfterSynth {
   at: number;
   sp: number;
   stats: Stats;
-  du: number;
   abilities: string[];
   /** The weapon just before the synth. */
-  before: { stats: Stats; du: number };
+  before: { stats: Stats };
   /** What the synth carries (its gains), even where a stat at its maximum takes less of it. */
-  carried: Partial<Stats> & { du?: number };
+  carried: Partial<Stats>;
 }
 
 export type LogEntry =
@@ -97,9 +98,8 @@ export type LogEntry =
       weaponId: string;
       level: number;
       sp: number;
+      /** The stats it passes on, durability included. */
       gains: Partial<Stats>;
-      /** Durability it passes on. */
-      du: number;
       /** Abilities it passes on. */
       abilities: AbilityId[];
       after: AfterSynth;
@@ -113,10 +113,9 @@ export type LogEntry =
       level: number;
       sp: number;
       stats: Stats;
-      du: number;
       abilities: string[];
       /** The weapon when the stage began (after any build-up into it). */
-      start: { level: number; stats: Stats; du: number };
+      start: { level: number; stats: Stats };
       depth: number;
     };
 

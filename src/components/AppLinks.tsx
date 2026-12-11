@@ -3,8 +3,8 @@ import { CircleHelpIcon, MoonIcon, SunIcon } from "lucide-react";
 import { cn } from "cn";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
-import { setThemePref } from "@/lib/theme";
+import { withBase } from "@/lib/app/base";
+import { setThemePref } from "@/lib/app/theme";
 
 // The repository keeps its first name while the copy at the old address (GitHub Pages, under that
 // name) is still needed; GitHub redirects this link once it is renamed.

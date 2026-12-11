@@ -6,14 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { selectClass, WeaponSelect } from "@/components/planner/WeaponSelect";
 import { useTranslations } from "@/i18n";
-import { STAT_KEYS, type Stats, type StatKey } from "@/lib/schemas";
-import { getWeapon, synthSources, weaponData } from "@/lib/planner/sources";
+import { STAT_KEYS, type Stats, type StatKey } from "@/lib/weapons/schemas";
+import { getWeapon, synthSources, weaponData } from "@/lib/planner/inputs/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import type { Recipe } from "@/lib/planner/types";
 import { attackTransfer, MIN_SPHERE_LEVEL, SPECTRUMIZE_KEEP } from "@/lib/weapons/mechanics";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 
-/** Items that add stats (coins and other ability items are left out). */
+/** Items that add stats or durability (coins and other ability items are left out). */
 const statItems = synthSources
   .filter((s) => !s.ability && STAT_KEYS.some((k) => (s.gains[k] ?? 0) > 0))
   .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || a.name.localeCompare(b.name));
@@ -111,7 +111,8 @@ export function SphereCalculator() {
   };
   const spUsed = items.reduce((n, i) => n + i.count, 0);
   const spLeft = levelled.sp - spUsed;
-  // The side weapon's stats: levels, then items (capped at its maximum), then typed-in stats.
+  // The side weapon's stats, durability included: levels, then items (capped at its maximum), then
+  // typed-in stats.
   const stats = useMemo(() => {
     const s = { ...levelled.stats };
     for (const { name, count } of items) {
@@ -123,7 +124,6 @@ export function SphereCalculator() {
   }, [levelled, items, extra, weapon]);
   const passes = (k: StatKey) =>
     k === "at" ? attackTransfer(receiverAt, stats.at) : Math.floor(SPECTRUMIZE_KEEP * stats[k]);
-  const du = Math.floor(SPECTRUMIZE_KEEP * levelled.du);
   const abilities = level >= MIN_SPHERE_LEVEL ? levelled.abilities : [];
 
   const addItem = (name: string, n: number) =>
@@ -348,11 +348,6 @@ export function SphereCalculator() {
                 <td className="py-1 text-right font-semibold">+{passes(k)}</td>
               </tr>
             ))}
-            <tr className="border-t">
-              <td className="py-1">{t("sphere.du")}</td>
-              <td className="py-1 text-right">{levelled.du}</td>
-              <td className="py-1 text-right font-semibold">+{du}</td>
-            </tr>
           </tbody>
         </table>
         <p className="text-sm">

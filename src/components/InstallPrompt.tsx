@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { DownloadIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
+import { withBase } from "@/lib/app/base";
 import {
   $installOffer,
   countView,
@@ -11,10 +11,10 @@ import {
   installDismissed,
   isInstalled,
   isIos,
-} from "@/lib/install";
-import { isOldCopy } from "@/lib/moved";
-import { $updateWaiting } from "@/lib/sw";
-import { useHydrationSafe } from "@/lib/useAppStore";
+} from "@/lib/app/pwa/install";
+import { isOldCopy } from "@/lib/app/moved";
+import { $updateWaiting } from "@/lib/app/pwa/sw";
+import { useHydrationSafe } from "@/lib/state/use-app-store";
 
 /**
  * On a phone or tablet, in a browser tab: a small card offering to install the app, from the second

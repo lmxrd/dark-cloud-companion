@@ -1,15 +1,15 @@
 import { useMemo, useState, type MouseEvent } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
+import { withBase } from "@/lib/app/base";
 import { dbHref } from "@/lib/db/routes";
-import { finalWeaponIds } from "@/lib/planner/graph";
-import type { Weapon } from "@/lib/schemas";
+import { finalWeaponIds } from "@/lib/planner/inputs/graph";
+import { STAT_KEYS, type StatKey, type Weapon } from "@/lib/weapons/schemas";
 import { familyOf, layoutMap } from "@/lib/weapons/map";
 
-/** The app's stat order on cards: At, Du, Fl, Ch, Li, Cy, Sm, Ex, Be, Sc. */
-export const CARD_STATS = ["at", "du", "fl", "ch", "li", "cy", "sm", "ex", "be", "sc"] as const;
-export type CardStat = (typeof CARD_STATS)[number];
+/** The stats on cards, in the stats' order: At, Du, Fl, Ch, Li, Cy, Sm, Ex, Be, Sc. */
+export const CARD_STATS = STAT_KEYS;
+export type CardStat = StatKey;
 
 const COL = 222;
 const ROW = 128;
@@ -62,8 +62,8 @@ export function StatPairs({
   );
 }
 
-const base = (w: Weapon, k: CardStat) => (k === "du" ? 0 : w.baseStats[k]);
-const max = (w: Weapon, k: CardStat) => (k === "du" ? w.maxDu : w.maxStats[k]);
+const base = (w: Weapon, k: CardStat) => w.baseStats[k];
+const max = (w: Weapon, k: CardStat) => w.maxStats[k];
 
 /** One weapon on the map: name, abilities and every stat as base/max. */
 function WeaponCard({

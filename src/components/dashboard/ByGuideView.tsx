@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { ChevronDownIcon } from "lucide-react";
-import { guidePath, withBase } from "@/lib/base";
+import { guidePath, withBase } from "@/lib/app/base";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { useTranslations } from "@/i18n";
-import { chapters, chapterLabel } from "@/lib/data";
-import { guideProgress, isStepDone } from "@/lib/guide/progress";
-import { shownSteps } from "@/lib/guide/shown";
+import { chapters, chapterLabel } from "@/lib/gamedata/checklist/data";
+import { guideProgress, isStepDone } from "@/lib/guide/view/progress";
+import { shownSteps } from "@/lib/guide/view/shown";
 import type { Guide } from "@/lib/guide/types";
-import { derivedFor } from "@/lib/guide/useDerived";
-import { setQuery, useQueryParam } from "@/lib/url";
+import { derivedFor } from "@/lib/guide/view/use-derived";
+import { setQuery, useQueryParam } from "@/lib/app/url";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 const PAGE = 5;

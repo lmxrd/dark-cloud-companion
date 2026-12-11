@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { CheckIcon, LockIcon, Undo2Icon } from "lucide-react";
 import { cn } from "cn";
-import { useChecks, useProfile } from "@/lib/useAppStore";
+import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { useTranslations } from "@/i18n";
 import { names, type MonsterForm } from "@/lib/gamedata";
 import { monsters } from "@/lib/gamedata/monsters";
-import { tick } from "@/lib/gamedata/ticks";
-import { addShoppingGoal, setBadgeProgress, setChecked } from "@/lib/store";
+import { tick } from "@/lib/gamedata/checklist/ticks";
+import { addShoppingGoal, setBadgeProgress, setChecked } from "@/lib/state/store";
 import { openGroup, TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { Ref } from "@/components/db/kit";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
@@ -14,7 +14,7 @@ import { fillSlots, joined, SLOTS } from "@/components/sentence";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { selectClass } from "@/components/planner/WeaponSelect";
 import { Button } from "@/components/ui/button";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 import {
   badgeState,
   gemstonesOf,
@@ -24,7 +24,7 @@ import {
   monsterForm,
   rewardLevels,
   type BadgeState,
-} from "@/lib/monsters";
+} from "@/lib/minigames/monsters";
 
 /** Notes on forms whose names mislead: one guide's other name, a name used twice. */
 const FORM_NOTES: Record<string, "monsters.note.hunterFox" | "monsters.note.secondSpiderLady"> = {
@@ -102,7 +102,6 @@ export function MonsterTracker() {
 
   return (
     <TrackerLayout
-      intro={t("monsters.intro")}
       totals={[
         {
           label: t("monsters.badges"),

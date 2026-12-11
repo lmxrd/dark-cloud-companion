@@ -1,11 +1,12 @@
-import { stepNeedsItems } from "@/lib/guide/buildItems";
+import { EDITOR_PATH } from "@/lib/guide/edit/draft";
+import { stepNeedsItems } from "@/lib/guide/build-items";
 import { PageHeader } from "@/components/PageHeader";
-import { useChecks, useProfile } from "@/lib/useAppStore";
+import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
-import { guidePath, hasGuidePage, withBase } from "@/lib/base";
+import { guidePath, hasGuidePage, withBase } from "@/lib/app/base";
 import { Gate } from "@/components/Gate";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { queryParam, useQueryChoice, useQueryText } from "@/lib/url";
+import { queryParam, useQueryChoice, useQueryText } from "@/lib/app/url";
 import {
   PLAN_VIEWS,
   PlanDetailedMap,
@@ -13,9 +14,11 @@ import {
   type PlanView,
 } from "@/components/guide/PlanMaps";
 import { Segments } from "@/components/db/kit";
-import { MoreHorizontalIcon, PlayIcon, StarIcon } from "lucide-react";
+import { MoreHorizontalIcon, PlayIcon, StarIcon, TriangleAlertIcon } from "lucide-react";
+import { problems } from "@/lib/guide/derive";
 import { downloadGuides, fileSafe } from "@/components/ContentTransfer";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
+import { PlanSummary } from "@/components/guide/PlanSummary";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -29,18 +32,18 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { ChapterNotes } from "@/components/chapter/ChapterNotes";
-import { chapterById, chapterLabel } from "@/lib/data";
+import { chapterById, chapterLabel } from "@/lib/gamedata/checklist/data";
 import { MAIN_GUIDE_ID } from "@/lib/guide/types";
-import { findGuide, isCataloguePlan, newerPlan } from "@/lib/guide/builtin";
-import { duplicateGuide, groupByChapter } from "@/lib/guide/ops";
-import { isStepDone, stepsProgress } from "@/lib/guide/progress";
-import { shownSteps } from "@/lib/guide/shown";
-import { derivedFor } from "@/lib/guide/useDerived";
+import { findGuide, isCataloguePlan, newerPlan } from "@/lib/plans/builtin";
+import { duplicateGuide, groupByChapter } from "@/lib/guide/edit/ops";
+import { isStepDone, stepsProgress } from "@/lib/guide/view/progress";
+import { shownSteps } from "@/lib/guide/view/shown";
+import { derivedFor } from "@/lib/guide/view/use-derived";
 import { stepTickId, type Guide } from "@/lib/guide/types";
-import { getWeapon } from "@/lib/planner/sources";
-import { deleteGuide, saveGuide, startPlan, toggleGuide } from "@/lib/store";
+import { getWeapon } from "@/lib/planner/inputs/sources";
+import { deleteGuide, saveGuide, startPlan, toggleGuide } from "@/lib/state/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 const noop = () => () => {};
@@ -75,7 +78,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         {mine && (
-          <DropdownMenuItem render={<a href={withBase(`/tools/planner/editor?edit=${q}`)} />}>
+          <DropdownMenuItem render={<a href={withBase(`${EDITOR_PATH}?edit=${q}`)} />}>
             {t("guides.edit")}
           </DropdownMenuItem>
         )}
@@ -83,7 +86,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
           onClick={() => {
             const copy = duplicateGuide(guide);
             saveGuide(copy);
-            location.href = withBase(`/tools/planner/editor?edit=${encodeURIComponent(copy.id)}`);
+            location.href = withBase(`${EDITOR_PATH}?edit=${encodeURIComponent(copy.id)}`);
           }}
         >
           {t("guides.duplicate")}
@@ -167,7 +170,6 @@ export function GuideViewPage({
     hidePostgame: profile.view.hidePostgame,
     hideMedalOnly: profile.view.hideMedalOnly,
     showFacts: profile.view.showFacts,
-    buyableOnly: profile.view.buyableOnly,
     needle: needle.trim().toLowerCase(),
   };
   // A weapon build reads as a timeline of work and build-up steps.
@@ -290,23 +292,36 @@ export function GuideViewPage({
         </div>
       )}
 
-      {(guide.build || remaining.length > 0) && (
-        <div className="flex flex-wrap items-center gap-3">
-          {guide.build && (
-            <p className="text-muted-foreground text-sm">
-              {t("planner.totalAbs", { n: num(derived.total.abs) })} ·{" "}
-              {t("planner.totalGilda", {
-                n: num(derived.total.gilda),
-              })}
-            </p>
-          )}
-          {remaining.length > 0 && (
-            <AddToListButton
-              size="sm"
-              label={t("shopping.addRemaining")}
-              goal={{ kind: "build", guideId: guide.id, stepIds: remaining }}
-            />
-          )}
+      {isBuild && guide.build && problems(derived) > 0 && (
+        // A plan written by hand (or an older one) the simulator disagrees with is still shown as
+        // it is written; the steps say where.
+        <p
+          role="note"
+          className="flex items-start gap-2 rounded-lg border-2 border-amber-500/60 bg-amber-500/10 p-3 text-sm"
+        >
+          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
+          <span>{t("plan.disagrees", { n: problems(derived) })}</span>
+        </p>
+      )}
+
+      {isBuild && guide.build ? (
+        <PlanSummary guide={guide} derived={derived} />
+      ) : (
+        guide.build && (
+          <p className="text-muted-foreground text-sm">
+            {t("planner.totalAbs", { n: num(derived.total.abs) })} ·{" "}
+            {t("planner.totalGilda", { n: num(derived.total.gilda) })}
+          </p>
+        )
+      )}
+
+      {remaining.length > 0 && (
+        <div>
+          <AddToListButton
+            size="sm"
+            label={t("shopping.addRemaining")}
+            goal={{ kind: "build", guideId: guide.id, stepIds: remaining }}
+          />
         </div>
       )}
 

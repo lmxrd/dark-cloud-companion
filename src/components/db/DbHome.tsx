@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 import { ChevronRightIcon } from "lucide-react";
-import { useChecks } from "@/lib/useAppStore";
+import { useChecks } from "@/lib/state/use-app-store";
 import { useTranslations, type MessageKey } from "@/i18n";
-import { withBase } from "@/lib/base";
-import { useQueryText } from "@/lib/url";
+import { withBase } from "@/lib/app/base";
+import { useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
 import { collectables, core, names } from "@/lib/gamedata";
 import { monsters } from "@/lib/gamedata/monsters";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/gamedata/checklist/ticks";
 import {
   dbHref,
   dbListHref,
@@ -16,9 +16,14 @@ import {
   type DbKind,
   type DbList,
 } from "@/lib/db/routes";
-import { monsterProgress, ridepodProgress, sphedaProgress, type Progress } from "@/lib/reference";
+import {
+  monsterProgress,
+  ridepodProgress,
+  sphedaProgress,
+  type Progress,
+} from "@/lib/gamedata/checklist/reference";
 import { StickyBar } from "./kit";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 type Hit = { name: string; kind: MessageKey; href: string };

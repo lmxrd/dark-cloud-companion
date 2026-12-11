@@ -8,10 +8,13 @@ import { CircleHelpIcon } from "lucide-react";
 export function HelpPopover({
   label,
   children,
+  align = "start",
 }: {
   /** Accessible name of the button ("About abilities"). */
   label: string;
   children: ReactNode;
+  /** Which edge of the "?" the box lines up with: "end" for one near the right edge. */
+  align?: "start" | "end";
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
@@ -52,11 +55,14 @@ export function HelpPopover({
         <CircleHelpIcon className="size-4" />
       </button>
       {open && (
-        <span
-          role="tooltip"
-          className="bg-popover text-popover-foreground shadow-sticker absolute top-6 left-0 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-md border-2 p-3 text-xs font-normal"
-        >
-          {children}
+        // The padding bridges the gap to the box, so the mouse can reach a link in it.
+        <span className={`absolute top-full z-50 pt-2 ${align === "end" ? "right-0" : "left-0"}`}>
+          <span
+            role="tooltip"
+            className="bg-popover text-popover-foreground shadow-sticker block w-72 max-w-[calc(100vw-2rem)] rounded-md border-2 p-3 text-left text-xs font-normal tracking-normal normal-case"
+          >
+            {children}
+          </span>
         </span>
       )}
     </span>

@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { ChevronDownIcon } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useTranslations } from "@/i18n";
-import { useReady } from "@/lib/useAppStore";
+import { useReady } from "@/lib/state/use-app-store";
 import { Gate } from "@/components/Gate";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
@@ -39,12 +39,10 @@ const finished = (c: Count | undefined) => !!c && c.total > 0 && c.done === c.to
  * as accordions with counts. Finished groups start collapsed.
  */
 export function TrackerLayout({
-  intro,
   totals,
   before,
   groups,
 }: {
-  intro?: ReactNode;
   totals?: ({ label: string } & Count)[];
   /** Extra content between the hero and the groups (e.g. a selector). */
   before?: ReactNode;
@@ -86,8 +84,6 @@ export function TrackerLayout({
 
   return (
     <Gate on={["url", "state"]} className="flex flex-col gap-4">
-      {intro && <p className="text-muted-foreground text-sm">{intro}</p>}
-
       {totals && totals.length > 0 && (
         <section
           aria-label={t("tracker.progress")}

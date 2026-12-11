@@ -1,19 +1,20 @@
 {
   "name": "Flamingo — Gilda max",
-  "spec": "flamingo/gilda-max",
+  "variant": "gilda-max",
   "guide": {
     "id": "flamingo-c2a5b8",
     "title": "Flamingo — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Swan) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 164,443 gilda to farm",
+    "description": "Gilda max · maxed stats · from Turkey · done after Mr. Big Shot Shadow (chapter 8) · 3,968 ABS · 467,910 gilda",
     "kind": "builtin",
     "build": {
-      "weaponId": "swan",
+      "weaponId": "turkey",
       "level": 0,
       "abs": 0,
       "stats": {
-        "at": 24,
-        "fl": 0,
-        "ch": 10,
+        "at": 25,
+        "du": 0,
+        "fl": 10,
+        "ch": 0,
         "li": 0,
         "cy": 10,
         "sm": 0,
@@ -21,242 +22,46 @@
         "be": 0,
         "sc": 0
       },
-      "du": 0,
       "sp": 1,
-      "abilities": [
-        "fragile"
-      ],
+      "abilities": [],
       "spBonus": 1,
       "acquire": {
         "kind": "invent",
-        "chapter": 2,
-        "gilda": 240
+        "chapter": 4,
+        "gilda": 90
       }
     },
     "steps": [
       {
-        "id": "swan+8",
-        "title": "Swan",
-        "notes": "",
+        "id": "turkey+6",
+        "title": "Turkey",
+        "notes": "Farm about 246,534 gilda more than the story pays by this point.",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "swan",
-          "levelTo": 8,
+          "weaponId": "turkey",
+          "levelTo": 6,
           "synths": [
             {
               "kind": "item",
-              "name": "Diamond",
-              "count": 2
-            },
-            {
-              "kind": "item",
-              "name": "Emerald",
+              "name": "Experience Coin",
               "count": 1
             },
             {
               "kind": "item",
-              "name": "Turquoise",
-              "count": 2
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-flamingo",
-        "title": "Swan → Flamingo",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "flamingo"
-        }
-      },
-      {
-        "id": "flamingo+7",
-        "title": "Flamingo",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "flamingo",
-          "levelTo": 7,
-          "synths": [
+              "name": "Wealth Coin",
+              "count": 1
+            },
             {
               "kind": "item",
-              "name": "Diamond",
-              "count": 8
+              "name": "Absorption Coin",
+              "count": 1
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 500,
-                  "chapter": 2
-                },
-                "stages": [
-                  {
-                    "weaponId": "bone-rapier",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 21
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "antique-sword",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 4400
-                },
-                "stages": [
-                  {
-                    "weaponId": "rulers-sword",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 500,
-                  "chapter": 3
-                },
-                "stages": [
-                  {
-                    "weaponId": "kuberas-hand",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 17
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 4
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "pocklekul",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 22
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 1890
-                },
-                "stages": [
-                  {
-                    "weaponId": "soul-breaker",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 950,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "cubic-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Dark Coin",
+              "count": 1
             },
             {
               "kind": "item",
@@ -265,8 +70,111 @@
             },
             {
               "kind": "item",
-              "name": "Absorption Coin",
+              "name": "Poison Coin",
               "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Bandit Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Time Coin",
+              "count": 1
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 3,
+                  "gilda": 400
+                },
+                "stages": [
+                  {
+                    "weaponId": "smash-wrench",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Sapphire",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 6
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Topaz",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Turquoise",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Aquamarine",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-flamingo",
+        "title": "Turkey → Flamingo",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "flamingo"
+        }
+      },
+      {
+        "id": "flamingo+5",
+        "title": "Flamingo",
+        "notes": "Farm about 150,420 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "flamingo",
+          "levelTo": 5,
+          "synths": [
+            {
+              "kind": "item",
+              "name": "Diamond",
+              "count": 5
+            },
+            {
+              "kind": "item",
+              "name": "Sticky Clay",
+              "count": 21
             }
           ]
         }
@@ -274,39 +182,5 @@
     ],
     "createdAt": 0,
     "updatedAt": 0
-  },
-  "solution": {
-    "chain": [
-      "swan",
-      "flamingo"
-    ],
-    "values": {
-      "vA0": 2368,
-      "vX0|item:Diamond": 2,
-      "vX0|item:Emerald": 1,
-      "vX0|item:Turquoise": 2,
-      "vA1": 2320,
-      "vX1|item:Diamond": 8,
-      "vL0": 8,
-      "vE0_at": 29,
-      "vE0_fl": 20,
-      "vE0_ch": 20,
-      "vE0_li": 20,
-      "vE0_cy": 20,
-      "vE0_sm": 20,
-      "vE0_ex": 20,
-      "vE0_be": 19,
-      "vE0_sc": 20,
-      "vL1": 7,
-      "vE1_at": 61,
-      "vE1_fl": 60,
-      "vE1_ch": 60,
-      "vE1_li": 60,
-      "vE1_cy": 60,
-      "vE1_sm": 60,
-      "vE1_ex": 60,
-      "vE1_be": 60,
-      "vE1_sc": 60
-    }
   }
 }

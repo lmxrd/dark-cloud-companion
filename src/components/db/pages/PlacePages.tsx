@@ -34,8 +34,8 @@ import {
   Row,
 } from "../kit";
 import { SectionRef } from "../sources";
-import { withBase } from "@/lib/base";
-import { num } from "@/lib/format";
+import { withBase } from "@/lib/app/base";
+import { num } from "@/lib/app/format";
 
 const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 

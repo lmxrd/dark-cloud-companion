@@ -1,8 +1,8 @@
 import { RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { $updateWaiting, applyUpdate } from "@/lib/sw";
-import { useHydrationSafe } from "@/lib/useAppStore";
+import { $updateWaiting, applyUpdate } from "@/lib/app/pwa/sw";
+import { useHydrationSafe } from "@/lib/state/use-app-store";
 
 /** Shown when a new version of the app is installed and waiting; Reload switches every tab to it. */
 export function UpdatePrompt() {

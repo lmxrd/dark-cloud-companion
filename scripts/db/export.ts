@@ -1,12 +1,12 @@
 /**
  * Exports `drizzle/game.db` into the app's data files in `src/gamedata/` (generated, git-ignored).
  * Run by the `gamedata` Astro integration (dev, build, `astro sync`), by the test setup, and by
- * `pnpm db:export`. The shapes are in `src/lib/gamedata/types.ts`.
+ * `pnpm cli db export`. The shapes are in `src/lib/gamedata/types.ts`.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { join, relative } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import type {
   Chapter,
   ChapterDetail,
@@ -20,6 +20,7 @@ import type {
   Misc,
   Monsters,
   Names,
+  PlannerData,
   Ridepod,
   Reward,
   Section,
@@ -27,6 +28,7 @@ import type {
   Sources,
   Weapons,
 } from "../../src/lib/gamedata/types.ts";
+import { comboHitsOf, firstFloorGoals } from "../../src/lib/weapons/hits.ts";
 
 /** Columns stored as 0/1 that the app reads as booleans. */
 const BOOLEANS = new Set([
@@ -640,6 +642,84 @@ export function buildGameData(db: DatabaseSync) {
     })) as never,
   };
 
+  // The Attack each chapter's first floor calls for (the planner's goal), worked out here so that
+  // the planner, which runs in the browser, needs this small table rather than the bestiary.
+  const comboLengths = [
+    ...new Set(weapons.weapons.map((w) => comboHitsOf((w as { combo?: string }).combo))),
+  ].sort((x, y) => x - y);
+  const attackGoals = firstFloorGoals(core.sections, enemies.enemies, comboLengths);
+
+  // What the weapon planner reads, nothing more (`PlannerData`): it runs in a web worker, which
+  // would otherwise load the whole of names, core, collectables, weapons, items, shops and misc.
+  const plannerItemNames = new Set<string>();
+  for (const inv of collectables.inventions)
+    if (inv.weaponId) for (const m of inv.items) plannerItemNames.add(m.itemId);
+  const pick = <T extends object, K extends keyof T>(o: T, keys: K[]): Pick<T, K> =>
+    Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])) as Pick<T, K>;
+  const shopsOnly = (src: { shops?: unknown }) => (src.shops ? { shops: src.shops } : {});
+  const planner: PlannerData = {
+    weapons: {
+      weapons: weapons.weapons.map((w) => ({
+        ...(without(w as never, "description", "sources") as object),
+        sources: shopsOnly(w.sources),
+      })) as never,
+      killEnemyChapters: weapons.killEnemyChapters,
+      killEnemySections: weapons.killEnemySections,
+    },
+    items: {
+      items: items.items
+        .filter(
+          (i) =>
+            i.synthCategory || (i.type === "coin" && i.abilityId) || plannerItemNames.has(i.id),
+        )
+        .map((i) => ({
+          ...(without(
+            i as never,
+            "description",
+            "effects",
+            "sources",
+            "equipCharacter",
+            "equipSlot",
+            "powerupCharacter",
+            "powerupStat",
+            "powerupAmount",
+          ) as object),
+          sources: {
+            ...shopsOnly(i.sources),
+            ...(i.sources.sphedaPrizes
+              ? { sphedaPrizes: i.sources.sphedaPrizes.map((p) => ({ sectionId: p.sectionId })) }
+              : {}),
+          },
+        })) as never,
+    },
+    shops: { shops: shops.shops.map((x) => without(x as never, "stock", "name")) as never },
+    misc: {
+      npcs: misc.npcs
+        .filter((n) => n.skills.some((sk) => sk.weaponType))
+        .map((n) => ({
+          id: n.id,
+          name: n.name,
+          skills: n.skills
+            .filter((sk) => sk.weaponType)
+            .map((sk) => ({ weaponType: sk.weaponType })),
+        })),
+    },
+    collectables: {
+      recruits: collectables.recruits.map((r) =>
+        pick(r, ["npcId", "chapterNumber", "sectionId", "untilChapterNumber"]),
+      ),
+      photos: collectables.photos.map((x) => pick(x, ["id", "chapterNumber", "sectionId"])),
+      inventions: collectables.inventions
+        .filter((i) => i.weaponId)
+        .map((i) => ({ weaponId: i.weaponId!, recipes: i.recipes, items: i.items })),
+    },
+    core: { sections: core.sections.map((x) => pick(x, ["id", "chapterNumber", "abs", "gilda"])) },
+    names: pick(names, ["items", "enemies", "shops", "sections"]),
+  };
+  planner.names.items = Object.fromEntries(
+    planner.items.items.map((i) => [i.id, names.items[i.id] ?? i.name]),
+  );
+
   return {
     names,
     core,
@@ -648,6 +728,8 @@ export function buildGameData(db: DatabaseSync) {
     weapons,
     items,
     enemies,
+    attackGoals,
+    planner,
     shops,
     ridepod,
     georama,
@@ -686,7 +768,7 @@ function writeGameData(data: GameData, outDir: string): string[] {
 }
 
 export const DB_PATH = fileURLToPath(new URL("../../drizzle/game.db", import.meta.url));
-const OUT_DIR = fileURLToPath(new URL("../../src/gamedata/", import.meta.url));
+export const OUT_DIR = fileURLToPath(new URL("../../src/gamedata/", import.meta.url));
 
 /** Exports `drizzle/game.db` into `src/gamedata/`. */
 export function exportGameData(dbPath = DB_PATH, outDir = OUT_DIR): string[] {
@@ -696,10 +778,4 @@ export function exportGameData(dbPath = DB_PATH, outDir = OUT_DIR): string[] {
   } finally {
     db.close();
   }
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const written = exportGameData();
-  const bytes = written.reduce((n, p) => n + readFileSync(p).length, 0);
-  console.log(`game data: ${written.length} files, ${Math.round(bytes / 1024)} KB in ${OUT_DIR}`);
 }

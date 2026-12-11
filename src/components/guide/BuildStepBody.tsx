@@ -1,25 +1,31 @@
-import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
-import { recipeItems, stageItems, stepItems } from "@/lib/guide/buildItems";
+import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/weapons/schemas";
+import { recipeItems, stageItems, stepItems } from "@/lib/guide/build-items";
 import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { Step } from "@/lib/guide/types";
-import { chapterById, sectionById } from "@/lib/data";
-import { getWeapon, itemAvailability, supportAllyByType } from "@/lib/planner/sources";
+import { chapterById, sectionById } from "@/lib/gamedata/checklist/data";
+import { stepMoment, type Moment } from "@/lib/guide/view/moment";
+import {
+  getWeapon,
+  itemAvailability,
+  supportAllyByType,
+  synthSourceByName,
+} from "@/lib/planner/inputs/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
-import { addShoppingGoal, setSynthChecked } from "@/lib/store";
+import { addShoppingGoal, setSynthChecked } from "@/lib/state/store";
 import { groupSynths, synthTicks } from "@/lib/guide/synths";
 import { stepTickId } from "@/lib/guide/types";
-import { useChecks } from "@/lib/useAppStore";
+import { useChecks } from "@/lib/state/use-app-store";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
-import { enemyFirstSection } from "@/lib/planner/timeline";
+import { enemyFirstSection } from "@/lib/planner/story/timeline";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { chapterHref, dbHref, type DbKind } from "@/lib/db/routes";
 import { names } from "@/lib/gamedata";
-import type { Acquire, Recipe } from "@/lib/planner/types";
-import { num } from "@/lib/format";
+import type { Acquire, Recipe, SynthUse } from "@/lib/planner/types";
+import { num } from "@/lib/app/format";
 
 const name = (id: string) => getWeapon(id).name;
 
@@ -43,6 +49,31 @@ function fill(text: string, link: ReactNode): ReactNode {
     </>
   );
 }
+/** "128 ABS", "940 gilda" or "688 ABS and 940 gilda"; nothing when both are 0. */
+function costText(t: Translate, abs: number, gilda: number): string | undefined {
+  if (abs > 0 && gilda > 0) return t("planner.step.costBoth", { abs: num(abs), gilda: num(gilda) });
+  if (abs > 0) return t("planner.totalAbs", { n: num(abs) });
+  if (gilda > 0) return t("planner.totalGilda", { n: num(gilda) });
+  return undefined;
+}
+/** A sub-step's cost after its line, muted: " · 688 ABS and 940 gilda". */
+function Cost({ abs = 0, gilda = 0, suffix }: { abs?: number; gilda?: number; suffix?: string }) {
+  const t = useTranslations();
+  const text = costText(t, abs, gilda);
+  if (!text) return null;
+  return (
+    <span className="text-muted-foreground text-xs"> · {suffix ? `${text} ${suffix}` : text}</span>
+  );
+}
+/** The gilda of buying `synths`' items (those found cost nothing). */
+function itemsGilda(synths: readonly SynthUse[]): number {
+  let gilda = 0;
+  for (const x of synths)
+    if (x.kind === "item" && !x.found)
+      gilda += (synthSourceByName.get(x.name)?.price ?? 0) * x.count;
+  return gilda;
+}
+
 /** A weapon's name as a link to its page. */
 const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{name(id)}</Ref>;
 /** A section's name as a link to its floor's page, or to its chapter. */
@@ -104,9 +135,21 @@ function ItemTable({
 function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: number }) {
   const t = useTranslations();
   // SP per stage: what its items use, out of what the weapon has after levelling.
-  const snaps = simulateRecipe(recipe, { spBonus }).log.filter(
-    (l) => l.type === "state" && l.depth === 1,
-  );
+  const log = simulateRecipe(recipe, { spBonus }).log;
+  const snaps = log.filter((l) => l.type === "state" && l.depth === 1);
+  // What each stage costs: its levelling's ABS and its items' gilda (the log's entries up to the
+  // stage's state).
+  const stageCost: { abs: number; gilda: number }[] = [];
+  let open = { abs: 0, gilda: 0 };
+  for (const l of log) {
+    if (l.depth !== 1) continue;
+    if (l.type === "level") open.abs += l.abs;
+    else if (l.type === "item") open.gilda += l.gilda;
+    else if (l.type === "state") {
+      stageCost.push(open);
+      open = { abs: 0, gilda: 0 };
+    }
+  }
   return (
     <ol className="text-muted-foreground mt-1 flex list-decimal flex-col gap-1 pl-5 text-xs">
       <li>
@@ -135,6 +178,7 @@ function RecipeView({ recipe, spBonus = 1 }: { recipe: Recipe; spBonus?: number 
               </span>
             )}
             +{s.levelTo}
+            <Cost abs={stageCost[i]?.abs} gilda={stageCost[i]?.gilda} />
             {s.synths.length > 0 && (
               <ItemTable
                 className="text-foreground my-0.5"
@@ -177,7 +221,6 @@ function AllItems({ items }: { items: Map<string, number> }) {
 export function BuildStepBody({
   step,
   derived,
-  buyableOnly = false,
   spBonus = 1,
   guideId,
 }: {
@@ -187,8 +230,6 @@ export function BuildStepBody({
   guideId?: string;
   /** The guide's support-ally setting (for the SP of the spheres' side weapons). */
   spBonus?: number;
-  /** When set, a warning is shown if the step uses items that can't be bought. */
-  buyableOnly?: boolean;
 }) {
   const t = useTranslations();
   if (step.buildUp) return <BuildUpBody step={step} derived={derived} />;
@@ -196,19 +237,22 @@ export function BuildStepBody({
   const stage = step.build;
   if (!stage) return null;
   const groups = groupSynths(stage);
-  const foundItems = [
-    ...new Set(
-      groups.flatMap((g) =>
-        g.kind === "item" && itemAvailability(g.name).kind === "found" ? [g.name] : [],
-      ),
-    ),
-  ];
   const last = (r: Recipe) => r.stages[r.stages.length - 1];
   const items = groups.filter((g) => g.kind === "item");
   const spheres = groups.filter((g) => g.kind === "sphere");
   const weapon = getWeapon(stage.weaponId);
   const next = derived?.nextWeaponId ? getWeapon(derived.nextWeaponId) : undefined;
   const ticks = guideId ? synthTicks(guideId, step.id, stage) : { spheres: [] };
+  // What each line of spheres costs to make (side weapons made ahead were paid for then), and what
+  // the levelling costs: the step's ABS less its spheres'.
+  const sphereCost = (g: (typeof spheres)[number]) => {
+    if (g.kind !== "sphere" || g.prepared) return undefined;
+    const c = simulateRecipe(g.recipe, { spBonus }).cost;
+    return { abs: c.abs * g.count, gilda: c.gilda * g.count };
+  };
+  const levelAbs =
+    derived &&
+    Math.max(0, derived.cost.abs - spheres.reduce((n, g) => n + (sphereCost(g)?.abs ?? 0), 0));
   const allTicks = [...(ticks.items ? [ticks.items] : []), ...ticks.spheres];
   // The weapon right after a line of synths (`last`: its last synth's position).
   // The weapon after a line of synths (from its first to its last synth, by position), with what
@@ -218,7 +262,7 @@ export function BuildStepBody({
     const first = made[0];
     const after = made.at(-1);
     // What the line carries in all: what its synths would add were no stat at its maximum.
-    const carried: Partial<Stats> & { du?: number } = {};
+    const carried: Partial<Stats> = {};
     for (const m of made)
       for (const [k, v] of Object.entries(m.carried) as [keyof typeof carried, number][])
         carried[k] = (carried[k] ?? 0) + v;
@@ -229,7 +273,6 @@ export function BuildStepBody({
           weapon={weapon}
           sp={after.sp}
           stats={after.stats}
-          du={after.du}
           abilities={after.abilities}
           requirements={derived?.requirements}
           before={first?.before}
@@ -261,7 +304,6 @@ export function BuildStepBody({
             weapon={weapon}
             sp={derived.sp}
             stats={derived.stats}
-            du={derived.du}
             abilities={derived.abilities}
             requirements={derived.requirements}
             before={derived.start}
@@ -278,6 +320,7 @@ export function BuildStepBody({
             t("planner.step.levelOnly", { weapon: SLOT, to: stage.levelTo }),
             weaponLink(stage.weaponId),
           )}
+          <Cost abs={levelAbs} />
           <AllyNote weaponIds={[stage.weaponId]} />
         </p>
       )}
@@ -294,9 +337,10 @@ export function BuildStepBody({
                 t("planner.step.items", {
                   weapon: SLOT,
                   sp: items.reduce((n, g) => n + g.count, 0),
-                }),
+                }).replace(/:$/, ""),
                 weaponLink(stage.weaponId),
               )}
+              <Cost gilda={itemsGilda(items.flatMap((g) => g.at.map((a) => stage.synths[a])))} />:
             </p>
             <ul
               className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
@@ -348,6 +392,11 @@ export function BuildStepBody({
               <div>
                 <p>
                   {fill(sphereText(SLOT), weaponLink(last(g.recipe).weaponId))}
+                  <Cost
+                    abs={sphereCost(g)?.abs}
+                    gilda={sphereCost(g)?.gilda}
+                    suffix={t(g.count > 1 ? "planner.step.toMakeAll" : "planner.step.toMake")}
+                  />
                   {g.kind === "sphere" && g.prepared ? (
                     <span className="text-muted-foreground text-xs">
                       {" "}
@@ -361,6 +410,14 @@ export function BuildStepBody({
                     />
                   )}
                 </p>
+                {g.kind === "sphere" && g.itemsHere && (
+                  <p>
+                    <Cost
+                      gilda={itemsGilda(last(g.recipe).synths) * g.count}
+                      suffix={t("planner.step.forItems")}
+                    />
+                  </p>
+                )}
                 {g.kind === "sphere" && g.itemsHere && (
                   <ItemTable
                     className="my-0.5 text-xs"
@@ -385,11 +442,6 @@ export function BuildStepBody({
         );
       })}
       {stageItems(stage).size > 0 && <AllItems items={stageItems(stage)} />}
-      {buyableOnly && foundItems.length > 0 && (
-        <p className="text-destructive text-xs">
-          {t("step.foundItems", { items: foundItems.join(", ") })}
-        </p>
-      )}
       {derived && (
         <>
           <p className="text-muted-foreground text-xs">
@@ -425,15 +477,9 @@ export function BuildStepBody({
  * What a stage adds to its weapon: the levelling (from the stage's start to its first synth, or to
  * its end) and all that its synths pass on, in full even where a stat at its maximum takes less.
  */
-function stageAdds(
-  start: { stats: Stats; du: number },
-  derived: DerivedStep,
-): Partial<Stats> & { du?: number } {
-  const levelled = derived.synths[0]?.before ?? {
-    stats: derived.stats,
-    du: derived.du ?? start.du,
-  };
-  const adds: Partial<Stats> & { du?: number } = { du: levelled.du - start.du };
+function stageAdds(start: { stats: Stats }, derived: DerivedStep): Partial<Stats> {
+  const levelled = derived.synths[0]?.before ?? { stats: derived.stats };
+  const adds: Partial<Stats> = {};
   for (const k of STAT_KEYS) adds[k] = levelled.stats[k] - start.stats[k];
   for (const m of derived.synths)
     for (const [k, v] of Object.entries(m.carried) as [keyof typeof adds, number][])
@@ -484,7 +530,6 @@ function StatsPanel({
   weapon,
   sp,
   stats,
-  du,
   abilities,
   requirements,
   before,
@@ -495,14 +540,14 @@ function StatsPanel({
   weapon: ReturnType<typeof getWeapon>;
   /** SP the weapon has left to synth with. */
   sp: number;
+  /** Its stats, durability after Attack as in the game (no build-up requires it). */
   stats: Stats;
-  du?: number;
   abilities: string[];
   requirements?: Stats;
   /** After a synth: the weapon before it, so what it added shows (in blue). */
-  before?: { stats: Stats; du: number };
+  before?: { stats: Stats };
   /** After a synth: what it carries, shown in full even where a stat at its maximum took less. */
-  carried?: Partial<Stats> & { du?: number };
+  carried?: Partial<Stats>;
   /** Abilities the synth passed on, marked in the list. */
   passed?: string[];
 }) {
@@ -513,8 +558,8 @@ function StatsPanel({
         {t(requirements ? STATS_TEXT[when].legendNeeds : STATS_TEXT[when].legend)}
       </p>
       <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-        {STAT_KEYS.flatMap((k) => [
-          {
+        {STAT_KEYS.filter((k) => stats[k] !== undefined)
+          .map((k) => ({
             key: k as string,
             label: t(`stat.${k}` as const),
             value: stats[k],
@@ -522,86 +567,71 @@ function StatsPanel({
             carries: carried[k] ?? 0,
             of: weapon.maxStats[k],
             need: requirements?.[k] ?? 0,
-          },
-          // Durability goes after Attack. No build-up requires it, but it is part of the
-          // weapon all the same.
-          ...(k === "at" && du !== undefined
-            ? [
-                {
-                  key: "du",
-                  label: t("stat.du"),
-                  value: du,
-                  from: before?.du ?? du,
-                  carries: carried.du ?? 0,
-                  of: weapon.maxDu,
-                  need: 0,
-                },
-              ]
-            : []),
-        ]).map(({ key, label, value, from, carries, of, need }) => {
-          const max = of || 1;
-          const share = (n: number) => Math.min(100, (100 * n) / max);
-          const pct = (n: number) => `${share(n)}%`;
-          const gain = value - from;
-          return (
-            <div
-              key={key}
-              className={cn("flex flex-col gap-0.5", need > value && "text-destructive")}
-            >
-              {/* With what was added (`before`), the numbers get a line of their own under the
-                  label, in every cell alike; otherwise they share the label's. */}
-              <span
-                className={cn(
-                  "flex justify-between gap-x-1",
-                  before ? "flex-col" : "items-baseline",
-                )}
+          }))
+          .map(({ key, label, value, from, carries, of, need }) => {
+            const max = of || 1;
+            const share = (n: number) => Math.min(100, (100 * n) / max);
+            const pct = (n: number) => `${share(n)}%`;
+            const gain = value - from;
+            return (
+              <div
+                key={key}
+                className={cn("flex flex-col gap-0.5", need > value && "text-destructive")}
               >
-                <span className="truncate">{label}</span>
-                <span className="self-end whitespace-nowrap tabular-nums">
-                  {/* After a synth: before, what it carries, and what the stat is now. */}
-                  {carries !== 0 && (
-                    <>
-                      <span className="text-muted-foreground">{from} </span>
-                      <span className="text-gain font-semibold">
-                        {carries > 0 ? `+${carries}` : `−${-carries}`}
-                      </span>
-                      <span className="text-muted-foreground"> → </span>
-                    </>
+                {/* With what was added (`before`), the numbers get a line of their own under the
+                  label, in every cell alike; otherwise they share the label's. */}
+                <span
+                  className={cn(
+                    "flex justify-between gap-x-1",
+                    before ? "flex-col" : "items-baseline",
                   )}
-                  <span className="font-semibold">{value}</span>
-                  <span className="text-muted-foreground"> / {of}</span>
+                >
+                  <span className="truncate">{label}</span>
+                  <span className="self-end whitespace-nowrap tabular-nums">
+                    {/* After a synth: before, what it carries, and what the stat is now. */}
+                    {carries !== 0 && (
+                      <>
+                        <span className="text-muted-foreground">{from} </span>
+                        <span className="text-gain font-semibold">
+                          {carries > 0 ? `+${carries}` : `−${-carries}`}
+                        </span>
+                        <span className="text-muted-foreground"> → </span>
+                      </>
+                    )}
+                    <span className="font-semibold">{value}</span>
+                    <span className="text-muted-foreground"> / {of}</span>
+                  </span>
                 </span>
-              </span>
-              {/* The bar fills to the stat, what the synth added in blue; a tick marks what the
+                {/* The bar fills to the stat, what the synth added in blue; a tick marks what the
                   next weapon needs. */}
-              <span aria-hidden className="bg-muted relative h-1 rounded-full">
-                <span className="absolute inset-0 overflow-hidden rounded-full">
-                  <span
-                    className="bg-primary absolute inset-y-0 left-0"
-                    style={{ width: pct(from) }}
-                  />
-                  {gain > 0 && (
+                <span aria-hidden className="bg-muted relative h-1 rounded-full">
+                  <span className="absolute inset-0 overflow-hidden rounded-full">
                     <span
-                      className="bg-gain absolute inset-y-0"
-                      style={{ left: pct(from), width: `${share(value) - share(from)}%` }}
+                      className="bg-primary absolute inset-y-0 left-0"
+                      style={{ width: pct(from) }}
+                    />
+                    {gain > 0 && (
+                      <span
+                        className="bg-gain absolute inset-y-0"
+                        style={{ left: pct(from), width: `${share(value) - share(from)}%` }}
+                      />
+                    )}
+                  </span>
+                  {need > 0 && (
+                    <span
+                      className="bg-foreground absolute -top-0.5 h-2 w-0.5 -translate-x-1/2"
+                      style={{ left: pct(need) }}
                     />
                   )}
                 </span>
                 {need > 0 && (
-                  <span
-                    className="bg-foreground absolute -top-0.5 h-2 w-0.5 -translate-x-1/2"
-                    style={{ left: pct(need) }}
-                  />
+                  <span className="text-muted-foreground text-[0.7rem] tabular-nums">
+                    {t("planner.step.needs", { n: need })}
+                  </span>
                 )}
-              </span>
-              {need > 0 && (
-                <span className="text-muted-foreground text-[0.7rem] tabular-nums">
-                  {t("planner.step.needs", { n: need })}
-                </span>
-              )}
-            </div>
-          );
-        })}
+              </div>
+            );
+          })}
       </div>
       <p className="mt-1.5 text-xs">
         <span className="text-muted-foreground">{t("planner.step.spLeft")}: </span>
@@ -683,6 +713,11 @@ function PrepareBody({
                 }),
                 weaponLink(last.weaponId),
               )}
+              <Cost
+                abs={simulateRecipe(g.recipe, { spBonus }).cost.abs * g.count}
+                gilda={simulateRecipe(g.recipe, { spBonus }).cost.gilda * g.count}
+                suffix={t(g.count > 1 ? "planner.step.toMakeAll" : "planner.step.toMake")}
+              />
               <AllyNote
                 weaponIds={g.recipe.stages.filter((st) => st.levelTo > 0).map((st) => st.weaponId)}
               />
@@ -715,20 +750,39 @@ function PrepareBody({
   );
 }
 
-/** When to do a step: after its section, or in its chapter. */
+/** A step's moment in a few words, after its chapter: "after the beginning", "after floor X". */
+export function momentText(t: Translate, m: Moment): string {
+  if (m.kind === "begin") return t("step.at.begin");
+  if (m.kind === "end") return t("step.at.end");
+  return t(`step.at.${m.kind}` as const, { section: m.section.title });
+}
+
+/**
+ * When to do a step: after the beginning of its chapter, after a floor, a boss fight or a story
+ * beat, or before the end of its chapter (`stepMoment`).
+ */
 function When({ step }: { step: Step }) {
   const t = useTranslations();
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
-  const section = step.sectionId ? sectionById.get(step.sectionId) : undefined;
   if (chapter?.phase !== "main") return null;
+  const n = chapter.number;
+  const m = stepMoment(step);
   return (
     <p className="text-muted-foreground text-xs font-medium">
-      {section
-        ? fill(t("planner.step.when", { section: SLOT, n: chapter.number }), sectionLink(section))
-        : t("planner.step.whenChapter", { n: chapter.number })}
+      {m.kind === "begin"
+        ? t("planner.step.whenChapter", { n })
+        : m.kind === "end"
+          ? t("planner.step.whenEnd", { n })
+          : fill(t(WHEN_KEY[m.kind], { section: SLOT, n }), sectionLink(m.section))}
     </p>
   );
 }
+
+const WHEN_KEY = {
+  floor: "planner.step.whenFloor",
+  boss: "planner.step.whenBoss",
+  story: "planner.step.when",
+} as const;
 
 /** The enemies a weapon needs defeated before building up into it, with where each is first met. */
 function KillList({ weapon }: { weapon: ReturnType<typeof getWeapon> }) {
@@ -783,7 +837,6 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
             weapon={from}
             sp={derived.sp}
             stats={derived.stats}
-            du={derived.du}
             abilities={derived.abilities}
             requirements={derived.requirements}
           />

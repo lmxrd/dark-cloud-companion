@@ -34,7 +34,7 @@ test("the app works offline after the first visit", async ({ page, context }) =>
   await expect(page.getByRole("heading", { name: "Main walkthrough" })).toBeVisible();
 });
 
-test("the planner still runs offline (solver bundled)", async ({ page, context }) => {
+test("the planner still runs offline (HiGHS bundled)", async ({ page, context }) => {
   await go(page, "/tools/planner");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

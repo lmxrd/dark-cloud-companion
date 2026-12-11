@@ -58,15 +58,10 @@ test.describe("navigation state in the URL", () => {
     await expect(page.getByLabel("Search weapons")).toHaveValue("blade");
   });
 
-  test("the planner's editor tab is a path", async ({ page }) => {
-    await go(page, "/tools/planner");
-    await page.getByRole("tab", { name: /Create/ }).click();
-    await expect(page).toHaveURL(/\/tools\/planner\/editor$/);
-    await reload(page);
-    await expect(page.getByRole("tab", { name: /Create/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+  test("combine plans' old address under the planner leads to it under Tools", async ({ page }) => {
+    await page.goto(`${basePath}/tools/planner/combine?buffer=50`);
+    await expect(page).toHaveURL(new RegExp(`${basePath}/tools/combine/?\\?buffer=50$`));
+    await expect(page.getByRole("heading", { name: "Combine plans", level: 1 })).toBeVisible();
   });
 
   test("a weapon page's plan link picks the target, then leaves the URL clean", async ({

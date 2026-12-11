@@ -8,6 +8,6 @@ const t = useTranslations();
 ---
 
 <Layout title={t("seo.title.monsters")} description={t("seo.monsters")}>
-  <PageHeader title={t("monsters.title")} />
+  <PageHeader title={t("monsters.title")} description={t("monsters.intro")} />
   <MonsterTracker client:load />
 </Layout>

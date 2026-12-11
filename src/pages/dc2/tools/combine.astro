@@ -1,0 +1,16 @@
+---
+// Combine plans: two or more weapon plans fitted together, saved as a collection in My guides.
+import Layout from "@/layouts/Layout.astro";
+import PageAbout from "@/components/seo/PageAbout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { CombinePage } from "@/components/guides/CombinePage";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
+---
+
+<Layout title={t("seo.title.combine")} description={t("seo.combine")}>
+  <PageHeader title={t("nav.combine")} description={t("combined.intro")} />
+  <CombinePage client:only="react" />
+  <PageAbout heading={t("about.combine.heading")} paragraphs={[t("about.combine.p1")]} links={[{ label: t("about.links.guides"), href: "/guides" }, { label: t("about.links.planner"), href: "/tools/planner" }]} />
+</Layout>

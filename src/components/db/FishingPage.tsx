@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslations } from "@/i18n";
-import { useQueryChoice, useQueryText } from "@/lib/url";
+import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
 import { fishing } from "@/lib/gamedata/fishing";
 import { misc } from "@/lib/gamedata/misc";

@@ -5,9 +5,9 @@
 import Layout from "@/layouts/Layout.astro";
 import { repoUrl } from "@/components/AppLinks";
 import { useTranslations } from "@/i18n";
-import { withRoot } from "@/lib/base";
-import { FRONT_PAGE, GAMES } from "@/lib/games";
-import { canonicalUrl } from "@/lib/site";
+import { withRoot } from "@/lib/app/base";
+import { FRONT_PAGE, GAMES } from "@/lib/app/games";
+import { canonicalUrl } from "@/lib/app/site";
 
 const t = useTranslations();
 const game = GAMES[0];

@@ -1,8 +1,12 @@
 // Unified guide model (D15). A guide is an ordered list of steps; a step may be pinned to a chapter/section,
 // carries a checklist of entries, and may be one stage of a weapon build.
 import { z } from "zod";
-import { abilityId, STAT_KEYS, type StatKey } from "@/lib/schemas";
+import { abilityId, STAT_KEYS, type StatKey } from "@/lib/weapons/schemas";
 import type { Recipe, Stage } from "@/lib/planner/types";
+import { durabilityInStats } from "./compat/durability";
+import { TITLE_MAX } from "./ids";
+
+export { durabilityInStats } from "./compat/durability";
 
 const stat = z.number().int().min(0).max(999);
 const stats = z.object(
@@ -10,14 +14,14 @@ const stats = z.object(
 );
 
 /** Free-text checklist line; ticked per guide. */
-export const textEntry = z.object({
+const textEntry = z.object({
   kind: z.literal("text"),
   id: z.string().min(1),
   text: z.string().max(500),
 });
 
 /** Reference to a data item (collectable, Ridepod part, …); its tick is shared by every guide. */
-export const itemEntry = z.object({
+const itemEntry = z.object({
   kind: z.literal("item"),
   /** Id of the referenced item, e.g. a checklist item id. */
   ref: z.string().min(1),
@@ -26,7 +30,7 @@ export const itemEntry = z.object({
 });
 
 /** Reference to a section: shows its facts and its medal/prize checkboxes. */
-export const sectionEntry = z.object({
+const sectionEntry = z.object({
   kind: z.literal("section"),
   ref: z.string().min(1),
 });
@@ -44,6 +48,19 @@ const stage = z.custom<Stage>(
     Array.isArray((v as Stage).synths),
 );
 
+/**
+ * A sub-step of a step: text and a checklist only (never weapon work, which stays one step per
+ * stage). Ticked like the step's own entries; one without entries has a tick of its own.
+ */
+export const substep = z.object({
+  id: z.string().min(1),
+  title: z.string().max(200),
+  /** Free text shown as written (never interpreted as markup). */
+  notes: z.string().max(20000),
+  entries: z.array(entry).max(300),
+});
+export type Substep = z.infer<typeof substep>;
+
 export const step = z.object({
   id: z.string().min(1),
   title: z.string().max(200),
@@ -57,7 +74,11 @@ export const step = z.object({
    * (`chapterId`). Fitting the plans together again starts from here, not from where it was put.
    */
   sinceChapterId: z.string().optional(),
+  /** And the section of that chapter where its plan had it, if it had one. */
+  sinceSectionId: z.string().optional(),
   entries: z.array(entry).max(300),
+  /** Sub-steps, after the step's own checklist (optional; guides from before them have none). */
+  substeps: z.array(substep).max(100).optional(),
   /** Present when this step is a stage of the guide's weapon build (work on one weapon). */
   build: stage.optional(),
   /**
@@ -86,13 +107,13 @@ export const step = z.object({
 });
 export type Step = z.infer<typeof step>;
 
-/** Start state of a build: a weapon and its current specs. */
-export const buildStart = z.object({
+/** Start state of a build: a weapon and its current specs (as saved; see `buildStart`). */
+export const buildStartShape = z.object({
   weaponId: z.string(),
   level: z.number().int().min(0).max(99),
   abs: z.number().min(0),
+  /** Its stats, durability included. */
   stats,
-  du: z.number().int().min(0),
   sp: z.number().int().min(0).max(999),
   abilities: z.array(abilityId),
   /** Extra SP per level from the matching support character. */
@@ -104,9 +125,9 @@ export const buildStart = z.object({
     )
     .optional(),
 });
-export type BuildStart = z.infer<typeof buildStart>;
-
-const TITLE_MAX = 200;
+/** Start state of a build, older saved ones read too (`durabilityInStats`). */
+export const buildStart = z.preprocess(durabilityInStats, buildStartShape);
+export type BuildStart = z.infer<typeof buildStartShape>;
 
 export const guide = z.object({
   id: z.string().min(1),
@@ -136,7 +157,7 @@ export const guide = z.object({
         .object({
           /** Grinding accepted per chapter, as a share of what the story pays (0.3 = 30%). */
           buffer: z.number().min(0).max(10),
-          /** What a chapter leaves over is used ahead (`levelAhead` and `makeAhead` together). */
+          /** What a chapter leaves over is used ahead (`levelAhead`, `makeAhead` and `coinsAhead` together). */
           ahead: z.boolean().default(true),
         })
         .optional(),
@@ -153,17 +174,4 @@ export type Guide = z.infer<typeof guide>;
 /** The built-in main walkthrough's id. */
 export const MAIN_GUIDE_ID = "main";
 
-/** A title with a suffix such as " (copy)", shortened to stay within the limit. */
-export const titleWith = (title: string, suffix: string) =>
-  title.slice(0, TITLE_MAX - suffix.length) + suffix;
-
-// ---------- ids for progress ----------
-
-/** Tick id of a step (done) or of a text entry inside it. Item/section entries use the data item's own ids. */
-export const stepTickId = (guideId: string, stepId: string) => `g:${guideId}:${stepId}`;
-export const textTickId = (guideId: string, stepId: string, entryId: string) =>
-  `g:${guideId}:${stepId}:${entryId}`;
-
-export function newId(): string {
-  return Math.random().toString(36).slice(2, 10);
-}
+export { newId, stepTickId, substepTickId, textTickId, titleWith } from "./ids";

@@ -1,335 +1,54 @@
 {
   "name": "Grade Zero — Gilda max",
-  "spec": "grade-zero/gilda-max",
+  "variant": "gilda-max",
   "guide": {
     "id": "grade-zero-079b4c",
     "title": "Grade Zero — Gilda max",
-    "description": "Gilda max · maxed stats · 8 abilities (side-weapon spheres first) · optimal start (Battle Wrench) · done after Mr. Big Shot Shadow (chapter 8) · no ABS grinding · 732,553 gilda to farm",
+    "description": "Gilda max · maxed stats · from Poison Wrench · done after Mr. Big Shot Shadow (chapter 8) · 9,392 ABS · 1,120,700 gilda",
     "kind": "builtin",
     "build": {
-      "weaponId": "battle-wrench",
+      "weaponId": "poison-wrench",
       "level": 0,
       "abs": 0,
       "stats": {
-        "at": 8,
-        "fl": 2,
+        "at": 88,
+        "du": 0,
+        "fl": 0,
         "ch": 0,
-        "li": 0,
+        "li": 80,
         "cy": 0,
-        "sm": 5,
+        "sm": 0,
         "ex": 0,
-        "be": 0,
-        "sc": 0
+        "be": 75,
+        "sc": 50
       },
-      "du": 0,
-      "sp": 1,
-      "abilities": [],
+      "sp": 2,
+      "abilities": [
+        "poison"
+      ],
       "spBonus": 1,
       "acquire": {
-        "kind": "shop",
-        "shop": "Milane's Weapon Shop",
-        "price": 200,
-        "chapter": 1
+        "kind": "invent",
+        "chapter": 5,
+        "gilda": 700
       }
     },
     "steps": [
       {
-        "id": "battle-wrench+8",
-        "title": "Battle Wrench",
-        "notes": "",
+        "id": "poison-wrench+4",
+        "title": "Poison Wrench",
+        "notes": "Farm about 648,924 gilda more than the story pays by this point.",
         "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "battle-wrench",
-          "levelTo": 8,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-true-battle-wrench",
-        "title": "Battle Wrench → True Battle Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "true-battle-wrench"
-        }
-      },
-      {
-        "id": "true-battle-wrench+8",
-        "title": "True Battle Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "true-battle-wrench",
-          "levelTo": 8,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Emerald",
-              "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-drill-wrench",
-        "title": "True Battle Wrench → Drill Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "drill-wrench"
-        }
-      },
-      {
-        "id": "drill-wrench+4",
-        "title": "Drill Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "drill-wrench",
+          "weaponId": "poison-wrench",
           "levelTo": 4,
           "synths": [
             {
               "kind": "item",
-              "name": "Diamond",
-              "count": 3
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-smash-wrench",
-        "title": "Drill Wrench → Smash Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "smash-wrench"
-        }
-      },
-      {
-        "id": "smash-wrench+0",
-        "title": "Smash Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "smash-wrench",
-          "levelTo": 0,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 4
-            },
-            {
-              "kind": "item",
-              "name": "Topaz",
-              "count": 2
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-stinger-wrench",
-        "title": "Smash Wrench → Stinger Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "stinger-wrench"
-        }
-      },
-      {
-        "id": "stinger-wrench+0",
-        "title": "Stinger Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "stinger-wrench",
-          "levelTo": 0,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Amethyst",
+              "name": "Experience Coin",
               "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 7
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-poison-wrench",
-        "title": "Stinger Wrench → Poison Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "poison-wrench"
-        }
-      },
-      {
-        "id": "poison-wrench+0",
-        "title": "Poison Wrench",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "poison-wrench",
-          "levelTo": 0,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Topaz",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Turquoise",
-              "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-sigma-breaker",
-        "title": "Poison Wrench → Sigma Breaker",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "sigma-breaker"
-        }
-      },
-      {
-        "id": "sigma-breaker+0",
-        "title": "Sigma Breaker",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "sigma-breaker",
-          "levelTo": 0,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 3
-            },
-            {
-              "kind": "item",
-              "name": "Garnet",
-              "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-grade-zero",
-        "title": "Sigma Breaker → Grade Zero",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "grade-zero"
-        }
-      },
-      {
-        "id": "grade-zero+0",
-        "title": "Grade Zero",
-        "notes": "",
-        "chapterId": "8",
-        "entries": [],
-        "build": {
-          "weaponId": "grade-zero",
-          "levelTo": 0,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Amethyst",
-              "count": 8
-            },
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Peridot",
-              "count": 10
-            },
-            {
-              "kind": "item",
-              "name": "Topaz",
-              "count": 6
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "antique-sword",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 4400
-                },
-                "stages": [
-                  {
-                    "weaponId": "rulers-sword",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
             },
             {
               "kind": "sphere",
@@ -347,45 +66,61 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 22
+                        "name": "Turquoise",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 11
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Topaz",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Opal",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Ruby",
+                        "count": 2
                       }
                     ]
                   }
                 ]
               }
+            },
+            {
+              "kind": "item",
+              "name": "Absorption Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Dark Coin",
+              "count": 1
             },
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
                   "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 1890
-                },
-                "stages": [
-                  {
-                    "weaponId": "soul-breaker",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "G-Weapons",
-                  "price": 950,
-                  "chapter": 5
+                  "chapter": 4,
+                  "gilda": 1320
                 },
                 "stages": [
                   {
@@ -394,8 +129,38 @@
                     "synths": [
                       {
                         "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
+                        "name": "Sapphire",
+                        "count": 5
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Topaz",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Ruby",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 4
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Aquamarine",
+                        "count": 1
                       }
                     ]
                   }
@@ -403,27 +168,93 @@
               }
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 4,
-                  "gilda": 840
-                },
-                "stages": [
-                  {
-                    "weaponId": "dark-viper",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Bandit Coin",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Time Coin",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-sigma-breaker",
+        "title": "Poison Wrench → Sigma Breaker",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "sigma-breaker"
+        }
+      },
+      {
+        "id": "sigma-breaker+4",
+        "title": "Sigma Breaker",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "sigma-breaker",
+          "levelTo": 4,
+          "synths": []
+        }
+      },
+      {
+        "id": "to-grade-zero",
+        "title": "Sigma Breaker → Grade Zero",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "grade-zero"
+        }
+      },
+      {
+        "id": "grade-zero+4",
+        "title": "Grade Zero",
+        "notes": "Farm about 400,820 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "grade-zero",
+          "levelTo": 4,
+          "synths": [
+            {
+              "kind": "item",
+              "name": "Amethyst",
+              "count": 7
+            },
+            {
+              "kind": "item",
+              "name": "Garnet",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Peridot",
+              "count": 3
+            },
+            {
+              "kind": "item",
+              "name": "Topaz",
+              "count": 2
+            },
+            {
+              "kind": "item",
+              "name": "Diamond",
+              "count": 9
+            },
+            {
+              "kind": "item",
+              "name": "Sticky Clay",
+              "count": 41
             }
           ]
         }
@@ -431,113 +262,5 @@
     ],
     "createdAt": 0,
     "updatedAt": 0
-  },
-  "solution": {
-    "chain": [
-      "battle-wrench",
-      "true-battle-wrench",
-      "drill-wrench",
-      "smash-wrench",
-      "stinger-wrench",
-      "poison-wrench",
-      "sigma-breaker",
-      "grade-zero"
-    ],
-    "values": {
-      "vA0": 592,
-      "vX0|item:Diamond": 1,
-      "vA1": 592,
-      "vX1|item:Emerald": 1,
-      "vA2": 352,
-      "vX2|item:Diamond": 3,
-      "vX3|item:Diamond": 4,
-      "vX3|item:Topaz": 2,
-      "vX4|item:Amethyst": 1,
-      "vX4|item:Diamond": 7,
-      "vX5|item:Diamond": 1,
-      "vX5|item:Topaz": 1,
-      "vX5|item:Turquoise": 1,
-      "vX6|item:Diamond": 3,
-      "vX6|item:Garnet": 1,
-      "vX7|item:Amethyst": 8,
-      "vX7|item:Diamond": 1,
-      "vX7|item:Peridot": 10,
-      "vX7|item:Topaz": 6,
-      "vL0": 8,
-      "vE0_at": 13,
-      "vE0_fl": 3,
-      "vE0_ch": 5,
-      "vE0_li": 5,
-      "vE0_cy": 5,
-      "vE0_sm": 9,
-      "vE0_ex": 5,
-      "vE0_be": 5,
-      "vL1": 8,
-      "vG1": 1,
-      "vE1_at": 15,
-      "vE1_fl": 13,
-      "vE1_ch": 5,
-      "vE1_li": 5,
-      "vE1_cy": 5,
-      "vE1_sm": 9,
-      "vE1_ex": 15,
-      "vE1_be": 15,
-      "vL2": 4,
-      "vG2": 3,
-      "vE2_at": 34,
-      "vE2_fl": 28,
-      "vE2_ch": 20,
-      "vE2_li": 20,
-      "vE2_cy": 20,
-      "vE2_sm": 18,
-      "vE2_ex": 30,
-      "vE2_be": 30,
-      "vE2_sc": 5,
-      "vE3_at": 57,
-      "vE3_fl": 50,
-      "vE3_ch": 60,
-      "vE3_li": 41,
-      "vE3_cy": 60,
-      "vE3_sm": 35,
-      "vE3_ex": 50,
-      "vE3_be": 50,
-      "vE3_sc": 45,
-      "vE4_at": 107,
-      "vE4_fl": 85,
-      "vE4_ch": 95,
-      "vE4_li": 90,
-      "vE4_cy": 95,
-      "vE4_sm": 110,
-      "vE4_ex": 85,
-      "vE4_be": 88,
-      "vE4_sc": 80,
-      "vE5_at": 125,
-      "vE5_fl": 90,
-      "vE5_ch": 110,
-      "vE5_li": 108,
-      "vE5_cy": 110,
-      "vE5_sm": 120,
-      "vE5_ex": 90,
-      "vE5_be": 110,
-      "vE5_sc": 110,
-      "vE6_at": 150,
-      "vE6_fl": 105,
-      "vE6_ch": 135,
-      "vE6_li": 135,
-      "vE6_cy": 137,
-      "vE6_sm": 150,
-      "vE6_ex": 115,
-      "vE6_be": 135,
-      "vE6_sc": 144,
-      "vE7_at": 300,
-      "vE7_fl": 200,
-      "vE7_ch": 200,
-      "vE7_li": 200,
-      "vE7_cy": 200,
-      "vE7_sm": 200,
-      "vE7_ex": 200,
-      "vE7_be": 200,
-      "vE7_sc": 200
-    }
   }
 }

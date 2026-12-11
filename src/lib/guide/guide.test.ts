@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { checklist, sections } from "@/lib/data";
+import { checklist, sections } from "@/lib/gamedata/checklist/data";
 
 import { deriveBuild } from "./derive";
 import lastResortRaw from "./fixtures/story-last-resort.json";
@@ -56,7 +56,7 @@ describe("main walkthrough", () => {
   });
 });
 
-/** A story plan as the solver gave it (see split.test.ts). */
+/** A story plan as the old solver gave it (see split.test.ts). */
 const lastResort = lastResortRaw as unknown as Guide;
 
 describe("deriveBuild", () => {
@@ -84,9 +84,9 @@ describe("deriveBuild", () => {
 
 describe("build-up steps", () => {
   const base = async () => {
-    const { getWeapon } = await import("@/lib/planner/sources");
+    const { getWeapon } = await import("@/lib/planner/inputs/sources");
     const { freshState } = await import("@/lib/weapons/mechanics");
-    const { stateToBuildStart } = await import("./fromPlan");
+    const { stateToBuildStart } = await import("../planner/to-guide/from-stages");
     return stateToBuildStart(freshState(getWeapon("battle-wrench")), 1);
   };
   const work = (id: string, weaponId: string, levelTo: number) => ({

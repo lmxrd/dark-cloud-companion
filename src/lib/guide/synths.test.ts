@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import type { Recipe, Stage } from "@/lib/planner/types";
-import { createProfile, STATE_VERSION } from "@/lib/profiles";
-import { $profile, $state, setSynthChecked } from "@/lib/store";
-import { weaponGuides } from "./builtin";
+import { createProfile, STATE_VERSION } from "@/lib/state/profiles";
+import { $profile, $state, setSynthChecked } from "@/lib/state/store";
+import { weaponGuides } from "../plans/builtin";
 import { deriveBuild } from "./derive";
-import { synthTickIds, synthTicks } from "./synths";
+import { synthTicks } from "./synths";
 import { stepTickId } from "./types";
 
 const sphere = (weaponId: string, levelTo = 5): { kind: "sphere"; recipe: Recipe } => ({
@@ -29,8 +29,10 @@ describe("synth ticks of a work step", () => {
   });
 
   test("none when the step has a single synth: its own tick says it", () => {
-    expect(synthTickIds("g", "s", stage([sphere("tbw"), sphere("tbw")]))).toEqual([]);
-    expect(synthTickIds("g", "s", stage([{ kind: "item", name: "Gem", count: 1 }]))).toEqual([]);
+    expect(synthTicks("g", "s", stage([sphere("tbw"), sphere("tbw")]))).toEqual({ spheres: [] });
+    expect(synthTicks("g", "s", stage([{ kind: "item", name: "Gem", count: 1 }]))).toEqual({
+      spheres: [],
+    });
   });
 });
 

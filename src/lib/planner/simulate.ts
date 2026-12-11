@@ -12,8 +12,9 @@ import {
   MIN_SPHERE_LEVEL,
   type WeaponState,
 } from "@/lib/weapons/mechanics";
-import { STAT_KEYS, type AbilityId } from "@/lib/schemas";
-import { allyBonus, getWeapon, synthSourceByName } from "./sources";
+import { STAT_KEYS } from "@/lib/weapons/stat-keys";
+import type { AbilityId } from "@/lib/weapons/schemas";
+import { allyBonus, getWeapon, synthSourceByName } from "./inputs/sources";
 import {
   acquireGilda,
   type AfterSynth,
@@ -54,7 +55,7 @@ function runStages(
       );
       return;
     }
-    const start = { level: run.state.level, stats: { ...run.state.stats }, du: run.state.du };
+    const start = { level: run.state.level, stats: { ...run.state.stats } };
 
     if (stage.levelTo > run.state.level) {
       const from = run.state.level;
@@ -75,11 +76,10 @@ function runStages(
       carried,
       sp: run.state.sp,
       stats: { ...run.state.stats },
-      du: run.state.du,
       abilities: [...run.state.abilities],
     });
     for (const [at, use] of stage.synths.entries()) {
-      const before = { stats: { ...run.state.stats }, du: run.state.du };
+      const before = { stats: { ...run.state.stats } };
       if (use.kind === "item") {
         const src = synthSourceByName.get(use.name);
         if (!src) {
@@ -102,7 +102,7 @@ function runStages(
           use.count,
           src.ability ? Array<AbilityId>(use.count).fill(src.ability) : [],
         );
-        const gilda = (src.price ?? 0) * use.count;
+        const gilda = use.found ? 0 : (src.price ?? 0) * use.count;
         run.cost.gilda += gilda;
         run.cost.steps += 1;
         run.log.push({
@@ -141,16 +141,15 @@ function runStages(
           continue;
         }
         const passed = aux.level >= MIN_SPHERE_LEVEL ? aux.abilities : [];
-        run.state = synth(run.state, weapon, { ...sphere.gains, du: sphere.du }, sphere.sp, passed);
+        run.state = synth(run.state, weapon, sphere.gains, sphere.sp, passed);
         run.log.push({
           type: "sphere",
           weaponId: aux.weaponId,
           level: aux.level,
           sp: sphere.sp,
           gains: sphere.gains,
-          du: sphere.du,
           abilities: [...passed],
-          after: after(at, before, { ...sphere.gains, du: sphere.du }),
+          after: after(at, before, sphere.gains),
           depth,
         });
       }
@@ -162,7 +161,6 @@ function runStages(
       level: run.state.level,
       sp: run.state.sp,
       stats: { ...run.state.stats },
-      du: run.state.du,
       abilities: [...run.state.abilities],
       start,
       depth,

@@ -1,19 +1,19 @@
 import type { ReactNode } from "react";
 import { CheckIcon } from "lucide-react";
 import { cn } from "cn";
-import { useChecks, useProfile } from "@/lib/useAppStore";
+import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { openGroup, TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { collectables, names, type Invention, type RidepodPart } from "@/lib/gamedata";
 import { ridepod } from "@/lib/gamedata/ridepod";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/gamedata/checklist/ticks";
 import { useTranslations } from "@/i18n";
 import { Ref } from "@/components/db/kit";
 import { STAT_BY_NAME, STAT_NAMES } from "@/components/db/stats";
 import { dbHref } from "@/lib/db/routes";
 import { joined } from "@/components/sentence";
-import { setRidepodBuild } from "@/lib/store";
-import type { RidepodBuildInputs } from "@/lib/profiles";
-import { num } from "@/lib/format";
+import { setRidepodBuild } from "@/lib/state/store";
+import type { RidepodBuildInputs } from "@/lib/state/profiles";
+import { num } from "@/lib/app/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { selectClass } from "@/components/planner/WeaponSelect";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
@@ -28,8 +28,8 @@ import {
   startingParts,
   xpPrice,
   type Slot,
-} from "@/lib/ridepod";
-import type { MaterialCost } from "@/lib/ridepod-materials";
+} from "@/lib/minigames/ridepod";
+import type { MaterialCost } from "@/lib/minigames/ridepod-materials";
 
 const categories = ["short", "long", "armor", "legs", "pack"] as const;
 type Category = (typeof categories)[number];
@@ -273,7 +273,6 @@ export function RidepodTracker({
 
   return (
     <TrackerLayout
-      intro={t("ridepod.intro")}
       before={
         <>
           <section

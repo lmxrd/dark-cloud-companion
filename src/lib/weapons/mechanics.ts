@@ -1,10 +1,11 @@
 // Pure game mechanics for weapon leveling, synthing and building up.
 // Formulas follow the weapon FAQ (sections 4.1–4.5). No React or DOM here.
-import { STAT_KEYS, type AbilityId, type StatKey, type Stats, type Weapon } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/weapons/stat-keys";
+import type { AbilityId, StatKey, Stats, Weapon } from "@/lib/weapons/schemas";
 
 export const MAX_LEVEL = 99;
 const MAX_SP = 999;
-/** Spectrumizing keeps this share of every stat except At (and Du, which is kept at the same rate). */
+/** Spectrumizing keeps this share of every stat except At (Du too). */
 export const SPECTRUMIZE_KEEP = 0.6;
 /** Spectrumizing a weapon below this level yields an unstable, near-useless sphere. */
 export const MIN_SPHERE_LEVEL = 5;
@@ -25,8 +26,8 @@ export interface WeaponState {
   level: number;
   /** ABS already stored toward the next level. */
   abs: number;
+  /** Its stats, durability included. */
   stats: Stats;
-  du: number;
   sp: number;
   abilities: AbilityId[];
 }
@@ -38,7 +39,6 @@ export function freshState(w: Weapon): WeaponState {
     level: 0,
     abs: 0,
     stats: { ...w.baseStats },
-    du: 0,
     sp: w.baseSp,
     abilities: [...w.abilities],
   };
@@ -82,12 +82,12 @@ export function levelUp(state: WeaponState, weapon: Weapon, spBonus = 0): Weapon
   if (state.level >= MAX_LEVEL) return state;
   const stats = { ...state.stats };
   stats.at = Math.min(stats.at + attackPerLevel(weapon, state.level), weapon.maxStats.at);
+  stats.du = Math.min(stats.du + 1, weapon.maxStats.du);
   return {
     ...state,
     level: state.level + 1,
     abs: 0,
     stats,
-    du: Math.min(state.du + 1, weapon.maxDu),
     sp: Math.min(state.sp + weapon.spPerLevel + spBonus, MAX_SP),
   };
 }
@@ -112,7 +112,7 @@ const capStats = (stats: Stats, weapon: Weapon): Stats =>
 export function sphereFromWeapon(
   aux: WeaponState,
   targetAt: number,
-): { gains: Partial<Stats>; du: number; sp: number } {
+): { gains: Partial<Stats>; sp: number } {
   const gains: Partial<Stats> = {};
   for (const k of STAT_KEYS) {
     gains[k] =
@@ -120,7 +120,7 @@ export function sphereFromWeapon(
         ? attackTransfer(targetAt, aux.stats.at)
         : Math.floor(SPECTRUMIZE_KEEP * aux.stats[k]);
   }
-  return { gains, du: Math.floor(SPECTRUMIZE_KEEP * aux.du), sp: aux.level };
+  return { gains, sp: aux.level };
 }
 
 export function attackTransfer(mainAt: number, auxAt: number): number {
@@ -133,7 +133,7 @@ export function attackTransfer(mainAt: number, auxAt: number): number {
 export function synth(
   state: WeaponState,
   weapon: Weapon,
-  gains: Partial<Stats> & { du?: number },
+  gains: Partial<Stats>,
   spCost: number,
   abilities: AbilityId[] = [],
 ): WeaponState {
@@ -143,7 +143,6 @@ export function synth(
   return {
     ...state,
     stats: capStats(stats, weapon),
-    du: Math.min(state.du + (gains.du ?? 0), weapon.maxDu),
     sp: state.sp - spCost,
     abilities: addAbilities(state.abilities, abilities),
   };
@@ -179,7 +178,10 @@ export function canBuildUp(
   return Object.keys(statShortfalls(state.stats, target)).length === 0;
 }
 
-/** Build up: each stat gets +10% of the target's base, level resets, abilities merge with cancellation. */
+/**
+ * Build up: each stat gets +10% of the target's base (durability none: its base is 0), level
+ * resets, abilities merge with cancellation.
+ */
 export function buildUp(state: WeaponState, target: Weapon): WeaponState {
   const stats = { ...state.stats };
   for (const k of STAT_KEYS) stats[k] += buildUpBonus(target.baseStats[k]);
@@ -189,7 +191,6 @@ export function buildUp(state: WeaponState, target: Weapon): WeaponState {
     level: 0,
     abs: 0,
     stats: capStats(stats, target),
-    du: Math.min(state.du, target.maxDu),
     abilities: addAbilities(state.abilities, target.abilities),
   };
 }

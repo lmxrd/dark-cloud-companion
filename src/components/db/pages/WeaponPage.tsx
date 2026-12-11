@@ -1,13 +1,13 @@
-import { guidePath } from "@/lib/base";
+import { guidePath } from "@/lib/app/base";
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
-import { STAT_KEYS } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/weapons/schemas";
 import type { Weapon } from "@/lib/gamedata/types";
 import { names, trophiesFor, weapons } from "@/lib/db/data";
 import { dbHref } from "@/lib/db/routes";
-import { weaponById, weaponData } from "@/lib/planner/sources";
-import { finalWeaponIds } from "@/lib/planner/graph";
-import { weaponGuides } from "@/lib/guide/builtin";
+import { weaponById, weaponData } from "@/lib/planner/inputs/sources";
+import { finalWeaponIds } from "@/lib/planner/inputs/graph";
+import { weaponGuides } from "@/lib/plans/builtin";
 import { familyOf } from "@/lib/weapons/map";
 import { BuildUpMap } from "@/components/weapons/BuildUpMap";
 import { cn } from "cn";
@@ -38,7 +38,14 @@ export function WeaponPage({
   const t = useTranslations();
   const pw = weaponById.get(w.id)!;
   const isFinal = finalWeaponIds.includes(w.id);
-  const scale = Math.max(1, ...STAT_KEYS.map((k) => pw.maxStats[k]));
+  // Each stat's base and maximum, Durability after Attack (it starts at 0 on every weapon).
+  const statRows = STAT_KEYS.map((k) => ({
+    key: k,
+    label: t(`stat.${k}` as const),
+    base: pw.baseStats[k],
+    max: pw.maxStats[k],
+  }));
+  const scale = Math.max(1, ...statRows.map((r) => r.max));
   // Everything this weapon is built from or into, on one map.
   const mapWeapons = weaponData.weapons.map((x) => ({
     id: x.id,
@@ -101,23 +108,26 @@ export function WeaponPage({
 
       <DetailBlock title={t("weapons.statsTitle")}>
         <ul className="bg-card flex flex-col gap-2 rounded-lg border-2 p-3">
-          {STAT_KEYS.map((k) => (
-            <li key={k} className="grid grid-cols-[5.5rem_1fr_4.5rem] items-center gap-2 text-sm">
+          {statRows.map((r) => (
+            <li
+              key={r.key}
+              className="grid grid-cols-[5.5rem_1fr_4.5rem] items-center gap-2 text-sm"
+            >
               <span className="text-muted-foreground truncate text-xs font-semibold">
-                {t(`stat.${k}` as const)}
+                {r.label}
               </span>
               <span className="bg-muted relative h-3 rounded-full" aria-hidden>
                 <span
                   className="border-border absolute inset-y-0 left-0 rounded-full border-2 border-dashed"
-                  style={{ width: `${(100 * pw.maxStats[k]) / scale}%` }}
+                  style={{ width: `${(100 * r.max) / scale}%` }}
                 />
                 <span
                   className="bg-primary absolute inset-y-0 left-0 rounded-full"
-                  style={{ width: `${(100 * pw.baseStats[k]) / scale}%` }}
+                  style={{ width: `${(100 * r.base) / scale}%` }}
                 />
               </span>
               <span className="text-right text-xs tabular-nums">
-                <b>{pw.baseStats[k]}</b> / {pw.maxStats[k]}
+                <b>{r.base}</b> / {r.max}
               </span>
             </li>
           ))}

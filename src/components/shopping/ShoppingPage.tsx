@@ -1,4 +1,4 @@
-import { stepItems, stepNeedsItems } from "@/lib/guide/buildItems";
+import { stepItems, stepNeedsItems } from "@/lib/guide/build-items";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MinusIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { useTranslations, type Translate } from "@/i18n";
 import type { Guide } from "@/lib/guide/types";
-import type { ShoppingGoal } from "@/lib/profiles";
+import type { ShoppingGoal } from "@/lib/state/profiles";
 import {
   georamaPartByName,
   georamaParts,
@@ -19,11 +19,16 @@ import {
   itemNames,
   type GoalInput,
   type ShoppingLine,
-} from "@/lib/shopping";
-import { addShoppingGoal, clearShopping, completeShoppingGoal, updateShopping } from "@/lib/store";
+} from "@/lib/shopping/list";
+import {
+  addShoppingGoal,
+  clearShopping,
+  completeShoppingGoal,
+  updateShopping,
+} from "@/lib/state/store";
 import { cn } from "cn";
 import { useShopping } from "./useShopping";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 
 type Kind = ShoppingGoal["kind"];
 type Filter = "all" | Kind;

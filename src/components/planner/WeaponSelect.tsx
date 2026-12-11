@@ -1,6 +1,6 @@
-import { weaponType } from "@/lib/schemas";
+import { weaponType } from "@/lib/weapons/schemas";
 import { useTranslations } from "@/i18n";
-import { weaponData } from "@/lib/planner/sources";
+import { weaponData } from "@/lib/planner/inputs/sources";
 
 export const selectClass = "bg-background h-10 w-full rounded-md border px-3 text-sm";
 

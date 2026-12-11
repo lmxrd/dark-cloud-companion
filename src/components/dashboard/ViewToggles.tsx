@@ -1,8 +1,8 @@
-import { useProfile } from "@/lib/useAppStore";
+import { useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
-import { setView } from "@/lib/store";
+import { setView } from "@/lib/state/store";
 
 /** The view settings shared by the dashboard's filter sheet and Settings. */
 export function useViewToggles() {
@@ -10,7 +10,6 @@ export function useViewToggles() {
   const { view } = useProfile();
   const toggles = [
     { key: "showFacts", label: t("view.facts") },
-    { key: "buyableOnly", label: t("view.buyableOnly"), hint: t("view.buyableOnlyHint") },
     { key: "hideDone", label: t("view.hideDone") },
     // Works only with "Hide completed" on: shown under it, switched off while it is off.
     {

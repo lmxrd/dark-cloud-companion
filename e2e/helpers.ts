@@ -23,7 +23,7 @@ export const testProfile = (
   name,
   createdAt: 1,
   checks: {},
-  view: { hideDone: false, hidePostgame: false, showFacts: true, buyableOnly: true },
+  view: { hideDone: false, hidePostgame: false, showFacts: true },
   activeGuides: ["main"],
   guides: [],
   dashboard: { view: "chapter", currentChapter: null },

@@ -1,22 +1,39 @@
 ---
 // A built-in weapon plan's own page: rendered on the server, so search engines read its steps, and
 // interactive once loaded (Start this plan, the map views). Other guides are at /guides/view?id=.
+// A retired plan's page sends the browser on to the plan that took its place (RETIRED_PLANS).
 import Layout from "@/layouts/Layout.astro";
+import Redirect from "@/components/Redirect.astro";
 import { GuideViewPage } from "@/components/guides/GuideViewPage";
-import { useTranslations } from "@/i18n";
-import { weaponGuides } from "@/lib/guide/builtin";
-import { planSummary } from "@/lib/guide/seo";
-import { num } from "@/lib/format";
+import { hasMessage, useTranslations } from "@/i18n";
+import { builtinGuideById, variantName, weaponGuides } from "@/lib/plans/builtin";
+import { RETIRED_PLANS } from "@/lib/guide/compat/retired";
+import { planSummary } from "@/lib/plans/seo";
+import { num } from "@/lib/app/format";
 
 export function getStaticPaths() {
-  return weaponGuides.map((g) => ({ params: { id: g.id }, props: { guide: g } }));
+  return [
+    ...weaponGuides.map((g) => ({ params: { id: g.id }, props: { guide: g } })),
+    ...Object.entries(RETIRED_PLANS).map(([id, to]) => ({
+      params: { id },
+      props: { guide: builtinGuideById.get(to)!, retired: true },
+    })),
+  ];
 }
 
 const t = useTranslations();
-const { guide } = Astro.props;
+const { guide, retired } = Astro.props as {
+  guide: (typeof weaponGuides)[number];
+  retired?: boolean;
+};
 const s = planSummary(guide);
-const kind = s?.kind ? t(`guides.kind.${s.kind}` as const) : undefined;
-const how = s?.kind ? t(`seo.plan.${s.kind}` as const) : "";
+const kind = s?.variant ? variantName(t, s.variant) : undefined;
+// What the variant's plans are for, where there is a string for it.
+const said = (prefix: string) => {
+  const key = `${prefix}.${s?.variant}`;
+  return s?.variant && hasMessage(key) ? t(key) : "";
+};
+const how = said("seo.plan");
 const title = s && kind ? t("seo.planTitle", { weapon: s.weapon, kind }) : guide.title;
 const facts = s && {
   weapon: s.weapon,
@@ -37,10 +54,16 @@ const intro =
     character: t(`seo.character.${s.character}` as const),
     start: s.start,
     route: s.weapons.join(" → "),
-    kind: s.kind ? t(`seo.planIntro.${s.kind}` as const) : "",
+    kind: said("seo.planIntro"),
   });
 ---
 
-<Layout title={title} description={description} page={title}>
-  <GuideViewPage client:load id={guide.id} heading={title} intro={intro} />
-</Layout>
+{
+  retired ? (
+    <Redirect to={`/guides/${guide.id}`} title={title} />
+  ) : (
+    <Layout title={title} description={description} page={title}>
+      <GuideViewPage client:load id={guide.id} heading={title} intro={intro} />
+    </Layout>
+  )
+}

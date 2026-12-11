@@ -1,16 +1,11 @@
 ---
-// The planner's guide editor tab (PlannerPage reads the tab from the path).
-import Layout from "@/layouts/Layout.astro";
-import PageAbout from "@/components/seo/PageAbout.astro";
-import { PageHeader } from "@/components/PageHeader";
-import { PlannerPage } from "@/components/planner/PlannerPage";
+// The guide editor was a tab of the planner; it is under Tools now (/tools/editor). Links to the
+// old address (?new, ?edit=<id>) still lead there, query and all.
+import Redirect from "@/components/Redirect.astro";
 import { useTranslations } from "@/i18n";
+import { EDITOR_PATH } from "@/lib/guide/edit/paths";
 
 const t = useTranslations();
 ---
 
-<Layout title={t("seo.title.editor")} description={t("seo.editor")}>
-  <PageHeader title={t("seo.title.planner")} />
-  <PlannerPage client:only="react" />
-  <PageAbout heading={t("about.editor.heading")} paragraphs={[t("about.editor.p1")]} links={[{ label: t("about.links.guides"), href: "/guides" }, { label: t("about.links.planner"), href: "/tools/planner" }]} />
-</Layout>
+<Redirect to={EDITOR_PATH} title={t("nav.editor")} />

@@ -7,7 +7,7 @@ import { ItemRow } from "@/components/guide/ItemRow";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/i18n";
-import { chapterById, chapters } from "@/lib/data";
+import { chapterById, chapters } from "@/lib/gamedata/checklist/data";
 import {
   carriedSteps,
   anytimeSteps,
@@ -17,13 +17,13 @@ import {
   type ChapterCategory,
   openMissable,
   stepsInChapter,
-} from "@/lib/guide/dashboard";
-import { isStepDone } from "@/lib/guide/progress";
-import { derivedFor } from "@/lib/guide/useDerived";
+} from "@/lib/guide/view/dashboard";
+import { isStepDone } from "@/lib/guide/view/progress";
+import { derivedFor } from "@/lib/guide/view/use-derived";
 import { MAIN_GUIDE_ID, type Guide, type Step } from "@/lib/guide/types";
-import { setCurrentChapter } from "@/lib/store";
-import { setQuery, useQueryParam } from "@/lib/url";
-import type { Profile } from "@/lib/profiles";
+import { setCurrentChapter } from "@/lib/state/store";
+import { setQuery, useQueryParam } from "@/lib/app/url";
+import type { Profile } from "@/lib/state/profiles";
 import { ChapterHero } from "./ChapterHero";
 import { GuideBlock } from "./GuideBlock";
 

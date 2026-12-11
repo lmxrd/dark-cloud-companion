@@ -1,10 +1,10 @@
-import { useProfile } from "@/lib/useAppStore";
+import { useProfile } from "@/lib/state/use-app-store";
 import { useRef, useState } from "react";
-import { buildContentExport } from "@/lib/content-file";
-import { downloadJson } from "@/lib/download";
+import { buildContentExport } from "@/lib/state/content/file";
+import { downloadJson } from "@/lib/app/download";
 import { useTranslations } from "@/i18n";
 import type { Guide } from "@/lib/guide/types";
-import { applyContent } from "@/lib/store";
+import { applyContent } from "@/lib/state/store";
 
 export const downloadGuides = (filename: string, guides: Guide[]) =>
   downloadJson(filename, buildContentExport(guides));
@@ -28,7 +28,7 @@ export function useContentTransfer() {
   const onImport = async (file: File | undefined) => {
     if (!file) return;
     // The validator pulls in weapon/item data, so load it only when importing.
-    const { parseContentImport } = await import("@/lib/content-transfer");
+    const { parseContentImport } = await import("@/lib/state/content/transfer");
     const parsed = parseContentImport(await file.text());
     if (!parsed.ok) setMessage(t("transfer.failed", { error: parsed.error }));
     else setMessage(t("transfer.done", { ...(await applyContent(parsed.file)) }));

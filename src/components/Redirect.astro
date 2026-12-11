@@ -1,0 +1,29 @@
+---
+// A page that only sends the browser on to `to` (a path from the game's home), query and hash
+// kept: for addresses that moved. Keep such pages in NOINDEX (src/lib/app/site.ts).
+import { withBase } from "@/lib/app/base";
+import { canonicalUrl, GAME_PATH } from "@/lib/app/site";
+
+interface Props {
+  to: string;
+  title: string;
+}
+const { to: path, title } = Astro.props;
+const to = withBase(path);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonicalUrl(`${GAME_PATH}${path}`)} />
+    <script is:inline define:vars={{ to }}>
+      location.replace(to + "/" + location.search + location.hash);
+    </script>
+    <meta http-equiv="refresh" content={`0;url=${to}/`} />
+  </head>
+  <body>
+    <a href={`${to}/`}>{title}</a>
+  </body>
+</html>

@@ -9,10 +9,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslations } from "@/i18n";
-import { chapters, chapterLabel } from "@/lib/data";
-import type { ChapterCategory } from "@/lib/guide/dashboard";
-import type { Chapter } from "@/lib/data";
-import { setCurrentChapter } from "@/lib/store";
+import { chapters, chapterLabel } from "@/lib/gamedata/checklist/data";
+import type { ChapterCategory } from "@/lib/guide/view/dashboard";
+import type { Chapter } from "@/lib/gamedata/checklist/data";
+import { setCurrentChapter } from "@/lib/state/store";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 type Count = { done: number; total: number };

@@ -1,25 +1,42 @@
-import { useEffect, useMemo, useState } from "react";
-import { useProfile } from "@/lib/useAppStore";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { downloadGuides, fileSafe } from "@/components/ContentTransfer";
 import { BuildStepBody } from "@/components/guide/BuildStepBody";
 import { StartSpecs } from "@/components/planner/StartSpecs";
 import { WeaponSelect, selectClass } from "@/components/planner/WeaponSelect";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDownIcon } from "lucide-react";
+import { allGuides } from "@/lib/plans/builtin";
+import { editableCopy, isBlankGuide } from "@/lib/guide/edit/editable";
+import { useProfile } from "@/lib/state/use-app-store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/i18n";
-import { chapters, checklist, sectionsOf, sections, chapterLabel } from "@/lib/data";
+import {
+  chapters,
+  checklist,
+  sectionsOf,
+  sections,
+  chapterLabel,
+} from "@/lib/gamedata/checklist/data";
 import { deriveBuild, startToState } from "@/lib/guide/derive";
-import { stateToBuildStart } from "@/lib/guide/fromPlan";
-import { emptyStep } from "@/lib/guide/ops";
+import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
+import { emptyStep } from "@/lib/guide/edit/ops";
 import { resolveEntry } from "@/lib/guide/refs";
-import { newId, type Entry, type Guide, type Step } from "@/lib/guide/types";
-import { getWeapon, itemAvailability, synthSources } from "@/lib/planner/sources";
+import { newId, type Entry, type Guide, type Step, type Substep } from "@/lib/guide/types";
+import { getWeapon, itemAvailability, synthSources } from "@/lib/planner/inputs/sources";
 import type { Stage } from "@/lib/planner/types";
-import { loadTemplates } from "@/lib/planner/client";
-import type { Template } from "@/lib/planner/solve";
+import { ITEM_SETS } from "@/lib/planner/inputs/candidates";
+import { loadTemplates } from "@/lib/planner/worker/client";
+import type { Template } from "@/lib/planner/inputs/templates";
 import { freshState } from "@/lib/weapons/mechanics";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 
 const itemSources = synthSources.filter(
   (s) => s.ability || Object.keys(s.gains).some((k) => k !== "du"),
@@ -193,12 +210,133 @@ function AddEntries({ chapterId, onAdd }: { chapterId?: string; onAdd: (e: Entry
   );
 }
 
+/** A checklist: its entries, each editable and movable, and the ways to add more. */
+function ChecklistEditor({
+  entries,
+  chapterId,
+  legend,
+  onChange,
+}: {
+  entries: Entry[];
+  chapterId?: string;
+  legend: string;
+  onChange: (entries: Entry[]) => void;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="text-muted-foreground mb-1 text-xs">{legend}</legend>
+      {entries.map((e, n) => (
+        <EntryRow
+          key={e.kind === "text" ? e.id : `${e.kind}:${e.ref}:${n}`}
+          entry={e}
+          first={n === 0}
+          last={n === entries.length - 1}
+          onChange={(next) => onChange(entries.map((x, m) => (m === n ? next : x)))}
+          onRemove={() => onChange(entries.filter((_, m) => m !== n))}
+          onMove={(d) => onChange(move(entries, n, n + d))}
+        />
+      ))}
+      <AddEntries
+        chapterId={chapterId}
+        onAdd={(add) => onChange([...entries, ...add].slice(0, 300))}
+      />
+    </fieldset>
+  );
+}
+
+/** A step's sub-steps: a title, notes and a checklist each, movable within the step. */
+function SubstepsEditor({
+  substeps,
+  chapterId,
+  onChange,
+}: {
+  substeps: Substep[];
+  chapterId?: string;
+  onChange: (substeps: Substep[]) => void;
+}) {
+  const t = useTranslations();
+  const set = (n: number, sub: Substep) => onChange(substeps.map((x, m) => (m === n ? sub : x)));
+  return (
+    <div className="flex flex-col gap-3">
+      {substeps.map((sub, n) => (
+        <section
+          key={sub.id}
+          aria-label={t("editor.substep", { n: n + 1 })}
+          className="flex flex-col gap-2 border-l-2 pl-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-medium">{t("editor.substep", { n: n + 1 })}</span>
+            <span className="flex gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={n === 0}
+                onClick={() => onChange(move(substeps, n, n - 1))}
+                aria-label={t("editor.moveUp")}
+              >
+                ↑
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={n === substeps.length - 1}
+                onClick={() => onChange(move(substeps, n, n + 1))}
+                aria-label={t("editor.moveDown")}
+              >
+                ↓
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onChange(substeps.filter((_, m) => m !== n))}
+              >
+                {t("editor.remove")}
+              </Button>
+            </span>
+          </div>
+          <Label className="flex flex-col items-start gap-1 text-xs">
+            {t("editor.substepTitle")}
+            <Input
+              value={sub.title}
+              maxLength={200}
+              onChange={(e) => set(n, { ...sub, title: e.target.value })}
+            />
+          </Label>
+          <Label className="flex flex-col items-start gap-1 text-xs">
+            {t("editor.notes")}
+            <textarea
+              className="bg-background min-h-16 w-full rounded-md border px-3 py-2 text-sm"
+              maxLength={20000}
+              value={sub.notes}
+              onChange={(e) => set(n, { ...sub, notes: e.target.value })}
+            />
+          </Label>
+          <ChecklistEditor
+            entries={sub.entries}
+            chapterId={chapterId}
+            legend={t("editor.entries")}
+            onChange={(entries) => set(n, { ...sub, entries })}
+          />
+        </section>
+      ))}
+      <Button
+        size="sm"
+        variant="outline"
+        className="w-fit"
+        disabled={substeps.length >= 100}
+        onClick={() => onChange([...substeps, { id: newId(), title: "", notes: "", entries: [] }])}
+      >
+        {t("editor.addSubstep")}
+      </Button>
+    </div>
+  );
+}
+
 // ---------------- build stage ----------------
 
 /** Adds a sphere weapon (a side weapon prepared and spectrumized onto this one) from the planner's templates. */
 function SphereAdder({ spBonus, onAdd }: { spBonus: number; onAdd: (t: Template) => void }) {
   const t = useTranslations();
-  const { view } = useProfile();
   const [open, setOpen] = useState(false);
   const [maxChapter, setMaxChapter] = useState(8);
   const [templates, setTemplates] = useState<Template[] | null>(null);
@@ -210,14 +348,15 @@ function SphereAdder({ spBonus, onAdd }: { spBonus: number; onAdd: (t: Template)
     let cancelled = false;
     setLoading(true);
     setTemplates(null);
-    loadTemplates({ maxChapter, spBonus, allowFound: !view.buyableOnly })
+    // Writing a guide by hand: spheres from any item that can be bought.
+    loadTemplates({ maxChapter, spBonus, sets: ITEM_SETS })
       .then((list) => !cancelled && setTemplates(list))
       .catch(() => !cancelled && setTemplates([]))
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
-  }, [open, maxChapter, spBonus, view.buyableOnly]);
+  }, [open, maxChapter, spBonus]);
 
   const needle = q.trim().toLowerCase();
   const shown = (templates ?? [])
@@ -468,6 +607,55 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
     return new Set(w ? getWeapon(w).buildsUpTo : []);
   };
 
+  // Import replaces what is in the editor with a copy of an existing guide or a guide file (as
+  // Download or a guide's Export writes it): its title, description, build and steps. The guide being
+  // edited stays this one. Anything already written is only replaced once confirmed.
+  const profile = useProfile();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [pickedId, setPickedId] = useState("");
+  const replaceWith = (g: Guide): boolean => {
+    if (!isBlankGuide(draft) && !confirm(t("editor.replaceConfirm", { title: g.title })))
+      return false;
+    const { from: _f, ...rest } = draft;
+    setDraft({
+      ...rest,
+      title: g.title,
+      description: g.description,
+      build: g.build,
+      steps: g.steps,
+      ...(g.from ? { from: g.from } : {}),
+    });
+    setSaved(false);
+    return true;
+  };
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    // The validator pulls in weapon/item data, so load it only when importing.
+    const { parseContentImport } = await import("@/lib/state/content/transfer");
+    const parsed = parseContentImport(await file.text());
+    if (fileRef.current) fileRef.current.value = "";
+    if (!parsed.ok) return setImportMessage(t("transfer.failed", { error: parsed.error }));
+    const [g, ...more] = parsed.file.guides;
+    if (!g) return setImportMessage(t("editor.importEmpty"));
+    const { from: _f, ...content } = g;
+    if (!replaceWith(content)) return;
+    setImportMessage(
+      t(more.length ? "editor.importedFirst" : "editor.imported", {
+        title: g.title,
+        n: more.length + 1,
+      }),
+    );
+  };
+  const importGuide = () => {
+    const g = allGuides(profile.guides).find((x) => x.id === pickedId);
+    if (!g || !replaceWith(editableCopy(g, profile.guides))) return;
+    setPicking(false);
+    setPickedId("");
+    setImportMessage(t("editor.imported", { title: g.title }));
+  };
+
   const addBuild = () => {
     const w = getWeapon("battle-wrench");
     update({ build: stateToBuildStart(freshState(w), 1) });
@@ -476,14 +664,71 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
   return (
     <div className="flex flex-col gap-5">
       <div className="grid gap-3">
-        <Label className="flex flex-col items-start gap-1">
-          {t("editor.title")}
-          <Input
-            value={draft.title}
-            maxLength={200}
-            onChange={(e) => update({ title: e.target.value })}
+        <div className="flex items-end gap-2">
+          <Label className="flex flex-1 flex-col items-start gap-1">
+            {t("editor.title")}
+            <Input
+              value={draft.title}
+              maxLength={200}
+              placeholder={t("editor.titlePlaceholder")}
+              className="text-base font-medium"
+              onChange={(e) => update({ title: e.target.value })}
+            />
+          </Label>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>
+              {t("editor.import")}
+              <ChevronDownIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onClick={() => setPicking(true)}>
+                {t("editor.importGuide")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => fileRef.current?.click()}>
+                {t("editor.importFile")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json"
+            hidden
+            aria-label={t("editor.importFile")}
+            onChange={(e) => importFile(e.target.files?.[0])}
           />
-        </Label>
+        </div>
+        {picking && (
+          <div className="flex flex-wrap items-end gap-2 rounded-md border p-3">
+            <Label className="flex min-w-0 flex-1 flex-col items-start gap-1 text-sm">
+              {t("editor.importGuide")}
+              <select
+                className={`${selectClass} w-full`}
+                value={pickedId}
+                onChange={(e) => setPickedId(e.target.value)}
+              >
+                <option value="">{t("editor.pickGuide")}</option>
+                {allGuides(profile.guides).map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.title}
+                  </option>
+                ))}
+              </select>
+            </Label>
+            <Button disabled={!pickedId} onClick={importGuide}>
+              {t("editor.importAction")}
+            </Button>
+            <Button variant="ghost" onClick={() => setPicking(false)}>
+              {t("editor.cancel")}
+            </Button>
+            <p className="text-muted-foreground w-full text-xs">{t("editor.importHint")}</p>
+          </div>
+        )}
+        {importMessage && (
+          <p className="text-sm whitespace-pre-line" role="status">
+            {importMessage}
+          </p>
+        )}
         <Label className="flex flex-col items-start gap-1">
           {t("editor.description")}
           <Input
@@ -495,7 +740,10 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
       </div>
 
       <section className="flex flex-col gap-3 rounded-md border p-3">
-        <h3 className="font-medium">{t("editor.build")}</h3>
+        <div className="flex flex-col gap-1">
+          <h3 className="font-medium">{t("editor.build")}</h3>
+          <p className="text-muted-foreground text-sm">{t("editor.buildHint")}</p>
+        </div>
         {!draft.build ? (
           <Button variant="outline" className="w-fit" onClick={addBuild}>
             {t("editor.addBuild")}
@@ -667,32 +915,20 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                   <BuildStepBody step={s} derived={derived.steps.get(s.id)} />
                 </>
               )}
-              <fieldset className="flex flex-col gap-2">
-                <legend className="text-muted-foreground mb-1 text-xs">
-                  {t("editor.entries")}
-                </legend>
-                {s.entries.map((e, n) => (
-                  <EntryRow
-                    key={e.kind === "text" ? e.id : `${e.kind}:${e.ref}:${n}`}
-                    entry={e}
-                    first={n === 0}
-                    last={n === s.entries.length - 1}
-                    onChange={(next) =>
-                      setStep(i, { ...s, entries: s.entries.map((x, m) => (m === n ? next : x)) })
-                    }
-                    onRemove={() =>
-                      setStep(i, { ...s, entries: s.entries.filter((_, m) => m !== n) })
-                    }
-                    onMove={(d) => setStep(i, { ...s, entries: move(s.entries, n, n + d) })}
-                  />
-                ))}
-                <AddEntries
-                  chapterId={s.chapterId}
-                  onAdd={(add) =>
-                    setStep(i, { ...s, entries: [...s.entries, ...add].slice(0, 300) })
-                  }
-                />
-              </fieldset>
+              <ChecklistEditor
+                entries={s.entries}
+                chapterId={s.chapterId}
+                legend={t("editor.entries")}
+                onChange={(entries) => setStep(i, { ...s, entries })}
+              />
+              {/* Sub-steps are text and checklists only: weapon work stays one step per stage. */}
+              <SubstepsEditor
+                substeps={s.substeps ?? []}
+                chapterId={s.chapterId}
+                onChange={(substeps) =>
+                  setStep(i, { ...s, substeps: substeps.length ? substeps : undefined })
+                }
+              />
             </CardContent>
           </Card>
         );
@@ -758,6 +994,13 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
           disabled={!draft.title.trim()}
         >
           {t("editor.save")}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => downloadGuides(`dcc-guide-${fileSafe(draft.title)}.json`, [draft])}
+          disabled={!draft.title.trim()}
+        >
+          {t("editor.download")}
         </Button>
         <Button
           variant="ghost"

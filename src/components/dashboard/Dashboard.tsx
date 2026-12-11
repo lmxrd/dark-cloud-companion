@@ -7,12 +7,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useViewToggles, ViewToggles } from "./ViewToggles";
 import type { StepFilters } from "@/components/guide/StepCard";
 import { useTranslations } from "@/i18n";
-import { chapterById } from "@/lib/data";
-import { firstIncompleteChapter } from "@/lib/guide/dashboard";
-import type { DashboardView } from "@/lib/profiles";
-import { stripBase, withBase } from "@/lib/base";
-import { navigate, usePageTitle, usePathname, useQueryText } from "@/lib/url";
-import { pageTitle } from "@/lib/pageTitle";
+import { chapterById } from "@/lib/gamedata/checklist/data";
+import { firstIncompleteChapter } from "@/lib/guide/view/dashboard";
+import type { DashboardView } from "@/lib/state/profiles";
+import { stripBase, withBase } from "@/lib/app/base";
+import { navigate, usePageTitle, usePathname, useQueryText } from "@/lib/app/url";
+import { pageTitle } from "@/lib/app/page-title";
 import { Gate } from "@/components/Gate";
 import { dashboardPath, parseDashboardPath, type DashboardRoute } from "./route";
 import { ByGuideView } from "./ByGuideView";
@@ -62,7 +62,6 @@ function DashboardInner({ path }: { path: string }) {
     hidePostgame: profile.view.hidePostgame,
     hideMedalOnly: profile.view.hideMedalOnly,
     showFacts: profile.view.showFacts,
-    buyableOnly: profile.view.buyableOnly,
     needle: needle.trim().toLowerCase(),
   };
 

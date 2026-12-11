@@ -251,11 +251,11 @@ test("the weapon list's views lead to the build-up chart and back, keeping the f
 });
 
 test("the text about a page goes when a tab moves to another page", async ({ page }) => {
-  await go(page, "/tools/planner");
-  const about = page.getByRole("heading", { name: "About the weapon build-up planner" });
+  await go(page, "/");
+  const about = page.getByRole("heading", { name: "About this Dark Cloud 2 companion" });
   await expect(about).toBeVisible();
-  await page.getByRole("tab", { name: "Combine" }).click();
-  await expect(page).toHaveURL(/\/tools\/planner\/combine$/);
+  await page.getByRole("tab", { name: "Overview" }).click();
+  await expect(page).toHaveURL(/\/overview\/?$/);
   await expect(about).toBeHidden();
   await page.goBack();
   await expect(about).toBeVisible();
@@ -265,13 +265,6 @@ test("the browser tab's title follows tabs that change the page without loading 
   page,
 }) => {
   const suffix = " · Dark Cloud 2 (Dark Chronicle) · Georama Workshop";
-  await go(page, "/tools/planner");
-  await expect(page).toHaveTitle(`Weapon build-up planner${suffix}`);
-  await page.getByRole("tab", { name: "Combine" }).click();
-  await expect(page).toHaveTitle(`Combine weapon build plans${suffix}`);
-  await page.goBack();
-  await expect(page).toHaveTitle(`Weapon build-up planner${suffix}`);
-
   await go(page, "/");
   await page.getByRole("tab", { name: "Overview" }).click();
   await expect(page).toHaveTitle(`Progress overview${suffix}`);

@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "@/i18n";
 import { dbHref, type DbKind } from "@/lib/db/routes";
 import { collectables, names } from "@/lib/gamedata";
-import { useChapterDetail } from "@/lib/gamedata/useChapterDetail";
-import type { medalItems, Section } from "@/lib/data";
-import { setChecked } from "@/lib/store";
+import { useChapterDetail } from "@/lib/gamedata/use-chapter-detail";
+import type { medalItems, Section } from "@/lib/gamedata/checklist/data";
+import { setChecked } from "@/lib/state/store";
 
 /**
  * A section's medals and prizes as a strip of tiles (yellow once won), plus its facts (enemies, totals, boss, …) as one summary

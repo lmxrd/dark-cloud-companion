@@ -35,7 +35,7 @@ const pages = [
   "/settings",
   "/about",
   "/help",
-  "/tools/planner/combine",
+  "/tools/combine",
 ];
 
 test.describe("phone layout", () => {
@@ -92,16 +92,17 @@ test.describe("phone layout", () => {
     await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
   });
 
-  test("the planner shows one step at a time with Generate always in reach", async ({ page }) => {
+  test("the planner shows every part on one page with Generate always in reach", async ({
+    page,
+  }) => {
     await go(page, "/tools/planner");
-    const steps = page.getByRole("navigation", { name: "Planner steps" });
     const generate = page.getByRole("button", { name: "Generate plan" });
     await expect(page.getByRole("region", { name: "Target weapon" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Options" })).toBeHidden();
     await expect(generate).toBeInViewport();
-    await steps.getByRole("button", { name: /Options/ }).click();
-    await expect(page.getByRole("region", { name: "Options" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Target weapon" })).toBeHidden();
+    const options = page.getByRole("region", { name: "Options" });
+    await options.scrollIntoViewIfNeeded();
+    await expect(options).toBeVisible();
+    await expect(generate).toBeInViewport();
     // The pinned bar sits above the tab bar, not under it.
     const bar = await page.getByRole("navigation", { name: "Main sections" }).boundingBox();
     const button = await generate.boundingBox();

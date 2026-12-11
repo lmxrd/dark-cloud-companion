@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { CheckIcon, ShoppingCartIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import type { GoalInput } from "@/lib/shopping";
-import { addShoppingGoal } from "@/lib/store";
+import type { GoalInput } from "@/lib/shopping/list";
+import { addShoppingGoal } from "@/lib/state/store";
 
 /** Adds a goal to the shopping list and briefly confirms it. `onAdd` replaces the default action. */
 export function AddToListButton({

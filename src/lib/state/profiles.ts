@@ -1,0 +1,343 @@
+// Profile/state schema (state version 3) and reading it back from storage and export files. Only
+// the current version is read: data from anything else counts as unreadable (see `loadState`).
+import { z } from "zod";
+import { buildStartShape, durabilityInStats, guide, MAIN_GUIDE_ID } from "../guide/types";
+import { abilityId, stats } from "@/lib/weapons/schemas";
+import { renamedTicks } from "@/lib/gamedata/checklist/ticks";
+
+export const STORAGE_KEY = "dcc:state";
+export const STATE_VERSION = 3;
+
+const dashboardView = z.enum(["chapter", "overview", "byGuide"]);
+export type DashboardView = z.infer<typeof dashboardView>;
+
+const viewSettings = z.object({
+  hideDone: z.boolean(),
+  hidePostgame: z.boolean(),
+  /** Leave out floors with nothing to tick but their medals (added later: missing reads as off). */
+  hideMedalOnly: z.boolean().default(false),
+  /** Show section facts (enemies, totals, medals) inside steps. */
+  showFacts: z.boolean(),
+});
+
+/**
+ * Planner inputs saved before durability was one of the stats (`endDu` beside `endStats`,
+ * 2026-12-11): its durability moved into the stats (missing: none).
+ */
+function endDuInStats(v: unknown): unknown {
+  if (typeof v !== "object" || v === null) return v;
+  const { endDu, ...rest } = v as { endDu?: unknown; endStats?: unknown };
+  const stats = rest.endStats;
+  return typeof stats === "object" && stats !== null && !("du" in stats)
+    ? { ...rest, endStats: { ...stats, du: endDu ?? 0 } }
+    : rest;
+}
+
+/** The planner's last inputs, remembered per profile. */
+const plannerInputsShape = z.object({
+  targetId: z.string(),
+  /** No longer asked (the old planner's objective outside the story): kept so saved data reads. */
+  objective: z.enum(["abs", "gilda", "steps"]).optional(),
+  maxChapter: z.number().int().min(1).max(8),
+  /** No longer asked (a gilda budget): kept so saved data reads. */
+  budget: z.string().optional(),
+  abilities: z.array(abilityId),
+  /** Which sets of bought items the planner may use (see ItemSet; missing: the variant's own). */
+  itemSets: z.array(z.enum(["everyday", "crystals", "gems", "all"])).optional(),
+  /** The kind of plan: following the story (missing) or Gilda max. */
+  variant: z.enum(["balanced", "gilda-max"]).optional(),
+  /** No longer asked (the old planner's search time, story switch, ability source, level): kept so saved data reads. */
+  solveTime: z.enum(["quick", "thorough", "best", "excellent"]).optional(),
+  /** No longer asked (the old planner's switch between the story and a free build): kept so saved data reads. */
+  story: z.boolean().optional(),
+  /** Following the story, the chapter the plan starts in (not set: from the beginning). */
+  fromChapter: z.number().int().min(1).max(8).optional(),
+  /** Where the abilities come from: side weapons' spheres first, or whichever is cheaper (see the planner's AbilitySource). */
+  abilitySource: z.enum(["spheres", "cheapest"]).optional(),
+  /** Whether the start weapon is chosen by the planner (the line's first weapon) or set by hand. */
+  customStart: z.boolean(),
+  /**
+   * Minimum stats, durability included, and level required for the finished weapon; the UI
+   * prefills the target's max stats.
+   */
+  endStats: stats,
+  endLevel: z.number().int().min(0).max(99).optional(),
+  /** Start weapon and specs (also holds the support-character bonus). */
+  start: z.preprocess(durabilityInStats, buildStartShape.omit({ acquire: true })),
+});
+
+const plannerInputs = z.preprocess(endDuInStats, plannerInputsShape);
+export type PlannerInputs = z.infer<typeof plannerInputsShape>;
+
+/** Steve's build on the Ridepod page: a part per slot, the Shield Kits and the core Steve has. */
+const ridepodBuild = z.object({
+  arm: z.string(),
+  body: z.string(),
+  legs: z.string(),
+  pack: z.string(),
+  kits: z.number().int().min(0).max(99),
+  core: z.string(),
+});
+export type RidepodBuildInputs = z.infer<typeof ridepodBuild>;
+
+/** A monster badge's progress: its level and the forms it has evolved into, in order. */
+const badgeProgress = z.object({
+  level: z.number().int().min(1).max(99),
+  forms: z.array(z.string()),
+});
+export type BadgeProgressInputs = z.infer<typeof badgeProgress>;
+
+/** One thing the player wants to make; the shopping list is derived from these (see `src/lib/shopping/list.ts`). */
+const shoppingGoal = z.discriminatedUnion("kind", [
+  z.object({
+    id: z.string(),
+    kind: z.enum(["item", "invention", "georama"]),
+    name: z.string(),
+    qty: z.number().int().min(1),
+  }),
+  z.object({
+    id: z.string(),
+    kind: z.literal("build"),
+    /** Build goals follow their guide: steps are resolved from the guide every time. */
+    guideId: z.string(),
+    stepIds: z.array(z.string()).min(1),
+  }),
+]);
+export type ShoppingGoal = z.infer<typeof shoppingGoal>;
+
+/** One shopping list per profile (shaped so it can later move into a `lists[]` array). */
+export const shopping = z.object({
+  goals: z.array(shoppingGoal),
+  /** Items already carried, per item name; shared by every goal. */
+  have: z.record(z.string(), z.number().int().min(0)),
+  /** Components that are inventions themselves and should be invented instead of bought. */
+  invent: z.array(z.string()),
+  group: z.enum(["stops", "az"]),
+});
+export type Shopping = z.infer<typeof shopping>;
+export const emptyShopping = (): Shopping => ({ goals: [], have: {}, invent: [], group: "stops" });
+
+export const profile = z.object({
+  id: z.string(),
+  name: z.string().min(1),
+  createdAt: z.number(),
+  /**
+   * Ticks: data item ids, medal ids, and `g:<guide>:<step>[:<entry>]` for steps and text entries.
+   * Ids renamed in the game data since they were stored are moved to their new ids when read.
+   */
+  checks: z.record(z.string(), z.literal(true)).transform(renamedTicks),
+  view: viewSettings,
+  /** Guides switched on (built-in ids and the ids of the user's own guides). */
+  activeGuides: z.array(z.string()),
+  /**
+   * The user's own guides, including hand-made, pinned and imported ones, in the order they are
+   * listed and shown on the dashboard in (see guide/view/order.ts).
+   */
+  guides: z.array(guide),
+  /**
+   * The guides listed before the main walkthrough, by id (left out: the walkthrough is first).
+   * Only a place in a list: a value that doesn't parse is dropped.
+   */
+  walkthroughAfter: z.array(z.string()).optional().catch(undefined),
+  /** Remembered planner inputs are only a convenience: inputs that don't parse are dropped. */
+  planner: plannerInputs.optional().catch(undefined),
+  /**
+   * Steve's build is only a convenience too: one that doesn't parse is dropped. Part and core ids
+   * the game data no longer has fall back to Steve's starting parts when shown.
+   */
+  ridepod: ridepodBuild.optional().catch(undefined),
+  /**
+   * Monster badges' levels and evolutions, by class id; a class that doesn't parse is dropped. Owning
+   * a badge and mastering its class are ticks (`badge:`, `mastered:`), set along with these.
+   */
+  monsters: z
+    .record(z.string(), badgeProgress.optional().catch(undefined))
+    .transform(
+      (r) =>
+        Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)) as Record<
+          string,
+          BadgeProgressInputs
+        >,
+    )
+    .optional()
+    .catch(undefined),
+  dashboard: z.object({
+    view: dashboardView,
+    /** Chapter shown by the dashboard's chapter view ("1"…"8"); null follows progress. */
+    currentChapter: z.string().nullable(),
+  }),
+  shopping,
+});
+export type Profile = z.infer<typeof profile>;
+
+export const appState = z.object({
+  version: z.literal(STATE_VERSION),
+  activeProfile: z.string(),
+  profiles: z.record(z.string(), profile),
+});
+export type AppState = z.infer<typeof appState>;
+
+/** The letters on a profile's avatar: the first of its name's first two words. */
+export const initialsOf = (name: string): string =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase() || "?";
+
+export function createProfile(name: string, now = Date.now()): Profile {
+  return {
+    id:
+      globalThis.crypto?.randomUUID?.() ??
+      `p${now.toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+    name,
+    createdAt: now,
+    checks: {},
+    view: {
+      hideDone: false,
+      hidePostgame: false,
+      hideMedalOnly: false,
+      showFacts: true,
+    },
+    activeGuides: [MAIN_GUIDE_ID],
+    guides: [],
+    dashboard: { view: "chapter", currentChapter: null },
+    shopping: emptyShopping(),
+  };
+}
+
+const sorted = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(sorted)
+    : v && typeof v === "object"
+      ? Object.fromEntries(
+          Object.entries(v)
+            .filter(([, x]) => x !== undefined)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, x]) => [k, sorted(x)]),
+        )
+      : v;
+
+/** A profile nothing has been done with: as `createProfile` makes it, whatever its name and age. */
+export function isUntouched(p: Profile): boolean {
+  const bare = ({ id: _id, name: _name, createdAt: _at, ...rest }: Profile) =>
+    JSON.stringify(sorted(rest));
+  return bare(p) === bare(createProfile(p.name));
+}
+
+/**
+ * Why stored data could not be used as is: none of it could be read (`corrupt`), only some of the
+ * profiles could (`partial`), or it is from a newer version of the app (`newer`).
+ */
+type LoadProblem = "corrupt" | "partial" | "newer";
+
+interface LoadResult {
+  state: AppState;
+  /** Set when the stored data was not used; the caller must not lose it. */
+  problem?: LoadProblem;
+}
+
+/** The active profile must exist; fall back to the first profile instead of discarding everything. */
+function withActiveProfile(s: AppState): AppState | null {
+  if (s.profiles[s.activeProfile]) return s;
+  const first = Object.keys(s.profiles)[0];
+  return first ? { ...s, activeProfile: first } : null;
+}
+
+/**
+ * Reads stored state. Unreadable data and data from a newer version of the app come back as a fresh
+ * state plus a `problem`, so the caller can keep the original (back it up, or not write over it).
+ */
+export function loadState(raw: string | null): LoadResult {
+  const fresh = () => initialState();
+  if (!raw) return { state: fresh() };
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return { state: fresh(), problem: "corrupt" };
+  }
+  const version =
+    data && typeof data === "object" && "version" in data
+      ? (data as { version: unknown }).version
+      : undefined;
+  if (typeof version === "number" && version > STATE_VERSION)
+    return { state: fresh(), problem: "newer" };
+  const parsed = appState.safeParse(data);
+  if (parsed.success) {
+    const s = withActiveProfile(parsed.data);
+    return s ? { state: s } : { state: fresh() };
+  }
+  // One profile that doesn't parse must not cost the others: keep every one that does.
+  const salvaged = salvageProfiles(data);
+  return salvaged
+    ? { state: salvaged, problem: "partial" }
+    : { state: fresh(), problem: "corrupt" };
+}
+
+/** The current-version profiles of `data` that parse on their own, or null when there are none. */
+function salvageProfiles(data: unknown): AppState | null {
+  const d = data as { version?: unknown; activeProfile?: unknown; profiles?: unknown };
+  if (d?.version !== STATE_VERSION || !d.profiles || typeof d.profiles !== "object") return null;
+  const profiles: Record<string, Profile> = {};
+  for (const [id, p] of Object.entries(d.profiles)) {
+    const parsed = profile.safeParse(p);
+    if (parsed.success) profiles[id] = parsed.data;
+  }
+  return withActiveProfile({
+    version: STATE_VERSION,
+    activeProfile: typeof d.activeProfile === "string" ? d.activeProfile : "",
+    profiles,
+  });
+}
+
+/** Stored state, or a fresh one when it can't be used (see `loadState` for the reason). */
+export const parseState = (raw: string | null): AppState => loadState(raw).state;
+
+export type ViewSettings = z.infer<typeof viewSettings>;
+
+export const initialState = (): AppState => {
+  const p = createProfile("Playthrough 1");
+  return { version: STATE_VERSION, activeProfile: p.id, profiles: { [p.id]: p } };
+};
+
+/** Export file wrapper (profiles including their progress). */
+const exportFile = z.object({
+  app: z.literal("dark-chronicle-companion"),
+  version: z.literal(STATE_VERSION),
+  profiles: z.array(profile).min(1),
+});
+export type ExportFile = z.infer<typeof exportFile>;
+
+/** Reads a profile export, or null when it isn't one of the current version. */
+export function parseProfileExport(data: unknown): ExportFile | null {
+  const parsed = exportFile.safeParse(data);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Merge imported profiles into state. Same-id profiles are replaced; others added. */
+export function importProfiles(state: AppState, file: ExportFile): AppState {
+  const profiles = { ...state.profiles };
+  for (const p of file.profiles) profiles[p.id] = p;
+  return { ...state, profiles, activeProfile: file.profiles[0].id };
+}
+
+/** Adds the file's profiles next to the existing ones (new ids), never replacing anything. */
+export function importProfilesAsCopies(
+  state: AppState,
+  file: ExportFile,
+  makeId: () => string,
+  copyName: (name: string) => string,
+): AppState {
+  const profiles = { ...state.profiles };
+  let first: string | undefined;
+  for (const p of file.profiles) {
+    const clash = !!profiles[p.id];
+    const id = clash ? makeId() : p.id;
+    profiles[id] = { ...p, id, name: clash ? copyName(p.name) : p.name };
+    first ??= id;
+  }
+  return { ...state, profiles, activeProfile: first ?? state.activeProfile };
+}

@@ -16,12 +16,12 @@ import {
   ridepodPartAsItem,
 } from "@/lib/db/data";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
-import { itemAvailability } from "@/lib/planner/sources";
+import { itemAvailability } from "@/lib/planner/inputs/sources";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { LinkList, SectionRef, sourceRows } from "../sources";
 import { effectText } from "../text";
 import { statGains } from "../stats";
-import { num } from "@/lib/format";
+import { num } from "@/lib/app/format";
 
 /** An item: what it does, every way to get it and everything it's used for. */
 export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode }) {
@@ -141,7 +141,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
           </Row>,
         ]
       : []),
-    ...(gains.length || i.synthDurability
+    ...(gains.length
       ? [
           <Row
             key="synth"
@@ -151,15 +151,10 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
           >
             <Chips>
               {gains.map((g) => (
-                <Chip key={g.key}>
+                <Chip key={g.key} tone={g.key === "du" ? "dashed" : undefined}>
                   {t(`stat.${g.key}` as const)} +{g.value}
                 </Chip>
               ))}
-              {!!i.synthDurability && (
-                <Chip tone="dashed">
-                  {t("stat.short.du")} +{i.synthDurability}
-                </Chip>
-              )}
             </Chips>
           </Row>,
         ]
@@ -218,7 +213,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
               </Chip>
             ))}
             {gains.map((g) => (
-              <Chip key={g.key}>
+              <Chip key={g.key} tone={g.key === "du" ? "dashed" : undefined}>
                 {t(`stat.short.${g.key}` as const)} +{g.value}
               </Chip>
             ))}

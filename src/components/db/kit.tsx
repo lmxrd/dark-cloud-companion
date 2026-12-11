@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, SearchIcon } from "lucide-react";
 import { cn } from "cn";
 import { core, names } from "@/lib/gamedata";
-import { withBase } from "@/lib/base";
+import { withBase } from "@/lib/app/base";
 import { useTranslations } from "@/i18n";
 
 /** A display name by id, falling back to the id. */

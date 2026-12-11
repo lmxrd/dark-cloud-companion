@@ -1,11 +1,12 @@
+import { COMBINE_PATH } from "@/lib/guide/edit/paths";
 import { useMemo } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/base";
-import { isStoryPlan, plansLoad } from "@/lib/guide/load";
+import { withBase } from "@/lib/app/base";
+import { isStoryPlan, plansLoad } from "@/lib/plans/combine/load";
 import type { Guide } from "@/lib/guide/types";
-import { derivedFor } from "@/lib/guide/useDerived";
-import { num } from "@/lib/format";
+import { derivedFor } from "@/lib/guide/view/use-derived";
+import { num } from "@/lib/app/format";
 
 /** A cost next to what the story pays, and its share of it (marked when it is more). */
 function Share({ need, story }: { need: number; story: number }) {
@@ -48,7 +49,7 @@ export function PlansLoad({ guides }: { guides: Guide[] }) {
       {plans.length > 1 && (
         <p className="text-sm">
           <a
-            href={withBase(`/tools/planner/combine?plans=${plans.map((g) => g.id).join(",")}`)}
+            href={withBase(`${COMBINE_PATH}?plans=${plans.map((g) => g.id).join(",")}`)}
             className="font-semibold underline"
           >
             {t("combined.open")} →
