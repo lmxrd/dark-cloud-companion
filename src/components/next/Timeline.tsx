@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -200,6 +200,10 @@ export function Timeline({
   const showAll = !!filters.needle || !!filters.category;
   const isOpen = (key: string, start: boolean) => opened[key] ?? start;
   const toggle = (key: string) => (v: boolean) => setOpened((o) => ({ ...o, [key]: v }));
+  const [openFolds, setOpenFolds] = useState<Set<string>>(() => new Set());
+  // Whether each line was done when last shown, and the lines ticked done while shown.
+  const seen = useRef(new Map<string, boolean>());
+  const tickedHere = useRef(new Set<string>());
 
   const lineRow = (line: TimelineLine) => {
     const { guide, step, kind, key } = line;
@@ -251,15 +255,32 @@ export function Timeline({
     );
   };
 
-  // Runs of finished lines fold into one line.
+  // Runs of finished lines fold into one line; but a line ticked while it is shown stays where it
+  // is, so that it does not vanish under the hand that ticked it.
+  for (const line of lines) {
+    if (seen.current.get(line.key) === false && line.done) tickedHere.current.add(line.key);
+    seen.current.set(line.key, line.done);
+  }
+  const folds = (line: TimelineLine) => line.done && !tickedHere.current.has(line.key);
   const groups: (TimelineLine | TimelineLine[])[] = [];
   for (const line of lines) {
     const last = groups.at(-1);
-    if (line.done && Array.isArray(last)) last.push(line);
-    else if (line.done && last && !Array.isArray(last) && last.done)
+    if (folds(line) && Array.isArray(last)) last.push(line);
+    else if (folds(line) && last && !Array.isArray(last) && folds(last))
       groups[groups.length - 1] = [last, line];
     else groups.push(line);
   }
+  // An opened fold stays open while any of its lines is in it (a line unticked leaves it).
+  const foldOpen = (g: TimelineLine[]) => g.some((l) => openFolds.has(l.key));
+  const toggleFold = (g: TimelineLine[]) => (open: boolean) =>
+    setOpenFolds((o) => {
+      const next = new Set(o);
+      for (const l of g) {
+        if (open) next.add(l.key);
+        else next.delete(l.key);
+      }
+      return next;
+    });
 
   return (
     <CompactSteps value>
@@ -297,8 +318,8 @@ export function Timeline({
                 title={t("next.done", { n: g.length })}
                 description={g.map((l) => l.step.title).join(" · ")}
                 muted
-                open={isOpen(`done-${g[0].key}`, false)}
-                onOpenChange={toggle(`done-${g[0].key}`)}
+                open={foldOpen(g)}
+                onOpenChange={toggleFold(g)}
               >
                 <ol className="relative flex flex-col gap-1 pl-2">{g.map(lineRow)}</ol>
               </Row>
@@ -377,7 +398,7 @@ export function ChapterEnd({
             {t("step.progress", { done: progress.done, total: progress.total })}
           </span>
         </div>
-        <ProgressBar label={title} percent={percent} className="h-1.5" fillClassName="bg-accent" />
+        <ProgressBar label={title} percent={percent} className="h-1.5" />
         <p className="text-muted-foreground text-xs">
           {done ? t("next.allHere") : t("next.leftHere", { n: num(left) })}
         </p>
