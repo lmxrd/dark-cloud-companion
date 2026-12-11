@@ -238,6 +238,11 @@ export function BuildStepBody({
   const stage = step.build;
   if (!stage) return null;
   const lines = synthLines(stage);
+  // On the timeline nothing is said twice: the line says what the step costs, the step's one
+  // button lists its materials, the stage's stats are those after its last synth, and with one
+  // synth its items are the step's.
+  const compact = useCompactSteps();
+  const oneLine = compact && lines.length <= 1;
   const last = (r: Recipe) => r.stages[r.stages.length - 1];
   const spheres = lines.filter((g) => g.kind === "sphere");
   const weapon = getWeapon(stage.weaponId);
@@ -257,6 +262,7 @@ export function BuildStepBody({
   // The weapon after a line of synths (from its first to its last synth, by position), with what
   // the line added.
   const statsAfter = (at: number[], passed: string[] = []) => {
+    if (compact && at.includes(stage.synths.length - 1)) return null;
     const made = (derived?.synths ?? []).filter((a) => at.includes(a.at));
     const first = made[0];
     const after = made.at(-1);
@@ -351,7 +357,7 @@ export function BuildStepBody({
                   </summary>
                   <RecipeView recipe={g.recipe} spBonus={spBonus} />
                 </details>
-                <SphereMaterials recipe={g.recipe} count={g.count} />
+                {!compact && <SphereMaterials recipe={g.recipe} count={g.count} />}
               </>
             )}
             {statsAfter(g.at, passed?.abilities)}
@@ -435,30 +441,33 @@ export function BuildStepBody({
                     );
                   })}
                 </ul>
-                <div className="mt-1">
-                  <AddToListButton
-                    label={t("shopping.addStepItems")}
-                    onAdd={() => {
-                      for (const g of items)
-                        addShoppingGoal({ kind: "item", name: g.name, qty: g.count });
-                    }}
-                  />
-                </div>
+                {!compact && (
+                  <div className="mt-1">
+                    <AddToListButton
+                      label={t("shopping.addStepItems")}
+                      onAdd={() => {
+                        for (const g of items)
+                          addShoppingGoal({ kind: "item", name: g.name, qty: g.count });
+                      }}
+                    />
+                  </div>
+                )}
                 {statsAfter(line.at)}
               </div>,
             )}
           </Fragment>
         );
       })}
-      {stageItems(stage).size > 0 && <AllItems items={stageItems(stage)} />}
+      {stageItems(stage).size > 0 && !oneLine && <AllItems items={stageItems(stage)} />}
       {derived && (
         <>
           <p className="text-muted-foreground text-xs">
-            {t("planner.step.cost", {
-              abs: num(derived.cost.abs),
-              gilda: num(derived.cost.gilda),
-            })}{" "}
-            · {t("planner.after", { level: derived.level, sp: derived.sp })}
+            {!compact &&
+              `${t("planner.step.cost", {
+                abs: num(derived.cost.abs),
+                gilda: num(derived.cost.gilda),
+              })} · `}
+            {t("planner.after", { level: derived.level, sp: derived.sp })}
           </p>
           {next && (
             <p className="font-medium">
@@ -712,6 +721,8 @@ function PrepareBody({
     else groups.push({ recipe: r, count: 1 });
   }
   const items = stepItems(step);
+  const compact = useCompactSteps();
+  const oneGroup = compact && groups.length <= 1;
   return (
     <div className="flex flex-col gap-2 text-sm">
       <When step={step} />
@@ -741,12 +752,12 @@ function PrepareBody({
               />
             </p>
             <RecipeView recipe={g.recipe} spBonus={spBonus} />
-            <SphereMaterials recipe={g.recipe} count={g.count} />
+            {!compact && <SphereMaterials recipe={g.recipe} count={g.count} />}
           </div>
         );
       })}
-      {items.size > 0 && <AllItems items={items} />}
-      {derived && (
+      {items.size > 0 && !oneGroup && <AllItems items={items} />}
+      {derived && !compact && (
         <p className="text-muted-foreground text-xs">
           {t("planner.step.cost", {
             abs: num(derived.cost.abs),
@@ -847,6 +858,8 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
   const t = useTranslations();
   const target = getWeapon(step.buildUp!.weaponId);
   const from = derived?.fromWeaponId ? getWeapon(derived.fromWeaponId) : undefined;
+  // On the timeline the line's title names the weapon built up to.
+  const compact = useCompactSteps();
   return (
     <WithStats
       stats={
@@ -865,9 +878,11 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
     >
       <When step={step} />
       <div>
-        <p className="font-medium">
-          {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(target.id))}
-        </p>
+        {!compact && (
+          <p className="font-medium">
+            {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(target.id))}
+          </p>
+        )}
         {from && derived && (
           <p className="text-muted-foreground text-xs">
             {fill(
