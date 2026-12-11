@@ -1,8 +1,9 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runCommand } from "@stdx/cli";
 import { describe, expect, it } from "vitest";
+import { MANUAL_PLANS_DIR } from "../integrations/plans.ts";
 import { cli } from "./cli.ts";
 
 /** Runs the CLI with `args`, capturing what it writes. */
@@ -44,9 +45,12 @@ describe("the cli", () => {
     const t = await run("plans", "tree", "grade-zero/balanced");
     expect(t.code, t.err).toBe(0);
     expect(t.out).toContain("Chapter 2");
-    const b = await run("plans", "baseline", "grade-zero");
-    expect(b.code, b.err).toBe(0);
-    expect(b.out).toContain("JungleJim");
+    // JungleJim's plans are written by hand and kept out of the repository: only where they are.
+    if (existsSync(MANUAL_PLANS_DIR)) {
+      const b = await run("plans", "baseline", "grade-zero");
+      expect(b.code, b.err).toBe(0);
+      expect(b.out).toContain("JungleJim");
+    }
   });
 
   it("measures how a folder of Balanced plans combines", async () => {
