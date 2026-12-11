@@ -16,6 +16,7 @@ import { guide as guideSchema, type Guide } from "../../guide/types";
 import { getWeapon, isCoin } from "@/lib/planner/inputs/sources";
 import { absForNextLevel } from "@/lib/weapons/mechanics";
 import { unfilled } from "@/lib/planner/simulate";
+import { firstFloorGoal } from "@/lib/weapons/goals";
 import { stepItems } from "../../guide/build-items";
 
 const plan = (target: string) =>
@@ -157,7 +158,7 @@ describe("a combined plan", () => {
       expect(by5.filter((s) => s.guide === g).length, g.title).toBeGreaterThan(0);
   });
 
-  test("many weapons share a chapter evenly: each is as far through its plan as the others", () => {
+  test("taking turns by share, many weapons share a chapter evenly: each is as far through its plan as the others", () => {
     const eight = [
       "grade-zero",
       "legend",
@@ -168,7 +169,7 @@ describe("a combined plan", () => {
       "island-king",
       "five-star-armlet",
     ].map(plan);
-    const c = combinePlans(eight, { buffer: 0.3 });
+    const c = combinePlans(eight, { buffer: 0.3, turns: "share" });
     // How far through its plan a weapon is, as the combined plan counts it: what it has had of
     // the ABS and gilda its plan costs (a plan light on ABS is heavy on gilda, and the other way).
     const cost = (g: Guide) => deriveBuild(g).total;
@@ -194,6 +195,43 @@ describe("a combined plan", () => {
           0.2,
         );
     }
+  });
+
+  test("weapons short of the next chapter's first floor get the turn: more are strong enough than by share", () => {
+    const eight = [
+      "grade-zero",
+      "legend",
+      "last-resort",
+      "sigma-bazooka",
+      "supernova",
+      "flamingo",
+      "island-king",
+      "five-star-armlet",
+    ].map(plan);
+    /** The chapter ends (2 to 6) at which a weapon of the set meets the next first floor's goal. */
+    const strongEnds = (turns: "strength" | "share") => {
+      const c = combinePlans(eight, { buffer: 0.3, turns });
+      let strong = 0;
+      for (const { source, guide } of c.plans) {
+        const d = deriveBuild(guide);
+        for (const end of [2, 3, 4, 5, 6]) {
+          const last = c.chapters
+            .filter((ch) => ch.chapter <= end)
+            .flatMap((ch) => ch.steps.filter((s) => s.guide === source && s.step.build))
+            .at(-1)?.step;
+          if (!last) continue;
+          const at = d.steps.get(last.id)!.stats.at;
+          if (at >= firstFloorGoal(last.build!.weaponId, end + 1)) strong++;
+        }
+      }
+      return strong;
+    };
+    expect(strongEnds("strength")).toBeGreaterThan(strongEnds("share"));
+    // Every plan is still done by the end, in the same chapters.
+    const done = combinePlans(eight, { buffer: 0.3 });
+    expect(done.chapters.at(-1)!.chapter).toBe(
+      combinePlans(eight, { buffer: 0.3, turns: "share" }).chapters.at(-1)!.chapter,
+    );
   });
 
   test("a chapter's ABS is not handed to one weapon while the others get scraps", () => {

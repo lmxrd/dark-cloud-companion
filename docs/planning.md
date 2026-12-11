@@ -213,6 +213,18 @@ order, the plans taking turns, a step that fits only in part split, an ability's
 and moved to the plan's next work step while it can't be paid. It never plans again; the simulator
 checks every change.
 
+**Whose turn it is** (`turns`). While a chapter's pay lasts, a weapon short of the Attack the next
+chapter's first floor calls for (the planner's goal, `firstFloorGoal`) goes first, the closest to it
+first, so that as many weapons as can be are strong enough by the chapter's end; the others then by
+how far through their plans they are (the least first). Until 2026-12-11 it was by that share
+alone, every weapon as far through its plan as the others (`turns: "share"`), which, once several
+plans were combined, left most weapons short of the next floor: over every set of the Balanced
+plans at 10% grinding, 55% of the plans' chapter ends against 36% now (sets of three 20% against 9%,
+of four 35% against 18%, of five 48% against 29%), with the same sets fitting (19%). The furthest
+short first was worse (63%): it spread the pay so that each weapon ended just short. A weapon far
+behind may wait a chapter or two while the others are made strong (in a set of eight, Last
+Resort's Attack stays at 13 through chapters 3 to 5).
+
 **Using what a chapter leaves over.** One switch on the page, "Use what a chapter leaves over" (on
 unless the URL has `?ahead=off`; an experiment), turns on three passes; `combinePlans` takes them
 one by one:

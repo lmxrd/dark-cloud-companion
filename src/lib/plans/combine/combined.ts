@@ -19,6 +19,7 @@ import { deriveBuild, problems, type DerivedBuild } from "../../guide/derive";
 import { isStoryPlan } from "./load";
 import { freeTitle, newGuideId } from "../../guide/edit/ops";
 import { endsAsStrong } from "../../planner/to-guide/split";
+import { firstFloorGoal } from "@/lib/weapons/goals";
 import type { Guide, Step } from "../../guide/types";
 
 export interface CombinedStep {
@@ -61,6 +62,14 @@ export interface CombinedPlan {
 interface CombinedOptions {
   /** Grinding the player accepts in every chapter, as a share of what the story pays (0.3 = 30%). */
   buffer: number;
+  /**
+   * Whose step goes next while a chapter's pay lasts: `strength` (the default), a weapon short of
+   * what the next chapter's first floor calls for before the others, the closest to it first, so
+   * that as many as can be are strong enough by the chapter's end; `share`, the plan that has had
+   * the least of what it costs, so that every weapon gets as far through its plan as the others
+   * (Combine plans until 2026-12-11).
+   */
+  turns?: "strength" | "share";
   /** The chapter the player is in: steps not done yet are never placed before it. */
   current?: number;
   isDone?: (guide: Guide, step: Step) => boolean;
@@ -416,6 +425,40 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
     // The plan that has had the least of what it costs goes first, so the weapons keep pace.
     const share = (p: Working) => (p.placed + p.gilda) / (p.total + p.totalGilda || 1);
     const byShare = (x: Working, y: Working) => share(x) - share(y);
+    /**
+     * How far the weapon the plan holds now is from what the next chapter's first floor calls for
+     * (`firstFloorGoal`, the planner's own goal): its Attack as a share of the goal, 1 when it
+     * meets it. Its steps are what makes it strong by the chapter's end, so a weapon short of it
+     * goes first, the closest to it first (asked 2026-12-11: taking turns by share alone left
+     * most of the plans' weapons short of the next floor once several plans were combined, 55% of
+     * the chapter ends of every set of the Balanced plans at 10% grinding, 36% this way; the
+     * furthest short first spread the pay so that each ended just short, 63%).
+     */
+    const strength = (p: Working): number => {
+      const steps = p.guide.steps;
+      let held: { weaponId: string; at: number } | undefined;
+      for (let i = p.next - 1; i >= 0 && !held; i--) {
+        const s = steps[i];
+        const d = p.derived.steps.get(s.id);
+        if (s.build && d) held = { weaponId: s.build.weaponId, at: d.stats.at };
+        else if (s.buildUp && d) {
+          const after = steps.slice(i + 1).find((x) => x.build);
+          const start = after && p.derived.steps.get(after.id)?.start;
+          held = { weaponId: s.buildUp.weaponId, at: start?.stats.at ?? d.stats.at };
+        }
+      }
+      const start = p.source.build;
+      held ??= start ? { weaponId: start.weaponId, at: start.stats.at } : undefined;
+      const goal = held ? firstFloorGoal(held.weaponId, c + 1) : 0;
+      return held && goal ? Math.min(1, held.at / goal) : 1;
+    };
+    const byNeed = (x: Working, y: Working) => {
+      if (opts.turns === "share") return byShare(x, y);
+      const a = strength(x);
+      const b = strength(y);
+      if (a < 1 !== b < 1) return a < 1 ? -1 : 1;
+      return a < 1 && a !== b ? b - a : byShare(x, y);
+    };
     const canPlace = c >= current && c < last;
     /** Plans that can take nothing more in this chapter. */
     const full = new Set<Working>();
@@ -437,7 +480,7 @@ export function combinePlans(guides: Guide[], opts: CombinedOptions): CombinedPl
     for (;;) {
       const open = plans.filter((p) => due(p) && !full.has(p));
       if (!open.length) break;
-      const p = open.sort(byShare)[0];
+      const p = open.sort(byNeed)[0];
       const s = nextOf(p)!;
       // The last chapter takes everything; a step already done is where it was done.
       if (c === last || isDone(p, s)) {
