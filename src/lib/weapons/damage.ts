@@ -134,15 +134,18 @@ export function comboHits(weaponId: string): number {
 }
 
 /**
- * The share of the enemies met on `chapter`'s floors (each as often as it is there) that take more
- * than `COMBOS` of the weapon's full combos of plain hits from `weaponId` with `stats`, the
- * enemies it cannot hurt included.
+ * The share of the enemies on the first floor of `chapter` (`firstFloor`; each as often as it is
+ * there) that take more than `COMBOS` of the weapon's full combos of plain hits from `weaponId`
+ * with `stats`, the enemies it cannot hurt included. The first floor alone (2026-12-11): a weapon
+ * is strong enough for a chapter when it manages the chapter's start. 0 for a chapter with no floor.
  */
 export function beyondCombos(weaponId: string, stats: Stats, chapter: number): number {
+  const floor = firstFloor(chapter);
+  if (!floor) return 0;
   const most = COMBOS * comboHits(weaponId);
   let beyond = 0;
   let n = 0;
-  for (const { enemy, count } of chapterEnemies(chapter)) {
+  for (const { enemy, count } of floorEnemies(floor)) {
     const dmg = hitDamage(weaponId, stats, enemy);
     if (dmg <= 0 || Number(enemy.hp ?? 0) / dmg > most) beyond += count;
     n += count;

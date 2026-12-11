@@ -88,8 +88,12 @@ the Balanced plans about 6% more ABS than the best of 48; a built-in plan takes 
   | Schedule, the whole chapter                    | 518,051 |               3,074 | 29/4/1/4/10%                      |           31% |
   | Schedule, the first floor (the plans)          | 516,502 |                 245 | 40/8/3/5/11%                      |           30% |
 
-  ("Beyond three combos" is the plan measure, over the whole next chapter: see "Judging a plan
-  run".) Two rules that only moved build-ups earlier, without a schedule, fitted about as many sets
+  ("Beyond three combos" here is over the whole next chapter, the plan measure until 2026-12-11.
+  Measured on the next chapter's first floor, as now, the same rows read 7/10/5/6/0%, 3/0/0/6/0%,
+  0/0/0/6/0%, 0/0/0/6/0% and 7/0/0/6/0%: in the plans, Grade Zero and LEGEND end chapter 2 with a
+  Battle Wrench that leaves a third of chapter 3's first floor beyond three combos, and Last Resort
+  and Sigma Bazooka end chapter 5 with a Dark Viper that leaves 30% of chapter 6's; the goal is an
+  average over the floor, the measure counts each enemy.) Two rules that only moved build-ups earlier, without a schedule, fitted about as many sets
   (35% levelling for SP first, 32% building up at once) and were far weaker (25% and 18% beyond
   three combos after chapter 3).
 
@@ -219,8 +223,10 @@ abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm cli plans baseline` 
 JungleJim's recipe for its weapon. Review the guides in the app (or with
 `pnpm cli plans tree <target>/<variant>`) before committing them.
 
-Strength is the share of the next chapter's enemies (each as often as it is met on the floors)
-that take more than three of the weapon's full combos of plain hits from the weapon held at the end
+Strength is the share of the enemies of the next chapter's first floor (each as often as it is
+met there; the first floor alone since 2026-12-11, as the Attack goal: a weapon is strong enough
+for a chapter when it manages the chapter's start) that take more than three of the weapon's full
+combos of plain hits from the weapon held at the end
 of each chapter (`beyondCombos` in `src/lib/weapons/damage.ts`; less is stronger; an enemy it
 cannot hurt counts as beyond). A combo is the weapon's `combo` hits (4 to 6 for wrenches and
 swords), 5 for guns and armbands, which have none. It uses the game's damage formula as

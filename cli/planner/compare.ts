@@ -94,7 +94,7 @@ export function comparePlans(opts: CompareOptions, out: (line: string) => void):
     const a = old ? measurePlan(old.guide, wanted) : undefined;
     if (shown++ === 0)
       out(
-        `${" ".repeat(16)}${pad("ABS", 9)}${pad("gilda", 9)}${pad("effort", 8)}${pad("grind", 8)}${pad("farm", 8)}   next chapter's enemies beyond three combos, weapon at the end of chapter ${STRENGTH_CHAPTERS.join(", ")} (less is stronger)`,
+        `${" ".repeat(16)}${pad("ABS", 9)}${pad("gilda", 9)}${pad("effort", 8)}${pad("grind", 8)}${pad("farm", 8)}   next chapter's first floor beyond three combos, weapon at the end of chapter ${STRENGTH_CHAPTERS.join(", ")} (less is stronger)`,
       );
     out(
       `\n${key}${same ? " (the same steps)" : ""}${b.errors ? ` — ${b.errors} simulator errors` : ""}`,

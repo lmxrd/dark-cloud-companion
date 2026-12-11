@@ -410,7 +410,7 @@ export function measuredReport(plans: MeasuredPlan[], wanted: readonly AbilityId
       ]),
     ),
     "",
-    "The share of the next chapter's enemies that take more than three full combos from the weapon held at the end of each chapter (less is stronger):",
+    "The share of the next chapter's first-floor enemies that take more than three full combos from the weapon held at the end of each chapter (less is stronger):",
     "",
     table(
       ["Plan", ...STRENGTH_CHAPTERS.map((c) => `Ch. ${c}`)],

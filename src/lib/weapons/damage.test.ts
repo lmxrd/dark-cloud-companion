@@ -35,7 +35,7 @@ describe("damage", () => {
 describe("beyond three combos", () => {
   it("counts the enemies a weak weapon cannot finish in three combos, and none for a strong one", () => {
     const weak = { at: 20, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
-    expect(beyondCombos("true-battle-wrench", weak, 3)).toBeGreaterThan(0.5);
+    expect(beyondCombos("true-battle-wrench", { ...weak, at: 10 }, 3)).toBeGreaterThan(0.5);
     expect(beyondCombos("true-battle-wrench", { ...weak, at: 200 }, 3)).toBe(0);
   });
 

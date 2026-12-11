@@ -35,7 +35,7 @@ export interface PlanMeasure {
   /** Ability coins, with the chapter each is bought in. */
   coins: { name: string; chapter: number }[];
   /**
-   * The share of the next chapter's enemies that take more than three full combos from the weapon
+   * The share of the enemies of the next chapter's first floor that take more than three full combos from the weapon
    * held at the end of each of `STRENGTH_CHAPTERS` (`beyondCombos`, src/lib/weapons/damage.ts: the
    * game's damage formula, Attack and every element against each enemy); less is stronger.
    * Undefined before the plan's first step.
