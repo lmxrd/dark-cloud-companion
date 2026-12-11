@@ -182,18 +182,22 @@ abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm cli plans baseline` 
 JungleJim's recipe for its weapon. Review the guides in the app (or with
 `pnpm cli plans tree <target>/<variant>`) before committing them.
 
-Strength is how many plain hits an enemy of the next chapter's floors takes, on average, from
-the weapon held at the end of each chapter (`hitsToKill` in `src/lib/weapons/damage.ts`; fewer is
-stronger). It uses the game's damage formula as DragonBlood87 measured it with a memory editor
-(GameFAQs, Dark Cloud 2 board, "The effects of durability", 2016; `damage.test.ts` checks its
-worked examples): ⌈(Attack − Defense) × the weapon kind's effectiveness⌉ × (1 + the sum over the
-eight element and monster stats of stat × 2/255 × (the enemy's effectiveness − 100%)), with each
-enemy's numbers from the bestiary. Attack is the base the other stats multiply, so a weapon low in
-Attack barely hurts a chapter's tougher enemies whatever its elements: the old measure, the eight
-element stats added up, left Attack out and missed that (Grade Zero's Balanced plan ended chapter 2
-on a True Battle Wrench at Attack 20, 54 hits an enemy of chapter 3, JungleJim's Drill Wrench at
-Attack 32 16). The formula leaves out what changes from swing to swing (combos, charging, a gun's
-distance) and the abilities, so it compares weapons at a point of the story, not exact hits.
+Strength is the share of the next chapter's enemies (each as often as it is met on the floors)
+that take more than three of the weapon's full combos of plain hits from the weapon held at the end
+of each chapter (`beyondCombos` in `src/lib/weapons/damage.ts`; less is stronger; an enemy it
+cannot hurt counts as beyond). A combo is the weapon's `combo` hits (4 to 6 for wrenches and
+swords), 5 for guns and armbands, which have none. It uses the game's damage formula as
+DragonBlood87 measured it with a memory editor (GameFAQs, Dark Cloud 2 board, "The effects of
+durability", 2016; `damage.test.ts` checks its worked examples): ⌈(Attack − Defense) × the weapon
+kind's effectiveness⌉ × (1 + the sum over the eight element and monster stats of stat × 2/255 ×
+(the enemy's effectiveness − 100%)), with each enemy's numbers from the bestiary. Attack is the
+base the other stats multiply, so a weapon low in Attack barely hurts a chapter's tougher enemies
+whatever its elements: the old measure, the eight element stats added up, left Attack out and
+missed that (Grade Zero's Balanced plan ended chapter 2 on a True Battle Wrench at Attack 20, which
+cannot hurt a fifth of chapter 3's enemies). A share is used rather than the average number of
+hits, which those enemies dominate. The formula leaves out what changes from swing to swing (the
+combo's own multipliers, charging, a gun's distance) and the abilities, so it compares weapons at a
+point of the story, not exact hits.
 
 What Balanced plans are for comes first in judging them: a fun playthrough, any set of them
 followed together (Combine plans), every weapon maxed by the end of chapter 7. In order: finished

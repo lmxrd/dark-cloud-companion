@@ -3,7 +3,7 @@ import flamingoRaw from "../../src/lib/guide/fixtures/story-flamingo.json";
 import { deriveBuild } from "../../src/lib/guide/derive";
 import type { Guide } from "../../src/lib/guide/types";
 import { acquireGilda } from "../../src/lib/planner/types";
-import { hitsToKill } from "@/lib/weapons/damage";
+import { beyondCombos } from "@/lib/weapons/damage";
 import { measurePlan, STRENGTH_CHAPTERS } from "./plan-measure";
 import { plansConfig } from "./plans.config";
 import { expandPlans, parsePlansConfig } from "./plans-config";
@@ -39,16 +39,16 @@ test("a plan's measure is what the simulator derives from its steps", () => {
   expect(m.farm).toBeGreaterThanOrEqual(0);
 });
 
-test("hits are nothing before the first step, then the held weapon's against the next chapter", () => {
-  const { hits } = measurePlan(flamingo, wanted);
-  expect(hits).toHaveLength(STRENGTH_CHAPTERS.length);
+test("strength is nothing before the first step, then the held weapon's against the next chapter", () => {
+  const { beyond } = measurePlan(flamingo, wanted);
+  expect(beyond).toHaveLength(STRENGTH_CHAPTERS.length);
   // Nothing before the plan's first step, something from it on, the finished weapon from chapter 5.
   STRENGTH_CHAPTERS.forEach((c, i) => {
-    if (c < firstChapter) expect(hits[i]).toBe(0);
-    else expect(hits[i]).toBeGreaterThan(0);
+    if (c < firstChapter) expect(beyond[i]).toBeUndefined();
+    else expect(beyond[i]).toBeGreaterThanOrEqual(0);
   });
   const d = deriveBuild(flamingo);
-  expect(hits.at(-1)).toBe(hitsToKill(d.final!.weaponId, d.final!.stats, 7));
+  expect(beyond.at(-1)).toBe(beyondCombos(d.final!.weaponId, d.final!.stats, 7));
 });
 
 test("every wanted ability has the chapter it is first on the weapon", () => {

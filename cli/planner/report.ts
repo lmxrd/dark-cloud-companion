@@ -410,11 +410,14 @@ export function measuredReport(plans: MeasuredPlan[], wanted: readonly AbilityId
       ]),
     ),
     "",
-    "Hits an enemy of the next chapter takes from the weapon held at the end of each chapter (fewer is stronger):",
+    "The share of the next chapter's enemies that take more than three full combos from the weapon held at the end of each chapter (less is stronger):",
     "",
     table(
       ["Plan", ...STRENGTH_CHAPTERS.map((c) => `Ch. ${c}`)],
-      plans.map(({ label, measure: m }) => [label, ...m.hits.map((h) => (h ? h.toFixed(1) : "-"))]),
+      plans.map(({ label, measure: m }) => [
+        label,
+        ...m.beyond.map((b) => (b === undefined ? "-" : `${Math.round(b * 100)}%`)),
+      ]),
     ),
     "",
     "The chapter each wanted ability is first on the weapon:",

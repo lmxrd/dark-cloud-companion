@@ -30,7 +30,7 @@ const row = (label: string, m: PlanMeasure, b: PlanMeasure, wanted: readonly Abi
   vs(m.effort, b.effort, 1),
   num(m.grind),
   `ch. ${m.finish}`,
-  m.hits.map((h) => (h ? h.toFixed(1) : "-")).join(" / "),
+  m.beyond.map((b) => (b === undefined ? "-" : `${Math.round(b * 100)}%`)).join(" / "),
   wanted.map((a) => m.abilities[a] ?? 9).join(" "),
 ];
 
@@ -42,7 +42,7 @@ const header = [
   "effort",
   "grind",
   "done",
-  `hits per enemy (ch. ${STRENGTH_CHAPTERS.join(", ")})`,
+  `beyond 3 combos (ch. ${STRENGTH_CHAPTERS.join(", ")})`,
   "abilities (ch.)",
 ];
 

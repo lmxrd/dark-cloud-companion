@@ -77,7 +77,7 @@ The built-in weapon guides are plans made by the planner, committed in `data/gen
 ```sh
 pnpm cli plans make <target> --builtin                      # make the target's Balanced plan again, in place of its file
 pnpm cli plans make <target> --builtin --variant gilda-max  # its Gilda max plan
-pnpm cli plans compare                                      # the changed plans against the last commit: cost, effort, strength by chapter (hits per enemy), abilities
+pnpm cli plans compare                                      # the changed plans against the last commit: cost, effort, strength by chapter (enemies beyond three combos), abilities
 pnpm cli plans baseline [<target>…]                         # every plan against JungleJim's recipe for its weapon
 pnpm cli plans combined [--from <folder>]                   # every set of the Balanced plans combined: how many fit the story
 pnpm cli plans tree <target>/<variant>                      # a plan as a tree of chapters, steps and side weapons (--summary: a line a plan)

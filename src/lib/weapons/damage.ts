@@ -97,3 +97,52 @@ export function hitsToKill(weaponId: string, stats: Stats, chapter: number): num
   }
   return n ? hits / n : 0;
 }
+
+/** Full combos an enemy should take at most: more is a slog (the measure of a weapon's strength). */
+export const COMBOS = 3;
+
+/** Hits in a weapon's full combo (its `combo`, e.g. "5F"); 5 for guns and armbands, which have none. */
+export function comboHits(weaponId: string): number {
+  const w = weapons.weapons.find((x) => x.id === weaponId) as { combo?: string } | undefined;
+  return Number.parseInt(w?.combo ?? "", 10) || 5;
+}
+
+/**
+ * The share of the enemies met on `chapter`'s floors (each as often as it is there) that take more
+ * than `COMBOS` of the weapon's full combos of plain hits from `weaponId` with `stats`, the
+ * enemies it cannot hurt included.
+ */
+export function beyondCombos(weaponId: string, stats: Stats, chapter: number): number {
+  const most = COMBOS * comboHits(weaponId);
+  let beyond = 0;
+  let n = 0;
+  for (const { enemy, count } of chapterEnemies(chapter)) {
+    const dmg = hitDamage(weaponId, stats, enemy);
+    if (dmg <= 0 || Number(enemy.hp ?? 0) / dmg > most) beyond += count;
+    n += count;
+  }
+  return n ? beyond / n : 0;
+}
+
+const averageMemo = new Map<string, number>();
+/**
+ * The least Attack at which an enemy of `chapter`'s floors takes at most `hits` plain hits on
+ * average (`hitsToKill`) from a weapon of `weaponId`'s kind, with no element or monster stats
+ * (999 at most).
+ */
+export function attackForHits(weaponId: string, chapter: number, hits: number): number {
+  const key = `${kindEffectiveness(weaponId)}:${chapter}:${hits}`;
+  const known = averageMemo.get(key);
+  if (known !== undefined) return known;
+  const plain = { at: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
+  let lo = 0;
+  let hi = 999;
+  if (hitsToKill(weaponId, { ...plain, at: hi }, chapter) > hits) lo = hi;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (hitsToKill(weaponId, { ...plain, at: mid }, chapter) <= hits) hi = mid;
+    else lo = mid;
+  }
+  averageMemo.set(key, hi);
+  return hi;
+}
