@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { guideInStats } from "../src/lib/guide/durability.ts";
+import { guideInStats } from "../src/lib/guide/compat/durability.ts";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PLANS_OUT = join(ROOT, "src/data/plans.json");

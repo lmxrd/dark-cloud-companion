@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
-import { chapterById } from "@/lib/gamedata/data";
+import { chapterById } from "@/lib/gamedata/checklist/data";
 import { buildTarget, planVersion, weaponGuides } from "@/lib/plans/builtin";
 import {
   combinedCopies,
@@ -19,13 +19,13 @@ import {
   type CombinedChapter,
   type CombinedStep,
 } from "@/lib/plans/combine/combined";
-import { firstIncompleteChapter } from "@/lib/guide/dashboard";
+import { firstIncompleteChapter } from "@/lib/guide/view/dashboard";
 import { isStoryPlan } from "@/lib/plans/combine/load";
-import { isStepDone } from "@/lib/guide/progress";
+import { isStepDone } from "@/lib/guide/view/progress";
 import { titleWith, type Guide, type Step } from "@/lib/guide/types";
-import { derivedFor } from "@/lib/guide/use-derived";
-import { getWeapon } from "@/lib/planner/sources";
-import { COMBINE_PATH } from "@/lib/guide/paths";
+import { derivedFor } from "@/lib/guide/view/use-derived";
+import { getWeapon } from "@/lib/planner/inputs/sources";
+import { COMBINE_PATH } from "@/lib/guide/edit/paths";
 import { saveCollection } from "@/lib/state/store";
 import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { num } from "@/lib/app/format";

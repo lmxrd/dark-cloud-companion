@@ -5,8 +5,8 @@
 // through chapter 4. This moves each step to the section after which what it uses can be had, never
 // earlier than it was nor than the step before it, and never out of its chapter.
 import { core } from "@/lib/gamedata/planner";
-import { chapterStartIndex, itemFirstIndex, sectionIndex } from "@/lib/planner/sources";
-import { recipeIndex } from "@/lib/planner/timeline";
+import { chapterStartIndex, itemFirstIndex, sectionIndex } from "@/lib/planner/inputs/sources";
+import { recipeIndex } from "@/lib/planner/story/timeline";
 import type { SynthUse } from "@/lib/planner/types";
 import type { Guide, Step } from "../../guide/types";
 

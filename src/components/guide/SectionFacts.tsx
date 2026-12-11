@@ -7,7 +7,7 @@ import { useTranslations } from "@/i18n";
 import { dbHref, type DbKind } from "@/lib/db/routes";
 import { collectables, names } from "@/lib/gamedata";
 import { useChapterDetail } from "@/lib/gamedata/use-chapter-detail";
-import type { medalItems, Section } from "@/lib/gamedata/data";
+import type { medalItems, Section } from "@/lib/gamedata/checklist/data";
 import { setChecked } from "@/lib/state/store";
 
 /**

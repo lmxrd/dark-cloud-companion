@@ -7,15 +7,20 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "@/i18n";
-import { chapterById, sectionById, chapterLabel } from "@/lib/gamedata/data";
+import { chapterById, sectionById, chapterLabel } from "@/lib/gamedata/checklist/data";
 import type { DerivedStep } from "@/lib/guide/derive";
-import { hasOwnTick, stepProgress, substepTickIds } from "@/lib/guide/progress";
+import { hasOwnTick, stepProgress, substepTickIds } from "@/lib/guide/view/progress";
 import { Ref } from "@/components/db/kit";
-import { ITEM_GROUP_OF, type ItemGroup } from "@/lib/gamedata/data";
+import { ITEM_GROUP_OF, type ItemGroup } from "@/lib/gamedata/checklist/data";
 import { dbHref } from "@/lib/db/routes";
 import { resolveEntry } from "@/lib/guide/refs";
-import type { Section } from "@/lib/gamedata/data";
-import { cardShown, visibleEntries, visibleSubsteps, type StepFilters } from "@/lib/guide/shown";
+import type { Section } from "@/lib/gamedata/checklist/data";
+import {
+  cardShown,
+  visibleEntries,
+  visibleSubsteps,
+  type StepFilters,
+} from "@/lib/guide/view/shown";
 import {
   stepTickId,
   substepTickId,
@@ -31,7 +36,7 @@ import { findGuide } from "@/lib/plans/builtin";
 import { ItemRow } from "./ItemRow";
 import { SectionFacts } from "./SectionFacts";
 
-export type { StepFilters } from "@/lib/guide/shown";
+export type { StepFilters } from "@/lib/guide/view/shown";
 
 interface Props {
   guide: Guide;

@@ -4,7 +4,7 @@ import { useTranslations } from "@/i18n";
 import { collectables } from "@/lib/db/data";
 import { MonsterClassPage } from "@/components/db/pages/MonsterPages";
 import { TickToggle } from "@/components/db/TickToggle";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/gamedata/checklist/ticks";
 
 export function getStaticPaths() {
   return collectables.monsterClasses.map((c) => ({ params: { class: c.id }, props: { cls: c } }));

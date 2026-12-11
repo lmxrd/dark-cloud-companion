@@ -3,7 +3,7 @@
 // The planner's catalogue of side weapons can leave such a choice the dearer way (an old plan bought 2
 // Knight Boots in chapter 3 for a Battle Wrench +1 where levelling it to +3 cost less than half as
 // much by the story's weights). This finds those on the finished guide.
-import { effortWeights, gildaWeights } from "@/lib/planner/story";
+import { effortWeights, gildaWeights } from "@/lib/planner/story/story";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
 import { deriveBuild, type DerivedBuild } from "../../guide/derive";

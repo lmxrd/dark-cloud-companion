@@ -2,11 +2,11 @@
 // Nothing here is stored; `shoppingList()` recomputes the lines from `profile.shopping` every time.
 import { collectables, names } from "@/lib/gamedata";
 import { georama } from "@/lib/gamedata/georama";
-import { checklist } from "@/lib/gamedata/data";
+import { checklist } from "@/lib/gamedata/checklist/data";
 import type { Guide } from "@/lib/guide/types";
 import { stepTickId } from "@/lib/guide/types";
 import { stepItems } from "@/lib/guide/build-items";
-import { shopItems, synthSources } from "@/lib/planner/sources";
+import { shopItems, synthSources } from "@/lib/planner/inputs/sources";
 import type { Shopping, ShoppingGoal } from "@/lib/state/profiles";
 
 export { addGoal, type GoalInput } from "./goals";

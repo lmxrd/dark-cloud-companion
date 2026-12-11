@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { weaponData } from "@/lib/planner/sources";
+import { weaponData } from "@/lib/planner/inputs/sources";
 import {
   absBetween,
   absForNextLevel,

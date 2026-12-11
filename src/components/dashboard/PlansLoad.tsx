@@ -1,11 +1,11 @@
-import { COMBINE_PATH } from "@/lib/guide/paths";
+import { COMBINE_PATH } from "@/lib/guide/edit/paths";
 import { useMemo } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { isStoryPlan, plansLoad } from "@/lib/plans/combine/load";
 import type { Guide } from "@/lib/guide/types";
-import { derivedFor } from "@/lib/guide/use-derived";
+import { derivedFor } from "@/lib/guide/view/use-derived";
 import { num } from "@/lib/app/format";
 
 /** A cost next to what the story pays, and its share of it (marked when it is more). */

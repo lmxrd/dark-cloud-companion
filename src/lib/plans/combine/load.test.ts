@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { storyTotals } from "@/lib/planner/story";
+import { storyTotals } from "@/lib/planner/story/story";
 import { planVariant, weaponGuides } from "../builtin";
 import { deriveBuild } from "../../guide/derive";
 import { isStoryPlan, plansLoad } from "./load";

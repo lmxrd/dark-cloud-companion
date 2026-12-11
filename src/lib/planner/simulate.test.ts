@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { freshState } from "@/lib/weapons/mechanics";
-import { getWeapon } from "./sources";
+import { getWeapon } from "./inputs/sources";
 import { simulatePlan, simulateRecipe } from "./simulate";
 import type { Recipe } from "./types";
 
@@ -94,7 +94,7 @@ describe("simulator", () => {
 
 describe("support allies", () => {
   test("+1 SP per level only for weapon types an ally boosts (not armbands: Lin is temporary)", async () => {
-    const { allyBonus, supportAllyByType } = await import("./sources");
+    const { allyBonus, supportAllyByType } = await import("./inputs/sources");
     expect(supportAllyByType.get("sword")?.name).toBe("Milane");
     expect(supportAllyByType.get("wrench")?.name).toBe("Cedric");
     expect(supportAllyByType.get("gun")?.name).toBe("Gerald");

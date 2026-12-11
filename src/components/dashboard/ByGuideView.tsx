@@ -5,11 +5,11 @@ import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { useTranslations } from "@/i18n";
-import { chapters, chapterLabel } from "@/lib/gamedata/data";
-import { guideProgress, isStepDone } from "@/lib/guide/progress";
-import { shownSteps } from "@/lib/guide/shown";
+import { chapters, chapterLabel } from "@/lib/gamedata/checklist/data";
+import { guideProgress, isStepDone } from "@/lib/guide/view/progress";
+import { shownSteps } from "@/lib/guide/view/shown";
 import type { Guide } from "@/lib/guide/types";
-import { derivedFor } from "@/lib/guide/use-derived";
+import { derivedFor } from "@/lib/guide/view/use-derived";
 import { setQuery, useQueryParam } from "@/lib/app/url";
 import { ProgressBar } from "@/components/ui/progress-bar";
 

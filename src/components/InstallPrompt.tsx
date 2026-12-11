@@ -11,9 +11,9 @@ import {
   installDismissed,
   isInstalled,
   isIos,
-} from "@/lib/app/install";
+} from "@/lib/app/pwa/install";
 import { isOldCopy } from "@/lib/app/moved";
-import { $updateWaiting } from "@/lib/app/sw";
+import { $updateWaiting } from "@/lib/app/pwa/sw";
 import { useHydrationSafe } from "@/lib/state/use-app-store";
 
 /**

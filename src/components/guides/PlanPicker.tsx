@@ -4,7 +4,7 @@ import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 import { useTranslations } from "@/i18n";
 import { buildTarget, byVariant, planVariant, variantName } from "@/lib/plans/builtin";
 import type { Guide } from "@/lib/guide/types";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 
 /** The weapon types in the weapon list's order. */
 const TYPE_ORDER = ["wrench", "gun", "club", "sword", "armband"];

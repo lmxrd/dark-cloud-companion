@@ -4,8 +4,8 @@
 // abilities, `builtinOptions` in cli/commands/make.ts). No Node APIs: it runs in the browser too.
 import { STAT_KEYS } from "@/lib/weapons/stat-keys";
 import type { AbilityId, Stats } from "@/lib/weapons/schemas";
-import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/sources";
-import type { ItemSet } from "@/lib/planner/candidates";
+import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/inputs/sources";
+import type { ItemSet } from "@/lib/planner/inputs/candidates";
 import { acquireChapter } from "@/lib/planner/types";
 import { logger } from "@/lib/app/log";
 import {
@@ -15,16 +15,16 @@ import {
   type BuildOptions,
   type BuildResult,
   type Start,
-} from "./build";
+} from "./build/build";
 import { VARIANT_RULES, type Variant } from "./variants";
-import { killChapter } from "./dates";
-import { ABS_PER_FLOOR } from "./story";
+import { killChapter } from "./build/dates";
+import { ABS_PER_FLOOR } from "./story/story";
 import { firstFloorGoal } from "@/lib/weapons/goals";
-import type { Needs } from "./needs";
+import type { Needs } from "./build/needs";
 
 const log = logger("planner", "plan");
 
-export { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
+export { ITEM_SETS, type ItemSet } from "@/lib/planner/inputs/candidates";
 
 export { BALANCED_FLOOR, VARIANTS, VARIANT_RULES, type Variant } from "./variants";
 

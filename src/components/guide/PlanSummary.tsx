@@ -3,14 +3,14 @@ import { cn } from "cn";
 import { Ref } from "@/components/db/kit";
 import { Named, itemIdByName } from "@/components/guide/BuildStepBody";
 import { useTranslations } from "@/i18n";
-import { chapterById } from "@/lib/gamedata/data";
+import { chapterById } from "@/lib/gamedata/checklist/data";
 import { dbHref } from "@/lib/db/routes";
 import { num } from "@/lib/app/format";
 import type { DerivedBuild } from "@/lib/guide/derive";
 import { planUse, type Use } from "@/lib/plans/summary";
 import type { Guide } from "@/lib/guide/types";
-import { getWeapon } from "@/lib/planner/sources";
-import { ITEM_GROUPS, itemGroup, type ItemGroup } from "@/lib/planner/candidates";
+import { getWeapon } from "@/lib/planner/inputs/sources";
+import { ITEM_GROUPS, itemGroup, type ItemGroup } from "@/lib/planner/inputs/candidates";
 import {
   BoxIcon,
   CoinsIcon,

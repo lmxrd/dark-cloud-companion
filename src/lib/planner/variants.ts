@@ -3,7 +3,7 @@
 // `PlanWeaponOptions` overrides the variant's default. (A plan written by hand, as JungleJim's, has
 // a variant of its own in the app, but no rules: the planner never makes it.)
 import type { AbilityId } from "@/lib/weapons/schemas";
-import type { ItemSet } from "./candidates";
+import type { ItemSet } from "./inputs/candidates";
 
 export const VARIANTS = ["balanced", "gilda-max"] as const;
 export type Variant = (typeof VARIANTS)[number];

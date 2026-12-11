@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { STAT_KEYS, type Stats } from "@/lib/weapons/schemas";
 import { useTranslations } from "@/i18n";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 import { StatGrid } from "./StatRows";
 
 /**

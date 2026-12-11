@@ -4,13 +4,13 @@ import { cn } from "cn";
 import { guidePath, withBase } from "@/lib/app/base";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
-import { chapters, chapterLabel } from "@/lib/gamedata/data";
+import { chapters, chapterLabel } from "@/lib/gamedata/checklist/data";
 import {
   CATEGORY_ORDER,
   chapterCategoryProgress,
   chapterProgressOfGuides,
-} from "@/lib/guide/dashboard";
-import { guideProgress, isStepDone } from "@/lib/guide/progress";
+} from "@/lib/guide/view/dashboard";
+import { guideProgress, isStepDone } from "@/lib/guide/view/progress";
 import type { Guide } from "@/lib/guide/types";
 import { ProgressBar } from "@/components/ui/progress-bar";
 

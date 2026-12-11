@@ -4,7 +4,7 @@
 // planner's, two of its stages on one weapon, or a sphere moved in from a later step.
 import { ACROSS_ORDERS, packAcross, packFills, type AcrossOrder, type FillItem } from "./fills";
 import { simulateRecipe } from "@/lib/planner/simulate";
-import { getWeapon, synthSourceByName } from "@/lib/planner/sources";
+import { getWeapon, synthSourceByName } from "@/lib/planner/inputs/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/weapons/stat-keys";
 import type { Stats } from "@/lib/weapons/schemas";

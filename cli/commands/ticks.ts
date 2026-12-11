@@ -1,8 +1,8 @@
 // `cli db ticks`: adds every tick id the app can record today to data/released-ticks.json, the list
-// of ids users may have progress stored under (see src/lib/gamedata/all-ticks.test.ts). Run it when the game
+// of ids users may have progress stored under (see src/lib/gamedata/checklist/all-ticks.test.ts). Run it when the game
 // data gains something to tick; every push to main is a release, so the list is complete in every
 // commit. Never removes an id: one that is gone from the app stays listed, and the test then asks
-// for a rename (TICK_RENAMES) or a retirement (TICK_RETIRED) in src/lib/gamedata/ticks.ts.
+// for a rename (TICK_RENAMES) or a retirement (TICK_RETIRED) in src/lib/gamedata/checklist/ticks.ts.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineCommand } from "@stdx/cli";
@@ -18,7 +18,7 @@ export const ticks = defineCommand({
     const file = join(ROOT, "data/released-ticks.json");
     // The ids come from the exported game data: make it first, as the tests do.
     exportGameData();
-    const { allTickIds } = await import("@/lib/gamedata/all-ticks");
+    const { allTickIds } = await import("@/lib/gamedata/checklist/all-ticks");
     const released: string[] = JSON.parse(readFileSync(file, "utf8"));
     const known = new Set(released);
     const added = allTickIds().filter((id) => !known.has(id));

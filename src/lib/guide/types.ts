@@ -3,10 +3,10 @@
 import { z } from "zod";
 import { abilityId, STAT_KEYS, type StatKey } from "@/lib/weapons/schemas";
 import type { Recipe, Stage } from "@/lib/planner/types";
-import { durabilityInStats } from "./durability";
+import { durabilityInStats } from "./compat/durability";
 import { TITLE_MAX } from "./ids";
 
-export { durabilityInStats } from "./durability";
+export { durabilityInStats } from "./compat/durability";
 
 const stat = z.number().int().min(0).max(999);
 const stats = z.object(

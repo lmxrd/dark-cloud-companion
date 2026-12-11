@@ -5,13 +5,13 @@ import { stagesToGuide } from "@/lib/planner/to-guide/from-stages";
 import type { Guide } from "@/lib/guide/types";
 import { names } from "@/lib/gamedata/planner";
 import { num } from "@/lib/app/format";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 import { simulatePlan } from "@/lib/planner/simulate";
-import { placeResult } from "@/lib/planner/timeline";
+import { placeResult } from "@/lib/planner/story/timeline";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild, problems } from "@/lib/guide/derive";
-import { storyTotals } from "@/lib/planner/story";
-import { RULE, SCHEDULE_RULE, risingFloor, startState, type BuildResult } from "../build";
+import { storyTotals } from "@/lib/planner/story/story";
+import { RULE, SCHEDULE_RULE, risingFloor, startState, type BuildResult } from "../build/build";
 
 export interface GuideInfo {
   /** Default: a new id. */

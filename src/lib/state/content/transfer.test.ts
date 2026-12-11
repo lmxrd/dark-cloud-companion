@@ -6,7 +6,7 @@ import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
 import type { Guide } from "@/lib/guide/types";
 import { resultToGuide } from "@/lib/planner/to-guide/guide";
 import { planWeapon } from "@/lib/planner/plan-weapon";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 import type { Recipe } from "@/lib/planner/types";
 import { freshState } from "@/lib/weapons/mechanics";
 

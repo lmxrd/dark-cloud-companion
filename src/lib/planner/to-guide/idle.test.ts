@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild } from "../../guide/derive";
 import { stateToBuildStart } from "./from-stages";

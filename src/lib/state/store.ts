@@ -1,8 +1,8 @@
 import { atom, computed } from "nanostores";
 import { mergeGuides, type ContentFile, type MergeSummary } from "./content/file";
 import { adoptPlans, foreignGuideIds } from "../guide/compat/adopt";
-import { startedCopy } from "../guide/ops";
-import { movedCollection, movedGuide } from "../guide/order";
+import { startedCopy } from "../guide/edit/ops";
+import { movedCollection, movedGuide } from "../guide/view/order";
 import type { Guide } from "../guide/types";
 import { addGoal, type GoalInput } from "../shopping/goals";
 import {

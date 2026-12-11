@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { checklist } from "@/lib/gamedata/checklist/data";
+import { planVariant, weaponGuides } from "../../plans/builtin";
+import {
+  carriedSteps,
+  chapterCategoryProgress,
+  chapterProgressOfGuides,
+  firstIncompleteChapter,
+} from "./dashboard";
+import { mainWalkthrough } from "../main";
+import { stepTickIds } from "./progress";
+
+describe("chapterCategoryProgress", () => {
+  const guides = [mainWalkthrough];
+
+  it("splits a chapter's collectables and medals by category", () => {
+    const cats = chapterCategoryProgress(guides, "1", {});
+    expect(cats.length).toBeGreaterThan(1);
+    expect(cats.every((c) => c.done === 0 && c.total > 0)).toBe(true);
+    expect(cats.map((c) => c.category)).toContain("scoop");
+    expect(cats.map((c) => c.category)).toContain("medal");
+    // Every tick of the main walkthrough is a collectable or a medal.
+    const total = cats.reduce((n, c) => n + c.total, 0);
+    expect(total).toBe(chapterProgressOfGuides(guides, "1", {}).total);
+  });
+
+  it("counts ticked items in their category", () => {
+    const scoop = checklist.find((i) => i.chapterId === "1" && i.category === "scoop")!;
+    const cats = chapterCategoryProgress(guides, "1", { [scoop.id]: true });
+    expect(cats.find((c) => c.category === "scoop")!.done).toBe(1);
+  });
+
+  it("is empty without switched-on guides", () => {
+    expect(chapterCategoryProgress([], "1", {})).toEqual([]);
+  });
+});
+
+describe("the chapter the dashboard follows", () => {
+  const plan = weaponGuides.find(
+    (g) => g.id.startsWith("island-king-") && planVariant(g.id) === "balanced",
+  )!;
+  /** Every tick of the walkthrough up to and including a chapter. */
+  const walkedTo = (chapter: number) =>
+    Object.fromEntries(
+      mainWalkthrough.steps
+        .filter((s) => Number(s.chapterId) <= chapter)
+        .flatMap((s) => stepTickIds(mainWalkthrough, s))
+        .map((id) => [id, true as const]),
+    );
+
+  it("is the first chapter with something left in the walkthrough", () => {
+    expect(firstIncompleteChapter([mainWalkthrough], {})).toBe("1");
+    expect(firstIncompleteChapter([mainWalkthrough], walkedTo(4))).toBe("5");
+  });
+
+  it("is not held back by a weapon plan started later", () => {
+    // The plan's first steps are recommended for chapter 2 and none is done.
+    expect(firstIncompleteChapter([mainWalkthrough, plan], walkedTo(4))).toBe("5");
+    // They show in the chapter the player is in instead.
+    const carried = carriedSteps(plan, "5", () => false);
+    expect(carried.length).toBeGreaterThan(0);
+    expect(carried.every((p) => p.from < 5)).toBe(true);
+  });
+
+  it("follows the plan's own chapters when nothing else is on", () => {
+    expect(firstIncompleteChapter([plan], {})).toBe("2");
+    expect(firstIncompleteChapter([], {})).toBe("1");
+  });
+});

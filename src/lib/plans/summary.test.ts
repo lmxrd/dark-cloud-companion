@@ -5,7 +5,7 @@ import { buildTarget, planVariant, weaponGuides } from "./builtin";
 import { deriveBuild } from "../guide/derive";
 import { combinedUse, planBuildUps, planUse, type Use } from "./summary";
 import { combinePlans } from "./combine/combined";
-import { inItemSets, itemGroup } from "@/lib/planner/candidates";
+import { inItemSets, itemGroup } from "@/lib/planner/inputs/candidates";
 
 describe("planUse", () => {
   it.each(weaponGuides.map((g) => [g.id, g] as const))("adds up %s", (_, guide) => {

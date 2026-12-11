@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { acquisitionOptions, getWeapon } from "@/lib/planner/sources";
+import { acquisitionOptions, getWeapon } from "@/lib/planner/inputs/sources";
 import type { Recipe } from "@/lib/planner/types";
 import { freshState } from "@/lib/weapons/mechanics";
 import { stateToBuildStart } from "./from-stages";

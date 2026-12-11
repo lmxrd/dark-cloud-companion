@@ -14,7 +14,7 @@ import {
 } from "@/lib/weapons/mechanics";
 import { STAT_KEYS } from "@/lib/weapons/stat-keys";
 import type { AbilityId } from "@/lib/weapons/schemas";
-import { allyBonus, getWeapon, synthSourceByName } from "./sources";
+import { allyBonus, getWeapon, synthSourceByName } from "./inputs/sources";
 import {
   acquireGilda,
   type AfterSynth,

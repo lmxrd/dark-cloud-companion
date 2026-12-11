@@ -5,7 +5,7 @@ import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { openGroup, TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { collectables, names, type Invention, type RidepodPart } from "@/lib/gamedata";
 import { ridepod } from "@/lib/gamedata/ridepod";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/gamedata/checklist/ticks";
 import { useTranslations } from "@/i18n";
 import { Ref } from "@/components/db/kit";
 import { STAT_BY_NAME, STAT_NAMES } from "@/components/db/stats";

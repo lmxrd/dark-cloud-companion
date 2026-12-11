@@ -6,9 +6,9 @@
 // a valid build that ends as strong. A sphere on a later weapon that is ready chapters before it moves
 // onto the weapon held then, the same way (stats carry over the build-ups in between).
 import { chapterIdOf as chapterIdIn, core } from "@/lib/gamedata/planner";
-import { paidUpTo, storyTotals } from "@/lib/planner/story";
-import { enemyChapter, stageResourceChapter } from "@/lib/planner/timeline";
-import { chapterStartIndex, getWeapon } from "@/lib/planner/sources";
+import { paidUpTo, storyTotals } from "@/lib/planner/story/story";
+import { enemyChapter, stageResourceChapter } from "@/lib/planner/story/timeline";
+import { chapterStartIndex, getWeapon } from "@/lib/planner/inputs/sources";
 import { acquireChapter, type Recipe, type SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/weapons/stat-keys";
 import { deriveBuild, problems, type DerivedBuild } from "../../guide/derive";

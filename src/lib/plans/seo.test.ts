@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { buildTarget, planVariant, weaponGuides } from "./builtin";
 import { planSummary } from "./seo";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 
 describe("planSummary", () => {
   test("every built-in plan with a variant has a summary from its start to its weapon", () => {

@@ -4,8 +4,8 @@
 // it would replace (see docs/planning.md, "Judging a plan run").
 import { deriveBuild } from "../../src/lib/guide/derive.ts";
 import type { Guide } from "../../src/lib/guide/types.ts";
-import { isCoin } from "../../src/lib/planner/sources.ts";
-import { ABS_PER_FLOOR, storyTotals } from "../../src/lib/planner/story.ts";
+import { isCoin } from "../../src/lib/planner/inputs/sources.ts";
+import { ABS_PER_FLOOR, storyTotals } from "../../src/lib/planner/story/story.ts";
 import { acquireGilda } from "../../src/lib/planner/types.ts";
 import type { AbilityId } from "../../src/lib/weapons/schemas.ts";
 import { beyondCombos } from "../../src/lib/weapons/damage.ts";

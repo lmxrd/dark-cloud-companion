@@ -14,15 +14,15 @@ import {
   type WeaponType,
 } from "@/lib/weapons/schemas";
 import { startToState } from "@/lib/guide/derive";
-import { EDITOR_PATH, handOverDraft } from "@/lib/guide/draft";
+import { EDITOR_PATH, handOverDraft } from "@/lib/guide/edit/draft";
 import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
 import { WORKER_FAILED, cancelPlanner, runPlanner } from "@/lib/planner/worker/client";
-import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/graph";
+import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/inputs/graph";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ITEM_SETS, type ItemSet } from "@/lib/planner/candidates";
+import { ITEM_SETS, type ItemSet } from "@/lib/planner/inputs/candidates";
 import { earliestFinish, type PlanWeaponOptions, type Variant } from "@/lib/planner/plan-weapon";
 import { VARIANT_RULES } from "@/lib/planner/variants";
-import { getWeapon, weaponById, weaponData } from "@/lib/planner/sources";
+import { getWeapon, weaponById, weaponData } from "@/lib/planner/inputs/sources";
 import type { PlanProgress, WeaponPlan } from "@/lib/planner/worker/worker";
 import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
 import { $profile, addShoppingGoal, saveGuide, setPlannerInputs } from "@/lib/state/store";

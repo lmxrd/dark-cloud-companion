@@ -1,8 +1,8 @@
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { guidePath, withBase } from "@/lib/app/base";
 import type { DerivedBuild } from "@/lib/guide/derive";
-import type { PlacedStep } from "@/lib/guide/dashboard";
-import { shownSteps } from "@/lib/guide/shown";
+import type { PlacedStep } from "@/lib/guide/view/dashboard";
+import { shownSteps } from "@/lib/guide/view/shown";
 import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
 import { useChecks } from "@/lib/state/use-app-store";
 

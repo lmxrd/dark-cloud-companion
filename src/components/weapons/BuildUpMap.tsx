@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { dbHref } from "@/lib/db/routes";
-import { finalWeaponIds } from "@/lib/planner/graph";
+import { finalWeaponIds } from "@/lib/planner/inputs/graph";
 import { STAT_KEYS, type StatKey, type Weapon } from "@/lib/weapons/schemas";
 import { familyOf, layoutMap } from "@/lib/weapons/map";
 

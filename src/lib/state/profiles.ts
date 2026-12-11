@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { buildStartShape, durabilityInStats, guide, MAIN_GUIDE_ID } from "../guide/types";
 import { abilityId, stats } from "@/lib/weapons/schemas";
-import { renamedTicks } from "@/lib/gamedata/ticks";
+import { renamedTicks } from "@/lib/gamedata/checklist/ticks";
 
 export const STORAGE_KEY = "dcc:state";
 export const STATE_VERSION = 3;
@@ -131,7 +131,7 @@ export const profile = z.object({
   activeGuides: z.array(z.string()),
   /**
    * The user's own guides, including hand-made, pinned and imported ones, in the order they are
-   * listed and shown on the dashboard in (see guide/order.ts).
+   * listed and shown on the dashboard in (see guide/view/order.ts).
    */
   guides: z.array(guide),
   /**

@@ -2,14 +2,14 @@
 import { names } from "@/lib/gamedata";
 import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/weapons/schemas";
 import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-measure.ts";
-import { statTotal, type Needs } from "@/lib/planner/needs";
-import { everydayItemDates, firstSphere, type SphereDate } from "@/lib/planner/dates";
-import { RULE, SCHEDULE_RULE, STEPS, type BuildResult } from "@/lib/planner/build";
+import { statTotal, type Needs } from "@/lib/planner/build/needs";
+import { everydayItemDates, firstSphere, type SphereDate } from "@/lib/planner/build/dates";
+import { RULE, SCHEDULE_RULE, STEPS, type BuildResult } from "@/lib/planner/build/build";
 
 /** The rule a plan was built by. */
 const ruleOf = (r: BuildResult | undefined) => (r?.schedule ? SCHEDULE_RULE : RULE);
-import { ABS_PER_FLOOR } from "@/lib/planner/story";
-import { storyTotals } from "@/lib/planner/story";
+import { ABS_PER_FLOOR } from "@/lib/planner/story/story";
+import { storyTotals } from "@/lib/planner/story/story";
 import type { SynthUse } from "@/lib/planner/types";
 
 const weapon = (id: string) => names.weapons[id] ?? id;
@@ -241,7 +241,7 @@ export function buildReport(title: string, r: BuildResult): string {
   return [
     `# ${title}`,
     "",
-    `Built by the planner (\`src/lib/planner/build.ts\`), chapter by chapter on its route: ${ruleOf(r)}.`,
+    `Built by the planner (\`src/lib/planner/build/build.ts\`), chapter by chapter on its route: ${ruleOf(r)}.`,
     `Steps: ${STEPS}. Side weapons: any each step, the cheapest for what the weapon needs.`,
     ...(startLine(r) ? ["", startLine(r)] : []),
     "",
@@ -294,7 +294,7 @@ export function rulesReport(title: string, results: BuildResult[]): string {
   return [
     `# ${title}: the plans compared`,
     "",
-    `Plans built by the planner (\`src/lib/planner/build.ts\`): ${ruleOf(results[0])}.`,
+    `Plans built by the planner (\`src/lib/planner/build/build.ts\`): ${ruleOf(results[0])}.`,
     ...(results[0] && startLine(results[0])
       ? ["", startLine({ ...results[0], grind: { abs: 0, gilda: 0 } })]
       : []),

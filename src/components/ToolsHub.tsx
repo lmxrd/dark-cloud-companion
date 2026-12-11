@@ -1,7 +1,7 @@
 import { ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
-import { COMBINE_PATH, COMPARE_PATH, EDITOR_PATH } from "@/lib/guide/paths";
+import { COMBINE_PATH, COMPARE_PATH, EDITOR_PATH } from "@/lib/guide/edit/paths";
 
 /** Large tiles for the Tools pages. */
 export function ToolsHub() {

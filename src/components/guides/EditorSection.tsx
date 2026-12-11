@@ -6,9 +6,9 @@ import { GuideEditor } from "@/components/guide/GuideEditor";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
 import { builtinGuideById } from "@/lib/plans/builtin";
-import { $draft, takeHandedOverDraft } from "@/lib/guide/draft";
-import { editableCopy, isBlankGuide } from "@/lib/guide/editable";
-import { emptyGuide } from "@/lib/guide/ops";
+import { $draft, takeHandedOverDraft } from "@/lib/guide/edit/draft";
+import { editableCopy, isBlankGuide } from "@/lib/guide/edit/editable";
+import { emptyGuide } from "@/lib/guide/edit/ops";
 import { saveGuide } from "@/lib/state/store";
 
 /**

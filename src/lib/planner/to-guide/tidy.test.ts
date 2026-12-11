@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
 import { STAT_KEYS } from "@/lib/weapons/schemas";
 import { freshState } from "@/lib/weapons/mechanics";

@@ -1,7 +1,7 @@
 // What the materials of each Ridepod part's invention cost, for the Ridepod page. Worked out at
 // build time and handed to the island as a prop, so the island doesn't ship every shop and item.
 import { collectables, names } from "@/lib/gamedata";
-import { shopItems } from "@/lib/planner/sources";
+import { shopItems } from "@/lib/planner/inputs/sources";
 
 export interface MaterialCost {
   /** Gilda for the materials that are sold, at the cheapest shop. */

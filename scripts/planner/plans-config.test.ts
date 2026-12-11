@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { finalWeaponIds } from "../../src/lib/planner/graph.ts";
+import { finalWeaponIds } from "../../src/lib/planner/inputs/graph.ts";
 import { plansConfig } from "./plans.config.ts";
 import { expandPlans, parsePlansConfig } from "./plans-config.ts";
 

@@ -7,9 +7,9 @@ import {
   ITEM_GROUPS,
   sectionById,
   sectionsOf,
-} from "@/lib/gamedata/data";
+} from "@/lib/gamedata/checklist/data";
 import { collectables, core } from "@/lib/gamedata";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/gamedata/checklist/ticks";
 import { mainWalkthrough } from "./main";
 
 const byId = new Map(checklist.map((i) => [i.id, i]));

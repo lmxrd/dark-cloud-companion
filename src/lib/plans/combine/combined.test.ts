@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { storyTotals } from "@/lib/planner/story";
+import { storyTotals } from "@/lib/planner/story/story";
 import { newerPlan, planVariant, planVersion, weaponGuides } from "../builtin";
 import {
   combinedCopies,
@@ -11,9 +11,9 @@ import {
 import { deriveBuild } from "../../guide/derive";
 import { isStoryPlan, plansLoad } from "./load";
 import { mainWalkthrough } from "../../guide/main";
-import { startedCopy } from "../../guide/ops";
+import { startedCopy } from "../../guide/edit/ops";
 import { guide as guideSchema, type Guide } from "../../guide/types";
-import { getWeapon, isCoin } from "@/lib/planner/sources";
+import { getWeapon, isCoin } from "@/lib/planner/inputs/sources";
 import { absForNextLevel } from "@/lib/weapons/mechanics";
 import { unfilled } from "@/lib/planner/simulate";
 import { stepItems } from "../../guide/build-items";

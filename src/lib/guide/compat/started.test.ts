@@ -14,10 +14,10 @@ import {
   weaponGuides,
 } from "../../plans/builtin";
 import { mainWalkthrough } from "../main";
-import { freeTitle, startedCopy } from "../ops";
+import { freeTitle, startedCopy } from "../edit/ops";
 import releasedJson from "../../../../data/generated/released-plans.json";
 import { releasedPlan, releasedPlans } from "./released";
-import { derivedFor } from "../use-derived";
+import { derivedFor } from "../view/use-derived";
 import { stepTickId } from "../types";
 
 const plan = weaponGuides[0];

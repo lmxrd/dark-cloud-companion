@@ -5,8 +5,8 @@ import { useTranslations } from "@/i18n";
 import type { CombinedPlan } from "@/lib/plans/combine/combined";
 import { combinedUse, type Use } from "@/lib/plans/summary";
 import type { Guide } from "@/lib/guide/types";
-import { getWeapon } from "@/lib/planner/sources";
-import { storyTotals } from "@/lib/planner/story";
+import { getWeapon } from "@/lib/planner/inputs/sources";
+import { storyTotals } from "@/lib/planner/story/story";
 import { num } from "@/lib/app/format";
 
 /** A plan by its name, led by its weapon's type icon. */

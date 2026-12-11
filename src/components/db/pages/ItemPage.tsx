@@ -16,7 +16,7 @@ import {
   ridepodPartAsItem,
 } from "@/lib/db/data";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
-import { itemAvailability } from "@/lib/planner/sources";
+import { itemAvailability } from "@/lib/planner/inputs/sources";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { LinkList, SectionRef, sourceRows } from "../sources";
 import { effectText } from "../text";

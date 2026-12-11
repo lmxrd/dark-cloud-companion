@@ -1,6 +1,6 @@
 // What the weapon plans a player follows ask for together, against what the story pays. Each plan
 // is made as if it had the whole story's ABS and gilda to itself; followed together they share it.
-import { storyTotals } from "@/lib/planner/story";
+import { storyTotals } from "@/lib/planner/story/story";
 import { deriveBuild, type DerivedBuild } from "../../guide/derive";
 import { acquireGilda } from "@/lib/planner/types";
 import type { Guide } from "../../guide/types";

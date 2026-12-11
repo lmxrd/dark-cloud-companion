@@ -1,7 +1,7 @@
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { useMemo } from "react";
 import { findGuide, isCataloguePlan } from "@/lib/plans/builtin";
-import { activeOrder } from "@/lib/guide/order";
+import { activeOrder } from "@/lib/guide/view/order";
 import type { Guide } from "@/lib/guide/types";
 
 /**

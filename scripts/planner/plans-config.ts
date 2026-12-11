@@ -3,7 +3,7 @@
 // runtime and turns it into one plan spec per target × variant.
 import { z } from "zod";
 import type { AbilityId } from "../../src/lib/weapons/schemas.ts";
-import { finalWeaponIds } from "../../src/lib/planner/graph.ts";
+import { finalWeaponIds } from "../../src/lib/planner/inputs/graph.ts";
 import { VARIANT_RULES, type Variant } from "../../src/lib/planner/variants.ts";
 
 const variantSchema = z.object({

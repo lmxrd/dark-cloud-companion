@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { selectClass, WeaponSelect } from "@/components/planner/WeaponSelect";
 import { useTranslations } from "@/i18n";
 import { STAT_KEYS, type Stats, type StatKey } from "@/lib/weapons/schemas";
-import { getWeapon, synthSources, weaponData } from "@/lib/planner/sources";
+import { getWeapon, synthSources, weaponData } from "@/lib/planner/inputs/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import type { Recipe } from "@/lib/planner/types";
 import { attackTransfer, MIN_SPHERE_LEVEL, SPECTRUMIZE_KEEP } from "@/lib/weapons/mechanics";

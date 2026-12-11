@@ -2,7 +2,7 @@
 // recomputed with the rule-checking simulator so edited or imported guides always show the truth.
 import type { Stats } from "@/lib/weapons/schemas";
 import { simulatePlan, simulateRecipe, unfilled } from "@/lib/planner/simulate";
-import { getWeapon, weaponById } from "@/lib/planner/sources";
+import { getWeapon, weaponById } from "@/lib/planner/inputs/sources";
 import { acquireGilda, type AfterSynth, type Cost, type Stage } from "@/lib/planner/types";
 import { buildUpRequirements, type WeaponState } from "@/lib/weapons/mechanics";
 import type { BuildStart, Guide } from "./types";

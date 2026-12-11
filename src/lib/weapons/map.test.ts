@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { weaponData } from "@/lib/planner/sources";
+import { weaponData } from "@/lib/planner/inputs/sources";
 import { familyOf, layoutMap } from "./map";
 
 const forType = (type: string) =>

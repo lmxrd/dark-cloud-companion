@@ -1,4 +1,4 @@
-import { weaponData, weaponById } from "@/lib/planner/sources";
+import { weaponData, weaponById } from "@/lib/planner/inputs/sources";
 import type { Weapon } from "@/lib/weapons/schemas";
 
 const buildsFrom = (id: string): Weapon[] =>

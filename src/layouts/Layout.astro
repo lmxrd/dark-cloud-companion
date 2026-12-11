@@ -118,9 +118,9 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
     }
     <script>
       import { withRoot } from "@/lib/app/base";
-      import { watchInstall } from "@/lib/app/install";
+      import { watchInstall } from "@/lib/app/pwa/install";
       import { setupLogging } from "@/lib/app/log";
-      import { registerServiceWorker } from "@/lib/app/sw";
+      import { registerServiceWorker } from "@/lib/app/pwa/sw";
       void setupLogging(import.meta.env.DEV ? "info" : "warning");
       watchInstall();
       if ("serviceWorker" in navigator) {

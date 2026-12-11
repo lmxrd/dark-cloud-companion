@@ -5,7 +5,7 @@ import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { useTranslations } from "@/i18n";
 import { names, type MonsterForm } from "@/lib/gamedata";
 import { monsters } from "@/lib/gamedata/monsters";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/gamedata/checklist/ticks";
 import { addShoppingGoal, setBadgeProgress, setChecked } from "@/lib/state/store";
 import { openGroup, TrackerLayout, type TrackerGroup } from "./TrackerLayout";
 import { Ref } from "@/components/db/kit";

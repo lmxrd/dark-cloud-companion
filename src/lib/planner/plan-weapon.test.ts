@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { acquisitionOptions, getWeapon } from "@/lib/planner/sources";
+import { acquisitionOptions, getWeapon } from "@/lib/planner/inputs/sources";
 import { acquireChapter } from "@/lib/planner/types";
 import {
   longestChain,

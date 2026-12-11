@@ -1,9 +1,9 @@
 // Deep validation for user-supplied guides (imports and editor). Structural zod checks run first; these checks make
 // sure everything a page will look up (weapons, items, chapters, sections, referenced data) actually exists.
-import { chapterById, sectionById } from "@/lib/gamedata/data";
+import { chapterById, sectionById } from "@/lib/gamedata/checklist/data";
 import { knownItemIds, knownSectionIds } from "@/lib/guide/refs";
 import type { Entry, Guide } from "@/lib/guide/types";
-import { synthSourceByName, weaponById } from "@/lib/planner/sources";
+import { synthSourceByName, weaponById } from "@/lib/planner/inputs/sources";
 import type { Acquire, Recipe, Stage } from "@/lib/planner/types";
 
 const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);

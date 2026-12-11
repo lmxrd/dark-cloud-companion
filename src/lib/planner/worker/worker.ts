@@ -3,8 +3,8 @@ import { setupLogging } from "@/lib/app/log";
 import type { Guide } from "@/lib/guide/types";
 import { resultToGuide, type GuideInfo } from "../to-guide/guide";
 import { planWeapon, type PlanWeaponOptions } from "../plan-weapon";
-import type { Template } from "../templates";
-import { generateTemplates, type TemplateOptions } from "../templates";
+import type { Template } from "../inputs/templates";
+import { generateTemplates, type TemplateOptions } from "../inputs/templates";
 
 /** What the planner page asks for: a weapon's plan, made into a guide with `guide`. */
 export interface WeaponPlanRequest {

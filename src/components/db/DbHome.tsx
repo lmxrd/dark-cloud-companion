@@ -7,7 +7,7 @@ import { useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
 import { collectables, core, names } from "@/lib/gamedata";
 import { monsters } from "@/lib/gamedata/monsters";
-import { tick } from "@/lib/gamedata/ticks";
+import { tick } from "@/lib/gamedata/checklist/ticks";
 import {
   dbHref,
   dbListHref,
@@ -21,7 +21,7 @@ import {
   ridepodProgress,
   sphedaProgress,
   type Progress,
-} from "@/lib/gamedata/reference";
+} from "@/lib/gamedata/checklist/reference";
 import { StickyBar } from "./kit";
 import { num } from "@/lib/app/format";
 import { ProgressBar } from "@/components/ui/progress-bar";

@@ -1,5 +1,5 @@
-import { EDITOR_PATH } from "@/lib/guide/draft";
-import { COMPARE_PATH } from "@/lib/guide/paths";
+import { EDITOR_PATH } from "@/lib/guide/edit/draft";
+import { COMPARE_PATH } from "@/lib/guide/edit/paths";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { useMemo } from "react";
@@ -42,10 +42,10 @@ import {
 } from "@/lib/plans/builtin";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { mainWalkthrough } from "@/lib/guide/main";
-import { guideEntries } from "@/lib/guide/order";
-import { guideProgress } from "@/lib/guide/progress";
+import { guideEntries } from "@/lib/guide/view/order";
+import { guideProgress } from "@/lib/guide/view/progress";
 import { MAIN_GUIDE_ID, type Guide } from "@/lib/guide/types";
-import { getWeapon } from "@/lib/planner/sources";
+import { getWeapon } from "@/lib/planner/inputs/sources";
 import { deriveBuild } from "@/lib/guide/derive";
 import {
   deleteGuides,

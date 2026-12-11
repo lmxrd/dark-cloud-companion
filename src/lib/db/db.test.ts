@@ -86,7 +86,7 @@ describe("tiers", () => {
   });
 
   it("sorts weapons by tier, keeping a line together", async () => {
-    const { weaponData } = await import("@/lib/planner/sources");
+    const { weaponData } = await import("@/lib/planner/inputs/sources");
     const { byTier } = await import("@/lib/weapons/info");
     const swords = weaponData.weapons.filter((w) => w.type === "sword").sort(byTier);
     expect(swords[0].tier).toBe(2);
