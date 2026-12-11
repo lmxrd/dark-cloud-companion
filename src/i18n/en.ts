@@ -868,6 +868,7 @@ export const en = {
   "next.guides": "Guides you follow",
   "next.onlyGuide": "Showing only this guide",
   "next.allGuides": "Show every guide",
+  "next.everyGuide": "Every guide",
   "next.nextStep": "Next: {title}",
   "next.allDone": "All done",
   "next.load": "Weapon plans against the story",

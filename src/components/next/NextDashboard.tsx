@@ -416,20 +416,25 @@ function NextInner() {
         <p className="text-muted-foreground text-sm">{t("dash.noActive")}</p>
       ) : (
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_17rem]">
-          <aside className="flex flex-col gap-4 border-b-2 pb-3 md:order-2 md:sticky md:top-4 md:border-b-0 md:border-l-2 md:pb-0 md:pl-3">
+          <aside className="flex flex-col gap-4 md:order-2 md:sticky md:top-4 md:border-l-2 md:pl-3">
             <Collapsible
               open={guidesOpen}
               onOpenChange={setGuidesOpen}
               className="flex flex-col gap-1"
             >
-              <CollapsibleTrigger className="flex items-center justify-between gap-2 text-left md:pointer-events-none">
+              {/* On a small screen a button that opens the panel, saying which guide is shown;
+                beside the timeline only its heading. */}
+              <CollapsibleTrigger className="hover:bg-muted/50 flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-left md:pointer-events-none md:border-0 md:p-0">
                 <PanelHeading>
                   {t("next.guides")} · {guides.length}
                 </PanelHeading>
+                <span className="ml-auto min-w-0 truncate text-xs md:hidden">
+                  {guides.find((g) => g.id === shownOnly)?.title ?? t("next.everyGuide")}
+                </span>
                 <ChevronDownIcon
                   aria-hidden
                   className={cn(
-                    "text-muted-foreground size-4 md:hidden",
+                    "size-4 shrink-0 transition-transform md:hidden",
                     guidesOpen && "rotate-180",
                   )}
                 />
