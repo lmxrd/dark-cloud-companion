@@ -2,7 +2,8 @@
 // options say what to plan; anything left out takes a neutral default (no abilities, the target's
 // base stats, the longest build-up chain), so a built-in plan passes its own (`builtinOptions` in
 // cli/commands/plans.ts). No Node APIs: it runs in the browser too.
-import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
+import { STAT_KEYS } from "@/lib/stat-keys";
+import type { AbilityId, Stats } from "@/lib/schemas";
 import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/sources";
 import type { ItemSet } from "@/lib/planner/candidates";
 import { acquireChapter } from "@/lib/planner/types";
