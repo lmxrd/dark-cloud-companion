@@ -59,6 +59,13 @@ the Balanced plans about 6% more ABS than the best of 48; a built-in plan takes 
 
 - **Spreading the work** (`RULE`): every chapter spends the same share of its ABS pay, the smallest
   share that finishes by the end chapter.
+  With the route schedule (Balanced plans), the plan's line says so instead (`SCHEDULE_RULE`):
+  each chapter ends on a weapon strong enough for the next chapter's first floor, and only the rest
+  is spread this way. Rising cost was tried again with the schedule (2026-12-11): within the share
+  it changed almost nothing (515,803 ABS against 513,868, 31% of sets fitting either way); allowed
+  past the share it cost 4,000 ABS more and a point of fitting sets. The quiet chapters it was
+  meant to fill come from the route (the weapon held is near its cap and its next build-up not yet
+  open), so it stays off.
 - **Rising cost** (`rising`, `risingFloor`; not with the route schedule): each chapter costs at
   least what the one before did.
   Chapter 6, short and just before 7, costs at least chapter 4's and three quarters of chapter 5's.

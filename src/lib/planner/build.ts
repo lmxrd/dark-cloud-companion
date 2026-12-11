@@ -58,6 +58,12 @@ const log = logger("planner", "build");
 
 /** How a plan spreads its work over the chapters (decided 2026-12-09 and 2026-12-10, `.local/plan.md`). */
 export const RULE = "every chapter spends the same share of its ABS pay";
+/**
+ * A scheduled plan's rule (`BuildOptions.schedule`, the Balanced plans): the weapon held at each
+ * chapter's end set up front, the rest spread as `RULE` says.
+ */
+export const SCHEDULE_RULE =
+  "each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay";
 /** The way up's rule (`BuildOptions.wayUp`), as `RULE` is a story plan's. */
 export const WAY_UP = "the cheapest way up, each step as soon as the story has paid for it";
 
@@ -314,6 +320,8 @@ export interface BuildResult {
   levelling: Levelling;
   /** Built as the way up (`BuildOptions.wayUp`): in one pass, its steps all in its last chapter. */
   wayUp?: boolean;
+  /** Built on the route schedule (`BuildOptions.schedule`). */
+  schedule?: boolean;
   /** The share of each chapter's ABS pay the plan may spend. */
   level?: number;
   steps: Step[];
@@ -1263,6 +1271,7 @@ async function buildWith(
   return {
     levelling: opts.levelling ?? "usual",
     ...(opts.wayUp ? { wayUp: true } : {}),
+    ...(opts.schedule ? { schedule: true } : {}),
     level,
     steps,
     finished,

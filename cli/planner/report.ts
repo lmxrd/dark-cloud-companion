@@ -4,7 +4,11 @@ import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/schemas";
 import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-measure.ts";
 import { statTotal, type Needs } from "@/lib/planner/needs";
 import { everydayItemDates, firstSphere, type SphereDate } from "@/lib/planner/dates";
-import { RULE, STEPS, type BuildResult } from "@/lib/planner/build";
+import { RULE, SCHEDULE_RULE, STEPS, WAY_UP, type BuildResult } from "@/lib/planner/build";
+
+/** The rule a plan was built by. */
+const ruleOf = (r: BuildResult | undefined) =>
+  r?.wayUp ? WAY_UP : r?.schedule ? SCHEDULE_RULE : RULE;
 import { ABS_PER_FLOOR } from "@/lib/planner/story";
 import { storyTotals } from "@/lib/planner/story";
 import type { SynthUse } from "@/lib/planner/types";
@@ -238,7 +242,7 @@ export function buildReport(title: string, r: BuildResult): string {
   return [
     `# ${title}`,
     "",
-    `Built by the planner (\`src/lib/planner/build.ts\`), chapter by chapter on its route: ${RULE}.`,
+    `Built by the planner (\`src/lib/planner/build.ts\`), chapter by chapter on its route: ${ruleOf(r)}.`,
     `Steps: ${STEPS}. Side weapons: any each step, the cheapest for what the weapon needs.`,
     ...(startLine(r) ? ["", startLine(r)] : []),
     "",
@@ -291,7 +295,7 @@ export function rulesReport(title: string, results: BuildResult[]): string {
   return [
     `# ${title}: the plans compared`,
     "",
-    `Plans built by the planner (\`src/lib/planner/build.ts\`): ${RULE}.`,
+    `Plans built by the planner (\`src/lib/planner/build.ts\`): ${ruleOf(results[0])}.`,
     ...(results[0] && startLine(results[0])
       ? ["", startLine({ ...results[0], grind: { abs: 0, gilda: 0 } })]
       : []),

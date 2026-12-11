@@ -11,7 +11,7 @@ import { placeResult } from "@/lib/planner/timeline";
 import { freshState } from "@/lib/weapons/mechanics";
 import { deriveBuild, problems } from "@/lib/guide/derive";
 import { storyTotals } from "@/lib/planner/story";
-import { RULE, WAY_UP, risingFloor, startState, type BuildResult } from "./build";
+import { RULE, SCHEDULE_RULE, WAY_UP, risingFloor, startState, type BuildResult } from "./build";
 
 export interface GuideInfo {
   /** Default: a new id. */
@@ -111,7 +111,9 @@ function guideOf(
       info.label,
       ...(info.goal ? [info.goal] : []),
       // (A plan in chapter 8 alone, Gilda max, spreads nothing over the story.)
-      ...(r.steps.every((x) => x.chapter === 8) ? [] : [r.wayUp ? WAY_UP : RULE]),
+      ...(r.steps.every((x) => x.chapter === 8)
+        ? []
+        : [r.wayUp ? WAY_UP : r.schedule ? SCHEDULE_RULE : RULE]),
       `from ${getWeapon(stages[0].weaponId).name}`,
       `done after ${names.sections[done.sectionId]} (chapter ${done.chapter})`,
       `${num(abs)} ABS · ${num(gilda)} gilda`,

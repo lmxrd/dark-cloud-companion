@@ -4,7 +4,7 @@
   "guide": {
     "id": "sigma-bazooka-f01a50",
     "title": "Sigma Bazooka — Balanced",
-    "description": "Balanced · maxed stats · every chapter spends the same share of its ABS pay · from Classic Gun · done after Crush the Undead (chapter 7) · 44,047 ABS · 33,590 gilda",
+    "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Classic Gun · done after Crush the Undead (chapter 7) · 44,047 ABS · 33,590 gilda",
     "kind": "builtin",
     "build": {
       "weaponId": "classic-gun",
