@@ -7,7 +7,7 @@
 // happens once its kills are met and the weapon meets its requirement (SP carries over). Gilda: what
 // is spent by a chapter never exceeds what the story has paid by then. Every result is replayed by
 // the simulator (`simulatePlan`). How it works and what was measured: docs/planning.md.
-import { SOLVE_SETUP } from "./variants";
+import { SOLVE_SETUP, type SolveSetup } from "./variants";
 import { DAMAGE_STAT_KEYS } from "@/lib/stat-keys";
 import type { AbilityId, DamageStatKey, Stats } from "@/lib/schemas";
 import {
@@ -220,6 +220,11 @@ export interface BuildOptions {
    * King (2026-12-09): C 44,984 → 43,712 ABS, A 44,344 → 44,528.
    */
   oneSphereLast?: boolean;
+  /**
+   * The step solve's setup chapter by chapter (index = chapter), in place of the four switches
+   * above where given: what a rollout (`rolloutPlan`) chooses.
+   */
+  setups?: (SolveSetup | undefined)[];
   route: string[];
   wanted: readonly AbilityId[];
   spBonus: number;
@@ -505,6 +510,8 @@ async function buildWith(
 
   for (let c = startChapter; c <= finishBy && finished === undefined; c++) {
     const grinding = grind && c === finishBy;
+    // The step solve's setup in this chapter.
+    const setup: Partial<SolveSetup> = opts.setups?.[c] ?? opts;
     // Grinding in the last chapter pays for any number of spheres a step: the level caps leave a
     // late start too little SP otherwise.
     const stepCap = () => (grinding ? Infinity : sphereCap(c));
@@ -976,7 +983,7 @@ async function buildWith(
         ]),
       ) as Stats;
       // The abilities due and the spheres and coins that can bring them now.
-      const dueNow = opts.solveAbilities
+      const dueNow = setup.solveAbilities
         ? abilitiesDue()
             .map((a) => ({ a, picks: abilityPicks(a) }))
             .filter((d) => d.picks.length)
@@ -1018,7 +1025,7 @@ async function buildWith(
       // SP is charged as the greedy prices it (what later levels would cost), but on the last
       // weapon with `lastSpFree`: no later weapon needs it, and the levels' ABS is in the solve.
       const sp =
-        opts.lastSpFree && at === last
+        setup.lastSpFree && at === last
           ? 0
           : spPrice() * (spScarce() || routeScarce() ? SCARCE_SP : 1);
       const big = 1e5;
@@ -1113,7 +1120,7 @@ async function buildWith(
       rows.push({ name: "one", coeffs: one, min: 1, max: 1 });
       // The SP the abilities due now take (their cheapest source each) is kept back for them: the
       // solve's levels pay for it, rather than a level of its own for each ability later.
-      const reserve = opts.abilitiesFirst
+      const reserve = setup.abilitiesFirst
         ? abilitiesDue().reduce((n, a) => n + abilitySp(a), 0)
         : 0;
       rows.push({ name: "sp", coeffs: spRow, max: state.sp - reserve });
@@ -1144,7 +1151,7 @@ async function buildWith(
       // On the last weapon with `oneSphereLast`: one sphere, and the next solve fills the others
       // for what is still missing.
       let oneDone = false;
-      const oneAtATime = !!opts.oneSphereLast && at === last;
+      const oneAtATime = !!setup.oneSphereLast && at === last;
       spheres.forEach(({ o }, i) => {
         for (let n = val(`s${i}`); n > 0; n--) {
           if (oneAtATime && oneDone) return;
@@ -1178,11 +1185,11 @@ async function buildWith(
       }
       // Abilities first: the small solve keeps SP back for the abilities due, and they go in
       // before the build-up.
-      const solving = !!opts.abilitiesFirst;
+      const solving = !!setup.abilitiesFirst;
       if (!solving && tryBuildUp()) continue;
       // Abilities first, levelling for their SP where needed.
       let placed = false;
-      for (const a of opts.solveAbilities ? [] : abilitiesDue()) {
+      for (const a of setup.solveAbilities ? [] : abilitiesDue()) {
         const p = abilityPick(a);
         // An ability waits while its SP is needed for the next build-up.
         gainsOf.clear();

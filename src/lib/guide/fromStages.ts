@@ -6,6 +6,7 @@ import type { Acquire, Stage } from "@/lib/planner/types";
 import type { WeaponState } from "@/lib/weapons/mechanics";
 import { tidySpheres } from "./tidy";
 import { dropIdleSteps } from "./idle";
+import { joinSameSection } from "./join";
 import { levelsForItems } from "./levels";
 import { placeOnSections } from "./sections";
 import { newGuideId } from "./ops";
@@ -58,7 +59,8 @@ function asStrong(
  * note on ABS to grind); a build-up waits for the enemies the next weapon needs defeated. Then the
  * guide passes: the split of work into earlier steps (with `splitEarly`), the side weapons' items
  * shared out the tidy way (`tidySpheres`) and levels for items where cheaper (`levelsForItems`),
- * idle steps dropped, and each step to its section.
+ * idle steps dropped, each step to its section, and work on one weapon at one section joined
+ * (`joinSameSection`).
  */
 export function stagesToGuide(args: {
   id?: string;
@@ -170,6 +172,7 @@ export function stagesToGuide(args: {
   // The split may have moved work into a step that had none; then each step to the point in its
   // chapter where what it uses can be had (the passes before only know chapters).
   const placed = placeOnSections(dropIdleSteps(tidied));
-  // And what of a step can be had earlier in its chapter than the rest, into a step there.
-  return args.splitEarly ? splitWithinChapters(placed, args.splitEarly) : placed;
+  // And what of a step can be had earlier in its chapter than the rest, into a step there; last,
+  // work on one weapon at one point of the story joined, as Combine plans would join it.
+  return joinSameSection(args.splitEarly ? splitWithinChapters(placed, args.splitEarly) : placed);
 }

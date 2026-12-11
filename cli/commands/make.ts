@@ -89,8 +89,8 @@ const builtins = (variant: Variant) =>
 
 /**
  * A built-in plan's options (`--builtin`): the variant's, with a Balanced plan's route from the
- * config (with a start weapon cut there: it must be on it), its chapter to finish by and its
- * highest level on the way.
+ * config (with a start weapon cut there: it must be on it), its chapter to finish by, its highest
+ * level on the way, and rollouts (Gilda max gains nothing from them).
  */
 function builtinOptions(target: string, variant: Variant, from?: string): PlanWeaponOptions {
   const spec = builtins(variant).find((s) => s.targetId === target);
@@ -106,6 +106,8 @@ function builtinOptions(target: string, variant: Variant, from?: string): PlanWe
     throw new UsageError(`--from-weapon must be a weapon of the route: ${route.join(", ")}`);
   return {
     target,
+    // Rollouts: the step solve's setup chosen chapter by chapter (docs/planning.md).
+    rollout: true,
     route: from ? route.slice(route.indexOf(from)) : route,
     ...(spec.toChapter ? { toChapter: spec.toChapter } : {}),
     ...(spec.maxLevel ? { maxLevel: spec.maxLevel } : {}),
@@ -208,6 +210,11 @@ export const make = defineCommand({
       description:
         "SP per level from the support ally, for the weapon kinds it helps (default the variant's, 1; 0: no ally)",
     },
+    rollout: {
+      type: "boolean",
+      description:
+        "Choose the step solve's setup chapter by chapter by finishing the plan each way (slow: about a hundred builds a plan)",
+    },
     out: { type: "string", default: ".local/planner", description: "Where the reports go" },
     check: {
       type: "boolean",
@@ -270,6 +277,7 @@ export const make = defineCommand({
         ? { maxLevel: count("max-level", flags["max-level"]) }
         : {}),
       ...(flags["sp-bonus"] !== undefined ? { spBonus: count("sp-bonus", flags["sp-bonus"]) } : {}),
+      ...(flags.rollout ? { rollout: true } : {}),
     };
     let resolved: ResolvedOptions;
     try {
