@@ -1,16 +1,17 @@
+import { TriangleAlertIcon } from "lucide-react";
 import { cn } from "cn";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { chapters, chapterLabel } from "@/lib/gamedata/checklist/data";
-import { CATEGORY_ORDER, chapterCategoryProgress } from "@/lib/guide/view/dashboard";
+import { CATEGORY_ORDER, chapterCategoryProgress, openMissable } from "@/lib/guide/view/dashboard";
 import type { Guide } from "@/lib/guide/types";
 import { chapterPath } from "@/components/tracking/route";
 
 type Cell = { done: number; total: number };
 
 /** How far a cell is: an empty, half or full dot. */
-function Dot({ cell }: { cell: Cell | undefined }) {
+function Dot({ cell, missed }: { cell: Cell | undefined; missed?: boolean }) {
   if (!cell) return <span className="text-muted-foreground/50">–</span>;
   const state = cell.done === 0 ? "empty" : cell.done === cell.total ? "full" : "half";
   return (
@@ -22,6 +23,7 @@ function Dot({ cell }: { cell: Cell | undefined }) {
         state === "half" &&
           "border-border bg-[linear-gradient(to_top,var(--primary)_50%,transparent_50%)]",
         state === "empty" && "border-border/40",
+        missed && "border-destructive ring-destructive/40 ring-2",
       )}
     />
   );
@@ -29,7 +31,9 @@ function Dot({ cell }: { cell: Cell | undefined }) {
 
 /**
  * Chapters in rows, collectable categories in columns: what was skipped where. A column's short
- * name opens its full name; a chapter opens it on the Tracking page.
+ * name opens its full name; a chapter opens it on the Tracking page, and a cell opens the chapter
+ * there with only that category shown. A chapter before the one the player is in that still has
+ * something missable open is marked, and so are the cells it is in.
  */
 export function CollectableMatrix({
   guides,
@@ -45,6 +49,15 @@ export function CollectableMatrix({
     chapter: c,
     cells: new Map(chapterCategoryProgress(guides, c.id, checks).map((x) => [x.category, x])),
   }));
+  const current = chapters.findIndex((c) => c.id === currentId);
+  const before = new Set(chapters.slice(0, Math.max(current, 0)).map((c) => c.id));
+  const missed = new Map<string, Set<string>>();
+  for (const item of openMissable(guides, checks, 99)) {
+    if (!before.has(item.chapterId)) continue;
+    const cats = missed.get(item.chapterId) ?? new Set<string>();
+    cats.add(item.category);
+    missed.set(item.chapterId, cats);
+  }
   const columns = CATEGORY_ORDER.filter((cat) => rows.some((r) => r.cells.has(cat)));
   if (columns.length === 0) return null;
 
@@ -86,29 +99,34 @@ export function CollectableMatrix({
                   <a
                     href={withBase(chapterPath(c.id))}
                     title={chapterLabel(c)}
-                    aria-label={`${t("dash.openChapter")}: ${chapterLabel(c)}`}
-                    className="flex min-h-8 w-full items-center rounded px-1 text-left hover:underline"
+                    aria-label={`${t("dash.openChapter")}: ${chapterLabel(c)}${missed.has(c.id) ? ` (${t("dash.missedBefore")})` : ""}`}
+                    className="flex min-h-8 w-full items-center gap-1 rounded px-1 text-left hover:underline"
                   >
                     {c.phase === "main" ? c.number : t("chapter.postgameShort")}
+                    {missed.has(c.id) && (
+                      <TriangleAlertIcon className="text-destructive size-3.5" aria-hidden />
+                    )}
                   </a>
                 </th>
                 {columns.map((cat) => {
                   const cell = cells.get(cat);
+                  const miss = missed.get(c.id)?.has(cat);
+                  const label = cell
+                    ? `${chapterLabel(c)}, ${t(`dash.cat.${cat}` as const)}: ${cell.done} / ${cell.total}${miss ? ` (${t("dash.missedBefore")})` : ""}`
+                    : undefined;
                   return (
-                    <td
-                      key={cat}
-                      className="px-1 py-0.5"
-                      title={
-                        cell
-                          ? `${t(`dash.cat.${cat}` as const)}: ${cell.done} / ${cell.total}`
-                          : undefined
-                      }
-                    >
-                      <Dot cell={cell} />
-                      {cell && (
-                        <span className="sr-only">
-                          {cell.done} / {cell.total}
-                        </span>
+                    <td key={cat} className="p-0">
+                      {cell ? (
+                        <a
+                          href={withBase(`${chapterPath(c.id)}?cat=${cat}`)}
+                          aria-label={label}
+                          title={label}
+                          className="hover:bg-muted/60 grid min-h-8 place-items-center rounded"
+                        >
+                          <Dot cell={cell} missed={miss} />
+                        </a>
+                      ) : (
+                        <Dot cell={cell} />
                       )}
                     </td>
                   );

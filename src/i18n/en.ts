@@ -838,6 +838,7 @@ export const en = {
   "dash.chapterAbbr": "Ch.",
   "dash.matrixTitle": "Collectables by chapter",
   "dash.missableCount": "{n} missable items still open",
+  "dash.missedBefore": "something missable still open",
   "next.chapters": "Chapters",
   "next.timeline": "This chapter, in the story's order",
   "next.done": "{n} done",
@@ -851,6 +852,13 @@ export const en = {
   "home.setup": "Getting started",
   "home.setup.hide": "Hide",
   "home.setup.show": "Show Getting started",
+  "home.setup.allDone": "Set up: every step done",
+  "home.setup.open": "Show",
+  "home.left": "Left in this chapter",
+  "home.leftOf": "{cat} {n} left",
+  "home.shopping": "Shopping list · {n} to buy",
+  "home.shopping.stops": "Most at {shops}",
+  "home.shopping.later": "Nothing to buy yet: {n} for later chapters",
   "home.setup.weapons": "Choose the weapons to build",
   "home.setup.weapons.desc":
     "Pick a plan for Max's and Monica's weapons in the weapon builds table and start it.",
@@ -1030,7 +1038,7 @@ export const en = {
   "install.dismiss": "Not now",
   "help.track.title": "Track a playthrough",
   "help.track.p1":
-    "The home page shows where your playthrough is: the chapter you are in and the next thing to do, a short list to get a new playthrough set up (hide it once you are done with it), the guides you follow, and every chapter at a glance, with what is left of each kind of thing (scoops, photo ideas, inventions, power-ups, Georama, medals). Continue tracking opens the Tracking page, where you tick things off as you get them.",
+    "The home page shows where your playthrough is: the chapter you are in, the next thing to do, the missable things still open and what is left of each kind there, and what your weapon plans cost by its end; a short list to get a new playthrough set up (it folds once every step is done, and can be hidden); the guides you follow, each opening its own steps on the Tracking page; your shopping list; and every chapter at a glance, with what is left of each kind of thing (scoops, photo ideas, inventions, power-ups, Georama, medals), a chapter you have passed marked when something missable is still open there. Continue tracking opens the Tracking page, where you tick things off as you get them.",
   "help.track.viewsIntro": "On the Tracking page:",
   "help.track.part.chapterLabel": "The chapter",
   "help.track.part.chapter":

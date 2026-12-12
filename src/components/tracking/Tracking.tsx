@@ -18,7 +18,6 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslations } from "@/i18n";
 import { guidePath, stripBase, withBase } from "@/lib/app/base";
-import { num } from "@/lib/app/format";
 import { pageTitle } from "@/lib/app/page-title";
 import {
   navigate,
@@ -41,14 +40,13 @@ import {
 import { guideProgress, isStepDone } from "@/lib/guide/view/progress";
 import type { StepFilters } from "@/lib/guide/view/shown";
 import { anytimeTimeline, chapterTimeline } from "@/lib/guide/view/timeline";
-import { derivedFor } from "@/lib/guide/view/use-derived";
-import { COMBINE_PATH } from "@/lib/guide/edit/paths";
-import { isStoryPlan, plansLoad } from "@/lib/plans/combine/load";
+import { isStoryPlan } from "@/lib/plans/combine/load";
 import { setCurrentChapter } from "@/lib/state/store";
 import { FilterBar } from "./FilterBar";
 import { chapterPath, parseChapterPath } from "./route";
 import { ChapterEnd, Timeline } from "./Timeline";
 import { PlanDot, planColors } from "./plan-colors";
+import { PlansLoadLines } from "./PlansLoadLines";
 import { useActiveGuides } from "./useActiveGuides";
 import { useViewToggles, ViewToggles } from "./ViewToggles";
 
@@ -211,40 +209,12 @@ const PanelHeading = ({ children }: { children: ReactNode }) => (
 function LoadPanel({ guides, chapterNumber }: { guides: Guide[]; chapterNumber: number }) {
   const t = useTranslations();
   const plans = useMemo(() => guides.filter(isStoryPlan), [guides]);
-  const row = useMemo(
-    () => plansLoad(plans, derivedFor).find((r) => r.chapter === chapterNumber),
-    [plans, chapterNumber],
-  );
-  if (!row) return null;
-  const share = (label: string, need: number, story: number) => {
-    const p = story ? Math.round((need / story) * 100) : 0;
-    return (
-      <div className="flex items-baseline justify-between gap-2">
-        <span>{label}</span>
-        <span className="flex items-baseline gap-2">
-          <span className="text-muted-foreground text-xs tabular-nums">
-            {t("next.loadShare", { need: num(need), story: num(story) })}
-          </span>
-          <span className={cn("font-semibold tabular-nums", p > 100 && "text-destructive")}>
-            {p}%
-          </span>
-        </span>
-      </div>
-    );
-  };
+  if (plans.length === 0) return null;
   return (
     <section className="flex flex-col gap-1 text-sm">
       <PanelHeading>{t("next.load")}</PanelHeading>
-      <div className="flex flex-col gap-1 px-2">
-        <p className="text-muted-foreground text-xs">{t("next.loadBy", { n: chapterNumber })}</p>
-        {share(t("load.abs"), row.abs, row.storyAbs)}
-        {share(t("load.gilda"), row.gilda, row.storyGilda)}
-        <a
-          className="text-xs font-semibold underline"
-          href={withBase(`${COMBINE_PATH}?plans=${plans.map((g) => g.id).join(",")}`)}
-        >
-          {t("combined.open")} →
-        </a>
+      <div className="px-2">
+        <PlansLoadLines guides={plans} chapterNumber={chapterNumber} />
       </div>
     </section>
   );
