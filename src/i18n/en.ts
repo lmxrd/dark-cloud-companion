@@ -1193,6 +1193,8 @@ export const en = {
   "guides.intro":
     "Follow guides to see their steps on the Tracking page, in the order they have here. The main walkthrough is on by default; start a weapon build to get your own copy of it, alongside the guides you make yourself.",
   "guides.custom": "My guides",
+  "guides.reorder": "Reorder",
+  "guides.reorderDone": "Done",
   "guides.customEmpty": "No guides of your own yet. There are three ways to get one:",
   "guides.way.start":
     "Follow a ready-made weapon build: pick a Balanced or Gilda max plan below and start it to get your own copy to tick off.",

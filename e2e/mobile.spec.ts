@@ -156,3 +156,15 @@ test("the install prompt waits for the second page and stays away once put aside
   await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Install the app");
   await expect(page.getByRole("button", { name: "Install now" })).toBeVisible();
 });
+
+test("My guides shows its move buttons on a phone only while reordering", async ({ page }) => {
+  await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
+  await page.getByRole("button", { name: "Start this plan" }).click();
+  await go(page, "/guides");
+  const moveUp = page.getByRole("button", { name: /^Move up: / }).first();
+  await expect(moveUp).toBeHidden();
+  await page.getByRole("button", { name: "Reorder" }).click();
+  await expect(moveUp).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(moveUp).toBeHidden();
+});

@@ -2,7 +2,7 @@ import { EDITOR_PATH } from "@/lib/guide/edit/draft";
 import { COMPARE_PATH } from "@/lib/guide/edit/paths";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -106,11 +106,14 @@ interface Move {
   by: (by: -1 | 1) => void;
 }
 
-/** The buttons that move an entry of My guides a place up or down. */
+/**
+ * The buttons that move an entry of My guides a place up or down: always on a wide screen, on a
+ * phone only while the list is being reordered (they would leave the names no room).
+ */
 function MoveButtons({ title, move }: { title: string; move: Move }) {
   const t = useTranslations();
   return (
-    <span className="flex shrink-0">
+    <span className="hidden shrink-0 group-data-[ordering]/mine:flex md:flex">
       <Button
         variant="ghost"
         size="icon-sm"
@@ -295,6 +298,8 @@ export function GuidesPage() {
   );
   // (Not while searching: a place among the rows that match is not a place in the list.)
   const reorder = !needle;
+  // On a phone the arrows show only while reordering.
+  const [ordering, setOrdering] = useState(false);
   const moveOf = (at: number, by: Move["by"]): Move | undefined =>
     reorder && entries.length > 1
       ? { first: at === 0, last: at === entries.length - 1, by }
@@ -374,11 +379,24 @@ export function GuidesPage() {
       </div>
 
       <section aria-labelledby="guides-mine" className="flex flex-col gap-2">
-        <h2 id="guides-mine" className={heading}>
-          {t("guides.custom")}
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="guides-mine" className={heading}>
+            {t("guides.custom")}
+          </h2>
+          {reorder && entries.length > 1 && (
+            <Button
+              variant="ghost"
+              size="xs"
+              className="md:hidden"
+              aria-pressed={ordering}
+              onClick={() => setOrdering((o) => !o)}
+            >
+              {ordering ? t("guides.reorderDone") : t("guides.reorder")}
+            </Button>
+          )}
+        </div>
         {shown.length > 0 && (
-          <ul className={list}>
+          <ul className={cn(list, "group/mine")} data-ordering={ordering || undefined}>
             {shown.map((e) => {
               const at = entries.indexOf(e);
               if (e === MAIN_GUIDE_ID)
