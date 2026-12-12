@@ -254,8 +254,8 @@ test("the text about a page goes when a tab moves to another page", async ({ pag
   await go(page, "/");
   const about = page.getByRole("heading", { name: "About this Dark Cloud 2 companion" });
   await expect(about).toBeVisible();
-  await page.getByRole("tab", { name: "Overview" }).click();
-  await expect(page).toHaveURL(/\/overview\/?$/);
+  await page.getByRole("button", { name: "Next chapter" }).click();
+  await expect(page).toHaveURL(/\/chapters\/2\/?$/);
   await expect(about).toBeHidden();
   await page.goBack();
   await expect(about).toBeVisible();
@@ -266,8 +266,8 @@ test("the browser tab's title follows tabs that change the page without loading 
 }) => {
   const suffix = " · Dark Cloud 2 (Dark Chronicle) · Georama Workshop";
   await go(page, "/");
-  await page.getByRole("tab", { name: "Overview" }).click();
-  await expect(page).toHaveTitle(`Progress overview${suffix}`);
+  await page.getByRole("button", { name: "Next chapter" }).click();
+  await expect(page).toHaveTitle(`Chapter 2 walkthrough: Resurrection of the Great Elder${suffix}`);
   await page.goBack();
   await expect(page).toHaveTitle(/^Dark Cloud 2 companion app/);
 });

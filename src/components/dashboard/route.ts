@@ -1,29 +1,19 @@
-import type { DashboardView } from "@/lib/state/profiles";
-
-/** The dashboard's views and chapters are paths, so a reload or a link lands on the same view. */
-export type DashboardRoute = { view: DashboardView; chapter: string | null };
-
-const VIEW_PATHS: Record<DashboardView, string> = {
-  chapter: "/",
-  overview: "/overview",
-  byGuide: "/by-guide",
-};
+/**
+ * The dashboard's addresses: `/` follows the current chapter, `/chapters/<id>` shows one chapter,
+ * so that a reload or a link lands on the same chapter; `/overview` is every chapter at a glance.
+ */
 
 /** Top-level path segments that belong to the dashboard (besides "/"). */
-export const DASHBOARD_SEGMENTS = ["overview", "by-guide", "chapters"] as const;
+export const DASHBOARD_SEGMENTS = ["overview", "chapters"] as const;
 
-/** The path of a view; the chapter view with a chapter is `/chapters/<id>`. */
-export const dashboardPath = ({ view, chapter }: DashboardRoute) =>
-  view === "chapter" && chapter ? `/chapters/${chapter}` : VIEW_PATHS[view];
+/** The path of a chapter's page, or of the dashboard itself (following progress) for none. */
+export const chapterPath = (chapter: string | null) => (chapter ? `/chapters/${chapter}` : "/");
 
-/** Reads a base-less pathname. Unknown chapters fall back to following progress. */
-export function parseDashboardPath(
+/** The chapter a base-less pathname shows; none (following progress) for any other or unknown. */
+export function parseChapterPath(
   pathname: string,
   isChapter: (id: string) => boolean,
-): DashboardRoute {
+): string | null {
   const [head, sub] = pathname.replace(/^\/|\/$/g, "").split("/");
-  if (head === "overview") return { view: "overview", chapter: null };
-  if (head === "by-guide") return { view: "byGuide", chapter: null };
-  const id = head === "chapters" ? sub : undefined;
-  return { view: "chapter", chapter: id && isChapter(id) ? id : null };
+  return head === "chapters" && sub && isChapter(sub) ? sub : null;
 }

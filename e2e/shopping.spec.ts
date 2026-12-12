@@ -117,7 +117,8 @@ test.describe("shopping list", () => {
     await page.getByRole("button", { name: "Add Cannonball Arm II to shopping list" }).click();
 
     // A Georama goal that asks for a number of one part (Sindain: 15 River Parts placed).
-    await go(page, "/chapters/2");
+    // (A search opens every line it finds.)
+    await go(page, "/chapters/2?q=river");
     await page.getByRole("button", { name: "Add 15× River to shopping list" }).click();
 
     const plan = builtinPlan("island-king/balanced");

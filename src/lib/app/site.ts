@@ -20,8 +20,8 @@ export const GAME_PATH = "/dc2";
 export const NOINDEX = [
   `${GAME_PATH}/settings`,
   `${GAME_PATH}/guides/view`,
-  // A preview of a new dashboard.
-  `${GAME_PATH}/next`,
+  // The dashboard's old "By guide" tab, which sends the browser on to the dashboard.
+  `${GAME_PATH}/by-guide`,
   // The guide editor's old addresses, which send the browser on to /tools/editor.
   `${GAME_PATH}/tools/planner/editor`,
   `${GAME_PATH}/guides/edit`,

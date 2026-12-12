@@ -1,108 +1,357 @@
-import { useRef, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  BookOpenIcon,
+  SearchIcon,
+  SlidersHorizontalIcon,
+} from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "cn";
+import { ChapterNotes } from "@/components/chapter/ChapterNotes";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { SearchIcon, SlidersHorizontalIcon } from "lucide-react";
+import { Gate } from "@/components/Gate";
 import { Button } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useViewToggles, ViewToggles } from "./ViewToggles";
-import type { StepFilters } from "@/components/guide/StepCard";
 import { useTranslations } from "@/i18n";
-import { chapterById } from "@/lib/gamedata/checklist/data";
-import { firstIncompleteChapter } from "@/lib/guide/view/dashboard";
-import { DashboardView } from "@/lib/state/profiles";
-import { stripBase, withBase } from "@/lib/app/base";
-import { navigate, usePageTitle, usePathname, useQueryText } from "@/lib/app/url";
+import { guidePath, stripBase, withBase } from "@/lib/app/base";
+import { num } from "@/lib/app/format";
 import { pageTitle } from "@/lib/app/page-title";
-import { Gate } from "@/components/Gate";
-import { dashboardPath, parseDashboardPath, type DashboardRoute } from "./route";
-import { ByGuideView } from "./ByGuideView";
-import { ChapterView, FilterBar } from "./ChapterView";
-import { OverviewView } from "./OverviewView";
+import {
+  navigate,
+  setQuery,
+  usePageTitle,
+  usePathname,
+  useQueryParam,
+  useQueryText,
+} from "@/lib/app/url";
+import { chapterById, chapterLabel, chapters } from "@/lib/gamedata/checklist/data";
+import type { Guide } from "@/lib/guide/types";
+import {
+  CATEGORY_ORDER,
+  chapterCategoryProgress,
+  chapterProgressOfGuides,
+  firstIncompleteChapter,
+  openMissable,
+  type ChapterCategory,
+} from "@/lib/guide/view/dashboard";
+import { guideProgress, isStepDone } from "@/lib/guide/view/progress";
+import type { StepFilters } from "@/lib/guide/view/shown";
+import { anytimeTimeline, chapterTimeline } from "@/lib/guide/view/timeline";
+import { derivedFor } from "@/lib/guide/view/use-derived";
+import { isStoryPlan, plansLoad } from "@/lib/plans/combine/load";
+import { setCurrentChapter } from "@/lib/state/store";
+import { FilterBar } from "./FilterBar";
+import { chapterPath, parseChapterPath } from "./route";
+import { ChapterEnd, Timeline } from "./Timeline";
 import { useActiveGuides } from "./useActiveGuides";
+import { useViewToggles, ViewToggles } from "./ViewToggles";
 
-const views = DashboardView.options;
+type Count = { done: number; total: number };
+const pct = (c: Count | undefined) => (c?.total ? Math.round((c.done / c.total) * 100) : 0);
+
+/**
+ * The chapters as a rail of thin bars, each filled as far as it is done (with a category chip, as
+ * far as that category is), numbered under it. The chapter shown is marked; the current one has
+ * a dot.
+ */
+function ChapterRail({
+  guides,
+  checks,
+  shownId,
+  currentId,
+  category,
+  onChapter,
+}: {
+  guides: Guide[];
+  checks: Record<string, true>;
+  shownId: string;
+  currentId: string;
+  category: ChapterCategory | null;
+  onChapter: (id: string) => void;
+}) {
+  const t = useTranslations();
+  return (
+    <ul
+      aria-label={t("next.chapters")}
+      className="grid gap-1"
+      style={{ gridTemplateColumns: `repeat(${chapters.length}, minmax(0, 1fr))` }}
+    >
+      {chapters.map((c) => {
+        const p = category
+          ? chapterCategoryProgress(guides, c.id, checks).find((x) => x.category === category)
+          : chapterProgressOfGuides(guides, c.id, checks);
+        const shown = c.id === shownId;
+        return (
+          <li key={c.id}>
+            <button
+              type="button"
+              aria-pressed={shown}
+              aria-label={`${chapterLabel(c)}: ${p ? t("step.progress", { done: p.done, total: p.total }) : "–"}`}
+              title={chapterLabel(c)}
+              onClick={() => onChapter(c.id)}
+              className={cn(
+                "group flex w-full flex-col items-stretch gap-1 rounded-md px-0.5 pt-1.5 pb-0.5",
+                !p?.total && "opacity-40",
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "bg-muted relative block overflow-hidden rounded-full border-2 transition-[height]",
+                  shown
+                    ? "border-border h-3"
+                    : "group-hover:border-border/60 h-2 border-transparent",
+                )}
+              >
+                <span
+                  className="bg-primary absolute inset-y-0 left-0"
+                  style={{ width: `${pct(p)}%` }}
+                />
+              </span>
+              <span
+                className={cn(
+                  "flex items-center justify-center gap-1 text-[11px] tabular-nums",
+                  shown ? "text-foreground font-bold" : "text-muted-foreground",
+                )}
+              >
+                {c.phase === "main" ? c.number : t("chapter.postgameShort")}
+                {c.id === currentId && (
+                  <span className="bg-secondary size-1.5 rounded-full" aria-hidden />
+                )}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The guides that are on, each with how far it is and its next step; one can be shown on its own. */
+function GuidesPanel({
+  guides,
+  checks,
+  only,
+  onOnly,
+}: {
+  guides: Guide[];
+  checks: Record<string, true>;
+  only: string;
+  onOnly: (id: string) => void;
+}) {
+  const t = useTranslations();
+  return (
+    <div role="group" aria-label={t("next.guides")} className="flex flex-col">
+      {guides.map((g) => {
+        const p = guideProgress(g, checks);
+        const next = g.steps.find((s) => !isStepDone(g, s, checks));
+        const on = only === g.id;
+        return (
+          <div key={g.id} className="flex items-start gap-0.5">
+            <button
+              type="button"
+              aria-pressed={on}
+              onClick={() => onOnly(on ? "" : g.id)}
+              className={cn(
+                "flex min-w-0 flex-1 flex-col gap-1 rounded-md px-2 py-1.5 text-left",
+                on ? "bg-accent/25" : "hover:bg-muted/50",
+              )}
+            >
+              <span className="flex items-baseline justify-between gap-2 text-sm">
+                <span className={cn("min-w-0 truncate", on && "font-semibold")}>{g.title}</span>
+                <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                  {t("step.progress", { done: p.done, total: p.total })}
+                </span>
+              </span>
+              <ProgressBar label={g.title} percent={pct(p)} className="h-1" />
+              <span className="text-muted-foreground truncate text-[11px]">
+                {next ? t("next.nextStep", { title: next.title }) : t("next.allDone")}
+              </span>
+            </button>
+            {/* The button shows the guide on its own here; this opens its page. */}
+            <a
+              href={withBase(guidePath(g.id))}
+              aria-label={t("next.openGuide", { title: g.title })}
+              title={t("next.openGuide", { title: g.title })}
+              className="text-muted-foreground hover:bg-muted/50 hover:text-foreground grid size-8 shrink-0 place-items-center rounded-md [&_svg]:size-4"
+            >
+              <BookOpenIcon aria-hidden />
+            </a>
+          </div>
+        );
+      })}
+      {only && (
+        <Button variant="link" size="sm" className="h-auto w-fit px-2" onClick={() => onOnly("")}>
+          {t("next.allGuides")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** A heading in the side panel. */
+const PanelHeading = ({ children }: { children: ReactNode }) => (
+  <h2 className="text-muted-foreground px-2 text-[11px] font-bold tracking-wider uppercase">
+    {children}
+  </h2>
+);
+
+/** What the weapon plans that are on cost by the end of the chapter shown, against what the story has paid. */
+function LoadPanel({ guides, chapterNumber }: { guides: Guide[]; chapterNumber: number }) {
+  const t = useTranslations();
+  const plans = useMemo(() => guides.filter(isStoryPlan), [guides]);
+  const row = useMemo(
+    () => plansLoad(plans, derivedFor).find((r) => r.chapter === chapterNumber),
+    [plans, chapterNumber],
+  );
+  if (!row) return null;
+  const share = (label: string, need: number, story: number) => {
+    const p = story ? Math.round((need / story) * 100) : 0;
+    return (
+      <div className="flex items-baseline justify-between gap-2">
+        <span>{label}</span>
+        <span className="flex items-baseline gap-2">
+          <span className="text-muted-foreground text-xs tabular-nums">
+            {t("next.loadShare", { need: num(need), story: num(story) })}
+          </span>
+          <span className={cn("font-semibold tabular-nums", p > 100 && "text-destructive")}>
+            {p}%
+          </span>
+        </span>
+      </div>
+    );
+  };
+  return (
+    <section className="flex flex-col gap-1 text-sm">
+      <PanelHeading>{t("next.load")}</PanelHeading>
+      <div className="flex flex-col gap-1 px-2">
+        <p className="text-muted-foreground text-xs">{t("next.loadBy", { n: chapterNumber })}</p>
+        {share(t("load.abs"), row.abs, row.storyAbs)}
+        {share(t("load.gilda"), row.gilda, row.storyGilda)}
+        <a className="text-xs font-semibold underline" href={withBase("/overview")}>
+          {t("next.everyChapter")} →
+        </a>
+      </div>
+    </section>
+  );
+}
 
 const isChapter = (id: string) => chapterById.has(id);
 
+/** `path` is the page's base-less path (the server render can't see the URL otherwise). */
 function DashboardInner({ path }: { path: string }) {
   const t = useTranslations();
   const { profile, checks, guides } = useActiveGuides();
-  // The view and the chapter are the path (`/overview`, `/chapters/3`), the search is `?q=`.
-  const pathname = stripBase(usePathname(withBase(path)));
-  const route = parseDashboardPath(pathname, isChapter);
+  const isMobile = useIsMobile();
   const [needle, setNeedle] = useQueryText("q");
   const [searchOpen, setSearchOpen] = useState(false);
-  const isMobile = useIsMobile();
-
-  // Switching back to the chapter tab returns to the chapter last looked at on this page.
-  const lastChapter = useRef(route.chapter);
-  if (route.chapter) lastChapter.current = route.chapter;
-  const go = (to: DashboardRoute) => {
-    const q = needle ? `?q=${encodeURIComponent(needle)}` : "";
-    navigate(withBase(dashboardPath(to)) + q);
-  };
-  const viewChapter = route.chapter;
-  const view = route.view;
-  // The view's own title and heading, as its page (/, /overview, /by-guide, /chapters/<n>) has them.
-  const shown = viewChapter ? chapterById.get(viewChapter) : undefined;
-  const heading =
-    view === "overview"
-      ? t("seo.title.overview")
-      : view === "byGuide"
-        ? t("dash.views.byGuide")
-        : shown
-          ? t("seo.title.chapter", { n: shown.number, name: shown.title })
-          : undefined;
-  usePageTitle(pageTitle(t, heading));
-
+  const { activeCount } = useViewToggles("timeline");
+  // The chapter is the path (`/chapters/3`; `/` follows the current one), the rest the query.
+  const asked = parseChapterPath(stripBase(usePathname(withBase(path))), isChapter);
+  const cat = useQueryParam("cat");
+  const only = useQueryParam("guide");
   const currentId = profile.dashboard.currentChapter ?? firstIncompleteChapter(guides, checks);
-  const chapterId = viewChapter ?? currentId;
-  const filters: StepFilters = {
-    hideDone: profile.view.hideDone,
-    hidePostgame: profile.view.hidePostgame,
-    hideMedalOnly: profile.view.hideMedalOnly,
-    showFacts: profile.view.showFacts,
-    needle: needle.trim().toLowerCase(),
-  };
+  const chapterId = asked ?? currentId;
+  const chapter = chapterById.get(chapterId)!;
+  const at = chapters.findIndex((c) => c.id === chapterId);
+  const prev = chapters[at - 1];
+  const next = chapters[at + 1];
+  // Another chapter keeps the search, the category and the guide shown.
+  const openChapter = (id: string | null) =>
+    navigate(withBase(chapterPath(id)) + window.location.search);
+  // The side panel: open beside the timeline, folded above it on a phone until opened.
+  const [guidesToggled, setGuidesOpen] = useState<boolean | null>(null);
+  const guidesOpen = guidesToggled ?? !isMobile;
+  const category = (CATEGORY_ORDER as string[]).includes(cat) ? (cat as ChapterCategory) : null;
+  const shownOnly = guides.some((g) => g.id === only) ? only : "";
 
-  const openChapter = (id: string) => go({ view: "chapter", chapter: id });
-  const openView = (v: DashboardView) =>
-    go({ view: v, chapter: v === "chapter" ? lastChapter.current : null });
-
-  const { activeCount: activeToggles } = useViewToggles();
-  const canSearch = view !== "overview";
+  const filters: StepFilters = useMemo(
+    () => ({
+      hideDone: profile.view.hideDone,
+      hidePostgame: false,
+      hideMedalOnly: profile.view.hideMedalOnly,
+      showFacts: false,
+      needle: needle.trim().toLowerCase(),
+      ...(category ? { category } : {}),
+    }),
+    [profile.view, needle, category],
+  );
+  const lines = useMemo(
+    () => chapterTimeline(guides, chapterId, checks, filters, shownOnly || undefined),
+    [guides, chapterId, checks, filters, shownOnly],
+  );
+  const anytime = useMemo(
+    () => anytimeTimeline(guides, checks, filters, shownOnly || undefined),
+    [guides, checks, filters, shownOnly],
+  );
+  const progress = chapterProgressOfGuides(guides, chapterId, checks);
+  const categories = chapterCategoryProgress(guides, chapterId, checks);
+  // How far the chapter is as shown: one guide's part, or one category's, when only that is shown.
+  const shownGuides = shownOnly ? guides.filter((g) => g.id === shownOnly) : guides;
+  const endProgress = (category
+    ? chapterCategoryProgress(shownGuides, chapterId, checks).find((c) => c.category === category)
+    : chapterProgressOfGuides(shownGuides, chapterId, checks)) ?? { done: 0, total: 0 };
+  const missable = shownOnly ? [] : openMissable(guides, checks, chapter.number);
+  // A chapter's page has its own title, as its static page does.
+  const heading = asked
+    ? t("seo.title.chapter", { n: chapter.number, name: chapter.title })
+    : undefined;
+  usePageTitle(pageTitle(t, heading));
+  const chip = (active: boolean) =>
+    cn(
+      "shrink-0 rounded-full border-2 px-3 py-1 text-xs font-semibold whitespace-nowrap tabular-nums",
+      active
+        ? "border-border bg-accent text-accent-foreground shadow-sticker-sm"
+        : "border-border/40 text-muted-foreground hover:border-border",
+    );
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* The page's heading for screen readers and search engines: the view the path names. */}
+    <div className="flex flex-col gap-4">
+      {/* The page's heading for screen readers and search engines. */}
       <h1 className="sr-only">{heading ?? t("seo.homeH1")}</h1>
-      <div className="flex items-center gap-1.5">
-        <div
-          role="tablist"
-          aria-label={t("dash.viewsLabel")}
-          className="bg-muted/60 flex min-w-0 flex-1 rounded-lg border-2 p-0.5 sm:flex-none"
-        >
-          {views.map((v) => (
-            <button
-              key={v}
-              role="tab"
-              aria-selected={view === v}
-              onClick={() => openView(v)}
-              className={`min-w-0 flex-1 truncate rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap sm:flex-none sm:text-sm ${view === v ? "bg-card shadow-sticker-sm border-2" : "text-muted-foreground border-2 border-transparent"}`}
-            >
-              {v === "chapter" ? (
-                <>
-                  <span className="sm:hidden">{t("dash.views.chapterShort")}</span>
-                  <span className="hidden sm:inline">{t("dash.views.chapter")}</span>
-                </>
-              ) : (
-                t(`dash.views.${v}` as const)
+
+      <header className="flex flex-col gap-2">
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("dash.prev")}
+            disabled={!prev}
+            onClick={() => prev && openChapter(prev.id)}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          <div className="min-w-0 flex-1">
+            <p className="text-muted-foreground truncate text-[11px] font-bold tracking-wider uppercase">
+              {chapter.phase === "main"
+                ? t("dash.chapterNumber", { n: chapter.number })
+                : t("postgame.badge")}
+              {chapterId === currentId && (
+                <span className="text-primary"> · {t("dash.current")}</span>
               )}
-            </button>
-          ))}
-        </div>
-        <div className="ml-auto flex shrink-0 gap-1.5">
-          {canSearch && (
+              <span className="font-normal tabular-nums">
+                {" · "}
+                {t("step.progress", { done: progress.done, total: progress.total })}
+              </span>
+            </p>
+            <h2 className="font-heading line-clamp-2 text-xl leading-tight font-extrabold tracking-tight md:truncate md:text-2xl">
+              {chapter.title}
+            </h2>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("dash.next")}
+            disabled={!next}
+            onClick={() => next && openChapter(next.id)}
+          >
+            <ChevronRightIcon />
+          </Button>
+          <div className="ml-1 flex shrink-0 gap-1.5">
             <Button
               variant="outline"
               size="icon"
@@ -112,63 +361,175 @@ function DashboardInner({ path }: { path: string }) {
             >
               <SearchIcon />
             </Button>
-          )}
-          <Sheet>
-            <SheetTrigger
-              render={<Button variant="outline" size="icon" className="relative" />}
-              aria-label={t("dash.viewMenu")}
-            >
-              <SlidersHorizontalIcon />
-              {activeToggles > 0 && (
-                <span
-                  aria-hidden
-                  className="bg-accent text-accent-foreground absolute -top-2 -right-2 grid size-5 place-items-center rounded-full border-2 text-[10px] font-bold tabular-nums"
-                >
-                  {activeToggles}
-                </span>
-              )}
-            </SheetTrigger>
-            <SheetContent
-              side={isMobile ? "bottom" : "right"}
-              className="gap-2 pb-[env(safe-area-inset-bottom)]"
-            >
-              <SheetHeader>
-                <SheetTitle>{t("dash.viewMenu")}</SheetTitle>
-              </SheetHeader>
-              <ViewToggles className="px-4 pb-4" />
-            </SheetContent>
-          </Sheet>
+            <Sheet>
+              <SheetTrigger
+                render={<Button variant="outline" size="icon" className="relative" />}
+                aria-label={t("dash.viewMenu")}
+              >
+                <SlidersHorizontalIcon />
+                {activeCount > 0 && (
+                  <span
+                    aria-hidden
+                    className="bg-accent text-accent-foreground absolute -top-2 -right-2 grid size-5 place-items-center rounded-full border-2 text-[10px] font-bold tabular-nums"
+                  >
+                    {activeCount}
+                  </span>
+                )}
+              </SheetTrigger>
+              <SheetContent
+                side={isMobile ? "bottom" : "right"}
+                className="gap-2 pb-[env(safe-area-inset-bottom)]"
+              >
+                <SheetHeader>
+                  <SheetTitle>{t("dash.viewMenu")}</SheetTitle>
+                </SheetHeader>
+                <ViewToggles set="timeline" className="px-4 pb-4" />
+                <div className="flex flex-col gap-2 px-4 pb-4">
+                  {chapterId !== currentId && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentChapter(chapterId)}
+                    >
+                      {t("dash.setCurrent")}
+                    </Button>
+                  )}
+                  {profile.dashboard.currentChapter !== null && (
+                    <Button variant="outline" size="sm" onClick={() => setCurrentChapter(null)}>
+                      {t("dash.followProgress")}
+                    </Button>
+                  )}
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
-      </div>
-      {canSearch && (searchOpen || needle !== "") && (
-        <FilterBar needle={needle} onNeedle={setNeedle} />
-      )}
+        <ChapterRail
+          guides={guides}
+          checks={checks}
+          shownId={chapterId}
+          currentId={currentId}
+          category={category}
+          onChapter={openChapter}
+        />
+        {(searchOpen || needle !== "") && <FilterBar needle={needle} onNeedle={setNeedle} />}
+        {categories.length > 1 && (
+          <div
+            role="group"
+            aria-label={t("dash.categoryFilter")}
+            className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pt-0.5 pb-1.5 [scrollbar-width:none]"
+          >
+            <button
+              type="button"
+              aria-pressed={category === null}
+              onClick={() => setQuery({ cat: null }, { replace: true })}
+              className={chip(category === null)}
+            >
+              {t("dash.allCategories")}
+            </button>
+            {categories.map((c) => (
+              <button
+                key={c.category}
+                type="button"
+                aria-pressed={category === c.category}
+                onClick={() =>
+                  setQuery({ cat: category === c.category ? null : c.category }, { replace: true })
+                }
+                className={chip(category === c.category)}
+              >
+                {t(`dash.cat.${c.category}` as const)} {c.done}/{c.total}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
 
-      {view === "chapter" && (
-        <ChapterView
-          guides={guides}
-          profile={profile}
-          checks={checks}
-          chapterId={chapterId}
-          currentId={currentId}
-          onChapter={openChapter}
-          filters={filters}
-        />
+      {guides.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{t("dash.noActive")}</p>
+      ) : (
+        <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_17rem]">
+          <aside className="flex flex-col gap-4 md:order-2 md:sticky md:top-4 md:border-l-2 md:pl-3">
+            <Collapsible
+              open={guidesOpen}
+              onOpenChange={setGuidesOpen}
+              className="flex flex-col gap-1"
+            >
+              {/* On a small screen a button that opens the panel, saying which guide is shown;
+                beside the timeline only its heading. */}
+              <CollapsibleTrigger className="hover:bg-muted/50 flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-left md:pointer-events-none md:border-0 md:p-0">
+                <PanelHeading>
+                  {t("next.guides")} · {guides.length}
+                </PanelHeading>
+                <span className="ml-auto min-w-0 truncate text-xs md:hidden">
+                  {guides.find((g) => g.id === shownOnly)?.title ?? t("next.everyGuide")}
+                </span>
+                <ChevronDownIcon
+                  aria-hidden
+                  className={cn(
+                    "size-4 shrink-0 transition-transform md:hidden",
+                    guidesOpen && "rotate-180",
+                  )}
+                />
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <GuidesPanel
+                  guides={guides}
+                  checks={checks}
+                  only={shownOnly}
+                  onOnly={(id) => setQuery({ guide: id || null }, { replace: true })}
+                />
+              </CollapsibleContent>
+            </Collapsible>
+            {guidesOpen && <LoadPanel guides={guides} chapterNumber={chapter.number} />}
+          </aside>
+          <div className="flex min-w-0 flex-col gap-3 md:order-1">
+            <ChapterNotes chapterId={chapterId} />
+            {lines.length === 0 && missable.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{t("dash.nothingHere")}</p>
+            ) : (
+              <Timeline
+                key={`${chapterId}:${shownOnly}`}
+                lines={lines}
+                anytime={anytime}
+                missable={missable}
+                filters={filters}
+                after={
+                  <ChapterEnd
+                    title={
+                      chapter.phase === "main"
+                        ? t("next.endOf", { n: chapter.number })
+                        : t("next.endOfPostgame")
+                    }
+                    doneTitle={
+                      chapter.phase === "main"
+                        ? t("next.chapterDone", { n: chapter.number })
+                        : t("next.postgameDone")
+                    }
+                    progress={endProgress}
+                    next={next && chapterLabel(next)}
+                    onNext={() => {
+                      if (!next) return;
+                      // A chapter set as the current one moves on with the player.
+                      if (profile.dashboard.currentChapter === chapterId)
+                        setCurrentChapter(next.id);
+                      openChapter(next.id);
+                      window.scrollTo({ top: 0 });
+                    }}
+                  />
+                }
+              />
+            )}
+          </div>
+        </div>
       )}
-      {view === "overview" && (
-        <OverviewView
-          guides={guides}
-          checks={checks}
-          currentId={currentId}
-          onChapter={openChapter}
-        />
-      )}
-      {view === "byGuide" && <ByGuideView guides={guides} checks={checks} filters={filters} />}
     </div>
   );
 }
 
-/** `path` is the page's base-less path (the server render can't see the URL otherwise). */
+/**
+ * The dashboard: the chapters on a rail, the chapter shown as one timeline of the switched-on
+ * guides' steps in the story's order, and the guides and the plans' cost beside it.
+ */
 export function Dashboard({ path }: { path: string }) {
   const t = useTranslations();
   return (

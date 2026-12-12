@@ -15,9 +15,10 @@ const seed = (page: Page, value: string) =>
     [KEY, value],
   );
 
+// (The dashboard's first unfinished line starts open: the first floor, with its medals.)
 const tickSomething = (page: Page) =>
   page
-    .getByRole("checkbox", { name: /Brave Little Linda/ })
+    .getByRole("checkbox", { name: /^Time:/ })
     .first()
     .click();
 
@@ -65,7 +66,7 @@ test.describe("stored data problems", () => {
   test("what another tab saved is taken over, not written back", async ({ page }) => {
     await go(page, "/");
     await tickSomething(page);
-    const box = page.getByRole("checkbox", { name: /Brave Little Linda/ }).first();
+    const box = page.getByRole("checkbox", { name: /^Time:/ }).first();
     await expect(box).toBeChecked();
     // The other tab's state: without the tick, and in a text of its own (indented).
     const state = await readState(page);

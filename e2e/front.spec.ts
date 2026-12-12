@@ -6,7 +6,7 @@ import { SITE_ORIGIN } from "../src/lib/app/site";
 test("the site's root leads to the game's dashboard", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(new RegExp(`${basePath}/$`));
-  await expect(page.getByRole("tablist", { name: "Dashboard view" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Chapters" })).toBeVisible();
 });
 
 test("the app's logo and the moving page are at the site's root", async ({ page }) => {

@@ -122,7 +122,9 @@ function Row({
                 open && !muted && "font-semibold",
               )}
             >
-              <TraceTitle className="max-w-full shrink-0 text-sm sm:max-w-[75%]">
+              <TraceTitle
+                className={cn("max-w-full shrink-0 text-sm", description && "sm:max-w-[75%]")}
+              >
                 {title}
               </TraceTitle>
               {description && (
@@ -341,7 +343,7 @@ export function Timeline({
                   {anytime.length}
                 </span>
               }
-              open={isOpen("anytime", false)}
+              open={isOpen("anytime", showAll)}
               onOpenChange={toggle("anytime")}
             >
               <ol className="relative flex flex-col gap-1 pl-2">{anytime.map(lineRow)}</ol>

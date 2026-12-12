@@ -111,10 +111,8 @@ test.describe("guides, planner and editor", () => {
     // Switch it on and tick its text item from the dashboard.
     await go(page, "/guides");
     await page.getByRole("switch", { name: "Show on dashboard: My e2e guide" }).click();
-    await go(page, "/");
-    await page.getByRole("tab", { name: "By guide" }).click();
-    // Only the first guide starts open.
-    await page.getByRole("button", { name: "Show guide" }).click();
+    // A step without a chapter is under "Anytime"; a search opens every line it finds.
+    await go(page, "/?q=clock");
     await page.getByRole("checkbox", { name: "Clock", exact: true }).click();
     expect(
       Object.keys((await activeProfile(page)).checks).some((k) =>
@@ -148,10 +146,18 @@ test.describe("guides, planner and editor", () => {
     await go(page, "/guides");
     await page.getByRole("switch", { name: "Show on dashboard: With sub-steps" }).click();
     await go(page, "/");
-    await page.getByRole("tab", { name: "By guide" }).click();
-    await page.getByRole("button", { name: "Show guide" }).click();
+    await page
+      .locator("[data-slot=trace-collapsible-trigger]")
+      .filter({ hasText: "Anytime" })
+      .click();
+    await page
+      .locator("[data-slot=trace-collapsible-trigger]")
+      .filter({ hasText: "With sub-steps" })
+      .click();
     const heading = (done: number) =>
-      page.getByRole("heading", { name: new RegExp(`With sub-steps ${done} / 2`) });
+      page
+        .getByRole("group", { name: "Guides you follow" })
+        .getByRole("button", { name: new RegExp(`With sub-steps ${done} / 2`) });
     await expect(heading(0)).toBeVisible();
     await page.getByRole("checkbox", { name: "Talk to Cedric" }).click();
     await page.getByRole("checkbox", { name: "Buy bread" }).click();
@@ -631,10 +637,8 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(mine.getByRole("button", { name: /^Move/ })).toHaveCount(0);
 
     // The dashboard lists the switched-on guides in that order.
-    await go(page, "/overview");
-    const onDashboard = page
-      .getByRole("region", { name: "Switched-on guides" })
-      .locator("li > div:first-child > a");
+    await go(page, "/");
+    const onDashboard = page.getByRole("group", { name: "Guides you follow" }).getByRole("button");
     await expect(onDashboard).toHaveText([
       new RegExp(flamingo.title),
       /Main walkthrough/,
