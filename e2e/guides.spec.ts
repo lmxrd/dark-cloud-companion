@@ -576,10 +576,14 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(
       page.getByRole("list", { name: kills }).getByText(enemies[0], { exact: true }),
     ).toBeVisible();
-    // Started, it is a guide of the user's own, on the dashboard, that resumes at its next stage.
+    // Started, it is a guide of the user's own, followed, that continues at its next stage on the
+    // Tracking page, with only it shown.
     await page.getByRole("button", { name: "Start this plan" }).click();
     await expect(page.getByText(/^0 \/ \d+ stages$/)).toBeVisible();
-    await page.getByRole("button", { name: /Continue at stage 1/ }).click();
+    await expect(page.getByRole("link", { name: /Continue at stage 1/ })).toHaveAttribute(
+      "href",
+      /\/chapters\/\w+\?guide=g-/,
+    );
     await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
     await go(page, "/guides");
     const mine = page.getByRole("region", { name: "My guides" });
@@ -831,4 +835,16 @@ test.describe("several weapon plans together", () => {
     await expect(page.getByLabel("Grinding I accept per chapter")).toHaveValue("100");
     await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
   });
+});
+
+test("a guide opened by its id is named in the tab and the breadcrumb", async ({ page }) => {
+  await go(page, "/guides/view?id=main");
+  await expect(page).toHaveTitle(/^Main walkthrough · /);
+  await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(
+    "Main walkthrough",
+  );
+  await expect(page.getByRole("link", { name: /^Continue at Ch\. 1/ })).toHaveAttribute(
+    "href",
+    /\/chapters\/1\?guide=main$/,
+  );
 });

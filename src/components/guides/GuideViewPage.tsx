@@ -7,6 +7,9 @@ import { guidePath, hasGuidePage, withBase } from "@/lib/app/base";
 import { Gate } from "@/components/Gate";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { queryParam, useQueryChoice, useQueryText } from "@/lib/app/url";
+import { pageTitle } from "@/lib/app/page-title";
+import { $pageName } from "@/lib/app/page-name";
+import { chapterPath } from "@/components/tracking/route";
 import {
   PLAN_VIEWS,
   PlanDetailedMap,
@@ -19,7 +22,7 @@ import { problems } from "@/lib/guide/derive";
 import { downloadGuides, fileSafe } from "@/components/ContentTransfer";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { PlanSummary } from "@/components/guide/PlanSummary";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   DropdownMenu,
@@ -155,6 +158,13 @@ export function GuideViewPage({
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const guide = id ? findGuide(id, profile.guides) : undefined;
   const groups = useMemo(() => (guide ? [...groupByChapter(guide.steps)] : []), [guide]);
+  // Opened by its id the page was rendered as "Guide": the tab and the breadcrumb take its name.
+  const named = !pageId && guide ? guide.title : undefined;
+  useEffect(() => {
+    if (!named) return;
+    $pageName.set(named);
+    document.title = pageTitle(t, named);
+  }, [named, t]);
   if (moving) return null;
   if (!guide) return <p className="text-sm">{t("guides.notFound")}</p>;
 
@@ -325,12 +335,23 @@ export function GuideViewPage({
         </div>
       )}
 
-      {resumeLabel && (
-        <Button className="w-fit max-w-full" onClick={resume}>
-          <PlayIcon />
-          <span className="truncate">{resumeLabel}</span>
-        </Button>
-      )}
+      {/* A guide that is followed continues on the Tracking page, at its next step's chapter with
+          only it shown, as from the home page; one that is not, or a step with no chapter, here. */}
+      {resumeLabel &&
+        (active && next?.chapterId && chapterById.has(next.chapterId) ? (
+          <a
+            className={cn(buttonVariants(), "w-fit max-w-full")}
+            href={withBase(`${chapterPath(next.chapterId)}?guide=${encodeURIComponent(guide.id)}`)}
+          >
+            <PlayIcon />
+            <span className="truncate">{resumeLabel}</span>
+          </a>
+        ) : (
+          <Button className="w-fit max-w-full" onClick={resume}>
+            <PlayIcon />
+            <span className="truncate">{resumeLabel}</span>
+          </Button>
+        ))}
 
       {derived.errors.length > 0 && (
         <ul className="text-destructive list-disc pl-5 text-sm">
