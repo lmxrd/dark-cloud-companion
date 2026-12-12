@@ -62,9 +62,14 @@ const more = "font-semibold underline";
       <Shot light={dashboardLight} dark={dashboardDark} caption={t("help.track.shot")} />
       <p>{t("help.track.viewsIntro")}</p>
       <ul class={bullets}>
-        <li><strong>{t("dash.views.chapter")}</strong>: {t("help.track.view.chapter")}</li>
-        <li><strong>{t("dash.views.overview")}</strong>: {t("help.track.view.overview")}</li>
-        <li><strong>{t("dash.views.byGuide")}</strong>: {t("help.track.view.byGuide")}</li>
+        <li><strong>{t("help.track.part.chapterLabel")}</strong>: {t("help.track.part.chapter")}</li>
+        <li><strong>{t("help.track.part.filtersLabel")}</strong>: {t("help.track.part.filters")}</li>
+        <li><strong>{t("help.track.part.guidesLabel")}</strong>: {t("help.track.part.guides")}</li>
+        <li>
+          <a href={withBase("/overview")} class="font-semibold underline"
+            >{t("help.track.part.overviewLabel")}</a
+          >: {t("help.track.part.overview")}
+        </li>
       </ul>
       <p>{t("help.track.p2")}</p>
       <p><a href={withBase("/")} class={more}>{t("help.track.link")} →</a></p>

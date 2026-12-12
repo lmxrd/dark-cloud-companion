@@ -20,9 +20,20 @@ interface Shot {
   from: (page: Page) => ReturnType<Page["locator"]>;
   /** Room to leave around that part (CSS pixels), where it has no padding of its own. */
   margin?: number;
+  /** What to do before going to the page. */
+  setup?: (page: Page) => Promise<void>;
 }
 const shots: Shot[] = [
-  { name: "dashboard", path: () => "/", from: (page) => page.locator("main") },
+  {
+    name: "dashboard",
+    // Chapter 2 with a weapon plan on: its steps among the story's moments, its cost beside them.
+    path: () => "/chapters/2",
+    from: (page) => page.locator("main"),
+    setup: async (page) => {
+      await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
+      await page.getByRole("button", { name: "Start this plan" }).click();
+    },
+  },
   {
     name: "builds",
     path: () => "/guides",
@@ -40,6 +51,7 @@ for (const theme of ["light", "dark"] as const)
   for (const shot of shots)
     test(`${shot.name}, ${theme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme });
+      await shot.setup?.(page);
       await go(page, shot.path());
       const part = shot.from(page);
       // To the top of the view, clear of the bars that stay in place while scrolling.

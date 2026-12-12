@@ -25,8 +25,6 @@ export const en = {
     "Free companion for Dark Cloud 2 (Dark Chronicle): chapter checklists, a weapon build-up planner and a database of every weapon, item and enemy. Works offline.",
   "seo.overview":
     "Your Dark Cloud 2 (Dark Chronicle) playthrough at a glance: progress through every chapter, and what your weapon plans ask for against what the story pays.",
-  "seo.byGuide":
-    "Your Dark Cloud 2 (Dark Chronicle) guides one at a time, step by step: the main walkthrough and the weapon plans you follow.",
   "seo.chapter":
     "Chapter {n} of Dark Cloud 2 (Dark Chronicle), {name}, as a checklist: collectables, medals, floors and what can be missed.",
   "seo.guides":
@@ -804,34 +802,19 @@ export const en = {
   "transfer.failed": "Import failed: {error}",
   "transfer.hint":
     "Exports contain only content you created, never your progress. Imported items are added to the active profile.",
-  "dash.views.chapter": "Current chapter",
-  "dash.views.chapterShort": "Chapter",
-  "dash.views.overview": "Overview",
-  "dash.views.byGuide": "By guide",
   "dash.chapter": "Chapter",
   "dash.prev": "Previous chapter",
   "dash.next": "Next chapter",
   "dash.setCurrent": "Set as current chapter",
-  "dash.isCurrent": "Current chapter",
   "dash.followProgress": "Follow my progress",
-  "dash.chapterDone": "Everything in this chapter is done.",
   "dash.goNext": "Continue with {title}",
   "dash.anytime": "Anytime",
-  "dash.nextSteps": "Next open steps",
-  "dash.moreSteps": "Show {n} more",
   "dash.noActive": "No guides are switched on. Pick some under Guides.",
-  "dash.allDone": "All steps done.",
   "dash.nothingHere": "None of your switched-on guides has steps in this chapter.",
-  "dash.chapterFilter": "Chapter",
-  "dash.allChapters": "All chapters",
   "dash.viewMenu": "View",
-  "dash.viewsLabel": "Dashboard view",
   "dash.search": "Search",
-  "dash.showGuide": "Show guide",
-  "dash.hideGuide": "Hide guide",
   "dash.moreActions": "More actions",
   "dash.openChapter": "Open chapter",
-  "dash.overviewChapters": "Chapters",
   "dash.chapterNumber": "Chapter {n}",
   "dash.current": "Current",
   "dash.categoryFilter": "Show",
@@ -854,15 +837,11 @@ export const en = {
   "dash.catAbbr.medal": "Med",
   "dash.chapterAbbr": "Ch.",
   "dash.matrixTitle": "Collectables by chapter",
-  "dash.overviewGuides": "Switched-on guides",
   "dash.missableCount": "{n} missable items still open",
-  "dash.show": "Show",
-  "dash.hide": "Hide",
   "next.chapters": "Chapters",
   "next.timeline": "This chapter, in the story's order",
   "next.done": "{n} done",
   "next.guides": "Guides you follow",
-  "next.onlyGuide": "Showing only this guide",
   "next.allGuides": "Show every guide",
   "next.openGuide": "Open {title}",
   "overview.back": "Back to the dashboard",
@@ -1037,16 +1016,22 @@ export const en = {
   "help.track.title": "Track a playthrough",
   "help.track.p1":
     "The dashboard follows your playthrough chapter by chapter. Each chapter lists what there is to collect and do in it (scoops, photo ideas, inventions, power-ups, Georama, medals), and you tick things off as you get them. Things you can miss are marked Missable.",
-  "help.track.viewsIntro": "It has three views:",
-  "help.track.view.chapter":
-    "the chapter you are in. It moves on as you tick things off. Use Set as current chapter on another chapter to stay there, and Follow my progress to go back.",
-  "help.track.view.overview":
-    "every chapter, and how far along each one is. With weapon plans on, it also shows what they cost together against what the story pays.",
-  "help.track.view.byGuide": "one guide at a time, step by step.",
+  "help.track.viewsIntro": "On the dashboard:",
+  "help.track.part.chapterLabel": "The chapter",
+  "help.track.part.chapter":
+    "one line for each moment of the story, in order: the dungeon floors, what comes between them, and the steps of your weapon plans where they fit. The first thing left to do starts open, any line opens with a tap, and finished lines fold together. The arrows and the chapter bars go to another chapter; the dashboard follows the chapter you are in. Set as current chapter, in the View menu, stays on one, and Follow my progress goes back.",
+  "help.track.part.filtersLabel": "Finding things",
+  "help.track.part.filters":
+    "the chips show one kind of thing (scoops, medals and so on), the search finds things by name, and the View menu hides what is done.",
+  "help.track.part.guidesLabel": "Your guides",
+  "help.track.part.guides":
+    "beside the chapter (on a phone, above it, folded): how far each guide is and its next step. Tap one to see only its steps; the book opens its page. With weapon plans on, it also shows what they cost by the end of the chapter against what the story pays.",
+  "help.track.part.overviewLabel": "Progress overview",
+  "help.track.part.overview":
+    "every chapter at a glance: what is left of each kind of thing, and what your weapon plans cost in each chapter.",
   "help.track.p2":
     "The dashboard shows the guides that are switched on. The main walkthrough is on from the start; switch others on or off on the Guides page, and move them up or down there to change their order on the dashboard.",
-  "help.track.shot":
-    "The dashboard's current chapter, with its checklist and the sections of the chapter.",
+  "help.track.shot": "The dashboard: the chapter's moments in order, with your guides beside it.",
   "help.track.link": "Open the dashboard",
   "help.plans.title": "Follow a weapon plan",
   "help.plans.p1":
