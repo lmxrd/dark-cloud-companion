@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useWide } from "@/hooks/use-wide";
 import { useTranslations } from "@/i18n";
 import { guidePath, stripBase, withBase } from "@/lib/app/base";
 import { pageTitle } from "@/lib/app/page-title";
@@ -243,9 +244,12 @@ function TrackingInner({ path }: { path: string }) {
   // Another chapter keeps the search, the category and the guide shown.
   const openChapter = (id: string | null) =>
     navigate(withBase(chapterPath(id)) + window.location.search);
-  // The side panel: open beside the timeline, folded above it on a phone until opened.
-  const [guidesToggled, setGuidesOpen] = useState<boolean | null>(null);
-  const guidesOpen = guidesToggled ?? !isMobile;
+  // The side panel: beside the timeline when the page has room for both (48rem, as `@3xl`),
+  // otherwise folded above it until opened.
+  const body = useRef<HTMLDivElement>(null);
+  const wide = useWide(body, 768);
+  const [guidesToggled, setGuidesOpen] = useState(false);
+  const guidesOpen = wide || guidesToggled;
   const category = (CATEGORY_ORDER as string[]).includes(cat) ? (cat as ChapterCategory) : null;
   const shownOnly = guides.some((g) => g.id === only) ? only : "";
 
@@ -428,80 +432,82 @@ function TrackingInner({ path }: { path: string }) {
       {guides.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t("dash.noActive")}</p>
       ) : (
-        <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_17rem]">
-          <aside className="flex flex-col gap-4 md:order-2 md:sticky md:top-4 md:border-l-2 md:pl-3">
-            <Collapsible
-              open={guidesOpen}
-              onOpenChange={setGuidesOpen}
-              className="flex flex-col gap-1"
-            >
-              {/* On a small screen a button that opens the panel, saying which guide is shown;
+        <div ref={body} className="@container">
+          <div className="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1fr)_17rem]">
+            <aside className="flex flex-col gap-4 @3xl:sticky @3xl:top-4 @3xl:order-2 @3xl:border-l-2 @3xl:pl-3">
+              <Collapsible
+                open={guidesOpen}
+                onOpenChange={setGuidesOpen}
+                className="flex flex-col gap-1"
+              >
+                {/* On a small screen a button that opens the panel, saying which guide is shown;
                 beside the timeline only its heading. */}
-              <CollapsibleTrigger className="hover:bg-muted/50 flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-left md:pointer-events-none md:border-0 md:p-0">
-                <PanelHeading>
-                  {t("next.guides")} · {guides.length}
-                </PanelHeading>
-                <span className="ml-auto min-w-0 truncate text-xs md:hidden">
-                  {guides.find((g) => g.id === shownOnly)?.title ?? t("next.everyGuide")}
-                </span>
-                <ChevronDownIcon
-                  aria-hidden
-                  className={cn(
-                    "size-4 shrink-0 transition-transform md:hidden",
-                    guidesOpen && "rotate-180",
-                  )}
-                />
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <GuidesPanel
-                  guides={guides}
-                  colors={colors}
-                  checks={checks}
-                  only={shownOnly}
-                  onOnly={(id) => setQuery({ guide: id || null }, { replace: true })}
-                />
-              </CollapsibleContent>
-            </Collapsible>
-            {guidesOpen && <LoadPanel guides={guides} chapterNumber={chapter.number} />}
-          </aside>
-          <div className="flex min-w-0 flex-col gap-3 md:order-1">
-            <ChapterNotes chapterId={chapterId} />
-            {lines.length === 0 && missable.length === 0 ? (
-              <p className="text-muted-foreground text-sm">{t("dash.nothingHere")}</p>
-            ) : (
-              <Timeline
-                key={`${chapterId}:${shownOnly}`}
-                lines={lines}
-                anytime={anytime}
-                missable={missable}
-                filters={filters}
-                colors={colors}
-                after={
-                  <ChapterEnd
-                    title={
-                      chapter.phase === "main"
-                        ? t("next.endOf", { n: chapter.number })
-                        : t("next.endOfPostgame")
-                    }
-                    doneTitle={
-                      chapter.phase === "main"
-                        ? t("next.chapterDone", { n: chapter.number })
-                        : t("next.postgameDone")
-                    }
-                    progress={endProgress}
-                    next={next && chapterLabel(next)}
-                    onNext={() => {
-                      if (!next) return;
-                      // A chapter set as the current one moves on with the player.
-                      if (profile.dashboard.currentChapter === chapterId)
-                        setCurrentChapter(next.id);
-                      openChapter(next.id);
-                      window.scrollTo({ top: 0 });
-                    }}
+                <CollapsibleTrigger className="hover:bg-muted/50 flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-left @3xl:pointer-events-none @3xl:border-0 @3xl:p-0">
+                  <PanelHeading>
+                    {t("next.guides")} · {guides.length}
+                  </PanelHeading>
+                  <span className="ml-auto min-w-0 truncate text-xs @3xl:hidden">
+                    {guides.find((g) => g.id === shownOnly)?.title ?? t("next.everyGuide")}
+                  </span>
+                  <ChevronDownIcon
+                    aria-hidden
+                    className={cn(
+                      "size-4 shrink-0 transition-transform @3xl:hidden",
+                      guidesOpen && "rotate-180",
+                    )}
                   />
-                }
-              />
-            )}
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <GuidesPanel
+                    guides={guides}
+                    colors={colors}
+                    checks={checks}
+                    only={shownOnly}
+                    onOnly={(id) => setQuery({ guide: id || null }, { replace: true })}
+                  />
+                </CollapsibleContent>
+              </Collapsible>
+              {guidesOpen && <LoadPanel guides={guides} chapterNumber={chapter.number} />}
+            </aside>
+            <div className="flex min-w-0 flex-col gap-3 @3xl:order-1">
+              <ChapterNotes chapterId={chapterId} />
+              {lines.length === 0 && missable.length === 0 ? (
+                <p className="text-muted-foreground text-sm">{t("dash.nothingHere")}</p>
+              ) : (
+                <Timeline
+                  key={`${chapterId}:${shownOnly}`}
+                  lines={lines}
+                  anytime={anytime}
+                  missable={missable}
+                  filters={filters}
+                  colors={colors}
+                  after={
+                    <ChapterEnd
+                      title={
+                        chapter.phase === "main"
+                          ? t("next.endOf", { n: chapter.number })
+                          : t("next.endOfPostgame")
+                      }
+                      doneTitle={
+                        chapter.phase === "main"
+                          ? t("next.chapterDone", { n: chapter.number })
+                          : t("next.postgameDone")
+                      }
+                      progress={endProgress}
+                      next={next && chapterLabel(next)}
+                      onNext={() => {
+                        if (!next) return;
+                        // A chapter set as the current one moves on with the player.
+                        if (profile.dashboard.currentChapter === chapterId)
+                          setCurrentChapter(next.id);
+                        openChapter(next.id);
+                        window.scrollTo({ top: 0 });
+                      }}
+                    />
+                  }
+                />
+              )}
+            </div>
           </div>
         </div>
       )}
