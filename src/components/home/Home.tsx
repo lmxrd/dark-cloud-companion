@@ -50,6 +50,35 @@ function guideOnTracking(g: Guide, step: Guide["steps"][number] | undefined, cur
   return `${chapterPath(at)}?guide=${encodeURIComponent(g.id)}`;
 }
 
+/** A row of the two lists: its title and count, then its next step beside a short bar. */
+function CompactRow({
+  title,
+  label = title,
+  progress,
+  next,
+}: {
+  title: string;
+  label?: string;
+  progress: { done: number; total: number };
+  next?: string;
+}) {
+  const t = useTranslations();
+  return (
+    <>
+      <span className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="min-w-0 truncate font-semibold">{title}</span>
+        <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+          {t("step.progress", { done: progress.done, total: progress.total })}
+        </span>
+      </span>
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-muted-foreground min-w-0 truncate text-xs">{next}</span>
+        <ProgressBar label={label} percent={pct(progress)} className="h-1 w-16 shrink-0" />
+      </span>
+    </>
+  );
+}
+
 /** A heading of the page's sections. */
 const Heading = ({ id, children }: { id: string; children: ReactNode }) => (
   <h2 id={id} className="font-heading text-base font-extrabold tracking-tight">
@@ -107,152 +136,155 @@ function HomeInner() {
       {/* The page's heading for screen readers and search engines. */}
       <h1 className="sr-only">{t("seo.homeH1")}</h1>
 
-      <div className="grid items-start gap-6 md:grid-cols-2">
-        <div className="flex flex-col gap-6">
-          {/* Where the playthrough is, the way back into it, and the chapter at a glance. */}
-          <section
-            aria-labelledby="home-now"
-            className="bg-card shadow-sticker flex flex-col gap-3 rounded-lg border-2 p-4"
-          >
-            <div className="flex flex-col gap-1">
-              <div className="flex items-baseline justify-between gap-2">
-                <h2 id="home-now" className="font-heading text-lg font-extrabold tracking-tight">
-                  <span className="sr-only">{t("home.youAreIn")} </span>
-                  {chapterLabel(chapter)}
-                </h2>
-                <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-                  {t("home.chapterProgress", { done: progress.done, total: progress.total })}
-                </span>
-              </div>
-              <ProgressBar label={chapterLabel(chapter)} percent={pct(progress)} className="h-2" />
+      {/* A new playthrough's first steps, each ticked once done; it can be hidden. */}
+      {!hideSetup && setupFolded && (
+        <section
+          aria-labelledby="home-setup"
+          className="bg-card flex items-center gap-3 rounded-lg border-2 p-3 text-sm"
+        >
+          <span className="bg-primary text-primary-foreground grid size-7 shrink-0 place-items-center rounded-full border-2">
+            <CheckIcon className="size-4" aria-hidden />
+          </span>
+          <h2 id="home-setup" className="min-w-0 flex-1 font-semibold">
+            {t("home.setup.allDone")}
+          </h2>
+          <Button variant="ghost" size="xs" onClick={() => setSetupOpen(true)}>
+            {t("home.setup.open")}
+          </Button>
+          <Button variant="ghost" size="xs" onClick={() => setHideSetup(true)}>
+            {t("home.setup.hide")}
+          </Button>
+        </section>
+      )}
+      {!hideSetup && !setupFolded && (
+        <section aria-labelledby="home-setup" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Heading id="home-setup">{t("home.setup")}</Heading>
+            <span className="flex items-center gap-2">
+              <span className="text-muted-foreground text-xs tabular-nums">
+                {t("step.progress", { done: setupDone, total: setup.length })}
+              </span>
+              <Button variant="ghost" size="xs" onClick={() => setHideSetup(true)}>
+                {t("home.setup.hide")}
+              </Button>
+            </span>
+          </div>
+          <ol className="bg-card grid rounded-lg border-2 md:grid-cols-2">
+            {setup.map((s, i) => (
+              <li
+                key={s.key}
+                className="border-b last:border-b-0 md:odd:border-r md:[&:nth-last-child(2):nth-child(odd)]:border-b-0"
+              >
+                <a href={withBase(s.href)} className="hover:bg-muted/40 flex items-start gap-3 p-3">
+                  <span
+                    className={cn(
+                      "grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold",
+                      s.done
+                        ? "bg-primary text-primary-foreground border-border"
+                        : "border-border/50",
+                    )}
+                  >
+                    {s.done ? <CheckIcon className="size-4" aria-hidden /> : i + 1}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span
+                      className={cn(
+                        "text-sm font-semibold",
+                        s.done && "text-muted-foreground line-through",
+                      )}
+                    >
+                      {t(`home.setup.${s.key}` as const)}
+                    </span>
+                    <span className="text-muted-foreground text-xs">
+                      {t(`home.setup.${s.key}.desc` as const)}
+                    </span>
+                  </span>
+                  <s.icon className="text-muted-foreground mt-1 size-4 shrink-0" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <div className="grid gap-6 md:grid-cols-2">
+        {/* Where the playthrough is: the chapter as rows, and the way back into it. */}
+        <section aria-labelledby="home-now" className="flex flex-col gap-2">
+          <div className="flex h-6 items-baseline justify-between gap-2">
+            <h2
+              id="home-now"
+              className="font-heading min-w-0 truncate text-base font-extrabold tracking-tight"
+            >
+              <span className="sr-only">{t("home.youAreIn")} </span>
+              {chapterLabel(chapter)}
+            </h2>
+          </div>
+          <div className="bg-card flex flex-1 flex-col rounded-lg border-2">
+            <div className="flex flex-col gap-0.5 px-3 py-2">
+              <CompactRow
+                title={t("home.progress")}
+                label={chapterLabel(chapter)}
+                progress={progress}
+                next={next ? t("next.nextStep", { title: next.title }) : undefined}
+              />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              {next && (
-                <p className="min-w-0 text-sm">
-                  <span className="text-muted-foreground">{t("home.nextUp")}</span> {next.title}
-                </p>
-              )}
+            {missable.length > 0 && (
               <a
                 href={tracking}
-                className="bg-primary text-primary-foreground shadow-sticker ml-auto flex w-fit shrink-0 items-center gap-1.5 rounded-md border-2 px-3 py-1.5 text-sm font-bold transition-[translate,box-shadow] active:translate-x-(--shadow-offset) active:translate-y-(--shadow-offset) active:shadow-none"
+                className="text-destructive hover:bg-muted/40 flex items-center gap-1.5 border-t px-3 py-2 text-sm font-semibold"
+              >
+                <TriangleAlertIcon className="size-4" aria-hidden />
+                {t("dash.missableCount", { n: missable.length })}
+              </a>
+            )}
+            {left.length > 0 && (
+              <div className="flex flex-col gap-1 border-t px-3 py-2">
+                <h3 id="home-left" className="text-muted-foreground text-xs">
+                  {t("home.left")}
+                </h3>
+                <ul
+                  aria-labelledby="home-left"
+                  className="grid grid-cols-3 gap-x-2 gap-y-1 text-xs"
+                >
+                  {left.map((c) => (
+                    <li key={c.category} className="min-w-0">
+                      <a
+                        href={withBase(`${chapterPath(currentId)}?cat=${c.category}`)}
+                        aria-label={t("home.leftOf", {
+                          cat: t(`dash.cat.${c.category}` as const),
+                          n: c.total - c.done,
+                        })}
+                        className="hover:bg-muted/40 -mx-1 flex items-baseline gap-1.5 rounded px-1 py-0.5"
+                      >
+                        <span className="text-muted-foreground truncate">
+                          {t(`dash.cat.${c.category}` as const)}
+                        </span>
+                        <span className="font-semibold tabular-nums">{c.total - c.done}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {chapter.phase === "main" && (
+              <div className="border-t px-3 py-2 empty:hidden">
+                <PlansLoadLines guides={guides} chapterNumber={chapter.number} />
+              </div>
+            )}
+            <div className="mt-auto border-t px-3 py-2">
+              <a
+                href={tracking}
+                className="bg-primary text-primary-foreground shadow-sticker flex w-full items-center justify-center gap-1.5 rounded-md border-2 px-3 py-1.5 text-sm font-bold transition-[translate,box-shadow] active:translate-x-(--shadow-offset) active:translate-y-(--shadow-offset) active:shadow-none"
               >
                 {t("home.continue")}
                 <ChevronRightIcon className="size-4" aria-hidden />
               </a>
             </div>
-            {(missable.length > 0 || left.length > 0) && (
-              <div className="flex flex-col gap-2 border-t pt-3">
-                {missable.length > 0 && (
-                  <a
-                    href={tracking}
-                    className="text-destructive flex w-fit items-center gap-1.5 text-sm font-semibold hover:underline"
-                  >
-                    <TriangleAlertIcon className="size-4" aria-hidden />
-                    {t("dash.missableCount", { n: missable.length })}
-                  </a>
-                )}
-                {left.length > 0 && (
-                  <ul className="flex flex-wrap gap-1.5" aria-label={t("home.left")}>
-                    {left.map((c) => (
-                      <li key={c.category}>
-                        <a
-                          href={withBase(`${chapterPath(currentId)}?cat=${c.category}`)}
-                          className="hover:bg-muted/50 block rounded-full border-2 px-2.5 py-0.5 text-xs font-semibold"
-                        >
-                          {t("home.leftOf", {
-                            cat: t(`dash.cat.${c.category}` as const),
-                            n: c.total - c.done,
-                          })}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-            {chapter.phase === "main" && (
-              <div className="border-t pt-3 empty:hidden">
-                <PlansLoadLines guides={guides} chapterNumber={chapter.number} />
-              </div>
-            )}
-          </section>
-
-          {/* A new playthrough's first steps, each ticked once done; it can be hidden. */}
-          {!hideSetup && setupFolded && (
-            <section
-              aria-labelledby="home-setup"
-              className="bg-card flex items-center gap-3 rounded-lg border-2 p-3 text-sm"
-            >
-              <span className="bg-primary text-primary-foreground grid size-7 shrink-0 place-items-center rounded-full border-2">
-                <CheckIcon className="size-4" aria-hidden />
-              </span>
-              <h2 id="home-setup" className="min-w-0 flex-1 font-semibold">
-                {t("home.setup.allDone")}
-              </h2>
-              <Button variant="ghost" size="xs" onClick={() => setSetupOpen(true)}>
-                {t("home.setup.open")}
-              </Button>
-              <Button variant="ghost" size="xs" onClick={() => setHideSetup(true)}>
-                {t("home.setup.hide")}
-              </Button>
-            </section>
-          )}
-          {!hideSetup && !setupFolded && (
-            <section aria-labelledby="home-setup" className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <Heading id="home-setup">{t("home.setup")}</Heading>
-                <span className="flex items-center gap-2">
-                  <span className="text-muted-foreground text-xs tabular-nums">
-                    {t("step.progress", { done: setupDone, total: setup.length })}
-                  </span>
-                  <Button variant="ghost" size="xs" onClick={() => setHideSetup(true)}>
-                    {t("home.setup.hide")}
-                  </Button>
-                </span>
-              </div>
-              <ol className="bg-card flex flex-col rounded-lg border-2">
-                {setup.map((s, i) => (
-                  <li key={s.key} className="border-b last:border-b-0">
-                    <a
-                      href={withBase(s.href)}
-                      className="hover:bg-muted/40 flex items-start gap-3 p-3"
-                    >
-                      <span
-                        className={cn(
-                          "grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold",
-                          s.done
-                            ? "bg-primary text-primary-foreground border-border"
-                            : "border-border/50",
-                        )}
-                      >
-                        {s.done ? <CheckIcon className="size-4" aria-hidden /> : i + 1}
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span
-                          className={cn(
-                            "text-sm font-semibold",
-                            s.done && "text-muted-foreground line-through",
-                          )}
-                        >
-                          {t(`home.setup.${s.key}` as const)}
-                        </span>
-                        <span className="text-muted-foreground text-xs">
-                          {t(`home.setup.${s.key}.desc` as const)}
-                        </span>
-                      </span>
-                      <s.icon className="text-muted-foreground mt-1 size-4 shrink-0" aria-hidden />
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-          <ShoppingCard />
-        </div>
+          </div>
+        </section>
 
         {/* The guides that are on: how far each is, and its own steps on the tracking page. */}
         <section aria-labelledby="home-guides" className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-2">
+          <div className="flex h-6 items-baseline justify-between gap-2">
             <Heading id="home-guides">{t("next.guides")}</Heading>
             <a className="text-muted-foreground text-xs underline" href={withBase("/guides")}>
               {t("home.manageGuides")}
@@ -270,24 +302,19 @@ function HomeInner() {
                     {/* The row shows the guide's own steps on the Tracking page; the book opens its page. */}
                     <a
                       href={withBase(guideOnTracking(g, step, currentId))}
-                      className="hover:bg-muted/40 flex min-w-0 flex-1 flex-col gap-1 p-3"
+                      className="hover:bg-muted/40 flex min-w-0 flex-1 flex-col gap-0.5 px-3 py-2"
                     >
-                      <span className="flex items-baseline justify-between gap-2 text-sm">
-                        <span className="min-w-0 truncate font-semibold">{g.title}</span>
-                        <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-                          {t("step.progress", { done: p.done, total: p.total })}
-                        </span>
-                      </span>
-                      <ProgressBar label={g.title} percent={pct(p)} className="h-1" />
-                      <span className="text-muted-foreground truncate text-xs">
-                        {step ? t("next.nextStep", { title: step.title }) : t("next.allDone")}
-                      </span>
+                      <CompactRow
+                        title={g.title}
+                        progress={p}
+                        next={step ? t("next.nextStep", { title: step.title }) : t("next.allDone")}
+                      />
                     </a>
                     <a
                       href={withBase(guidePath(g.id))}
                       aria-label={t("next.openGuide", { title: g.title })}
                       title={t("next.openGuide", { title: g.title })}
-                      className="text-muted-foreground hover:bg-muted/40 hover:text-foreground grid w-10 shrink-0 place-items-center border-l"
+                      className="text-muted-foreground hover:bg-muted/40 hover:text-foreground grid w-9 shrink-0 place-items-center border-l"
                     >
                       <BookOpenIcon className="size-4" aria-hidden />
                     </a>
@@ -298,6 +325,8 @@ function HomeInner() {
           )}
         </section>
       </div>
+
+      <ShoppingCard />
 
       {guides.length > 0 && (
         <CollectableMatrix guides={guides} checks={checks} currentId={currentId} />

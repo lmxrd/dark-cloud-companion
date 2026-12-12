@@ -855,6 +855,7 @@ export const en = {
   "home.setup.allDone": "Set up: every step done",
   "home.setup.open": "Show",
   "home.left": "Left in this chapter",
+  "home.progress": "This chapter",
   "home.leftOf": "{cat} {n} left",
   "home.shopping": "Shopping list · {n} to buy",
   "home.shopping.stops": "Most at {shops}",
