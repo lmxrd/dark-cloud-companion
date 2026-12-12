@@ -385,6 +385,10 @@ export function FishPage({ fish: f }: { fish: Fish }) {
           { label: t("db.places"), value: f.habitats.length },
           { label: t("db.tackle"), value: f.tackle.length },
           { label: t("db.bredFromPairs"), value: asChild.length },
+          f.fpPerCentimeter !== undefined && {
+            label: t("db.fpPerCm"),
+            value: f.fpPerCentimeter.toFixed(1),
+          },
         ]}
       >
         {f.tackle.length > 0 && (

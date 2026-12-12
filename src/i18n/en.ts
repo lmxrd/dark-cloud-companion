@@ -290,6 +290,9 @@ export const en = {
   "fishing.rodStart": "starts at {bait} (Bait Rod), {lure} (Lure Rod)",
   "fishing.rodMax": "up to {n}",
   "fishing.fpPerPoint": "{n} FP per point",
+  "fishing.fpPerCm": "~{n} FP/cm",
+  "fishing.fpPerCmTip":
+    "FP a catch earns per centimeter of its length, as measured; give or take a few FP",
   "fishing.every": "every {n} days, for {hours} hours",
   "fishing.contest.catch": "Weigh-in",
   "fishing.contest.race": "Race",

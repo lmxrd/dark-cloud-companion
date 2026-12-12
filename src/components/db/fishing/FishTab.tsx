@@ -55,6 +55,11 @@ export function FishTab({
                 <Ref href={dbHref("fish", f.id)}>{f.name}</Ref>
                 <Chip>{t("reference.chapterShort", { n: fishChapter(f) })}</Chip>
                 {trophy && <Chip tone="accent">{t(`trophy.${trophy.tier}` as const)}</Chip>}
+                {f.fpPerCentimeter !== undefined && (
+                  <span title={t("fishing.fpPerCmTip")}>
+                    <Chip>{t("fishing.fpPerCm", { n: f.fpPerCentimeter.toFixed(1) })}</Chip>
+                  </span>
+                )}
               </span>
             }
           >

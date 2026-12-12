@@ -1980,8 +1980,17 @@ export const fish = sqliteTable(
     itemId: text()
       .unique()
       .references(() => items.id),
+    /**
+     * FP a catch earns per centimeter of its length, as measured (FP comes out close to length times
+     * this, give or take a few points; sources in .local/import-notes.md); NULL while not measured.
+     */
+    fpPerCentimeter: real(),
   },
-  (t) => [slugCheck("fish_id", t.id), oneOf("fish_reject_in", t.rejectIn, WATER_TYPES)],
+  (t) => [
+    slugCheck("fish_id", t.id),
+    oneOf("fish_reject_in", t.rejectIn, WATER_TYPES),
+    check("fish_fp_per_centimeter", sql`${t.fpPerCentimeter} > 0`),
+  ],
 );
 
 /** Where and when each fish can be caught: a floor, a whole dungeon or a town, and the hours. */

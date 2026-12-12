@@ -472,6 +472,7 @@ export const enDb = {
   "db.places": "Places",
   "db.tackle": "Tackle",
   "db.bredFromPairs": "Bred from",
+  "db.fpPerCm": "FP per cm",
   "db.whereItBites": "Where it bites",
   "db.fishingGoals": "Fishing goals where it lives",
   "db.bredFrom": "Bred from",
