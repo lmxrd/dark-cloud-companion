@@ -10,7 +10,6 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { guideInStats } from "../src/lib/guide/compat/durability.ts";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PLANS_OUT = join(ROOT, "src/data/plans.json");
@@ -41,8 +40,9 @@ export function assemblePlans(log: (m: string) => void = console.log): void {
   const plans = [...jsonFiles(PLANS_DIR), ...jsonFiles(MANUAL_PLANS_DIR)].map((f) =>
     JSON.parse(readFileSync(f, "utf8")),
   );
-  // In today's shape, so that a plan's version is the hash of what the app reads.
-  const guides = plans.map((p) => guideInStats(p.guide));
+  // A plan's version is the hash of its guide as the file has it: in today's shape, as the app
+  // reads it (plans.test.ts checks that the schema reads every one unchanged).
+  const guides = plans.map((p) => p.guide);
   // Each plan's variant ("balanced", "gilda-max", "junglejim", any other), by guide id: the weapon
   // builds table has a column per variant. A plan without one is in no column.
   const variants = Object.fromEntries(

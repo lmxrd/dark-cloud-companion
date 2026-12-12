@@ -111,7 +111,8 @@ type OldStart = { du: number; stats: StatsWithoutDu } & Record<string, unknown>;
 /**
  * A build start in today's shape (`start`: `BuildStartShape`, or a part of it), or as saved before
  * durability was one of the stats, with `du` beside them: read with it moved in, after Attack as
- * the stats are listed. Kept so saved guides, profiles, exports and plan files read.
+ * the stats are listed. Kept so players' guides, profiles and exports saved before 2026-12-11 read,
+ * and the released plans (`compat/released.ts`); to be removed with those (issue #35).
  */
 export function orDuBeside<S extends z.ZodMiniObject<{ stats: typeof Stats }>>(start: S) {
   return z.union([

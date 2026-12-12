@@ -25,6 +25,10 @@ describe("predefined plans (src/data/plans.json)", () => {
     expect(assembled.guides.map((g) => g.id).sort()).toEqual([...ids].sort());
   });
 
+  test("are in today's shape: the schema reads each as it is (its version is its hash)", () => {
+    expect(assembled.guides).toEqual(plansJson.guides);
+  });
+
   test("every configured plan has exactly one file", () => {
     for (const s of specs)
       expect(

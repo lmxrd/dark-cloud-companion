@@ -59,7 +59,8 @@ type PlannerInputsShape = z.infer<typeof PlannerInputsShape>;
 
 /**
  * The planner's last inputs, or as saved before durability was one of the stats (2026-12-11), with
- * `endDu` beside `endStats`: read with it moved in (missing: none).
+ * `endDu` beside `endStats`: read with it moved in (missing: none). To be removed with the reading of
+ * old build starts (`orDuBeside`, issue #35).
  */
 const PlannerInputs = z.union([
   PlannerInputsShape,
