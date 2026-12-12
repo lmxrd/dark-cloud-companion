@@ -473,11 +473,12 @@ export const enDb = {
   "db.tackle": "Tackle",
   "db.bredFromPairs": "Bred from",
   "db.whereItBites": "Where it bites",
+  "db.fishingGoals": "Fishing goals where it lives",
   "db.bredFrom": "Bred from",
   "db.breedsInto": "Breeds into",
   "db.wantedBy": "Wanted by",
   "db.recruitRequirement": "To recruit",
-  "fishing.tab.contests": "Rod & contests",
+  "fishing.tab.contests": "Contests",
 
   // Inventions and photos
   "db.makes": "Makes",

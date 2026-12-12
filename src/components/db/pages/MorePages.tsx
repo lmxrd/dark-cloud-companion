@@ -38,6 +38,8 @@ import { dbHref, productHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { LinkList, SectionRef, sourceRows, WhenRow } from "../sources";
 import { STAT_BY_NAME, STAT_NAMES } from "../stats";
+import { MatchLine } from "../fishing/parts";
+import { bestPerSpot, goalsForFish, spotKey } from "@/lib/minigames/fishing";
 import { requirementText } from "../text";
 import { num } from "@/lib/app/format";
 
@@ -372,6 +374,8 @@ export function FishPage({ fish: f }: { fish: Fish }) {
   const asParent = fishing.breeding.filter((b) => b.parentAId === f.id || b.parentBId === f.id);
   const wanted = recruitsNeeding.fish.get(f.id) ?? [];
   const fishRef = (id: string) => <Ref href={dbHref("fish", id)}>{names.fish[id]}</Ref>;
+  const best = new Map(bestPerSpot(f.id).map((m) => [m.spot.key, m]));
+  const medals = goalsForFish(f.id).filter((g) => g.kind === "medal");
   return (
     <DetailPage>
       <Hero
@@ -427,8 +431,20 @@ export function FishPage({ fish: f }: { fish: Fish }) {
                 .filter(Boolean)
                 .join(" · ")}
             </Detail>
+            {best.get(spotKey(h)) && <MatchLine match={best.get(spotKey(h))!} />}
           </Row>
         ))}
+      />
+      <DetailSection
+        title={t("db.fishingGoals")}
+        rows={medals.map((g) => (
+          <Row
+            key={g.sectionId}
+            title={<SectionRef id={g.sectionId} />}
+            aside={t("fishing.goals.medal", { cm: g.centimeters })}
+          />
+        ))}
+        limit={5}
       />
       <DetailSection
         title={t("db.bredFrom")}
