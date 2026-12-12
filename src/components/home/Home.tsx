@@ -66,13 +66,17 @@ function CompactRow({
   return (
     <>
       <span className="flex items-baseline justify-between gap-2 text-sm">
-        <span className="min-w-0 truncate font-semibold">{title}</span>
+        <span className="min-w-0 truncate font-semibold" title={title}>
+          {title}
+        </span>
         <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
           {t("step.progress", { done: progress.done, total: progress.total })}
         </span>
       </span>
       <span className="flex items-center justify-between gap-3">
-        <span className="text-muted-foreground min-w-0 truncate text-xs">{next}</span>
+        <span className="text-muted-foreground min-w-0 truncate text-xs" title={next}>
+          {next}
+        </span>
         <ProgressBar label={label} percent={pct(progress)} className="h-1 w-16 shrink-0" />
       </span>
     </>
