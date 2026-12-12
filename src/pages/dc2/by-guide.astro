@@ -1,12 +1,9 @@
 ---
-// The dashboard's by-guide tab (the dashboard reads its view from the path).
-import Layout from "@/layouts/Layout.astro";
-import { Dashboard } from "@/components/dashboard/Dashboard";
+// The old dashboard's "By guide" tab: the Tracking page shows one guide on its own now.
+import Redirect from "@/components/Redirect.astro";
 import { useTranslations } from "@/i18n";
 
 const t = useTranslations();
 ---
 
-<Layout title={t("dash.views.byGuide")} description={t("seo.byGuide")}>
-  <Dashboard client:load path="/by-guide" />
-</Layout>
+<Redirect to="/chapters" title={t("nav.tracking")} />

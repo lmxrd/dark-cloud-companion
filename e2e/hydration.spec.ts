@@ -22,8 +22,7 @@ const pages = [
   "/",
   `/guides/${weaponGuide}`,
   `/guides/${weaponGuide}?view=map`,
-  "/overview",
-  "/by-guide",
+  "/chapters",
   "/chapters/3",
   "/chapters/3?cat=medal&q=a",
   "/guides?q=zero",
@@ -70,7 +69,9 @@ test.describe("saved progress", () => {
 
   test("the stored state is shown once hydrated", async ({ page }) => {
     await go(page, "/");
-    await expect(page.getByLabel("Chapter", { exact: true })).toHaveValue("2");
+    await expect(
+      page.getByRole("heading", { name: "Resurrection of the Great Elder", level: 2 }),
+    ).toBeVisible();
     await go(page, "/db/spheda");
     await expect(page.getByRole("checkbox", { name: "I own Turkey" })).toBeChecked();
     await go(page, "/settings");

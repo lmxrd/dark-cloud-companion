@@ -139,6 +139,25 @@ describe("content export/import", () => {
         sphere({ acquire: { kind: "have" }, stages: [{ weaponId: "battle-wrench", levelTo: 1 }] }),
       ),
     ).toMatchObject({ ok: false });
+    // The same two spheres deep, and an item count of none.
+    const nested = (inner: unknown) => ({
+      acquire: { kind: "have" },
+      stages: [{ ...stage, synths: [{ kind: "sphere", recipe: inner }] }],
+    });
+    expect(run(sphere(nested({ acquire: { kind: "have" }, stages: [stage] })))).toMatchObject({
+      ok: true,
+    });
+    expect(
+      run(sphere(nested({ acquire: { kind: "have" }, stages: [{ weaponId: "battle-wrench" }] }))),
+    ).toMatchObject({ ok: false });
+    expect(
+      run(
+        sphere({
+          acquire: { kind: "have" },
+          stages: [{ ...stage, synths: [{ kind: "item", name: "Gunpowder", count: 0 }] }],
+        }),
+      ),
+    ).toMatchObject({ ok: false });
     const prepared = sphere({ acquire: { kind: "have" }, stages: [stage] });
     prepared.steps[0].prepare = {
       weaponId: "battle-wrench",

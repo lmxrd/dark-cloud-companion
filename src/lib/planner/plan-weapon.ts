@@ -2,10 +2,11 @@
 // variant (`variants.ts`) is the switch at the top: its rules and defaults make a solid plan from
 // a target alone, and every other option overrides them (a built-in plan passes its route and
 // abilities, `builtinOptions` in cli/commands/make.ts). No Node APIs: it runs in the browser too.
-import { STAT_KEYS } from "@/lib/weapons/stat-keys";
-import type { AbilityId, Stats } from "@/lib/weapons/schemas";
+import * as z from "zod/mini";
+import { STAT_KEYS, type StatKey } from "@/lib/weapons/stat-keys";
+import { AbilityId, type Stats } from "@/lib/weapons/schemas";
 import { acquisitionOptions, getWeapon, weaponById } from "@/lib/planner/inputs/sources";
-import type { ItemSet } from "@/lib/planner/inputs/candidates";
+import { ITEM_SETS, ItemSet } from "@/lib/planner/inputs/item-sets";
 import { acquireChapter } from "@/lib/planner/types";
 import { logger } from "@/lib/app/log";
 import {
@@ -16,7 +17,7 @@ import {
   type BuildResult,
   type Start,
 } from "./build/build";
-import { VARIANT_RULES, type Variant } from "./variants";
+import { VARIANT_RULES, VARIANTS, Variant } from "./variants";
 import { killChapter } from "./build/dates";
 import { ABS_PER_FLOOR } from "./story/story";
 import { firstFloorGoal } from "@/lib/weapons/goals";
@@ -28,69 +29,127 @@ export { ITEM_SETS, type ItemSet } from "@/lib/planner/inputs/candidates";
 
 export { BALANCED_FLOOR, VARIANTS, VARIANT_RULES, type Variant } from "./variants";
 
-export interface PlanWeaponOptions {
+/** A whole number from `min` to `max`. */
+const between = (min: number, max: number) => z.int().check(z.minimum(min), z.maximum(max));
+/** A chapter work can be done in: 2 to 8. */
+const WorkChapter = between(2, 8);
+type WorkChapter = z.infer<typeof WorkChapter>;
+/** Stats given: any of the ten, each a whole number from 0 (a weapon's maximum is checked after). */
+const StatsGiven = z.strictObject(
+  Object.fromEntries(STAT_KEYS.map((k) => [k, z.optional(z.int().check(z.minimum(0)))])) as Record<
+    StatKey,
+    z.ZodMiniOptional<z.ZodMiniInt>
+  >,
+);
+type StatsGiven = z.infer<typeof StatsGiven>;
+
+export const PlanWeaponOptions = z.object({
   /** The weapon to finish with. */
-  target: string;
+  target: z.string(),
   /**
    * The build-up chain, weapon ids from the start weapon to the target, each building up into the
    * next. Default: the longest chain to the target (from `start.weapon` when given), or the
    * variant's choice (`searchRoutes`, `chooseStart`).
    */
-  route?: string[];
+  route: z.optional(z.array(z.string()).check(z.minLength(1))),
   /**
    * Plan every chain to the target (from `start.weapon` when given) and keep the plan with the
    * least ABS, then gilda (default: the variant's, Gilda max's; only without a route).
    */
-  searchRoutes?: boolean;
+  searchRoutes: z.optional(z.boolean()),
   /** The weapon held at the start, when not as it is when first had. */
-  start?: {
-    /** Default: the route's first weapon (with a route, it must be that one). */
-    weapon?: string;
-    /** Its level (+0 by default); its SP is taken as spent: none held. */
-    level?: number;
-    /** Stats that differ from its base. */
-    stats?: Partial<Stats>;
-    /** Every ability it holds (default: its own). */
-    abilities?: AbilityId[];
-  };
+  start: z.optional(
+    z.object({
+      /** Default: the route's first weapon (with a route, it must be that one). */
+      weapon: z.optional(z.string()),
+      /** Its level (+0 by default); its SP is taken as spent: none held. */
+      level: z.optional(between(0, 99)),
+      /** Stats that differ from its base. */
+      stats: z.optional(StatsGiven),
+      /** Every ability it holds (default: its own). */
+      abilities: z.optional(z.array(AbilityId)),
+    }),
+  ),
   /** The first chapter work is done in (default: the variant's; Gilda max has chapter 8 alone). */
-  fromChapter?: number;
+  fromChapter: z.optional(WorkChapter),
   /** The chapter by the end of which the target is finished (default: the variant's). */
-  toChapter?: number;
+  toChapter: z.optional(WorkChapter),
   /** Abilities wanted on the target (default: the variant's, `DEFAULT_ABILITIES`). */
-  abilities?: AbilityId[];
+  abilities: z.optional(z.array(AbilityId)),
   /** Stats wanted on the target, each at least, durability included (default: its maximum). */
-  endStats?: Partial<Stats>;
+  endStats: z.optional(StatsGiven),
   /**
    * The weapon held at the end of each chapter but the last has at least this share of its own
    * maximum stats, from 0 to 1 (default: the variant's, a third in Balanced plans).
    */
-  floor?: number;
+  floor: z.optional(z.number().check(z.minimum(0), z.maximum(1))),
   /**
    * The first chapter an ability's coin may be bought in, from 2 to 8 (default: as soon as sold;
    * Combine plans moves them within what the story pays).
    */
-  coinsFrom?: number;
+  coinsFrom: z.optional(WorkChapter),
   /**
    * The rules and defaults (`VARIANT_RULES`). Default `balanced`: follows the story. `gilda-max`:
    * the least ABS with any gilda, everything in chapter 8 (outside the story: its ABS is ground),
    * where every item and coin is on sale.
    */
-  variant?: Variant;
+  variant: z.optional(Variant),
   /** Default: the variant's (`["everyday"]`; Gilda max `["crystals", "gems"]`). */
-  items?: ItemSet[];
+  items: z.optional(z.array(ItemSet).check(z.minLength(1))),
   /** Gilda held at the start, beyond what the story pays (default 0). */
-  startGilda?: number;
+  startGilda: z.optional(z.int().check(z.minimum(0))),
   /**
    * The level a weapon on the way is kept to, from 1 to 99 (default +6, `MAX_WAY_LEVEL`): a soft
    * cap, passed where banking SP there is cheaper overall or the plan could not finish otherwise
    * (`BEYOND_CAP`); the last weapon has no cap but the game's.
    */
-  maxLevel?: number;
-  /** The support allies' SP bonus per level (default: the variant's, 1, as in the game). */
-  spBonus?: number;
+  maxLevel: z.optional(between(1, 99)),
+  /** The support allies' SP bonus per level, 0 or 1 (default: the variant's, 1, as in the game). */
+  spBonus: z.optional(between(0, 1)),
+});
+
+export type PlanWeaponOptions = z.infer<typeof PlanWeaponOptions> & {
   /** Told how far the planning is: `done` of `total` runs. */
   onProgress?: (done: number, total: number) => void;
+};
+
+/** What each option must be, by its path (an option's own, else its parent's), for the message. */
+const MUST_BE: Record<string, string> = {
+  target: "a weapon id",
+  route: "weapon ids, at least one",
+  searchRoutes: "true or false",
+  start: "a start weapon",
+  "start.weapon": "a weapon id",
+  "start.level": "a level from 0 to 99",
+  "start.stats": "whole numbers from 0",
+  "start.abilities": `abilities (${AbilityId.options.join(", ")})`,
+  fromChapter: "a chapter from 2 to 8",
+  toChapter: "a chapter from 2 to 8",
+  abilities: `abilities (${AbilityId.options.join(", ")})`,
+  endStats: "whole numbers from 0",
+  floor: "a share from 0 to 1",
+  coinsFrom: "a chapter from 2 to 8",
+  variant: `a variant (${VARIANTS.join(", ")})`,
+  items: `item sets (${ITEM_SETS.join(", ")}), at least one`,
+  startGilda: "a whole number of gilda",
+  maxLevel: "a level from 1 to 99",
+  spBonus: "0 or 1",
+};
+
+/** The first thing wrong with options that don't parse, as a `PlanOptionsError`. */
+function optionsError(error: z.core.$ZodError, o: unknown): PlanOptionsError {
+  const issue = error.issues[0];
+  const key = issue.path.filter((p) => typeof p === "string").join(".");
+  if (issue.code === "unrecognized_keys")
+    return new PlanOptionsError(`${key}: '${issue.keys[0]}' is not one of ${STAT_KEYS.join(", ")}`);
+  const what = MUST_BE[key] ?? MUST_BE[key.split(".").slice(0, -1).join(".")];
+  const got = issue.path.reduce<unknown>(
+    (v, p) => (v as Record<PropertyKey, unknown> | undefined)?.[p],
+    o,
+  );
+  return new PlanOptionsError(
+    what ? `${key} must be ${what} (got ${JSON.stringify(got)})` : `${key}: ${issue.message}`,
+  );
 }
 
 /** Options `planWeapon` can't plan: the message says which and why. */
@@ -209,17 +268,17 @@ export interface ResolvedOptions {
 }
 
 /** Checks `o` and fills in the defaults; throws `PlanOptionsError` on options it can't plan. */
-export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
+export function resolveOptions(given: PlanWeaponOptions): ResolvedOptions {
+  const parsed = PlanWeaponOptions.safeParse(given);
+  if (!parsed.success) throw optionsError(parsed.error, given);
+  const o = parsed.data;
   known(o.target, "target");
   const variant = o.variant ?? "balanced";
   const rules = VARIANT_RULES[variant];
-  if (!rules) throw new PlanOptionsError(`variant: no variant '${variant}'`);
   const gildaMax = variant === "gilda-max";
   const fromChapter = o.fromChapter ?? rules.fromChapter;
   const toChapter = o.toChapter ?? rules.toChapter;
-  if (!Number.isInteger(fromChapter) || fromChapter < 2 || fromChapter > 8)
-    throw new PlanOptionsError(`fromChapter must be a chapter from 2 to 8 (got ${fromChapter})`);
-  if (!Number.isInteger(toChapter) || toChapter < fromChapter || toChapter > 8)
+  if (toChapter < fromChapter)
     throw new PlanOptionsError(
       `toChapter must be a chapter from fromChapter (${fromChapter}) to 8 (got ${toChapter})`,
     );
@@ -267,13 +326,6 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
       ? startChains(o.target, toChapter, fromChapter)
       : undefined;
 
-  for (const [what, stats] of [
-    ["start stats", o.start?.stats],
-    ["endStats", o.endStats],
-  ] as const) {
-    const bad = Object.keys(stats ?? {}).find((k) => !(STAT_KEYS as readonly string[]).includes(k));
-    if (bad) throw new PlanOptionsError(`${what}: '${bad}' is not one of ${STAT_KEYS.join(", ")}`);
-  }
   const first = getWeapon(route[0]);
   const s = o.start ?? {};
   for (const k of STAT_KEYS)
@@ -306,18 +358,9 @@ export function resolveOptions(o: PlanWeaponOptions): ResolvedOptions {
     : undefined;
 
   const floor = o.floor ?? rules.floor;
-  if (!(floor >= 0 && floor <= 1))
-    throw new PlanOptionsError(`floor must be a share from 0 to 1 (got ${floor})`);
   const coinsFrom = o.coinsFrom;
-  if (coinsFrom !== undefined && (!Number.isInteger(coinsFrom) || coinsFrom < 2 || coinsFrom > 8))
-    throw new PlanOptionsError(`coinsFrom must be a chapter from 2 to 8 (got ${coinsFrom})`);
   const maxLevel = o.maxLevel ?? MAX_WAY_LEVEL;
-  if (!Number.isInteger(maxLevel) || maxLevel < 1 || maxLevel > 99)
-    throw new PlanOptionsError(`maxLevel must be a level from 1 to 99 (got ${maxLevel})`);
   const items = o.items ?? rules.items;
-  if (!items.length) throw new PlanOptionsError("items: at least one item set");
-  if (o.startGilda !== undefined && !(Number.isInteger(o.startGilda) && o.startGilda >= 0))
-    throw new PlanOptionsError(`startGilda must be a whole number of gilda (got ${o.startGilda})`);
 
   return {
     route,

@@ -17,7 +17,9 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { MovedBanner } from "@/components/MovedBanner";
 import { StorageBanner } from "@/components/StorageBanner";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
+import { useStore } from "@nanostores/react";
 import { crumbsFor, type Crumb } from "@/components/nav";
+import { $pageName } from "@/lib/app/page-name";
 import { withBase, withRoot } from "@/lib/app/base";
 import { useTranslations } from "@/i18n";
 
@@ -32,7 +34,9 @@ function AppHeader({
 }) {
   const t = useTranslations();
   const { state } = useSidebar();
-  const crumbs = crumbsFor(t, pathname, page, parents);
+  // A page that learns its name in the browser says it here (a guide opened by its id).
+  const named = useStore($pageName);
+  const crumbs = crumbsFor(t, pathname, named ?? page, parents);
   return (
     <header
       className={cn(

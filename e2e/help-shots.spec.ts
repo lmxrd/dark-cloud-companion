@@ -3,7 +3,7 @@
 //   pnpm help:shots
 import { test, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { go } from "./helpers";
+import { go, startPlan } from "./helpers";
 import { builtinPlan } from "./plans";
 
 test.skip(!process.env.HELP_SHOTS, "only with pnpm help:shots");
@@ -20,9 +20,20 @@ interface Shot {
   from: (page: Page) => ReturnType<Page["locator"]>;
   /** Room to leave around that part (CSS pixels), where it has no padding of its own. */
   margin?: number;
+  /** What to do before going to the page. */
+  setup?: (page: Page) => Promise<void>;
 }
+const startIslandKing = (page: Page) => startPlan(page, builtinPlan("island-king/balanced").id);
 const shots: Shot[] = [
-  { name: "dashboard", path: () => "/", from: (page) => page.locator("main") },
+  // The home page with a weapon plan on.
+  { name: "home", path: () => "/", from: (page) => page.locator("main"), setup: startIslandKing },
+  {
+    name: "tracking",
+    // Chapter 2 with a weapon plan on: its steps among the story's moments, its cost beside them.
+    path: () => "/chapters/2",
+    from: (page) => page.locator("main"),
+    setup: startIslandKing,
+  },
   {
     name: "builds",
     path: () => "/guides",
@@ -40,6 +51,7 @@ for (const theme of ["light", "dark"] as const)
   for (const shot of shots)
     test(`${shot.name}, ${theme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme });
+      await shot.setup?.(page);
       await go(page, shot.path());
       const part = shot.from(page);
       // To the top of the view, clear of the bars that stay in place while scrolling.

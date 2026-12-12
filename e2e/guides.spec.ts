@@ -110,11 +110,9 @@ test.describe("guides, planner and editor", () => {
 
     // Switch it on and tick its text item from the dashboard.
     await go(page, "/guides");
-    await page.getByRole("switch", { name: "Show on dashboard: My e2e guide" }).click();
-    await go(page, "/");
-    await page.getByRole("tab", { name: "By guide" }).click();
-    // Only the first guide starts open.
-    await page.getByRole("button", { name: "Show guide" }).click();
+    await page.getByRole("switch", { name: "Follow: My e2e guide" }).click();
+    // A step without a chapter is under "Anytime"; a search opens every line it finds.
+    await go(page, "/chapters?q=clock");
     await page.getByRole("checkbox", { name: "Clock", exact: true }).click();
     expect(
       Object.keys((await activeProfile(page)).checks).some((k) =>
@@ -146,12 +144,20 @@ test.describe("guides, planner and editor", () => {
     ]);
 
     await go(page, "/guides");
-    await page.getByRole("switch", { name: "Show on dashboard: With sub-steps" }).click();
-    await go(page, "/");
-    await page.getByRole("tab", { name: "By guide" }).click();
-    await page.getByRole("button", { name: "Show guide" }).click();
+    await page.getByRole("switch", { name: "Follow: With sub-steps" }).click();
+    await go(page, "/chapters");
+    await page
+      .locator("[data-slot=trace-collapsible-trigger]")
+      .filter({ hasText: "Anytime" })
+      .click();
+    await page
+      .locator("[data-slot=trace-collapsible-trigger]")
+      .filter({ hasText: "With sub-steps" })
+      .click();
     const heading = (done: number) =>
-      page.getByRole("heading", { name: new RegExp(`With sub-steps ${done} / 2`) });
+      page
+        .getByRole("group", { name: "Guides you follow" })
+        .getByRole("button", { name: new RegExp(`With sub-steps ${done} / 2`) });
     await expect(heading(0)).toBeVisible();
     await page.getByRole("checkbox", { name: "Talk to Cedric" }).click();
     await page.getByRole("checkbox", { name: "Buy bread" }).click();
@@ -293,7 +299,7 @@ test.describe("guides, planner and editor", () => {
 
     // The copy: its own id, on the dashboard, remembering the plan it came from.
     await expect(page.getByText(/^0 \/ \d+ stages$/)).toBeVisible();
-    await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+    await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
     const copyId = new URL(page.url()).searchParams.get("id")!;
     expect(copyId).not.toBe(islandKing.id);
     let p = await activeProfile(page);
@@ -333,7 +339,9 @@ test.describe("guides, planner and editor", () => {
     await expect(stepTick).not.toBeChecked();
 
     // The first step synths items and two spheres onto its weapon: one tick each.
-    const { synths: used } = step.build as unknown as { synths: { kind: string }[] };
+    const { synths: used } = step.build as unknown as {
+      synths: { kind: string; recipe?: { stages: { weaponId: string }[] } }[];
+    };
     const sphereCount = used.filter((s) => s.kind === "sphere").length;
     expect(sphereCount).toBeGreaterThan(1);
     const synths = page.getByRole("checkbox", { name: /^Done: Synth / });
@@ -343,7 +351,9 @@ test.describe("guides, planner and editor", () => {
     await expect(stepTick).not.toBeChecked();
     const own = (p: { checks: Record<string, true> }) =>
       Object.keys(p.checks).filter((k) => k.startsWith(`g:${copyId}:${step.id}`));
-    expect(own(await activeProfile(page))).toEqual([`g:${copyId}:${step.id}:synth-items`]);
+    // The step shows its synths in the order they are made: the first tick is the first synth's.
+    const firstKey = used[0].kind === "item" ? "items" : used[0].recipe!.stages.at(-1)!.weaponId;
+    expect(own(await activeProfile(page))).toEqual([`g:${copyId}:${step.id}:synth-${firstKey}`]);
 
     // Kept on reload.
     await reload(page);
@@ -566,17 +576,19 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(
       page.getByRole("list", { name: kills }).getByText(enemies[0], { exact: true }),
     ).toBeVisible();
-    // Started, it is a guide of the user's own, on the dashboard, that resumes at its next stage.
+    // Started, it is a guide of the user's own, followed, that continues at its next stage on the
+    // Tracking page, with only it shown.
     await page.getByRole("button", { name: "Start this plan" }).click();
     await expect(page.getByText(/^0 \/ \d+ stages$/)).toBeVisible();
-    await page.getByRole("button", { name: /Continue at stage 1/ }).click();
-    await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+    await expect(page.getByRole("link", { name: /Continue at stage 1/ })).toHaveAttribute(
+      "href",
+      /\/chapters\/\w+\?guide=g-/,
+    );
+    await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
     await go(page, "/guides");
     const mine = page.getByRole("region", { name: "My guides" });
     await expect(mine.getByRole("link", { name: islandKing.title })).toBeVisible();
-    await expect(
-      mine.getByRole("switch", { name: `Show on dashboard: ${islandKing.title}` }),
-    ).toBeChecked();
+    await expect(mine.getByRole("switch", { name: `Follow: ${islandKing.title}` })).toBeChecked();
     // The table of built-in plans stays as it is: it doesn't mark the plans that are followed.
     await expect(row.getByRole("link", { name: islandKing.title, exact: true })).toBeVisible();
   });
@@ -588,7 +600,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     for (const plan of [islandKing, flamingo]) {
       await go(page, `/guides/${plan.id}`);
       await page.getByRole("button", { name: "Start this plan" }).click();
-      await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+      await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
     }
     await go(page, "/guides");
     // One list, the walkthrough first to begin with; no list of what is on the dashboard beside it.
@@ -603,12 +615,12 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await inOrder("Main walkthrough", islandKing.title, flamingo.title);
 
     // Switched off, a guide and the walkthrough stay where they are.
-    await mine.getByRole("switch", { name: `Show on dashboard: ${islandKing.title}` }).click();
-    await mine.getByRole("switch", { name: "Show on dashboard: Main walkthrough" }).click();
+    await mine.getByRole("switch", { name: `Follow: ${islandKing.title}` }).click();
+    await mine.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
     expect((await activeProfile(page)).activeGuides).toHaveLength(1);
     await inOrder("Main walkthrough", islandKing.title, flamingo.title);
-    await mine.getByRole("switch", { name: `Show on dashboard: ${islandKing.title}` }).click();
-    await mine.getByRole("switch", { name: "Show on dashboard: Main walkthrough" }).click();
+    await mine.getByRole("switch", { name: `Follow: ${islandKing.title}` }).click();
+    await mine.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
 
     // Moving a guide up or down, the walkthrough like the others; the ends can't go further.
     await expect(mine.getByRole("button", { name: "Move up: Main walkthrough" })).toBeDisabled();
@@ -627,10 +639,8 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await expect(mine.getByRole("button", { name: /^Move/ })).toHaveCount(0);
 
     // The dashboard lists the switched-on guides in that order.
-    await go(page, "/overview");
-    const onDashboard = page
-      .getByRole("region", { name: "Switched-on guides" })
-      .locator("li > div:first-child > a");
+    await go(page, "/chapters");
+    const onDashboard = page.getByRole("group", { name: "Guides you follow" }).getByRole("button");
     await expect(onDashboard).toHaveText([
       new RegExp(flamingo.title),
       /Main walkthrough/,
@@ -769,25 +779,23 @@ test.describe("several weapon plans together", () => {
 
     // One switch puts the whole collection on the dashboard.
     await expect(collection).toContainText("Combined plan · 2 plans");
-    await collection.getByRole("switch", { name: "Show all on dashboard: My two weapons" }).click();
+    await collection.getByRole("switch", { name: "Follow all: My two weapons" }).click();
     p = await activeProfile(page);
     expect(p.activeGuides).toHaveLength(3);
     // Its plans stay under it, each switched on.
     await expect(collection.getByRole("link")).toHaveCount(2);
-    await expect(
-      collection.getByRole("switch", { name: `Show on dashboard: ${second.title}` }),
-    ).toBeChecked();
+    await expect(collection.getByRole("switch", { name: `Follow: ${second.title}` })).toBeChecked();
     // Each plan also has its own switch: one off leaves the other on, and the whole is no longer on.
-    await collection.getByRole("switch", { name: `Show on dashboard: ${second.title}` }).click();
+    await collection.getByRole("switch", { name: `Follow: ${second.title}` }).click();
     expect((await activeProfile(page)).activeGuides).toHaveLength(2);
     await expect(
-      collection.getByRole("switch", { name: "Show all on dashboard: My two weapons" }),
+      collection.getByRole("switch", { name: "Follow all: My two weapons" }),
     ).not.toBeChecked();
-    await collection.getByRole("switch", { name: `Show on dashboard: ${second.title}` }).click();
+    await collection.getByRole("switch", { name: `Follow: ${second.title}` }).click();
     // A plan of the collection opens on its own, as a guide of the user's.
     await collection.getByRole("link", { name: new RegExp(second.title) }).click();
     await expect(page.getByRole("heading", { name: second.title, level: 1 })).toBeVisible();
-    await expect(page.getByRole("switch", { name: "Show on dashboard" })).toBeChecked();
+    await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
 
     // Editing the combined plan: its plans fitted anew as it was saved (no grinding), with a tick
     // made meanwhile, and saved where it is.
@@ -827,4 +835,16 @@ test.describe("several weapon plans together", () => {
     await expect(page.getByLabel("Grinding I accept per chapter")).toHaveValue("100");
     await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
   });
+});
+
+test("a guide opened by its id is named in the tab and the breadcrumb", async ({ page }) => {
+  await go(page, "/guides/view?id=main");
+  await expect(page).toHaveTitle(/^Main walkthrough · /);
+  await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(
+    "Main walkthrough",
+  );
+  await expect(page.getByRole("link", { name: /^Continue at Ch\. 1/ })).toHaveAttribute(
+    "href",
+    /\/chapters\/1\?guide=main$/,
+  );
 });

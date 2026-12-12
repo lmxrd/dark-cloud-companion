@@ -13,7 +13,7 @@ import {
 } from "@/lib/planner/inputs/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { addShoppingGoal, setSynthChecked } from "@/lib/state/store";
-import { groupSynths, synthTicks } from "@/lib/guide/synths";
+import { synthLines, synthTicks } from "@/lib/guide/synths";
 import { stepTickId } from "@/lib/guide/types";
 import { useChecks } from "@/lib/state/use-app-store";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -26,6 +26,7 @@ import { chapterHref, dbHref, type DbKind } from "@/lib/db/routes";
 import { names } from "@/lib/gamedata";
 import type { Acquire, Recipe, SynthUse } from "@/lib/planner/types";
 import { num } from "@/lib/app/format";
+import { useCompactSteps } from "./compact";
 
 const name = (id: string) => getWeapon(id).name;
 
@@ -236,28 +237,32 @@ export function BuildStepBody({
   if (step.prepare) return <PrepareBody step={step} derived={derived} spBonus={spBonus} />;
   const stage = step.build;
   if (!stage) return null;
-  const groups = groupSynths(stage);
+  const lines = synthLines(stage);
+  // On the timeline nothing is said twice: the line says what the step costs, the step's one
+  // button lists its materials, the stage's stats are those after its last synth, and with one
+  // synth its items are the step's.
+  const compact = useCompactSteps();
+  const oneLine = compact && lines.length <= 1;
   const last = (r: Recipe) => r.stages[r.stages.length - 1];
-  const items = groups.filter((g) => g.kind === "item");
-  const spheres = groups.filter((g) => g.kind === "sphere");
+  const spheres = lines.filter((g) => g.kind === "sphere");
   const weapon = getWeapon(stage.weaponId);
   const next = derived?.nextWeaponId ? getWeapon(derived.nextWeaponId) : undefined;
-  const ticks = guideId ? synthTicks(guideId, step.id, stage) : { spheres: [] };
+  const ticks = guideId ? synthTicks(guideId, step.id, stage) : [];
   // What each line of spheres costs to make (side weapons made ahead were paid for then), and what
   // the levelling costs: the step's ABS less its spheres'.
   const sphereCost = (g: (typeof spheres)[number]) => {
-    if (g.kind !== "sphere" || g.prepared) return undefined;
+    if (g.prepared) return undefined;
     const c = simulateRecipe(g.recipe, { spBonus }).cost;
     return { abs: c.abs * g.count, gilda: c.gilda * g.count };
   };
   const levelAbs =
     derived &&
     Math.max(0, derived.cost.abs - spheres.reduce((n, g) => n + (sphereCost(g)?.abs ?? 0), 0));
-  const allTicks = [...(ticks.items ? [ticks.items] : []), ...ticks.spheres];
   // The weapon right after a line of synths (`last`: its last synth's position).
   // The weapon after a line of synths (from its first to its last synth, by position), with what
   // the line added.
   const statsAfter = (at: number[], passed: string[] = []) => {
+    if (compact && at.includes(stage.synths.length - 1)) return null;
     const made = (derived?.synths ?? []).filter((a) => at.includes(a.at));
     const first = made[0];
     const after = made.at(-1);
@@ -287,7 +292,7 @@ export function BuildStepBody({
       <SynthTick
         stepTick={stepTickId(guideId!, step.id)}
         synthTick={id}
-        synths={allTicks}
+        synths={ticks}
         label={label}
       >
         {body}
@@ -295,6 +300,77 @@ export function BuildStepBody({
     ) : (
       body
     );
+  const sphereLine = (g: (typeof spheres)[number], tickId: string | undefined) => {
+    const passed = derived?.spheres[g.first];
+    const sphereText = (weapon: string) =>
+      t(g.count > 1 ? "planner.step.sphereCount" : "planner.step.sphere", {
+        count: g.count,
+        weapon,
+        level: last(g.recipe).levelTo,
+        sp: last(g.recipe).levelTo,
+      });
+    return (
+      <>
+        {tick(
+          tickId,
+          sphereText(name(last(g.recipe).weaponId)),
+          <div>
+            <p>
+              {fill(sphereText(SLOT), weaponLink(last(g.recipe).weaponId))}
+              <Cost
+                abs={sphereCost(g)?.abs}
+                gilda={sphereCost(g)?.gilda}
+                suffix={t(g.count > 1 ? "planner.step.toMakeAll" : "planner.step.toMake")}
+              />
+              {g.prepared ? (
+                <span className="text-muted-foreground text-xs">
+                  {" "}
+                  · {t(g.itemsHere ? "planner.step.levelledEarlier" : "planner.step.prepared")}
+                </span>
+              ) : (
+                <AllyNote
+                  weaponIds={g.recipe.stages
+                    .filter((st) => st.levelTo > 0)
+                    .map((st) => st.weaponId)}
+                />
+              )}
+            </p>
+            {g.itemsHere && (
+              <p>
+                <Cost
+                  gilda={itemsGilda(last(g.recipe).synths) * g.count}
+                  suffix={t("planner.step.forItems")}
+                />
+              </p>
+            )}
+            {g.itemsHere && (
+              <ItemTable
+                className="my-0.5 text-xs"
+                items={[...stageItems(last(g.recipe))].map(([name, n]) => [name, n * g.count])}
+              />
+            )}
+            {!g.prepared && (
+              <>
+                {/* On the timeline the step is already opened to be done: its recipe is shown. */}
+                {compact ? (
+                  <RecipeView recipe={g.recipe} spBonus={spBonus} />
+                ) : (
+                  <details>
+                    <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
+                      {t("planner.step.prepare")}
+                    </summary>
+                    <RecipeView recipe={g.recipe} spBonus={spBonus} />
+                  </details>
+                )}
+                {!compact && <SphereMaterials recipe={g.recipe} count={g.count} />}
+              </>
+            )}
+            {statsAfter(g.at, passed?.abilities)}
+          </div>,
+        )}
+      </>
+    );
+  };
   return (
     <WithStats
       stats={
@@ -302,6 +378,7 @@ export function BuildStepBody({
           <StatsPanel
             when="stage"
             weapon={weapon}
+            level={derived.level}
             sp={derived.sp}
             stats={derived.stats}
             abilities={derived.abilities}
@@ -324,133 +401,82 @@ export function BuildStepBody({
           <AllyNote weaponIds={[stage.weaponId]} />
         </p>
       )}
-      {items.length > 0 &&
-        tick(
-          ticks.items,
-          t("planner.step.items", {
-            weapon: weapon.name,
-            sp: items.reduce((n, g) => n + g.count, 0),
-          }).replace(/:$/, ""),
-          <div>
-            <p>
-              {fill(
-                t("planner.step.items", {
-                  weapon: SLOT,
-                  sp: items.reduce((n, g) => n + g.count, 0),
-                }).replace(/:$/, ""),
-                weaponLink(stage.weaponId),
-              )}
-              <Cost gilda={itemsGilda(items.flatMap((g) => g.at.map((a) => stage.synths[a])))} />:
-            </p>
-            <ul
-              className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
-              aria-label={t("planner.step.synths")}
-            >
-              {items.map((g, i) => {
-                const found = itemAvailability(g.name).kind === "found";
-                return (
-                  <li key={i} className="contents">
-                    <span className="text-right font-semibold">{g.count}×</span>
-                    <span>
-                      <Named kind="item" id={itemIdByName.get(g.name)}>
-                        {g.name}
-                      </Named>
-                      {found && (
-                        <span className="text-muted-foreground"> · {t("items.foundOnly")}</span>
-                      )}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-1">
-              <AddToListButton
-                label={t("shopping.addStepItems")}
-                onAdd={() => {
-                  for (const g of items)
-                    addShoppingGoal({ kind: "item", name: g.name, qty: g.count });
-                }}
-              />
-            </div>
-            {statsAfter(items.flatMap((g) => g.at))}
-          </div>,
-        )}
-      {spheres.map((g, i) => {
-        const passed = g.kind === "sphere" ? derived?.spheres[g.first] : undefined;
-        const sphereText = (weapon: string) =>
-          t(g.count > 1 ? "planner.step.sphereCount" : "planner.step.sphere", {
-            count: g.count,
-            weapon,
-            level: last(g.recipe).levelTo,
-            sp: last(g.recipe).levelTo,
-          });
+      {lines.map((line, i) => {
+        if (line.kind !== "items") return <Fragment key={i}>{sphereLine(line, ticks[i])}</Fragment>;
+        const items = line.items;
         return (
           <Fragment key={i}>
             {tick(
-              ticks.spheres[i],
-              sphereText(name(last(g.recipe).weaponId)),
+              ticks[i],
+              t("planner.step.items", {
+                weapon: weapon.name,
+                sp: items.reduce((n, g) => n + g.count, 0),
+              }).replace(/:$/, ""),
               <div>
                 <p>
-                  {fill(sphereText(SLOT), weaponLink(last(g.recipe).weaponId))}
-                  <Cost
-                    abs={sphereCost(g)?.abs}
-                    gilda={sphereCost(g)?.gilda}
-                    suffix={t(g.count > 1 ? "planner.step.toMakeAll" : "planner.step.toMake")}
-                  />
-                  {g.kind === "sphere" && g.prepared ? (
-                    <span className="text-muted-foreground text-xs">
-                      {" "}
-                      · {t(g.itemsHere ? "planner.step.levelledEarlier" : "planner.step.prepared")}
-                    </span>
-                  ) : (
-                    <AllyNote
-                      weaponIds={g.recipe.stages
-                        .filter((st) => st.levelTo > 0)
-                        .map((st) => st.weaponId)}
-                    />
+                  {fill(
+                    t("planner.step.items", {
+                      weapon: SLOT,
+                      sp: items.reduce((n, g) => n + g.count, 0),
+                    }).replace(/:$/, ""),
+                    weaponLink(stage.weaponId),
                   )}
-                </p>
-                {g.kind === "sphere" && g.itemsHere && (
-                  <p>
-                    <Cost
-                      gilda={itemsGilda(last(g.recipe).synths) * g.count}
-                      suffix={t("planner.step.forItems")}
-                    />
-                  </p>
-                )}
-                {g.kind === "sphere" && g.itemsHere && (
-                  <ItemTable
-                    className="my-0.5 text-xs"
-                    items={[...stageItems(last(g.recipe))].map(([name, n]) => [name, n * g.count])}
+                  <Cost
+                    gilda={itemsGilda(items.flatMap((g) => g.at.map((a) => stage.synths[a])))}
                   />
+                  :
+                </p>
+                <ul
+                  className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
+                  aria-label={t("planner.step.synths")}
+                >
+                  {items.map((g, i) => {
+                    const found = itemAvailability(g.name).kind === "found";
+                    return (
+                      <li key={i} className="contents">
+                        <span className="text-right font-semibold">{g.count}×</span>
+                        <span>
+                          <Named kind="item" id={itemIdByName.get(g.name)}>
+                            {g.name}
+                          </Named>
+                          {found && (
+                            <span className="text-muted-foreground"> · {t("items.foundOnly")}</span>
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {!compact && (
+                  <div className="mt-1">
+                    <AddToListButton
+                      label={t("shopping.addStepItems")}
+                      onAdd={() => {
+                        for (const g of items)
+                          addShoppingGoal({ kind: "item", name: g.name, qty: g.count });
+                      }}
+                    />
+                  </div>
                 )}
-                {g.kind === "sphere" && !g.prepared && (
-                  <>
-                    <details>
-                      <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
-                        {t("planner.step.prepare")}
-                      </summary>
-                      <RecipeView recipe={g.recipe} spBonus={spBonus} />
-                    </details>
-                    <SphereMaterials recipe={g.recipe} count={g.count} />
-                  </>
-                )}
-                {statsAfter(g.at, passed?.abilities)}
+                {statsAfter(line.at)}
               </div>,
             )}
           </Fragment>
         );
       })}
-      {stageItems(stage).size > 0 && <AllItems items={stageItems(stage)} />}
+      {stageItems(stage).size > 0 && !oneLine && <AllItems items={stageItems(stage)} />}
       {derived && (
         <>
-          <p className="text-muted-foreground text-xs">
-            {t("planner.step.cost", {
-              abs: num(derived.cost.abs),
-              gilda: num(derived.cost.gilda),
-            })}{" "}
-            · {t("planner.after", { level: derived.level, sp: derived.sp })}
-          </p>
+          {/* On the timeline the level and SP after the stage lead the folded stats' line. */}
+          {!compact && (
+            <p className="text-muted-foreground text-xs">
+              {`${t("planner.step.cost", {
+                abs: num(derived.cost.abs),
+                gilda: num(derived.cost.gilda),
+              })} · `}
+              {t("planner.after", { level: derived.level, sp: derived.sp })}
+            </p>
+          )}
           {next && (
             <p className="font-medium">
               {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(next.id))}
@@ -492,6 +518,14 @@ function stageAdds(start: { stats: Stats }, derived: DerivedStep): Partial<Stats
  * The card's own width decides (a container query), not the screen's.
  */
 function WithStats({ stats, children }: { stats: ReactNode; children: ReactNode }) {
+  // On the timeline the stats come last, folded away.
+  if (useCompactSteps())
+    return (
+      <div className="flex flex-col gap-2 text-sm">
+        {children}
+        {stats}
+      </div>
+    );
   if (!stats) return <div className="flex flex-col gap-2 text-sm">{children}</div>;
   return (
     <div className="@container">
@@ -528,6 +562,7 @@ const STATS_TEXT = {
 function StatsPanel({
   when,
   weapon,
+  level,
   sp,
   stats,
   abilities,
@@ -538,6 +573,8 @@ function StatsPanel({
 }: {
   when: keyof typeof STATS_TEXT;
   weapon: ReturnType<typeof getWeapon>;
+  /** After a stage: the weapon's level then (it leads the folded line on the timeline). */
+  level?: number;
   /** SP the weapon has left to synth with. */
   sp: number;
   /** Its stats, durability after Attack as in the game (no build-up requires it). */
@@ -552,6 +589,7 @@ function StatsPanel({
   passed?: string[];
 }) {
   const t = useTranslations();
+  const compact = useCompactSteps();
   const body = (
     <>
       <p className="text-muted-foreground mt-1 text-[0.7rem]">
@@ -657,18 +695,39 @@ function StatsPanel({
     </>
   );
   // After one synth it is one look among several, folded away; a stage's or a build-up's is the
-  // step's own and always shown.
-  if (when !== "synth")
+  // step's own and always shown (but on the timeline, where every look is folded).
+  if (when !== "synth" && !compact)
     return (
       <section>
         <h4 className="text-muted-foreground py-1 text-xs">{t(STATS_TEXT[when].summary)}</h4>
         {body}
       </section>
     );
+  // On the timeline the folded stats say themselves in one line: Attack against its maximum, the
+  // other stats the weapon has, and its SP; a stat short of what the next weapon needs in red.
+  const line = compact && (
+    <span className="tabular-nums">
+      {level !== undefined && `${t("planner.afterLevel", { level })} · `}
+      {STAT_KEYS.filter((k) => k === "at" || stats[k] > 0).map((k, i) => (
+        <Fragment key={k}>
+          {i > 0 && " · "}
+          <span className={cn((requirements?.[k] ?? 0) > stats[k] && "text-destructive")}>
+            {k === "at"
+              ? `${t("stat.at")} ${stats[k]}/${weapon.maxStats[k]}`
+              : `${t(`stat.short.${k}` as const)} ${stats[k]}`}
+          </span>
+        </Fragment>
+      ))}
+      {` · ${t("planner.step.spLeftShort", { n: sp })}`}
+    </span>
+  );
   return (
     <details>
-      <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
-        {t(STATS_TEXT[when].summary)}
+      <summary
+        className="text-muted-foreground cursor-pointer py-1 text-xs"
+        title={line ? t(STATS_TEXT[when].summary) : undefined}
+      >
+        {line || t(STATS_TEXT[when].summary)}
       </summary>
       {body}
     </details>
@@ -694,6 +753,8 @@ function PrepareBody({
     else groups.push({ recipe: r, count: 1 });
   }
   const items = stepItems(step);
+  const compact = useCompactSteps();
+  const oneGroup = compact && groups.length <= 1;
   return (
     <div className="flex flex-col gap-2 text-sm">
       <When step={step} />
@@ -723,12 +784,12 @@ function PrepareBody({
               />
             </p>
             <RecipeView recipe={g.recipe} spBonus={spBonus} />
-            <SphereMaterials recipe={g.recipe} count={g.count} />
+            {!compact && <SphereMaterials recipe={g.recipe} count={g.count} />}
           </div>
         );
       })}
-      {items.size > 0 && <AllItems items={items} />}
-      {derived && (
+      {items.size > 0 && !oneGroup && <AllItems items={items} />}
+      {derived && !compact && (
         <p className="text-muted-foreground text-xs">
           {t("planner.step.cost", {
             abs: num(derived.cost.abs),
@@ -763,8 +824,10 @@ export function momentText(t: Translate, m: Moment): string {
  */
 function When({ step }: { step: Step }) {
   const t = useTranslations();
+  const compact = useCompactSteps();
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
-  if (chapter?.phase !== "main") return null;
+  // (On the timeline, the step's place says when.)
+  if (chapter?.phase !== "main" || compact) return null;
   const n = chapter.number;
   const m = stepMoment(step);
   return (
@@ -827,6 +890,8 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
   const t = useTranslations();
   const target = getWeapon(step.buildUp!.weaponId);
   const from = derived?.fromWeaponId ? getWeapon(derived.fromWeaponId) : undefined;
+  // On the timeline the line's title names the weapon built up to.
+  const compact = useCompactSteps();
   return (
     <WithStats
       stats={
@@ -845,9 +910,11 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
     >
       <When step={step} />
       <div>
-        <p className="font-medium">
-          {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(target.id))}
-        </p>
+        {!compact && (
+          <p className="font-medium">
+            {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(target.id))}
+          </p>
+        )}
         {from && derived && (
           <p className="text-muted-foreground text-xs">
             {fill(

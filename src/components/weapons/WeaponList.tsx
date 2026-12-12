@@ -5,7 +5,7 @@ import { BookOpenIcon, StarIcon } from "lucide-react";
 import { withBase } from "@/lib/app/base";
 import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { Gate } from "@/components/Gate";
-import { STAT_KEYS, weaponType, type Weapon, type WeaponType } from "@/lib/weapons/schemas";
+import { STAT_KEYS, WeaponType, type Weapon } from "@/lib/weapons/schemas";
 import { useTranslations } from "@/i18n";
 import { allGuides } from "@/lib/plans/builtin";
 import { finalWeaponIds } from "@/lib/planner/inputs/graph";
@@ -85,7 +85,7 @@ export function WeaponList({ chart = false }: { chart?: boolean }) {
   const t = useTranslations();
   // Search, type, finals, sort, direction, view and stat level live in the query.
   const [q, setQ] = useQueryText("q");
-  const [type, setType] = useQueryChoice("type", ["all", ...weaponType.options], "all");
+  const [type, setType] = useQueryChoice("type", ["all", ...WeaponType.options], "all");
   const [finals, setFinals] = useQueryChoice("finals", ["", "1"], "");
   const finalsOnly = finals === "1";
   const [sort, setSort] = useQueryChoice<Sort>("sort", SORTS, "tier");
@@ -170,7 +170,7 @@ export function WeaponList({ chart = false }: { chart?: boolean }) {
           label={t("db.type")}
           value={type}
           onChange={setType}
-          options={(["all", ...weaponType.options] as const).map((ty) => ({
+          options={(["all", ...WeaponType.options] as const).map((ty) => ({
             value: ty,
             label: ty === "all" ? t("weapons.all") : t(`weapon.type.${ty}` as const),
           }))}

@@ -4,12 +4,24 @@ import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { setView } from "@/lib/state/store";
 
-/** The view settings shared by the dashboard's filter sheet and Settings. */
-export function useViewToggles() {
+/**
+ * The view settings shared by a guide's page and Settings. The Tracking page asks for fewer: its
+ * section facts are always folded, the post-game is a chapter of its own, and hiding floors with
+ * only medals works without hiding what is done. The two that only a guide's page reads say so.
+ */
+export function useViewToggles(set: "all" | "timeline" = "all") {
   const t = useTranslations();
   const { view } = useProfile();
+  if (set === "timeline") {
+    const toggles = [
+      { key: "hideDone", label: t("view.hideDone") },
+      { key: "hideMedalOnly", label: t("view.hideMedalOnly"), hint: t("view.hideMedalOnlyHint") },
+    ] as const satisfies { key: keyof typeof view; label: string; hint?: string }[];
+    const on = (x: { key: keyof typeof view }) => !!view[x.key];
+    return { toggles, view, on, activeCount: toggles.filter(on).length };
+  }
   const toggles = [
-    { key: "showFacts", label: t("view.facts") },
+    { key: "showFacts", label: t("view.facts"), hint: t("view.factsHint") },
     { key: "hideDone", label: t("view.hideDone") },
     // Works only with "Hide completed" on: shown under it, switched off while it is off.
     {
@@ -18,21 +30,21 @@ export function useViewToggles() {
       hint: t("view.hideMedalOnlyHint"),
       parent: "hideDone",
     },
-    { key: "hidePostgame", label: t("view.hidePostgame") },
+    { key: "hidePostgame", label: t("view.hidePostgame"), hint: t("view.hidePostgameHint") },
   ] as const satisfies {
     key: keyof typeof view;
     label: string;
     hint?: string;
     parent?: keyof typeof view;
   }[];
-  const on = (x: (typeof toggles)[number]) =>
-    !!view[x.key] && (!("parent" in x) || !!view[x.parent]);
+  const on = (x: { key: keyof typeof view; parent?: keyof typeof view }) =>
+    !!view[x.key] && (!x.parent || !!view[x.parent]);
   return { toggles, view, on, activeCount: toggles.filter(on).length };
 }
 
 /** One switch row per view setting. */
-export function ViewToggles({ className }: { className?: string }) {
-  const { toggles, view, on } = useViewToggles();
+export function ViewToggles({ className, set }: { className?: string; set?: "all" | "timeline" }) {
+  const { toggles, view, on } = useViewToggles(set);
   return (
     <div className={cn("flex flex-col", className)}>
       {toggles.map((x) => {

@@ -15,16 +15,17 @@ const seed = (page: Page, value: string) =>
     [KEY, value],
   );
 
+// (The dashboard's first unfinished line starts open: the first floor, with its medals.)
 const tickSomething = (page: Page) =>
   page
-    .getByRole("checkbox", { name: /Brave Little Linda/ })
+    .getByRole("checkbox", { name: /^Time:/ })
     .first()
     .click();
 
 test.describe("stored data problems", () => {
   test("unreadable data is kept as a backup and explained", async ({ page }) => {
     await seed(page, "{ not json");
-    await go(page, "/");
+    await go(page, "/chapters");
     await expect(page.getByRole("alert")).toContainText("couldn't be read");
     const backups = await page.evaluate(() =>
       Object.keys(localStorage).filter((k) => k.startsWith("dcc:state:backup-")),
@@ -41,14 +42,14 @@ test.describe("stored data problems", () => {
   test("data from a newer version is never written over", async ({ page }) => {
     const newer = JSON.stringify({ version: 99, something: "new" });
     await seed(page, newer);
-    await go(page, "/");
+    await go(page, "/chapters");
     await expect(page.getByRole("alert")).toContainText("newer version");
     await tickSomething(page);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe(newer);
   });
 
   test("a newer version written by another tab stops this tab from saving", async ({ page }) => {
-    await go(page, "/");
+    await go(page, "/chapters");
     const newer = JSON.stringify({ version: 99 });
     await page.evaluate(
       ([key, v]) => {
@@ -63,9 +64,9 @@ test.describe("stored data problems", () => {
   });
 
   test("what another tab saved is taken over, not written back", async ({ page }) => {
-    await go(page, "/");
+    await go(page, "/chapters");
     await tickSomething(page);
-    const box = page.getByRole("checkbox", { name: /Brave Little Linda/ }).first();
+    const box = page.getByRole("checkbox", { name: /^Time:/ }).first();
     await expect(box).toBeChecked();
     // The other tab's state: without the tick, and in a text of its own (indented).
     const state = await readState(page);
@@ -92,7 +93,7 @@ test.describe("stored data problems", () => {
         throw new DOMException("full", "QuotaExceededError");
       };
     });
-    await go(page, "/");
+    await go(page, "/chapters");
     await tickSomething(page);
     await expect(page.getByRole("alert")).toContainText("can't be saved");
   });
@@ -139,9 +140,7 @@ test.describe("a profile saved by the first release", () => {
     const mine = page.getByRole("region", { name: "My guides" });
     await expect(mine.getByRole("link", { name: new RegExp(released.title) })).toBeVisible();
     await expect(mine.getByText("Newer version available")).toBeVisible();
-    await expect(
-      mine.getByRole("switch", { name: `Show on dashboard: ${released.title}` }),
-    ).toBeChecked();
+    await expect(mine.getByRole("switch", { name: `Follow: ${released.title}` })).toBeChecked();
 
     const p = await activeProfile(page);
     expect(p.guides).toHaveLength(1);

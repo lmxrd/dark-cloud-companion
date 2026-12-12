@@ -1,12 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { activeProfile, go, reload } from "./helpers";
 import { builtinPlan } from "./plans";
 
-const making = (page: import("@playwright/test").Page) =>
-  page.getByRole("list", { name: "Making" });
+const making = (page: Page) => page.getByRole("list", { name: "Making" });
 
 /** Pins the dashboard (and so the shopping list) to a chapter, as the chapter view's pin does. */
-async function atChapter(page: import("@playwright/test").Page, chapter: string) {
+async function atChapter(page: Page, chapter: string) {
   await page.evaluate((ch) => {
     const state = JSON.parse(localStorage.getItem("dcc:state")!);
     state.profiles[state.activeProfile].dashboard.currentChapter = ch;
@@ -118,7 +117,8 @@ test.describe("shopping list", () => {
     await page.getByRole("button", { name: "Add Cannonball Arm II to shopping list" }).click();
 
     // A Georama goal that asks for a number of one part (Sindain: 15 River Parts placed).
-    await go(page, "/chapters/2");
+    // (A search opens every line it finds.)
+    await go(page, "/chapters/2?q=river");
     await page.getByRole("button", { name: "Add 15× River to shopping list" }).click();
 
     const plan = builtinPlan("island-king/balanced");

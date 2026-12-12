@@ -9,12 +9,18 @@ export function HelpPopover({
   label,
   children,
   align = "start",
+  trigger,
+  boxClassName = "w-72",
 }: {
   /** Accessible name of the button ("About abilities"). */
   label: string;
   children: ReactNode;
   /** Which edge of the "?" the box lines up with: "end" for one near the right edge. */
   align?: "start" | "end";
+  /** What to press in place of the "?" (a table header's short name). */
+  trigger?: ReactNode;
+  /** The box's width. */
+  boxClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
@@ -50,16 +56,20 @@ export function HelpPopover({
           else setOpen((o) => !o);
           pointer.current = "";
         }}
-        className="text-muted-foreground hover:text-foreground rounded-full"
+        className={
+          trigger
+            ? "rounded-sm decoration-dotted underline-offset-2 hover:underline"
+            : "text-muted-foreground hover:text-foreground rounded-full"
+        }
       >
-        <CircleHelpIcon className="size-4" />
+        {trigger ?? <CircleHelpIcon className="size-4" />}
       </button>
       {open && (
         // The padding bridges the gap to the box, so the mouse can reach a link in it.
         <span className={`absolute top-full z-50 pt-2 ${align === "end" ? "right-0" : "left-0"}`}>
           <span
             role="tooltip"
-            className="bg-popover text-popover-foreground shadow-sticker block w-72 max-w-[calc(100vw-2rem)] rounded-md border-2 p-3 text-left text-xs font-normal tracking-normal normal-case"
+            className={`bg-popover text-popover-foreground shadow-sticker block ${boxClassName} max-w-[calc(100vw-2rem)] rounded-md border-2 p-3 text-left text-xs font-normal tracking-normal normal-case`}
           >
             {children}
           </span>

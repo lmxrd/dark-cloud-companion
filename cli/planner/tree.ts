@@ -1,13 +1,12 @@
 // Built-in plans as trees, for reviewing them (`cli plans tree`): chapters, the steps in each, and under
 // each step the side weapons synthed onto the weapon with what they carry.
-import { readFileSync } from "node:fs";
 import { deriveBuild } from "@/lib/guide/derive";
 import type { Guide } from "@/lib/guide/types";
 import { names } from "@/lib/gamedata";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
 import { num } from "@/lib/app/format";
-import { planKey, readAllPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
+import { planKey, readAllPlanFiles, readPlanFile } from "../../scripts/planner/plan-files.ts";
 
 type Sphere = Extract<SynthUse, { kind: "sphere" }>;
 const isSphere = (s: SynthUse): s is Sphere => s.kind === "sphere";
@@ -100,9 +99,7 @@ export interface TreeOptions {
 
 /** Writes the plans as trees (or a line each) to `out`. */
 export function planTrees(opts: TreeOptions, out: (line: string) => void): void {
-  const files = opts.files?.length
-    ? opts.files.map((path) => JSON.parse(readFileSync(path, "utf8")) as PlanFile)
-    : readAllPlanFiles();
+  const files = opts.files?.length ? opts.files.map(readPlanFile) : readAllPlanFiles();
   const chosen =
     opts.files?.length || !opts.keys.length
       ? files

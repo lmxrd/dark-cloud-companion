@@ -4,7 +4,7 @@ import { createProfile, STATE_VERSION } from "@/lib/state/profiles";
 import { $profile, $state, setSynthChecked } from "@/lib/state/store";
 import { weaponGuides } from "../plans/builtin";
 import { deriveBuild } from "./derive";
-import { synthTicks } from "./synths";
+import { synthLines, synthTicks } from "./synths";
 import { stepTickId } from "./types";
 
 const sphere = (weaponId: string, levelTo = 5): { kind: "sphere"; recipe: Recipe } => ({
@@ -22,17 +22,40 @@ describe("synth ticks of a work step", () => {
       sphere("viper"),
       sphere("tbw", 3),
     ]);
-    expect(synthTicks("g", "s", s)).toEqual({
-      items: "g:g:s:synth-items",
-      spheres: ["g:g:s:synth-tbw", "g:g:s:synth-viper", "g:g:s:synth-tbw-2"],
-    });
+    expect(synthTicks("g", "s", s)).toEqual([
+      "g:g:s:synth-items",
+      "g:g:s:synth-tbw",
+      "g:g:s:synth-viper",
+      "g:g:s:synth-tbw-2",
+    ]);
+  });
+
+  test("in the order the synths are made, a line per run of items", () => {
+    const s = stage([
+      sphere("tbw"),
+      { kind: "item", name: "Fire Gem", count: 3 },
+      { kind: "item", name: "Ice Gem", count: 1 },
+      sphere("viper"),
+      sphere("tbw"),
+      { kind: "item", name: "Fire Gem", count: 1 },
+    ]);
+    expect(synthLines(s).map((l) => [l.kind, l.at])).toEqual([
+      ["sphere", [0, 4]],
+      ["items", [1, 2]],
+      ["sphere", [3]],
+      ["items", [5]],
+    ]);
+    expect(synthTicks("g", "s", s)).toEqual([
+      "g:g:s:synth-tbw",
+      "g:g:s:synth-items",
+      "g:g:s:synth-viper",
+      "g:g:s:synth-items-2",
+    ]);
   });
 
   test("none when the step has a single synth: its own tick says it", () => {
-    expect(synthTicks("g", "s", stage([sphere("tbw"), sphere("tbw")]))).toEqual({ spheres: [] });
-    expect(synthTicks("g", "s", stage([{ kind: "item", name: "Gem", count: 1 }]))).toEqual({
-      spheres: [],
-    });
+    expect(synthTicks("g", "s", stage([sphere("tbw"), sphere("tbw")]))).toEqual([]);
+    expect(synthTicks("g", "s", stage([{ kind: "item", name: "Gem", count: 1 }]))).toEqual([]);
   });
 });
 

@@ -3,10 +3,15 @@
 // Numbers a new plan should not be judged without: a plan can cost less while being weaker to play
 // in the middle of the game.
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { PLANS_DIR, ROOT } from "../../integrations/plans.ts";
-import { planKey, type PlanFile } from "../../scripts/planner/plan-files.ts";
+import {
+  parsePlanFile,
+  planKey,
+  readPlanFile,
+  type PlanFile,
+} from "../../scripts/planner/plan-files.ts";
 import {
   measurePlan,
   STRENGTH_CHAPTERS,
@@ -37,22 +42,23 @@ export function comparePlans(opts: CompareOptions, out: (line: string) => void):
     new Map(
       readdirSync(dir)
         .filter((f) => f.endsWith(".json"))
-        .map((f) => [f, JSON.parse(readFileSync(join(dir, f), "utf8")) as PlanFile]),
+        .map((f) => [f, readPlanFile(join(dir, f))]),
     );
   /** The plan file as it is in a commit; undefined when the commit has none of that name. */
   function committed(file: string): PlanFile | undefined {
+    const path = relative(ROOT, join(PLANS_DIR, file));
+    let text: string;
     try {
-      const path = relative(ROOT, join(PLANS_DIR, file));
-      const text = execFileSync("git", ["show", `${against}:${path}`], {
+      text = execFileSync("git", ["show", `${against}:${path}`], {
         cwd: ROOT,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "ignore"],
         maxBuffer: 64 * 1024 * 1024,
       });
-      return JSON.parse(text) as PlanFile;
     } catch {
       return undefined;
     }
+    return parsePlanFile(text, `${against}:${path}`);
   }
 
   // The plans to judge (the newer side) and what each would replace (the older side).
@@ -60,7 +66,7 @@ export function comparePlans(opts: CompareOptions, out: (line: string) => void):
   const older = (file: string) => {
     if (!from) return committed(file);
     const path = join(PLANS_DIR, file);
-    return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as PlanFile) : undefined;
+    return existsSync(path) ? readPlanFile(path) : undefined;
   };
   const labels = from ? ["in the tree", "in the folder"] : [`at ${against}`, "in the tree"];
 

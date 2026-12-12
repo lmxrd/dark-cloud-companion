@@ -5,11 +5,11 @@ import { deriveBuild } from "./derive";
 import lastResortRaw from "./fixtures/story-last-resort.json";
 import { mainWalkthrough } from "./main";
 import { entryTickIds, knownItemIds, knownSectionIds } from "./refs";
-import { guide as guideSchema, type Guide } from "./types";
+import { Guide } from "./types";
 
 describe("main walkthrough", () => {
   test("validates and has unique step ids", () => {
-    expect(guideSchema.safeParse(mainWalkthrough).success).toBe(true);
+    expect(Guide.safeParse(mainWalkthrough).success).toBe(true);
     const ids = mainWalkthrough.steps.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -58,6 +58,15 @@ describe("main walkthrough", () => {
 
 /** A story plan as the old solver gave it (see split.test.ts). */
 const lastResort = lastResortRaw as unknown as Guide;
+
+describe("guide schema", () => {
+  test("an author is optional: a name, kept as given", () => {
+    const g = { id: "mine", title: "Mine", kind: "custom", steps: [] };
+    expect(Guide.parse(g)).not.toHaveProperty("author");
+    expect(Guide.parse({ ...g, author: "JungleJim" }).author).toBe("JungleJim");
+    expect(Guide.safeParse({ ...g, author: "" }).success).toBe(false);
+  });
+});
 
 describe("deriveBuild", () => {
   test("a guide without build steps derives nothing", () => {

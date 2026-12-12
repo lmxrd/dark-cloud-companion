@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 import { CheckIcon } from "lucide-react";
 import { cn } from "cn";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
@@ -15,7 +17,6 @@ import { setRidepodBuild } from "@/lib/state/store";
 import type { RidepodBuildInputs } from "@/lib/state/profiles";
 import { num } from "@/lib/app/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { selectClass } from "@/components/planner/WeaponSelect";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import {
   cores,
@@ -313,13 +314,12 @@ export function RidepodTracker({
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1 text-sm">
                 <span className="font-semibold">{t("ridepod.kits")}</span>
-                <input
+                <Input
                   type="number"
                   min={0}
                   max={maxShieldKits}
                   value={kits}
                   onChange={(e) => setKits(Number.parseInt(e.target.value, 10) || 0)}
-                  className={selectClass}
                 />
                 <span className="text-muted-foreground text-xs">
                   {t("ridepod.kitsHelp", { n: SHIELD_KIT_ARMOR, max: maxShieldKits })}
@@ -327,17 +327,13 @@ export function RidepodTracker({
               </label>
               <label className="flex flex-col gap-1 text-sm">
                 <span className="font-semibold">{t("ridepod.haveCore")}</span>
-                <select
-                  value={have}
-                  onChange={(e) => setHave(e.target.value)}
-                  className={selectClass}
-                >
+                <NativeSelect value={have} onChange={(e) => setHave(e.target.value)}>
                   {cores.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </label>
             </div>
             <dl className="grid gap-3 border-t-2 pt-4 sm:grid-cols-3">

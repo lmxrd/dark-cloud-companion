@@ -4,6 +4,8 @@
 // assembled by the build the web server runs, so the app's modules are imported only then, through
 // tsx (as the CLI runs them), which reads their JSON imports and path aliases.
 import { tsImport } from "tsx/esm/api";
+import type * as Builtin from "../src/lib/plans/builtin";
+import type * as Combined from "../src/lib/plans/combine/combined";
 import type { CombinedPlan } from "../src/lib/plans/combine/combined";
 import type { Guide } from "../src/lib/guide/types";
 
@@ -20,11 +22,11 @@ export async function findPair(
   const { planVariant, weaponGuides } = (await tsImport(
     "../src/lib/plans/builtin.ts",
     import.meta.url,
-  )) as typeof import("../src/lib/plans/builtin");
+  )) as typeof Builtin;
   const { combinePlans } = (await tsImport(
     "../src/lib/plans/combine/combined.ts",
     import.meta.url,
-  )) as typeof import("../src/lib/plans/combine/combined");
+  )) as typeof Combined;
   const balanced = weaponGuides.filter((g) => planVariant(g.id) === "balanced");
   for (let i = 0; i < balanced.length; i++)
     for (let j = i + 1; j < balanced.length; j++) {

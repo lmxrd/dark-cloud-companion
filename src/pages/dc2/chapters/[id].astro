@@ -1,7 +1,7 @@
 ---
-// The dashboard's chapter view on one chapter (the dashboard reads the chapter from the path).
+// The Tracking page on one chapter (it reads the chapter from the path).
 import Layout from "@/layouts/Layout.astro";
-import { Dashboard } from "@/components/dashboard/Dashboard";
+import { Tracking } from "@/components/tracking/Tracking";
 import { useTranslations } from "@/i18n";
 import { chapters } from "@/lib/gamedata/checklist/data";
 
@@ -17,5 +17,5 @@ const t = useTranslations();
   title={t("seo.title.chapter", { n: id, name: title })}
   description={t("seo.chapter", { n: id, name: title })}
 >
-  <Dashboard client:load path={`/chapters/${id}`} />
+  <Tracking client:load path={`/chapters/${id}`} />
 </Layout>

@@ -250,26 +250,16 @@ test("the weapon list's views lead to the build-up chart and back, keeping the f
   await expect(page).toHaveURL(/\/db\/weapons\/build-up-chart\?type=gun$/);
 });
 
-test("the text about a page goes when a tab moves to another page", async ({ page }) => {
-  await go(page, "/");
-  const about = page.getByRole("heading", { name: "About this Dark Cloud 2 companion" });
-  await expect(about).toBeVisible();
-  await page.getByRole("tab", { name: "Overview" }).click();
-  await expect(page).toHaveURL(/\/overview\/?$/);
-  await expect(about).toBeHidden();
-  await page.goBack();
-  await expect(about).toBeVisible();
-});
-
 test("the browser tab's title follows tabs that change the page without loading it", async ({
   page,
 }) => {
   const suffix = " · Dark Cloud 2 (Dark Chronicle) · Georama Workshop";
-  await go(page, "/");
-  await page.getByRole("tab", { name: "Overview" }).click();
-  await expect(page).toHaveTitle(`Progress overview${suffix}`);
+  await go(page, "/chapters");
+  await expect(page).toHaveTitle(`Tracking${suffix}`);
+  await page.getByRole("button", { name: "Next chapter" }).click();
+  await expect(page).toHaveTitle(`Chapter 2 walkthrough: Resurrection of the Great Elder${suffix}`);
   await page.goBack();
-  await expect(page).toHaveTitle(/^Dark Cloud 2 companion app/);
+  await expect(page).toHaveTitle(`Tracking${suffix}`);
 });
 
 test("a weapon guide has a map and a detailed map", async ({ page }) => {

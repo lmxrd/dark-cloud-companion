@@ -20,7 +20,7 @@ import {
   type ExportFile,
   type PlannerInputs,
   type RidepodBuildInputs,
-  type BadgeProgressInputs,
+  type BadgeProgress,
   type Profile,
   type Shopping,
   type ViewSettings,
@@ -240,6 +240,11 @@ export function setCurrentChapter(chapterId: string | null) {
   updateProfile((p) => ({ ...p, dashboard: { ...p.dashboard, currentChapter: chapterId } }));
 }
 
+/** Hides or shows the home page's "Getting started". */
+export function setHideSetup(hide: boolean) {
+  updateProfile((p) => ({ ...p, dashboard: { ...p.dashboard, hideSetup: hide } }));
+}
+
 /** Remembers the planner's inputs in the active profile. */
 export function setPlannerInputs(inputs: PlannerInputs) {
   updateProfile((p) => ({ ...p, planner: inputs }));
@@ -256,7 +261,7 @@ export function setRidepodBuild(base: RidepodBuildInputs, patch: Partial<Ridepod
  */
 export function setBadgeProgress(
   classId: string,
-  progress: BadgeProgressInputs,
+  progress: BadgeProgress,
   ticks: Record<string, boolean> = {},
 ) {
   updateProfile((p) => {

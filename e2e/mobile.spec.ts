@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { go } from "./helpers";
+import { go, startPlan } from "./helpers";
 import { builtinPlan } from "./plans";
 
 const pages = [
@@ -57,11 +57,8 @@ test.describe("phone layout", () => {
     await expect(
       page.locator("header").getByRole("button", { name: "Toggle Sidebar" }),
     ).toBeHidden();
-    await expect(tabs.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    for (const name of ["Guides", "Tools", "Database"]) {
+    await expect(tabs.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    for (const name of ["Tracking", "Guides", "Tools", "Database"]) {
       await tabs.getByRole("link", { name }).click();
       await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
       await expect(tabs.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
@@ -158,4 +155,15 @@ test("the install prompt waits for the second page and stays away once put aside
   await offerInstall(page);
   await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Install the app");
   await expect(page.getByRole("button", { name: "Install now" })).toBeVisible();
+});
+
+test("My guides shows its move buttons on a phone only while reordering", async ({ page }) => {
+  await startPlan(page, builtinPlan("island-king/balanced").id);
+  await go(page, "/guides");
+  const moveUp = page.getByRole("button", { name: /^Move up: / }).first();
+  await expect(moveUp).toBeHidden();
+  await page.getByRole("button", { name: "Reorder" }).click();
+  await expect(moveUp).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(moveUp).toBeHidden();
 });

@@ -1,5 +1,5 @@
 import { atom } from "nanostores";
-import { guide as guideSchema, type Guide } from "../types";
+import { Guide } from "../types";
 
 /** The guide open in the guide editor. */
 export const $draft = atom<{ guide: Guide; persisted: boolean } | null>(null);
@@ -22,7 +22,7 @@ export function takeHandedOverDraft(): Guide | undefined {
   sessionStorage.removeItem(HANDOVER_KEY);
   if (!raw) return undefined;
   try {
-    const parsed = guideSchema.safeParse(JSON.parse(raw));
+    const parsed = Guide.safeParse(JSON.parse(raw));
     return parsed.success ? (parsed.data as Guide) : undefined;
   } catch {
     return undefined;

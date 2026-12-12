@@ -1,5 +1,4 @@
-// The weapon stats, apart from the zod schemas in `schemas.ts`, so that code which runs in the
-// planner's web worker can list them without loading zod.
+// The weapon stats' keys, apart from the schemas in `schemas.ts`.
 
 /**
  * The ten weapon stats: Attack, Durability, the four elements and the four monster types. A

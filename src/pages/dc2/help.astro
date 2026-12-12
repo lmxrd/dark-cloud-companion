@@ -8,8 +8,10 @@ import { withBase } from "@/lib/app/base";
 import { COMBINE_PATH } from "@/lib/guide/edit/paths";
 import buildsDark from "@/assets/help/builds-dark.png";
 import buildsLight from "@/assets/help/builds-light.png";
-import dashboardDark from "@/assets/help/dashboard-dark.png";
-import dashboardLight from "@/assets/help/dashboard-light.png";
+import trackingDark from "@/assets/help/tracking-dark.png";
+import trackingLight from "@/assets/help/tracking-light.png";
+import homeDark from "@/assets/help/home-dark.png";
+import homeLight from "@/assets/help/home-light.png";
 import planDark from "@/assets/help/plan-dark.png";
 import planLight from "@/assets/help/plan-light.png";
 
@@ -59,15 +61,16 @@ const more = "font-semibold underline";
     <section aria-labelledby="track" class={section}>
       <h2 id="track" class={heading}>{t("help.track.title")}</h2>
       <p>{t("help.track.p1")}</p>
-      <Shot light={dashboardLight} dark={dashboardDark} caption={t("help.track.shot")} />
+      <Shot light={homeLight} dark={homeDark} caption={t("help.track.homeShot")} />
       <p>{t("help.track.viewsIntro")}</p>
       <ul class={bullets}>
-        <li><strong>{t("dash.views.chapter")}</strong>: {t("help.track.view.chapter")}</li>
-        <li><strong>{t("dash.views.overview")}</strong>: {t("help.track.view.overview")}</li>
-        <li><strong>{t("dash.views.byGuide")}</strong>: {t("help.track.view.byGuide")}</li>
+        <li><strong>{t("help.track.part.chapterLabel")}</strong>: {t("help.track.part.chapter")}</li>
+        <li><strong>{t("help.track.part.filtersLabel")}</strong>: {t("help.track.part.filters")}</li>
+        <li><strong>{t("help.track.part.guidesLabel")}</strong>: {t("help.track.part.guides")}</li>
       </ul>
+      <Shot light={trackingLight} dark={trackingDark} caption={t("help.track.shot")} />
       <p>{t("help.track.p2")}</p>
-      <p><a href={withBase("/")} class={more}>{t("help.track.link")} →</a></p>
+      <p><a href={withBase("/chapters")} class={more}>{t("help.track.link")} →</a></p>
     </section>
 
     <section aria-labelledby="plans" class={section}>

@@ -3,31 +3,29 @@ import { basePath, go, reload } from "./helpers";
 
 /** Views live in the URL: a reload, Back or a shared link lands on the same view. */
 test.describe("navigation state in the URL", () => {
-  test("dashboard tabs and chapters are paths", async ({ page }) => {
-    await go(page, "/");
-    await page.getByRole("tab", { name: "Overview" }).click();
-    await expect(page).toHaveURL(/\/overview$/);
+  test("the dashboard's chapter is the path, its filters the query", async ({ page }) => {
+    await go(page, "/chapters");
+    await page.getByRole("button", { name: "Next chapter" }).click();
+    await expect(page).toHaveURL(/\/chapters\/2$/);
+    await page
+      .getByRole("group", { name: "Show", exact: true })
+      .getByRole("button", { name: /^Scoops/ })
+      .click();
+    await expect(page).toHaveURL(/\/chapters\/2\?cat=scoop$/);
     await reload(page);
-    await expect(page.getByRole("tab", { name: "Overview" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-
-    await page.getByRole("tab", { name: "By guide" }).click();
-    await expect(page).toHaveURL(/\/by-guide$/);
+    await expect(
+      page.getByRole("heading", { name: "Resurrection of the Great Elder", level: 2 }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("group", { name: "Show", exact: true })
+        .getByRole("button", { name: /^Scoops/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    // Another chapter keeps the chip.
+    await page.getByRole("button", { name: "Next chapter" }).click();
+    await expect(page).toHaveURL(/\/chapters\/3\?cat=scoop$/);
     await page.goBack();
-    await expect(page).toHaveURL(/\/overview$/);
-    await expect(page.getByRole("tab", { name: "Overview" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-
-    await page.getByRole("tablist", { name: "Dashboard view" }).getByRole("tab").first().click();
-    await expect(page).toHaveURL(/\/dc2\/?$/);
-    await page.getByLabel("Chapter", { exact: true }).selectOption("3");
-    await expect(page).toHaveURL(/\/chapters\/3$/);
-    await reload(page);
-    await expect(page.getByLabel("Chapter", { exact: true })).toHaveValue("3");
+    await expect(page).toHaveURL(/\/chapters\/2\?cat=scoop$/);
   });
 
   test("weapon filters survive a reload", async ({ page }) => {

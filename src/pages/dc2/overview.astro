@@ -1,12 +1,9 @@
 ---
-// The dashboard's overview tab (the dashboard reads its view from the path).
-import Layout from "@/layouts/Layout.astro";
-import { Dashboard } from "@/components/dashboard/Dashboard";
+// The old progress overview: every chapter at a glance is on the home page now.
+import Redirect from "@/components/Redirect.astro";
 import { useTranslations } from "@/i18n";
 
 const t = useTranslations();
 ---
 
-<Layout title={t("seo.title.overview")} description={t("seo.overview")}>
-  <Dashboard client:load path="/overview" />
-</Layout>
+<Redirect to="" title={t("nav.home")} />

@@ -5,9 +5,10 @@ const newGoalId = () =>
   globalThis.crypto?.randomUUID?.() ??
   `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
+/** A goal to add: a shopping goal without its id, and an item's quantity 1 unless given. */
 export type GoalInput =
-  | { kind: "item" | "invention" | "georama"; name: string; qty?: number }
-  | { kind: "build"; guideId: string; stepIds: string[] };
+  | (Omit<Exclude<ShoppingGoal, { kind: "build" }>, "id" | "qty"> & { qty?: number })
+  | Omit<Extract<ShoppingGoal, { kind: "build" }>, "id">;
 
 /** Adds a goal; the same item/invention/part adds to its quantity, the same guide merges its steps. */
 export function addGoal(s: Shopping, input: GoalInput): Shopping {

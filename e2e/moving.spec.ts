@@ -4,8 +4,12 @@ import { activeProfile, go, goRoot, readState } from "./helpers";
 // The page that brings saved progress over from the app's old address. This build is not the copy
 // at the old address, so it shows the loading side and no "moved" bar.
 test("the moving page loads a progress file saved at the old address", async ({ page }) => {
-  await go(page, "/");
-  await page.getByRole("checkbox").first().click();
+  await go(page, "/chapters");
+  // (The first unfinished line starts open: the first floor, with its medals.)
+  await page
+    .getByRole("checkbox", { name: /^Time:/ })
+    .first()
+    .click();
   await expect.poll(async () => Object.keys((await activeProfile(page)).checks)).toHaveLength(1);
   const saved = await activeProfile(page);
   const file = { app: "dark-chronicle-companion", version: 3, profiles: [saved] };
@@ -32,6 +36,8 @@ test("the moving page loads a progress file saved at the old address", async ({ 
   // The empty profile the first visit started with is gone: only what was brought is here.
   expect(Object.keys(state.profiles)).toEqual([saved.id]);
 
-  await page.getByRole("link", { name: "Go to the dashboard" }).click();
+  await page.getByRole("link", { name: "Go to the home page" }).click();
+  await expect(page.getByRole("link", { name: "Continue tracking" })).toBeVisible();
+  await go(page, "/chapters");
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(1);
 });

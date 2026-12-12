@@ -1,50 +1,26 @@
-// Deep validation for user-supplied guides (imports and editor). Structural zod checks run first; these checks make
-// sure everything a page will look up (weapons, items, chapters, sections, referenced data) actually exists.
+// Deep validation for user-supplied guides (imports and editor). The guide schema checks their shape
+// first, weapon builds included; these checks make sure everything a page will look up (weapons,
+// items, chapters, sections, referenced data) actually exists.
 import { chapterById, sectionById } from "@/lib/gamedata/checklist/data";
 import { knownItemIds, knownSectionIds } from "@/lib/guide/refs";
 import type { Entry, Guide } from "@/lib/guide/types";
 import { synthSourceByName, weaponById } from "@/lib/planner/inputs/sources";
-import type { Acquire, Recipe, Stage } from "@/lib/planner/types";
+import type { Recipe, Stage } from "@/lib/planner/types";
 
-const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-
-/** How a side weapon is had: the simulator reads its kind and what it costs. */
-const validAcquire = (a: Acquire | undefined) =>
-  !!a &&
-  (a.kind === "have" ||
-    (a.kind === "shop" && isNumber(a.price)) ||
-    (a.kind === "invent" && isNumber(a.gilda)));
-
-// A step's own stage has been through the guide schema; the stages inside sphere recipes have not,
-// so their shape is checked here too: the simulator reads every one of them.
 function checkStage(stage: Stage, path: string, errors: string[], depth = 0) {
   if (depth > 3) {
     errors.push(`${path}: sphere recipes nested too deeply`);
-    return;
-  }
-  if (!stage || !isNumber(stage.levelTo) || !Array.isArray(stage.synths)) {
-    errors.push(`${path}: not a build stage`);
     return;
   }
   if (!weaponById.has(stage.weaponId)) errors.push(`${path}: unknown weapon "${stage.weaponId}"`);
   for (const s of stage.synths) {
     if (s.kind === "item") {
       if (!synthSourceByName.has(s.name)) errors.push(`${path}: unknown item "${s.name}"`);
-      if (!Number.isFinite(s.count) || s.count < 1) errors.push(`${path}: bad item count`);
-    } else if (s.kind === "sphere") {
-      checkRecipe(s.recipe, `${path} sphere`, errors, depth + 1);
-    } else {
-      errors.push(`${path}: unknown synth kind`);
-    }
+    } else checkRecipe(s.recipe, `${path} sphere`, errors, depth + 1);
   }
 }
 
 function checkRecipe(r: Recipe, path: string, errors: string[], depth: number) {
-  if (!r || !Array.isArray(r.stages) || r.stages.length === 0) {
-    errors.push(`${path}: recipe has no stages`);
-    return;
-  }
-  if (!validAcquire(r.acquire)) errors.push(`${path}: side weapon without a way to get it`);
   r.stages.forEach((s, i) => checkStage(s, `${path} stage ${i + 1}`, errors, depth));
 }
 

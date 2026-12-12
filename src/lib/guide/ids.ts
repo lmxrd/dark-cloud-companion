@@ -1,5 +1,4 @@
-// Guide helpers with no zod (titles and ids), apart from the schemas in `types.ts`, so that code
-// which runs in the planner's web worker can use them without loading zod.
+// Guide helpers for titles and ids, apart from the schemas in `types.ts`.
 
 /** The longest title a guide (or a collection) may have. */
 export const TITLE_MAX = 200;

@@ -54,7 +54,7 @@ test.describe("settings", () => {
   test("the dashboard toggles here are the same settings as on the dashboard", async ({ page }) => {
     await go(page, "/settings");
     await page.getByRole("switch", { name: "Hide completed" }).click();
-    await go(page, "/");
+    await go(page, "/chapters");
     await page.getByRole("button", { name: "View" }).click();
     await expect(page.getByRole("switch", { name: "Hide completed" })).toBeChecked();
   });

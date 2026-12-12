@@ -1,10 +1,21 @@
+// A weapon build's parts, as plans and guides store them: schemas, with their types inferred.
+import * as z from "zod/mini";
 import type { AbilityId, Stats } from "@/lib/weapons/schemas";
 
+/** A chapter of the story, 1 to 8. */
+const Chapter = z.int().check(z.minimum(1), z.maximum(8));
+type Chapter = z.infer<typeof Chapter>;
+/** An amount of gilda. */
+const Gilda = z.number().check(z.minimum(0));
+type Gilda = z.infer<typeof Gilda>;
+
 /** How a weapon enters the plan. */
-export type Acquire =
-  | { kind: "have" }
-  | { kind: "shop"; shop: string; price: number; chapter: number }
-  | { kind: "invent"; chapter: number; gilda: number };
+export const Acquire = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("have") }),
+  z.object({ kind: z.literal("shop"), shop: z.string(), price: Gilda, chapter: Chapter }),
+  z.object({ kind: z.literal("invent"), chapter: Chapter, gilda: Gilda }),
+]);
+export type Acquire = z.infer<typeof Acquire>;
 
 /** What having a weapon that way costs in gilda (nothing when it is already had, or not said). */
 export const acquireGilda = (a: Acquire | undefined): number =>
@@ -13,49 +24,60 @@ export const acquireGilda = (a: Acquire | undefined): number =>
 /** The first chapter a weapon can be had that way (1 when it is already had). */
 export const acquireChapter = (a: Acquire): number => (a.kind === "have" ? 1 : a.chapter);
 
-export interface ItemUse {
-  kind: "item";
+export const ItemUse = z.object({
+  kind: z.literal("item"),
   /** Synth item name (see `synthItems`). */
-  name: string;
-  count: number;
+  name: z.string(),
+  count: z.int().check(z.minimum(1)),
   /** Won or found rather than bought (a guide's recipe that wins it at Spheda): costs no gilda. */
-  found?: true;
-}
+  found: z.optional(z.literal(true)),
+});
+export type ItemUse = z.infer<typeof ItemUse>;
 
-interface SphereUse {
-  kind: "sphere";
-  recipe: Recipe;
+const SphereUse = z.object({
+  kind: z.literal("sphere"),
+  get recipe(): typeof Recipe {
+    return Recipe;
+  },
   /**
    * Made earlier (in a guide's prepare step) and kept until now: its levelling and items are counted
    * there, so here it only costs the SP to synth it.
    */
-  prepared?: boolean;
+  prepared: z.optional(z.boolean()),
   /**
    * With `prepared`: the side weapon was only bought and levelled earlier (the prepare step has it
    * without what its last stage takes, see `unfilled`). Those items go into it here, and are
    * counted here.
    */
-  itemsHere?: boolean;
-}
+  itemsHere: z.optional(z.boolean()),
+});
+export type SphereUse = z.infer<typeof SphereUse>;
 
-export type SynthUse = ItemUse | SphereUse;
+export const SynthUse = z.discriminatedUnion("kind", [ItemUse, SphereUse]);
+export type SynthUse = z.infer<typeof SynthUse>;
 
 /**
  * One stage = one weapon form: level it, synth things onto it, then (if another stage follows)
  * build it up into the next stage's weapon.
  */
-export interface Stage {
-  weaponId: string;
+export const Stage = z.object({
+  weaponId: z.string(),
   /** Level to reach on this form before synthing / building up. Never below the level already held. */
-  levelTo: number;
-  synths: SynthUse[];
-}
+  levelTo: z.int().check(z.minimum(0), z.maximum(99)),
+  get synths(): z.ZodMiniArray<typeof SynthUse> {
+    return z.array(SynthUse);
+  },
+});
+export type Stage = z.infer<typeof Stage>;
 
 /** A weapon prepared from scratch, e.g. a sphere weapon. The last stage is what gets used. */
-export interface Recipe {
-  acquire: Acquire;
-  stages: Stage[];
-}
+export const Recipe = z.object({
+  acquire: Acquire,
+  get stages(): z.ZodMiniArray<typeof Stage> {
+    return z.array(Stage).check(z.minLength(1));
+  },
+});
+export type Recipe = z.infer<typeof Recipe>;
 
 export interface Plan {
   stages: Stage[];

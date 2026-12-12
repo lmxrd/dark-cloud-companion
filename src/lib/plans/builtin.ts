@@ -4,14 +4,15 @@
 // The plans are a catalogue: read-only, never ticked or switched on. A user starts one, which
 // copies it into their profile (`startedCopy`); that copy is theirs and never changes with the app.
 import plansJson from "@/data/plans.json";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { hasMessage, type Translate } from "@/i18n";
+import { VARIANTS } from "@/lib/planner/variants";
 import { mainWalkthrough } from "../guide/main";
-import { guide, MAIN_GUIDE_ID, type Guide } from "../guide/types";
+import { Guide, MAIN_GUIDE_ID } from "../guide/types";
 
 const plans = z
   .object({
-    guides: z.array(guide),
+    guides: z.array(Guide),
     variants: z.record(z.string(), z.string()),
     versions: z.record(z.string(), z.string()),
   })
@@ -22,11 +23,10 @@ export const weaponGuides: Guide[] = plans.guides;
  * other); nothing for a guide that is not a built-in plan, or a plan file without one.
  */
 export const planVariant = (id: string): string | undefined => plans.variants[id];
-/** The variants listed first, in this order; any others follow by name. */
-const FIRST_VARIANTS = ["balanced", "gilda-max"];
+/** The planner's variants are listed first, in its order; any others follow by name. */
 const variantRank = (v: string) => {
-  const i = FIRST_VARIANTS.indexOf(v);
-  return i < 0 ? FIRST_VARIANTS.length : i;
+  const i = (VARIANTS as readonly string[]).indexOf(v);
+  return i < 0 ? VARIANTS.length : i;
 };
 /** Sorts variants: Balanced, Gilda max, then the others by name. */
 export const byVariant = (a: string, b: string) =>

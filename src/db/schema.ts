@@ -2108,7 +2108,10 @@ export const fishFeedEffects = sqliteTable(
   ],
 );
 
-/** The fishing rod's stats, upgraded with FP (Flight, Strength, Resilience, Grip, Luck). */
+/**
+ * The fishing rods' stats, upgraded with FP (Flight, Strength, Resilience, Grip, Luck). The Bait Rod
+ * and the Lure Rod have the same five stats, each rod its own values.
+ */
 export const fishingRodStats = sqliteTable(
   "fishing_rod_stats",
   {
@@ -2118,14 +2121,23 @@ export const fishingRodStats = sqliteTable(
     name: text().notNull().unique(),
     /** What it does ("how far you can cast the line, in meters"). */
     description: text(),
-    /** Its value on a new rod. */
+    /** Its value on a new Bait Rod. */
     startValue: integer().notNull(),
+    /** Its value on a new Lure Rod. */
+    lureRodStartValue: integer().notNull(),
+    /** The highest it can be raised to, on either rod. */
+    maxValue: integer().notNull(),
     /** FP one point of it costs. */
     fpPerPoint: integer().notNull(),
   },
   (t) => [
     slugCheck("fishing_rod_stats_id", t.id),
     inRange("fishing_rod_stats_start_value", t.startValue, 0),
+    inRange("fishing_rod_stats_lure_rod_start_value", t.lureRodStartValue, 0),
+    check(
+      "fishing_rod_stats_max_value",
+      sql`${t.maxValue} >= ${t.startValue} AND ${t.maxValue} >= ${t.lureRodStartValue}`,
+    ),
     inRange("fishing_rod_stats_fp_per_point", t.fpPerPoint, 1),
   ],
 );

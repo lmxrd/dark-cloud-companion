@@ -297,7 +297,10 @@ function RodTab({ needle }: { needle: string }) {
               title={s.name}
               aside={
                 <>
-                  <span>{t("fishing.rodStart", { n: s.startValue })}</span>
+                  <span>
+                    {t("fishing.rodStart", { bait: s.startValue, lure: s.lureRodStartValue })}
+                  </span>
+                  <span>{t("fishing.rodMax", { n: s.maxValue })}</span>
                   <span className="text-muted-foreground">
                     {t("fishing.fpPerPoint", { n: s.fpPerPoint })}
                   </span>

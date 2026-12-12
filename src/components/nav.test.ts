@@ -5,8 +5,9 @@ import { activeChild, crumbsFor, isSectionActive, mainNav } from "./nav";
 const t = useTranslations();
 
 describe("crumbsFor", () => {
-  it("names the dashboard", () => {
-    expect(crumbsFor(t, "/")).toEqual([{ label: "Dashboard" }]);
+  it("names the home and Tracking pages", () => {
+    expect(crumbsFor(t, "/")).toEqual([{ label: "Home" }]);
+    expect(crumbsFor(t, "/chapters/3/")).toEqual([{ label: "Tracking" }]);
     expect(crumbsFor(t, "/tools/combine/")).toEqual([
       { label: "Tools", href: "/tools" },
       { label: "Combine plans" },
@@ -69,11 +70,12 @@ describe("crumbsFor", () => {
 });
 
 describe("mainNav", () => {
-  const [today, guides, tools, reference] = mainNav(t);
+  const [home, tracking, guides, tools, reference] = mainNav(t);
 
-  it("has the four main sections; planner, shopping list and calculator are tools", () => {
-    expect([today, guides, tools, reference].map((i) => i.title)).toEqual([
-      "Dashboard",
+  it("has the five main sections; planner, shopping list and calculator are tools", () => {
+    expect([home, tracking, guides, tools, reference].map((i) => i.title)).toEqual([
+      "Home",
+      "Tracking",
       "Guides",
       "Tools",
       "Database",
@@ -106,12 +108,20 @@ describe("mainNav", () => {
     ])
       expect(isSectionActive(reference, path)).toBe(true);
     expect(isSectionActive(reference, "/")).toBe(false);
-    expect(isSectionActive(today, "/db/weapons")).toBe(false);
+    expect(isSectionActive(home, "/db/weapons")).toBe(false);
+  });
+
+  it("marks Tracking on its chapters, and Home only on the home page", () => {
+    for (const path of ["/chapters", "/chapters/", "/chapters/3"]) {
+      expect(isSectionActive(tracking, path)).toBe(true);
+      expect(isSectionActive(home, path)).toBe(false);
+    }
+    expect(isSectionActive(home, "/")).toBe(true);
   });
 });
 
 describe("activeChild", () => {
-  const [, guides, , reference] = mainNav(t);
+  const [, , guides, , reference] = mainNav(t);
 
   test("marks only the most specific sub-item", () => {
     expect(activeChild(guides, "/guides", "")).toBe("/guides");

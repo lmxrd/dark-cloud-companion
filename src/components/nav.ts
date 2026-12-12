@@ -2,13 +2,14 @@ import { guidePath } from "@/lib/app/base";
 import {
   BookOpenIcon,
   DatabaseIcon,
-  LayoutDashboardIcon,
+  HouseIcon,
+  ListChecksIcon,
   WrenchIcon,
   type LucideIcon,
 } from "lucide-react";
 import type { Translate } from "@/i18n";
 import { MAIN_GUIDE_ID } from "@/lib/guide/types";
-import { DASHBOARD_SEGMENTS } from "@/components/dashboard/route";
+import { TRACKING_PATH } from "@/components/tracking/route";
 import { DB_KINDS, DB_LISTS, type DbList } from "@/lib/db/routes";
 
 type NavChild = {
@@ -32,7 +33,8 @@ const TOOL_PAGES = ["planner", "compare", "combine", "editor", "shopping", "sphe
 /** The main sections: the sidebar on wide screens, the bottom tab bar on phones. */
 export function mainNav(t: Translate): NavItem[] {
   return [
-    { title: t("nav.dashboard"), href: "/", icon: LayoutDashboardIcon },
+    { title: t("nav.home"), href: "/", icon: HouseIcon },
+    { title: t("nav.tracking"), href: TRACKING_PATH, icon: ListChecksIcon },
     {
       title: t("nav.guides"),
       href: "/guides",
@@ -63,16 +65,9 @@ export function mainNav(t: Translate): NavItem[] {
   ];
 }
 
-/** "/" and the dashboard's other views (`/overview`, `/chapters/3`, …). */
-const isDashboardPath = (pathname: string) =>
-  pathname === "/" ||
-  (DASHBOARD_SEGMENTS as readonly string[]).includes(pathname.split("/")[1] ?? "");
-
 export const isActive = (href: string, pathname: string) => {
   const path = href.split("?")[0];
-  return path === "/"
-    ? isDashboardPath(pathname)
-    : pathname === path || pathname.startsWith(`${path}/`);
+  return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
 };
 
 /**
@@ -144,8 +139,8 @@ export function crumbsFor(
           { label: page ?? rest.at(-1) ?? sub },
         ];
   }
-  if (!head || (DASHBOARD_SEGMENTS as readonly string[]).includes(head))
-    return [{ label: t("nav.dashboard") }];
+  if (!head) return [{ label: t("nav.home") }];
+  if (`/${head}` === TRACKING_PATH) return [{ label: t("nav.tracking") }];
 
   const label =
     {

@@ -1,4 +1,4 @@
-import { guide as guideSchema } from "@/lib/guide/types";
+import { Guide } from "@/lib/guide/types";
 import type { Template } from "../inputs/templates";
 import type { TemplateOptions } from "../inputs/templates";
 import type {
@@ -80,8 +80,8 @@ export const runPlanner = async (
   onProgress?: (p: PlanProgress) => void,
 ): Promise<WeaponPlan> => {
   const plan = await send<WeaponPlan>({ kind: "plan", req }, onProgress);
-  // The worker doesn't load zod: the guide is checked here, as any guide that reaches the app.
-  return { ...plan, guide: guideSchema.parse(plan.guide) };
+  // The guide is checked here, as any guide that reaches the app.
+  return { ...plan, guide: Guide.parse(plan.guide) };
 };
 
 /** Sphere-weapon templates for an option set (cached in the worker), e.g. for the guide editor. */
