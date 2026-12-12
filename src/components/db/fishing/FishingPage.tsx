@@ -7,13 +7,14 @@ import { SpotsTab } from "./SpotsTab";
 import { GoalsTab } from "./GoalsTab";
 import { TackleTab } from "./TackleTab";
 import { RodTab } from "./RodTab";
+import { CatchLogTab } from "./CatchLogTab";
 import { BreedingTab } from "./BreedingTab";
 import { ContestsTab } from "./ContestsTab";
 
-const TABS = ["fish", "spots", "goals", "tackle", "rod", "breeding", "contests"] as const;
+const TABS = ["fish", "spots", "goals", "tackle", "rod", "log", "breeding", "contests"] as const;
 type Tab = (typeof TABS)[number];
 
-/** Fishing from the game data: fish, spots and the bait matcher, goals, tackle, rods, breeding and racing, contests. */
+/** Fishing from the game data: fish, spots and the bait matcher, goals, tackle, rods, the catch log, breeding and racing, contests. */
 export function FishingPage() {
   const t = useTranslations();
   const [tab, setTab] = useQueryChoice<Tab>("tab", TABS, "fish");
@@ -23,7 +24,7 @@ export function FishingPage() {
   const needle = q.trim().toLowerCase();
 
   return (
-    <Gate on={["url"]} className="flex flex-col gap-5">
+    <Gate on={["url", "state"]} className="flex flex-col gap-5">
       <StickyBar label={t("fishing.search")} value={q} onChange={setQ}>
         <Segments
           label={t("nav.fishing")}
@@ -49,6 +50,7 @@ export function FishingPage() {
       {tab === "goals" && <GoalsTab needle={needle} />}
       {tab === "tackle" && <TackleTab needle={needle} />}
       {tab === "rod" && <RodTab needle={needle} />}
+      {tab === "log" && <CatchLogTab />}
       {tab === "breeding" && <BreedingTab needle={needle} />}
       {tab === "contests" && <ContestsTab needle={needle} />}
     </Gate>

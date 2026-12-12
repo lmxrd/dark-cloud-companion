@@ -21,6 +21,10 @@ import {
   type PlannerInputs,
   type RidepodBuildInputs,
   type BadgeProgress,
+  type FishCatch,
+  type FishingProgress,
+  type RodKind,
+  type RodStats,
   type Profile,
   type Shopping,
   type ViewSettings,
@@ -271,6 +275,32 @@ export function setBadgeProgress(
       else delete checks[id];
     }
     return { ...p, checks, monsters: { ...p.monsters, [classId]: progress } };
+  });
+}
+
+const noFishing = (): FishingProgress => ({ rods: {}, catches: [] });
+
+/** Saves a fishing rod's stats. */
+export function setRodStats(rod: RodKind, stats: RodStats) {
+  updateProfile((p) => {
+    const f = p.fishing ?? noFishing();
+    return { ...p, fishing: { ...f, rods: { ...f.rods, [rod]: stats } } };
+  });
+}
+
+/** Adds a catch to the log, newest last. */
+export function addCatch(c: FishCatch) {
+  updateProfile((p) => {
+    const f = p.fishing ?? noFishing();
+    return { ...p, fishing: { ...f, catches: [...f.catches, c] } };
+  });
+}
+
+/** Removes a catch from the log. */
+export function removeCatch(id: string) {
+  updateProfile((p) => {
+    const f = p.fishing ?? noFishing();
+    return { ...p, fishing: { ...f, catches: f.catches.filter((c) => c.id !== id) } };
   });
 }
 

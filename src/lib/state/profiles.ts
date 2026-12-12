@@ -95,6 +95,44 @@ const BadgeProgress = z.object({
 });
 export type BadgeProgress = z.infer<typeof BadgeProgress>;
 
+/** A fishing rod's stats, by the game data's stat id (flight, strength, resilience, grip, luck). */
+const RodStats = z.record(z.string(), z.int().check(z.minimum(0), z.maximum(99)));
+export type RodStats = z.infer<typeof RodStats>;
+export const ROD_KINDS = ["bait", "lure"] as const;
+export type RodKind = (typeof ROD_KINDS)[number];
+
+/** One fish caught, as the catch screen shows it, with the rod it was caught on. */
+const FishCatch = z.object({
+  id: z.string(),
+  /** When it was logged (ms since the epoch). */
+  at: z.number(),
+  fishId: z.string(),
+  centimeters: z.number().check(z.positive()),
+  fp: z.int().check(z.minimum(0)),
+  rod: z.enum(ROD_KINDS),
+  /** The bait or lure on the hook. */
+  tackleId: z.optional(z.string()),
+  /** The spot's key (`spotKey` in lib/minigames/fishing.ts). */
+  spot: z.optional(z.string()),
+  /** The rod's stats when it was caught. */
+  stats: RodStats,
+  notes: z.optional(z.string()),
+});
+export type FishCatch = z.infer<typeof FishCatch>;
+
+/** The player's rods and their catch log. A catch that doesn't parse is dropped, the rest kept. */
+const FishingProgress = z.object({
+  rods: z.catch(z.object({ bait: z.optional(RodStats), lure: z.optional(RodStats) }), {}),
+  catches: z.catch(
+    z.pipe(
+      z.array(z.catch(z.optional(FishCatch), undefined)),
+      z.transform((c) => c.filter((x): x is FishCatch => x !== undefined)),
+    ),
+    [],
+  ),
+});
+export type FishingProgress = z.infer<typeof FishingProgress>;
+
 /** One thing the player wants to make; the shopping list is derived from these (see `src/lib/shopping/list.ts`). */
 const ShoppingGoal = z.discriminatedUnion("kind", [
   z.object({
@@ -173,6 +211,8 @@ export const Profile = z.object({
     ),
     undefined,
   ),
+  /** The fishing page's rods and catch log (added later: missing reads as none). */
+  fishing: z.catch(z.optional(FishingProgress), undefined),
   dashboard: z.object({
     view: DashboardView,
     /** Chapter shown by the Tracking page ("1"…"8"); null follows progress. */

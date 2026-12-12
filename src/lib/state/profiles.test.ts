@@ -159,6 +159,32 @@ describe("monster badges", () => {
   });
 });
 
+describe("fishing", () => {
+  const good = {
+    id: "c1",
+    at: 1,
+    fishId: "nonky",
+    centimeters: 42,
+    fp: 57,
+    rod: "bait",
+    tackleId: "battan",
+    stats: { flight: 12, strength: 6, resilience: 10, grip: 1, luck: 6 },
+  };
+  test("is optional, round-trips, and a catch that doesn't parse is dropped alone", () => {
+    const p = createProfile("p");
+    expect(p.fishing).toBeUndefined();
+    const fishing = {
+      rods: { bait: { luck: 12 }, lure: { luck: 120 } },
+      catches: [good, { ...good, id: "c2", centimeters: -3 }],
+    };
+    const state = { version: 3, activeProfile: p.id, profiles: { [p.id]: { ...p, fishing } } };
+    const read = parseState(JSON.stringify(state)).profiles[p.id]?.fishing;
+    expect(read?.catches).toEqual([good]);
+    // A rod past the game's cap makes the rods unreadable, not the log.
+    expect(read?.rods).toEqual({});
+  });
+});
+
 describe("loadState", () => {
   const valid = () => {
     const p = createProfile("Alpha");
