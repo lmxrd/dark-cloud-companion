@@ -3,7 +3,7 @@
 //   pnpm help:shots
 import { test, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { go } from "./helpers";
+import { go, startPlan } from "./helpers";
 import { builtinPlan } from "./plans";
 
 test.skip(!process.env.HELP_SHOTS, "only with pnpm help:shots");
@@ -23,19 +23,16 @@ interface Shot {
   /** What to do before going to the page. */
   setup?: (page: Page) => Promise<void>;
 }
-const startPlan = async (page: Page) => {
-  await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
-  await page.getByRole("button", { name: "Start this plan" }).click();
-};
+const startIslandKing = (page: Page) => startPlan(page, builtinPlan("island-king/balanced").id);
 const shots: Shot[] = [
   // The home page with a weapon plan on.
-  { name: "home", path: () => "/", from: (page) => page.locator("main"), setup: startPlan },
+  { name: "home", path: () => "/", from: (page) => page.locator("main"), setup: startIslandKing },
   {
     name: "tracking",
     // Chapter 2 with a weapon plan on: its steps among the story's moments, its cost beside them.
     path: () => "/chapters/2",
     from: (page) => page.locator("main"),
-    setup: startPlan,
+    setup: startIslandKing,
   },
   {
     name: "builds",

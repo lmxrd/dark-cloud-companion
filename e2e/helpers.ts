@@ -87,3 +87,14 @@ export const targetPicker = (page: Page) => page.getByLabel("Choose the end weap
 export const startPicker = (page: Page) => page.getByLabel("Choose the start weapon");
 /** The planner's weapon-type tab strip (icon-only tabs on the left of the generator). */
 export const typeTabs = (page: Page) => page.getByRole("tablist", { name: "Weapon type" });
+
+/**
+ * Starts a built-in plan from its page and waits for the copy's page that Start goes on to, so that
+ * the next navigation doesn't race it.
+ */
+export async function startPlan(page: Page, id: string) {
+  await go(page, `/guides/${id}`);
+  await page.getByRole("button", { name: "Start this plan" }).click();
+  await page.waitForURL(/\/guides\/view\/?\?id=/);
+  await hydrated(page);
+}

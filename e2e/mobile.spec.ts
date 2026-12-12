@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { go } from "./helpers";
+import { go, startPlan } from "./helpers";
 import { builtinPlan } from "./plans";
 
 const pages = [
@@ -158,8 +158,7 @@ test("the install prompt waits for the second page and stays away once put aside
 });
 
 test("My guides shows its move buttons on a phone only while reordering", async ({ page }) => {
-  await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
-  await page.getByRole("button", { name: "Start this plan" }).click();
+  await startPlan(page, builtinPlan("island-king/balanced").id);
   await go(page, "/guides");
   const moveUp = page.getByRole("button", { name: /^Move up: / }).first();
   await expect(moveUp).toBeHidden();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { activeProfile, go, readState, reload } from "./helpers";
+import { activeProfile, go, readState, reload, startPlan } from "./helpers";
 import { builtinPlan } from "./plans";
 
 /** A line of the dashboard's timeline, by the start of its title. */
@@ -146,8 +146,7 @@ test.describe("tracking and progress", () => {
 
   test("one guide can be shown on its own", async ({ page }) => {
     const plan = builtinPlan("island-king/balanced");
-    await go(page, `/guides/${plan.id}`);
-    await page.getByRole("button", { name: "Start this plan" }).click();
+    await startPlan(page, plan.id);
     await go(page, `/chapters/${plan.steps[0].chapterId}`);
     const guides = page.getByRole("group", { name: "Guides you follow" });
     const main = line(page, /Frightening Forest|Arriving in Sindain/);
@@ -164,8 +163,7 @@ test.describe("tracking and progress", () => {
     page,
   }) => {
     const plan = builtinPlan("island-king/balanced");
-    await go(page, `/guides/${plan.id}`);
-    await page.getByRole("button", { name: "Start this plan" }).click();
+    await startPlan(page, plan.id);
     const first = Number(plan.steps[0].chapterId);
     await go(page, `/chapters/${first + 1}`);
     const earlier = line(page, "From earlier chapters");
