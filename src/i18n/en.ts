@@ -871,7 +871,6 @@ export const en = {
     "It opens from your home screen and works offline next to the console.",
   "home.manageGuides": "Choose guides",
   "home.tools": "Tools",
-  "home.dbDesc": "Every weapon, item, enemy and floor",
   "next.endOf": "End of chapter {n}",
   "next.endOfPostgame": "End of the post-game",
   "next.chapterDone": "Chapter {n} done!",

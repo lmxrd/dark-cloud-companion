@@ -4,14 +4,10 @@ import {
   CheckIcon,
   ChevronRightIcon,
   TriangleAlertIcon,
-  DatabaseIcon,
   DownloadIcon,
   LayersIcon,
   ListChecksIcon,
-  ShoppingCartIcon,
-  SparklesIcon,
   SwordsIcon,
-  WandSparklesIcon,
 } from "lucide-react";
 import { cn } from "cn";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -20,6 +16,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { Button } from "@/components/ui/button";
 import { CollectableMatrix } from "./CollectableMatrix";
 import { ShoppingCard } from "./ShoppingCard";
+import { ToolsHub } from "@/components/ToolsHub";
 import { PlansLoadLines } from "@/components/tracking/PlansLoadLines";
 import { chapterPath } from "@/components/tracking/route";
 import { useActiveGuides } from "@/components/tracking/useActiveGuides";
@@ -339,29 +336,7 @@ function HomeInner() {
       {/* The tools a player comes back to. */}
       <section aria-labelledby="home-tools" className="flex flex-col gap-2">
         <Heading id="home-tools">{t("home.tools")}</Heading>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {(
-            [
-              ["/tools/shopping", ShoppingCartIcon, t("nav.shopping"), t("tools.shopping")],
-              ["/tools/planner", WandSparklesIcon, t("nav.planner"), t("tools.planner")],
-              ["/tools/spheres", SparklesIcon, t("nav.spheres"), t("tools.spheres")],
-              ["/db", DatabaseIcon, t("nav.db"), t("home.dbDesc")],
-            ] as const
-          ).map(([href, Icon, title, desc]) => (
-            <li key={href}>
-              <a
-                href={withBase(href)}
-                className="bg-card hover:bg-muted/40 flex h-full items-start gap-3 rounded-lg border-2 p-3"
-              >
-                <Icon className="text-muted-foreground mt-0.5 size-5 shrink-0" aria-hidden />
-                <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-sm font-semibold">{title}</span>
-                  <span className="text-muted-foreground text-xs">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ToolsHub compact />
       </section>
 
       {hideSetup && (

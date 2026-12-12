@@ -1,10 +1,11 @@
 import { ChevronRightIcon } from "lucide-react";
+import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { COMBINE_PATH, COMPARE_PATH, EDITOR_PATH } from "@/lib/guide/edit/paths";
 
-/** Large tiles for the Tools pages. */
-export function ToolsHub() {
+/** The tools as tiles: large on the Tools page, smaller (`compact`) on the home page. */
+export function ToolsHub({ compact = false }: { compact?: boolean }) {
   const t = useTranslations();
   const tiles = [
     { href: "/tools/planner", title: t("nav.planner"), meta: t("tools.planner") },
@@ -15,18 +16,28 @@ export function ToolsHub() {
     { href: "/tools/spheres", title: t("nav.spheres"), meta: t("tools.spheres") },
   ];
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className={cn("grid gap-3 sm:grid-cols-2", compact && "lg:grid-cols-3")}>
       {tiles.map((tile) => (
         <li key={tile.href}>
           <a
             href={withBase(tile.href)}
-            className="bg-card shadow-sticker flex h-full items-center gap-3 rounded-lg border-2 p-4 transition-[translate,box-shadow] active:translate-x-(--shadow-offset) active:translate-y-(--shadow-offset) active:shadow-none"
+            className={cn(
+              "bg-card shadow-sticker flex h-full items-center gap-3 rounded-lg border-2 transition-[translate,box-shadow] active:translate-x-(--shadow-offset) active:translate-y-(--shadow-offset) active:shadow-none",
+              compact ? "p-3" : "p-4",
+            )}
           >
-            <span className="flex min-w-0 flex-1 flex-col gap-2">
-              <span className="font-heading text-lg font-extrabold tracking-tight">
+            <span className={cn("flex min-w-0 flex-1 flex-col", compact ? "gap-0.5" : "gap-2")}>
+              <span
+                className={cn(
+                  "font-heading font-extrabold tracking-tight",
+                  compact ? "text-sm" : "text-lg",
+                )}
+              >
                 {tile.title}
               </span>
-              <span className="text-muted-foreground text-sm">{tile.meta}</span>
+              <span className={cn("text-muted-foreground", compact ? "text-xs" : "text-sm")}>
+                {tile.meta}
+              </span>
             </span>
             <ChevronRightIcon className="text-muted-foreground size-5 shrink-0" aria-hidden />
           </a>
