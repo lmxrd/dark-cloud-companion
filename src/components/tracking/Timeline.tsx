@@ -4,6 +4,7 @@ import {
   ArrowUpRightIcon,
   FlagIcon,
   CheckIcon,
+  HistoryIcon,
   HammerIcon,
   ListChecksIcon,
   InfinityIcon,
@@ -40,6 +41,7 @@ import type { LineKind, TimelineLine } from "@/lib/guide/view/timeline";
 import { derivedFor } from "@/lib/guide/view/use-derived";
 import { setChecked } from "@/lib/state/store";
 import { useChecks } from "@/lib/state/use-app-store";
+import { PlanDot } from "./plan-colors";
 
 const ICONS: Record<LineKind, typeof SwordsIcon> = {
   floor: SwordsIcon,
@@ -145,19 +147,26 @@ function Row({
   );
 }
 
-/** What a line says after its title: what kind of moment it is, or what a step costs. */
-function useDescription() {
+/**
+ * What a line says after its title: what kind of moment it is, or whose step it is (the guide's
+ * dot, and its name where there is room).
+ */
+function useDescription(colors: Map<string, string>) {
   const t = useTranslations();
-  return (line: TimelineLine): string => {
+  return (line: TimelineLine): ReactNode => {
     const { guide, step, kind } = line;
+    const color = colors.get(guide.id);
+    if (color)
+      return (
+        <span className="flex min-w-0 items-center gap-1.5">
+          <PlanDot color={color} title={guide.title} />
+          <span className="hidden min-w-0 truncate sm:inline" aria-hidden>
+            {guide.title}
+          </span>
+        </span>
+      );
     const parts: string[] = [];
-    if (line.carriedFrom !== undefined) parts.push(t("step.since", { n: line.carriedFrom }));
-    if (WORK.includes(kind)) {
-      parts.push(guide.title);
-      const cost = derivedFor(guide).steps.get(step.id)?.cost;
-      if (kind === "work" && cost)
-        parts.push(t("next.cost", { abs: num(cost.abs), gilda: num(cost.gilda) }));
-    } else if (kind === "floor" || kind === "boss")
+    if (kind === "floor" || kind === "boss")
       parts.push(t(`section.kind.${kind === "floor" ? "dungeon" : "boss"}` as const));
     else if (kind === "between") {
       const groups = new Set(
@@ -173,6 +182,19 @@ function useDescription() {
   };
 }
 
+/** A work step's cost, at the end of its line: ABS over gilda. */
+function Cost({ line }: { line: TimelineLine }) {
+  const t = useTranslations();
+  const cost = line.kind === "work" && derivedFor(line.guide).steps.get(line.step.id)?.cost;
+  if (!cost || (!cost.abs && !cost.gilda)) return null;
+  return (
+    <span className="text-muted-foreground flex shrink-0 flex-col items-end text-[11px] leading-tight tabular-nums">
+      <span>{t("next.costAbs", { abs: num(cost.abs) })}</span>
+      <span>{t("next.costGilda", { gilda: num(cost.gilda) })}</span>
+    </span>
+  );
+}
+
 /**
  * A chapter's lines on one rail: the missable things still open first, then every line in the
  * story's order. A line opens to show its step; the first unfinished one starts open (every
@@ -180,10 +202,11 @@ function useDescription() {
  * into one "N done" line.
  */
 export function Timeline({
-  lines,
+  lines: all,
   anytime = [],
   missable,
   filters,
+  colors,
   after,
 }: {
   lines: TimelineLine[];
@@ -191,13 +214,18 @@ export function Timeline({
   anytime?: TimelineLine[];
   missable: ChecklistItem[];
   filters: StepFilters;
+  /** The guides' colours (`planColors`), for the dot that says whose a line is. */
+  colors: Map<string, string>;
   /** The last line, the chapter's end (`ChapterEnd`). */
   after?: ReactNode;
 }) {
   const t = useTranslations();
   const checks = useChecks();
-  const describe = useDescription();
+  const describe = useDescription(colors);
   const [opened, setOpened] = useState<Record<string, boolean>>({});
+  // Steps carried from earlier chapters go together in one line at the top, folded.
+  const earlier = all.filter((l) => l.carriedFrom !== undefined);
+  const lines = all.filter((l) => l.carriedFrom === undefined);
   const firstOpen = lines.find((l) => !l.done)?.key;
   const showAll = !!filters.needle || !!filters.category;
   const isOpen = (key: string, start: boolean) => opened[key] ?? start;
@@ -230,6 +258,7 @@ export function Timeline({
         onOpenChange={toggle(key)}
         aside={
           <>
+            <Cost line={line} />
             {showCount && (
               <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                 {t("step.progress", { done: line.progress.done, total: line.progress.total })}
@@ -306,6 +335,32 @@ export function Timeline({
               {missable.map((i) => (
                 <ItemRow key={i.id} item={i} checks={checks} />
               ))}
+            </Row>
+          )}
+          {earlier.length > 0 && (
+            <Row
+              marker={
+                <Marker tone="work">
+                  <HistoryIcon />
+                </Marker>
+              }
+              title={t("next.earlier")}
+              description={
+                <span className="flex items-center gap-1">
+                  {[...new Set(earlier.map((l) => l.guide))].map((g) => (
+                    <PlanDot key={g.id} color={colors.get(g.id)} title={g.title} />
+                  ))}
+                </span>
+              }
+              aside={
+                <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                  {earlier.length}
+                </span>
+              }
+              open={isOpen("earlier", showAll)}
+              onOpenChange={toggle("earlier")}
+            >
+              <ol className="relative flex flex-col gap-1 pl-2">{earlier.map(lineRow)}</ol>
             </Row>
           )}
           {groups.map((g) =>

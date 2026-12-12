@@ -31,7 +31,7 @@ const shots: Shot[] = [
   // The home page with a weapon plan on.
   { name: "home", path: () => "/", from: (page) => page.locator("main"), setup: startPlan },
   {
-    name: "dashboard",
+    name: "tracking",
     // Chapter 2 with a weapon plan on: its steps among the story's moments, its cost beside them.
     path: () => "/chapters/2",
     from: (page) => page.locator("main"),

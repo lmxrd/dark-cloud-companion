@@ -878,7 +878,9 @@ export const en = {
   "next.load": "Weapon plans against the story",
   "next.loadBy": "By the end of chapter {n}",
   "next.loadShare": "{need} of {story}",
-  "next.cost": "{abs} ABS · {gilda} gilda",
+  "next.costAbs": "{abs} ABS",
+  "next.costGilda": "{gilda} gilda",
+  "next.earlier": "From earlier chapters",
   "next.anytimeHint": "Steps of your guides that belong to no chapter",
   "step.progress": "{done} / {total}",
   "step.carried": "Carried over from chapter {n}",
@@ -1032,7 +1034,7 @@ export const en = {
   "help.track.viewsIntro": "On the Tracking page:",
   "help.track.part.chapterLabel": "The chapter",
   "help.track.part.chapter":
-    "one line for each moment of the story, in order: the dungeon floors, what comes between them, and the steps of your weapon plans where they fit. The first thing left to do starts open, any line opens with a tap, and finished lines fold together. Things you can miss are marked Missable. The arrows and the chapter bars go to another chapter; Tracking follows the chapter you are in. Set as current chapter, in the View menu, stays on one, and Follow my progress goes back.",
+    "one line for each moment of the story, in order: the dungeon floors, what comes between them, and the steps of your weapon plans where they fit. The first thing left to do starts open, any line opens with a tap, and finished lines fold together. Each plan you follow has a colour, a dot on its steps and beside it among your guides, and a work step says what it costs at the end of its line; a plan's steps left from earlier chapters wait together in one line at the top. Things you can miss are marked Missable. The arrows and the chapter bars go to another chapter; Tracking follows the chapter you are in. Set as current chapter, in the View menu, stays on one, and Follow my progress goes back.",
   "help.track.part.filtersLabel": "Finding things",
   "help.track.part.filters":
     "the chips show one kind of thing (scoops, medals and so on), the search finds things by name, and the View menu hides what is done.",

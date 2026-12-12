@@ -160,6 +160,27 @@ test.describe("tracking and progress", () => {
     ).toBeVisible();
   });
 
+  test("a plan's steps left from earlier chapters wait in one line, its colour beside them", async ({
+    page,
+  }) => {
+    const plan = builtinPlan("island-king/balanced");
+    await go(page, `/guides/${plan.id}`);
+    await page.getByRole("button", { name: "Start this plan" }).click();
+    const first = Number(plan.steps[0].chapterId);
+    await go(page, `/chapters/${first + 1}`);
+    const earlier = line(page, "From earlier chapters");
+    await expect(earlier).toBeVisible();
+    // The plan's dot names it, as in the guides panel.
+    await expect(earlier.getByRole("img", { name: plan.title })).toBeVisible();
+    await expect(
+      page.getByRole("group", { name: "Guides you follow" }).getByRole("img", { name: plan.title }),
+    ).toBeVisible();
+    const step = page.getByRole("checkbox", { name: plan.steps[0].title, exact: true });
+    await expect(step).toHaveCount(0);
+    await earlier.click();
+    await expect(step).toBeVisible();
+  });
+
   test("enemies and recipe photos link to their pages, and a scoop says how to get it", async ({
     page,
   }) => {

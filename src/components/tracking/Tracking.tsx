@@ -48,6 +48,7 @@ import { setCurrentChapter } from "@/lib/state/store";
 import { FilterBar } from "./FilterBar";
 import { chapterPath, parseChapterPath } from "./route";
 import { ChapterEnd, Timeline } from "./Timeline";
+import { PlanDot, planColors } from "./plan-colors";
 import { useActiveGuides } from "./useActiveGuides";
 import { useViewToggles, ViewToggles } from "./ViewToggles";
 
@@ -135,11 +136,13 @@ function ChapterRail({
 /** The guides that are on, each with how far it is and its next step; one can be shown on its own. */
 function GuidesPanel({
   guides,
+  colors,
   checks,
   only,
   onOnly,
 }: {
   guides: Guide[];
+  colors: Map<string, string>;
   checks: Record<string, true>;
   only: string;
   onOnly: (id: string) => void;
@@ -163,7 +166,10 @@ function GuidesPanel({
               )}
             >
               <span className="flex items-baseline justify-between gap-2 text-sm">
-                <span className={cn("min-w-0 truncate", on && "font-semibold")}>{g.title}</span>
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <PlanDot color={colors.get(g.id)} title={g.title} />
+                  <span className={cn("min-w-0 truncate", on && "font-semibold")}>{g.title}</span>
+                </span>
                 <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                   {t("step.progress", { done: p.done, total: p.total })}
                 </span>
@@ -293,6 +299,7 @@ function TrackingInner({ path }: { path: string }) {
     [guides, checks, filters, shownOnly],
   );
   const progress = chapterProgressOfGuides(guides, chapterId, checks);
+  const colors = useMemo(() => planColors(guides), [guides]);
   const categories = chapterCategoryProgress(guides, chapterId, checks);
   // How far the chapter is as shown: one guide's part, or one category's, when only that is shown.
   const shownGuides = shownOnly ? guides.filter((g) => g.id === shownOnly) : guides;
@@ -478,6 +485,7 @@ function TrackingInner({ path }: { path: string }) {
               <CollapsibleContent>
                 <GuidesPanel
                   guides={guides}
+                  colors={colors}
                   checks={checks}
                   only={shownOnly}
                   onOnly={(id) => setQuery({ guide: id || null }, { replace: true })}
@@ -497,6 +505,7 @@ function TrackingInner({ path }: { path: string }) {
                 anytime={anytime}
                 missable={missable}
                 filters={filters}
+                colors={colors}
                 after={
                   <ChapterEnd
                     title={
