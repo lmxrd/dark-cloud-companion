@@ -5,9 +5,9 @@ import { useTranslations } from "@/i18n";
 import { setView } from "@/lib/state/store";
 
 /**
- * The view settings shared by the dashboard's filter sheet and Settings. The timeline (the new
- * dashboard) asks for fewer: its section facts are always folded, the post-game is a chapter of
- * its own, and hiding floors with only medals works without hiding what is done.
+ * The view settings shared by a guide's page and Settings. The Tracking page asks for fewer: its
+ * section facts are always folded, the post-game is a chapter of its own, and hiding floors with
+ * only medals works without hiding what is done. The two that only a guide's page reads say so.
  */
 export function useViewToggles(set: "all" | "timeline" = "all") {
   const t = useTranslations();
@@ -21,7 +21,7 @@ export function useViewToggles(set: "all" | "timeline" = "all") {
     return { toggles, view, on, activeCount: toggles.filter(on).length };
   }
   const toggles = [
-    { key: "showFacts", label: t("view.facts") },
+    { key: "showFacts", label: t("view.facts"), hint: t("view.factsHint") },
     { key: "hideDone", label: t("view.hideDone") },
     // Works only with "Hide completed" on: shown under it, switched off while it is off.
     {
@@ -30,7 +30,7 @@ export function useViewToggles(set: "all" | "timeline" = "all") {
       hint: t("view.hideMedalOnlyHint"),
       parent: "hideDone",
     },
-    { key: "hidePostgame", label: t("view.hidePostgame") },
+    { key: "hidePostgame", label: t("view.hidePostgame"), hint: t("view.hidePostgameHint") },
   ] as const satisfies {
     key: keyof typeof view;
     label: string;

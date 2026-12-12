@@ -289,7 +289,7 @@ export function SettingsPage() {
         </div>
       </Section>
 
-      <Section id="settings-dashboard" title={t("settings.dashboard")}>
+      <Section id="settings-view" title={t("settings.view")}>
         <ViewToggles className="bg-card rounded-lg border-2 px-3" />
       </Section>
 

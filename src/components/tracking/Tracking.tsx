@@ -516,7 +516,7 @@ function TrackingInner({ path }: { path: string }) {
 export function Tracking({ path }: { path: string }) {
   const t = useTranslations();
   return (
-    <ErrorBoundary label={t("error.dashboard")}>
+    <ErrorBoundary label={t("error.tracking")}>
       {/* Hidden until saved progress and the query are applied, so the defaults never flash. */}
       <Gate on={["url", "state"]}>
         <TrackingInner path={path} />

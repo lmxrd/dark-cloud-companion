@@ -376,7 +376,7 @@ function HomeInner() {
 export function Home() {
   const t = useTranslations();
   return (
-    <ErrorBoundary label={t("error.dashboard")}>
+    <ErrorBoundary label={t("error.home")}>
       <Gate on={["state"]}>
         <HomeInner />
       </Gate>
