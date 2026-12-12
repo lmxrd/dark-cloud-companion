@@ -845,6 +845,30 @@ export const en = {
   "next.allGuides": "Show every guide",
   "next.openGuide": "Open {title}",
   "overview.back": "Back to the dashboard",
+  "home.title": "Home (preview)",
+  "home.description": "A preview of the home page: your playthrough at a glance.",
+  "home.preview":
+    "Preview: a home page in place of the dashboard. Continue opens the chapter's timeline, which would become its own page, Tracking.",
+  "home.youAreIn": "You are in",
+  "home.chapterProgress": "{done} of {total} done in this chapter",
+  "home.nextUp": "Next up:",
+  "home.continue": "Continue tracking",
+  "home.setup": "Getting started",
+  "home.setup.weapons": "Choose the weapons to build",
+  "home.setup.weapons.desc":
+    "Pick a plan for Max's and Monica's weapons in the weapon builds table and start it.",
+  "home.setup.combine": "Fit your plans together",
+  "home.setup.combine.desc":
+    "Combine plans spreads the plans you follow over the story, with as much grinding as you like.",
+  "home.setup.track": "Tick things off as you play",
+  "home.setup.track.desc":
+    "Tracking shows each chapter in the story's order: floors, collectables and your plans' steps.",
+  "home.setup.install": "Install the app",
+  "home.setup.install.desc":
+    "It opens from your home screen and works offline next to the console.",
+  "home.manageGuides": "Choose guides",
+  "home.tools": "Tools",
+  "home.dbDesc": "Every weapon, item, enemy and floor",
   "next.endOf": "End of chapter {n}",
   "next.endOfPostgame": "End of the post-game",
   "next.chapterDone": "Chapter {n} done!",

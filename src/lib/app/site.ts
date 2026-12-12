@@ -19,6 +19,8 @@ export const GAME_PATH = "/dc2";
  */
 export const NOINDEX = [
   `${GAME_PATH}/settings`,
+  // A preview of a home page.
+  `${GAME_PATH}/home`,
   `${GAME_PATH}/guides/view`,
   // The dashboard's old "By guide" tab, which sends the browser on to the dashboard.
   `${GAME_PATH}/by-guide`,

@@ -154,6 +154,7 @@ export function crumbsFor(
       settings: t("nav.settings"),
       about: t("nav.about"),
       help: t("nav.help"),
+      home: t("home.title"),
       moving: t("moving.title"),
       "404": t("notFound.title"),
     }[head] ?? head;

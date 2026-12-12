@@ -74,7 +74,7 @@ function Dot({ cell }: { cell: Cell | undefined }) {
 }
 
 /** Chapters in rows, collectable categories in columns: what was skipped where. */
-function CollectableMatrix({
+export function CollectableMatrix({
   guides,
   checks,
   currentId,
