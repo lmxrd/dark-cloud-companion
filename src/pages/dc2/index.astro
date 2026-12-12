@@ -1,6 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { Dashboard } from "@/components/dashboard/Dashboard";
+import { Home } from "@/components/home/Home";
 import PageAbout from "@/components/seo/PageAbout.astro";
 import { useTranslations } from "@/i18n";
 
@@ -8,7 +8,7 @@ const t = useTranslations();
 ---
 
 <Layout>
-  <Dashboard client:load path="/" />
+  <Home client:load />
   <PageAbout
     heading={t("about.home.heading")}
     paragraphs={[t("about.home.p1"), t("about.home.p2")]}

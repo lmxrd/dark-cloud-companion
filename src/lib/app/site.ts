@@ -19,10 +19,12 @@ export const GAME_PATH = "/dc2";
  */
 export const NOINDEX = [
   `${GAME_PATH}/settings`,
-  // A preview of a home page.
-  `${GAME_PATH}/home`,
+  // The Tracking page on the chapter the player is in: each chapter has a page of its own.
+  `${GAME_PATH}/chapters`,
+  // The old progress overview, which sends the browser on to the home page.
+  `${GAME_PATH}/overview`,
   `${GAME_PATH}/guides/view`,
-  // The dashboard's old "By guide" tab, which sends the browser on to the dashboard.
+  // The old dashboard's "By guide" tab, which sends the browser on to the Tracking page.
   `${GAME_PATH}/by-guide`,
   // The guide editor's old addresses, which send the browser on to /tools/editor.
   `${GAME_PATH}/tools/planner/editor`,

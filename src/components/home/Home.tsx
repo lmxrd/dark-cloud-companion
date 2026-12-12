@@ -15,10 +15,10 @@ import { cn } from "cn";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Gate } from "@/components/Gate";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { CollectableMatrix } from "@/components/dashboard/Overview";
-import { PlansLoad } from "@/components/dashboard/PlansLoad";
-import { chapterPath } from "@/components/dashboard/route";
-import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
+import { Button } from "@/components/ui/button";
+import { CollectableMatrix } from "./CollectableMatrix";
+import { chapterPath } from "@/components/tracking/route";
+import { useActiveGuides } from "@/components/tracking/useActiveGuides";
 import { useTranslations } from "@/i18n";
 import { guidePath, withBase } from "@/lib/app/base";
 import { isInstalled } from "@/lib/app/pwa/install";
@@ -27,6 +27,7 @@ import { chapterProgressOfGuides, firstIncompleteChapter } from "@/lib/guide/vie
 import { guideProgress, isStepDone } from "@/lib/guide/view/progress";
 import { COMBINE_PATH } from "@/lib/guide/edit/paths";
 import { isStoryPlan } from "@/lib/plans/combine/load";
+import { setHideSetup } from "@/lib/state/store";
 
 const pct = (p: { done: number; total: number }) => (p.total ? (p.done / p.total) * 100 : 0);
 
@@ -38,9 +39,8 @@ const Heading = ({ id, children }: { id: string; children: ReactNode }) => (
 );
 
 /**
- * A preview of the home page: where the playthrough is, how to set it up, every chapter at a
- * glance and the tools a player uses most. The chapter's timeline would be a page of its own,
- * Tracking.
+ * The home page: where the playthrough is and the way back into it on the Tracking page, how to
+ * set one up, the guides that are on, every chapter at a glance and the tools a player uses most.
  */
 function HomeInner() {
   const t = useTranslations();
@@ -76,12 +76,12 @@ function HomeInner() {
     { key: "install", done: installed, href: "/help#install", icon: DownloadIcon },
   ] as const;
   const setupDone = setup.filter((s) => s.done).length;
+  const hideSetup = profile.dashboard.hideSetup;
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="bg-muted/50 text-muted-foreground rounded-md px-3 py-2 text-xs">
-        {t("home.preview")}
-      </p>
+      {/* The page's heading for screen readers and search engines. */}
+      <h1 className="sr-only">{t("seo.homeH1")}</h1>
 
       {/* Where the playthrough is, and the way back into it. */}
       <section
@@ -92,9 +92,9 @@ function HomeInner() {
           <p className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
             {t("home.youAreIn")}
           </p>
-          <h1 id="home-now" className="font-heading text-2xl font-extrabold tracking-tight">
+          <h2 id="home-now" className="font-heading text-2xl font-extrabold tracking-tight">
             {chapterLabel(chapter)}
-          </h1>
+          </h2>
         </div>
         <div className="flex flex-col gap-1">
           <ProgressBar label={chapterLabel(chapter)} percent={pct(progress)} className="h-2" />
@@ -116,48 +116,58 @@ function HomeInner() {
         </a>
       </section>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* A new playthrough's first steps, each ticked once done. */}
-        <section aria-labelledby="home-setup" className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-2">
-            <Heading id="home-setup">{t("home.setup")}</Heading>
-            <span className="text-muted-foreground text-xs tabular-nums">
-              {t("step.progress", { done: setupDone, total: setup.length })}
-            </span>
-          </div>
-          <ol className="bg-card flex flex-col rounded-lg border-2">
-            {setup.map((s, i) => (
-              <li key={s.key} className="border-b last:border-b-0">
-                <a href={withBase(s.href)} className="hover:bg-muted/40 flex items-start gap-3 p-3">
-                  <span
-                    className={cn(
-                      "grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold",
-                      s.done
-                        ? "bg-primary text-primary-foreground border-border"
-                        : "border-border/50",
-                    )}
+      <div className={cn("grid gap-6", !hideSetup && "md:grid-cols-2")}>
+        {/* A new playthrough's first steps, each ticked once done; it can be hidden. */}
+        {!hideSetup && (
+          <section aria-labelledby="home-setup" className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <Heading id="home-setup">{t("home.setup")}</Heading>
+              <span className="flex items-center gap-2">
+                <span className="text-muted-foreground text-xs tabular-nums">
+                  {t("step.progress", { done: setupDone, total: setup.length })}
+                </span>
+                <Button variant="ghost" size="xs" onClick={() => setHideSetup(true)}>
+                  {t("home.setup.hide")}
+                </Button>
+              </span>
+            </div>
+            <ol className="bg-card flex flex-col rounded-lg border-2">
+              {setup.map((s, i) => (
+                <li key={s.key} className="border-b last:border-b-0">
+                  <a
+                    href={withBase(s.href)}
+                    className="hover:bg-muted/40 flex items-start gap-3 p-3"
                   >
-                    {s.done ? <CheckIcon className="size-4" aria-hidden /> : i + 1}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span
                       className={cn(
-                        "text-sm font-semibold",
-                        s.done && "text-muted-foreground line-through",
+                        "grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold",
+                        s.done
+                          ? "bg-primary text-primary-foreground border-border"
+                          : "border-border/50",
                       )}
                     >
-                      {t(`home.setup.${s.key}` as const)}
+                      {s.done ? <CheckIcon className="size-4" aria-hidden /> : i + 1}
                     </span>
-                    <span className="text-muted-foreground text-xs">
-                      {t(`home.setup.${s.key}.desc` as const)}
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span
+                        className={cn(
+                          "text-sm font-semibold",
+                          s.done && "text-muted-foreground line-through",
+                        )}
+                      >
+                        {t(`home.setup.${s.key}` as const)}
+                      </span>
+                      <span className="text-muted-foreground text-xs">
+                        {t(`home.setup.${s.key}.desc` as const)}
+                      </span>
                     </span>
-                  </span>
-                  <s.icon className="text-muted-foreground mt-1 size-4 shrink-0" aria-hidden />
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
+                    <s.icon className="text-muted-foreground mt-1 size-4 shrink-0" aria-hidden />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         {/* The guides that are on: how far each is, and its own steps on the tracking page. */}
         <section aria-labelledby="home-guides" className="flex flex-col gap-2">
@@ -202,7 +212,6 @@ function HomeInner() {
       {guides.length > 0 && (
         <CollectableMatrix guides={guides} checks={checks} currentId={currentId} />
       )}
-      <PlansLoad guides={guides} />
 
       {/* The tools a player comes back to. */}
       <section aria-labelledby="home-tools" className="flex flex-col gap-2">
@@ -231,6 +240,12 @@ function HomeInner() {
           ))}
         </ul>
       </section>
+
+      {hideSetup && (
+        <Button variant="link" size="sm" className="w-fit px-0" onClick={() => setHideSetup(false)}>
+          {t("home.setup.show")}
+        </Button>
+      )}
     </div>
   );
 }

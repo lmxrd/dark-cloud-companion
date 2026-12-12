@@ -42,6 +42,7 @@ import { guideProgress, isStepDone } from "@/lib/guide/view/progress";
 import type { StepFilters } from "@/lib/guide/view/shown";
 import { anytimeTimeline, chapterTimeline } from "@/lib/guide/view/timeline";
 import { derivedFor } from "@/lib/guide/view/use-derived";
+import { COMBINE_PATH } from "@/lib/guide/edit/paths";
 import { isStoryPlan, plansLoad } from "@/lib/plans/combine/load";
 import { setCurrentChapter } from "@/lib/state/store";
 import { FilterBar } from "./FilterBar";
@@ -232,8 +233,11 @@ function LoadPanel({ guides, chapterNumber }: { guides: Guide[]; chapterNumber: 
         <p className="text-muted-foreground text-xs">{t("next.loadBy", { n: chapterNumber })}</p>
         {share(t("load.abs"), row.abs, row.storyAbs)}
         {share(t("load.gilda"), row.gilda, row.storyGilda)}
-        <a className="text-xs font-semibold underline" href={withBase("/overview")}>
-          {t("next.everyChapter")} →
+        <a
+          className="text-xs font-semibold underline"
+          href={withBase(`${COMBINE_PATH}?plans=${plans.map((g) => g.id).join(",")}`)}
+        >
+          {t("combined.open")} →
         </a>
       </div>
     </section>
@@ -243,7 +247,7 @@ function LoadPanel({ guides, chapterNumber }: { guides: Guide[]; chapterNumber: 
 const isChapter = (id: string) => chapterById.has(id);
 
 /** `path` is the page's base-less path (the server render can't see the URL otherwise). */
-function DashboardInner({ path }: { path: string }) {
+function TrackingInner({ path }: { path: string }) {
   const t = useTranslations();
   const { profile, checks, guides } = useActiveGuides();
   const isMobile = useIsMobile();
@@ -299,7 +303,7 @@ function DashboardInner({ path }: { path: string }) {
   // A chapter's page has its own title, as its static page does.
   const heading = asked
     ? t("seo.title.chapter", { n: chapter.number, name: chapter.title })
-    : undefined;
+    : t("nav.tracking");
   usePageTitle(pageTitle(t, heading));
   const chip = (active: boolean) =>
     cn(
@@ -312,7 +316,7 @@ function DashboardInner({ path }: { path: string }) {
   return (
     <div className="flex flex-col gap-4">
       {/* The page's heading for screen readers and search engines. */}
-      <h1 className="sr-only">{heading ?? t("seo.homeH1")}</h1>
+      <h1 className="sr-only">{heading}</h1>
 
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-1">
@@ -527,16 +531,16 @@ function DashboardInner({ path }: { path: string }) {
 }
 
 /**
- * The dashboard: the chapters on a rail, the chapter shown as one timeline of the switched-on
+ * The Tracking page: the chapters on a rail, the chapter shown as one timeline of the switched-on
  * guides' steps in the story's order, and the guides and the plans' cost beside it.
  */
-export function Dashboard({ path }: { path: string }) {
+export function Tracking({ path }: { path: string }) {
   const t = useTranslations();
   return (
     <ErrorBoundary label={t("error.dashboard")}>
       {/* Hidden until saved progress and the query are applied, so the defaults never flash. */}
       <Gate on={["url", "state"]}>
-        <DashboardInner path={path} />
+        <TrackingInner path={path} />
       </Gate>
     </ErrorBoundary>
   );

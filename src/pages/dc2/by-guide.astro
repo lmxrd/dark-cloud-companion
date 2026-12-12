@@ -1,9 +1,9 @@
 ---
-// The dashboard's old "By guide" tab: the dashboard shows one guide on its own now.
+// The old dashboard's "By guide" tab: the Tracking page shows one guide on its own now.
 import Redirect from "@/components/Redirect.astro";
 import { useTranslations } from "@/i18n";
 
 const t = useTranslations();
 ---
 
-<Redirect to="" title={t("nav.dashboard")} />
+<Redirect to="/chapters" title={t("nav.tracking")} />

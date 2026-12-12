@@ -1,0 +1,12 @@
+---
+// The Tracking page, on the chapter the player is in (it follows their progress).
+import Layout from "@/layouts/Layout.astro";
+import { Tracking } from "@/components/tracking/Tracking";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
+---
+
+<Layout title={t("nav.tracking")} description={t("seo.tracking")}>
+  <Tracking client:load path="/chapters" />
+</Layout>

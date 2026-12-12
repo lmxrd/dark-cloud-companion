@@ -1,57 +1,11 @@
 import { cn } from "cn";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { Gate } from "@/components/Gate";
+import { HelpPopover } from "@/components/ui/help-popover";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { chapters, chapterLabel } from "@/lib/gamedata/checklist/data";
-import {
-  CATEGORY_ORDER,
-  chapterCategoryProgress,
-  firstIncompleteChapter,
-} from "@/lib/guide/view/dashboard";
+import { CATEGORY_ORDER, chapterCategoryProgress } from "@/lib/guide/view/dashboard";
 import type { Guide } from "@/lib/guide/types";
-import { PlansLoad } from "./PlansLoad";
-import { chapterPath } from "./route";
-import { useActiveGuides } from "./useActiveGuides";
-
-/**
- * Every chapter at a glance, beside the dashboard's one chapter: what is left of each kind of
- * collectable in each, and what the weapon plans that are on cost against the story.
- */
-function OverviewInner() {
-  const t = useTranslations();
-  const { profile, checks, guides } = useActiveGuides();
-  const currentId = profile.dashboard.currentChapter ?? firstIncompleteChapter(guides, checks);
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-2xl font-extrabold tracking-tight">
-          {t("seo.title.overview")}
-        </h1>
-        <a className="text-muted-foreground w-fit text-sm underline" href={withBase("/")}>
-          ← {t("overview.back")}
-        </a>
-      </div>
-      {guides.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t("dash.noActive")}</p>
-      ) : (
-        <CollectableMatrix guides={guides} checks={checks} currentId={currentId} />
-      )}
-      <PlansLoad guides={guides} />
-    </div>
-  );
-}
-
-export function Overview() {
-  const t = useTranslations();
-  return (
-    <ErrorBoundary label={t("error.dashboard")}>
-      <Gate on={["state"]}>
-        <OverviewInner />
-      </Gate>
-    </ErrorBoundary>
-  );
-}
+import { chapterPath } from "@/components/tracking/route";
 
 type Cell = { done: number; total: number };
 
@@ -73,7 +27,10 @@ function Dot({ cell }: { cell: Cell | undefined }) {
   );
 }
 
-/** Chapters in rows, collectable categories in columns: what was skipped where. */
+/**
+ * Chapters in rows, collectable categories in columns: what was skipped where. A column's short
+ * name opens its full name; a chapter opens it on the Tracking page.
+ */
 export function CollectableMatrix({
   guides,
   checks,
@@ -92,8 +49,8 @@ export function CollectableMatrix({
   if (columns.length === 0) return null;
 
   return (
-    <section aria-labelledby="overview-matrix" className="flex flex-col gap-2">
-      <h2 id="overview-matrix" className="font-heading text-base font-extrabold tracking-tight">
+    <section aria-labelledby="home-matrix" className="flex flex-col gap-2">
+      <h2 id="home-matrix" className="font-heading text-base font-extrabold tracking-tight">
         {t("dash.matrixTitle")}
       </h2>
       <div className="bg-card overflow-x-auto rounded-lg border-2">
@@ -105,11 +62,16 @@ export function CollectableMatrix({
                   {t("dash.chapterAbbr")}
                 </abbr>
               </th>
-              {columns.map((cat) => (
+              {columns.map((cat, i) => (
                 <th key={cat} scope="col" className="px-1 py-1.5 font-semibold">
-                  <abbr title={t(`dash.cat.${cat}` as const)} className="no-underline">
-                    {t(`dash.catAbbr.${cat}` as const)}
-                  </abbr>
+                  <HelpPopover
+                    label={t(`dash.cat.${cat}` as const)}
+                    trigger={t(`dash.catAbbr.${cat}` as const)}
+                    align={i >= columns.length / 2 ? "end" : "start"}
+                    boxClassName="w-max"
+                  >
+                    {t(`dash.cat.${cat}` as const)}
+                  </HelpPopover>
                 </th>
               ))}
             </tr>

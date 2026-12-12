@@ -3,7 +3,7 @@ import { CombinedSummary } from "@/components/guides/CombinedSummary";
 import { PlanPicker } from "@/components/guides/PlanPicker";
 import { XIcon } from "lucide-react";
 import { cn } from "cn";
-import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
+import { useActiveGuides } from "@/components/tracking/useActiveGuides";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";

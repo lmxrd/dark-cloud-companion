@@ -2,7 +2,7 @@ import { useAppState, useReady } from "@/lib/state/use-app-store";
 import { cn } from "cn";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon, MoreHorizontalIcon, PlusIcon } from "lucide-react";
-import { ViewToggles } from "@/components/dashboard/ViewToggles";
+import { ViewToggles } from "@/components/tracking/ViewToggles";
 import { AppUpdate } from "./AppUpdate";
 import { OfflinePages } from "./OfflinePages";
 import { Button } from "@/components/ui/button";

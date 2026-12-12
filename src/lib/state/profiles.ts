@@ -175,8 +175,10 @@ export const Profile = z.object({
   ),
   dashboard: z.object({
     view: DashboardView,
-    /** Chapter shown by the dashboard's chapter view ("1"…"8"); null follows progress. */
+    /** Chapter shown by the Tracking page ("1"…"8"); null follows progress. */
     currentChapter: z.nullable(z.string()),
+    /** The home page's "Getting started" is hidden (added later: missing reads as shown). */
+    hideSetup: z._default(z.boolean(), false),
   }),
   shopping: Shopping,
 });
@@ -215,7 +217,7 @@ export function createProfile(name: string, now = Date.now()): Profile {
     },
     activeGuides: [MAIN_GUIDE_ID],
     guides: [],
-    dashboard: { view: "chapter", currentChapter: null },
+    dashboard: { view: "chapter", currentChapter: null, hideSetup: false },
     shopping: emptyShopping(),
   };
 }

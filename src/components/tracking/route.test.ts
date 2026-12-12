@@ -3,12 +3,12 @@ import { chapterPath, parseChapterPath } from "./route";
 
 const isChapter = (id: string) => ["1", "3"].includes(id);
 
-describe("dashboard routes", () => {
+describe("tracking routes", () => {
   it("reads the chapter from the path", () => {
     expect(parseChapterPath("/", isChapter)).toBeNull();
+    expect(parseChapterPath("/chapters", isChapter)).toBeNull();
     expect(parseChapterPath("/chapters/3", isChapter)).toBe("3");
     expect(parseChapterPath("/chapters/3/", isChapter)).toBe("3");
-    expect(parseChapterPath("/overview", isChapter)).toBeNull();
   });
 
   it("ignores unknown chapters", () => {

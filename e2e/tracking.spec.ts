@@ -9,9 +9,9 @@ const line = (page: Page, title: string | RegExp) =>
     .filter({ hasText: typeof title === "string" ? new RegExp(`^${title}`) : title })
     .first();
 
-test.describe("dashboard and progress", () => {
+test.describe("tracking and progress", () => {
   test("a tick persists across reloads", async ({ page }) => {
-    await go(page, "/");
+    await go(page, "/chapters");
     await line(page, "Brave Little Linda").click();
     const linda = page.getByRole("checkbox", { name: /Brave Little Linda/ }).first();
     await expect(linda).not.toBeChecked();
@@ -67,21 +67,21 @@ test.describe("dashboard and progress", () => {
 
   test("progress is shown only for switched-on guides", async ({ page }) => {
     await go(page, "/guides");
-    await page.getByRole("switch", { name: "Show on dashboard: Main walkthrough" }).click();
-    await go(page, "/");
+    await page.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
+    await go(page, "/chapters");
     await expect(page.getByText("No guides are switched on")).toBeVisible();
     await expect(page.getByRole("progressbar")).toHaveCount(0);
     // The chapters are there all the same.
     await expect(page.getByRole("button", { name: /Palace of Flowers/ })).toBeVisible();
 
     await go(page, "/guides");
-    await page.getByRole("switch", { name: "Show on dashboard: Main walkthrough" }).click();
-    await go(page, "/");
+    await page.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
+    await go(page, "/chapters");
     await expect(page.getByRole("progressbar", { name: "Main walkthrough" })).toBeVisible();
   });
 
   test("the chapter arrows, the rail and set-as-current", async ({ page }) => {
-    await go(page, "/");
+    await go(page, "/chapters");
     await page.getByRole("button", { name: "Next chapter" }).click();
     await expect(page).toHaveURL(/\/chapters\/2$/);
     await expect(
@@ -99,7 +99,7 @@ test.describe("dashboard and progress", () => {
   });
 
   test("the chapter's end leads on to the next chapter", async ({ page }) => {
-    await go(page, "/");
+    await go(page, "/chapters");
     await expect(page.getByRole("region", { name: "End of chapter 1" })).toBeVisible();
     await page.getByRole("button", { name: /^Continue with 2\./ }).click();
     await expect(page).toHaveURL(/\/chapters\/2$/);
@@ -112,7 +112,7 @@ test.describe("dashboard and progress", () => {
   });
 
   test("a category chip filters the timeline", async ({ page }) => {
-    await go(page, "/");
+    await go(page, "/chapters");
     await line(page, "Brave Little Linda").click();
     const linda = page.getByRole("checkbox", { name: /Brave Little Linda/ });
     await expect(linda.first()).toBeVisible();
@@ -132,7 +132,7 @@ test.describe("dashboard and progress", () => {
   });
 
   test("a medal ticks and counts toward the chip", async ({ page }) => {
-    await go(page, "/");
+    await go(page, "/chapters");
     const medals = page
       .getByRole("group", { name: "Show", exact: true })
       .getByRole("button", { name: /^Medals/ });
@@ -183,22 +183,5 @@ test.describe("dashboard and progress", () => {
     // (Nothing is saved until something is ticked.)
     const state = await readState(page);
     expect(Object.keys(state?.profiles[state.activeProfile].checks ?? {})).toEqual([]);
-  });
-
-  test("the overview shows progress per chapter and opens a chapter", async ({ page }) => {
-    await go(page, "/");
-    await line(page, "Brave Little Linda").click();
-    await page
-      .getByRole("checkbox", { name: /Brave Little Linda/ })
-      .first()
-      .click();
-    await go(page, "/overview");
-    const matrix = page.getByRole("table").first();
-    await expect(matrix.getByRole("columnheader", { name: "Scp" })).toBeVisible();
-    // Chapter 1 has one scoop ticked.
-    const row = matrix.getByRole("row").nth(1);
-    await expect(row).toContainText(/1 \/ \d+/);
-    await row.getByRole("link").click();
-    await expect(page).toHaveURL(/\/chapters\/1\/?$/);
   });
 });

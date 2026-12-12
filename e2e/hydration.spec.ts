@@ -22,7 +22,7 @@ const pages = [
   "/",
   `/guides/${weaponGuide}`,
   `/guides/${weaponGuide}?view=map`,
-  "/overview",
+  "/chapters",
   "/chapters/3",
   "/chapters/3?cat=medal&q=a",
   "/guides?q=zero",

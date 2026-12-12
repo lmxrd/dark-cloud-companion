@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ChevronRightIcon } from "lucide-react";
-import { useChecks } from "@/lib/state/use-app-store";
+import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { useTranslations, type MessageKey } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { useQueryText } from "@/lib/app/url";
@@ -16,12 +16,7 @@ import {
   type DbKind,
   type DbList,
 } from "@/lib/db/routes";
-import {
-  monsterProgress,
-  ridepodProgress,
-  sphedaProgress,
-  type Progress,
-} from "@/lib/gamedata/checklist/reference";
+import { monsterProgress, sphedaProgress, type Progress } from "@/lib/gamedata/checklist/reference";
 import { StickyBar } from "./kit";
 import { num } from "@/lib/app/format";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -74,6 +69,8 @@ export function DbHome() {
   const t = useTranslations();
   // (No ticks on the server and while hydrating: `useChecks` sees to that.)
   const shown = useChecks();
+  const saved = useProfile().monsters;
+  const badges = monsterProgress(shown, saved);
   const index = useIndex();
   const [q, setQ] = useQueryText("q", 150);
   const needle = q.trim().toLowerCase();
@@ -101,8 +98,10 @@ export function DbHome() {
         { list: "items", meta: t("db.tile.items", { n: n(names.items) }) },
         {
           list: "ridepod",
-          meta: t("reference.ridepod", ridepodProgress(shown)),
-          progress: ridepodProgress(shown),
+          meta: t("reference.ridepod", {
+            parts: n(names.ridepodParts),
+            cores: n(names.ridepodCores),
+          }),
         },
         { list: "abilities", meta: t("db.tile.abilities", { n: n(names.abilities) }) },
       ],
@@ -113,8 +112,12 @@ export function DbHome() {
         { list: "bestiary", meta: t("reference.bestiary", { count: n(names.enemies) }) },
         {
           list: "monsters",
-          meta: t("reference.monsters", monsterProgress(shown)),
-          progress: monsterProgress(shown),
+          meta: t("reference.monsters", {
+            owned: badges.owned,
+            total: badges.total / 2,
+            mastered: badges.mastered,
+          }),
+          progress: badges,
         },
       ],
     },

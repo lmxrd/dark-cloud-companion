@@ -23,16 +23,19 @@ interface Shot {
   /** What to do before going to the page. */
   setup?: (page: Page) => Promise<void>;
 }
+const startPlan = async (page: Page) => {
+  await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
+  await page.getByRole("button", { name: "Start this plan" }).click();
+};
 const shots: Shot[] = [
+  // The home page with a weapon plan on.
+  { name: "home", path: () => "/", from: (page) => page.locator("main"), setup: startPlan },
   {
     name: "dashboard",
     // Chapter 2 with a weapon plan on: its steps among the story's moments, its cost beside them.
     path: () => "/chapters/2",
     from: (page) => page.locator("main"),
-    setup: async (page) => {
-      await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
-      await page.getByRole("button", { name: "Start this plan" }).click();
-    },
+    setup: startPlan,
   },
   {
     name: "builds",

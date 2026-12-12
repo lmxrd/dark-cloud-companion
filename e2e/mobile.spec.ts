@@ -57,11 +57,8 @@ test.describe("phone layout", () => {
     await expect(
       page.locator("header").getByRole("button", { name: "Toggle Sidebar" }),
     ).toBeHidden();
-    await expect(tabs.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    for (const name of ["Guides", "Tools", "Database"]) {
+    await expect(tabs.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    for (const name of ["Tracking", "Guides", "Tools", "Database"]) {
       await tabs.getByRole("link", { name }).click();
       await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
       await expect(tabs.getByRole("link", { name })).toHaveAttribute("aria-current", "page");

@@ -3,10 +3,10 @@ import { basePath, goRoot } from "./helpers";
 import { SITE_ORIGIN } from "../src/lib/app/site";
 
 // With one game the site's root leads straight to it; each game's app is under its own path.
-test("the site's root leads to the game's dashboard", async ({ page }) => {
+test("the site's root leads to the game's home page", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(new RegExp(`${basePath}/$`));
-  await expect(page.getByRole("list", { name: "Chapters" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continue tracking" })).toBeVisible();
 });
 
 test("the app's logo and the moving page are at the site's root", async ({ page }) => {

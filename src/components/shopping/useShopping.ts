@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useActiveGuides } from "@/components/dashboard/useActiveGuides";
+import { useActiveGuides } from "@/components/tracking/useActiveGuides";
 import { chapterById } from "@/lib/gamedata/checklist/data";
 import { findGuide } from "@/lib/plans/builtin";
 import { firstIncompleteChapter } from "@/lib/guide/view/dashboard";

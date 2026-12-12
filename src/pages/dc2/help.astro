@@ -10,6 +10,8 @@ import buildsDark from "@/assets/help/builds-dark.png";
 import buildsLight from "@/assets/help/builds-light.png";
 import dashboardDark from "@/assets/help/dashboard-dark.png";
 import dashboardLight from "@/assets/help/dashboard-light.png";
+import homeDark from "@/assets/help/home-dark.png";
+import homeLight from "@/assets/help/home-light.png";
 import planDark from "@/assets/help/plan-dark.png";
 import planLight from "@/assets/help/plan-light.png";
 
@@ -59,20 +61,16 @@ const more = "font-semibold underline";
     <section aria-labelledby="track" class={section}>
       <h2 id="track" class={heading}>{t("help.track.title")}</h2>
       <p>{t("help.track.p1")}</p>
-      <Shot light={dashboardLight} dark={dashboardDark} caption={t("help.track.shot")} />
+      <Shot light={homeLight} dark={homeDark} caption={t("help.track.homeShot")} />
       <p>{t("help.track.viewsIntro")}</p>
       <ul class={bullets}>
         <li><strong>{t("help.track.part.chapterLabel")}</strong>: {t("help.track.part.chapter")}</li>
         <li><strong>{t("help.track.part.filtersLabel")}</strong>: {t("help.track.part.filters")}</li>
         <li><strong>{t("help.track.part.guidesLabel")}</strong>: {t("help.track.part.guides")}</li>
-        <li>
-          <a href={withBase("/overview")} class="font-semibold underline"
-            >{t("help.track.part.overviewLabel")}</a
-          >: {t("help.track.part.overview")}
-        </li>
       </ul>
+      <Shot light={dashboardLight} dark={dashboardDark} caption={t("help.track.shot")} />
       <p>{t("help.track.p2")}</p>
-      <p><a href={withBase("/")} class={more}>{t("help.track.link")} →</a></p>
+      <p><a href={withBase("/chapters")} class={more}>{t("help.track.link")} →</a></p>
     </section>
 
     <section aria-labelledby="plans" class={section}>

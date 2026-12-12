@@ -240,6 +240,11 @@ export function setCurrentChapter(chapterId: string | null) {
   updateProfile((p) => ({ ...p, dashboard: { ...p.dashboard, currentChapter: chapterId } }));
 }
 
+/** Hides or shows the home page's "Getting started". */
+export function setHideSetup(hide: boolean) {
+  updateProfile((p) => ({ ...p, dashboard: { ...p.dashboard, hideSetup: hide } }));
+}
+
 /** Remembers the planner's inputs in the active profile. */
 export function setPlannerInputs(inputs: PlannerInputs) {
   updateProfile((p) => ({ ...p, planner: inputs }));

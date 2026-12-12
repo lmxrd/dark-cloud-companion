@@ -4,7 +4,7 @@ import { basePath, go, reload } from "./helpers";
 /** Views live in the URL: a reload, Back or a shared link lands on the same view. */
 test.describe("navigation state in the URL", () => {
   test("the dashboard's chapter is the path, its filters the query", async ({ page }) => {
-    await go(page, "/");
+    await go(page, "/chapters");
     await page.getByRole("button", { name: "Next chapter" }).click();
     await expect(page).toHaveURL(/\/chapters\/2$/);
     await page

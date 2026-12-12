@@ -1,12 +1,9 @@
 ---
-// Every chapter at a glance, beside the dashboard's one chapter.
-import Layout from "@/layouts/Layout.astro";
-import { Overview } from "@/components/dashboard/Overview";
+// The old progress overview: every chapter at a glance is on the home page now.
+import Redirect from "@/components/Redirect.astro";
 import { useTranslations } from "@/i18n";
 
 const t = useTranslations();
 ---
 
-<Layout title={t("seo.title.overview")} description={t("seo.overview")}>
-  <Overview client:load />
-</Layout>
+<Redirect to="" title={t("nav.home")} />
