@@ -1254,6 +1254,7 @@ export const en = {
   "planner.step.synths": "Items to synth",
   "planner.step.items": "Synth straight onto {weapon} ({sp} SP):",
   "planner.step.stats": "Stats after this stage",
+  "planner.step.spLeftShort": "{n} SP left",
   "planner.step.statsSynth": "Stats after this synth",
   "planner.step.spLeft": "SP left",
   "planner.step.statsSynthLegend":
@@ -1270,6 +1271,7 @@ export const en = {
   "planner.acquire.invent": "invent it (about {gilda} gilda in materials)",
   "planner.acquire.have": "you already have it",
   "planner.after": "After this stage: +{level}, {sp} SP left",
+  "planner.afterLevel": "After: +{level}",
   "stat.short.at": "At",
   "stat.short.fl": "Fl",
   "stat.short.ch": "Ch",

@@ -378,6 +378,7 @@ export function BuildStepBody({
           <StatsPanel
             when="stage"
             weapon={weapon}
+            level={derived.level}
             sp={derived.sp}
             stats={derived.stats}
             abilities={derived.abilities}
@@ -466,14 +467,16 @@ export function BuildStepBody({
       {stageItems(stage).size > 0 && !oneLine && <AllItems items={stageItems(stage)} />}
       {derived && (
         <>
-          <p className="text-muted-foreground text-xs">
-            {!compact &&
-              `${t("planner.step.cost", {
+          {/* On the timeline the level and SP after the stage lead the folded stats' line. */}
+          {!compact && (
+            <p className="text-muted-foreground text-xs">
+              {`${t("planner.step.cost", {
                 abs: num(derived.cost.abs),
                 gilda: num(derived.cost.gilda),
               })} · `}
-            {t("planner.after", { level: derived.level, sp: derived.sp })}
-          </p>
+              {t("planner.after", { level: derived.level, sp: derived.sp })}
+            </p>
+          )}
           {next && (
             <p className="font-medium">
               {fill(t("planner.step.buildup", { weapon: SLOT }), weaponLink(next.id))}
@@ -559,6 +562,7 @@ const STATS_TEXT = {
 function StatsPanel({
   when,
   weapon,
+  level,
   sp,
   stats,
   abilities,
@@ -569,6 +573,8 @@ function StatsPanel({
 }: {
   when: keyof typeof STATS_TEXT;
   weapon: ReturnType<typeof getWeapon>;
+  /** After a stage: the weapon's level then (it leads the folded line on the timeline). */
+  level?: number;
   /** SP the weapon has left to synth with. */
   sp: number;
   /** Its stats, durability after Attack as in the game (no build-up requires it). */
@@ -697,10 +703,31 @@ function StatsPanel({
         {body}
       </section>
     );
+  // On the timeline the folded stats say themselves in one line: Attack against its maximum, the
+  // other stats the weapon has, and its SP; a stat short of what the next weapon needs in red.
+  const line = compact && (
+    <span className="tabular-nums">
+      {level !== undefined && `${t("planner.afterLevel", { level })} · `}
+      {STAT_KEYS.filter((k) => k === "at" || stats[k] > 0).map((k, i) => (
+        <Fragment key={k}>
+          {i > 0 && " · "}
+          <span className={cn((requirements?.[k] ?? 0) > stats[k] && "text-destructive")}>
+            {k === "at"
+              ? `${t("stat.at")} ${stats[k]}/${weapon.maxStats[k]}`
+              : `${t(`stat.short.${k}` as const)} ${stats[k]}`}
+          </span>
+        </Fragment>
+      ))}
+      {` · ${t("planner.step.spLeftShort", { n: sp })}`}
+    </span>
+  );
   return (
     <details>
-      <summary className="text-muted-foreground cursor-pointer py-1 text-xs">
-        {t(STATS_TEXT[when].summary)}
+      <summary
+        className="text-muted-foreground cursor-pointer py-1 text-xs"
+        title={line ? t(STATS_TEXT[when].summary) : undefined}
+      >
+        {line || t(STATS_TEXT[when].summary)}
       </summary>
       {body}
     </details>
