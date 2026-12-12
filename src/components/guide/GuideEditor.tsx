@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { NativeSelect } from "@/components/ui/native-select";
 import { downloadGuides, fileSafe } from "@/components/ContentTransfer";
 import { BuildStepBody } from "@/components/guide/BuildStepBody";
 import { StartSpecs } from "@/components/planner/StartSpecs";
-import { WeaponSelect, selectClass } from "@/components/planner/WeaponSelect";
+import { WeaponSelect } from "@/components/planner/WeaponSelect";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -191,8 +193,7 @@ function AddEntries({ chapterId, onAdd }: { chapterId?: string; onAdd: (e: Entry
           </Button>
         ))}
       </div>
-      <select
-        className={selectClass}
+      <NativeSelect
         value=""
         aria-label={t("editor.addSectionFacts")}
         onChange={(e) => e.target.value && onAdd([{ kind: "section", ref: e.target.value }])}
@@ -205,7 +206,7 @@ function AddEntries({ chapterId, onAdd }: { chapterId?: string; onAdd: (e: Entry
             {s.title}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   );
 }
@@ -381,8 +382,8 @@ function SphereAdder({ spBonus, onAdd }: { spBonus: number; onAdd: (t: Template)
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <select
-          className={`${selectClass} h-9 w-auto`}
+        <NativeSelect
+          className="w-auto"
           value={maxChapter}
           onChange={(e) => setMaxChapter(Number(e.target.value))}
           aria-label={t("planner.chapter")}
@@ -392,7 +393,7 @@ function SphereAdder({ spBonus, onAdd }: { spBonus: number; onAdd: (t: Template)
               {t("planner.chapterOption", { n })}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
           {t("editor.close")}
         </Button>
@@ -444,7 +445,6 @@ function StageEditor({
           <WeaponSelect
             value={stage.weaponId}
             ids={allowed}
-            className={`${selectClass} h-9`}
             onChange={(id) => onChange({ ...stage, weaponId: id })}
           />
         </Label>
@@ -469,8 +469,7 @@ function StageEditor({
         {items.map(({ s, i }) =>
           s.kind === "item" ? (
             <div key={i} className="flex gap-1">
-              <select
-                className={`${selectClass} h-9`}
+              <NativeSelect
                 value={s.name}
                 aria-label={t("editor.itemName")}
                 onChange={(e) =>
@@ -488,7 +487,7 @@ function StageEditor({
                     {itemAvailability(it.name).kind === "found" ? ` (${t("items.foundOnly")})` : ""}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
               <Input
                 className="w-24"
                 type="number"
@@ -702,18 +701,14 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
           <div className="flex flex-wrap items-end gap-2 rounded-md border p-3">
             <Label className="flex min-w-0 flex-1 flex-col items-start gap-1 text-sm">
               {t("editor.importGuide")}
-              <select
-                className={`${selectClass} w-full`}
-                value={pickedId}
-                onChange={(e) => setPickedId(e.target.value)}
-              >
+              <NativeSelect value={pickedId} onChange={(e) => setPickedId(e.target.value)}>
                 <option value="">{t("editor.pickGuide")}</option>
                 {allGuides(profile.guides).map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.title}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </Label>
             <Button disabled={!pickedId} onClick={importGuide}>
               {t("editor.importAction")}
@@ -772,11 +767,10 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
               }
             />
             <Label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.build.spBonus === 1}
-                onChange={(e) =>
-                  update({ build: { ...draft.build!, spBonus: e.target.checked ? 1 : 0 } })
+                onCheckedChange={(on) =>
+                  update({ build: { ...draft.build!, spBonus: on ? 1 : 0 } })
                 }
               />
               {t("editor.spBonus")}
@@ -837,8 +831,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
               <div className="grid gap-3 sm:grid-cols-2">
                 <Label className="flex flex-col items-start gap-1 text-xs">
                   {t("editor.chapter")}
-                  <select
-                    className={`${selectClass} h-9`}
+                  <NativeSelect
                     value={s.chapterId ?? ""}
                     onChange={(e) =>
                       setStep(i, {
@@ -854,12 +847,11 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                         {chapterLabel(c)}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </Label>
                 <Label className="flex flex-col items-start gap-1 text-xs">
                   {t("editor.section")}
-                  <select
-                    className={`${selectClass} h-9`}
+                  <NativeSelect
                     value={s.sectionId ?? ""}
                     disabled={!s.chapterId}
                     onChange={(e) => setStep(i, { ...s, sectionId: e.target.value || undefined })}
@@ -870,7 +862,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                         {x.title}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </Label>
               </div>
               <Label className="flex flex-col items-start gap-1 text-xs">
@@ -908,7 +900,6 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                     <WeaponSelect
                       value={s.buildUp.weaponId}
                       ids={new Set([s.buildUp.weaponId, ...targetsFor(i)])}
-                      className={`${selectClass} h-9`}
                       onChange={(id) => setStep(i, { ...s, buildUp: { weaponId: id } })}
                     />
                   </Label>

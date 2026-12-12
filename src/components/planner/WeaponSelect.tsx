@@ -1,8 +1,7 @@
+import { NativeSelect } from "@/components/ui/native-select";
 import { WeaponType } from "@/lib/weapons/schemas";
 import { useTranslations } from "@/i18n";
 import { weaponData } from "@/lib/planner/inputs/sources";
-
-export const selectClass = "bg-background h-10 w-full rounded-md border px-3 text-sm";
 
 /**
  * Weapon dropdown grouped by type; `ids` limits the options. With `tierOrder`, the weapons of each type
@@ -12,7 +11,7 @@ export function WeaponSelect({
   value,
   onChange,
   ids,
-  className = selectClass,
+  className,
   tierOrder = false,
 }: {
   value: string;
@@ -23,7 +22,7 @@ export function WeaponSelect({
 }) {
   const t = useTranslations();
   return (
-    <select className={className} value={value} onChange={(e) => onChange(e.target.value)}>
+    <NativeSelect className={className} value={value} onChange={(e) => onChange(e.target.value)}>
       {WeaponType.options.map((type) => {
         let ws = weaponData.weapons.filter((w) => w.type === type && (!ids || ids.has(w.id)));
         if (!ws.length) return null;
@@ -39,6 +38,6 @@ export function WeaponSelect({
           </optgroup>
         );
       })}
-    </select>
+    </NativeSelect>
   );
 }

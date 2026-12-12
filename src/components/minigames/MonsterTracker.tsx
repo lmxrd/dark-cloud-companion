@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Input } from "@/components/ui/input";
 import { CheckIcon, LockIcon, Undo2Icon } from "lucide-react";
 import { cn } from "cn";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
@@ -12,7 +13,6 @@ import { Ref } from "@/components/db/kit";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
 import { fillSlots, joined, SLOTS } from "@/components/sentence";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
-import { selectClass } from "@/components/planner/WeaponSelect";
 import { Button } from "@/components/ui/button";
 import { num } from "@/lib/app/format";
 import {
@@ -258,13 +258,13 @@ function OwnedBadge({
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-semibold">{t("monsters.level")}</span>
-          <input
+          <Input
             type="number"
             min={minLevel}
             max={MAX_MONSTER_LEVEL}
             value={state.level}
             onChange={(e) => setLevel(Number.parseInt(e.target.value, 10))}
-            className={cn(selectClass, "w-24")}
+            className="w-24"
           />
         </label>
         <p className="text-sm" aria-live="polite">

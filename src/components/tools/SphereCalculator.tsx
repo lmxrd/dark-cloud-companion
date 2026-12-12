@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { NativeSelect } from "@/components/ui/native-select";
 import { MinusIcon, PlusIcon, XIcon } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { selectClass, WeaponSelect } from "@/components/planner/WeaponSelect";
+import { WeaponSelect } from "@/components/planner/WeaponSelect";
 import { useTranslations } from "@/i18n";
 import { STAT_KEYS, type Stats, type StatKey } from "@/lib/weapons/schemas";
 import { getWeapon, synthSources, weaponData } from "@/lib/planner/inputs/sources";
@@ -157,18 +159,14 @@ export function SphereCalculator() {
         {routes.length > 0 && (
           <Label className="flex flex-col items-start gap-1">
             {t("sphere.builtFrom")}
-            <select
-              className={selectClass}
-              value={route}
-              onChange={(e) => chooseRoute(e.target.value)}
-            >
+            <NativeSelect value={route} onChange={(e) => chooseRoute(e.target.value)}>
               <option value="">{t("sphere.asBought")}</option>
               {routes.map((r) => (
                 <option key={r.join(">")} value={r.join(">")}>
                   {[...r, weaponId].map((id) => getWeapon(id).name).join(" → ")}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </Label>
         )}
         {earlier.map((id, i) => (
@@ -201,11 +199,9 @@ export function SphereCalculator() {
             />
           </Label>
           <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={support}
-              onChange={(e) => {
-                const on = e.target.checked;
+              onCheckedChange={(on) => {
                 setSupport(on);
                 // The levels picked for the route depend on the SP per level.
                 setEarlierLevels(route ? lowestLevels(route.split(">"), weaponId, on) : []);
@@ -229,7 +225,7 @@ export function SphereCalculator() {
         <div className="flex flex-wrap items-end gap-2">
           <Label className="flex min-w-48 flex-1 flex-col items-start gap-1">
             {t("sphere.addItem")}
-            <select className={selectClass} value={pick} onChange={(e) => setPick(e.target.value)}>
+            <NativeSelect value={pick} onChange={(e) => setPick(e.target.value)}>
               {statItems.map((s) => (
                 <option key={s.name} value={s.name}>
                   {s.name} ·{" "}
@@ -239,7 +235,7 @@ export function SphereCalculator() {
                   {s.price !== undefined ? ` · ${t("sphere.itemPrice", { n: s.price })}` : ""}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </Label>
           <Button variant="outline" onClick={() => addItem(pick, 1)}>
             +1

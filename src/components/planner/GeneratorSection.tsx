@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { NativeSelect } from "@/components/ui/native-select";
 import { stepNeedsItems } from "@/lib/guide/build-items";
 import { useEffect, useMemo, useState } from "react";
 import { withBase } from "@/lib/app/base";
@@ -33,7 +34,7 @@ import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { PlanPreview } from "./PlanPreview";
 import { Segmented } from "./Segmented";
 import { StartSpecs } from "./StartSpecs";
-import { selectClass, WeaponSelect } from "./WeaponSelect";
+import { WeaponSelect } from "./WeaponSelect";
 import { TargetSpecs } from "./TargetSpecs";
 import { WeaponTypeTabs } from "./WeaponTypeTabs";
 
@@ -326,11 +327,7 @@ export function GeneratorSection() {
   const chapterSelect = (label: string) => (
     <Label className="flex flex-col items-start gap-1">
       {label}
-      <select
-        className={selectClass}
-        value={chapter}
-        onChange={(e) => setMaxChapter(Number(e.target.value))}
-      >
+      <NativeSelect value={chapter} onChange={(e) => setMaxChapter(Number(e.target.value))}>
         {CHAPTERS.filter((n) => n >= 2).map((n) => (
           <option key={n} value={n} disabled={n < minChapter}>
             {n < minChapter
@@ -338,7 +335,7 @@ export function GeneratorSection() {
               : t("planner.chapterOption", { n })}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </Label>
   );
   const panel = "bg-card flex min-w-0 flex-col gap-4 rounded-xl border-2 p-4";
@@ -355,11 +352,7 @@ export function GeneratorSection() {
           <WeaponTypeTabs value={typeTab} onChange={changeType} />
           <Label className="flex flex-col items-start gap-1">
             {t("planner.pickTarget")}
-            <select
-              className={selectClass}
-              value={targetId}
-              onChange={(e) => selectTarget(e.target.value)}
-            >
+            <NativeSelect value={targetId} onChange={(e) => selectTarget(e.target.value)}>
               {typeWeapons.map((g) => (
                 <optgroup
                   key={g.sp}
@@ -374,7 +367,7 @@ export function GeneratorSection() {
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </NativeSelect>
             <span className="text-muted-foreground text-xs font-normal">
               {t("planner.spTier", { n: target.spPerLevel })}
             </span>
@@ -445,8 +438,7 @@ export function GeneratorSection() {
               <div className="grid grid-cols-2 gap-3">
                 <Label className="flex flex-col items-start gap-1">
                   {t("planner.fromChapter")}
-                  <select
-                    className={selectClass}
+                  <NativeSelect
                     value={startIn}
                     onChange={(e) => setFromChapter(Number(e.target.value))}
                   >
@@ -457,7 +449,7 @@ export function GeneratorSection() {
                           : t("planner.chapterOption", { n })}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </Label>
                 {chapterSelect(t("planner.finishBy"))}
               </div>
