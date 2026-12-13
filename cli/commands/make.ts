@@ -163,7 +163,14 @@ export const make = defineCommand({
       description: "The chapter the target is finished by the end of (default 7)",
     },
     "from-weapon": { type: "string", description: "The weapon held at the start, by id" },
-    "from-level": { type: "string", description: "Its level (default +0; its SP taken as spent)" },
+    "from-level": {
+      type: "string",
+      description: "Its level (default +0; its SP taken as spent unless --from-sp is given)",
+    },
+    "from-sp": {
+      type: "string",
+      description: "SP it holds, not yet spent (default 0 with a level)",
+    },
     "from-stats": {
       type: "string",
       description: "Its stats other than the base, e.g. at=40,fl=12",
@@ -242,6 +249,7 @@ export const make = defineCommand({
       ...(flags["from-level"] !== undefined
         ? { level: count("from-level", flags["from-level"]) }
         : {}),
+      ...(flags["from-sp"] !== undefined ? { sp: count("from-sp", flags["from-sp"]) } : {}),
       ...(fromStats ? { stats: fromStats } : {}),
       ...(fromAbilities ? { abilities: fromAbilities } : {}),
     };
