@@ -168,7 +168,11 @@ no more ABS), so that a plan fitted on its own is the plan as made.
 
 - **Levelling the weapons on the way** (`lookahead`): a first plan levels each weapon to +4 before
   its build-up; its levels are then moved onto the route's cheapest levels, as JungleJim banks SP on
-  the early weapons.
+  the early weapons. That is done twice, the second time from the first lookahead plan's own
+  levels, and the better plan kept (`LOOKAHEAD_PASSES`): the first plan's levels can be a poor
+  guide (measured 2026-12-13: Supernova from Bell Trigger +3 held with no SP in chapter 4, 81,221
+  → 73,073 ABS; no Balanced or Gilda max plan dearer, Legend 4% cheaper). A held start weapon's
+  levels are its own: only the levels a plan adds to it are moved.
 - **Caps**: weapons on the way kept to +6 (`maxLevel`, `--max-level`, a group's `maxLevel` in
   `plans.config.ts`; `MAX_WAY_LEVEL`), a soft cap (`BEYOND_CAP`): when the levels are spread over
   the route a level past it is priced at twice its SP's ABS, so SP is banked there only where that

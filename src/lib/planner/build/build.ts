@@ -1315,7 +1315,20 @@ async function buildWith(
  * levelling and then the plan with its levels looked ahead (one, when the levelling is given).
  */
 export const runsPerPlan = (opts: BuildOptions) =>
-  (opts.levelling ?? "lookahead") === "lookahead" && !opts.levelTargets ? 2 : 1;
+  (opts.levelling ?? "lookahead") === "lookahead" && !opts.levelTargets ? 1 + LOOKAHEAD_PASSES : 1;
+
+/**
+ * `lookahead` passes: each spreads the levels of the plan before it (the `usual` plan's first)
+ * over the cheapest levels of the route, and the best of them by `planScore` is kept (one that
+ * finishes in time before one that does not). One pass trusts the `usual` plan's levels, which
+ * can be a poor guide: Supernova from Bell Trigger +3 held with no SP in chapter 4, whose `usual`
+ * plan got by with Supernova +10, was spread to Supernova +5 and then had to level it to +17 at
+ * about 550 ABS a SP (81,221 ABS; a fresh Bell Trigger +0: 70,018). Measured (2026-12-13), two
+ * passes against one: that start 73,073; over the eleven Balanced plans none dearer, Legend 48,080
+ * → 46,200, Last Resort 35,879 → 35,279, Five-Star Armlet 64,192 → 63,744; over the Gilda max
+ * plans none dearer, five 0.4–5.7% less ABS. Three passes: the same plans as two.
+ */
+export const LOOKAHEAD_PASSES = 2;
 
 /**
  * The plan: the smallest share of each chapter's pay (to 1%) with which it finishes by
@@ -1329,11 +1342,27 @@ export async function buildPlan(given: BuildOptions): Promise<BuildResult & { ne
   const levelling = opts.levelling ?? "lookahead";
   if (levelling === "lookahead" && !opts.levelTargets) {
     const first = await buildPlan({ ...opts, levelling: "usual" });
-    return buildPlan({
-      ...opts,
-      levelling,
-      levelTargets: levelTargets(first, opts.route, opts.spBonus, opts.maxLevel ?? MAX_WAY_LEVEL),
-    });
+    let from: BuildResult & { needs: Needs } = first;
+    let best: (BuildResult & { needs: Needs }) | undefined;
+    for (let i = 0; i < LOOKAHEAD_PASSES; i++) {
+      const r = await buildPlan({
+        ...opts,
+        levelling,
+        levelTargets: levelTargets(
+          from,
+          opts.route,
+          opts.spBonus,
+          opts.maxLevel ?? MAX_WAY_LEVEL,
+          opts.start,
+        ),
+      });
+      const okR = r.finished !== undefined && r.finished <= finishByOf(opts);
+      const okB = best && best.finished !== undefined && best.finished <= finishByOf(opts);
+      if (!best || (okR && !okB) || (okR === !!okB && planScore(r, opts) < planScore(best, opts)))
+        best = r;
+      from = r;
+    }
+    return best!;
   }
   const r = await buildOne(opts);
   opts.onRun?.();
@@ -1421,19 +1450,25 @@ const spPriceAt = (id: string, level: number, spBonus: number) =>
 
 /**
  * `lookahead`: the SP a plan's levels gave, on the cheapest levels of the route instead (each
- * weapon's levels get dearer, so the cheapest next level each time).
+ * weapon's levels get dearer, so the cheapest next level each time). A held start weapon's levels
+ * are done: they give no SP and are not offered again, so its levels count from where it is held.
  */
-function levelTargets(
-  r: BuildResult,
+export function levelTargets(
+  r: { steps: BuildResult["steps"] },
   route: string[],
   spBonus: number,
   maxLevel: number,
+  start?: { weaponId: string; level?: number },
 ): number[] {
+  const held = (id: string) => (start && start.weaponId === id ? (start.level ?? 0) : 0);
   const reached = new Map<string, number>();
   for (const s of r.steps)
     reached.set(s.weaponId, Math.max(reached.get(s.weaponId) ?? 0, s.levelTo ?? 0));
-  let sp = route.reduce((n, id) => n + (reached.get(id) ?? 0) * spPerLevelOf(id, spBonus), 0);
-  const out = route.map(() => 0);
+  let sp = route.reduce(
+    (n, id) => n + Math.max(0, (reached.get(id) ?? 0) - held(id)) * spPerLevelOf(id, spBonus),
+    0,
+  );
+  const out = route.map(held);
   const last = route.length - 1;
   // Past the cap on the way, a level is dearer (`BEYOND_CAP`).
   const price = (j: number) =>
