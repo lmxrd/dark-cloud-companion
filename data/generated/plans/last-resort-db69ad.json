@@ -4,19 +4,19 @@
   "guide": {
     "id": "last-resort-db69ad",
     "title": "Last Resort — Gilda max",
-    "description": "Gilda max · maxed stats · from Dryer Gun · done after Mr. Big Shot Shadow (chapter 8) · 9,457 ABS · 1,448,560 gilda",
+    "description": "Gilda max · maxed stats · from Classic Gun · done after Mr. Big Shot Shadow (chapter 8) · 9,077 ABS · 1,498,960 gilda",
     "kind": "builtin",
     "build": {
-      "weaponId": "dryer-gun",
+      "weaponId": "classic-gun",
       "level": 0,
       "abs": 0,
       "stats": {
-        "at": 12,
+        "at": 7,
         "du": 0,
-        "fl": 5,
+        "fl": 0,
         "ch": 0,
         "li": 0,
-        "cy": 5,
+        "cy": 0,
         "sm": 0,
         "ex": 0,
         "be": 0,
@@ -27,22 +27,22 @@
       "spBonus": 1,
       "acquire": {
         "kind": "shop",
-        "shop": "Jurak Arms",
-        "price": 160,
-        "chapter": 2
+        "shop": "Milane's Weapon Shop",
+        "price": 150,
+        "chapter": 1
       }
     },
     "steps": [
       {
-        "id": "dryer-gun+7",
-        "title": "Dryer Gun",
-        "notes": "Farm about 175,424 gilda more than the story pays by this point.",
+        "id": "classic-gun+6",
+        "title": "Classic Gun",
+        "notes": "Farm about 154,904 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "dryer-gun",
-          "levelTo": 7,
+          "weaponId": "classic-gun",
+          "levelTo": 6,
           "synths": [
             {
               "kind": "item",
@@ -84,29 +84,24 @@
               "recipe": {
                 "acquire": {
                   "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 700,
-                  "chapter": 4
+                  "shop": "Julia's Ringware",
+                  "price": 200,
+                  "chapter": 2
                 },
                 "stages": [
                   {
-                    "weaponId": "frozen-tuna",
+                    "weaponId": "magic-brassard",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Sapphire",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Emerald",
                         "count": 1
                       },
                       {
                         "kind": "item",
                         "name": "Diamond",
-                        "count": 4
+                        "count": 5
                       },
                       {
                         "kind": "item",
@@ -116,16 +111,11 @@
                       {
                         "kind": "item",
                         "name": "Turquoise",
-                        "count": 2
+                        "count": 1
                       },
                       {
                         "kind": "item",
-                        "name": "Amethyst",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
+                        "name": "Scrap of Metal",
                         "count": 1
                       }
                     ]
@@ -137,8 +127,32 @@
         }
       },
       {
+        "id": "to-trumpet-gun",
+        "title": "Classic Gun → Trumpet Gun",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "trumpet-gun"
+        }
+      },
+      {
+        "id": "trumpet-gun+5",
+        "title": "Trumpet Gun",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "trumpet-gun",
+          "levelTo": 5,
+          "synths": []
+        }
+      },
+      {
         "id": "to-bell-trigger",
-        "title": "Dryer Gun → Bell Trigger",
+        "title": "Trumpet Gun → Bell Trigger",
         "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
@@ -148,34 +162,48 @@
         }
       },
       {
-        "id": "bell-trigger+4",
+        "id": "bell-trigger+3",
         "title": "Bell Trigger",
-        "notes": "Farm about 150,250 gilda more than the story pays by this point.",
+        "notes": "Farm about 240,090 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "bell-trigger",
-          "levelTo": 4,
+          "levelTo": 3,
           "synths": [
             {
               "kind": "sphere",
               "recipe": {
                 "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 250,
-                  "chapter": 2
+                  "kind": "invent",
+                  "chapter": 4,
+                  "gilda": 90
                 },
                 "stages": [
                   {
-                    "weaponId": "long-sword",
+                    "weaponId": "turkey",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Diamond",
-                        "count": 5
+                        "count": 7
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Turquoise",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 1
                       }
                     ]
                   }
@@ -197,7 +225,7 @@
         }
       },
       {
-        "id": "magic-gun+4",
+        "id": "magic-gun+3",
         "title": "Magic Gun",
         "notes": "Farm about 160,090 gilda more than the story pays by this point.",
         "chapterId": "8",
@@ -205,7 +233,7 @@
         "entries": [],
         "build": {
           "weaponId": "magic-gun",
-          "levelTo": 4,
+          "levelTo": 3,
           "synths": [
             {
               "kind": "sphere",
@@ -385,7 +413,7 @@
       {
         "id": "last-resort+0",
         "title": "Last Resort",
-        "notes": "Farm about 220,660 gilda more than the story pays by this point.",
+        "notes": "Farm about 201,740 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
@@ -395,8 +423,23 @@
           "synths": [
             {
               "kind": "item",
+              "name": "Forest Dew",
+              "count": 3
+            },
+            {
+              "kind": "item",
+              "name": "Glass Material",
+              "count": 2
+            },
+            {
+              "kind": "item",
+              "name": "Power Crystal",
+              "count": 5
+            },
+            {
+              "kind": "item",
               "name": "Amethyst",
-              "count": 11
+              "count": 10
             },
             {
               "kind": "item",
@@ -406,17 +449,22 @@
             {
               "kind": "item",
               "name": "Peridot",
-              "count": 6
+              "count": 5
             },
             {
               "kind": "item",
               "name": "Topaz",
-              "count": 4
+              "count": 3
+            },
+            {
+              "kind": "item",
+              "name": "Turquoise",
+              "count": 1
             },
             {
               "kind": "item",
               "name": "Sticky Clay",
-              "count": 33
+              "count": 32
             }
           ]
         }

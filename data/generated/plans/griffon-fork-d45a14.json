@@ -4,46 +4,45 @@
   "guide": {
     "id": "griffon-fork-d45a14",
     "title": "Griffon Fork — Gilda max",
-    "description": "Gilda max · maxed stats · from Wise Owl Sword · done after Mr. Big Shot Shadow (chapter 8) · 9,584 ABS · 1,497,970 gilda",
+    "description": "Gilda max · maxed stats · from Gladius · done after Mr. Big Shot Shadow (chapter 8) · 9,040 ABS · 1,542,400 gilda",
     "kind": "builtin",
     "build": {
-      "weaponId": "wise-owl-sword",
+      "weaponId": "gladius",
       "level": 0,
       "abs": 0,
       "stats": {
-        "at": 30,
+        "at": 20,
         "du": 0,
-        "fl": 15,
+        "fl": 0,
         "ch": 0,
         "li": 0,
-        "cy": 0,
+        "cy": 10,
         "sm": 0,
-        "ex": 15,
-        "be": 25,
-        "sc": 15
+        "ex": 0,
+        "be": 5,
+        "sc": 0
       },
-      "sp": 2,
-      "abilities": [
-        "poverty"
-      ],
+      "sp": 1,
+      "abilities": [],
       "spBonus": 1,
       "acquire": {
-        "kind": "invent",
-        "chapter": 3,
-        "gilda": 1200
+        "kind": "shop",
+        "shop": "Milane's Weapon Shop",
+        "price": 300,
+        "chapter": 1
       }
     },
     "steps": [
       {
-        "id": "wise-owl-sword+5",
-        "title": "Wise Owl Sword",
-        "notes": "Farm about 352,104 gilda more than the story pays by this point.",
+        "id": "gladius+6",
+        "title": "Gladius",
+        "notes": "Farm about 255,244 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
-          "weaponId": "wise-owl-sword",
-          "levelTo": 5,
+          "weaponId": "gladius",
+          "levelTo": 6,
           "synths": [
             {
               "kind": "item",
@@ -51,53 +50,9 @@
               "count": 1
             },
             {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "pocklekul",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Diamond",
-                        "count": 9
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Turquoise",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Opal",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Pearl",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Emerald",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Aquamarine",
-                        "count": 1
-                      }
-                    ]
-                  }
-                ]
-              }
+              "kind": "item",
+              "name": "Wealth Coin",
+              "count": 1
             },
             {
               "kind": "item",
@@ -123,13 +78,228 @@
               "kind": "item",
               "name": "Time Coin",
               "count": 1
+            },
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "invent",
+                  "chapter": 3,
+                  "gilda": 400
+                },
+                "stages": [
+                  {
+                    "weaponId": "smash-wrench",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 8
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Topaz",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Pearl",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-cliff-knife",
+        "title": "Gladius → Cliff Knife",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "cliff-knife"
+        }
+      },
+      {
+        "id": "cliff-knife+4",
+        "title": "Cliff Knife",
+        "notes": "Farm about 120,200 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "cliff-knife",
+          "levelTo": 4,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Milane's Weapon Shop",
+                  "price": 200,
+                  "chapter": 1
+                },
+                "stages": [
+                  {
+                    "weaponId": "battle-wrench",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 4
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-chopper",
+        "title": "Cliff Knife → Chopper",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "chopper"
+        }
+      },
+      {
+        "id": "chopper+4",
+        "title": "Chopper",
+        "notes": "Farm about 140,160 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "chopper",
+          "levelTo": 4,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Jurak Arms",
+                  "price": 160,
+                  "chapter": 2
+                },
+                "stages": [
+                  {
+                    "weaponId": "dryer-gun",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 4
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Garnet",
+                        "count": 1
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "to-choora",
+        "title": "Chopper → Choora",
+        "notes": "",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "buildUp": {
+          "weaponId": "choora"
+        }
+      },
+      {
+        "id": "choora+2",
+        "title": "Choora",
+        "notes": "Farm about 361,800 gilda more than the story pays by this point.",
+        "chapterId": "8",
+        "sectionId": "mr-big-shot-shadow",
+        "entries": [],
+        "build": {
+          "weaponId": "choora",
+          "levelTo": 2,
+          "synths": [
+            {
+              "kind": "sphere",
+              "recipe": {
+                "acquire": {
+                  "kind": "shop",
+                  "shop": "Starlight Weapons",
+                  "price": 1800,
+                  "chapter": 6
+                },
+                "stages": [
+                  {
+                    "weaponId": "moon-armlet",
+                    "levelTo": 5,
+                    "synths": [
+                      {
+                        "kind": "item",
+                        "name": "Diamond",
+                        "count": 9
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Emerald",
+                        "count": 3
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Sapphire",
+                        "count": 2
+                      },
+                      {
+                        "kind": "item",
+                        "name": "Amethyst",
+                        "count": 4
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         }
       },
       {
         "id": "to-small-sword",
-        "title": "Wise Owl Sword → Small Sword",
+        "title": "Choora → Small Sword",
         "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
@@ -139,66 +309,16 @@
         }
       },
       {
-        "id": "small-sword+3",
+        "id": "small-sword+2",
         "title": "Small Sword",
-        "notes": "Farm about 482,360 gilda more than the story pays by this point.",
+        "notes": "",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "small-sword",
-          "levelTo": 3,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "pocklekul",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Turquoise",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Garnet",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Diamond",
-                        "count": 13
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Ruby",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Amethyst",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "item",
-              "name": "Dark Coin",
-              "count": 1
-            }
-          ]
+          "levelTo": 2,
+          "synths": []
         }
       },
       {
@@ -213,15 +333,15 @@
         }
       },
       {
-        "id": "maneater+3",
+        "id": "maneater+2",
         "title": "Maneater",
-        "notes": "Farm about 231,590 gilda more than the story pays by this point.",
+        "notes": "Farm about 281,900 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "maneater",
-          "levelTo": 3,
+          "levelTo": 2,
           "synths": [
             {
               "kind": "item",
@@ -233,27 +353,27 @@
               "recipe": {
                 "acquire": {
                   "kind": "invent",
-                  "chapter": 4,
-                  "gilda": 90
+                  "chapter": 3,
+                  "gilda": 400
                 },
                 "stages": [
                   {
-                    "weaponId": "turkey",
+                    "weaponId": "smash-wrench",
                     "levelTo": 5,
                     "synths": [
                       {
                         "kind": "item",
                         "name": "Diamond",
-                        "count": 7
+                        "count": 8
                       },
                       {
                         "kind": "item",
                         "name": "Garnet",
-                        "count": 1
+                        "count": 3
                       },
                       {
                         "kind": "item",
-                        "name": "Pearl",
+                        "name": "Amethyst",
                         "count": 1
                       }
                     ]
@@ -276,45 +396,55 @@
         }
       },
       {
-        "id": "griffon-fork+3",
+        "id": "griffon-fork+0",
         "title": "Griffon Fork",
-        "notes": "Farm about 360,960 gilda more than the story pays by this point.",
+        "notes": "Farm about 312,140 gilda more than the story pays by this point.",
         "chapterId": "8",
         "sectionId": "mr-big-shot-shadow",
         "entries": [],
         "build": {
           "weaponId": "griffon-fork",
-          "levelTo": 3,
+          "levelTo": 0,
           "synths": [
             {
               "kind": "item",
-              "name": "Power Crystal",
+              "name": "Dark Coin",
               "count": 1
             },
             {
               "kind": "item",
               "name": "Amethyst",
-              "count": 8
+              "count": 11
             },
             {
               "kind": "item",
-              "name": "Garnet",
-              "count": 5
+              "name": "Emerald",
+              "count": 1
             },
             {
               "kind": "item",
               "name": "Peridot",
-              "count": 2
+              "count": 4
+            },
+            {
+              "kind": "item",
+              "name": "Ruby",
+              "count": 1
+            },
+            {
+              "kind": "item",
+              "name": "Topaz",
+              "count": 8
             },
             {
               "kind": "item",
               "name": "Diamond",
-              "count": 7
+              "count": 2
             },
             {
               "kind": "item",
               "name": "Sticky Clay",
-              "count": 38
+              "count": 32
             }
           ]
         }
