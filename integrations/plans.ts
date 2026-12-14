@@ -50,7 +50,7 @@ export function assemblePlans(log: (m: string) => void = console.log): void {
 
 export default function plans(): AstroIntegration {
   return {
-    name: "dcc-predefined-plans",
+    name: "gw-predefined-plans",
     hooks: {
       "astro:config:setup": ({ logger }) => assemblePlans((m) => logger.info(m)),
     },

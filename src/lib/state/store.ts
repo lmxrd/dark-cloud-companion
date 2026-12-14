@@ -9,6 +9,7 @@ import { viewToGuide } from "../content/guide-view";
 import { followedOf, ownRows, ownViews } from "../content/own";
 import { addGoal, type GoalInput } from "../shopping/goals";
 import { loadState } from "./load";
+import { APP_ID } from "../app/names";
 import { readProfileFile } from "./profile-file";
 import { migrateState } from "./migrate/to-v4";
 import type { AppStateV3, GuideV3, ProfileV3 } from "./migrate/v3";
@@ -781,7 +782,7 @@ export function applyArrival(
 export function buildExport(ids?: string[]): ExportFile {
   const s = $state.get();
   const profiles = (ids ?? Object.keys(s.profiles)).map((id) => s.profiles[id]).filter(Boolean);
-  return { app: "dark-chronicle-companion", kind: "profile", version: STATE_VERSION, profiles };
+  return { app: APP_ID, kind: "profile", version: STATE_VERSION, profiles };
 }
 
 /** A checked profile export, and which existing profiles it would replace. */

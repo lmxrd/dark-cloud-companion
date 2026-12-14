@@ -69,8 +69,8 @@ test.describe("sidebar shell", () => {
       testProfile(id, name, { createdAt });
     await page.addInitScript(
       (s) => {
-        if (!localStorage.getItem("dcc:state"))
-          localStorage.setItem("dcc:state", JSON.stringify(s));
+        if (!localStorage.getItem("gw:state"))
+          localStorage.setItem("gw:state", JSON.stringify(s));
       },
       {
         version: 4,

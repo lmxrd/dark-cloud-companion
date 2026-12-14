@@ -3,13 +3,14 @@
 // from anything else counts as unreadable (see `loadState`).
 import * as z from "zod/mini";
 import { BuildStartShape, orDuBeside } from "../guide/types";
-import { Collection, Followed, Guide, Plan } from "../content/schemas";
+import { AppId, Collection, Followed, Guide, Plan } from "../content/schemas";
+import { KEY_PREFIX } from "@/lib/app/names";
 import { AbilityId, Stat, Stats } from "@/lib/weapons/schemas";
 import { ItemSet } from "@/lib/planner/inputs/item-sets";
 import { Variant } from "@/lib/planner/variants";
 import { renamedTicks } from "@/lib/gamedata/checklist/ticks";
 
-export const STORAGE_KEY = "dcc:state";
+export const STORAGE_KEY = `${KEY_PREFIX}state`;
 export const STATE_VERSION = 4;
 
 export const DashboardView = z.enum(["chapter", "overview", "byGuide"]);
@@ -297,7 +298,7 @@ export const initialState = (): AppState => {
  * and collections, and the rest of its state on top.
  */
 export const ExportFile = z.object({
-  app: z.literal("dark-chronicle-companion"),
+  app: AppId,
   kind: z.optional(z.literal("profile")),
   version: z.literal(STATE_VERSION),
   profiles: z.array(Profile).check(z.minLength(1)),

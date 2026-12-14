@@ -44,7 +44,7 @@ test.describe("home", () => {
         }),
       },
     };
-    await page.addInitScript((s) => localStorage.setItem("dcc:state", JSON.stringify(s)), state);
+    await page.addInitScript((s) => localStorage.setItem("gw:state", JSON.stringify(s)), state);
     await go(page, "/");
     const matrix = page.getByRole("region", { name: "Collectables by chapter" });
     const rows = matrix.getByRole("row");

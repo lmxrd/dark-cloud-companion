@@ -2,17 +2,20 @@ import { expect, test, type Page } from "@playwright/test";
 import { activeProfile, followedOn, go, readState, testProfile, testProfileV3 } from "./helpers";
 import { releasedPlan } from "./plans";
 
-const KEY = "dcc:state";
+const KEY = "gw:state";
 
-/** Store `value` once (not again on later navigations, which would hide what the app wrote). */
-const seed = (page: Page, value: string) =>
+/**
+ * Store `value` once (not again on later navigations, which would hide what the app wrote), under
+ * `key`: the app's, or `dcc:state`, where it stored as Dark Chronicle Companion.
+ */
+const seed = (page: Page, value: string, key = KEY) =>
   page.addInitScript(
-    ([key, v]) => {
+    ([k, v]) => {
       if (sessionStorage.getItem("seeded")) return;
       sessionStorage.setItem("seeded", "1");
-      localStorage.setItem(key, v);
+      localStorage.setItem(k, v);
     },
-    [KEY, value],
+    [key, value],
   );
 
 // (The dashboard's first unfinished line starts open: the first floor, with its medals.)
@@ -28,7 +31,7 @@ test.describe("stored data problems", () => {
     await go(page, "/chapters");
     await expect(page.getByRole("alert")).toContainText("couldn't be read");
     const backups = await page.evaluate(() =>
-      Object.keys(localStorage).filter((k) => k.startsWith("dcc:state:backup-")),
+      Object.keys(localStorage).filter((k) => k.startsWith("gw:state:backup-")),
     );
     expect(backups).toHaveLength(1);
     expect(await page.evaluate((k) => localStorage.getItem(k), backups[0])).toBe("{ not json");
@@ -36,7 +39,7 @@ test.describe("stored data problems", () => {
       page.waitForEvent("download"),
       page.getByRole("button", { name: "Download the backup" }).click(),
     ]);
-    expect(download.suggestedFilename()).toBe("dcc-unreadable-backup.json");
+    expect(download.suggestedFilename()).toBe("georama-workshop-unreadable-backup.json");
   });
 
   test("data from a newer version is never written over", async ({ page }) => {
@@ -134,7 +137,8 @@ test.describe("a profile saved by the first release", () => {
   test("keeps the plan it followed as a plan of its own, and the old data as a backup", async ({
     page,
   }) => {
-    await seed(page, saved);
+    // Stored under the key it had then: moved to the app's own before the app reads it.
+    await seed(page, saved, "dcc:state");
     await go(page, "/guides");
     // The plan is now the profile's own, still on the dashboard.
     const mine = page.getByRole("region", { name: "My guides" });
@@ -154,10 +158,13 @@ test.describe("a profile saved by the first release", () => {
     expect(p.shopping.goals[0].planId).toBe(copy.id);
     // The data as it was is kept beside it.
     const backups = await page.evaluate(() =>
-      Object.keys(localStorage).filter((k) => k.startsWith("dcc:state:backup-")),
+      Object.keys(localStorage).filter((k) => k.startsWith("gw:state:backup-")),
     );
     expect(backups).toHaveLength(1);
     expect(await page.evaluate((k) => localStorage.getItem(k), backups[0])).toBe(saved);
+    expect(
+      await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("dcc:"))),
+    ).toEqual([]);
 
     // Its steps are ticked as they were.
     await mine.getByRole("link", { name: new RegExp(released.title) }).click();

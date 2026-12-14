@@ -127,7 +127,7 @@ function ProfileCard({
               {t("profiles.rename")}
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => downloadJson(`dcc-${profile.name}.json`, buildExport([profile.id]))}
+              onClick={() => downloadJson(`georama-workshop-${profile.name}.json`, buildExport([profile.id]))}
             >
               {t("profiles.exportOne")}
             </DropdownMenuItem>
@@ -311,7 +311,7 @@ export function SettingsPage() {
           <button
             type="button"
             className={rowClass}
-            onClick={() => downloadJson("dcc-all-profiles.json", buildExport())}
+            onClick={() => downloadJson("georama-workshop-all-profiles.json", buildExport())}
           >
             {t("settings.exportAll")}
             <ChevronRightIcon className="text-muted-foreground size-4" aria-hidden />

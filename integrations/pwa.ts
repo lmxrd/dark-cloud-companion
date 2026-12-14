@@ -44,7 +44,7 @@ export default function pwa({ home }: { home: string }): AstroIntegration {
   /** The deployment base path ("" when served from the root). */
   let base = "";
   return {
-    name: "dcc-pwa",
+    name: "gw-pwa",
     hooks: {
       "astro:config:setup": ({ config }) => {
         base = config.base.replace(/\/+$/, "");

@@ -6,7 +6,7 @@ export const basePath = "/dc2";
 /** The app's persisted state (localStorage), parsed. */
 export const readState = (page: Page) =>
   page.evaluate(() => {
-    const raw = localStorage.getItem("dcc:state");
+    const raw = localStorage.getItem("gw:state");
     return raw ? JSON.parse(raw) : null;
   });
 

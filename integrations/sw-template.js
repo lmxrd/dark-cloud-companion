@@ -1,7 +1,7 @@
 const VERSION = "__VERSION__";
-const CACHE = `dcc-${VERSION}`;
+const CACHE = `gw-${VERSION}`;
 /** Pages of single database things and built-in plans, cached when opened or on request ("Save all for offline"). */
-const PAGES_CACHE = `dcc-pages-${VERSION}`;
+const PAGES_CACHE = `gw-pages-${VERSION}`;
 const URLS = __URLS__;
 const PAGES = __PAGES__;
 /** Their total size in bytes, for the Settings page. */
@@ -85,7 +85,10 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       // Pages saved by an older version are fetched again for this one (their old copies point at
       // files this version deleted), in the background.
-      const oldPages = keys.filter((k) => k.startsWith("dcc-pages-") && k !== PAGES_CACHE);
+      // (Caches named dcc- are from before the app was renamed Georama Workshop.)
+      const oldPages = keys.filter(
+        (k) => (k.startsWith("gw-pages-") || k.startsWith("dcc-pages-")) && k !== PAGES_CACHE,
+      );
       const refetch = new Set();
       for (const k of oldPages)
         for (const r of await (await caches.open(k)).keys()) {
@@ -94,7 +97,10 @@ self.addEventListener("activate", (event) => {
         }
       await Promise.all(
         keys
-          .filter((k) => k.startsWith("dcc-") && k !== CACHE && k !== PAGES_CACHE)
+          .filter(
+            (k) =>
+              (k.startsWith("gw-") || k.startsWith("dcc-")) && k !== CACHE && k !== PAGES_CACHE,
+          )
           .map((k) => caches.delete(k)),
       );
       await self.clients.claim();

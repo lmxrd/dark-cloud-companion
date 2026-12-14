@@ -10,7 +10,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
 /** Fired on the window when `navigate` moves to another URL (not for Back/Forward: that is `popstate`). */
-export const NAVIGATE_EVENT = "dcc:navigate";
+export const NAVIGATE_EVENT = "gw:navigate";
 const notify = () => listeners.forEach((l) => l());
 if (typeof window !== "undefined") window.addEventListener("popstate", notify);
 

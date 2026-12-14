@@ -12,7 +12,7 @@ function runExport(logger: { info: (m: string) => void }) {
 
 export default function gamedata(): AstroIntegration {
   return {
-    name: "dcc-gamedata",
+    name: "gw-gamedata",
     hooks: {
       "astro:config:setup": ({ logger }) => runExport(logger),
       "astro:server:setup": ({ server, logger }) => {

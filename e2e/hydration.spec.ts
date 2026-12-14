@@ -53,7 +53,7 @@ const pages = [
 
 test.describe("saved progress", () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript((s) => localStorage.setItem("dcc:state", JSON.stringify(s)), {
+    await page.addInitScript((s) => localStorage.setItem("gw:state", JSON.stringify(s)), {
       version: 4,
       activeProfile: "p1",
       profiles: { p1: profile("p1", "Alpha"), p2: profile("p2", "Beta") },

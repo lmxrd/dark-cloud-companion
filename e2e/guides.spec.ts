@@ -384,7 +384,7 @@ test.describe("guides, planner and editor", () => {
     ]);
     const path = await download.path();
     const file = JSON.parse(readFileSync(path, "utf8"));
-    expect(file).toMatchObject({ app: "dark-chronicle-companion", kind: "content", version: 4 });
+    expect(file).toMatchObject({ app: "georama-workshop", kind: "content", version: 4 });
     expect(file.guides.map((g: { title: string }) => g.title)).toContain("Round trip");
 
     await page.locator('input[type="file"]').setInputFiles(path);
@@ -437,7 +437,7 @@ test("remembered planner inputs that point at unknown weapons are ignored instea
       }),
     },
   };
-  await page.addInitScript((s) => localStorage.setItem("dcc:state", JSON.stringify(s)), state);
+  await page.addInitScript((s) => localStorage.setItem("gw:state", JSON.stringify(s)), state);
   await go(page, "/tools/planner");
   await expect(targetPicker(page)).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);

@@ -7,6 +7,7 @@ import * as z from "zod/mini";
 import { BuildStartShape } from "@/lib/guide/types";
 import { Recipe, Stage } from "@/lib/planner/types";
 import { TITLE_MAX } from "@/lib/guide/ids";
+import { APP_ID, OLD_APP_ID } from "@/lib/app/names";
 
 export const CONTENT_VERSION = 4;
 
@@ -137,9 +138,13 @@ export type Followed = z.infer<typeof Followed>;
 
 const Listed = <T extends z.ZodMiniType>(t: T) => z.optional(z.array(t).check(z.maxLength(500)));
 
+/** The `app` of a file: the app's name, or its old one in a file written before it was renamed. */
+export const AppId = z.enum([APP_ID, OLD_APP_ID]);
+export type AppId = z.infer<typeof AppId>;
+
 /** The file guides, plans and collections are shared in (any list may be left out or empty). */
 export const ContentFile = z.object({
-  app: z.literal("dark-chronicle-companion"),
+  app: AppId,
   kind: z.literal("content"),
   version: z.literal(CONTENT_VERSION),
   guides: Listed(Guide),
@@ -156,7 +161,7 @@ export function contentFile(content: {
   collections?: Collection[];
 }): ContentFile {
   return {
-    app: "dark-chronicle-companion",
+    app: APP_ID,
     kind: "content",
     version: CONTENT_VERSION,
     ...(content.guides?.length ? { guides: content.guides } : {}),

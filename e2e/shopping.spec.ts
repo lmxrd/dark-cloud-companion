@@ -7,9 +7,9 @@ const making = (page: Page) => page.getByRole("list", { name: "Making" });
 /** Pins the dashboard (and so the shopping list) to a chapter, as the chapter view's pin does. */
 async function atChapter(page: Page, chapter: string) {
   await page.evaluate((ch) => {
-    const state = JSON.parse(localStorage.getItem("dcc:state")!);
+    const state = JSON.parse(localStorage.getItem("gw:state")!);
     state.profiles[state.activeProfile].dashboard.currentChapter = ch;
-    localStorage.setItem("dcc:state", JSON.stringify(state));
+    localStorage.setItem("gw:state", JSON.stringify(state));
   }, chapter);
 }
 

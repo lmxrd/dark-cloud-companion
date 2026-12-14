@@ -54,7 +54,7 @@ export async function registerServiceWorker(url: string) {
 /** How "Update and reload" ended: a new version took over, there was none, or the check failed. */
 export type UpdateOutcome = "updated" | "current" | "unreachable";
 
-const OUTCOME_KEY = "dcc:update-outcome";
+const OUTCOME_KEY = "gw:update-outcome";
 
 /** Resolves once a worker has installed (true), or has been thrown away because it couldn't (false). */
 function settled(worker: ServiceWorker): Promise<boolean> {
