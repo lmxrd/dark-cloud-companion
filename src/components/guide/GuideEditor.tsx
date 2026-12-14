@@ -947,7 +947,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                 {!isPlan && (
                   <Label className="flex items-center gap-2 text-xs">
                     <Checkbox
-                      checked={s.ownTick ?? s.entries.length === 0}
+                      checked={s.ownTick ?? true}
                       onCheckedChange={(on) => setStep(i, { ...s, ownTick: !!on })}
                     />
                     {t("editor.tickable")}
@@ -1073,12 +1073,20 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
         )}
         <Button
           onClick={() => {
-            onSave(draft);
+            // A new note can be ticked off unless it is unticked here.
+            onSave(
+              isPlan
+                ? draft
+                : {
+                    ...draft,
+                    steps: draft.steps.map((x) => ({ ...x, ownTick: x.ownTick ?? true })),
+                  },
+            );
             setSaved(true);
           }}
           disabled={!draft.title.trim() || (isPlan && !draft.steps.some(isWorkStep))}
         >
-          {t("editor.save")}
+          {t(isPlan ? "editor.savePlan" : "editor.save")}
         </Button>
         <Button
           variant="outline"

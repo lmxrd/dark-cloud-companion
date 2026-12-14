@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { go, testProfile } from "./helpers";
-import { builtinPlan } from "./plans";
+import { storedPlan } from "./plans";
 
-const weaponGuide = builtinPlan("grade-zero/balanced").id;
+const plan = storedPlan("grade-zero/balanced");
+const weaponGuide = plan.id;
 
 /** A profile with progress, so islands render something different from the server's defaults. */
 const profile = (id: string, name: string) =>
@@ -14,7 +15,12 @@ const profile = (id: string, name: string) =>
       "weapon:turkey": true,
     },
     view: { hideDone: true, hidePostgame: false, showFacts: false },
-    activeGuides: ["main", weaponGuide],
+    // A copy of the plan, followed.
+    plans: [{ ...plan, id: "mine" }],
+    followed: [
+      { kind: "story", on: true },
+      { kind: "plan", id: "mine", on: true },
+    ],
     dashboard: { view: "chapter", currentChapter: "2" },
   });
 
@@ -48,7 +54,7 @@ const pages = [
 test.describe("saved progress", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript((s) => localStorage.setItem("dcc:state", JSON.stringify(s)), {
-      version: 3,
+      version: 4,
       activeProfile: "p1",
       profiles: { p1: profile("p1", "Alpha"), p2: profile("p2", "Beta") },
     });

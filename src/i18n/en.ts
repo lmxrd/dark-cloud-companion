@@ -601,7 +601,8 @@ export const en = {
   "editor.importedFirst":
     'The file holds {n} guides and plans: the first, "{title}", is loaded. Save to keep it.',
   "editor.importEmpty": "The file holds no guide or plan.",
-  "editor.save": "Save",
+  "editor.save": "Save guide",
+  "editor.savePlan": "Save plan",
   "editor.saved": "Saved.",
   "editor.discard": "Discard changes",
   "editor.unsaved": "Unsaved changes",

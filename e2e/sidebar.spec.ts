@@ -73,7 +73,7 @@ test.describe("sidebar shell", () => {
           localStorage.setItem("dcc:state", JSON.stringify(s));
       },
       {
-        version: 3,
+        version: 4,
         activeProfile: "p1",
         profiles: { p1: profile("p1", "Alpha", 1), p2: profile("p2", "Beta", 2) },
       },

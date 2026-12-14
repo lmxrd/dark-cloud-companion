@@ -12,25 +12,63 @@ interface Step {
   id: string;
   title: string;
   chapterId?: string;
-  build?: { weaponId: string };
+  build?: { weaponId: string; synths: unknown[] };
   buildUp?: { weaponId: string };
 }
-interface PlanFile {
-  name: string;
+/** A plan's step as stored: its work is a build, a build-up or a side weapon made ahead. */
+interface PlanStep {
+  id: string;
+  title?: string;
+  chapterId: string;
+  work:
+    | { kind: "build"; stage: { weaponId: string; synths: unknown[] } }
+    | { kind: "buildUp"; weaponId: string }
+    | { kind: "prepare"; weaponId: string };
+}
+interface Plan {
+  id: string;
+  title: string;
   variant?: string;
-  guide: { id: string; title: string; steps: Step[] };
+  steps: PlanStep[];
+}
+/** A guide as version 3 stored it (the plans of the first release). */
+interface GuideV3 {
+  id: string;
+  title: string;
+  steps: Step[];
 }
 
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 
-/** The committed built-in plan generated from the config key `spec`, e.g. "island-king/balanced". */
-export function builtinPlan(spec: string) {
-  const file = readdirSync(PLANS_DIR)
+/** A plan with its steps as the app shows them: `build` and `buildUp` beside the title. */
+const shown = (p: Plan) => ({
+  id: p.id,
+  title: p.title,
+  steps: p.steps.map((s): Step => ({
+    id: s.id,
+    title: s.title ?? "",
+    chapterId: s.chapterId,
+    ...(s.work.kind === "build" ? { build: s.work.stage } : {}),
+    ...(s.work.kind === "buildUp" ? { buildUp: { weaponId: s.work.weaponId } } : {}),
+  })),
+});
+
+/** The committed built-in plan generated from the config key `spec`, as stored. */
+export function storedPlan(spec: string): Plan {
+  const plan = readdirSync(PLANS_DIR)
     .filter((f) => f.endsWith(".json"))
-    .map((f) => readJson(join(PLANS_DIR, f)) as PlanFile)
-    .find((p) => p.variant && `${p.guide.id.replace(/-[0-9a-f]{6}$/, "")}/${p.variant}` === spec);
-  if (!file) throw new Error(`no committed plan for ${spec}`);
-  return file.guide;
+    .map((f) => (readJson(join(PLANS_DIR, f)) as { plans: Plan[] }).plans[0])
+    .find((p) => p.variant && `${p.id.replace(/-[0-9a-f]{6}$/, "")}/${p.variant}` === spec);
+  if (!plan) throw new Error(`no committed plan for ${spec}`);
+  return plan;
+}
+
+/**
+ * The committed built-in plan generated from the config key `spec`, e.g. "island-king/balanced",
+ * with its steps as the app shows them.
+ */
+export function builtinPlan(spec: string) {
+  return shown(storedPlan(spec));
 }
 
 /**
@@ -40,7 +78,7 @@ export function builtinPlan(spec: string) {
 export function releasedPlan(spec: string) {
   const id = builtinPlan(spec).id;
   const released = readJson(join(root, "data/generated/released-plans.json")) as {
-    guides: PlanFile["guide"][];
+    guides: GuideV3[];
   };
   const guide = released.guides.find((g) => g.id === id);
   if (!guide) throw new Error(`${spec} was not part of the first release`);

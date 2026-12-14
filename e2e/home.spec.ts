@@ -36,7 +36,7 @@ test.describe("home", () => {
 
   test("chapters behind the player with something missable left are marked", async ({ page }) => {
     const state = {
-      version: 3,
+      version: 4,
       activeProfile: "p1",
       profiles: {
         p1: testProfile("p1", "Playthrough 1", {

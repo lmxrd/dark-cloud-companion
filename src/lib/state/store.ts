@@ -460,15 +460,18 @@ export async function saveCollection(input: {
       planIds,
       combine: input.combine,
     };
-    // The plans now in the collection are followed with it, not on their own.
-    const followed = p.followed.filter((f) => !(f.kind === "plan" && planIds.includes(f.id)));
+    // The plans now in the collection are followed with it, not on their own: a new collection
+    // is switched on when one of them was.
+    const taken = (f: Followed) => f.kind === "plan" && planIds.includes(f.id);
+    const wasOn = p.followed.some((f) => taken(f) && f.on);
+    const followed = p.followed.filter((f) => !taken(f));
     return {
       ...p,
       plans: [...p.plans, ...added],
       collections: old
         ? p.collections.map((c) => (c.id === id ? collection : c))
         : [...p.collections, collection],
-      followed: old ? followed : [...followed, { kind: "collection", id, on: true }],
+      followed: old ? followed : [...followed, { kind: "collection", id, on: wasOn }],
     };
   });
   return id;

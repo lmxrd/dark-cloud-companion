@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   activeProfile,
   basePath,
+  followedOn,
   go,
   reload,
   startPicker,
@@ -97,51 +98,50 @@ test.describe("guides, planner and editor", () => {
     await go(page, "/tools/editor?new");
     await page.getByLabel("Guide title").fill("My e2e guide");
     await page.getByLabel("Step title").fill("Photos in town");
-    await page.getByPlaceholder("Add item (paste several lines to add several)").fill("Clock");
-    await page.getByRole("button", { name: "Add", exact: true }).first().click();
+    await page.getByLabel("Notes").fill("Take a photo of the clock");
+    await expect(page.getByRole("checkbox", { name: "Can be ticked off" })).toBeChecked();
     await page.getByPlaceholder("Search collectables by name").fill("Brave Little");
     await page.getByRole("button", { name: /Brave Little Linda/ }).click();
     await page.getByRole("button", { name: "Save guide" }).click();
     await expect(page.getByText("Saved.")).toBeVisible();
 
+    // A guide of one note, about a thing in the game, that can be ticked off.
     const p = await activeProfile(page);
     const g = p.guides.find((x: { title: string }) => x.title === "My e2e guide");
-    expect(g.steps[0].entries.map((e: { kind: string }) => e.kind)).toEqual(["text", "item"]);
+    expect(g.notes).toHaveLength(1);
+    expect(g.notes[0]).toMatchObject({
+      title: "Photos in town",
+      text: "Take a photo of the clock",
+      refs: ["photo:brave-little-linda"],
+      tickable: true,
+    });
+    expect(p.plans).toEqual([]);
 
-    // Switch it on and tick its text item from the dashboard.
+    // Switch it on and tick the note from the dashboard.
     await go(page, "/guides");
     await page.getByRole("switch", { name: "Follow: My e2e guide" }).click();
-    // A step without a chapter is under "Anytime"; a search opens every line it finds.
-    await go(page, "/chapters?q=clock");
-    await page.getByRole("checkbox", { name: "Clock", exact: true }).click();
-    expect(
-      Object.keys((await activeProfile(page)).checks).some((k) =>
-        k.endsWith(":" + g.steps[0].entries[0].id),
-      ),
-    ).toBe(true);
+    // A note without a chapter is under "Anytime"; a search opens every line it finds.
+    await go(page, "/chapters?q=photos");
+    await page.getByRole("checkbox", { name: "Photos in town", exact: true }).click();
+    expect(Object.keys((await activeProfile(page)).checks)).toEqual([`n:${g.id}:${g.notes[0].id}`]);
   });
 
-  test("a step's sub-steps: written in the editor, ticked on the dashboard", async ({ page }) => {
+  test("a guide's notes: written in the editor, ticked on the dashboard", async ({ page }) => {
     await go(page, "/tools/editor?new");
     await page.getByLabel("Guide title").fill("With sub-steps");
-    await page.getByLabel("Step title", { exact: true }).fill("Palm Brinks");
-    await page.getByRole("button", { name: "Add sub-step" }).click();
-    await page.getByLabel("Sub-step title").fill("Talk to Cedric");
-    await page.getByRole("button", { name: "Add sub-step" }).click();
-    const second = page.getByRole("region", { name: "Sub-step 2" });
-    await second.getByLabel("Sub-step title").fill("Before leaving");
-    await second
-      .getByPlaceholder("Add item (paste several lines to add several)")
-      .fill("Buy bread");
-    await second.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByLabel("Step title", { exact: true }).fill("Talk to Cedric");
+    await page.getByRole("button", { name: "Add a note" }).click();
+    await page.getByLabel("Step title", { exact: true }).nth(1).fill("Buy bread");
     await page.getByRole("button", { name: "Save guide" }).click();
     const g = (await activeProfile(page)).guides.find(
       (x: { title: string }) => x.title === "With sub-steps",
     );
-    expect(g.steps[0].substeps.map((x: { title: string }) => x.title)).toEqual([
-      "Talk to Cedric",
-      "Before leaving",
-    ]);
+    expect(g.notes.map((x: { title: string; tickable: boolean }) => [x.title, x.tickable])).toEqual(
+      [
+        ["Talk to Cedric", true],
+        ["Buy bread", true],
+      ],
+    );
 
     await go(page, "/guides");
     await page.getByRole("switch", { name: "Follow: With sub-steps" }).click();
@@ -149,10 +149,6 @@ test.describe("guides, planner and editor", () => {
     await page
       .locator("[data-slot=trace-collapsible-trigger]")
       .filter({ hasText: "Anytime" })
-      .click();
-    await page
-      .locator("[data-slot=trace-collapsible-trigger]")
-      .filter({ hasText: "With sub-steps" })
       .click();
     const heading = (done: number) =>
       page
@@ -250,11 +246,12 @@ test.describe("guides, planner and editor", () => {
     ]);
     const file = JSON.parse(readFileSync(await download.path(), "utf8"));
     expect(file.guides).toHaveLength(1);
-    expect(file.guides[0].steps[0].title).toBe("First step");
+    expect(file).toMatchObject({ kind: "content", version: 4 });
+    expect(file.guides[0].notes[0].title).toBe("First step");
 
     // Edited by hand and loaded back: the editor shows it, unsaved until Save.
     file.guides[0].title = "Edited by hand";
-    file.guides[0].steps[0].title = "Renamed step";
+    file.guides[0].notes[0].title = "Renamed step";
     // The editor has content, so loading the file over it asks first.
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Import" }).click();
@@ -291,27 +288,28 @@ test.describe("guides, planner and editor", () => {
     await expect(
       page.getByRole("heading", { name: "Island King build guide (Balanced)", level: 1 }),
     ).toBeVisible();
-    // The plan itself can't be ticked, switched on or duplicated.
+    // The plan itself can't be ticked or switched on; its menu only exports it.
     await expect(page.getByRole("checkbox")).toHaveCount(0);
     await expect(page.getByRole("switch")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "More actions" })).toHaveCount(0);
+    await page.getByRole("button", { name: "More actions" }).click();
+    await expect(page.getByRole("menuitem")).toHaveText(["Duplicate to edit", "Export"]);
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Start this plan" }).click();
 
-    // The copy: its own id, on the dashboard, remembering the plan it came from.
+    // The copy: a plan of the player's own, with its own id and no link to the built-in one.
     await expect(page.getByText(/^0 \/ \d+ stages$/)).toBeVisible();
     await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
     const copyId = new URL(page.url()).searchParams.get("id")!;
     expect(copyId).not.toBe(islandKing.id);
     let p = await activeProfile(page);
-    expect(p.guides.map((g: { id: string }) => g.id)).toEqual([copyId]);
-    expect(p.guides[0].from.id).toBe(islandKing.id);
-    expect(p.activeGuides).toContain(copyId);
+    expect(p.guides).toEqual([]);
+    expect(p.plans.map((g: { id: string }) => g.id)).toEqual([copyId]);
+    expect(p.plans[0]).not.toHaveProperty("from");
+    expect(followedOn(p)).toEqual(["main", copyId]);
     // Ticks belong to the copy.
     await page.getByRole("checkbox", { name: islandKing.steps[0].title, exact: true }).click();
     p = await activeProfile(page);
-    expect(Object.keys(p.checks)).toEqual([`g:${copyId}:${islandKing.steps[0].id}`]);
-    // It is a copy of today's plan: nothing newer to point at.
-    await expect(page.getByText("A newer version of this plan is available.")).toHaveCount(0);
+    expect(Object.keys(p.checks)).toEqual([`p:${copyId}:${islandKing.steps[0].id}`]);
 
     // Starting the plan again makes a second, numbered copy.
     await go(page, `/guides/${islandKing.id}`);
@@ -319,7 +317,7 @@ test.describe("guides, planner and editor", () => {
     await expect(
       page.getByRole("heading", { name: `${islandKing.title} (2)`, level: 1 }),
     ).toBeVisible();
-    expect((await activeProfile(page)).guides).toHaveLength(2);
+    expect((await activeProfile(page)).plans).toHaveLength(2);
   });
 
   test("a work step's synths are ticked one by one, and the last one finishes the step", async ({
@@ -350,10 +348,10 @@ test.describe("guides, planner and editor", () => {
     await expect(first).toBeChecked();
     await expect(stepTick).not.toBeChecked();
     const own = (p: { checks: Record<string, true> }) =>
-      Object.keys(p.checks).filter((k) => k.startsWith(`g:${copyId}:${step.id}`));
+      Object.keys(p.checks).filter((k) => k.startsWith(`p:${copyId}:${step.id}`));
     // The step shows its synths in the order they are made: the first tick is the first synth's.
     const firstKey = used[0].kind === "item" ? "items" : used[0].recipe!.stages.at(-1)!.weaponId;
-    expect(own(await activeProfile(page))).toEqual([`g:${copyId}:${step.id}:synth-${firstKey}`]);
+    expect(own(await activeProfile(page))).toEqual([`p:${copyId}:${step.id}:synth-${firstKey}`]);
 
     // Kept on reload.
     await reload(page);
@@ -382,11 +380,11 @@ test.describe("guides, planner and editor", () => {
       page
         .getByRole("button", { name: "More actions" })
         .click()
-        .then(() => page.getByRole("menuitem", { name: "Export all my guides" }).click()),
+        .then(() => page.getByRole("menuitem", { name: "Export all my guides and plans" }).click()),
     ]);
     const path = await download.path();
     const file = JSON.parse(readFileSync(path, "utf8"));
-    expect(file).toMatchObject({ app: "dark-chronicle-companion", kind: "content", version: 3 });
+    expect(file).toMatchObject({ app: "dark-chronicle-companion", kind: "content", version: 4 });
     expect(file.guides.map((g: { title: string }) => g.title)).toContain("Round trip");
 
     await page.locator('input[type="file"]').setInputFiles(path);
@@ -409,7 +407,7 @@ test("remembered planner inputs that point at unknown weapons are ignored instea
     ["at", "fl", "ch", "li", "cy", "sm", "ex", "be", "sc"].map((k) => [k, 0]),
   );
   const state = {
-    version: 3,
+    version: 4,
     activeProfile: "p1",
     profiles: {
       p1: testProfile("p1", "Broken planner", {
@@ -617,7 +615,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     // Switched off, a guide and the walkthrough stay where they are.
     await mine.getByRole("switch", { name: `Follow: ${islandKing.title}` }).click();
     await mine.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
-    expect((await activeProfile(page)).activeGuides).toHaveLength(1);
+    expect(followedOn(await activeProfile(page))).toHaveLength(1);
     await inOrder("Main walkthrough", islandKing.title, flamingo.title);
     await mine.getByRole("switch", { name: `Follow: ${islandKing.title}` }).click();
     await mine.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
@@ -765,40 +763,38 @@ test.describe("several weapon plans together", () => {
     const collection = page.getByRole("region", { name: "My two weapons", exact: true });
     await expect(collection.getByRole("link")).toHaveCount(2);
     let p = await activeProfile(page);
-    expect(p.guides.map((g: { title: string }) => g.title)).toEqual([first.title, second.title]);
-    expect(new Set(p.guides.map((g: { collection: { id: string } }) => g.collection.id)).size).toBe(
-      1,
-    );
-    expect(p.activeGuides).toEqual(["main"]);
-    // The saved plan has its steps in the combined plan's chapters: some moved to chapter 3.
-    const saved = p.guides.find((g: { title: string }) => g.title === second.title);
-    expect(saved.from.id).toBe(second.id);
-    const chapters = (steps: { chapterId?: string }[]) => steps.map((s) => s.chapterId);
-    expect(chapters(saved.steps)).not.toEqual(chapters(second.steps));
-    expect(saved.steps.length).toBeGreaterThanOrEqual(second.steps.length);
+    // The plans are copied as they are, the collection fitting them to the story where shown.
+    expect(p.plans.map((g: { title: string }) => g.title)).toEqual([first.title, second.title]);
+    expect(p.collections).toHaveLength(1);
+    const [made] = p.collections;
+    expect(made).toMatchObject({
+      name: "My two weapons",
+      guideIds: [],
+      planIds: p.plans.map((x: { id: string }) => x.id),
+      combine: { mode: "fit", grinding: 0, useLeftover: true },
+    });
+    expect(followedOn(p)).toEqual(["main"]);
+    const saved = p.plans.find((g: { title: string }) => g.title === second.title);
+    expect(saved.steps.map((s: { id: string }) => s.id)).toEqual(second.steps.map((s) => s.id));
 
     // One switch puts the whole collection on the dashboard.
     await expect(collection).toContainText("Combined plan · 2 plans");
     await collection.getByRole("switch", { name: "Follow all: My two weapons" }).click();
     p = await activeProfile(page);
-    expect(p.activeGuides).toHaveLength(3);
-    // Its plans stay under it, each switched on.
+    expect(followedOn(p)).toEqual(["main", made.id]);
+    // Its plans stay under it.
     await expect(collection.getByRole("link")).toHaveCount(2);
-    await expect(collection.getByRole("switch", { name: `Follow: ${second.title}` })).toBeChecked();
-    // Each plan also has its own switch: one off leaves the other on, and the whole is no longer on.
-    await collection.getByRole("switch", { name: `Follow: ${second.title}` }).click();
-    expect((await activeProfile(page)).activeGuides).toHaveLength(2);
-    await expect(
-      collection.getByRole("switch", { name: "Follow all: My two weapons" }),
-    ).not.toBeChecked();
-    await collection.getByRole("switch", { name: `Follow: ${second.title}` }).click();
-    // A plan of the collection opens on its own, as a guide of the user's.
+    // On the dashboard the plan's steps are in the chapters the collection fits them to: some of
+    // the second plan's moved to chapter 3.
+    await go(page, "/chapters/3");
+    await expect(page.getByRole("main")).toContainText(second.title);
+    // A plan of the collection opens on its own, as a plan of the user's.
+    await go(page, "/guides");
     await collection.getByRole("link", { name: new RegExp(second.title) }).click();
     await expect(page.getByRole("heading", { name: second.title, level: 1 })).toBeVisible();
-    await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
 
-    // Editing the combined plan: its plans fitted anew as it was saved (no grinding), with a tick
-    // made meanwhile, and saved where it is.
+    // Editing the combined plan: fitted anew from the settings it was saved with (no grinding),
+    // keeping a tick made meanwhile, and saved where it is.
     await page.getByRole("checkbox", { name: second.steps[0].title, exact: true }).first().click();
     await go(page, "/guides");
     await page.getByRole("button", { name: "More actions: My two weapons" }).click();
@@ -817,16 +813,15 @@ test.describe("several weapon plans together", () => {
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
     p = await activeProfile(page);
-    // Still two plans in the same collection, on the dashboard, with the same titles and the tick.
-    expect(p.guides.map((g: { title: string }) => g.title)).toEqual([first.title, second.title]);
-    expect(p.activeGuides).toHaveLength(3);
-    const loveAgain = p.guides.find((g: { title: string }) => g.title === second.title);
-    expect(loveAgain.id).not.toBe(saved.id);
-    expect(loveAgain.collection.id).toBe(saved.collection.id);
-    expect(loveAgain.collection.fit).toEqual({ buffer: 1, ahead: true });
+    // Still the same two plans in the same collection, on the dashboard, with the tick.
+    expect(p.plans.map((g: { id: string }) => g.id)).toEqual(made.planIds);
+    expect(p.collections).toEqual([
+      { ...made, combine: { mode: "fit", grinding: 1, useLeftover: true } },
+    ]);
+    expect(followedOn(p)).toEqual(["main", made.id]);
     const ticks = Object.keys(p.checks);
     expect(ticks).toHaveLength(1);
-    expect(ticks[0].startsWith(`g:${loveAgain.id}:`)).toBe(true);
+    expect(ticks[0].startsWith(`p:${saved.id}:`)).toBe(true);
 
     // Combine plans lists it, to edit from there: it opens with what it was saved with.
     await go(page, "/tools/combine");
