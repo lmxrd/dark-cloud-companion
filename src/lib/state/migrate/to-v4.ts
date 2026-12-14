@@ -16,7 +16,7 @@ const asView = (g: GuideV3): View => {
 };
 
 /** The guide a mixed version 3 guide's notes go to when its weapon work becomes a plan. */
-export const notesGuideId = (id: string) => `${id}-notes`;
+export const notesGuideId = (id: string) => `${id.slice(0, 194)}-notes`;
 
 export interface MigratedGuide {
   plan?: Plan;

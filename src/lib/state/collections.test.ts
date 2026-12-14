@@ -15,6 +15,7 @@ import {
   deleteGuides,
   moveGuide,
   saveCollection,
+  saveGuide,
   startPlan,
   toggleGuide,
 } from "./store";
@@ -159,5 +160,25 @@ describe("fitting plans", () => {
     const moved = strict.flatMap((g) => g.steps).filter((s) => s.sinceChapterId);
     expect(moved.length).toBeGreaterThan(0);
     for (const s of moved) expect(Number(s.sinceChapterId)).toBeLessThan(Number(s.chapterId));
+  });
+});
+
+describe("saving a plan without its weapon build", () => {
+  test("makes it a guide in its place: one thing under the id, followed and collected as before", async () => {
+    use(createProfile("p"));
+    const id = (await startPlan(plan("island-king").id))!;
+    const cid = await saveCollection({ name: "C", planIds: [id], combine: { mode: "as-is" } });
+    const view = planView($profile.get().plans[0]);
+    const { build: _b, ...rest } = view;
+    saveGuide({
+      ...rest,
+      source: "guide",
+      steps: [{ id: "n", title: "A note", notes: "", entries: [] }],
+    });
+    const p = $profile.get();
+    expect(p.plans).toEqual([]);
+    expect(p.guides.map((g) => g.id)).toEqual([id]);
+    expect(p.collections[0]).toMatchObject({ id: cid, guideIds: [id], planIds: [] });
+    expect(Object.keys(p.checks).some((k) => k.startsWith(`p:${id}:`))).toBe(false);
   });
 });

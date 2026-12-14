@@ -21,7 +21,7 @@ import {
   importProfilesAsCopies,
   isUntouched,
   initialState,
-  type AppState,
+  AppState,
   type ExportFile,
   type PlannerInputs,
   type RidepodBuildInputs,
@@ -122,10 +122,13 @@ async function adoptedV3(profiles: ProfileV3[]): Promise<ProfileV3[]> {
 async function migratedV3(s: AppStateV3): Promise<AppState> {
   const ids = Object.keys(s.profiles);
   const adopted = await adoptedV3(ids.map((id) => s.profiles[id]));
-  return migrateState({
-    ...s,
-    profiles: Object.fromEntries(ids.map((id, i) => [id, adopted[i]])),
-  });
+  // (Checked as version 4 reads it back; the caller goes on without the copies otherwise.)
+  return AppState.parse(
+    migrateState({
+      ...s,
+      profiles: Object.fromEntries(ids.map((id, i) => [id, adopted[i]])),
+    }),
+  );
 }
 
 if (typeof window !== "undefined") {
@@ -153,8 +156,9 @@ if (typeof window !== "undefined") {
   };
   const from3 = loaded.from3;
   if (from3 && raw) {
-    // Data saved by version 3: a copy is kept as it was, and the migrated state saved over it.
-    if (!backUp(raw)) writable = false;
+    // Data saved by version 3: a copy is kept as it was (made above already when only part of it
+    // could be read), and the migrated state saved over it.
+    if (!loaded.problem && !backUp(raw)) writable = false;
     // Nearly always there is nothing to adopt and the app is ready at once. Otherwise it waits for
     // the copies; if the plans can't be loaded, it goes on without them.
     if (Object.values(from3.profiles).some((p) => foreignGuideIds(p).size))
@@ -582,25 +586,51 @@ export function saveGuide(g: View, opts: { activate?: boolean } = {}) {
     const stamped = { ...g, updatedAt: now, createdAt: g.createdAt ?? now };
     const plan = g.steps.some(isWorkStep) ? viewToPlan(stamped) : undefined;
     const kind = plan ? ("plan" as const) : ("guide" as const);
+    const mine = (f: Followed) => f.kind !== "story" && f.id === g.id;
+    // A plan saved as a guide (its weapon build removed), or a guide given one, changes kind: the
+    // old one goes, with its own ticks, and its row and collections hold the new one.
+    const other = plan ? p.guides.some((x) => x.id === g.id) : p.plans.some((x) => x.id === g.id);
+    const otherTick = plan ? `n:${g.id}:` : `p:${g.id}:`;
     const followed: Followed[] =
-      opts.activate || !p.followed.some((f) => f.kind !== "story" && f.id === g.id)
-        ? [
-            ...p.followed.filter((f) => !(f.kind !== "story" && f.id === g.id)),
-            { kind, id: g.id, on: !!opts.activate },
-          ]
-        : p.followed;
+      opts.activate || !p.followed.some(mine)
+        ? [...p.followed.filter((f) => !mine(f)), { kind, id: g.id, on: !!opts.activate }]
+        : p.followed.map((f): Followed => (mine(f) ? ({ ...f, kind } as Followed) : f));
     const held = p.collections.some((c) => c.planIds.includes(g.id) || c.guideIds.includes(g.id));
-    const rows = held ? p.followed : followed;
+    const rows = held
+      ? p.followed.map((f): Followed => (mine(f) ? ({ ...f, kind } as Followed) : f))
+      : followed;
+    const collections = other
+      ? p.collections.map((c) => {
+          const list = plan ? c.guideIds : c.planIds;
+          if (!list.includes(g.id)) return c;
+          const without = list.filter((id) => id !== g.id);
+          return plan
+            ? { ...c, guideIds: without, planIds: [...c.planIds, g.id] }
+            : { ...c, planIds: without, guideIds: [...c.guideIds, g.id] };
+        })
+      : p.collections;
+    const checks = other
+      ? (Object.fromEntries(
+          Object.entries(p.checks).filter(([k]) => !k.startsWith(otherTick)),
+        ) as typeof p.checks)
+      : { ...p.checks };
+    const shopping =
+      other && !plan
+        ? {
+            ...p.shopping,
+            goals: p.shopping.goals.filter((x) => x.kind !== "build" || x.planId !== g.id),
+          }
+        : p.shopping;
+    const base = { ...p, collections, checks, shopping, followed: rows };
     if (plan) {
       const exists = p.plans.some((x) => x.id === plan.id);
       return {
-        ...p,
+        ...base,
+        guides: p.guides.filter((x) => x.id !== g.id),
         plans: exists ? p.plans.map((x) => (x.id === plan.id ? plan : x)) : [...p.plans, plan],
-        followed: rows,
       };
     }
     const saved = viewToGuide(stamped);
-    const checks = { ...p.checks };
     for (const [from, to] of saved.ticks)
       if (from !== to && checks[from]) {
         checks[to] = true;
@@ -608,12 +638,11 @@ export function saveGuide(g: View, opts: { activate?: boolean } = {}) {
       }
     const exists = p.guides.some((x) => x.id === g.id);
     return {
-      ...p,
-      checks,
+      ...base,
+      plans: p.plans.filter((x) => x.id !== g.id),
       guides: exists
         ? p.guides.map((x) => (x.id === g.id ? saved.guide : x))
         : [...p.guides, saved.guide],
-      followed: rows,
     };
   });
 }
@@ -684,7 +713,7 @@ export function deleteCollection(collectionId: string, opts: { withMembers?: boo
 }
 
 const importedId = (old: string) =>
-  `${old}-i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+  `${old.slice(0, 180)}-i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 /** Built-in plan ids (loaded on demand: the built-in plans are large). */
 async function builtinIds(): Promise<(id: string) => boolean> {

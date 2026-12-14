@@ -44,9 +44,10 @@ const sameContent = (a: unknown, b: unknown) => {
 };
 
 /**
- * Merges a content file into a profile. Same id and same content is skipped; same id and other
- * content is kept as a copy under a fresh id (and its collections point at the copy). An id that is
- * `reserved` (a built-in plan's) is given a fresh one first. What is added is followed, switched
+ * Merges a content file into a profile. Same id and same content (of the same kind) is skipped;
+ * an id taken by something else of the profile's (a guide, a plan or a collection) is kept as a
+ * copy under a fresh id, and its collections point at the copy. An id that is `reserved` (a
+ * built-in plan's) is given a fresh one first. What is added is followed, switched
  * off: a collection's guides and plans with it, the others each on their own.
  */
 export function mergeContent(
@@ -56,22 +57,45 @@ export function mergeContent(
   reserved: (id: string) => boolean = () => false,
 ): { profile: Profile; summary: MergeSummary } {
   const summary: MergeSummary = { added: 0, copied: 0, skipped: 0 };
-  const renamed = new Map<string, string>();
   const added = new Set<string>();
-  const merge = <T extends Guide | Plan>(list: T[], incoming: T[]): T[] => {
+  // Every id the profile uses, whatever it names, and those given out here.
+  const taken = new Set([
+    ...p.guides.map((x) => x.id),
+    ...p.plans.map((x) => x.id),
+    ...p.collections.map((x) => x.id),
+  ]);
+  const fresh = (old: string) => {
+    let id = makeId(old);
+    while (taken.has(id)) id = makeId(old);
+    taken.add(id);
+    return id;
+  };
+  const merge = <T extends Guide | Plan>(
+    list: T[],
+    incoming: T[],
+    renamed: Map<string, string>,
+  ): T[] => {
     const out = [...list];
     for (const original of incoming) {
-      const x = reserved(original.id) ? { ...original, id: makeId(original.id) } : original;
-      if (x.id !== original.id) renamed.set(original.id, x.id);
-      const clash = out.find((y) => y.id === x.id);
-      if (!clash) {
+      if (reserved(original.id)) {
+        const id = fresh(original.id);
+        renamed.set(original.id, id);
+        out.push({ ...original, id });
+        added.add(id);
+        summary.added++;
+        continue;
+      }
+      const x = original;
+      const same = list.find((y) => y.id === x.id);
+      if (same && sameContent(same, x)) {
+        summary.skipped++;
+      } else if (!taken.has(x.id)) {
+        taken.add(x.id);
         out.push(x);
         added.add(x.id);
         summary.added++;
-      } else if (sameContent(clash, x)) {
-        summary.skipped++;
       } else {
-        const id = makeId(x.id);
+        const id = fresh(x.id);
         renamed.set(original.id, id);
         out.push({ ...x, id, title: titleWith(x.title, " (imported)") });
         added.add(id);
@@ -80,23 +104,30 @@ export function mergeContent(
     }
     return out;
   };
-  const guides = merge(p.guides, file.guides ?? []);
-  const plans = merge(p.plans, file.plans ?? []);
-  const to = (id: string) => renamed.get(id) ?? id;
+  const guideIds = new Map<string, string>();
+  const planIds = new Map<string, string>();
+  const guides = merge(p.guides, file.guides ?? [], guideIds);
+  const plans = merge(p.plans, file.plans ?? [], planIds);
   const collections = [...p.collections];
   const addedCollections: string[] = [];
   for (const c of file.collections ?? []) {
     const moved: Collection = {
       ...c,
-      guideIds: c.guideIds.map(to).filter((id) => guides.some((g) => g.id === id)),
-      planIds: c.planIds.map(to).filter((id) => plans.some((x) => x.id === id)),
+      guideIds: c.guideIds
+        .map((id) => guideIds.get(id) ?? id)
+        .filter((id) => guides.some((g) => g.id === id)),
+      planIds: c.planIds
+        .map((id) => planIds.get(id) ?? id)
+        .filter((id) => plans.some((x) => x.id === id)),
     };
-    const clash = collections.find((x) => x.id === c.id);
-    if (clash && sameContent(clash, moved)) {
+    const same = p.collections.find((x) => x.id === c.id);
+    if (same && sameContent(same, moved)) {
       summary.skipped++;
       continue;
     }
-    const id = clash ? makeId(c.id) : c.id;
+    const clash = taken.has(c.id);
+    const id = clash ? fresh(c.id) : c.id;
+    taken.add(id);
     collections.push({
       ...moved,
       id,

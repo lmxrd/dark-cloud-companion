@@ -48,8 +48,11 @@ export function loadState(raw: string | null): LoadResult {
     return { state: fresh(), problem: "newer" };
   if (version === 3) {
     const old = AppStateV3.safeParse(data);
-    if (old.success) {
-      const s = withActiveProfile(migrateState(old.data));
+    // (Migrated data must be what version 4 reads back, or a profile would be lost on the next
+    // load: one that is not is salvaged apart below.)
+    const migrated = old.success ? AppState.safeParse(migrateState(old.data)) : undefined;
+    if (old.success && migrated?.success) {
+      const s = withActiveProfile(migrated.data);
       return s ? { state: s, from3: old.data } : { state: fresh() };
     }
   } else {
@@ -62,12 +65,19 @@ export function loadState(raw: string | null): LoadResult {
   // One profile that doesn't parse must not cost the others: keep every one that does.
   const salvaged = salvageProfiles(data);
   return salvaged
-    ? { state: salvaged, problem: "partial" }
+    ? {
+        state: salvaged.state,
+        problem: "partial",
+        ...(salvaged.from3 ? { from3: salvaged.from3 } : {}),
+      }
     : { state: fresh(), problem: "corrupt" };
 }
 
-/** The profiles of `data` (version 3 or 4) that parse on their own, or null when there are none. */
-function salvageProfiles(data: unknown): AppState | null {
+/**
+ * The profiles of `data` (version 3 or 4) that parse on their own (a version 3 one also once
+ * migrated), or null when there are none; with version 3 the profiles kept, as they were stored.
+ */
+function salvageProfiles(data: unknown): { state: AppState; from3?: AppStateV3 } | null {
   const d = data as { version?: unknown; activeProfile?: unknown; profiles?: unknown };
   if (
     (d?.version !== STATE_VERSION && d?.version !== 3) ||
@@ -76,20 +86,29 @@ function salvageProfiles(data: unknown): AppState | null {
   )
     return null;
   const profiles: Record<string, Profile> = {};
+  const old: Record<string, ProfileV3> = {};
   for (const [id, p] of Object.entries(d.profiles)) {
     if (d.version === 3) {
       const parsed = ProfileV3.safeParse(p);
-      if (parsed.success) profiles[id] = migrateProfile(parsed.data);
+      const migrated = parsed.success ? Profile.safeParse(migrateProfile(parsed.data)) : undefined;
+      if (parsed.success && migrated?.success) {
+        profiles[id] = migrated.data;
+        old[id] = parsed.data;
+      }
     } else {
       const parsed = Profile.safeParse(p);
       if (parsed.success) profiles[id] = parsed.data;
     }
   }
-  return withActiveProfile({
+  const state = withActiveProfile({
     version: STATE_VERSION,
     activeProfile: typeof d.activeProfile === "string" ? d.activeProfile : "",
     profiles,
   });
+  if (!state) return null;
+  return d.version === 3
+    ? { state, from3: { version: 3, activeProfile: state.activeProfile, profiles: old } }
+    : { state };
 }
 
 /** Stored state, or a fresh one when it can't be used (see `loadState` for the reason). */

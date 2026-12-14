@@ -248,3 +248,34 @@ describe("a v3 profile", () => {
     expect(p.shopping.goals).toEqual([{ id: "1", kind: "build", planId: "x", stepIds: ["w1"] }]);
   });
 });
+
+describe("a v3 work step's notes", () => {
+  test("keep its sub-steps and the story sections it lists, every tick with a place", () => {
+    const g = workGuide();
+    g.steps[0] = {
+      ...g.steps[0],
+      entries: [...g.steps[0].entries, { kind: "section", ref: "battle-with-rats" }],
+      substeps: [
+        { id: "a", title: "Talk", notes: "To Cedric.", entries: [] },
+        { id: "b", title: "Shop", notes: "", entries: [{ kind: "text", id: "i2", text: "Fish" }] },
+      ],
+    };
+    const { plan, tick } = migrateGuide(g);
+    const view = planView(plan!);
+    const ticks = new Set(view.steps.flatMap((s) => stepTickIds(view, s)));
+    for (const t of v3Ticks(g)) expect(ticks, t).toContain(tick(t));
+    expect(tick("g:plan:w1:a")).toBe("p:plan:w1:a");
+    expect(tick("g:plan:w1:i2")).toBe("p:plan:w1:i2");
+    // The section is shown as a section again, its facts and medals with it.
+    expect(view.steps[0].entries).toContainEqual({ kind: "section", ref: "battle-with-rats" });
+    expect(view.steps[0].entries).toContainEqual({
+      kind: "text",
+      id: "a",
+      text: "Talk: To Cedric.",
+    });
+  });
+
+  test("a long id still makes a valid id for the notes beside the plan", () => {
+    expect(notesGuideId("x".repeat(200))).toHaveLength(200);
+  });
+});

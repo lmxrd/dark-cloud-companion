@@ -239,6 +239,19 @@ describe("mergeContent", () => {
     expect(merged.profile.followed.at(-1)).toEqual({ kind: "collection", id: "c", on: false });
   });
 
+  test("an id the profile uses for another kind of thing is not taken twice", () => {
+    const g = sampleTextGuide();
+    const p = {
+      ...profile(),
+      collections: [
+        { id: g.id, name: "C", guideIds: [], planIds: [], combine: { mode: "as-is" as const } },
+      ],
+    };
+    const merged = merge(p, g);
+    expect(merged.profile.guides.map((x) => x.id)).toEqual(["route-copy"]);
+    expect(merged.summary).toEqual({ added: 0, copied: 1, skipped: 0 });
+  });
+
   test("timestamps alone don't make two copies differ", () => {
     const g = sampleTextGuide();
     const first = merge(profile(), g).profile;

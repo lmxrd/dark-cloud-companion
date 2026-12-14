@@ -13,10 +13,12 @@ export async function readProfileFile(
   const old = ExportFileV3.safeParse(data);
   if (!old.success) return null;
   const profiles: Profile[] = (await adopt(old.data.profiles)).map(migrateProfile);
-  return {
+  // Only what version 4 reads back: a profile that can't be is not taken in half.
+  const file = ExportFile.safeParse({
     app: "dark-chronicle-companion",
     kind: "profile",
     version: 4,
-    profiles: profiles as ExportFile["profiles"],
-  };
+    profiles,
+  });
+  return file.success ? file.data : null;
 }

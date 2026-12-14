@@ -79,7 +79,7 @@ export const PlanStep = z.object({
   /** The section after which it can first be done (absent: from the chapter's start). */
   sectionId: z.optional(z.string().check(z.minLength(1))),
   work: Work,
-  notes: z.optional(z.array(Note).check(z.maxLength(300))),
+  notes: z.optional(z.array(Note).check(z.maxLength(1000))),
 });
 export type PlanStep = z.infer<typeof PlanStep>;
 
