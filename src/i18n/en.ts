@@ -623,8 +623,6 @@ export const en = {
   "editor.add": "Add",
   "editor.addCollectable": "Add a collectable",
   "editor.searchCollectable": "Search collectables by name",
-  "editor.addSectionFacts": "Add section facts",
-  "editor.chooseSection": "Choose a section…",
   "editor.floorName": "Floor {n}: {title}",
   "editor.moveUp": "Move up",
   "editor.moveDown": "Move down",

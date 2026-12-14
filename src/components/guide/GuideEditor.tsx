@@ -27,7 +27,6 @@ import {
   chapters,
   checklist,
   sectionsOf,
-  sections,
   chapterLabel,
   type Section,
 } from "@/lib/gamedata/checklist/data";
@@ -218,20 +217,6 @@ function AddEntries({
           </Button>
         ))}
       </div>
-      <NativeSelect
-        value=""
-        aria-label={t("editor.addSectionFacts")}
-        onChange={(e) => e.target.value && onAdd([{ kind: "section", ref: e.target.value }])}
-      >
-        <option value="">
-          {t("editor.addSectionFacts")} — {t("editor.chooseSection")}
-        </option>
-        {(chapterId ? sectionsOf(chapterId) : sections).map((s) => (
-          <option key={s.id} value={s.id}>
-            {sectionName(s, t)}
-          </option>
-        ))}
-      </NativeSelect>
     </div>
   );
 }
