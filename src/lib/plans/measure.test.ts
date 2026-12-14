@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
-import flamingoRaw from "../../src/lib/guide/fixtures/story-flamingo.json";
-import { deriveBuild } from "../../src/lib/guide/derive";
-import type { Guide } from "../../src/lib/guide/types";
-import { acquireGilda } from "../../src/lib/planner/types";
+import flamingoRaw from "@/lib/guide/fixtures/story-flamingo.json";
+import { deriveBuild } from "@/lib/guide/derive";
+import type { Guide } from "@/lib/guide/types";
+import { acquireGilda } from "@/lib/planner/types";
 import { beyondCombos } from "@/lib/weapons/damage";
-import { measurePlan, STRENGTH_CHAPTERS } from "./plan-measure";
-import { plansConfig } from "./plans.config";
-import { expandPlans, parsePlansConfig } from "./plans-config";
+import { measurePlan, STRENGTH_CHAPTERS } from "./measure";
+import { plansConfig } from "./builtin-config";
+import { expandPlans, parsePlansConfig } from "./config";
 
 // Flamingo Balanced, frozen as the old solver once gave it (done in chapter 5).
 const flamingo = flamingoRaw as unknown as Guide;

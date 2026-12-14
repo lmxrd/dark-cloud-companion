@@ -2,13 +2,13 @@
 // much of that is beyond what the story pays, how strong the weapon is chapter by chapter and when
 // each wanted ability arrives. These numbers say whether a new plan is better to play than the one
 // it would replace (see docs/planning.md, "Judging a plan run").
-import { deriveBuild } from "../../src/lib/guide/derive.ts";
-import type { Guide } from "../../src/lib/guide/types.ts";
-import { isCoin } from "../../src/lib/planner/inputs/sources.ts";
-import { ABS_PER_FLOOR, storyTotals } from "../../src/lib/planner/story/story.ts";
-import { acquireGilda } from "../../src/lib/planner/types.ts";
-import type { AbilityId } from "../../src/lib/weapons/schemas.ts";
-import { beyondCombos } from "../../src/lib/weapons/damage.ts";
+import { deriveBuild } from "@/lib/guide/derive";
+import type { Guide } from "@/lib/guide/types";
+import { isCoin } from "@/lib/planner/inputs/sources";
+import { ABS_PER_FLOOR, storyTotals } from "@/lib/planner/story/story";
+import { acquireGilda } from "@/lib/planner/types";
+import type { AbilityId } from "@/lib/weapons/schemas";
+import { beyondCombos } from "@/lib/weapons/damage";
 
 /** The chapters a plan's strength (`hits`) is listed for: where the plans differ (all end the same). */
 export const STRENGTH_CHAPTERS = [2, 3, 4, 5, 6] as const;

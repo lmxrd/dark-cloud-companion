@@ -10,7 +10,7 @@
 //
 // Each plan's config key is <targetId>/<variantId>. The guide's own id is <targetId>-<content hash>,
 // given when it is first generated and kept when it is made again (see plan-files.ts).
-import type { PlansConfigInput } from "./plans-config.ts";
+import type { PlansConfigInput } from "./config";
 
 const BALANCED = { id: "balanced", label: "Balanced" };
 

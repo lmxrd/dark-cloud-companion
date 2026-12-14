@@ -174,7 +174,7 @@ no more ABS), so that a plan fitted on its own is the plan as made.
   → 73,073 ABS; no Balanced or Gilda max plan dearer, Legend 4% cheaper). A held start weapon's
   levels are its own: only the levels a plan adds to it are moved.
 - **Caps**: weapons on the way kept to +6 (`maxLevel`, `--max-level`, a group's `maxLevel` in
-  `plans.config.ts`; `MAX_WAY_LEVEL`), a soft cap (`BEYOND_CAP`): when the levels are spread over
+  `builtin-config.ts`; `MAX_WAY_LEVEL`), a soft cap (`BEYOND_CAP`): when the levels are spread over
   the route a level past it is priced at twice its SP's ABS, so SP is banked there only where that
   is still cheaper, and in the last chapter a weapon short of what it needs levels past it rather
   than the plan not finishing (measured 2026-12-11: 1% less ABS over the Balanced plans, 27% of
@@ -283,7 +283,7 @@ lets a player tick any.
 
 ## Built-in plans
 
-A Balanced and a Gilda max plan for every final weapon (`scripts/planner/plans.config.ts`: the
+A Balanced and a Gilda max plan for every final weapon (`src/lib/plans/builtin-config.ts`: the
 Balanced plans' routes, mostly the weapon guide's, and the abilities every plan's weapon ends with).
 Each is a committed file in `data/generated/plans/`, independent of the code once made: builds and
 tests never make plans again, they only assemble the files into `src/data/plans.json`.
@@ -299,7 +299,7 @@ tree (same guide id) when the simulator agrees with it. Any other run writes a s
 beside them, to look at in the app, not for committing. The reports (what the route needs, the plan,
 the plan compared with the committed one and JungleJim's) go to `.local/planner/`.
 
-Flamingo's Balanced plan (`plans.config.ts`: Turkey → Flamingo, finished by chapter 5) follows the
+Flamingo's Balanced plan (`builtin-config.ts`: Turkey → Flamingo, finished by chapter 5) follows the
 same rules as every other: a club fights like any weapon with the stats for it. Until 2026-12-11
 it was the way up (`wayUp`), built in one pass with all the story had paid, the abilities on
 Flamingo only, no floor and no durability goal: 15,864 ABS. By the Balanced rules it costs 22,416
@@ -315,7 +315,7 @@ The Earliest plans were retired in December 2026 (`src/lib/guide/compat/retired.
 A plan that replaces a released one is what everyone who starts it from then on follows (copies already
 started keep the plan as it was), so replace one only for a clear gain. `pnpm cli plans compare` compares the changed plan files with the last
 commit by ABS, gilda, earning effort, grinding, strength at the end of each chapter and when the
-abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm cli plans baseline` sets every plan against
+abilities arrive (`src/lib/plans/measure.ts`); `pnpm cli plans baseline` sets every plan against
 JungleJim's recipe for its weapon. Review the guides in the app (or with
 `pnpm cli plans tree <target>/<variant>`) before committing them.
 

@@ -64,7 +64,7 @@ export interface VariantRules {
 
 /**
  * The abilities a finished weapon carries by default: the ones a playthrough wants on every
- * weapon (the built-in plans' too, `plans.config.ts`).
+ * weapon (the built-in plans' too, `src/lib/plans/builtin-config.ts`).
  */
 export const DEFAULT_ABILITIES: AbilityId[] = [
   "poison",

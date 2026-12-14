@@ -4,7 +4,7 @@ import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineCommand } from "@stdx/cli";
 import { PLANS_DIR } from "../../integrations/plans.ts";
-import { readPlanFile } from "../../scripts/planner/plan-files.ts";
+import { readPlanFile } from "../planner/plan-files.ts";
 import { combinedReport, MEASURE_GRIND, measureSets } from "../planner/combined.ts";
 
 export const combined = defineCommand({

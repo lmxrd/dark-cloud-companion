@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 // `cli plans make`: the planner (`planWeapon`, src/lib/planner/plan-weapon.ts), its options as flags. It
 // reports what the route needs (the backward pass) and the plan, measured as a guide; `--builtin`
-// plans as a built-in plan does (plans.config.ts: Balanced, or Gilda max with `--variant`) and
+// plans as a built-in plan does (builtin-config.ts: Balanced, or Gilda max with `--variant`) and
 // compares it with the one in the tree.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -11,8 +11,8 @@ import { defineCommand, UsageError } from "@stdx/cli";
 import { names } from "@/lib/gamedata";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import { AbilityId, STAT_KEYS, type StatKey, type Stats } from "@/lib/weapons/schemas";
-import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
-import { plansConfig } from "../../scripts/planner/plans.config.ts";
+import { expandPlans, parsePlansConfig } from "../../src/lib/plans/config.ts";
+import { plansConfig } from "../../src/lib/plans/builtin-config.ts";
 import { sphereDates } from "@/lib/planner/build/dates";
 import {
   ITEM_SETS,
@@ -35,14 +35,9 @@ import {
 import { resultToGuide } from "@/lib/planner/to-guide/guide";
 import { Guide } from "@/lib/guide/types";
 import { viewToPlan } from "@/lib/content/plan-view";
-import { measurePlan } from "../../scripts/planner/plan-measure.ts";
+import { measurePlan } from "../../src/lib/plans/measure.ts";
 import { PLANS_DIR } from "../../integrations/plans.ts";
-import {
-  planKey,
-  planFileText,
-  planPath,
-  readAllPlanFiles,
-} from "../../scripts/planner/plan-files.ts";
+import { planKey, planFileText, planPath, readAllPlanFiles } from "../planner/plan-files.ts";
 
 const count = (flag: string, value: string) => {
   const n = Number(value);

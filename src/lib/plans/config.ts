@@ -1,10 +1,10 @@
 // Schema and expansion for the built-in plans. The plans themselves are declared in
-// plans.config.ts (typed via `PlansConfigInput`); this module validates that declaration at
+// builtin-config.ts (typed via `PlansConfigInput`); this module validates that declaration at
 // runtime and turns it into one plan spec per target × variant.
 import * as z from "zod/mini";
-import type { AbilityId } from "../../src/lib/weapons/schemas.ts";
-import { finalWeaponIds } from "../../src/lib/planner/inputs/graph.ts";
-import { VARIANT_RULES, type Variant } from "../../src/lib/planner/variants.ts";
+import type { AbilityId } from "@/lib/weapons/schemas";
+import { finalWeaponIds } from "@/lib/planner/inputs/graph";
+import { VARIANT_RULES, type Variant } from "@/lib/planner/variants";
 
 const PlanVariantConfig = z.object({
   /** With the target, the plan's config key <targetId>/<id> (unique; the guide id is a hash, see plan-files.ts). */
@@ -32,7 +32,7 @@ const PlansConfig = z.object({
   groups: z.array(PlanGroupConfig).check(z.minLength(1)),
 });
 
-/** What plans.config.ts must satisfy (editor-checked), before defaults are filled in. */
+/** What builtin-config.ts must satisfy (editor-checked), before defaults are filled in. */
 export type PlansConfigInput = z.input<typeof PlansConfig>;
 type PlansConfig = z.infer<typeof PlansConfig>;
 

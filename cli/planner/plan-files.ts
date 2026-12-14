@@ -2,7 +2,7 @@
 // (`{ app, kind: "content", version, plans: [plan] }`, the same file the app imports and exports).
 // Plans written by hand are in data/manual/plans/, in the same form, never planned.
 // A plan's id is its target weapon plus a short hash of its content when it was first generated
-// (e.g. island-king-3f9a2c). It never changes afterwards: it is the plan's URL. The plans.config.ts
+// (e.g. island-king-3f9a2c). It never changes afterwards: it is the plan's URL. The builtin-config.ts
 // entry a plan is generated from is `<target>/<variant>` (`planKey`); a plan without a variant, or
 // whose key is not configured, is a standalone plan, kept but never made again.
 import { createHash } from "node:crypto";
@@ -21,7 +21,7 @@ export interface PlanFile {
   name: string;
   /**
    * Its column in the weapon builds table ("balanced", "gilda-max", "junglejim" or any other);
-   * with the target, its plans.config.ts entry. Absent for a standalone plan.
+   * with the target, its builtin-config.ts entry. Absent for a standalone plan.
    */
   variant?: string;
   plan: Plan;
@@ -91,7 +91,7 @@ export const readAllPlanFiles = (): PlanFile[] => [
 
 /** A plan's target weapon: its id without the hash. */
 export const planTarget = (file: PlanFile) => file.plan.id.replace(/-[0-9a-f]{6}$/, "");
-/** The plans.config.ts entry a plan file would be generated from (`<target>/<variant>`). */
+/** The builtin-config.ts entry a plan file would be generated from (`<target>/<variant>`). */
 export const planKey = (file: PlanFile): string | undefined =>
   file.variant ? `${planTarget(file)}/${file.variant}` : undefined;
 

@@ -7,9 +7,9 @@
 import plansJson from "@/data/plans.json";
 import * as z from "zod/mini";
 import { describe, expect, test } from "vitest";
-import { plansConfig } from "../../../scripts/planner/plans.config";
-import { expandPlans, parsePlansConfig } from "../../../scripts/planner/plans-config";
-import { planKey, readAllPlanFiles } from "../../../scripts/planner/plan-files";
+import { plansConfig } from "./builtin-config";
+import { expandPlans, parsePlansConfig } from "./config";
+import { planKey, readAllPlanFiles } from "../../../cli/planner/plan-files";
 import { Plan } from "../content/schemas";
 
 const assembled = z.object({ plans: z.array(Plan) }).parse(plansJson);

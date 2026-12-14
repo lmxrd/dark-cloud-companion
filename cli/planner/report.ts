@@ -1,7 +1,7 @@
 // Markdown reports of the planner's runs (`pnpm cli plans`).
 import { names } from "@/lib/gamedata";
 import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/weapons/schemas";
-import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../scripts/planner/plan-measure.ts";
+import { STRENGTH_CHAPTERS, type PlanMeasure } from "../../src/lib/plans/measure.ts";
 import { statTotal, type Needs } from "@/lib/planner/build/needs";
 import { everydayItemDates, firstSphere, type SphereDate } from "@/lib/planner/build/dates";
 import { RULE, SCHEDULE_RULE, STEPS, type BuildResult } from "@/lib/planner/build/build";
@@ -380,7 +380,7 @@ export function measuredReport(plans: MeasuredPlan[], wanted: readonly AbilityId
     "## Measured as guides",
     "",
     "Each plan as a built-in guide (placed on the story, side weapons' items shared out the tidy way),",
-    "measured like `pnpm cli plans compare` (`scripts/planner/plan-measure.ts`), beside the plan in the",
+    "measured like `pnpm cli plans compare` (`src/lib/plans/measure.ts`), beside the plan in the",
     "tree. Effort: each step's ABS in floors' worth of its chapter. Grind and farm: the most spent by",
     "the end of a chapter beyond what the story has paid.",
     "",

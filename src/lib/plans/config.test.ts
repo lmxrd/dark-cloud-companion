@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { finalWeaponIds } from "../../src/lib/planner/inputs/graph.ts";
-import { plansConfig } from "./plans.config.ts";
-import { expandPlans, parsePlansConfig } from "./plans-config.ts";
+import { finalWeaponIds } from "@/lib/planner/inputs/graph";
+import { plansConfig } from "./builtin-config";
+import { expandPlans, parsePlansConfig } from "./config";
 
 const specs = expandPlans(parsePlansConfig(plansConfig));
 const spec = (id: string) => specs.find((s) => s.id === id)!;

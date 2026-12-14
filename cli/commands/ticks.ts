@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineCommand } from "@stdx/cli";
 import { ROOT } from "../../integrations/plans.ts";
-import { exportGameData } from "../../scripts/db/export.ts";
+import { exportGameData } from "../db/export.ts";
 
 export const ticks = defineCommand({
   name: "ticks",

@@ -1,17 +1,13 @@
 // Sets every plan beside the baseline for its weapon (`cli plans baseline`): JungleJim's recipe written
 // down as a plan (data/manual/plans/), measured the way `cli plans compare` measures plans
-// (plan-measure.ts); ABS, gilda and earning effort also as a share of the baseline's.
+// (`src/lib/plans/measure.ts`); ABS, gilda and earning effort also as a share of the baseline's.
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import type { AbilityId } from "@/lib/weapons/schemas";
 import { num } from "@/lib/app/format";
-import { readAllPlanFiles, type PlanFile } from "../../scripts/planner/plan-files.ts";
-import {
-  measurePlan,
-  STRENGTH_CHAPTERS,
-  type PlanMeasure,
-} from "../../scripts/planner/plan-measure.ts";
-import { plansConfig } from "../../scripts/planner/plans.config.ts";
-import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
+import { readAllPlanFiles, type PlanFile } from "./plan-files.ts";
+import { measurePlan, STRENGTH_CHAPTERS, type PlanMeasure } from "../../src/lib/plans/measure.ts";
+import { plansConfig } from "../../src/lib/plans/builtin-config.ts";
+import { expandPlans, parsePlansConfig } from "../../src/lib/plans/config.ts";
 
 const BASELINE = "junglejim";
 const targetOf = (f: PlanFile) => f.guide.id.replace(/-(cli-.*-)?[0-9a-f]{6}$/, "");
