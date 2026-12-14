@@ -604,13 +604,19 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
 
   // A plan (a start weapon and its work) or a guide (notes on the story): one editor, two modes.
   const isPlan = draft.source === "plan" || !!draft.build || draft.steps.some(isWorkStep);
-  const blank = isBlankGuide(draft);
+  // A plan starts on a fresh Battle Wrench; while that start is untouched and nothing else is
+  // written, the draft is still blank and can turn back into a guide.
+  const freshStart = () => stateToBuildStart(freshState(getWeapon("battle-wrench")), 1);
+  const blank = isBlankGuide(
+    draft.build && JSON.stringify(draft.build) === JSON.stringify(freshStart())
+      ? { ...draft, build: undefined }
+      : draft,
+  );
   const chooseMode = (plan: boolean) => {
     if (plan) {
-      const w = getWeapon("battle-wrench");
       update({
         source: "plan",
-        build: stateToBuildStart(freshState(w), 1),
+        build: freshStart(),
         steps: draft.steps.filter(isWorkStep),
       });
     } else {

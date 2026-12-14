@@ -236,6 +236,22 @@ test.describe("guides, planner and editor", () => {
     await expect(page.getByText("Unsaved changes")).toBeVisible();
   });
 
+  test("a new draft switches between a guide and a weapon plan until something is written", async ({
+    page,
+  }) => {
+    await go(page, "/tools/editor?new");
+    const kind = page.getByRole("region", { name: "What you are writing" });
+    await kind.getByRole("button", { name: "A weapon plan" }).click();
+    await expect(page.getByRole("button", { name: "Save plan" })).toBeVisible();
+    await kind.getByRole("button", { name: "A guide" }).click();
+    await expect(page.getByRole("button", { name: "Save guide" })).toBeVisible();
+
+    // Once something is written, it stays what it is.
+    await page.getByLabel("Guide title").fill("Mine");
+    await expect(kind.getByRole("button")).toHaveCount(0);
+    await expect(kind.getByText("A guide", { exact: true })).toBeVisible();
+  });
+
   test("the editor downloads a guide and loads an edited file back in", async ({ page }) => {
     await go(page, "/tools/editor?new");
     await page.getByLabel("Guide title").fill("Hand edited");
