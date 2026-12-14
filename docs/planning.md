@@ -312,8 +312,8 @@ The Earliest plans were retired in December 2026 (`src/lib/guide/compat/retired.
 
 ### Judging a plan run
 
-A plan that replaces a released one tells everyone following a copy that a newer version exists, so
-replace one only for a clear gain. `pnpm cli plans compare` compares the changed plan files with the last
+A plan that replaces a released one is what everyone who starts it from then on follows (copies already
+started keep the plan as it was), so replace one only for a clear gain. `pnpm cli plans compare` compares the changed plan files with the last
 commit by ABS, gilda, earning effort, grinding, strength at the end of each chapter and when the
 abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm cli plans baseline` sets every plan against
 JungleJim's recipe for its weapon. Review the guides in the app (or with

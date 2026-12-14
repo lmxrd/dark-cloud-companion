@@ -1138,7 +1138,7 @@ export const en = {
   "help.track.part.guides":
     "beside the chapter (on a phone, above it, folded): how far each guide is and its next step. Tap one to see only its steps; the book opens its page. With weapon plans on, it also shows what they cost by the end of the chapter against what the story pays.",
   "help.track.p2":
-    "Tracking shows the guides you follow. The main walkthrough is followed from the start; follow others or stop on the Guides page, and move them up or down there to change their order.",
+    "Tracking shows the story with the guides and plans you follow placed on it. The story is followed from the start; follow others or stop on the Guides page, and move them up or down there to change their order. Switch the story off there to see only what your guides and plans say.",
   "help.track.homeShot": "The home page: the chapter you are in, getting started and your guides.",
   "help.track.shot":
     "The Tracking page: the chapter's moments in order, with your guides beside it.",
@@ -1168,15 +1168,15 @@ export const en = {
   "help.plans.step2":
     "Read it. At the top, Plan at a glance lists the ABS, gilda, side weapons (by type) and synth items (by kind, coins apart) it takes in each chapter and in all. A plan can be shown as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
   "help.plans.step3":
-    "Press Start this plan. That makes your own copy under My guides and follows it: its steps show on the Tracking page.",
+    "Press Start this plan. That makes your own copy of the plan under My guides and follows it: its steps show on the Tracking page.",
   "help.plans.step4":
     "Tick the steps off in your copy as you do them. A step with several synths has a tick for each, for a step done in parts.",
   "help.plans.shotStart":
     "A plan's page: the Start this plan button, and the plan at a glance above its steps.",
   "help.plans.p2":
-    "Your copy never changes. When the plan in the app is improved, your copy says that a newer version is available: you can carry on with yours, start the new one, or follow both. Starting a plan again always makes another copy.",
+    "Your copy is yours and never changes: when the plan in the app is improved, you carry on with yours, or start the new one and follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
-    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans, under Tools, fits them together (or a single plan to the story, to have what a chapter leaves over used ahead): you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on (Plan at a glance on top sums it up chapter by chapter: each plan and the chapter in all, then each plan and all of them over the game), and save the result as a collection under My guides. A plan you were already following hands its ticks and its place among your guides to its copy in the collection. To change a collection later (after ticking steps off, with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold, to an ability's coin and to a side weapon bought and levelled ahead of its step.",
+    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans, under Tools, fits them together (or a single plan to the story, to have what a chapter leaves over used ahead): you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on (Plan at a glance on top sums it up chapter by chapter: each plan and the chapter in all, then each plan and all of them over the game), and save the result as a collection under My guides, followed with one switch. Your own plans go into it as they are, ticks and all; the collection keeps the grinding you chose and places their steps by it wherever it is shown. Deleting a collection keeps its plans. To change a collection later (with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold, to an ability's coin and to a side weapon bought and levelled ahead of its step.",
   "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",
@@ -1185,9 +1185,9 @@ export const en = {
   "help.own.planner":
     "builds a weapon plan along the story, the way the built-in Balanced plans are made. Pick the weapon you want, the stats, durability and abilities it should end with, and where you are now, and press Generate plan. It spreads the work over the chapters, within what the story pays, and finishes by the chapter you pick; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Switched to Gilda max, it plans as the built-in Gilda max plans are made instead: the least ABS when money is no object, every item on sale and every build-up route tried, by default all in chapter 8; over chapters you pick, each one ends with a weapon strong enough for the next. Save as guide puts the result under My guides.",
   "help.own.editor":
-    "is where you write a guide by hand or change one of your own. New guide on the Guides page opens it, ready to write in. Import fills it with a copy of an existing guide or a guide file, in place of what is there. Download saves the guide in the editor as a file you can edit in any text editor, and Import → From a file loads it back in.",
+    "is where you write a guide or a weapon plan by hand, or change one of your own. A guide is notes placed on the story: each in a chapter, on a section or after it, with the things in the game it is about, and ticked off when it can be. A plan follows one weapon from its start, step by step, with its stats and costs worked out. New guide on the Guides page opens it, ready to write in. Import fills it with a copy of an existing guide or plan, or of the first in a file, in place of what is there. Download saves what is in the editor as a file you can edit in any text editor, and Import → From a file loads it back in.",
   "help.own.sharing":
-    "exports your guides as files and imports guides others made. An export holds the guide, never your progress.",
+    "every guide, plan and collection, the built-in plans too, can be exported from its menu, and all of yours at once from the Guides page; the same page imports any of them, each added as your own. An export never holds your progress.",
   "help.own.sharingLabel": "Sharing",
   "help.own.link": "Open the Planner",
   "help.shopping.title": "Make a shopping list",
