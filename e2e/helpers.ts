@@ -77,7 +77,7 @@ export async function goRoot(page: Page, url: string) {
  * machine a click or a choice made in between is undone by that second render, so this also waits
  * until the page has nothing left to do.
  */
-async function hydrated(page: Page) {
+export async function hydrated(page: Page) {
   await page.waitForFunction(
     () => ![...document.querySelectorAll("astro-island")].some((i) => i.hasAttribute("ssr")),
   );

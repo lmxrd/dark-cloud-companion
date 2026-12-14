@@ -5,6 +5,7 @@ import {
   basePath,
   followedOn,
   go,
+  hydrated,
   reload,
   startPicker,
   targetPicker,
@@ -304,6 +305,8 @@ test.describe("guides, planner and editor", () => {
     await expect(
       page.getByRole("heading", { name: "Island King build guide (Balanced)", level: 1 }),
     ).toBeVisible();
+    // (The page is rendered on the server: its menu opens once it has hydrated.)
+    await hydrated(page);
     // The plan itself can't be ticked or switched on; its menu only exports it.
     await expect(page.getByRole("checkbox")).toHaveCount(0);
     await expect(page.getByRole("switch")).toHaveCount(0);
