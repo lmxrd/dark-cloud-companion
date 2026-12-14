@@ -35,7 +35,7 @@ describe("main walkthrough", () => {
 
   test("tick ids of all entries cover every collectable and medal exactly once", () => {
     const ticks = mainWalkthrough.steps.flatMap((s) =>
-      s.entries.flatMap((e) => entryTickIds("main", s.id, e)),
+      s.entries.flatMap((e) => entryTickIds({ id: "main" }, s.id, e)),
     );
     expect(new Set(ticks).size).toBe(ticks.length);
   });

@@ -1,16 +1,17 @@
-import { cataloguePlan } from "../../plans/builtin";
-import { duplicateGuide, startedCopy } from "./ops";
+import { duplicateGuide, freeTitle } from "./ops";
 import type { Guide } from "../types";
 
-/**
- * An editable copy of a guide. A built-in plan's copy remembers the plan and version it came from,
- * like a started one, so it too is told when the plan has a newer version.
- */
+/** An editable copy of a guide or plan (a built-in plan's under its own title, as when started). */
 export function editableCopy(g: Guide, own: Guide[], title?: string): Guide {
-  const plan = cataloguePlan(g.id);
-  if (!plan) return duplicateGuide(g, title);
-  const copy = startedCopy(plan.guide, plan.version, own);
-  return title ? { ...copy, title } : copy;
+  if (g.kind !== "builtin") return duplicateGuide(g, title);
+  return duplicateGuide(
+    g,
+    title ??
+      freeTitle(
+        g.title,
+        own.map((x) => x.title),
+      ),
+  );
 }
 
 /** True when a guide in the editor holds nothing yet: no title, description, build or step content. */

@@ -245,7 +245,7 @@ export function Timeline({
         : WORK.includes(kind)
           ? "work"
           : "plain";
-    const own = hasOwnTick(step) ? stepTickId(guide.id, step.id) : undefined;
+    const own = hasOwnTick(step) ? stepTickId(guide, step.id) : undefined;
     const showCount = line.progress.total > 0 && !(own && line.progress.total === 1);
     return (
       <Row

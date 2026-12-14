@@ -14,7 +14,7 @@ export type GoalInput =
 export function addGoal(s: Shopping, input: GoalInput): Shopping {
   if (input.kind === "build") {
     if (!input.stepIds.length) return s;
-    const ex = s.goals.find((g) => g.kind === "build" && g.guideId === input.guideId);
+    const ex = s.goals.find((g) => g.kind === "build" && g.planId === input.planId);
     if (ex && ex.kind === "build") {
       const stepIds = [...new Set([...ex.stepIds, ...input.stepIds])];
       return { ...s, goals: s.goals.map((g) => (g === ex ? { ...ex, stepIds } : g)) };

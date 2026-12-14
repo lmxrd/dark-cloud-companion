@@ -1,7 +1,7 @@
 // Resolves checklist entries that point at data items.
 import { checklist, medalItems, sectionById, sections } from "@/lib/gamedata/checklist/data";
 import type { ChecklistItem, Section } from "@/lib/gamedata/checklist/data";
-import type { Entry } from "./types";
+import { textTickId, type Entry, type TickOwner } from "./types";
 
 const itemById = new Map(checklist.map((i) => [i.id, i]));
 
@@ -22,8 +22,8 @@ export function resolveEntry(e: Extract<Entry, { kind: "item" | "section" }>): R
 }
 
 /** Tick ids an entry contributes to a step's progress. Text entries are per guide, references are global. */
-export function entryTickIds(guideId: string, stepId: string, e: Entry): string[] {
-  if (e.kind === "text") return [`g:${guideId}:${stepId}:${e.id}`];
+export function entryTickIds(guide: TickOwner, stepId: string, e: Entry): string[] {
+  if (e.kind === "text") return [textTickId(guide, stepId, e.id)];
   // One listed where it is to be left for now counts where it is taken.
   if (e.kind === "item" && e.notYet) return [];
   const r = resolveEntry(e);

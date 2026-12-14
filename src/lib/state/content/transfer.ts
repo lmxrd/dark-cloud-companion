@@ -1,9 +1,12 @@
-import { ContentFile } from "./file";
-import { validateGuide } from "./validate";
+import { readContentFile, type ContentFile } from "./file";
+import { validateContent } from "./validate";
 
 type ParseResult = { ok: true; file: ContentFile } | { ok: false; error: string };
 
-/** Parses and deeply validates an imported file. Nothing is returned unless every guide is valid. */
+/**
+ * Parses and deeply validates an imported content file (a guide, a plan, a collection or any
+ * number of them; version 3 files are migrated). Nothing is returned unless all of it is valid.
+ */
 export function parseContentImport(json: string): ParseResult {
   let data: unknown;
   try {
@@ -14,12 +17,9 @@ export function parseContentImport(json: string): ParseResult {
   if (typeof data === "object" && data !== null && "profiles" in data) {
     return { ok: false, error: "This is a profile export. Import it under Settings → Profiles." };
   }
-  const parsed = ContentFile.safeParse(data);
-  if (!parsed.success) return { ok: false, error: "Not a Georama Workshop guides export" };
-  const file = parsed.data;
-  const errors = file.guides.flatMap((g) =>
-    validateGuide(g).map((e) => `Guide "${g.title}": ${e}`),
-  );
+  const file = readContentFile(data);
+  if (!file) return { ok: false, error: "Not a Georama Workshop content file" };
+  const errors = validateContent(file);
   if (errors.length) return { ok: false, error: errors.slice(0, 5).join("\n") };
   return { ok: true, file };
 }

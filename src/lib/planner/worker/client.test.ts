@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import plans from "@/data/plans.json";
+import { planView } from "@/lib/content/plan-view";
 
 /** A stand-in Worker that records messages and lets the test fail it. */
 class FakeWorker {
@@ -57,7 +58,7 @@ describe("planner client", () => {
     const w = FakeWorker.instances[0];
     const { id } = w.posted[0] as { id: number };
     // A real plan's guide: the client checks it against the guide schema.
-    const guide = plans.guides[0];
+    const guide = planView(plans.plans[0] as never, "builtin");
     w.onmessage?.({ data: { id, result: { guide, errors: 0, grind: 0 } } } as MessageEvent);
     await expect(p).resolves.toEqual({ guide, errors: 0, grind: 0 });
   });

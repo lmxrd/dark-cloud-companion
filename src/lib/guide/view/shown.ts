@@ -37,7 +37,7 @@ export function visibleEntries(
   return entries.filter((e) => {
     if (f.category && e.kind === "text") return false;
     if (e.kind === "text") {
-      if (f.hideDone && checks[textTickId(guide.id, step.id, e.id)]) return false;
+      if (f.hideDone && checks[textTickId(guide, step.id, e.id)]) return false;
       return !f.needle || e.text.toLowerCase().includes(f.needle);
     }
     const r = resolveEntry(e);
@@ -78,7 +78,7 @@ export function visibleSubsteps(
       return entries.length ? [{ sub, entries }] : [];
     }
     if (f.category) return [];
-    if (f.hideDone && checks[substepTickId(guide.id, step.id, sub.id)]) return [];
+    if (f.hideDone && checks[substepTickId(guide, step.id, sub.id)]) return [];
     const text = `${sub.title}\n${sub.notes}`.toLowerCase();
     return !f.needle || text.includes(f.needle) ? [{ sub, entries: [] }] : [];
   });

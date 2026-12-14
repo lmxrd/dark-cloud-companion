@@ -1,186 +1,203 @@
 {
-  "name": "Flamingo — Gilda max",
-  "variant": "gilda-max",
-  "guide": {
-    "id": "flamingo-c2a5b8",
-    "title": "Flamingo — Gilda max",
-    "description": "Gilda max · maxed stats · from Turkey · done after Mr. Big Shot Shadow (chapter 8) · 3,968 ABS · 467,910 gilda",
-    "kind": "builtin",
-    "build": {
-      "weaponId": "turkey",
-      "level": 0,
-      "abs": 0,
-      "stats": {
-        "at": 25,
-        "du": 0,
-        "fl": 10,
-        "ch": 0,
-        "li": 0,
-        "cy": 10,
-        "sm": 0,
-        "ex": 0,
-        "be": 0,
-        "sc": 0
+  "app": "dark-chronicle-companion",
+  "kind": "content",
+  "version": 4,
+  "plans": [
+    {
+      "id": "flamingo-c2a5b8",
+      "title": "Flamingo — Gilda max",
+      "description": "Gilda max · maxed stats · from Turkey · done after Mr. Big Shot Shadow (chapter 8) · 3,968 ABS · 467,910 gilda",
+      "target": "flamingo",
+      "variant": "gilda-max",
+      "start": {
+        "weaponId": "turkey",
+        "level": 0,
+        "abs": 0,
+        "stats": {
+          "at": 25,
+          "du": 0,
+          "fl": 10,
+          "ch": 0,
+          "li": 0,
+          "cy": 10,
+          "sm": 0,
+          "ex": 0,
+          "be": 0,
+          "sc": 0
+        },
+        "sp": 1,
+        "abilities": [],
+        "spBonus": 1,
+        "acquire": {
+          "kind": "invent",
+          "chapter": 4,
+          "gilda": 90
+        }
       },
-      "sp": 1,
-      "abilities": [],
-      "spBonus": 1,
-      "acquire": {
-        "kind": "invent",
-        "chapter": 4,
-        "gilda": 90
-      }
-    },
-    "steps": [
-      {
-        "id": "turkey+6",
-        "title": "Turkey",
-        "notes": "Farm about 246,534 gilda more than the story pays by this point.",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "build": {
-          "weaponId": "turkey",
-          "levelTo": 6,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Experience Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Wealth Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Absorption Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Dark Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Indestructible Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Poison Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Bandit Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Time Coin",
-              "count": 1
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 3,
-                  "gilda": 400
+      "steps": [
+        {
+          "id": "turkey+6",
+          "title": "Turkey",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "turkey",
+              "levelTo": 6,
+              "synths": [
+                {
+                  "kind": "item",
+                  "name": "Experience Coin",
+                  "count": 1
                 },
-                "stages": [
-                  {
-                    "weaponId": "smash-wrench",
-                    "levelTo": 5,
-                    "synths": [
+                {
+                  "kind": "item",
+                  "name": "Wealth Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Absorption Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Dark Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Indestructible Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Poison Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Bandit Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Time Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 3,
+                      "gilda": 400
+                    },
+                    "stages": [
                       {
-                        "kind": "item",
-                        "name": "Sapphire",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Emerald",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Diamond",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Garnet",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Topaz",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Turquoise",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Amethyst",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Aquamarine",
-                        "count": 1
+                        "weaponId": "smash-wrench",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Diamond",
+                            "count": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Garnet",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Topaz",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Turquoise",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Amethyst",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Aquamarine",
+                            "count": 1
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
+                }
+              ]
+            }
+          },
+          "notes": [
+            {
+              "id": "notes",
+              "text": "Farm about 246,534 gilda more than the story pays by this point."
+            }
+          ]
+        },
+        {
+          "id": "to-flamingo",
+          "title": "Turkey → Flamingo",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "buildUp",
+            "weaponId": "flamingo"
+          }
+        },
+        {
+          "id": "flamingo+5",
+          "title": "Flamingo",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "flamingo",
+              "levelTo": 5,
+              "synths": [
+                {
+                  "kind": "item",
+                  "name": "Diamond",
+                  "count": 5
+                },
+                {
+                  "kind": "item",
+                  "name": "Sticky Clay",
+                  "count": 21
+                }
+              ]
+            }
+          },
+          "notes": [
+            {
+              "id": "notes",
+              "text": "Farm about 150,420 gilda more than the story pays by this point."
             }
           ]
         }
-      },
-      {
-        "id": "to-flamingo",
-        "title": "Turkey → Flamingo",
-        "notes": "",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "flamingo"
-        }
-      },
-      {
-        "id": "flamingo+5",
-        "title": "Flamingo",
-        "notes": "Farm about 150,420 gilda more than the story pays by this point.",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "build": {
-          "weaponId": "flamingo",
-          "levelTo": 5,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 5
-            },
-            {
-              "kind": "item",
-              "name": "Sticky Clay",
-              "count": 21
-            }
-          ]
-        }
-      }
-    ],
-    "createdAt": 0,
-    "updatedAt": 0
-  }
+      ],
+      "createdAt": 0,
+      "updatedAt": 0
+    }
+  ]
 }

@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from "react";
+import { useOwnViews } from "@/lib/state/use-own";
 import { ArrowBigUpDashIcon, UserIcon, XIcon } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Items, SideWeapons } from "@/components/guide/PlanSummary";
@@ -16,7 +17,6 @@ import { derivedFor } from "@/lib/guide/view/use-derived";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import { Ref } from "@/components/db/kit";
 import { dbHref } from "@/lib/db/routes";
-import { useProfile } from "@/lib/state/use-app-store";
 import { useQueryText } from "@/lib/app/url";
 
 const weaponLink = (id: string) => <Ref href={dbHref("weapon", id)}>{getWeapon(id).name}</Ref>;
@@ -57,9 +57,9 @@ interface Compared {
  */
 function CompareSection() {
   const t = useTranslations();
-  const profile = useProfile();
+  const views = useOwnViews();
   const [rawPlans, setRawPlans] = useQueryText("plans");
-  const own = useMemo(() => profile.guides.filter((g) => buildTarget(g)), [profile.guides]);
+  const own = useMemo(() => views.filter((g) => buildTarget(g)), [views]);
   const builtin = useMemo(() => weaponGuides, []);
   const picked = useMemo(() => {
     const byId = new Map([...own, ...builtin].map((g) => [g.id, g]));

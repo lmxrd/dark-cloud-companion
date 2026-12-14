@@ -109,20 +109,18 @@ describe("shoppingList", () => {
     const step = g.steps.find((st) => stageNeedsItems(st.build))!;
     const s = addGoal(emptyShopping(), {
       kind: "build",
-      guideId: g.id,
+      planId: g.id,
       stepIds: [step.id, "gone"],
     });
     const l = list(s);
     for (const [name, count] of stageItems(step.build!))
       expect(line(l.lines, name)!.need).toBeGreaterThanOrEqual(count);
     expect(l.missing).toEqual([]);
-    const lost = list(
-      addGoal(emptyShopping(), { kind: "build", guideId: "nope", stepIds: ["s1"] }),
-    );
+    const lost = list(addGoal(emptyShopping(), { kind: "build", planId: "nope", stepIds: ["s1"] }));
     expect(lost.missing).toHaveLength(1);
     expect(lost.lines).toEqual([]);
     // The same guide merges its steps into one goal.
-    const merged = addGoal(s, { kind: "build", guideId: g.id, stepIds: ["other"] });
+    const merged = addGoal(s, { kind: "build", planId: g.id, stepIds: ["other"] });
     expect(merged.goals).toHaveLength(1);
   });
 });
@@ -142,7 +140,7 @@ describe("completeGoal", () => {
   test("ticks the steps of a build goal", () => {
     const g = weaponGuides[0];
     const step = g.steps.find((st) => st.build)!;
-    const s = addGoal(emptyShopping(), { kind: "build", guideId: g.id, stepIds: [step.id] });
-    expect(completeGoal(s, s.goals[0].id, findGuide).ticks).toEqual([`g:${g.id}:${step.id}`]);
+    const s = addGoal(emptyShopping(), { kind: "build", planId: g.id, stepIds: [step.id] });
+    expect(completeGoal(s, s.goals[0].id, findGuide).ticks).toEqual([`p:${g.id}:${step.id}`]);
   });
 });

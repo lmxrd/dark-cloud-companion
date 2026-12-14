@@ -10,9 +10,9 @@ import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { chapterById } from "@/lib/gamedata/checklist/data";
-import { buildTarget, planVersion, weaponGuides } from "@/lib/plans/builtin";
+import { buildTarget, weaponGuides } from "@/lib/plans/builtin";
+import { planView } from "@/lib/content/plan-view";
 import {
-  combinedCopies,
   combinePlans,
   DEFAULT_BUFFER,
   editCombinedHref,
@@ -152,7 +152,7 @@ export function CombineSection() {
   const [bufferText, setBufferText] = useState(rawBuffer || DEFAULT_PERCENT);
   // Fitting a collection's plans again (`?replace=<collection id>`): the new one takes its place.
   const [replace] = useQueryText("replace");
-  const replaced = profile.guides.find((g) => g.collection?.id === replace)?.collection;
+  const replaced = profile.collections.find((c) => c.id === replace && c.combine.mode === "fit");
   const [name, setName] = useState<string | null>(null);
   // What a chapter leaves over goes to work that would come later: levels of the weapons held,
   // ability coins, and a side weapon bought and levelled (`?ahead=off` to keep everything with its
@@ -165,18 +165,23 @@ export function CombineSection() {
     setRawBuffer(value === DEFAULT_PERCENT ? "" : value);
   };
 
-  const own = useMemo(() => profile.guides.filter(isStoryPlan), [profile.guides]);
-  // The combined plans saved so far, to edit: each collection with its plans, in My guides' order.
+  // The profile's own plans as they are (not as a collection places them).
+  const own = useMemo(
+    () => profile.plans.map((p) => planView(p)).filter(isStoryPlan),
+    [profile.plans],
+  );
+  // The collections that fit their plans, to edit: each with its plans.
   const saved = useMemo(() => {
-    const byId = new Map<string, { id: string; name: string; guides: Guide[] }>();
-    for (const g of profile.guides) {
-      if (!g.collection) continue;
-      const c = byId.get(g.collection.id) ?? { ...g.collection, guides: [] };
-      c.guides.push(g);
-      byId.set(g.collection.id, c);
-    }
-    return [...byId.values()].filter((c) => c.guides.every(isStoryPlan));
-  }, [profile.guides]);
+    const byId = new Map(own.map((g) => [g.id, g]));
+    return profile.collections
+      .filter((c) => c.combine.mode === "fit")
+      .map((c) => ({
+        collection: c,
+        id: c.id,
+        name: c.name,
+        guides: c.planIds.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])),
+      }));
+  }, [profile.collections, own]);
   const builtin = useMemo(
     () => weaponGuides.filter(isStoryPlan).sort((a, b) => a.title.localeCompare(b.title)),
     [],
@@ -229,21 +234,16 @@ export function CombineSection() {
   const defaultName =
     replaced?.name ?? t("combined.name", { weapons: picked.map(targetName).join(", ") });
 
-  const save = () => {
-    saveCollection(
-      combinedCopies(combined, {
-        name: (name ?? defaultName).trim() || defaultName,
-        // (The plans of a collection being replaced give their titles back.)
-        taken: profile.guides
-          .filter((g) => !replaced || g.collection?.id !== replaced.id)
-          .map((g) => g.title),
-        versionOf: (g) => planVersion(g.id),
-        // An edited combined plan stays the collection it was.
-        ...(replaced ? { collectionId: replaced.id } : {}),
-        fit: { buffer: percent / 100, ahead: ahead === "on" },
-      }),
-      replaced ? { replace: replaced.id } : {},
-    );
+  const save = async () => {
+    // The collection keeps the plans as they are and how they were fitted: it places them again
+    // from that wherever it is shown.
+    await saveCollection({
+      name: (name ?? defaultName).trim() || defaultName,
+      planIds: picked.map((g) => g.id),
+      combine: { mode: "fit", grinding: percent / 100, useLeftover: ahead === "on" },
+      // An edited combined plan stays the collection it was.
+      ...(replaced ? { replace: replaced.id } : {}),
+    });
     // A page of its own: My guides, where the collection is switched on.
     location.href = withBase("/guides");
   };
@@ -275,7 +275,7 @@ export function CombineSection() {
                     size="sm"
                     nativeButton={false}
                     aria-label={t("combined.editNamed", { name: c.name })}
-                    render={<a href={withBase(editCombinedHref(c.guides))} />}
+                    render={<a href={withBase(editCombinedHref(c.collection))} />}
                   >
                     {t("combined.edit")}
                   </Button>
@@ -392,7 +392,9 @@ export function CombineSection() {
               {t(replaced ? "combined.replaceHint" : "combined.saveHint")}
             </p>
             <div>
-              <Button onClick={save}>{t(replaced ? "combined.replace" : "combined.save")}</Button>
+              <Button onClick={() => void save()}>
+                {t(replaced ? "combined.replace" : "combined.save")}
+              </Button>
             </div>
           </div>
         </section>

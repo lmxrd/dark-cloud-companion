@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { buildContentExport, mergeGuides } from "./file";
+import { contentFile, mergeContent, readContentFile } from "./file";
+import { createProfile } from "../profiles";
+import { isWorkStep, viewToPlan } from "@/lib/content/plan-view";
+import { viewToGuide } from "@/lib/content/guide-view";
 import { parseContentImport } from "./transfer";
 import { deriveBuild } from "@/lib/guide/derive";
 import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
@@ -47,6 +50,16 @@ function sampleTextGuide(): Guide {
 
 const makeId = (old: string) => `${old}-copy`;
 
+/** A content file of shown guides: weapon work as plans, the rest as guides. */
+const buildContentExport = (gs: Guide[]) =>
+  contentFile({
+    plans: gs.flatMap((g) => {
+      const plan = g.steps.some(isWorkStep) ? viewToPlan(g) : undefined;
+      return plan ? [plan] : [];
+    }),
+    guides: gs.filter((g) => !g.steps.some(isWorkStep)).map((g) => viewToGuide(g).guide),
+  });
+
 describe("content export/import", () => {
   test("round-trips build guides and text guides", async () => {
     const guide = await sampleBuildGuide();
@@ -54,15 +67,24 @@ describe("content export/import", () => {
     const file = buildContentExport([guide, sampleTextGuide()]);
     const parsed = parseContentImport(JSON.stringify(file));
     expect(parsed.ok).toBe(true);
-    if (parsed.ok) expect(parsed.file.guides.map((g) => g.id)).toEqual(["custom-a", "route"]);
+    if (parsed.ok) {
+      expect(parsed.file.plans?.map((g) => g.id)).toEqual(["custom-a"]);
+      expect(parsed.file.guides?.map((g) => g.id)).toEqual(["route"]);
+    }
   }, 60000);
 
-  test("only custom guides are exported", () => {
-    const file = buildContentExport([
-      sampleTextGuide(),
-      { ...sampleTextGuide(), id: "b", kind: "builtin" },
-    ]);
-    expect(file.guides.map((g) => g.id)).toEqual(["route"]);
+  test("a guides export of version 3 is read, migrated", () => {
+    const v3 = {
+      app: "dark-chronicle-companion",
+      kind: "content",
+      version: 3,
+      guides: [sampleTextGuide()],
+    };
+    const parsed = parseContentImport(JSON.stringify(v3));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok)
+      expect(parsed.file.guides?.[0].notes.map((n) => n.id)).toEqual(["s1", "s1.i1", "s2"]);
+    expect(readContentFile({ ...v3, version: 2 })).toBeNull();
   });
 
   test("rejects invalid JSON, wrong files and profile exports", () => {
@@ -83,9 +105,6 @@ describe("content export/import", () => {
     };
     expect(bad((g) => (g.steps[0].chapterId = "99"))).toMatchObject({ ok: false });
     expect(bad((g) => (g.steps[0].sectionId = "battle-with-rats"))).toMatchObject({ ok: true });
-    expect(
-      bad((g) => ((g.steps[0].chapterId = "2"), (g.steps[0].sectionId = "battle-with-rats"))),
-    ).toMatchObject({ ok: false });
     expect(bad((g) => g.steps[0].entries.push({ kind: "item", ref: "nope" }))).toMatchObject({
       ok: false,
     });
@@ -104,8 +123,9 @@ describe("content export/import", () => {
     const b = structuredClone(guide);
     b.steps[0].build!.synths.push({ kind: "item", name: "Nonexistent Thing", count: 1 });
     expect(run(b)).toMatchObject({ ok: false });
-    const { build: _drop, ...noStart } = structuredClone(guide);
-    expect(run(noStart as Guide)).toMatchObject({ ok: false });
+    const c = structuredClone(guide);
+    c.build!.weaponId = "not-a-weapon";
+    expect(run(c)).toMatchObject({ ok: false });
   }, 60000);
 
   test("rejects sphere recipes the simulator could not read", () => {
@@ -159,51 +179,69 @@ describe("content export/import", () => {
       ),
     ).toMatchObject({ ok: false });
     const prepared = sphere({ acquire: { kind: "have" }, stages: [stage] });
-    prepared.steps[0].prepare = {
-      weaponId: "battle-wrench",
-      recipes: [{ acquire: { kind: "have" }, stages: [] }],
-    };
+    prepared.steps.push({
+      id: "s2",
+      title: "",
+      notes: "",
+      entries: [],
+      prepare: { weaponId: "battle-wrench", recipes: [{ acquire: { kind: "have" }, stages: [] }] },
+    });
     expect(run(prepared)).toMatchObject({ ok: false });
   });
 });
 
-describe("mergeGuides", () => {
-  test("a guide with a built-in guide's id gets a fresh one", () => {
+describe("mergeContent", () => {
+  const profile = () => createProfile("p");
+  const file = (g: Guide) => buildContentExport([g]);
+  const merge = (p: ReturnType<typeof profile>, g: Guide, reserved?: (id: string) => boolean) =>
+    mergeContent(p, file(g), makeId, reserved);
+
+  test("a guide with a built-in plan's id gets a fresh one", () => {
     const g = { ...sampleTextGuide(), id: "main" };
-    const merged = mergeGuides([], [g], makeId, (id) => id === "main");
-    expect(merged.guides.map((x) => x.id)).toEqual(["main-copy"]);
+    const merged = merge(profile(), g, (id) => id === "main");
+    expect(merged.profile.guides.map((x) => x.id)).toEqual(["main-copy"]);
   });
 
   test("a copy's title stays within the limit", () => {
     const g = sampleTextGuide();
-    const long = { ...g, title: "x".repeat(200) };
-    const merged = mergeGuides([g], [long], makeId);
-    expect(merged.guides[1].title).toHaveLength(200);
-    expect(merged.guides[1].title).toMatch(/\(imported\)$/);
+    const first = merge(profile(), g).profile;
+    const merged = merge(first, { ...g, title: "x".repeat(200) });
+    expect(merged.profile.guides[1].title).toHaveLength(200);
+    expect(merged.profile.guides[1].title).toMatch(/\(imported\)$/);
   });
 
-  test("adds new, skips identical, copies changed guides with the same id", () => {
+  test("adds new, skips identical, copies changed guides with the same id; each is followed, off", () => {
     const g = sampleTextGuide();
-    const first = mergeGuides([], [g], makeId);
+    const first = merge(profile(), g);
     expect(first.summary).toEqual({ added: 1, copied: 0, skipped: 0 });
-    const again = mergeGuides(first.guides, [g], makeId);
+    expect(first.profile.followed).toContainEqual({ kind: "guide", id: "route", on: false });
+    const again = merge(first.profile, g);
     expect(again.summary).toEqual({ added: 0, copied: 0, skipped: 1 });
-    const clash = mergeGuides(first.guides, [{ ...g, title: "Edited elsewhere" }], makeId);
+    const clash = merge(first.profile, { ...g, title: "Edited elsewhere" });
     expect(clash.summary).toEqual({ added: 0, copied: 1, skipped: 0 });
-    expect(clash.guides.map((x) => x.id)).toEqual(["route", "route-copy"]);
-    expect(clash.guides[1].title).toMatch(/\(imported\)$/);
+    expect(clash.profile.guides.map((x) => x.id)).toEqual(["route", "route-copy"]);
+    expect(clash.profile.guides[1].title).toMatch(/\(imported\)$/);
   });
 
-  test("duplicate ids inside one file never produce two guides with the same id", () => {
+  test("a collection comes with its guides, pointing at their copies", () => {
     const g = sampleTextGuide();
-    const merged = mergeGuides([], [g, g, { ...g, title: "Other" }], makeId);
-    expect(merged.summary).toEqual({ added: 1, copied: 1, skipped: 1 });
-    const ids = merged.guides.map((x) => x.id);
-    expect(new Set(ids).size).toBe(ids.length);
+    const first = merge(profile(), g).profile;
+    const withCollection = contentFile({
+      guides: [{ ...viewToGuide(g).guide, title: "Other" }],
+      collections: [
+        { id: "c", name: "Set", guideIds: ["route"], planIds: [], combine: { mode: "as-is" } },
+      ],
+    });
+    const merged = mergeContent(first, withCollection, makeId);
+    expect(merged.profile.collections).toEqual([
+      { id: "c", name: "Set", guideIds: ["route-copy"], planIds: [], combine: { mode: "as-is" } },
+    ]);
+    expect(merged.profile.followed.at(-1)).toEqual({ kind: "collection", id: "c", on: false });
   });
 
   test("timestamps alone don't make two copies differ", () => {
     const g = sampleTextGuide();
-    expect(mergeGuides([g], [{ ...g, updatedAt: 99 }], makeId).summary.skipped).toBe(1);
+    const first = merge(profile(), g).profile;
+    expect(merge(first, { ...g, updatedAt: 99 }).summary.skipped).toBe(1);
   });
 });

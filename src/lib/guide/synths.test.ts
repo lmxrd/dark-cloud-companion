@@ -22,7 +22,7 @@ describe("synth ticks of a work step", () => {
       sphere("viper"),
       sphere("tbw", 3),
     ]);
-    expect(synthTicks("g", "s", s)).toEqual([
+    expect(synthTicks({ id: "g" }, "s", s)).toEqual([
       "g:g:s:synth-items",
       "g:g:s:synth-tbw",
       "g:g:s:synth-viper",
@@ -45,7 +45,7 @@ describe("synth ticks of a work step", () => {
       ["sphere", [3]],
       ["items", [5]],
     ]);
-    expect(synthTicks("g", "s", s)).toEqual([
+    expect(synthTicks({ id: "g" }, "s", s)).toEqual([
       "g:g:s:synth-tbw",
       "g:g:s:synth-items",
       "g:g:s:synth-viper",
@@ -54,13 +54,15 @@ describe("synth ticks of a work step", () => {
   });
 
   test("none when the step has a single synth: its own tick says it", () => {
-    expect(synthTicks("g", "s", stage([sphere("tbw"), sphere("tbw")]))).toEqual([]);
-    expect(synthTicks("g", "s", stage([{ kind: "item", name: "Gem", count: 1 }]))).toEqual([]);
+    expect(synthTicks({ id: "g" }, "s", stage([sphere("tbw"), sphere("tbw")]))).toEqual([]);
+    expect(synthTicks({ id: "g" }, "s", stage([{ kind: "item", name: "Gem", count: 1 }]))).toEqual(
+      [],
+    );
   });
 });
 
 describe("ticking synths", () => {
-  const step = stepTickId("g", "s");
+  const step = stepTickId({ id: "g" }, "s");
   const [a, b] = ["g:g:s:synth-tbw", "g:g:s:synth-viper"];
   const checks = () => $profile.get().checks;
   const use = (ticks: Record<string, true> = {}) => {

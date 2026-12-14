@@ -34,13 +34,14 @@ import {
 } from "../planner/report.ts";
 import { resultToGuide } from "@/lib/planner/to-guide/guide";
 import { Guide } from "@/lib/guide/types";
+import { viewToPlan } from "@/lib/content/plan-view";
 import { measurePlan } from "../../scripts/planner/plan-measure.ts";
 import { PLANS_DIR } from "../../integrations/plans.ts";
 import {
   planKey,
+  planFileText,
   planPath,
   readAllPlanFiles,
-  type PlanFile,
 } from "../../scripts/planner/plan-files.ts";
 
 const count = (flag: string, value: string) => {
@@ -131,6 +132,13 @@ function progressBar(): {
     },
     stop: async () => void (await bar?.stop()),
   };
+}
+
+/** The guide the planner made, saved as a plan file's plan. */
+function toPlan(guide: Guide, variant?: string) {
+  const plan = viewToPlan(guide, variant ? { variant } : {});
+  if (!plan) throw new Error("the planner's guide has no weapon work");
+  return plan;
 }
 
 export const make = defineCommand({
@@ -364,11 +372,7 @@ export const make = defineCommand({
       const m = measured.at(-1)!.measure;
       if (m.errors) throw new Error(`the guide has ${m.errors} simulator errors; nothing written`);
       const path = join(flags["plans-dir"], basename(planPath(guide.id)));
-      writeFileSync(
-        path,
-        JSON.stringify({ name: guide.title, variant: kind, guide } satisfies PlanFile, null, 2) +
-          "\n",
-      );
+      writeFileSync(path, planFileText(toPlan(guide, kind)));
       stdout(`Wrote the plan to ${path}, in place of the target's ${kindName} plan.`);
       return;
     }
@@ -377,12 +381,8 @@ export const make = defineCommand({
     const planName = `${target}-cli${name.slice(target.length)}`;
     const id = `${planName}-${createHash("sha256").update(planName).digest("hex").slice(0, 6)}`;
     const standaloneTitle = `${guide.title} (CLI planner${later ? `, from chapter ${resolved.fromChapter}` : ""})`;
-    const file: PlanFile = {
-      name: standaloneTitle,
-      guide: { ...guide, id, title: standaloneTitle },
-    };
     const standalone = join(flags["plans-dir"], `${id}.json`);
-    writeFileSync(standalone, JSON.stringify(file, null, 2) + "\n");
+    writeFileSync(standalone, planFileText(toPlan({ ...guide, id, title: standaloneTitle })));
     stdout(`As a standalone plan: ${standalone}`);
   },
 });

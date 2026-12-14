@@ -33,8 +33,8 @@ describe("sub-steps", () => {
   test("a sub-step is ticked by its checklist, or by its own tick when it has none", () => {
     expect(hasOwnTick(step)).toBe(false);
     expect(stepTickIds(guide, step)).toEqual([
-      substepTickId("g", "s1", "a"),
-      textTickId("g", "s1", "t1"),
+      substepTickId(guide, "s1", "a"),
+      textTickId(guide, "s1", "t1"),
       item.id,
     ]);
     const checks = Object.fromEntries(stepTickIds(guide, step).map((id) => [id, true as const]));
@@ -42,7 +42,7 @@ describe("sub-steps", () => {
   });
 
   test("the view filters hide finished sub-steps and those the search doesn't match", () => {
-    const done = { [substepTickId("g", "s1", "a")]: true as const };
+    const done = { [substepTickId(guide, "s1", "a")]: true as const };
     const hideDone = { ...all, hideDone: true };
     expect(visibleSubsteps(guide, step, done, hideDone).map((x) => x.sub.id)).toEqual(["b"]);
     expect(visibleSubsteps(guide, step, {}, { ...all, needle: "workshop" })).toHaveLength(1);

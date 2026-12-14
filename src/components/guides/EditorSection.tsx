@@ -1,5 +1,5 @@
 import { useStore } from "@nanostores/react";
-import { useProfile } from "@/lib/state/use-app-store";
+import { useOwnViews } from "@/lib/state/use-own";
 import { guidePath, withBase } from "@/lib/app/base";
 import { useEffect, useState } from "react";
 import { GuideEditor } from "@/components/guide/GuideEditor";
@@ -17,7 +17,7 @@ import { saveGuide } from "@/lib/state/store";
  */
 export function EditorSection() {
   const t = useTranslations();
-  const profile = useProfile();
+  const ownGuides = useOwnViews();
   const draft = useStore($draft);
   const [savedMessage, setSavedMessage] = useState(false);
 
@@ -27,13 +27,13 @@ export function EditorSection() {
     const params = new URLSearchParams(location.search);
     const handed = params.has("draft") ? takeHandedOverDraft() : undefined;
     const id = params.get("edit");
-    const own = id ? profile.guides.find((g) => g.id === id) : undefined;
+    const own = id ? ownGuides.find((g) => g.id === id) : undefined;
     if (handed) $draft.set({ guide: handed, persisted: false });
     else if (own) $draft.set({ guide: own, persisted: true });
     // Built-in guides are read-only: open an editable copy instead.
     else if (id && builtinGuideById.has(id))
       $draft.set({
-        guide: editableCopy(builtinGuideById.get(id)!, profile.guides),
+        guide: editableCopy(builtinGuideById.get(id)!, ownGuides),
         persisted: false,
       });
     else $draft.set({ guide: emptyGuide(""), persisted: false });

@@ -1,5 +1,5 @@
 import type { Recipe, Stage } from "@/lib/planner/types";
-import { stepTickId } from "./types";
+import { stepTickId, type TickOwner } from "./types";
 
 /** One line of what a work step synths onto its weapon (`at`: its synths' positions in the stage's `synths`). */
 type SynthGroup =
@@ -83,9 +83,9 @@ export function synthLines(stage: Stage): SynthLine[] {
  * side weapon (`-2`, `-3`, … when the step has several lines of it). A step with fewer than two has
  * none: its own tick says it all.
  */
-export function synthTicks(guideId: string, stepId: string, stage: Stage): string[] {
+export function synthTicks(guide: TickOwner, stepId: string, stage: Stage): string[] {
   const seen = new Map<string, number>();
-  const id = (key: string) => `${stepTickId(guideId, stepId)}:synth-${key}`;
+  const id = (key: string) => `${stepTickId(guide, stepId)}:synth-${key}`;
   const ticks = synthLines(stage).map((l) => {
     const key = l.kind === "items" ? "items" : l.recipe.stages[l.recipe.stages.length - 1].weaponId;
     const n = (seen.get(key) ?? 0) + 1;

@@ -73,7 +73,7 @@ describe("floors with only medals left", () => {
     const checks = Object.fromEntries(
       floor.step.entries
         .filter((e) => e.kind !== "section")
-        .flatMap((e) => entryTickIds(mainWalkthrough.id, floor.step.id, e))
+        .flatMap((e) => entryTickIds(mainWalkthrough, floor.step.id, e))
         .map((id) => [id, true as const]),
     );
     const keys = (f: StepFilters) => chapterTimeline(guides, "2", checks, f).map((l) => l.key);

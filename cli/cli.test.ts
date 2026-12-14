@@ -102,8 +102,8 @@ describe("the cli", () => {
     // The plan also as a standalone plan, for the app.
     const file = readdirSync(out).find((f) => f.startsWith("island-king-cli-builtin-from-7-"));
     const plan = JSON.parse(readFileSync(join(out, file!), "utf8"));
-    expect(plan.guide.id).toMatch(/^island-king-cli-builtin-from-7-sword-of-zeus-[0-9a-f]{6}$/);
-    expect(plan.variant).toBeUndefined();
+    expect(plan.plans[0].id).toMatch(/^island-king-cli-builtin-from-7-sword-of-zeus-[0-9a-f]{6}$/);
+    expect(plan.plans[0].variant).toBeUndefined();
     rmSync(out, { recursive: true });
   }, 300_000);
 

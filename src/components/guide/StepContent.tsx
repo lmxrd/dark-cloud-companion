@@ -1,4 +1,5 @@
 import { Fragment, useMemo } from "react";
+import { useOwnViews } from "@/lib/state/use-own";
 import { CheckRow } from "@/components/chapter/CheckRow";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -26,7 +27,7 @@ import { hasOwnTick, substepTickIds } from "@/lib/guide/view/progress";
 import { visibleEntries, visibleSubsteps, type StepFilters } from "@/lib/guide/view/shown";
 import { findGuide } from "@/lib/plans/builtin";
 import { setChecked } from "@/lib/state/store";
-import { useChecks, useProfile } from "@/lib/state/use-app-store";
+import { useChecks } from "@/lib/state/use-app-store";
 import { BuildStepBody } from "./BuildStepBody";
 import { ItemRow } from "./ItemRow";
 import { SectionFacts } from "./SectionFacts";
@@ -80,8 +81,8 @@ export function StepContent({
   compact?: boolean;
 }) {
   const t = useTranslations();
+  const own = useOwnViews();
   const checks = useChecks();
-  const profile = useProfile();
   const entries = useMemo(
     () => visibleEntries(guide, step, checks, filters),
     [guide, step, checks, filters],
@@ -113,7 +114,7 @@ export function StepContent({
   const renderEntries = (list: Entry[], withGroups: boolean) =>
     list.map((e, i) => {
       if (e.kind === "text") {
-        const id = textTickId(guide.id, step.id, e.id);
+        const id = textTickId(guide, step.id, e.id);
         return (
           <CheckRow
             key={`t${e.id}`}
@@ -171,14 +172,14 @@ export function StepContent({
             step={step}
             derived={derived}
             spBonus={guide.build?.spBonus ?? 1}
-            guideId={ownTick ? guide.id : undefined}
+            tickOwner={ownTick ? guide : undefined}
           />
           {/* Only saved guides: the shopping list follows the guide by id. */}
-          {!readOnly && stepNeedsItems(step) && findGuide(guide.id, profile.guides) && (
+          {!readOnly && stepNeedsItems(step) && findGuide(guide.id, own) && (
             <div>
               <AddToListButton
                 label={t("shopping.addMaterials")}
-                goal={{ kind: "build", guideId: guide.id, stepIds: [step.id] }}
+                goal={{ kind: "build", planId: guide.id, stepIds: [step.id] }}
               />
             </div>
           )}
@@ -219,7 +220,7 @@ export function StepContent({
       )}
       {substeps.map(({ sub, entries: subEntries }) => {
         const ids = substepTickIds(guide, step, sub);
-        const own = sub.entries.length ? undefined : substepTickId(guide.id, step.id, sub.id);
+        const own = sub.entries.length ? undefined : substepTickId(guide, step.id, sub.id);
         const done = ids.filter((id) => checks[id]).length;
         return (
           <div key={sub.id} className="mx-1 mb-1 flex flex-col gap-0.5 border-l-2 pl-2">

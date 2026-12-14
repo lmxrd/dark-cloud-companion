@@ -1,28 +1,31 @@
-// Built-in guides: the generated main walkthrough plus the weapon build guides — all of the
-// latter are committed plan files, assembled at build time into src/data/plans.json (see
+// Built-in guides: the generated main walkthrough (the story) plus the built-in weapon plans, which
+// are committed content files assembled at build time into src/data/plans.json (see
 // integrations/plans.ts and docs/planning.md).
 // The plans are a catalogue: read-only, never ticked or switched on. A user starts one, which
-// copies it into their profile (`startedCopy`); that copy is theirs and never changes with the app.
+// copies it into their profile's plans (`startPlan`); that copy is theirs and never changes with
+// the app.
 import plansJson from "@/data/plans.json";
 import * as z from "zod/mini";
 import { hasMessage, type Translate } from "@/i18n";
 import { VARIANTS } from "@/lib/planner/variants";
+import { Plan } from "@/lib/content/schemas";
+import { planView } from "@/lib/content/plan-view";
 import { mainWalkthrough } from "../guide/main";
-import { Guide, MAIN_GUIDE_ID } from "../guide/types";
+import { MAIN_GUIDE_ID, type Guide } from "../guide/types";
 
-const plans = z
-  .object({
-    guides: z.array(Guide),
-    variants: z.record(z.string(), z.string()),
-    versions: z.record(z.string(), z.string()),
-  })
-  .parse(plansJson);
-export const weaponGuides: Guide[] = plans.guides;
+const plans = z.object({ plans: z.array(Plan) }).parse(plansJson);
+/** The built-in plans as stored (content files' plans), by id. */
+export const builtinPlanById = new Map(plans.plans.map((p) => [p.id, p]));
+/** The built-in plans as shown. */
+export const weaponGuides: Guide[] = plans.plans.map((p) => planView(p, "builtin"));
+const variants: Record<string, string> = Object.fromEntries(
+  plans.plans.flatMap((p) => (p.variant ? [[p.id, p.variant]] : [])),
+);
 /**
  * A built-in plan's variant, from its plan file ("balanced", "gilda-max", "junglejim" or any
  * other); nothing for a guide that is not a built-in plan, or a plan file without one.
  */
-export const planVariant = (id: string): string | undefined => plans.variants[id];
+export const planVariant = (id: string): string | undefined => variants[id];
 /** The planner's variants are listed first, in its order; any others follow by name. */
 const variantRank = (v: string) => {
   const i = (VARIANTS as readonly string[]).indexOf(v);
@@ -32,7 +35,7 @@ const variantRank = (v: string) => {
 export const byVariant = (a: string, b: string) =>
   variantRank(a) - variantRank(b) || a.localeCompare(b);
 /** Every variant the built-in plans have, in the order they are listed (a column each). */
-export const PLAN_VARIANTS: readonly string[] = [...new Set(Object.values(plans.variants))].sort(
+export const PLAN_VARIANTS: readonly string[] = [...new Set(Object.values(variants))].sort(
   byVariant,
 );
 /** A variant's name: its string (`guides.kind.<variant>`) where it has one, else the variant itself. */
@@ -47,8 +50,6 @@ export const variantName = (t: Translate, variant: string): string => {
 export const BASELINE_VARIANT = "junglejim";
 /** JungleJim's Weapon FAQ on GameFAQs, where the JungleJim plans' recipes are from. */
 export const JUNGLEJIM_FAQ = "https://gamefaqs.gamespot.com/ps2/561438-dark-cloud-2/faqs/22089";
-/** A built-in plan's version today (a hash of its content, see `planVersion` in integrations/plans.ts). */
-export const planVersion = (id: string): string | undefined => plans.versions[id];
 const builtinGuides: Guide[] = [mainWalkthrough, ...weaponGuides];
 export const builtinGuideById = new Map(builtinGuides.map((g) => [g.id, g]));
 
@@ -68,20 +69,3 @@ export function findGuide(id: string, own: Guide[]): Guide | undefined {
 /** A built-in plan: shown as a catalogue entry to start, not followed itself (the walkthrough is). */
 export const isCataloguePlan = (g: Guide): boolean =>
   g.kind === "builtin" && g.id !== MAIN_GUIDE_ID;
-
-/** A built-in plan to start (not the walkthrough) with its version today. */
-export function cataloguePlan(id: string): { guide: Guide; version: string } | undefined {
-  const g = builtinGuideById.get(id);
-  const version = planVersion(id);
-  return g && version && isCataloguePlan(g) ? { guide: g, version } : undefined;
-}
-
-/**
- * The built-in plan a started copy came from, when that plan has changed since (a newer version is
- * available). Nothing for other guides, for a copy of today's version and for a plan no longer built in.
- */
-export function newerPlan(g: Guide): Guide | undefined {
-  if (!g.from) return undefined;
-  const plan = builtinGuideById.get(g.from.id);
-  return plan && planVersion(plan.id) !== g.from.version ? plan : undefined;
-}

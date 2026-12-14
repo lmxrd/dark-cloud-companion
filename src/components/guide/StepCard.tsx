@@ -74,7 +74,7 @@ export function StepCard({
   }, [ready]);
   if (!cardShown(step, entries, filters, substeps.length)) return null;
 
-  const ownTick = !readOnly && hasOwnTick(step) ? stepTickId(guide.id, step.id) : undefined;
+  const ownTick = !readOnly && hasOwnTick(step) ? stepTickId(guide, step.id) : undefined;
   const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
   const section = step.sectionId ? sectionById.get(step.sectionId) : undefined;
   const showCounter = (step.entries.length > 0 || !!step.substeps?.length) && progress.total > 0;

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useOwnViews } from "@/lib/state/use-own";
 import {
   BookOpenIcon,
   CheckIcon,
@@ -101,18 +102,19 @@ function HomeInner() {
   const next = main?.steps.find((s) => !isStepDone(main, s, checks));
   const tracking = withBase(chapterPath(currentId));
 
+  const own = useOwnViews();
   const [installed, setInstalled] = useState(false);
   useEffect(() => setInstalled(isInstalled()), []);
   const setup = [
     {
       key: "weapons",
-      done: profile.guides.some(isStoryPlan),
+      done: own.some(isStoryPlan),
       href: "/guides#guides-builds",
       icon: SwordsIcon,
     },
     {
       key: "combine",
-      done: profile.guides.some((g) => g.collection),
+      done: profile.collections.length > 0,
       href: COMBINE_PATH,
       icon: LayersIcon,
     },

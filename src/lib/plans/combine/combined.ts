@@ -17,10 +17,10 @@ import {
 import { acquireGilda, type Stage } from "@/lib/planner/types";
 import { deriveBuild, problems, type DerivedBuild } from "../../guide/derive";
 import { isStoryPlan } from "./load";
-import { freeTitle, newGuideId } from "../../guide/edit/ops";
 import { endsAsStrong } from "../../planner/to-guide/split";
 import { firstFloorGoal } from "@/lib/weapons/goals";
 import type { Guide, Step } from "../../guide/types";
+import type { Collection } from "../../content/schemas";
 
 export interface CombinedStep {
   /** The plan the step belongs to, as it was given. */
@@ -811,23 +811,19 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
   chapters.forEach((c, n) => (c.steps = lists[n]));
 }
 
-/** How a collection's plans were fitted together: kept with it, for editing it later. */
-type CollectionFit = NonNullable<NonNullable<Guide["collection"]>["fit"]>;
-
 /**
- * The Combine tab's address for editing a saved combined plan (without the site's base path): its
- * plans picked, the fit it was saved with, and `replace` so that saving changes it in place.
+ * The Combine tab's address for editing a saved collection that fits its plans (without the site's
+ * base path): its plans picked, its settings, and `replace` so that saving changes it in place.
  */
-export function editCombinedHref(guides: Guide[]): string {
-  const collection = guides[0]?.collection;
-  if (!collection) return COMBINE_PATH;
-  const fit = collection.fit;
-  const percent = Math.round((fit?.buffer ?? DEFAULT_BUFFER) * 100);
+export function editCombinedHref(collection: Collection): string {
+  if (collection.combine.mode !== "fit") return COMBINE_PATH;
+  const { grinding, useLeftover } = collection.combine;
+  const percent = Math.round(grinding * 100);
   const query = [
-    `plans=${guides.map((g) => encodeURIComponent(g.id)).join(",")}`,
+    `plans=${collection.planIds.map(encodeURIComponent).join(",")}`,
     `replace=${encodeURIComponent(collection.id)}`,
     ...(percent !== Math.round(DEFAULT_BUFFER * 100) ? [`buffer=${percent}`] : []),
-    ...(fit && !fit.ahead ? ["ahead=off"] : []),
+    ...(!useLeftover ? ["ahead=off"] : []),
   ];
   return `${COMBINE_PATH}?${query.join("&")}`;
 }
@@ -835,66 +831,28 @@ export function editCombinedHref(guides: Guide[]): string {
 /** A plan's own note on grinding ("Grind about 454 ABS more than the story gives by this point."). */
 const OWN_GRINDING = /(?:Grind|Farm) about [\d,]+ (?:ABS|gilda) more than [^.]*\.\s*/g;
 
-interface CombinedCopy {
-  /** The plan as saved: a guide of the user's own in the collection. */
-  guide: Guide;
-  /** The plan it was made from. */
-  source: Guide;
-}
-
 /**
- * The plans of a combined plan as guides to save: a copy of each plan (with the steps the combined
- * plan split) with every step in the chapter it was put in, all in one collection. A step moved to
- * another chapter loses the story section it was tied to, and the plans' own notes on grinding go
- * (they assumed the whole story; the combined plan's grinding is per chapter, for all the weapons
- * together).
+ * The plans of a combined plan with every step in the chapter it was put in (with the steps the
+ * combined plan split): how a collection that fits its plans shows them. A step moved to another
+ * chapter loses the story section it was tied to and keeps the chapter it can be done from
+ * (`sinceChapterId`); the plans' own notes on grinding go (they assumed the whole story; the
+ * combined plan's grinding is per chapter, for all the weapons together).
  */
-export function combinedCopies(
-  combined: CombinedPlan,
-  opts: {
-    name: string;
-    /** Titles already taken (the user's own guides): a copy with the same title gets a number. */
-    taken: string[];
-    /** For a built-in plan: its version, kept on the copy as its origin. */
-    versionOf?: (plan: Guide) => string | undefined;
-    newId?: () => string;
-    /** The collection being edited: the copies stay in it (a new collection otherwise). */
-    collectionId?: string;
-    /** How the plans were fitted, kept on the collection for editing it later. */
-    fit?: CollectionFit;
-  },
-): CombinedCopy[] {
-  const newId = opts.newId ?? newGuideId;
-  const collection = {
-    id: opts.collectionId ?? newId(),
-    name: opts.name,
-    ...(opts.fit ? { fit: opts.fit } : {}),
-  };
+export function placedPlans(combined: CombinedPlan): { source: Guide; guide: Guide }[] {
   const placed = new Map<Guide, Map<string, number>>();
   for (const c of combined.chapters)
     for (const s of c.steps) {
       if (!placed.has(s.guide)) placed.set(s.guide, new Map());
       placed.get(s.guide)!.set(s.step.id, c.chapter);
     }
-  const taken = [...opts.taken];
-  const now = Date.now();
   return combined.plans.map(({ source, guide: fitted }) => {
     const chapterOf = placed.get(source) ?? new Map<string, number>();
-    const title = freeTitle(source.title, taken);
-    taken.push(title);
-    const version = opts.versionOf?.(source);
     const copy = structuredClone(fitted);
     const guide: Guide = {
       ...copy,
-      id: newId(),
-      title,
-      kind: "custom",
-      ...(source.kind === "builtin" && version ? { from: { id: source.id, version } } : {}),
-      collection,
       steps: copy.steps.map((step) => {
         const chapter = chapterOf.get(step.id);
         const moved = chapter !== undefined && String(chapter) !== step.chapterId;
-        // The chapter the step can be done from stays known, for fitting the plans again.
         const since = step.sinceChapterId ?? step.chapterId;
         const sinceSection =
           step.sinceSectionId ?? (step.sinceChapterId ? undefined : step.sectionId);
@@ -913,8 +871,6 @@ export function combinedCopies(
           notes: step.notes.replace(OWN_GRINDING, "").trim(),
         };
       }),
-      createdAt: now,
-      updatedAt: now,
     };
     return { guide, source };
   });

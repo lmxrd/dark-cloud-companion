@@ -7,10 +7,10 @@ import {
   importProfiles,
   importProfilesAsCopies,
   isUntouched,
-  loadState,
-  parseState,
   Profile,
 } from "./profiles";
+import { loadState, parseState } from "./load";
+import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
 
 describe("planner inputs", () => {
   test("are optional, validated and round-trip through state", async () => {
@@ -36,7 +36,7 @@ describe("planner inputs", () => {
         start,
       },
     };
-    const state = { version: 3, activeProfile: p.id, profiles: { [p.id]: withInputs } };
+    const state = { version: 4, activeProfile: p.id, profiles: { [p.id]: withInputs } };
     const planner = parseState(JSON.stringify(state)).profiles[p.id].planner;
     expect(planner?.targetId).toBe("grade-zero");
     expect(planner?.customStart).toBe(false);
@@ -91,15 +91,13 @@ describe("durability saved beside the stats", () => {
         endDu: 99,
         start: oldStart,
       },
-      guides: [{ id: "mine", title: "Mine", kind: "custom", build: oldStart, steps: [] }],
     };
-    const state = { version: 3, activeProfile: p.id, profiles: { [p.id]: old } };
+    const state = { version: 4, activeProfile: p.id, profiles: { [p.id]: old } };
     const read = parseState(JSON.stringify(state)).profiles[p.id];
     expect(read.planner?.endStats).toEqual({ ...nine, du: 99 });
     expect(read.planner).not.toHaveProperty("endDu");
     expect(read.planner?.start.stats).toEqual({ ...nine, du: 12 });
     expect(read.planner?.start).not.toHaveProperty("du");
-    expect(read.guides[0].build?.stats).toEqual({ ...nine, du: 12 });
     // No durability saved for the target: none.
     const { endDu: _d, ...noDu } = old.planner;
     const none = { ...state, profiles: { [p.id]: { ...old, planner: noDu } } };
@@ -112,7 +110,7 @@ describe("view settings", () => {
     const p = createProfile("p");
     const { hideMedalOnly: _drop, ...oldView } = p.view;
     const state = {
-      version: 3,
+      version: 4,
       activeProfile: p.id,
       profiles: { [p.id]: { ...p, view: oldView } },
     };
@@ -132,7 +130,7 @@ describe("Steve's build", () => {
       kits: 4,
       core: "core-ii",
     };
-    const state = { version: 3, activeProfile: p.id, profiles: { [p.id]: { ...p, ridepod } } };
+    const state = { version: 4, activeProfile: p.id, profiles: { [p.id]: { ...p, ridepod } } };
     expect(parseState(JSON.stringify(state)).profiles[p.id]?.ridepod).toEqual(ridepod);
     const bad = {
       ...state,
@@ -152,7 +150,7 @@ describe("monster badges", () => {
       aquatic: { level: 40, forms: ["geron"] },
       beast: { level: 0, forms: [] },
     };
-    const state = { version: 3, activeProfile: p.id, profiles: { [p.id]: { ...p, monsters } } };
+    const state = { version: 4, activeProfile: p.id, profiles: { [p.id]: { ...p, monsters } } };
     expect(parseState(JSON.stringify(state)).profiles[p.id]?.monsters).toEqual({
       aquatic: { level: 40, forms: ["geron"] },
     });
@@ -177,7 +175,7 @@ describe("fishing", () => {
       rods: { bait: { luck: 12 }, lure: { luck: 120 } },
       catches: [good, { ...good, id: "c2", centimeters: -3 }],
     };
-    const state = { version: 3, activeProfile: p.id, profiles: { [p.id]: { ...p, fishing } } };
+    const state = { version: 4, activeProfile: p.id, profiles: { [p.id]: { ...p, fishing } } };
     const read = parseState(JSON.stringify(state)).profiles[p.id]?.fishing;
     expect(read?.catches).toEqual([good]);
     // A rod past the game's cap makes the rods unreadable, not the log.
@@ -188,7 +186,7 @@ describe("fishing", () => {
 describe("loadState", () => {
   const valid = () => {
     const p = createProfile("Alpha");
-    return { version: 3, activeProfile: p.id, profiles: { [p.id]: p } };
+    return { version: 4, activeProfile: p.id, profiles: { [p.id]: p } };
   };
 
   test("nothing stored is a fresh state without a problem", () => {
@@ -234,25 +232,28 @@ describe("loadState", () => {
     const s = valid();
     const p = Object.values(s.profiles)[0];
     const stage = { weaponId: "battle-wrench", levelTo: 3, synths: [] };
+    const start = stateToBuildStart(freshState(getWeapon("battle-wrench")), 1);
     const withSphere = (inner: object) => ({
       ...p,
-      guides: [
+      plans: [
         {
           id: "mine",
           title: "Mine",
-          kind: "custom",
+          target: "battle-wrench",
+          start,
           steps: [
             {
               id: "s1",
-              title: "",
-              notes: "",
-              entries: [],
-              build: {
-                ...stage,
-                synths: [
-                  { kind: "item", name: "Gunpowder", count: 2 },
-                  { kind: "sphere", recipe: { acquire: { kind: "have" }, stages: [inner] } },
-                ],
+              chapterId: "1",
+              work: {
+                kind: "build",
+                stage: {
+                  ...stage,
+                  synths: [
+                    { kind: "item", name: "Gunpowder", count: 2 },
+                    { kind: "sphere", recipe: { acquire: { kind: "have" }, stages: [inner] } },
+                  ],
+                },
               },
             },
           ],
@@ -287,16 +288,30 @@ describe("loadState", () => {
     expect(r.state.profiles[p.id].planner).toBeUndefined();
   });
 
-  test("data from an older version is unreadable (kept as a backup by the store)", () => {
+  test("data from before version 3 is unreadable (kept as a backup by the store)", () => {
     const s = valid();
     expect(loadState(JSON.stringify({ ...s, version: 2 })).problem).toBe("corrupt");
+  });
+
+  test("data of version 3 is migrated, and the old state handed back to keep", () => {
+    const { guides: _g, plans: _p, collections: _c, followed: _f, ...rest } = createProfile("Old");
+    const old = {
+      version: 3,
+      activeProfile: rest.id,
+      profiles: { [rest.id]: { ...rest, activeGuides: ["main"], guides: [] } },
+    };
+    const r = loadState(JSON.stringify(old));
+    expect(r.problem).toBeUndefined();
+    expect(r.from3).toBeDefined();
+    expect(r.state.version).toBe(4);
+    expect(r.state.profiles[rest.id].followed).toEqual([{ kind: "story", on: true }]);
   });
 });
 
 describe("profile import", () => {
   const state = () => {
     const p = createProfile("Alpha");
-    return { version: 3 as const, activeProfile: p.id, profiles: { [p.id]: p } };
+    return { version: 4 as const, activeProfile: p.id, profiles: { [p.id]: p } };
   };
 
   test("replace overwrites the profile with the same id", () => {
@@ -305,7 +320,7 @@ describe("profile import", () => {
     const fromFile = { ...mine, name: "Older backup", checks: {} };
     const next = importProfiles(s, {
       app: "dark-chronicle-companion",
-      version: 3,
+      version: 4,
       profiles: [fromFile],
     });
     expect(Object.keys(next.profiles)).toHaveLength(1);
@@ -319,7 +334,7 @@ describe("profile import", () => {
     const fromFile = { ...mine, checks: {} };
     const next = importProfilesAsCopies(
       s,
-      { app: "dark-chronicle-companion", version: 3, profiles: [fromFile] },
+      { app: "dark-chronicle-companion", version: 4, profiles: [fromFile] },
       () => "new-id",
       (n) => `${n} (imported)`,
     );
@@ -336,13 +351,13 @@ describe("shopping list state", () => {
     p.shopping = {
       goals: [
         { id: "a", kind: "georama", name: "River", qty: 15 },
-        { id: "b", kind: "build", guideId: "x", stepIds: ["s1"] },
+        { id: "b", kind: "build", planId: "x", stepIds: ["s1"] },
       ],
       have: { "Water Element": 3 },
       invent: ["Bomb"],
       group: "az",
     };
-    const state = { version: 3 as const, activeProfile: p.id, profiles: { [p.id]: p } };
+    const state = { version: 4 as const, activeProfile: p.id, profiles: { [p.id]: p } };
     expect(AppState.parse(JSON.parse(JSON.stringify(state)))).toEqual(state);
     // A broken goal makes the state fall back instead of reaching the UI.
     const bad = JSON.stringify({
@@ -371,7 +386,7 @@ describe("an untouched profile", () => {
   test("is not one with a tick, a guide or a changed setting", () => {
     const fresh = createProfile("Playthrough 1");
     expect(isUntouched({ ...fresh, checks: { "scoop:x": true } })).toBe(false);
-    expect(isUntouched({ ...fresh, activeGuides: [] })).toBe(false);
+    expect(isUntouched({ ...fresh, followed: [{ kind: "story", on: false }] })).toBe(false);
     expect(isUntouched({ ...fresh, view: { ...fresh.view, hideDone: true } })).toBe(false);
   });
 });

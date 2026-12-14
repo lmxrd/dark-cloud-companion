@@ -1,4 +1,4 @@
-import { useProfile } from "@/lib/state/use-app-store";
+import { useActiveIds, useOwnViews } from "@/lib/state/use-own";
 import { cn } from "cn";
 import { useEffect, useMemo } from "react";
 import { BookOpenIcon, StarIcon } from "lucide-react";
@@ -47,7 +47,8 @@ const sorter = (sort: Sort, level: "base" | "max") => (a: Weapon, b: Weapon) => 
 /** Weapons that a switched-on guide builds or builds into. */
 function useGuideWeapons(): Set<string> {
   // (On the server and while hydrating this is a new profile's, which builds nothing.)
-  const { guides, activeGuides } = useProfile();
+  const guides = useOwnViews();
+  const activeGuides = useActiveIds();
   return useMemo(() => {
     const ids = new Set<string>();
     for (const g of allGuides(guides))

@@ -1,4 +1,5 @@
 import { EDITOR_PATH } from "@/lib/guide/edit/draft";
+import { useActiveIds, useOwnViews } from "@/lib/state/use-own";
 import { stepNeedsItems } from "@/lib/guide/build-items";
 import { PageHeader } from "@/components/PageHeader";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
@@ -19,7 +20,7 @@ import {
 import { Segments } from "@/components/db/kit";
 import { MoreHorizontalIcon, PlayIcon, StarIcon, TriangleAlertIcon } from "lucide-react";
 import { problems } from "@/lib/guide/derive";
-import { downloadGuides, fileSafe } from "@/components/ContentTransfer";
+import { exportGuide } from "@/components/ContentTransfer";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { PlanSummary } from "@/components/guide/PlanSummary";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -37,7 +38,7 @@ import { useTranslations } from "@/i18n";
 import { ChapterNotes } from "@/components/chapter/ChapterNotes";
 import { chapterById, chapterLabel } from "@/lib/gamedata/checklist/data";
 import { MAIN_GUIDE_ID } from "@/lib/guide/types";
-import { findGuide, isCataloguePlan, newerPlan } from "@/lib/plans/builtin";
+import { findGuide, isCataloguePlan } from "@/lib/plans/builtin";
 import { duplicateGuide, groupByChapter } from "@/lib/guide/edit/ops";
 import { isStepDone, stepsProgress } from "@/lib/guide/view/progress";
 import { shownSteps } from "@/lib/guide/view/shown";
@@ -64,8 +65,8 @@ const stepAnchor = (id: string) => `step-${id}`;
 const viewHref = (id: string) => withBase(guidePath(id));
 
 /**
- * The guide's actions: edit / duplicate / export / delete for own guides, duplicate for the
- * walkthrough. (A built-in plan has none: it is started instead.)
+ * The guide's actions: edit / duplicate / export / delete for own guides and plans, duplicate and
+ * export for a built-in plan, duplicate for the walkthrough.
  */
 function GuideMenu({ guide }: { guide: Guide }) {
   const t = useTranslations();
@@ -94,10 +95,8 @@ function GuideMenu({ guide }: { guide: Guide }) {
         >
           {t("guides.duplicate")}
         </DropdownMenuItem>
-        {mine && (
-          <DropdownMenuItem
-            onClick={() => downloadGuides(`dcc-guide-${fileSafe(guide.title)}.json`, [guide])}
-          >
+        {guide.source !== "story" && (
+          <DropdownMenuItem onClick={() => void exportGuide(guide)}>
             {t("transfer.export")}
           </DropdownMenuItem>
         )}
@@ -152,11 +151,13 @@ export function GuideViewPage({
     const rest = query.size ? `?${query}` : "";
     location.replace(withBase(guidePath(id)) + rest + location.hash);
   }, [moving, id]);
+  const own = useOwnViews();
+  const activeIds = useActiveIds();
   const [needle, setNeedle] = useQueryText("q");
   const [view, setView] = useQueryChoice<PlanView>("view", PLAN_VIEWS, "steps");
   // Chapter groups the user opened or closed; the rest follow the default.
   const [opened, setOpened] = useState<Record<string, boolean>>({});
-  const guide = id ? findGuide(id, profile.guides) : undefined;
+  const guide = id ? findGuide(id, own) : undefined;
   const groups = useMemo(() => (guide ? [...groupByChapter(guide.steps)] : []), [guide]);
   // Opened by its id the page was rendered as "Guide": the tab and the breadcrumb take its name.
   const named = !pageId && guide ? guide.title : undefined;
@@ -170,11 +171,10 @@ export function GuideViewPage({
 
   // A built-in plan is a catalogue entry: read here, followed and ticked in the copy Start makes.
   const catalogue = isCataloguePlan(guide);
-  const newer = newerPlan(guide);
   const derived = derivedFor(guide);
   const p = stepsProgress(guide, guide.steps, checks);
   const pct = pctOf(p);
-  const active = profile.activeGuides.includes(guide.id);
+  const active = activeIds.includes(guide.id);
   const filters: StepFilters = {
     hideDone: profile.view.hideDone,
     hidePostgame: profile.view.hidePostgame,
@@ -229,7 +229,7 @@ export function GuideViewPage({
   // Build steps with items that aren't ticked yet: "add remaining steps" to the shopping list.
   const remaining = (catalogue ? [] : guide.steps)
     .filter((s) => stepNeedsItems(s))
-    .filter((s) => !checks[stepTickId(guide.id, s.id)])
+    .filter((s) => !checks[stepTickId(guide, s.id)])
     .map((s) => s.id);
   const target = guide.steps.at(-1)?.build?.weaponId;
   const finalWeapon = isBuild
@@ -242,7 +242,7 @@ export function GuideViewPage({
         className="mb-0"
         title={heading ?? guide.title}
         description={guide.description}
-        actions={catalogue ? undefined : <GuideMenu guide={guide} />}
+        actions={<GuideMenu guide={guide} />}
       />
       {intro && <p className="max-w-prose">{intro}</p>}
 
@@ -265,15 +265,6 @@ export function GuideViewPage({
             </a>
           </p>
         </div>
-      )}
-
-      {newer && (
-        <p className="bg-muted/60 rounded-lg border-2 px-3 py-2 text-sm">
-          {t("guides.newer")}{" "}
-          <a href={viewHref(newer.id)} className="font-semibold underline">
-            {t("guides.newerOpen")}
-          </a>
-        </p>
       )}
 
       {/* Stays in view while scrolling through long guides. */}
@@ -330,7 +321,7 @@ export function GuideViewPage({
           <AddToListButton
             size="sm"
             label={t("shopping.addRemaining")}
-            goal={{ kind: "build", guideId: guide.id, stepIds: remaining }}
+            goal={{ kind: "build", planId: guide.id, stepIds: remaining }}
           />
         </div>
       )}

@@ -566,7 +566,7 @@ export function GeneratorSection() {
                   }
                   addShoppingGoal({
                     kind: "build",
-                    guideId: draft.id,
+                    planId: draft.id,
                     stepIds: draft.steps.filter((s) => stepNeedsItems(s)).map((s) => s.id),
                   });
                 }}
