@@ -625,6 +625,7 @@ export const en = {
   "editor.searchCollectable": "Search collectables by name",
   "editor.addSectionFacts": "Add section facts",
   "editor.chooseSection": "Choose a section…",
+  "editor.floorName": "Floor {n}: {title}",
   "editor.moveUp": "Move up",
   "editor.moveDown": "Move down",
   "editor.remove": "Remove",
@@ -1285,14 +1286,17 @@ export const en = {
   "guides.custom": "My guides",
   "guides.reorder": "Reorder",
   "guides.reorderDone": "Done",
-  "guides.customEmpty": "No guides of your own yet. There are three ways to get one:",
+  "guides.customEmpty": "No guides or plans of your own yet. There are four ways to get one:",
   "guides.way.start":
     "Follow a ready-made weapon build: pick a Balanced or Gilda max plan below and start it to get your own copy to tick off.",
   "guides.way.startAction": "See the weapon builds",
   "guides.way.plan":
-    "Have a build worked out for the weapon you want, from where you are now, and save it as a guide.",
+    "Have a build worked out for the weapon you want, from where you are now, and save it as a plan.",
+  "guides.way.combine":
+    "Follow several weapon plans at once: combine them, fitted to the story, and save them as a collection with one switch.",
+  "guides.way.combineAction": "Combine plans",
   "guides.way.write":
-    "Write your own guide: steps with notes and checklists, from scratch or from a copy of another guide.",
+    "Write your own guide of notes placed on the story, or a weapon plan, from scratch or from a copy of another one.",
   "guides.way.writeAction": "Open the guide editor",
   "guides.start": "Start this plan",
   "guides.startHint":

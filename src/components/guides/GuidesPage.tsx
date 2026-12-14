@@ -1,4 +1,5 @@
 import { EDITOR_PATH } from "@/lib/guide/edit/draft";
+import { COMBINE_PATH } from "@/lib/guide/edit/paths";
 import { COMPARE_PATH } from "@/lib/guide/edit/paths";
 import { useChecks } from "@/lib/state/use-app-store";
 import { useActiveIds, useOwnRows } from "@/lib/state/use-own";
@@ -459,6 +460,7 @@ export function GuidesPage() {
                 [
                   ["guides.way.start", "guides.way.startAction", "#guides-builds"],
                   ["guides.way.plan", "guides.openPlanner", withBase("/tools/planner")],
+                  ["guides.way.combine", "guides.way.combineAction", withBase(COMBINE_PATH)],
                   ["guides.way.write", "guides.way.writeAction", withBase(EDITOR_PATH)],
                 ] as const
               ).map(([text, action, href]) => (

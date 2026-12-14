@@ -93,6 +93,8 @@ export interface Section {
   kind: SectionKind;
   position: number;
   dungeonId?: string;
+  /** A dungeon floor's number in its dungeon, in play order (floors added in later chapters go on). */
+  floor?: number;
   /** The seal on the floor ("white-seal", …). */
   restriction?: string;
   hasGeostone: boolean;
@@ -121,7 +123,17 @@ export interface Chapter {
 const POSTGAME_CHAPTER = 8;
 const chapterKey = (n: number) => String(n);
 
+// The floors of each dungeon counted in play order (core.sections is in play order).
+const floorCount = new Map<string, number>();
+const floorOf = (s: (typeof core.sections)[number]): number | undefined => {
+  if (s.type !== "dungeon" || !s.dungeonId) return undefined;
+  const n = (floorCount.get(s.dungeonId) ?? 0) + 1;
+  floorCount.set(s.dungeonId, n);
+  return n;
+};
+
 export const sections: Section[] = core.sections.map((s) => {
+  const floor = floorOf(s);
   const medals: Section["medals"] = {
     ...(s.medalTimeAttackSeconds ? { timeAttackSeconds: s.medalTimeAttackSeconds } : {}),
     ...(s.medalClearGoal ? { clearGoal: s.medalClearGoal } : {}),
@@ -135,6 +147,7 @@ export const sections: Section[] = core.sections.map((s) => {
     kind: s.type,
     position: s.position,
     ...(s.dungeonId ? { dungeonId: s.dungeonId } : {}),
+    ...(floor ? { floor } : {}),
     ...(s.restriction ? { restriction: s.restriction } : {}),
     hasGeostone: !!s.hasGeostone,
     optional: !!s.optional,

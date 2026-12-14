@@ -22,13 +22,14 @@ import { editableCopy, isBlankGuide } from "@/lib/guide/edit/editable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useTranslations } from "@/i18n";
+import { useTranslations, type Translate } from "@/i18n";
 import {
   chapters,
   checklist,
   sectionsOf,
   sections,
   chapterLabel,
+  type Section,
 } from "@/lib/gamedata/checklist/data";
 import { deriveBuild, startToState } from "@/lib/guide/derive";
 import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
@@ -86,7 +87,7 @@ function EntryRow({
     const r = resolveEntry(entry);
     const label =
       r.kind === "item"
-        ? `${r.item.name} · ${t(`cat.${r.item.category}` as const)}`
+        ? [r.item.name, ...(r.item.notes ?? []), t(`cat.${r.item.category}` as const)].join(" · ")
         : r.kind === "section"
           ? `${r.section.title} · ${t("section.moreFacts")}`
           : `${t("editor.missing")}: ${entry.ref}`;
@@ -121,6 +122,10 @@ function EntryRow({
     </div>
   );
 }
+
+/** A section as the editor's lists name it: a dungeon floor with its number. */
+const sectionName = (s: Section, t: Translate) =>
+  s.floor ? t("editor.floorName", { n: s.floor, title: s.title }) : s.title;
 
 function AddEntries({
   chapterId,
@@ -200,8 +205,16 @@ function AddEntries({
               setQ("");
             }}
           >
-            {i.name} · {t(`cat.${i.category}` as const)} ·{" "}
-            {chapters.find((c) => c.id === i.chapterId)?.title}
+            <span className="truncate">
+              {[
+                i.name,
+                ...(i.notes ?? []),
+                t(`cat.${i.category}` as const),
+                chapters.find((c) => c.id === i.chapterId)?.title,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
           </Button>
         ))}
       </div>
@@ -215,7 +228,7 @@ function AddEntries({
         </option>
         {(chapterId ? sectionsOf(chapterId) : sections).map((s) => (
           <option key={s.id} value={s.id}>
-            {s.title}
+            {sectionName(s, t)}
           </option>
         ))}
       </NativeSelect>
@@ -930,7 +943,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
                     <option value="">{t("editor.noSection")}</option>
                     {sections.map((x) => (
                       <option key={x.id} value={x.id}>
-                        {x.title}
+                        {sectionName(x, t)}
                       </option>
                     ))}
                   </NativeSelect>
