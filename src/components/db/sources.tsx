@@ -6,6 +6,9 @@ import { byId, chapterOf, collectables, floorBefore, names } from "@/lib/db/data
 import { chapterHref, dbHref, dbListHref, FLOOR_TYPES, sectionHref } from "@/lib/db/routes";
 import { Detail, Ref, Row } from "./kit";
 import { num } from "@/lib/app/format";
+import { TOWN_MAPS } from "@/lib/db/maps/town-maps";
+import type { TownMap } from "@/lib/db/maps/shapes";
+import { MapPopover } from "./places/MapPopover";
 
 /** A link to a section: its floor page, or its chapter. */
 export function SectionRef({ id }: { id: string }) {
@@ -60,6 +63,28 @@ export function LinkList({ links, max = 4 }: { links: ReactNode[]; max?: number 
       )}
     </span>
   );
+}
+
+type Pickup = (typeof collectables.pickups)[number];
+type MapLink = { townId: string; map: TownMap; spots: [number, number][] };
+
+/**
+ * The places to link for some pickups, each once: a town with a map with all their spots on it, else
+ * the first pickup of each town, section or chapter.
+ */
+function pickupLinks(pickups: Pickup[]) {
+  const out = new Map<string, Pickup | MapLink>();
+  for (const p of pickups) {
+    const key = p.townId ?? p.sectionId ?? `ch${p.chapterNumber}`;
+    const map = p.townId ? TOWN_MAPS[p.townId] : undefined;
+    const spot = map?.pins[p.id];
+    const had = out.get(key);
+    if (p.townId && map && spot) {
+      if (had && "spots" in had) had.spots.push(spot);
+      else out.set(key, { townId: p.townId, map, spots: [spot] });
+    } else if (!had) out.set(key, p);
+  }
+  return [...out.values()];
 }
 
 const currency = (t: ReturnType<typeof useTranslations>, shopId: string, n: number) =>
@@ -136,11 +161,21 @@ export function sourceRows(t: ReturnType<typeof useTranslations>, s: Sources): R
         tag={t("db.src.pickup")}
         title={
           <LinkList
-            links={pickups.map((p) =>
-              p.sectionId ? (
-                <SectionRef id={p.sectionId} />
+            max={8}
+            links={pickupLinks(pickups).map((p) =>
+              "spots" in p ? (
+                <span className="inline-flex items-baseline gap-0.5">
+                  <Ref href={dbHref("town", p.townId)}>{names.towns[p.townId]}</Ref>
+                  <MapPopover
+                    map={p.map}
+                    spots={p.spots}
+                    label={t("town.whereIn", { town: names.towns[p.townId] ?? "" })}
+                  />
+                </span>
               ) : p.townId ? (
                 <Ref href={dbHref("town", p.townId)}>{names.towns[p.townId]}</Ref>
+              ) : p.sectionId ? (
+                <SectionRef id={p.sectionId} />
               ) : (
                 t("reference.chapterShort", { n: p.chapterNumber ?? "?" })
               ),
