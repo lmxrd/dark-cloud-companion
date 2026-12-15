@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { contentFile, mergeContent, readContentFile } from "./file";
+import { mapContent } from "./export";
 import { createProfile } from "../profiles";
 import { isWorkStep, viewToPlan } from "@/lib/content/plan-view";
 import { viewToGuide } from "@/lib/content/guide-view";
@@ -298,6 +299,44 @@ describe("drawn maps", () => {
       ["m1", "My palace"],
       ["m1-copy", "My palace (2)"],
     ]);
+  });
+
+  test("a map is exported with the maps it leads to, and imported they lead to each other", () => {
+    const front = drawn({
+      id: "m1",
+      map: { ...drawn().map, doors: [{ id: "d1", at: [1, 2], to: { map: "m2", door: "d1" } }] },
+    });
+    const inside = drawn({
+      id: "m2",
+      name: "Inside",
+      map: {
+        ...drawn().map,
+        shapes: [{ type: "circle", kind: "thing", cx: 5, cy: 5, r: 2, to: { map: "m1" } }],
+        doors: [{ id: "d1", at: [3, 4], to: { map: "world", atlas: true } }],
+      },
+    });
+    const file = mapContent(
+      {
+        guides: [],
+        plans: [],
+        collections: [],
+        maps: [front, inside, drawn({ id: "m3", name: "Other" })],
+      },
+      "m1",
+    )!;
+    expect(file.maps!.map((m) => m.id)).toEqual(["m1", "m2"]);
+    // Imported where both ids are taken, they get new ids and lead to each other by them.
+    const held = {
+      ...createProfile("P"),
+      maps: [drawn({ id: "m1", name: "Mine" }), drawn({ id: "m2", name: "Mine too" })],
+    };
+    const out = mergeContent(held, file, (id) => `${id}-new`).profile.maps;
+    const m1 = out.find((m) => m.id === "m1-new")!;
+    const m2 = out.find((m) => m.id === "m2-new")!;
+    expect(m1.map.doors![0]!.to).toEqual({ map: "m2-new", door: "d1" });
+    expect(m2.map.shapes[0]!.to).toEqual({ map: "m1-new" });
+    expect(m2.map.doors![0]!.to).toEqual({ map: "world", atlas: true });
+    expect(out.find((m) => m.id === "m1")!.name).toBe("Mine");
   });
 
   test("a map of a town the app doesn't have is refused", () => {

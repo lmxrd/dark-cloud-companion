@@ -2,7 +2,15 @@
 // the id in the address; `?id=<id>`, from the 404 page on hosts without Netlify's rewrites, is put back
 // as the address). Each change is saved to the profile as it is made.
 import { useEffect, useRef } from "react";
-import { ArrowLeftIcon, CopyPlusIcon, DownloadIcon, EllipsisIcon, Trash2Icon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  CopyPlusIcon,
+  DownloadIcon,
+  EllipsisIcon,
+  EyeIcon,
+  PencilIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { useTranslations } from "@/i18n";
 import { stripBase, withBase } from "@/lib/app/base";
 import { $pageName } from "@/lib/app/page-name";
@@ -25,6 +33,7 @@ import {
 import type { EditorPlace, PinChoice, ShapeChoice } from "@/components/maps/MapEditor";
 import type { MapTarget } from "@/components/maps/editor-model";
 import { TownMapEditor } from "@/components/db/places/TownMapEditor";
+import { TownMapView } from "@/components/db/places/TownMapView";
 import { exportMap } from "./maps";
 
 export function MapEditPage({
@@ -36,20 +45,22 @@ export function MapEditPage({
   places: EditorPlace[];
   choices: Record<string, PinChoice[]>;
   shapeChoices: Record<string, ShapeChoice[]>;
-  /** The app's own maps, which a door or a shape may lead to. */
-  atlas: { id: string; name: string; doors: { id: string; name?: string }[] }[];
+  /** The app's own maps, which a door or a shape may lead to, with their pages. */
+  atlas: { id: string; name: string; href: string; doors: { id: string; name?: string }[] }[];
 }) {
   const t = useTranslations();
   const ready = useReady();
   const profile = useProfile();
   const id = useRef(mapAt(stripBase(location.pathname)) ?? queryParam("id") ?? "").current;
   const drawn = profile.maps.find((m) => m.id === id);
+  // `?view` shows the map as it is followed, its doors and shapes leading to other maps.
+  const viewing = useRef(new URLSearchParams(location.search).has("view")).current;
   // Opened by `?id=`, the address becomes the map's own; the tab takes the map's name.
   useEffect(() => {
     if (!drawn) return;
     const address = withBase(mapHref(drawn.id));
     if (location.pathname.replace(/\/$/, "") !== address.replace(/\/$/, ""))
-      history.replaceState(history.state, "", address + location.hash);
+      history.replaceState(history.state, "", address + (viewing ? "?view" : "") + location.hash);
   }, [drawn?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!drawn) return;
@@ -126,6 +137,16 @@ export function MapEditPage({
         <span className="text-muted-foreground text-sm">
           {place?.name ?? drawn.place} · {t(`mapEditor.mapKind.${drawn.kind}`)}
         </span>
+        <Button
+          size="sm"
+          variant="outline"
+          className="ml-auto"
+          render={<a href={withBase(mapHref(drawn.id)) + (viewing ? "" : "?view")} />}
+          nativeButton={false}
+        >
+          {viewing ? <PencilIcon /> : <EyeIcon />}
+          {viewing ? t("maps.edit") : t("maps.view")}
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -133,7 +154,6 @@ export function MapEditPage({
                 size="icon-sm"
                 variant="ghost"
                 aria-label={t("maps.menu", { name: drawn.name })}
-                className="ml-auto"
               >
                 <EllipsisIcon />
               </Button>
@@ -175,19 +195,41 @@ export function MapEditPage({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <TownMapEditor
-        key={drawn.id}
-        drawn={drawn}
-        place={place}
-        choices={choices[drawn.place] ?? []}
-        shapeChoices={shapeChoices[drawn.place] ?? []}
-        targets={targets}
-        onChange={(map) => {
-          pending.current = map;
-          clearTimeout(timer.current);
-          timer.current = setTimeout(flush, 400);
-        }}
-      />
+      {viewing ? (
+        <TownMapView
+          map={drawn.map}
+          label={drawn.name}
+          className="max-h-[80vh]"
+          // Its pickups numbered as the town's are.
+          pins={drawn.map.pins.flatMap((p) => {
+            const c = (choices[drawn.place] ?? []).find((x) => x.kind === p.kind && x.id === p.id);
+            return p.kind === "pickup" && c?.n !== undefined
+              ? [{ n: c.n, x: p.at[0], y: p.at[1], level: p.level, name: c.name }]
+              : [];
+          })}
+          mapLinks={{
+            ...Object.fromEntries(
+              profile.maps.map((m) => [m.id, `${withBase(mapHref(m.id))}?view`]),
+            ),
+            ...Object.fromEntries(atlas.map((m) => [`atlas:${m.id}`, withBase(m.href)])),
+          }}
+          absolute
+        />
+      ) : (
+        <TownMapEditor
+          key={drawn.id}
+          drawn={drawn}
+          place={place}
+          choices={choices[drawn.place] ?? []}
+          shapeChoices={shapeChoices[drawn.place] ?? []}
+          targets={targets}
+          onChange={(map) => {
+            pending.current = map;
+            clearTimeout(timer.current);
+            timer.current = setTimeout(flush, 400);
+          }}
+        />
+      )}
     </div>
   );
 }

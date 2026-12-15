@@ -2,6 +2,7 @@
 // imports and exports besides the profile file, which holds the same lists in each profile. A file
 // of version 3 (guides of the old kind) is migrated when read.
 import { freeTitle } from "@/lib/guide/edit/ops";
+import { withMapIds } from "@/lib/maps/shapes";
 import {
   ContentFile,
   contentFile,
@@ -115,8 +116,12 @@ export function mergeContent(
   const planIds = new Map<string, string>();
   const guides = merge(p.guides, file.guides ?? [], guideIds, "title");
   const plans = merge(p.plans, file.plans ?? [], planIds, "title");
-  // Maps are not followed: they are only listed under Maps.
-  const maps = merge(p.maps, file.maps ?? [], new Map(), "name");
+  // Maps are not followed: they are only listed under Maps. Those added lead to each other by their
+  // ids as added.
+  const mapIds = new Map<string, string>();
+  const maps = merge(p.maps, file.maps ?? [], mapIds, "name").map((m) =>
+    added.has(m.id) && mapIds.size ? { ...m, map: withMapIds(m.map, mapIds) } : m,
+  );
   const collections = [...p.collections];
   const addedCollections: string[] = [];
   for (const c of file.collections ?? []) {

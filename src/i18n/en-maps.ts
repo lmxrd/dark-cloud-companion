@@ -8,6 +8,8 @@ export const enMaps = {
   "maps.import": "Import",
   "maps.none": "No maps yet. Make one with New map, or import a map's file.",
   "maps.yours": "Your maps",
+  "maps.view": "View",
+  "maps.edit": "Edit",
   "maps.apps": "The app's maps",
   "maps.menu": "{name}: more",
   "maps.export": "Export",

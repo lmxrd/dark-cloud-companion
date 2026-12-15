@@ -379,6 +379,26 @@ export function leadsTo<S extends MapShape>(to: MapRef, shape: S): S {
   return { ...shape, to };
 }
 
+/** The maps of its own set a map's doors and shapes lead to (not the app's, `atlas`). */
+export const mapsLedTo = (m: Pick<MapDrawing, "shapes" | "doors">): string[] => [
+  ...new Set(
+    [...m.shapes, ...(m.doors ?? [])].flatMap((x) => (x.to && !x.to.atlas ? [x.to.map] : [])),
+  ),
+];
+
+/** The map with its doors and shapes leading to maps of its own set that got new ids (old → new). */
+export function withMapIds<M extends MapDrawing>(m: M, ids: Map<string, string>): M {
+  const moved = <X extends { to?: MapRef }>(x: X): X =>
+    x.to && !x.to.atlas && ids.has(x.to.map)
+      ? { ...x, to: { ...x.to, map: ids.get(x.to.map)! } }
+      : x;
+  return {
+    ...m,
+    shapes: m.shapes.map(moved),
+    ...(m.doors ? { doors: m.doors.map(moved) } : {}),
+  };
+}
+
 /** Shapes on a level (a map file lists each level's shapes in a group of their own). */
 export function onLevel<S extends MapShape>(level: string, shapes: S[]): S[] {
   return shapes.map((s) => ({ ...s, level }));

@@ -5,6 +5,7 @@ import { viewToGuide } from "@/lib/content/guide-view";
 import { isWorkStep, viewToPlan } from "@/lib/content/plan-view";
 import type { Guide as View } from "@/lib/guide/types";
 import type { Profile } from "../profiles";
+import { mapsLedTo } from "@/lib/maps/shapes";
 
 type Own = Pick<Profile, "guides" | "plans" | "collections"> & Partial<Pick<Profile, "maps">>;
 
@@ -12,10 +13,18 @@ type Own = Pick<Profile, "guides" | "plans" | "collections"> & Partial<Pick<Prof
 export const allContent = (p: Own): ContentFile =>
   contentFile({ guides: p.guides, plans: p.plans, collections: p.collections, maps: p.maps });
 
-/** One of the profile's maps. */
+/** One of the profile's maps, with the maps of the profile's it leads to, and those they lead to. */
 export function mapContent(p: Own, mapId: string): ContentFile | undefined {
-  const m = p.maps?.find((x) => x.id === mapId);
-  return m ? contentFile({ maps: [m] }) : undefined;
+  const all = p.maps ?? [];
+  const m = all.find((x) => x.id === mapId);
+  if (!m) return undefined;
+  const maps = [m];
+  for (let i = 0; i < maps.length; i++)
+    for (const id of mapsLedTo(maps[i]!.map)) {
+      const next = all.find((x) => x.id === id);
+      if (next && !maps.includes(next)) maps.push(next);
+    }
+  return contentFile({ maps });
 }
 
 /** A collection with the guides and plans it holds. */

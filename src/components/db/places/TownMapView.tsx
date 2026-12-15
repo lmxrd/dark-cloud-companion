@@ -80,6 +80,7 @@ export function TownMapView({
   selector = true,
   shapeLinks = {},
   mapLinks,
+  absolute = false,
 }: {
   map: Omit<TownMap, "pins">;
   pins: MapPin[];
@@ -100,6 +101,8 @@ export function TownMapView({
    * where the map is a player's); one that isn't there leads nowhere.
    */
   mapLinks?: Record<string, string>;
+  /** The map links are whole addresses, with the deployment's base (else paths from the game's home). */
+  absolute?: boolean;
 }) {
   const t = useTranslations();
   const mapHref = (r: MapRef) => {
@@ -144,7 +147,7 @@ export function TownMapView({
         return link ? (
           <a
             key={index}
-            href={withBase(link.href)}
+            href={to && absolute ? link.href : withBase(link.href)}
             aria-label={link.name}
             className={cn(
               "hover:opacity-80 focus-visible:opacity-80",
@@ -166,7 +169,8 @@ export function TownMapView({
           const href = d.to && mapHref(d.to);
           const mark = (
             <g transform={`translate(${d.at[0]} ${d.at[1]}) scale(${u})`}>
-              <circle r={22} className="fill-primary/30 hidden [:target>&]:block" />
+              {/* The door arrived at, by the address's #door-<id>. */}
+              <circle r={22} className="fill-primary/30 hidden [:target_&]:block" />
               <DoorMark leads={!!href} />
             </g>
           );
@@ -175,7 +179,7 @@ export function TownMapView({
             <a
               key={d.id}
               id={`door-${d.id}`}
-              href={withBase(href)}
+              href={absolute ? href : withBase(href)}
               aria-label={d.name ?? d.id}
               className={cn("hover:opacity-80 focus-visible:opacity-80", faded)}
             >
