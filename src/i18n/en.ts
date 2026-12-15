@@ -1,7 +1,9 @@
 import { enDb } from "./en-db";
+import { enMaps } from "./en-maps";
 
 export const en = {
   ...enDb,
+  ...enMaps,
   "app.name": "Georama Workshop",
   "app.short": "Georama Workshop",
   "app.tagline": "Dark Chronicle",
