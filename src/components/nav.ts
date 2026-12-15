@@ -155,13 +155,14 @@ export function crumbsFor(
           { label: t(`nav.${sub as (typeof TOOL_PAGES)[number]}` as const) },
         ]
       : [{ label, href: "/tools" }];
-  // A guide's page: /guides/view?id= for any guide, /guides/<id> for a built-in plan.
+  // A guide's or plan's page (/guides/g/<id>, /guides/p/<id>), its editor (/edit after either, or
+  // /guides/edit), and the pages for making one.
   if (head === "guides" && sub)
     return [
       { label, href: "/guides" },
       {
         label:
-          sub === "edit"
+          sub === "edit" || rest.at(-1) === "edit"
             ? t("nav.editor")
             : (GUIDE_PAGES as readonly string[]).includes(sub)
               ? t(`nav.${sub as (typeof GUIDE_PAGES)[number]}` as const)

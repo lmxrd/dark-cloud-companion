@@ -112,8 +112,17 @@ export const typeTabs = (page: Page) => page.getByRole("tablist", { name: "Weapo
  * the next navigation doesn't race it.
  */
 export async function startPlan(page: Page, id: string) {
-  await go(page, `/guides/${id}`);
+  await go(page, `/guides/p/${id}`);
   await page.getByRole("button", { name: "Start this plan" }).click();
-  await page.waitForURL(/\/guides\/view\/?\?id=/);
+  // The copy's page, /guides/p/<copy id>: shown by /guides/view, which the 404 page sends the browser
+  // to here (Netlify serves it at the address), and which puts the address back.
+  await page.waitForFunction(
+    (id) =>
+      /\/guides\/p\/[^/]+\/?$/.test(location.pathname) &&
+      !location.pathname.includes(id) &&
+      !document.title.startsWith("Page not found") &&
+      !!document.querySelector("main h1"),
+    id,
+  );
   await hydrated(page);
 }

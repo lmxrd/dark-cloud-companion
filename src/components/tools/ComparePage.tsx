@@ -223,7 +223,7 @@ function CompareSection() {
                           {kindName(g)}
                           {i === 0 && ` · ${t("compare.reference")}`}
                         </span>
-                        <a href={withBase(guidePath(g.id))} className="font-semibold underline">
+                        <a href={withBase(guidePath(g))} className="font-semibold underline">
                           {g.title}
                         </a>
                         {i > 0 && (

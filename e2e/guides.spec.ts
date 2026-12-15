@@ -193,10 +193,17 @@ test.describe("guides, planner and editor", () => {
     const id = (await activeProfile(page)).guides.find(
       (g: { title: string }) => g.title === "My notes",
     ).id;
+    // Its address is /guides/g/<id>; saving it there put the editor's address on it.
+    await expect(page).toHaveURL(new RegExp(`/guides/g/${id}/edit$`));
+    await page.goto(`${basePath}/guides/g/${id}`);
+    await expect(page).toHaveURL(new RegExp(`/guides/g/${id}/?$`));
+    await expect(page.getByRole("heading", { name: "My notes", level: 1 })).toBeVisible();
+    // The old address leads there too.
     await go(page, `/guides/view?id=${id}`);
+    await expect(page).toHaveURL(new RegExp(`/guides/g/${id}/?$`));
     await page.getByRole("button", { name: "More actions" }).first().click();
     await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/guides/edit/?\\?id=${id}$`));
+    await expect(page).toHaveURL(new RegExp(`/guides/g/${id}/edit/?$`));
     await expect(page.getByLabel("Guide title")).toHaveValue("My notes");
     await expect(page.getByRole("region", { name: "What you are writing" })).toHaveCount(0);
   });
@@ -335,7 +342,7 @@ test.describe("guides, planner and editor", () => {
     page,
   }) => {
     await page.goto(`${basePath}/guides/view?id=${islandKing.id}&view=map`);
-    await expect(page).toHaveURL(new RegExp(`${basePath}/guides/${islandKing.id}\\?view=map$`));
+    await expect(page).toHaveURL(new RegExp(`${basePath}/guides/p/${islandKing.id}/?\\?view=map$`));
     await expect(
       page.getByRole("heading", { name: "Island King build guide (Balanced)", level: 1 }),
     ).toBeVisible();
@@ -362,7 +369,11 @@ test.describe("guides, planner and editor", () => {
     // The copy: a plan of the player's own, with its own id and no link to the built-in one.
     await expect(page.getByText(/^0 \/ \d+ stages$/)).toBeVisible();
     await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
-    const copyId = new URL(page.url()).searchParams.get("id")!;
+    // At its own address, /guides/p/<copy id>.
+    await expect(page).toHaveURL(/\/guides\/p\/[^/?]+\/?$/);
+    const copyId = decodeURIComponent(
+      new URL(page.url()).pathname.split("/").filter(Boolean).at(-1)!,
+    );
     expect(copyId).not.toBe(islandKing.id);
     let p = await activeProfile(page);
     expect(p.guides).toEqual([]);
@@ -375,7 +386,7 @@ test.describe("guides, planner and editor", () => {
     expect(Object.keys(p.checks)).toEqual([`p:${copyId}:${islandKing.steps[0].id}`]);
 
     // Starting the plan again makes a second, numbered copy.
-    await go(page, `/guides/${islandKing.id}`);
+    await go(page, `/guides/p/${islandKing.id}`);
     await page.getByRole("button", { name: "Start this plan" }).click();
     await expect(
       page.getByRole("heading", { name: `${islandKing.title} (2)`, level: 1 }),
@@ -388,13 +399,15 @@ test.describe("guides, planner and editor", () => {
   }) => {
     const plan = builtinPlan("flamingo/balanced");
     const step = plan.steps[0];
-    await go(page, `/guides/${plan.id}`);
+    await go(page, `/guides/p/${plan.id}`);
     // Not on a plan that is only read.
     await expect(page.getByRole("checkbox", { name: /^Done: / })).toHaveCount(0);
     await page.getByRole("button", { name: "Start this plan" }).click();
     // Start makes the copy, then goes to its page: wait for that before reading the copy's id.
-    await expect(page).toHaveURL(/[?&]id=/);
-    const copyId = new URL(page.url()).searchParams.get("id")!;
+    await expect(page).toHaveURL(new RegExp(`/guides/p/(?!${plan.id})[^/?]+/?$`));
+    const copyId = decodeURIComponent(
+      new URL(page.url()).pathname.split("/").filter(Boolean).at(-1)!,
+    );
     // (The plan has more than one step on its first weapon: this one is the first.)
     const stepTick = page.getByRole("checkbox", { name: step.title, exact: true }).first();
     await expect(stepTick).not.toBeChecked();
@@ -659,7 +672,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   }) => {
     const flamingo = builtinPlan("flamingo/balanced");
     for (const plan of [islandKing, flamingo]) {
-      await go(page, `/guides/${plan.id}`);
+      await go(page, `/guides/p/${plan.id}`);
       await page.getByRole("button", { name: "Start this plan" }).click();
       await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
     }

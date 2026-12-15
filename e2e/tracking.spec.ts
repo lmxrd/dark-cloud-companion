@@ -28,7 +28,7 @@ test.describe("tracking and progress", () => {
   }) => {
     const plan = builtinPlan("island-king/balanced");
     const first = plan.steps[0];
-    await go(page, `/guides/${plan.id}`);
+    await go(page, `/guides/p/${plan.id}`);
     await page.getByRole("button", { name: "Start this plan" }).click();
     await page.getByRole("checkbox", { name: first.title, exact: true }).click();
     await go(page, `/chapters/${first.chapterId}`);

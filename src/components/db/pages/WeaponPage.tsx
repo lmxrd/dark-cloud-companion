@@ -165,7 +165,7 @@ export function WeaponPage({
       <DetailSection
         title={t("db.inGuides")}
         rows={guides.map((g) => (
-          <Row key={g.id} title={<Ref href={guidePath(g.id)}>{g.title}</Ref>} />
+          <Row key={g.id} title={<Ref href={guidePath(g)}>{g.title}</Ref>} />
         ))}
       />
 

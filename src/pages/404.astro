@@ -3,18 +3,26 @@ import Layout from "@/layouts/Layout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { useTranslations } from "@/i18n";
 import { withBase, withRoot } from "@/lib/app/base";
-import { MOVED, movedTo } from "@/lib/app/moved-paths";
+import { MOVED, movedTo, SHELLS, shellFor } from "@/lib/app/moved-paths";
 import { GAME_PATH } from "@/lib/app/site";
 
-// A page that moved (MOVED) is sent on to its new address, query and hash kept: Netlify redirects
-// these itself, any other host shows this page.
+// A page that moved (MOVED) is sent on to its new address, query and hash kept, and a guide or plan
+// of the player's own to the page that shows it (SHELLS), with its id: Netlify does both itself, any
+// other host shows this page.
 const game = withRoot(GAME_PATH);
 const sendOn = `{
   const p = location.pathname;
-  const to = p === ${JSON.stringify(game)} || p.startsWith(${JSON.stringify(game + "/")})
-    ? (${movedTo})(p.slice(${game.length}) || "/", ${JSON.stringify(MOVED)})
-    : null;
-  if (to) location.replace(${JSON.stringify(game)} + to + "/" + location.search + location.hash);
+  const inGame = p === ${JSON.stringify(game)} || p.startsWith(${JSON.stringify(game + "/")});
+  const path = p.slice(${game.length}) || "/";
+  const to = inGame ? (${movedTo})(path, ${JSON.stringify(MOVED)}) : null;
+  const shell = inGame && !to ? (${shellFor})(path, ${JSON.stringify(SHELLS)}) : null;
+  const game = ${JSON.stringify(game)};
+  if (to) location.replace(game + to + "/" + location.search + location.hash);
+  else if (shell) {
+    const query = new URLSearchParams(location.search);
+    query.set("id", shell.id);
+    location.replace(game + shell.to + "/?" + query + location.hash);
+  }
 }`;
 
 const t = useTranslations();

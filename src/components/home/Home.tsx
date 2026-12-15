@@ -314,7 +314,7 @@ function HomeInner() {
                       />
                     </a>
                     <a
-                      href={withBase(guidePath(g.id))}
+                      href={withBase(guidePath(g))}
                       aria-label={t("next.openGuide", { title: g.title })}
                       title={t("next.openGuide", { title: g.title })}
                       className="text-muted-foreground hover:bg-muted/40 hover:text-foreground grid w-9 shrink-0 place-items-center border-l"

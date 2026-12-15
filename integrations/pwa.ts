@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SHELLS, shellFor } from "../src/lib/app/moved-paths.ts";
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -35,9 +36,7 @@ const NOT_CACHED = ["sw.js", "og.png", "robots.txt"];
 /** Pages of single database things and of built-in plans, of any game (`dc2/compendium/<kind>/<id>`, `dc2/guides/<id>`). */
 const isLazyPage = (file: string) =>
   /^[^/]+\/compendium\/[^/]+\/.+\/index\.html$/.test(file) ||
-  /^[^/]+\/guides\/(?!(?:view|generate|create-plan|create-guide|edit|combine)\/)[^/]+\/index\.html$/.test(
-    file,
-  );
+  /^[^/]+\/guides\/p\/[^/]+\/index\.html$/.test(file);
 
 /**
  * @param options.home The path of the page shown when a page is opened offline that is not saved ("/dc2").
@@ -69,7 +68,10 @@ export default function pwa({ home }: { home: string }): AstroIntegration {
           .replace("__URLS__", JSON.stringify(all.filter((f) => !isLazyPage(f)).map(url)))
           .replace("__PAGES__", JSON.stringify(pages.map(url)))
           .replace("__PAGES_BYTES__", String(pagesBytes))
-          .replace("__HOME__", `${base}${home}/`);
+          .replace("__HOME__", `${base}${home}/`)
+          // As functions: a string's `$` patterns would be read as replacement patterns.
+          .replace("__SHELLS__", () => JSON.stringify(SHELLS))
+          .replace("__SHELL_FOR__", () => shellFor.toString());
         writeFileSync(join(root, "sw.js"), sw);
       },
     },

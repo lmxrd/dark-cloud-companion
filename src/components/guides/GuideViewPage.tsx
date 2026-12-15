@@ -4,7 +4,7 @@ import { stepNeedsItems } from "@/lib/guide/build-items";
 import { PageHeader } from "@/components/PageHeader";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
-import { guidePath, hasGuidePage, withBase } from "@/lib/app/base";
+import { guideAt, guidePath, hasGuidePage, stripBase, withBase } from "@/lib/app/base";
 import { Gate } from "@/components/Gate";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { queryParam, useQueryChoice, useQueryText } from "@/lib/app/url";
@@ -62,7 +62,15 @@ const useHydrated = () =>
 const pctOf = (p: { done: number; total: number }) =>
   p.total ? Math.round((p.done / p.total) * 100) : 0;
 const stepAnchor = (id: string) => `step-${id}`;
-const viewHref = (id: string) => withBase(guidePath(id));
+/** A plan started from a built-in one: a plan of the player's own. */
+const viewHref = (id: string) => withBase(guidePath({ id, source: "plan" }));
+const noSlash = (path: string) => path.replace(/\/+$/, "");
+/** The page's query without the old `?id=`, to keep when the address changes. */
+const restOfQuery = () => {
+  const query = new URLSearchParams(location.search);
+  query.delete("id");
+  return query.size ? `?${query}` : "";
+};
 
 /**
  * The guide's actions: edit / duplicate / export / delete for own guides and plans, duplicate and
@@ -81,7 +89,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         {mine && (
-          <DropdownMenuItem render={<a href={withBase(editHref(guide.id))} />}>
+          <DropdownMenuItem render={<a href={withBase(editHref(guide))} />}>
             {t("guides.edit")}
           </DropdownMenuItem>
         )}
@@ -89,7 +97,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
           onClick={() => {
             const copy = duplicateGuide(guide);
             saveGuide(copy);
-            location.href = withBase(editHref(copy.id));
+            location.href = withBase(editHref(copy));
           }}
         >
           {t("guides.duplicate")}
@@ -121,8 +129,10 @@ function GuideMenu({ guide }: { guide: Guide }) {
 
 /**
  * One guide, all its steps: a build-up timeline for weapon builds, chapter groups otherwise. A built-in
- * plan's own page (`/guides/<id>`) gives its `id` and renders on the server too; the page for any other
- * guide (`/guides/view?id=`) is client-only and sends a built-in plan on to its own page.
+ * plan's own page (`/guides/p/<id>`) gives its `id` and renders on the server too. The player's own
+ * are shown by the browser (`/guides/view`, served at `/guides/p/<id>` and `/guides/g/<id>`, `SHELLS`),
+ * which reads the id from the address; it sends a built-in plan on to its own page while online, and
+ * the old `/guides/view?id=<id>` on to the guide's address.
  */
 export function GuideViewPage({
   id: pageId,
@@ -139,17 +149,20 @@ export function GuideViewPage({
   const profile = useProfile();
   const checks = useChecks();
   const hydrated = useHydrated();
-  // Client-only on /guides/view: the URL is there from the first render.
-  const [id] = useState(() => pageId ?? queryParam("id") ?? "");
+  // Client-only when shown by the browser: the URL is there from the first render.
+  const [id] = useState(
+    () => pageId ?? guideAt(stripBase(location.pathname))?.id ?? queryParam("id") ?? "",
+  );
   // Offline, the plan's own page may not be saved: this page (always saved) shows it instead.
-  const moving = !pageId && hasGuidePage(id) && navigator.onLine;
+  const builtinPage = hasGuidePage(id) ? withBase(guidePath({ id })) : undefined;
+  const moving =
+    !pageId &&
+    !!builtinPage &&
+    navigator.onLine &&
+    noSlash(location.pathname) !== noSlash(builtinPage);
   useEffect(() => {
-    if (!moving) return;
-    const query = new URLSearchParams(location.search);
-    query.delete("id");
-    const rest = query.size ? `?${query}` : "";
-    location.replace(withBase(guidePath(id)) + rest + location.hash);
-  }, [moving, id]);
+    if (moving) location.replace(builtinPage + restOfQuery() + location.hash);
+  }, [moving, builtinPage]);
   const own = useOwnViews();
   const activeIds = useActiveIds();
   const [needle, setNeedle] = useQueryText("q");
@@ -157,6 +170,15 @@ export function GuideViewPage({
   // Chapter groups the user opened or closed; the rest follow the default.
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const guide = id ? findGuide(id, own) : undefined;
+  // Opened by an old address (`?id=`) or as the wrong kind, the address becomes the guide's own.
+  const address = !pageId && !moving && guide ? withBase(guidePath(guide)) : undefined;
+  useEffect(() => {
+    if (!address || noSlash(location.pathname) === noSlash(address)) return;
+    if (guide?.source === "story") location.replace(`${address}/`);
+    else history.replaceState(history.state, "", address + restOfQuery() + location.hash);
+    // Only the address matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address]);
   const groups = useMemo(() => (guide ? [...groupByChapter(guide.steps)] : []), [guide]);
   // Opened by its id the page was rendered as "Guide": the tab and the breadcrumb take its name.
   const named = !pageId && guide ? guide.title : undefined;

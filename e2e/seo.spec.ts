@@ -35,7 +35,7 @@ test("a page names itself, the game and the app, at the site's own address", asy
     [`${basePath}/chapters/3/`, "Chapter 3 walkthrough: The Sage of the Stars"],
     [`${basePath}/guides/generate/`, "Weapon build-up planner"],
     [
-      `${basePath}/guides/${builtinPlan("island-king/balanced").id}/`,
+      `${basePath}/guides/p/${builtinPlan("island-king/balanced").id}/`,
       "Island King build guide (Balanced)",
     ],
   ];

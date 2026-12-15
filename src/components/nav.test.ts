@@ -79,6 +79,14 @@ describe("crumbsFor", () => {
       { label: "Guides", href: "/guides" },
       { label: "Edit" },
     ]);
+    expect(crumbsFor(t, "/guides/p/plan-1/edit/")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "Edit" },
+    ]);
+    expect(crumbsFor(t, "/guides/g/notes", "My notes")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "My notes" },
+    ]);
   });
 });
 

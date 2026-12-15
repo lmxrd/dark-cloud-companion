@@ -34,7 +34,7 @@ export const NOINDEX = [
   `${GAME_PATH}/tools/planner/combine`,
   `${GAME_PATH}/guides/combine`,
   // Retired built-in plans' pages, which send the browser on to the plan that took their place.
-  ...Object.keys(RETIRED_PLANS).map((id) => `${GAME_PATH}/guides/${id}`),
+  ...Object.keys(RETIRED_PLANS).map((id) => `${GAME_PATH}/guides/p/${id}`),
   "/moving",
   "/404",
 ];

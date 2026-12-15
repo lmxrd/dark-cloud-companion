@@ -16,7 +16,7 @@ export default {
       url: [
         "/dc2/",
         "/dc2/chapters/3/",
-        `/dc2/guides/${plan}/`,
+        `/dc2/guides/p/${plan}/`,
         "/dc2/compendium/weapons/chronicle-2/",
         "/dc2/compendium/weapons/build-up-chart/",
         "/dc2/compendium/items/holy-water/",

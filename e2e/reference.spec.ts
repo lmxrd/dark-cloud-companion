@@ -263,7 +263,7 @@ test("the browser tab's title follows tabs that change the page without loading 
 });
 
 test("a weapon guide has a map and a detailed map", async ({ page }) => {
-  await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
+  await go(page, `/guides/p/${builtinPlan("island-king/balanced").id}`);
   const start = startWeapon("island-king/balanced");
   const views = page.getByRole("radiogroup", { name: "View" });
   await views.getByRole("radio", { name: "Map", exact: true }).click();

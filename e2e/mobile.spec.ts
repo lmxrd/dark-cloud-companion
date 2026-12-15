@@ -25,7 +25,7 @@ const pages = [
   "/compendium/trophies",
   "/compendium/weapons?view=table",
   "/compendium/weapons/build-up-chart?type=sword",
-  `/guides/${builtinPlan("island-king/balanced").id}?view=detailed`,
+  `/guides/p/${builtinPlan("island-king/balanced").id}?view=detailed`,
   "/compendium/items/treasure-chest-key",
   "/compendium/bestiary/arthur",
   "/compendium/floors/frightening-forest",

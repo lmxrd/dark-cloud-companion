@@ -17,7 +17,7 @@ test.describe("sidebar shell", () => {
     await page.setViewportSize({ width: 900, height: 800 });
     const overflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    for (const path of ["/", `/guides/${builtinPlan("island-king/balanced").id}`]) {
+    for (const path of ["/", `/guides/p/${builtinPlan("island-king/balanced").id}`]) {
       await go(page, path);
       expect(await overflow(), path).toBeLessThanOrEqual(0);
       await page.locator("header").getByRole("button", { name: "Toggle Sidebar" }).click();
@@ -101,7 +101,7 @@ test.describe("sidebar shell", () => {
 
   test("a built-in plan's page is in Guides", async ({ page }) => {
     const sidebar = page.locator('[data-slot="sidebar"]');
-    await go(page, `/guides/${builtinPlan("grade-zero/balanced").id}`);
+    await go(page, `/guides/p/${builtinPlan("grade-zero/balanced").id}`);
     await expect(sidebar.getByRole("link", { name: "Guides" })).toHaveAttribute("data-active", "");
     await expect(sidebar.locator('[data-slot="sidebar-menu-sub-button"][data-active]')).toHaveCount(
       0,

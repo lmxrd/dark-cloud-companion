@@ -66,7 +66,7 @@ import {
   toggleGuide,
 } from "@/lib/state/store";
 
-const viewHref = (g: Guide) => withBase(guidePath(g.id));
+const viewHref = (g: Guide) => withBase(guidePath(g));
 /** A weapon's plans in the table: those with a variant (a column). */
 const tablePlans = (plans: Guide[]) => plans.filter((g) => planVariant(g.id));
 /** A weapon's built-in plans on the compare page: the baseline (JungleJim's recipe) first. */
