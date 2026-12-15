@@ -1,0 +1,469 @@
+// The comparison editor's canvas on Konva (react-konva): the map as React components, a group per
+// floor; shapes as paths resized by Konva's Transformer and our handles as circles we drag; stamps
+// turned and sized by a Transformer; labels moved on the canvas (their text is edited in the panel).
+// Dev server only.
+import { useEffect, useRef, useState } from "react";
+import {
+  Circle,
+  Group,
+  Image as KImage,
+  Layer,
+  Path,
+  Rect,
+  Stage,
+  Text,
+  Transformer,
+} from "react-konva";
+import type Konva from "konva";
+import type { MapShape, Point } from "@/lib/maps/shapes";
+import { shapePath } from "@/lib/maps/shapes";
+import { STAMPS, type MapStamp } from "@/lib/maps/stamps";
+import { dragHandle, moveShape, shapeBounds, shapeFromDrag, shapeHandles } from "@/lib/maps/edit";
+import { mapUnit } from "@/components/maps/MapLayers";
+import { gridPath, lookOf, scaleShape, snapped, type CanvasProps, type ListName } from "./canvas";
+
+const r1 = (n: number) => Math.round(n * 10) / 10;
+type View = { k: number; x: number; y: number };
+
+export function KonvaCanvas(props: CanvasProps) {
+  const { map, view, front, tool, selected, colors, reference, grid } = props;
+  const host = useRef<HTMLDivElement>(null);
+  const stage = useRef<Konva.Stage>(null);
+  const [size, setSize] = useState({ w: 800, h: 600 });
+  const [vp, setVp] = useState<View>({ k: 1, x: 0, y: 0 });
+  const [drawing, setDrawing] = useState<{ from: Point; to: Point } | null>(null);
+  const [space, setSpace] = useState(false);
+  const [refImage, setRefImage] = useState<HTMLImageElement | null>(null);
+  const shapeTr = useRef<Konva.Transformer>(null);
+  const stampTr = useRef<Konva.Transformer>(null);
+  const refTr = useRef<Konva.Transformer>(null);
+  const nodes = useRef(new Map<string, Konva.Node>());
+  const refNode = useRef<Konva.Image>(null);
+  const unit = mapUnit(map.width);
+  const isSel = (list: ListName, i: number) => selected?.list === list && selected.i === i;
+  const panning = tool === "hand" || space;
+
+  const setView = (v: View) => {
+    setVp(v);
+    props.onViewport(v);
+  };
+  const fitMap = (w = size.w, h = size.h) => {
+    const k = Math.min((w - 40) / map.width, (h - 40) / map.height);
+    setView({ k, x: (w - map.width * k) / 2, y: (h - map.height * k) / 2 });
+  };
+
+  useEffect(() => {
+    const el = host.current!;
+    const resize = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    resize();
+    const o = new ResizeObserver(resize);
+    o.observe(el);
+    fitMap(el.clientWidth, el.clientHeight);
+    const keys = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest("input, textarea, select")) return;
+      if (e.code === "Space") setSpace(e.type === "keydown");
+    };
+    window.addEventListener("keydown", keys);
+    window.addEventListener("keyup", keys);
+    return () => {
+      o.disconnect();
+      window.removeEventListener("keydown", keys);
+      window.removeEventListener("keyup", keys);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (props.fit) fitMap();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.fit]);
+  useEffect(() => {
+    const f = props.focus;
+    if (f) setView({ k: vp.k, x: size.w / 2 - f.at[0] * vp.k, y: size.h / 2 - f.at[1] * vp.k });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.focus]);
+  useEffect(() => {
+    if (!reference) return setRefImage(null);
+    const img = new window.Image();
+    img.onload = () => setRefImage(img);
+    img.src = reference.src;
+  }, [reference?.src]);
+  // The transformers hold what is picked.
+  useEffect(() => {
+    const n = selected ? nodes.current.get(`${selected.list}:${selected.i}`) : undefined;
+    shapeTr.current?.nodes(n && selected?.list === "shapes" ? [n] : []);
+    stampTr.current?.nodes(n && selected?.list === "stamps" ? [n] : []);
+    refTr.current?.nodes(
+      reference && !reference.locked && refNode.current ? [refNode.current] : [],
+    );
+  });
+
+  const scenePoint = (): Point => {
+    const p = stage.current!.getRelativePointerPosition()!;
+    return snapped([p.x, p.y], grid);
+  };
+  const set = (list: ListName, i: number, next: unknown, key?: string) =>
+    props.onChange(
+      { ...map, [list]: (map[list] as unknown[]).map((x, j) => (j === i ? next : x)) },
+      key,
+    );
+  const ref = (key: string) => (n: Konva.Node | null) =>
+    void (n ? nodes.current.set(key, n) : nodes.current.delete(key));
+  const live = tool === "select" && !panning;
+  const shapeSel = selected?.list === "shapes" ? map.shapes[selected.i] : undefined;
+  const drawType = tool.startsWith("draw-") ? (tool.slice(5) as MapShape["type"]) : null;
+  const order = [undefined, ...(map.levels ?? []).map((l) => l.id)];
+
+  return (
+    <div
+      ref={host}
+      className="absolute inset-0"
+      style={{ cursor: panning ? "grab" : tool === "select" ? "default" : "crosshair" }}
+    >
+      <Stage
+        ref={stage}
+        width={size.w}
+        height={size.h}
+        x={vp.x}
+        y={vp.y}
+        scaleX={vp.k}
+        scaleY={vp.k}
+        draggable={panning}
+        onDragEnd={(e) => {
+          if (e.target === stage.current) setView({ k: vp.k, x: e.target.x(), y: e.target.y() });
+        }}
+        onWheel={(e) => {
+          e.evt.preventDefault();
+          const p = stage.current!.getPointerPosition()!;
+          const k = vp.k * (e.evt.deltaY > 0 ? 0.92 : 1.08);
+          setView({ k, x: p.x - ((p.x - vp.x) / vp.k) * k, y: p.y - ((p.y - vp.y) / vp.k) * k });
+        }}
+        onMouseDown={(e) => {
+          if (panning) return;
+          if (drawType) {
+            const at = scenePoint();
+            setDrawing({ from: at, to: at });
+            return;
+          }
+          if (tool === "pin" || tool === "stamp" || tool === "label") {
+            props.onPlace(scenePoint());
+            return;
+          }
+          if (e.target === stage.current) props.onSelect(null);
+        }}
+        onMouseMove={() => {
+          if (drawing) setDrawing({ ...drawing, to: scenePoint() });
+        }}
+        onMouseUp={() => {
+          if (!drawing || !drawType) return;
+          const spec: MapShape = {
+            ...shapeFromDrag(drawType, props.kind, drawing.from, scenePoint()),
+            ...(props.level ? { level: props.level } : {}),
+          };
+          setDrawing(null);
+          props.onChange({ ...map, shapes: [...map.shapes, spec] }, "draw");
+          props.onSelect({ list: "shapes", i: map.shapes.length });
+          props.onTool("select");
+        }}
+      >
+        {/* Under everything: the picture to trace, the map's frame and the grid. */}
+        <Layer listening={!!reference && !reference.locked}>
+          {reference && refImage && (
+            <>
+              <KImage
+                ref={refNode}
+                image={refImage}
+                x={reference.x}
+                y={reference.y}
+                scaleX={reference.scale}
+                scaleY={reference.scale}
+                opacity={reference.opacity}
+                draggable={!reference.locked}
+                onDragEnd={(e) =>
+                  props.onReference({ ...reference, x: e.target.x(), y: e.target.y() })
+                }
+                onTransformEnd={(e) =>
+                  props.onReference({
+                    ...reference,
+                    x: e.target.x(),
+                    y: e.target.y(),
+                    scale: e.target.scaleX(),
+                  })
+                }
+              />
+              <Transformer ref={refTr} keepRatio rotateEnabled={false} />
+            </>
+          )}
+        </Layer>
+        <Layer listening={false}>
+          <Rect
+            width={map.width}
+            height={map.height}
+            stroke={colors.frame}
+            strokeWidth={2}
+            strokeScaleEnabled={false}
+            dash={[8, 6]}
+          />
+          {grid > 0 && (
+            <Path
+              data={gridPath(map.width, map.height, grid)}
+              stroke={colors.grid}
+              strokeWidth={0.5}
+              strokeScaleEnabled={false}
+              opacity={0.6}
+            />
+          )}
+        </Layer>
+        <Layer>
+          {order.map((level) => {
+            const look = lookOf(map, level, view, front);
+            if (look === "hidden") return null;
+            const faded = look === "faded";
+            const listen = live && !faded;
+            return (
+              <Group key={level ?? "-"} listening={listen} opacity={faded ? 0.4 : 1}>
+                {map.shapes.map((s, i) =>
+                  s.level !== level ? null : (
+                    <Path
+                      key={`s${i}`}
+                      ref={ref(`shapes:${i}`)}
+                      data={shapePath(s)}
+                      fill={colors.kinds[s.kind].fill}
+                      stroke={colors.kinds[s.kind].stroke}
+                      strokeWidth={1.5}
+                      strokeScaleEnabled={false}
+                      dash={faded ? [5, 4] : undefined}
+                      fillRule="evenodd"
+                      draggable={listen}
+                      onMouseDown={() => props.onSelect({ list: "shapes", i })}
+                      onDragMove={(e) => {
+                        // Moving snaps the shape's box to the grid.
+                        const b = shapeBounds(s);
+                        const [x, y] = snapped([b.x + e.target.x(), b.y + e.target.y()], grid);
+                        e.target.position({ x: x - b.x, y: y - b.y });
+                      }}
+                      onDragEnd={(e) => {
+                        const { x, y } = e.target.position();
+                        e.target.position({ x: 0, y: 0 });
+                        set("shapes", i, moveShape(s, r1(x), r1(y)));
+                      }}
+                      onTransformEnd={(e) => {
+                        const n = e.target;
+                        const b = shapeBounds(s);
+                        const [sx, sy] = [n.scaleX(), n.scaleY()];
+                        // Konva scales round the layer's origin: the shape taken to its box's frame and back.
+                        const local = scaleShape(moveShape(s, -b.x, -b.y), sx, sy);
+                        const nx = b.x * sx + n.x();
+                        const ny = b.y * sy + n.y();
+                        n.setAttrs({ x: 0, y: 0, scaleX: 1, scaleY: 1 });
+                        set("shapes", i, moveShape(local, r1(nx), r1(ny)));
+                      }}
+                    />
+                  ),
+                )}
+                {(map.stamps ?? []).map((st, i) =>
+                  st.level !== level ? null : (
+                    <StampNode
+                      key={`t${i}`}
+                      nodeRef={ref(`stamps:${i}`)}
+                      stamp={st}
+                      kinds={colors.kinds}
+                      draggable={listen}
+                      onPick={() => props.onSelect({ list: "stamps", i })}
+                      onMove={(at) => set("stamps", i, { ...st, at: snapped(at, grid) })}
+                      onTransform={(n) => {
+                        const r = r1(((n.rotation() % 360) + 360) % 360);
+                        const k = Math.round(n.scaleX() * 100) / 100;
+                        const { rotate: _, scale: __, ...rest } = st;
+                        set("stamps", i, {
+                          ...rest,
+                          at: [r1(n.x()), r1(n.y())],
+                          ...(r ? { rotate: r } : {}),
+                          ...(k !== 1 ? { scale: k } : {}),
+                        });
+                      }}
+                    />
+                  ),
+                )}
+                {map.labels.map((l, i) =>
+                  l.level !== level ? null : (
+                    <LabelNode
+                      key={`l${i}`}
+                      x={l.x}
+                      y={l.y}
+                      text={l.text}
+                      anchor={l.anchor ?? "middle"}
+                      unit={unit}
+                      paint={colors.label}
+                      picked={isSel("labels", i)}
+                      pick={colors.pick}
+                      draggable={listen}
+                      onPick={() => props.onSelect({ list: "labels", i })}
+                      onMove={(at) => set("labels", i, { ...l, x: at[0], y: at[1] })}
+                      snap={(at) => snapped(at, grid)}
+                    />
+                  ),
+                )}
+              </Group>
+            );
+          })}
+          <Transformer
+            ref={shapeTr}
+            rotateEnabled={false}
+            borderStroke={colors.pick}
+            anchorStroke={colors.pick}
+          />
+          <Transformer
+            ref={stampTr}
+            keepRatio
+            centeredScaling
+            enabledAnchors={["top-left", "top-right", "bottom-left", "bottom-right"]}
+            rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
+            borderStroke={colors.pick}
+            anchorStroke={colors.pick}
+          />
+          {/* Our handles on the picked shape. */}
+          {shapeSel &&
+            live &&
+            lookOf(map, shapeSel.level, view, front) === "solid" &&
+            shapeHandles(shapeSel).map((hd) => (
+              <Circle
+                key={hd.id}
+                x={hd.at[0]}
+                y={hd.at[1]}
+                radius={5 / vp.k}
+                fill="#fff"
+                stroke="#3b82f6"
+                strokeWidth={1.5 / vp.k}
+                draggable
+                onDragMove={(e) => {
+                  const at = snapped([e.target.x(), e.target.y()], grid);
+                  e.target.position({ x: at[0], y: at[1] });
+                  set("shapes", selected!.i, dragHandle(shapeSel, hd.id, at), `h${hd.id}`);
+                }}
+              />
+            ))}
+          {drawing && drawType && (
+            <Path
+              data={shapePath(shapeFromDrag(drawType, props.kind, drawing.from, drawing.to))}
+              fill={colors.kinds[props.kind].fill}
+              stroke={colors.kinds[props.kind].stroke}
+              strokeWidth={1.5}
+              strokeScaleEnabled={false}
+              fillRule="evenodd"
+              listening={false}
+            />
+          )}
+        </Layer>
+      </Stage>
+    </div>
+  );
+}
+
+function StampNode({
+  stamp: s,
+  kinds,
+  nodeRef,
+  draggable,
+  onPick,
+  onMove,
+  onTransform,
+}: {
+  stamp: MapStamp;
+  kinds: CanvasProps["colors"]["kinds"];
+  nodeRef: (n: Konva.Node | null) => void;
+  draggable: boolean;
+  onPick: () => void;
+  onMove: (at: Point) => void;
+  onTransform: (n: Konva.Node) => void;
+}) {
+  const d = STAMPS[s.stamp] ?? STAMPS.marker;
+  return (
+    <Group
+      ref={nodeRef}
+      x={s.at[0]}
+      y={s.at[1]}
+      rotation={s.rotate ?? 0}
+      scaleX={s.scale ?? 1}
+      scaleY={s.scale ?? 1}
+      draggable={draggable}
+      onMouseDown={onPick}
+      onDragEnd={(e) => onMove([r1(e.target.x()), r1(e.target.y())])}
+      onTransformEnd={(e) => onTransform(e.target)}
+    >
+      <Rect x={-d.w / 2} y={-d.h / 2} width={d.w} height={d.h} />
+      {d.shapes.map((x, j) => (
+        <Path
+          key={j}
+          data={shapePath(x)}
+          fill={kinds[x.kind].fill}
+          stroke={kinds[x.kind].stroke}
+          strokeWidth={1}
+          fillRule="evenodd"
+        />
+      ))}
+    </Group>
+  );
+}
+
+/** A label read from its anchor: Konva's text is placed by its corner, so it is offset by its size. */
+function LabelNode(p: {
+  x: number;
+  y: number;
+  text: string;
+  anchor: "start" | "middle" | "end";
+  unit: number;
+  paint: { fill: string; stroke: string };
+  picked: boolean;
+  pick: string;
+  draggable: boolean;
+  onPick: () => void;
+  onMove: (at: Point) => void;
+  snap: (at: Point) => Point;
+}) {
+  const text = useRef<Konva.Text>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const n = text.current;
+    if (n) setBox({ w: n.width(), h: n.height() });
+  }, [p.text, p.unit]);
+  const ox = p.anchor === "middle" ? box.w / 2 : p.anchor === "end" ? box.w : 0;
+  return (
+    <Group
+      x={p.x}
+      y={p.y}
+      draggable={p.draggable}
+      onMouseDown={p.onPick}
+      onDragMove={(e) => {
+        const [x, y] = p.snap([e.target.x(), e.target.y()]);
+        e.target.position({ x, y });
+      }}
+      onDragEnd={(e) => p.onMove([r1(e.target.x()), r1(e.target.y())])}
+    >
+      {p.picked && (
+        <Rect
+          x={-ox - 3}
+          y={-box.h / 2 - 2}
+          width={box.w + 6}
+          height={box.h + 4}
+          stroke={p.pick}
+          strokeWidth={1.5}
+          strokeScaleEnabled={false}
+        />
+      )}
+      <Text
+        ref={text}
+        text={p.text}
+        offsetX={ox}
+        offsetY={box.h / 2}
+        fontSize={15 * p.unit}
+        fontStyle="600"
+        fontFamily={getComputedStyle(document.body).fontFamily}
+        fill={p.paint.fill}
+        stroke={p.paint.stroke}
+        strokeWidth={4 * p.unit}
+        fillAfterStrokeEnabled
+        lineJoin="round"
+      />
+    </Group>
+  );
+}

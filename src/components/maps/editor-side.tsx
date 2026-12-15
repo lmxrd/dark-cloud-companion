@@ -64,7 +64,7 @@ export type Draft = { place: string; name: string; withoutPins: boolean };
 
 // ─── small parts ──────────────────────────────────────────────────────────────────────────────────
 
-function Section({
+export function Section({
   title,
   children,
   about,
@@ -82,7 +82,7 @@ function Section({
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-0.5">
       <span className="text-muted-foreground text-xs">{label}</span>
@@ -93,7 +93,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 /** A number field that can be cleared and typed afresh: what is typed is kept while it has focus, and
  *  each number it makes is passed on; leaving it shows the value again. */
-function NumInput({
+export function NumInput({
   value,
   onChange,
   step = 1,
@@ -126,7 +126,7 @@ function NumInput({
   );
 }
 
-function NumField({
+export function NumField({
   label,
   value,
   onChange,
@@ -147,7 +147,7 @@ function NumField({
 }
 
 /** A stamp's drawing, small, for a button. */
-function StampIcon({ name, className }: { name: StampName; className?: string }) {
+export function StampIcon({ name, className }: { name: StampName; className?: string }) {
   const d = STAMPS[name];
   const m = Math.max(d.w, d.h) / 2 + 2;
   return (
@@ -162,7 +162,7 @@ function StampIcon({ name, className }: { name: StampName; className?: string })
 }
 
 /** Options, under a heading for each run of one group (those without a group first, bare). */
-function GroupedOptions<T>({
+export function GroupedOptions<T>({
   items,
   group,
   value,
@@ -196,9 +196,9 @@ function GroupedOptions<T>({
   });
 }
 
-const choiceLabel = (c: { n?: number; name: string }) =>
+export const choiceLabel = (c: { n?: number; name: string }) =>
   c.n !== undefined ? `${c.n}. ${c.name}` : c.name;
-const keyOf = (kind: string, id: string | number) => `${kind}:${id}`;
+export const keyOf = (kind: string, id: string | number) => `${kind}:${id}`;
 
 /** A thing on the canvas brought into view: its floor shown, picked and centred. */
 function reveal(editor: Editor, s: MapThing) {
@@ -215,7 +215,7 @@ function reveal(editor: Editor, s: MapThing) {
 
 // ─── the toolbar ──────────────────────────────────────────────────────────────────────────────────
 
-const TOOL_BUTTONS: { id: string; tool: string; icon: LucideIcon }[] = [
+export const TOOL_BUTTONS: { id: string; tool: string; icon: LucideIcon }[] = [
   { id: "select", tool: "select", icon: MousePointer2Icon },
   { id: "hand", tool: "hand", icon: HandIcon },
   { id: "draw-rect", tool: "rect", icon: SquareIcon },
