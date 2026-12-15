@@ -35,6 +35,10 @@ export const gundoradaWorkshop: TownMap = {
     { text: "G-Parts", x: 288, y: 97, level: "2f" },
     { text: "Operations Room", x: 192, y: 90, level: "3f" },
   ],
+  // The Time Gate: where the world map arrives, and the way back to it.
+  doors: [
+    { id: "time-gate", at: [192, 402], level: "1f", name: "Time Gate", to: { map: "world" } },
+  ],
   pins: [
     { kind: "pickup", id: 47, at: [325, 345], level: "1f" },
     { kind: "pickup", id: 48, at: [362, 220], level: "1f" },

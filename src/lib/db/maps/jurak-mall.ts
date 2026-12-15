@@ -31,6 +31,8 @@ export const jurakMall: TownMap = {
     { text: "Woody Tailor", x: 528, y: 30, anchor: "start" },
     { text: "Time Gate", x: 490, y: 395 },
   ],
+  // The Time Gate: where the world map arrives, and the way back to it.
+  doors: [{ id: "time-gate", at: [490, 370], name: "Time Gate", to: { map: "world" } }],
   pins: [
     { kind: "pickup", id: 4, at: [495, 255] },
     { kind: "pickup", id: 5, at: [355, 362] },

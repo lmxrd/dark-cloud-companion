@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { core } from "@/lib/db/data";
 import { ATLAS, WORLD, atlasMap, atlasRefs, atlasTrail } from "./atlas";
-import { STATION } from "./world";
+import { STATION, TIME_GATE } from "./world";
 
 describe("the app's maps", () => {
   it("lead only to maps there are, arriving at doors they have", () => {
@@ -18,16 +18,16 @@ describe("the app's maps", () => {
       }
   });
 
-  it("enter a town of the present from the world at its train station, which leads back", () => {
+  it("enter a town from the world at its train station, a future town at its Time Gate, which lead back", () => {
     const world = atlasMap(WORLD)!.map;
-    for (const town of core.towns.filter((x) => x.era === "present")) {
+    for (const town of core.towns) {
       const m = atlasMap(town.id);
       if (!m) continue;
-      const station = m.map.doors?.find((d) => d.id === STATION);
-      expect(station?.to, town.id).toEqual({ map: WORLD });
+      const door = town.era === "future" ? TIME_GATE : STATION;
+      expect(m.map.doors?.find((d) => d.id === door)?.to, town.id).toEqual({ map: WORLD });
       const entries = world.shapes.filter((s) => s.to?.map === town.id);
       expect(entries.length, town.id).toBeGreaterThan(0);
-      for (const s of entries) expect(s.to, town.id).toEqual({ map: town.id, door: STATION });
+      for (const s of entries) expect(s.to, town.id).toEqual({ map: town.id, door });
     }
   });
 

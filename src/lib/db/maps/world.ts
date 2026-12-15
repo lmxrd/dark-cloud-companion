@@ -4,7 +4,8 @@
 // east of it, the Moon Flower Palace east of Kazarov. A road joins the places in the order the story
 // reaches them; each future town lies beside the present town whose Time Gate leads to it, and each
 // dungeon beside the place it is reached from. A town with a map of its own leads to it, a town of
-// the present always to its train station (its door `station`, which leads back here); every town and
+// the present always to its train station (its door `station`) and a future town to its Time Gate
+// (`time-gate`), each leading back here; every town and
 // dungeon links to its page.
 import {
   band,
@@ -55,11 +56,13 @@ const R = 18;
 
 /** The door a town of the present is entered by from the world: always its train station. */
 export const STATION = "station";
+/** The door a future town is entered by from the world: always its Time Gate. */
+export const TIME_GATE = "time-gate";
 const PRESENT_IDS = new Set(PRESENT.map(([id]) => id));
 const leading = (id: string, s: MapShape) =>
   linked(
     { kind: "town", id },
-    MAPPED.has(id) ? leadsTo(PRESENT_IDS.has(id) ? { map: id, door: STATION } : { map: id }, s) : s,
+    MAPPED.has(id) ? leadsTo({ map: id, door: PRESENT_IDS.has(id) ? STATION : TIME_GATE }, s) : s,
   );
 const at = (id: string) => PRESENT.find(([x]) => x === id)![2];
 /** A way between two places, from the edge of one to the edge of the other. */
