@@ -52,7 +52,7 @@ export const enMaps = {
   "mapEditor.shapeOpacity": "Shapes",
   "mapEditor.reference": "Picture to trace",
   "mapEditor.referenceAbout":
-    "Shown under the shapes in this tab only: never saved or written into the map.",
+    "Shown under the shapes in this tab only: never saved or written into the map. Use it to get the layout right, then arrange and draw the map your own way: don't copy the picture's composition or decoration.",
   "mapEditor.referenceShow": "Show {name}",
   "mapEditor.referenceOpacity": "Picture",
   "mapEditor.referenceScale": "Scale",
