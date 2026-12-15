@@ -245,7 +245,7 @@ export function CombineSection() {
       ...(replaced ? { replace: replaced.id } : {}),
     });
     // A page of its own: My guides, where the collection is switched on.
-    location.href = withBase("/guides");
+    location.href = withBase("/library");
   };
 
   return (

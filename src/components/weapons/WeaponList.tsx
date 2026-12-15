@@ -66,8 +66,8 @@ function useGuideWeapons(): Set<string> {
  * each type side by side; its column headers sort.
  */
 type View = "list" | "table" | "map";
-const LIST_PATH = "/db/weapons";
-const CHART_PATH = "/db/weapons/build-up-chart";
+const LIST_PATH = "/compendium/weapons";
+const CHART_PATH = "/compendium/weapons/build-up-chart";
 
 /** Goes to the page that shows a view: the build-up chart for the map, the list page for the others. */
 function openView(view: View) {
@@ -79,8 +79,8 @@ function openView(view: View) {
 }
 
 /**
- * The weapon list (`/db/weapons`: list and table views, `?view=`) and the build-up chart
- * (`/db/weapons/build-up-chart`, `chart`): the same island, and its view switch moves between the two.
+ * The weapon list (`/compendium/weapons`: list and table views, `?view=`) and the build-up chart
+ * (`/compendium/weapons/build-up-chart`, `chart`): the same island, and its view switch moves between the two.
  */
 export function WeaponList({ chart = false }: { chart?: boolean }) {
   const t = useTranslations();

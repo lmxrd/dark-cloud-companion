@@ -4,34 +4,34 @@ import { builtinPlan } from "./plans";
 
 const pages = [
   "/",
-  "/guides",
-  "/tools/planner",
-  "/db",
+  "/library",
+  "/tools/generate",
+  "/compendium",
   "/tools/shopping",
-  "/db/weapons",
-  "/db/weapons/poison-wrench",
-  "/db/items",
-  "/db/bestiary",
-  "/db/shops",
-  "/db/fishing",
-  "/db/people",
-  "/db/ridepod",
-  "/db/monsters",
-  "/db/spheda",
-  "/db/places",
-  "/db/inventions",
-  "/db/georama",
-  "/db/abilities",
-  "/db/trophies",
-  "/db/weapons?view=table",
-  "/db/weapons/build-up-chart?type=sword",
-  `/guides/${builtinPlan("island-king/balanced").id}?view=detailed`,
-  "/db/items/treasure-chest-key",
-  "/db/bestiary/arthur",
-  "/db/floors/frightening-forest",
-  "/db/monsters/aquatic/geron",
-  "/db/shops/milanes-weapon-shop",
-  "/db/people/rufio",
+  "/compendium/weapons",
+  "/compendium/weapons/poison-wrench",
+  "/compendium/items",
+  "/compendium/bestiary",
+  "/compendium/shops",
+  "/compendium/fishing",
+  "/compendium/people",
+  "/compendium/ridepod",
+  "/compendium/monsters",
+  "/compendium/spheda",
+  "/compendium/places",
+  "/compendium/inventions",
+  "/compendium/georama",
+  "/compendium/abilities",
+  "/compendium/trophies",
+  "/compendium/weapons?view=table",
+  "/compendium/weapons/build-up-chart?type=sword",
+  `/library/plans/${builtinPlan("island-king/balanced").id}?view=detailed`,
+  "/compendium/items/treasure-chest-key",
+  "/compendium/bestiary/arthur",
+  "/compendium/floors/frightening-forest",
+  "/compendium/monsters/aquatic/geron",
+  "/compendium/shops/milanes-weapon-shop",
+  "/compendium/people/rufio",
   "/settings",
   "/about",
   "/help",
@@ -58,15 +58,15 @@ test.describe("phone layout", () => {
       page.locator("header").getByRole("button", { name: "Toggle Sidebar" }),
     ).toBeHidden();
     await expect(tabs.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    for (const name of ["Tracking", "Guides", "Tools", "Database"]) {
+    for (const name of ["Tracking", "Library", "Tools", "Compendium"]) {
       await tabs.getByRole("link", { name }).click();
       await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
       await expect(tabs.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
     }
     await page.getByRole("link", { name: /^Items/ }).click();
     await expect(page.getByRole("heading", { name: "Items", level: 1 })).toBeVisible();
-    // Database stays the active tab on its sub-pages.
-    await expect(tabs.getByRole("link", { name: "Database" })).toHaveAttribute(
+    // The Compendium stays the active tab on its sub-pages.
+    await expect(tabs.getByRole("link", { name: "Compendium" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -92,7 +92,7 @@ test.describe("phone layout", () => {
   test("the planner shows every part on one page with Generate always in reach", async ({
     page,
   }) => {
-    await go(page, "/tools/planner");
+    await go(page, "/tools/generate");
     const generate = page.getByRole("button", { name: "Generate plan" });
     await expect(page.getByRole("region", { name: "Target weapon" })).toBeVisible();
     await expect(generate).toBeInViewport();
@@ -140,13 +140,13 @@ test("the install prompt waits for the second page and stays away once put aside
   await offerInstall(page);
   await expect(prompt).toHaveCount(0);
 
-  await go(page, "/guides");
+  await go(page, "/library");
   await offerInstall(page);
   await expect(prompt.getByRole("button", { name: "Install", exact: true })).toBeVisible();
   await prompt.getByRole("button", { name: "Not now" }).click();
   await expect(prompt).toHaveCount(0);
 
-  await go(page, "/db");
+  await go(page, "/compendium");
   await offerInstall(page);
   await expect(prompt).toHaveCount(0);
 
@@ -159,7 +159,7 @@ test("the install prompt waits for the second page and stays away once put aside
 
 test("My guides shows its move buttons on a phone only while reordering", async ({ page }) => {
   await startPlan(page, builtinPlan("island-king/balanced").id);
-  await go(page, "/guides");
+  await go(page, "/library");
   const moveUp = page.getByRole("button", { name: /^Move up: / }).first();
   await expect(moveUp).toBeHidden();
   await page.getByRole("button", { name: "Reorder" }).click();

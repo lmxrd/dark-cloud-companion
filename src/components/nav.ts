@@ -1,14 +1,12 @@
-import { guidePath } from "@/lib/app/base";
 import {
   BookOpenIcon,
-  DatabaseIcon,
   HouseIcon,
+  LibraryIcon,
   ListChecksIcon,
   WrenchIcon,
   type LucideIcon,
 } from "lucide-react";
 import type { Translate } from "@/i18n";
-import { MAIN_GUIDE_ID } from "@/lib/guide/types";
 import { TRACKING_PATH } from "@/components/tracking/route";
 import { DB_KINDS, DB_LISTS, type DbList } from "@/lib/db/routes";
 
@@ -28,22 +26,16 @@ export type NavItem = {
 };
 
 /** The Tools pages, under /tools/. */
-const TOOL_PAGES = ["planner", "compare", "combine", "editor", "shopping", "spheres"] as const;
+const TOOL_PAGES = ["generate", "editor", "compare", "combine", "shopping", "spheres"] as const;
 
 /** The main sections: the sidebar on wide screens, the bottom tab bar on phones. */
 export function mainNav(t: Translate): NavItem[] {
   return [
     { title: t("nav.home"), href: "/", icon: HouseIcon },
     { title: t("nav.tracking"), href: TRACKING_PATH, icon: ListChecksIcon },
-    {
-      title: t("nav.guides"),
-      href: "/guides",
-      icon: BookOpenIcon,
-      children: [
-        { title: t("nav.main"), href: guidePath(MAIN_GUIDE_ID) },
-        { title: t("guides.custom"), href: "/guides", exact: true },
-      ],
-    },
+    // Everything there is to follow: the player's guides, plans and collections, the story, and the
+    // built-in plans.
+    { title: t("nav.library"), href: "/library", icon: LibraryIcon },
     {
       title: t("nav.tools"),
       href: "/tools",
@@ -55,11 +47,11 @@ export function mainNav(t: Translate): NavItem[] {
     },
     {
       title: t("nav.db"),
-      href: "/db",
-      icon: DatabaseIcon,
+      href: "/compendium",
+      icon: BookOpenIcon,
       children: DB_LISTS.map((page) => ({
         title: t(`nav.${page}` as const),
-        href: `/db/${page}`,
+        href: `/compendium/${page}`,
       })),
     },
   ];
@@ -72,7 +64,7 @@ export const isActive = (href: string, pathname: string) => {
 
 /**
  * The sub-item to mark for the current page: the most specific path match, and for sub-items with a
- * query (`/guides/view?id=main`) only when the page's query matches too. `search` is only known in
+ * query (`/library/view?id=main`) only when the page's query matches too. `search` is only known in
  * the browser; pass "" on the server.
  */
 export function activeChild(item: NavItem, pathname: string, search: string): string | undefined {
@@ -98,20 +90,20 @@ export const isSectionActive = (item: NavItem, pathname: string) =>
 
 export type Crumb = { label: string; href?: string };
 
-/** The database list a /db path belongs to (`/db/towns/x` → `places`). */
+/** The database list a /compendium path belongs to (`/compendium/towns/x` → `places`). */
 function dbListOf(pathname: string): DbList | undefined {
   const [head, seg] = pathname.replace(/^\/|\/$/g, "").split("/");
-  if (head !== "db" || !seg) return undefined;
+  if (head !== "compendium" || !seg) return undefined;
   if ((DB_LISTS as readonly string[]).includes(seg)) return seg as DbList;
   return Object.values(DB_KINDS).find((k) => k.segment === seg)?.list;
 }
 
-/** A /db page's path as its list's (`/db/towns/x` → `/db/places/x`), for marking the menu. */
+/** A /compendium page's path as its list's (`/compendium/towns/x` → `/compendium/places/x`), for marking the menu. */
 const dbNavPath = (pathname: string) => {
   const list = dbListOf(pathname);
   if (!list) return pathname;
   const parts = pathname.replace(/^\/|\/$/g, "").split("/");
-  return "/" + ["db", list, ...parts.slice(2)].join("/");
+  return "/" + ["compendium", list, ...parts.slice(2)].join("/");
 };
 
 /**
@@ -125,8 +117,8 @@ export function crumbsFor(
   parents: Crumb[] = [],
 ): Crumb[] {
   const [head, sub, ...rest] = pathname.replace(/^\/|\/$/g, "").split("/");
-  if (head === "db") {
-    const home = { label: t("nav.db"), href: "/db" };
+  if (head === "compendium") {
+    const home = { label: t("nav.db"), href: "/compendium" };
     const list = dbListOf(pathname);
     if (!sub || !list) return [{ label: t("nav.db") }];
     const listLabel = t(`nav.${list}` as const);
@@ -134,7 +126,7 @@ export function crumbsFor(
       ? [home, { label: listLabel }]
       : [
           home,
-          { label: listLabel, href: `/db/${list}` },
+          { label: listLabel, href: `/compendium/${list}` },
           ...parents,
           { label: page ?? rest.at(-1) ?? sub },
         ];
@@ -144,7 +136,7 @@ export function crumbsFor(
 
   const label =
     {
-      guides: t("nav.guides"),
+      library: t("nav.library"),
       tools: t("nav.tools"),
       settings: t("nav.settings"),
       about: t("nav.about"),
@@ -160,8 +152,8 @@ export function crumbsFor(
           { label: t(`nav.${sub as (typeof TOOL_PAGES)[number]}` as const) },
         ]
       : [{ label, href: "/tools" }];
-  // A guide's page: /guides/view?id= for any guide, /guides/<id> for a built-in plan.
-  if (head === "guides" && sub)
-    return [{ label, href: "/guides" }, { label: page ?? t("nav.guide") }];
+  // A guide's page: /library/view?id= for any guide, /library/plans/<id> for a built-in plan.
+  if (head === "library" && sub)
+    return [{ label, href: "/library" }, { label: page ?? t("nav.guide") }];
   return [{ label }];
 }

@@ -26,28 +26,28 @@ const profile = (id: string, name: string) =>
 
 const pages = [
   "/",
-  `/guides/${weaponGuide}`,
-  `/guides/${weaponGuide}?view=map`,
+  `/library/plans/${weaponGuide}`,
+  `/library/plans/${weaponGuide}?view=map`,
   "/chapters",
   "/chapters/3",
   "/chapters/3?cat=medal&q=a",
-  "/guides?q=zero",
-  "/db/weapons?type=sword&finals=1&sort=abs&q=a",
-  "/db/items?kind=found&gives=at&q=a",
-  "/db/monsters#flora",
-  "/guides",
-  "/db",
-  "/db/weapons",
-  "/db/items",
-  "/db/ridepod",
-  "/db/monsters",
-  "/db/spheda",
-  "/db/bestiary?dungeon=underground-channel&sort=hp&dir=desc",
-  "/db/inventions?tab=photos&chapter=2",
-  "/db/people",
-  "/db/places?era=future",
-  "/db/weapons/chronicle-sword",
-  "/db/photos/clock",
+  "/library?q=zero",
+  "/compendium/weapons?type=sword&finals=1&sort=abs&q=a",
+  "/compendium/items?kind=found&gives=at&q=a",
+  "/compendium/monsters#flora",
+  "/library",
+  "/compendium",
+  "/compendium/weapons",
+  "/compendium/items",
+  "/compendium/ridepod",
+  "/compendium/monsters",
+  "/compendium/spheda",
+  "/compendium/bestiary?dungeon=underground-channel&sort=hp&dir=desc",
+  "/compendium/inventions?tab=photos&chapter=2",
+  "/compendium/people",
+  "/compendium/places?era=future",
+  "/compendium/weapons/chronicle-sword",
+  "/compendium/photos/clock",
   "/settings",
 ];
 
@@ -78,7 +78,7 @@ test.describe("saved progress", () => {
     await expect(
       page.getByRole("heading", { name: "Resurrection of the Great Elder", level: 2 }),
     ).toBeVisible();
-    await go(page, "/db/spheda");
+    await go(page, "/compendium/spheda");
     await expect(page.getByRole("checkbox", { name: "I own Turkey" })).toBeChecked();
     await go(page, "/settings");
     await expect(

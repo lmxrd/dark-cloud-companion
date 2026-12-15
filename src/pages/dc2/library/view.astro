@@ -1,0 +1,16 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { GuideViewPage } from "@/components/guides/GuideViewPage";
+import { useTranslations } from "@/i18n";
+import { STORY_PATH, withBase } from "@/lib/app/base";
+
+const t = useTranslations();
+---
+
+<Layout title={t("nav.guide")}>
+  <!-- The story's old page: it is shown on the Tracking page now. -->
+  <script is:inline define:vars={{ story: withBase(STORY_PATH) }}>
+    if (new URLSearchParams(location.search).get("id") === "main") location.replace(story + "/");
+  </script>
+  <GuideViewPage client:only="react" />
+</Layout>

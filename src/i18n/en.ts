@@ -28,7 +28,7 @@ export const en = {
   "seo.chapter":
     "Chapter {n} of Dark Cloud 2 (Dark Chronicle), {name}, as a checklist: collectables, medals, floors and what can be missed.",
   "seo.guides":
-    "Weapon build guides for Dark Cloud 2 (Dark Chronicle): a step-by-step plan for every final weapon, the main walkthrough and your own guides.",
+    "Weapon build guides for Dark Cloud 2 (Dark Chronicle): a step-by-step plan for every final weapon, and your own guides and plans.",
   "seo.tools":
     "Tools for Dark Cloud 2 (Dark Chronicle): the weapon build planner, a shopping list and the synth sphere calculator.",
   "seo.planner":
@@ -44,7 +44,7 @@ export const en = {
   "seo.spheres":
     "Synth sphere calculator for Dark Cloud 2 (Dark Chronicle): what a spectrumized weapon or a filled sphere passes on.",
   "seo.help":
-    "How to use Georama Workshop: following guides, starting weapon plans, the planner, the database and your data.",
+    "How to use Georama Workshop: following guides, starting weapon plans, generating plans, the compendium and your data.",
   "seo.planTitle": "{weapon} build guide ({kind})",
   "seo.plan":
     "Step-by-step {weapon} build guide for Dark Cloud 2 (Dark Chronicle), {how}: from {start} in {n} build-ups, done by chapter {chapter}, with about {abs} ABS and {gilda} gilda.",
@@ -66,7 +66,7 @@ export const en = {
   "seo.title.guides": "Weapon build guides",
   "seo.title.tools": "Tools: build planner, shopping list and sphere calculator",
   "seo.title.planner": "Weapon build-up planner",
-  "seo.title.editor": "Guide editor",
+  "seo.title.editor": "Guide and plan editor",
   "seo.title.combine": "Combine weapon build plans",
   "seo.title.compare": "Compare weapon build plans",
   "seo.title.spheres": "Synth sphere calculator",
@@ -82,7 +82,7 @@ export const en = {
     "The planner works out how to build any weapon in Dark Cloud 2 (Dark Chronicle): the weapons to build up through, how far to level each one and which synth spheres to make, with as little ABS and gilda as it can.",
   "about.planner.p2":
     "It follows the story: every chapter takes an even share of what it pays, each step is done no earlier than what it uses can be had, and the weapon finishes by the chapter you choose. Save the result as a guide and tick it off as you play.",
-  "about.editor.heading": "About the guide editor",
+  "about.editor.heading": "About the editor",
   "about.editor.p1":
     "Write your own Dark Cloud 2 (Dark Chronicle) guide step by step, with sub-steps and checklists of the game's collectables, from scratch or from one of the built-in plans. A guide can hold a weapon build: each step's stats, synth spheres, ABS and gilda are worked out for you, and anything that would not work in the game is pointed out.",
   "about.compare.heading": "About comparing weapon plans",
@@ -97,7 +97,7 @@ export const en = {
   "about.links.guides": "Weapon build guides",
   "about.links.planner": "Build-up planner",
   "about.links.chart": "Weapon build-up chart",
-  "about.links.db": "Database",
+  "about.links.db": "Compendium",
   "seo.about":
     "About Georama Workshop, an unofficial fan project for Dark Cloud 2 (Dark Chronicle): credits, where the data comes from and your data.",
   "moved.label": "The site has moved",
@@ -149,16 +149,15 @@ export const en = {
   "notFound.title": "Page not found",
   "notFound.text": "There is nothing at this address. It may have moved, or the link may be wrong.",
   "notFound.home": "Go to the home page",
-  "notFound.db": "Search the database",
+  "notFound.db": "Search the compendium",
   "nav.home": "Home",
   "nav.tracking": "Tracking",
-  "nav.guides": "Guides",
+  "nav.library": "Library",
   "nav.guide": "Guide",
-  "nav.editor": "Guide editor",
+  "nav.editor": "Editor",
   "nav.combine": "Combine plans",
   "nav.compare": "Compare plans",
-  "nav.main": "Main walkthrough",
-  "nav.planner": "Planner",
+  "nav.generate": "Generate plans",
   "nav.weapons": "Weapons",
   "nav.settings": "Settings",
   "nav.about": "About & credits",
@@ -408,7 +407,7 @@ export const en = {
   "error.home": "the home page",
   "error.tracking": "the Tracking page",
   "error.planner": "the planner",
-  "error.editor": "the guide editor",
+  "error.editor": "the editor",
   "error.resetPlanner": "Reset remembered planner inputs",
   "editor.sphereChoice": "{weapon} +{level} · {abs} ABS · {gilda} gilda · {chapter}",
   "item.scoopIngredient": "{name} (scoop)",
@@ -561,7 +560,7 @@ export const en = {
   "planner.customGoal": "Custom specs",
   "planner.openInEditor": "Open in editor",
   "planner.saveAsGuide": "Save as guide",
-  "planner.saved": "Saved to My guides.",
+  "planner.saved": "Saved to your library.",
   "editor.title": "Guide title",
   "editor.description": "Description (optional)",
   "editor.substep": "Sub-step {n}",
@@ -649,7 +648,7 @@ export const en = {
   "planner.intro":
     "Pick a target weapon and where you are now. The planner works out the whole build along the story: the weapons to build up through, how far to level each one, and which side weapons and items to synth in each chapter.",
   "planner.intro2":
-    "It builds the plan chapter by chapter along the story, in your browser, in well under a minute; the same choices always give the same plan. The built-in Balanced plans in Guides are made the same way.",
+    "It builds the plan chapter by chapter along the story, in your browser, in well under a minute; the same choices always give the same plan. The built-in Balanced plans in the Library are made the same way.",
   "planner.target": "Target weapon",
   "planner.goal.reach": "Just build up to the target",
   "planner.goal.max": "Maxed stats",
@@ -895,7 +894,7 @@ export const en = {
   "dash.followProgress": "Follow my progress",
   "dash.goNext": "Continue with {title}",
   "dash.anytime": "Anytime",
-  "dash.noActive": "No guides are switched on. Pick some under Guides.",
+  "dash.noActive": "No guides are switched on. Pick some in the Library.",
   "dash.nothingHere": "None of your switched-on guides has steps in this chapter.",
   "dash.viewMenu": "View",
   "dash.search": "Search",
@@ -1060,7 +1059,7 @@ export const en = {
   "combined.name": "Combined: {weapons}",
   "combined.nameLabel": "Name of the collection",
   "combined.saveHint":
-    "Saving adds these plans to My guides as one collection. A plan of yours that you follow is replaced by its copy; switch the rest on under My guides. To change it later, pick it under Your combined plans here, or choose Edit combined plan on the collection.",
+    "Saving adds these plans to your library as one collection. A plan of yours that you follow is replaced by its copy; switch the rest on in the Library. To change it later, pick it under Your combined plans here, or choose Edit combined plan on the collection.",
   "combined.save": "Save as a collection",
   "combined.replace": "Save changes",
   "combined.replaceHint":
@@ -1137,14 +1136,14 @@ export const en = {
   "help.track.part.guides":
     "beside the chapter (on a phone, above it, folded): how far each guide is and its next step. Tap one to see only its steps; the book opens its page. With weapon plans on, it also shows what they cost by the end of the chapter against what the story pays.",
   "help.track.p2":
-    "Tracking shows the story with the guides and plans you follow placed on it. The story is followed from the start; follow others or stop on the Guides page, and move them up or down there to change their order. Switch the story off there to see only what your guides and plans say.",
+    "Tracking shows the story with the guides and plans you follow placed on it. The story is followed from the start; follow others or stop in the Library, and move them up or down there to change their order. Switch the story off there to see only what your guides and plans say.",
   "help.track.homeShot": "The home page: the chapter you are in, getting started and your guides.",
   "help.track.shot":
     "The Tracking page: the chapter's moments in order, with your guides beside it.",
   "help.track.link": "Open the Tracking page",
   "help.plans.title": "Follow a weapon plan",
   "help.plans.p1":
-    "The Guides page has two plans for every final weapon. Both end in the same maxed weapon with the same abilities; they differ in what they ask of you:",
+    "The Library has two plans for every final weapon. Both end in the same maxed weapon with the same abilities; they differ in what they ask of you:",
   "help.plans.col.plan": "Plan",
   "help.plans.col.for": "Best for",
   "help.plans.col.grinding": "Grinding",
@@ -1159,15 +1158,14 @@ export const en = {
     "Building it the classic way, from JungleJim's Weapon FAQ (seven weapons), and comparing",
   "help.plans.junglejim.grinding": "Little for most; a lot for Island King, an old recipe",
   "help.plans.junglejim.gilda": "Less than Balanced",
-  "help.plans.shotTable":
-    "The weapon builds on the Guides page: a row per weapon, a column per plan.",
+  "help.plans.shotTable": "The weapon builds in the Library: a row per weapon, a column per plan.",
   "help.plans.stepsIntro": "To follow one:",
   "help.plans.step1":
-    "On the Guides page, find the weapon under Weapon builds and open one of its plans.",
+    "In the Library, find the weapon under Weapon builds and open one of its plans.",
   "help.plans.step2":
     "Read it. At the top, Plan at a glance lists the ABS, gilda, side weapons (by type) and synth items (by kind, coins apart) it takes in each chapter and in all. A plan can be shown as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
   "help.plans.step3":
-    "Press Start this plan. That makes your own copy of the plan under My guides and follows it: its steps show on the Tracking page.",
+    "Press Start this plan. That makes your own copy of the plan in your library and follows it: its steps show on the Tracking page.",
   "help.plans.step4":
     "Tick the steps off in your copy as you do them. A step with several synths has a tick for each, for a step done in parts.",
   "help.plans.shotStart":
@@ -1179,16 +1177,16 @@ export const en = {
   "help.plans.combinedLink": "Combine plans",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",
-  "help.own.plannerLabel": "The Planner",
+  "help.own.plannerLabel": "Generate plans",
   "help.own.editorLabel": "The editor",
   "help.own.planner":
     "builds a weapon plan along the story, the way the built-in Balanced plans are made. Pick the weapon you want, the stats, durability and abilities it should end with, and where you are now, and press Generate plan. It spreads the work over the chapters, within what the story pays, and finishes by the chapter you pick; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Switched to Gilda max, it plans as the built-in Gilda max plans are made instead: the least ABS when money is no object, every item on sale and every build-up route tried, by default all in chapter 8; over chapters you pick, each one ends with a weapon strong enough for the next. Save as guide puts the result under My guides.",
   "help.own.editor":
     "is where you write a guide or a weapon plan by hand, or change one of your own. A guide is notes placed on the story: each in a chapter, on a section or after it, with the things in the game it is about, and ticked off when it can be. A plan follows one weapon from its start, step by step, with its stats and costs worked out. New guide on the Guides page opens it, ready to write in. Import fills it with a copy of an existing guide or plan, or of the first in a file, in place of what is there. Download saves what is in the editor as a file you can edit in any text editor, and Import → From a file loads it back in.",
   "help.own.sharing":
-    "every guide, plan and collection, the built-in plans too, can be exported from its menu, and all of yours at once from the Guides page; the same page imports any of them, each added as your own. An export never holds your progress.",
+    "every guide, plan and collection, the built-in plans too, can be exported from its menu, and all of yours at once from the Library; the same page imports any of them, each added as your own. An export never holds your progress.",
   "help.own.sharingLabel": "Sharing",
-  "help.own.link": "Open the Planner",
+  "help.own.link": "Generate a plan",
   "help.shopping.title": "Make a shopping list",
   "help.shopping.step1":
     "Add what you want to make: an invention, a Georama part, an item, or steps of one of your weapon plans.",
@@ -1198,16 +1196,16 @@ export const en = {
     "When a thing is made, mark it as made: that uses up its items and ticks it off. Clear list starts over: it empties the list and sets every item count back to none (Undo brings it back).",
   "help.shopping.link": "Open the shopping list",
   "help.lookup.title": "Look things up",
-  "help.lookup.databaseLabel": "The Database",
+  "help.lookup.databaseLabel": "The Compendium",
   "help.lookup.spheresLabel": "The synth sphere calculator",
   "help.lookup.database":
     "has a page for every weapon, item, monster, floor, shop and person, linked together: a weapon's page shows what it is built up from and into, an item's page where to get it.",
   "help.lookup.trackers":
-    "the Ridepod page of the Database works out which core carries the parts you choose; the Monsters page follows each badge's level and evolutions; the Spheda page tracks the prizes you have won.",
+    "the Ridepod page of the Compendium works out which core carries the parts you choose; the Monsters page follows each badge's level and evolutions; the Spheda page tracks the prizes you have won.",
   "help.lookup.trackersLabel": "Trackers",
   "help.lookup.spheres":
     "under Tools shows what a side weapon passes on when it is turned into a sphere.",
-  "help.lookup.link": "Open the Database",
+  "help.lookup.link": "Open the Compendium",
   "help.data.title": "Your data",
   "help.data.storedLabel": "Where it is kept",
   "help.data.stored": "everything you track is stored only in this browser.",
@@ -1218,7 +1216,7 @@ export const en = {
     "export your profiles in Settings to keep a backup, or to move to another browser or device and import them there. Clearing the browser's site data removes your progress, so export first.",
   "help.data.offlineLabel": "Offline",
   "help.data.offline":
-    "the app works without a connection once it has loaded. Database pages are saved as you open them, and Settings can save them all.",
+    "the app works without a connection once it has loaded. Compendium pages are saved as you open them, and Settings can save them all.",
   "help.data.updatesLabel": "Updates",
   "help.data.updates":
     "when a new version of the app is ready it says so and offers Reload. Update and reload in Settings fetches the newest version at once. Your progress and your guides stay as they are.",
@@ -1278,10 +1276,10 @@ export const en = {
   "weapons.attackVaries": "Attack changes with the time of day.",
   "planner.step.levelOnly": "Level {weapon} to +{to}",
   "planner.step.cost": "This step costs {abs} ABS and {gilda} gilda",
-  "guides.title": "Guides",
+  "guides.title": "Library",
   "guides.intro":
-    "Follow guides to see their steps on the Tracking page, in the order they have here. The main walkthrough is on by default; start a weapon build to get your own copy of it, alongside the guides you make yourself.",
-  "guides.custom": "My guides",
+    "Everything you can follow: your own guides, weapon plans and collections, the story, and the app's weapon plans. What you switch on shows on the Tracking page, in the order it has here; start a built-in plan to get your own copy of it.",
+  "guides.custom": "Your guides and plans",
   "guides.reorder": "Reorder",
   "guides.reorderDone": "Done",
   "guides.customEmpty": "No guides or plans of your own yet. There are four ways to get one:",
@@ -1295,7 +1293,7 @@ export const en = {
   "guides.way.combineAction": "Combine plans",
   "guides.way.write":
     "Write your own guide of notes placed on the story, or a weapon plan, from scratch or from a copy of another one.",
-  "guides.way.writeAction": "Open the guide editor",
+  "guides.way.writeAction": "Open the editor",
   "guides.start": "Start this plan",
   "guides.startHint":
     "Starting makes your own copy to follow and tick off. Your copy stays as it is when the plans in the app are updated.",
@@ -1304,8 +1302,9 @@ export const en = {
   "guides.duplicate": "Duplicate to edit",
   "guides.deleteConfirm": "Delete this guide and its progress?",
   "guides.new": "New guide",
-  "guides.search": "Search guides",
-  "guides.openPlanner": "Open the Planner",
+  "guides.combinePlans": "Combine plans",
+  "guides.search": "Search the library",
+  "guides.openPlanner": "Generate a plan",
   "guides.weaponBuilds": "Weapon builds",
   "guides.open": "Open",
   "guides.delete": "Delete",

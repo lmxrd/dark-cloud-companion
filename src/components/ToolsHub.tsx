@@ -8,7 +8,7 @@ import { COMBINE_PATH, COMPARE_PATH, EDITOR_PATH } from "@/lib/guide/edit/paths"
 export function ToolsHub({ compact = false }: { compact?: boolean }) {
   const t = useTranslations();
   const tiles = [
-    { href: "/tools/planner", title: t("nav.planner"), meta: t("tools.planner") },
+    { href: "/tools/generate", title: t("nav.generate"), meta: t("tools.planner") },
     { href: COMPARE_PATH, title: t("nav.compare"), meta: t("tools.compare") },
     { href: COMBINE_PATH, title: t("nav.combine"), meta: t("tools.combine") },
     { href: EDITOR_PATH, title: t("nav.editor"), meta: t("tools.editor") },

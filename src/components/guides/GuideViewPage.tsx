@@ -108,7 +108,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
               onClick={() => {
                 if (!confirm(t("guides.deleteConfirm"))) return;
                 deleteGuide(guide.id);
-                location.href = withBase("/guides");
+                location.href = withBase("/library");
               }}
             >
               {t("guides.delete")}
@@ -122,8 +122,8 @@ function GuideMenu({ guide }: { guide: Guide }) {
 
 /**
  * One guide, all its steps: a build-up timeline for weapon builds, chapter groups otherwise. A built-in
- * plan's own page (`/guides/<id>`) gives its `id` and renders on the server too; the page for any other
- * guide (`/guides/view?id=`) is client-only and sends a built-in plan on to its own page.
+ * plan's own page (`/library/plans/<id>`) gives its `id` and renders on the server too; the page for any other
+ * guide (`/library/view?id=`) is client-only and sends a built-in plan on to its own page.
  */
 export function GuideViewPage({
   id: pageId,
@@ -140,7 +140,7 @@ export function GuideViewPage({
   const profile = useProfile();
   const checks = useChecks();
   const hydrated = useHydrated();
-  // Client-only on /guides/view: the URL is there from the first render.
+  // Client-only on /library/view: the URL is there from the first render.
   const [id] = useState(() => pageId ?? queryParam("id") ?? "");
   // Offline, the plan's own page may not be saved: this page (always saved) shows it instead.
   const moving = !pageId && hasGuidePage(id) && navigator.onLine;

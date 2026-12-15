@@ -17,7 +17,7 @@ test.describe("sidebar shell", () => {
     await page.setViewportSize({ width: 900, height: 800 });
     const overflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    for (const path of ["/", `/guides/${builtinPlan("island-king/balanced").id}`]) {
+    for (const path of ["/", `/library/plans/${builtinPlan("island-king/balanced").id}`]) {
       await go(page, path);
       expect(await overflow(), path).toBeLessThanOrEqual(0);
       await page.locator("header").getByRole("button", { name: "Toggle Sidebar" }).click();
@@ -29,7 +29,7 @@ test.describe("sidebar shell", () => {
     await go(page, "/");
     // The header trigger (not the identically-labelled drag rail) toggles the sidebar.
     await page.locator("header").getByRole("button", { name: "Toggle Sidebar" }).click();
-    await page.getByRole("button", { name: "Database" }).click();
+    await page.getByRole("button", { name: "Compendium" }).click();
     await page.getByRole("menuitem", { name: "Spheda" }).click();
     await expect(page).toHaveURL(/\/spheda/);
     await expect(page.getByRole("heading", { name: "Spheda", level: 1 })).toBeVisible();
@@ -54,11 +54,11 @@ test.describe("sidebar shell", () => {
     await expect(plans.getByRole("listitem").filter({ hasText: "Start this plan" })).toBeVisible();
     await expect(plans.getByRole("img").first()).toBeVisible();
     await plans.getByRole("link", { name: /See the weapon plans/ }).click();
-    await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Library", level: 1 })).toBeVisible();
   });
 
   test("the active sub-item is marked", async ({ page }) => {
-    await go(page, "/db/items");
+    await go(page, "/compendium/items");
     // Scoped to the sidebar: the breadcrumb names the current page too.
     const sidebar = page.locator('[data-slot="sidebar"]');
     await expect(sidebar.getByRole("link", { name: "Items" })).toHaveAttribute("data-active", "");
@@ -69,8 +69,7 @@ test.describe("sidebar shell", () => {
       testProfile(id, name, { createdAt });
     await page.addInitScript(
       (s) => {
-        if (!localStorage.getItem("gw:state"))
-          localStorage.setItem("gw:state", JSON.stringify(s));
+        if (!localStorage.getItem("gw:state")) localStorage.setItem("gw:state", JSON.stringify(s));
       },
       {
         version: 4,
@@ -87,32 +86,25 @@ test.describe("sidebar shell", () => {
   });
 
   test("the breadcrumb shows the full database path and leads to its home", async ({ page }) => {
-    await go(page, "/db/weapons/poison-wrench");
+    await go(page, "/compendium/weapons/poison-wrench");
     const crumbs = page.getByRole("navigation", { name: "breadcrumb" });
-    await expect(crumbs).toContainText("Database");
+    await expect(crumbs).toContainText("Compendium");
     await expect(crumbs).toContainText("Poison Wrench");
     await crumbs.getByRole("link", { name: "Weapons" }).click();
     await expect(page.getByRole("heading", { name: "Weapons", level: 1 })).toBeVisible();
-    await crumbs.getByRole("link", { name: "Database" }).click();
-    await expect(page.getByRole("heading", { name: "Database", level: 1 })).toBeVisible();
+    await crumbs.getByRole("link", { name: "Compendium" }).click();
+    await expect(page.getByRole("heading", { name: "Compendium", level: 1 })).toBeVisible();
     // The hub's tracker tiles show progress; the phone tab bar stays hidden on desktop.
     await expect(page.getByRole("progressbar", { name: "Spheda" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Main sections" })).toBeHidden();
   });
 
-  test("a guide page marks at most one Guides sub-item", async ({ page }) => {
+  test("a built-in plan's page is in the Library", async ({ page }) => {
     const sidebar = page.locator('[data-slot="sidebar"]');
-    await go(page, `/guides/${builtinPlan("grade-zero/balanced").id}`);
+    await go(page, `/library/plans/${builtinPlan("grade-zero/balanced").id}`);
+    await expect(sidebar.getByRole("link", { name: "Library" })).toHaveAttribute("data-active", "");
     await expect(sidebar.locator('[data-slot="sidebar-menu-sub-button"][data-active]')).toHaveCount(
       0,
-    );
-    await go(page, "/guides/view?id=main");
-    await expect(sidebar.getByRole("link", { name: "Main walkthrough" })).toHaveAttribute(
-      "data-active",
-      "",
-    );
-    await expect(sidebar.getByRole("link", { name: "My guides" })).not.toHaveAttribute(
-      "data-active",
     );
   });
 

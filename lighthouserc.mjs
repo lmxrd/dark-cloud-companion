@@ -16,11 +16,11 @@ export default {
       url: [
         "/dc2/",
         "/dc2/chapters/3/",
-        `/dc2/guides/${plan}/`,
-        "/dc2/db/weapons/chronicle-2/",
-        "/dc2/db/weapons/build-up-chart/",
-        "/dc2/db/items/holy-water/",
-        "/dc2/tools/planner/",
+        `/dc2/library/plans/${plan}/`,
+        "/dc2/compendium/weapons/chronicle-2/",
+        "/dc2/compendium/weapons/build-up-chart/",
+        "/dc2/compendium/items/holy-water/",
+        "/dc2/tools/generate/",
       ],
       // The median of three runs evens out the noise.
       numberOfRuns: 3,

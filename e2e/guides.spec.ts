@@ -8,6 +8,7 @@ import {
   hydrated,
   reload,
   startPicker,
+  startPlan,
   targetPicker,
   typeTabs,
   testProfile,
@@ -20,7 +21,7 @@ const islandKing = builtinPlan("island-king/balanced");
 
 test.describe("guides, planner and editor", () => {
   test("generate a weapon build, save it as a guide and see it in My guides", async ({ page }) => {
-    await go(page, "/tools/planner");
+    await go(page, "/tools/generate");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
     await page.getByRole("button", { name: "Min", exact: true }).click();
     await page.getByRole("button", { name: "Generate plan" }).click();
@@ -28,16 +29,16 @@ test.describe("guides, planner and editor", () => {
     // The optimal start is the first weapon of the longest build-up line to the target.
     await expect(page.getByText(/^Build-up route: Battle Wrench → .*Smash Wrench$/)).toBeVisible();
     await page.getByRole("button", { name: "Save as guide" }).click();
-    await go(page, "/guides");
+    await go(page, "/library");
     await expect(
       page
-        .getByRole("region", { name: "My guides" })
+        .getByRole("region", { name: "Your guides and plans" })
         .getByRole("link", { name: /Smash Wrench — Follow the story/ }),
     ).toBeVisible();
   });
 
   test("a Gilda max plan is in chapter 8, on the route that costs least", async ({ page }) => {
-    await go(page, "/tools/planner");
+    await go(page, "/tools/generate");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
     await page.getByRole("button", { name: "Min", exact: true }).click();
     await page.getByRole("button", { name: "Gilda max", exact: true }).click();
@@ -52,16 +53,16 @@ test.describe("guides, planner and editor", () => {
     });
     await expect.poll(async () => (await activeProfile(page)).planner.variant).toBe("gilda-max");
     await page.getByRole("button", { name: "Save as guide" }).click();
-    await go(page, "/guides");
+    await go(page, "/library");
     await expect(
       page
-        .getByRole("region", { name: "My guides" })
+        .getByRole("region", { name: "Your guides and plans" })
         .getByRole("link", { name: /Smash Wrench — Gilda max/ }),
     ).toBeVisible();
   });
 
   test("the planner remembers its inputs", async ({ page }) => {
-    await go(page, "/tools/planner");
+    await go(page, "/tools/generate");
     await targetPicker(page).selectOption({ label: "LEGEND" });
     await page.getByLabel("Finish by").selectOption("8");
     await reload(page);
@@ -70,7 +71,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("a story plan can start in a later chapter, no later than it finishes", async ({ page }) => {
-    await go(page, "/tools/planner");
+    await go(page, "/tools/generate");
     const startIn = page.getByLabel("Start in");
     const finishBy = page.getByLabel("Finish by");
     // Grade Zero can't be reached before chapter 7: the earlier chapters can't be picked.
@@ -119,7 +120,7 @@ test.describe("guides, planner and editor", () => {
     expect(p.plans).toEqual([]);
 
     // Switch it on and tick the note from the dashboard.
-    await go(page, "/guides");
+    await go(page, "/library");
     await page.getByRole("switch", { name: "Follow: My e2e guide" }).click();
     // A note without a chapter is under "Anytime"; a search opens every line it finds.
     await go(page, "/chapters?q=photos");
@@ -144,7 +145,7 @@ test.describe("guides, planner and editor", () => {
       ],
     );
 
-    await go(page, "/guides");
+    await go(page, "/library");
     await page.getByRole("switch", { name: "Follow: With sub-steps" }).click();
     await go(page, "/chapters");
     await page
@@ -162,7 +163,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("a generated build opens in the guide editor, unsaved", async ({ page }) => {
-    await go(page, "/tools/planner");
+    await go(page, "/tools/generate");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
     await page.getByRole("button", { name: "Min", exact: true }).click();
     await page.getByRole("button", { name: "Generate plan" }).click();
@@ -178,7 +179,7 @@ test.describe("guides, planner and editor", () => {
   test("the editor's old addresses lead to it under Tools", async ({ page }) => {
     await page.goto(`${basePath}/tools/planner/editor?new`);
     await expect(page).toHaveURL(new RegExp(`${basePath}/tools/editor/\\?new$`));
-    await expect(page.getByRole("heading", { name: "Guide editor", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Editor", level: 1 })).toBeVisible();
     await page.goto(`${basePath}/guides/edit?new`);
     await expect(page).toHaveURL(new RegExp(`${basePath}/tools/editor/\\?new$`));
   });
@@ -290,8 +291,10 @@ test.describe("guides, planner and editor", () => {
   test("a built-in plan's old address leads to its own page, keeping the view", async ({
     page,
   }) => {
-    await page.goto(`${basePath}/guides/view?id=${islandKing.id}&view=map`);
-    await expect(page).toHaveURL(new RegExp(`${basePath}/guides/${islandKing.id}\\?view=map$`));
+    await page.goto(`${basePath}/library/view?id=${islandKing.id}&view=map`);
+    await expect(page).toHaveURL(
+      new RegExp(`${basePath}/library/plans/${islandKing.id}\\?view=map$`),
+    );
     await expect(
       page.getByRole("heading", { name: "Island King build guide (Balanced)", level: 1 }),
     ).toBeVisible();
@@ -300,7 +303,7 @@ test.describe("guides, planner and editor", () => {
   test("a built-in plan is read-only and starting it makes a guide of your own", async ({
     page,
   }) => {
-    await go(page, "/guides");
+    await go(page, "/library");
     await page.getByRole("link", { name: islandKing.title, exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Island King build guide (Balanced)", level: 1 }),
@@ -331,7 +334,7 @@ test.describe("guides, planner and editor", () => {
     expect(Object.keys(p.checks)).toEqual([`p:${copyId}:${islandKing.steps[0].id}`]);
 
     // Starting the plan again makes a second, numbered copy.
-    await go(page, `/guides/${islandKing.id}`);
+    await go(page, `/library/plans/${islandKing.id}`);
     await page.getByRole("button", { name: "Start this plan" }).click();
     await expect(
       page.getByRole("heading", { name: `${islandKing.title} (2)`, level: 1 }),
@@ -344,7 +347,7 @@ test.describe("guides, planner and editor", () => {
   }) => {
     const plan = builtinPlan("flamingo/balanced");
     const step = plan.steps[0];
-    await go(page, `/guides/${plan.id}`);
+    await go(page, `/library/plans/${plan.id}`);
     // Not on a plan that is only read.
     await expect(page.getByRole("checkbox", { name: /^Done: / })).toHaveCount(0);
     await page.getByRole("button", { name: "Start this plan" }).click();
@@ -393,7 +396,7 @@ test.describe("guides, planner and editor", () => {
     await go(page, "/tools/editor?new");
     await page.getByLabel("Guide title").fill("Round trip");
     await page.getByRole("button", { name: "Save guide" }).click();
-    await go(page, "/guides");
+    await go(page, "/library");
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       page
@@ -457,14 +460,14 @@ test("remembered planner inputs that point at unknown weapons are ignored instea
     },
   };
   await page.addInitScript((s) => localStorage.setItem("gw:state", JSON.stringify(s)), state);
-  await go(page, "/tools/planner");
+  await go(page, "/tools/generate");
   await expect(targetPicker(page)).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
 test.describe("custom start and end weapons, one tab per weapon type", () => {
   test("the target weapon is picked from weapon-type tabs", async ({ page }) => {
-    await go(page, "/tools/planner");
+    await go(page, "/tools/generate");
     // Wrenches (the first tab) are active by default, with the type's final weapon selected.
     await expect(typeTabs(page).getByRole("tab").first()).toHaveAttribute("aria-selected", "true");
     await expect(targetPicker(page)).toHaveValue("grade-zero");
@@ -497,7 +500,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   test("custom start weapon (specs + abilities) and custom end weapon (required specs)", async ({
     page,
   }) => {
-    await go(page, "/tools/planner");
+    await go(page, "/tools/generate");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
     const startSection = page.getByRole("region", { name: "Start weapon" });
     const targetSection = page.getByRole("region", { name: "Target weapon" });
@@ -545,7 +548,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   });
 
   test("opposing abilities are one three-way switch per pair", async ({ page }) => {
-    await go(page, "/tools/planner");
+    await go(page, "/tools/generate");
     const target = page.getByRole("region", { name: "Target weapon" });
     const pair = target.getByRole("radiogroup", { name: "Critical / Dark" });
     await expect(pair.getByLabel("Neither Critical nor Dark")).toBeChecked();
@@ -563,7 +566,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   test("weapon builds are a table per weapon type and a guide resumes at its next stage", async ({
     page,
   }) => {
-    await go(page, "/guides");
+    await go(page, "/library");
     const builds = page.getByRole("table", { name: "Weapon builds" });
     // A column per variant of the plan files: Balanced and Gilda max first.
     await expect(builds.getByRole("columnheader").first()).toHaveText("Starred weapon");
@@ -602,8 +605,8 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
       /\/chapters\/\w+\?guide=g-/,
     );
     await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
-    await go(page, "/guides");
-    const mine = page.getByRole("region", { name: "My guides" });
+    await go(page, "/library");
+    const mine = page.getByRole("region", { name: "Your guides and plans" });
     await expect(mine.getByRole("link", { name: islandKing.title })).toBeVisible();
     await expect(mine.getByRole("switch", { name: `Follow: ${islandKing.title}` })).toBeChecked();
     // The table of built-in plans stays as it is: it doesn't mark the plans that are followed.
@@ -615,43 +618,43 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   }) => {
     const flamingo = builtinPlan("flamingo/balanced");
     for (const plan of [islandKing, flamingo]) {
-      await go(page, `/guides/${plan.id}`);
+      await go(page, `/library/plans/${plan.id}`);
       await page.getByRole("button", { name: "Start this plan" }).click();
       await expect(page.getByRole("switch", { name: "Follow" })).toBeChecked();
     }
-    await go(page, "/guides");
-    // One list, the walkthrough first to begin with; no list of what is on the dashboard beside it.
+    await go(page, "/library");
+    // One list, the story first to begin with; no list of what is on the dashboard beside it.
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-      "My guides",
+      "Your guides and plans",
       "Weapon builds",
     ]);
-    const mine = page.getByRole("region", { name: "My guides" });
+    const mine = page.getByRole("region", { name: "Your guides and plans" });
     const titles = mine.getByRole("link");
     const inOrder = (...names: string[]) =>
       expect(titles).toHaveText(names.map((n) => new RegExp(`^${n}`)));
-    await inOrder("Main walkthrough", islandKing.title, flamingo.title);
+    await inOrder("The story", islandKing.title, flamingo.title);
 
     // Switched off, a guide and the walkthrough stay where they are.
     await mine.getByRole("switch", { name: `Follow: ${islandKing.title}` }).click();
-    await mine.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
+    await mine.getByRole("switch", { name: "Follow: The story" }).click();
     expect(followedOn(await activeProfile(page))).toHaveLength(1);
-    await inOrder("Main walkthrough", islandKing.title, flamingo.title);
+    await inOrder("The story", islandKing.title, flamingo.title);
     await mine.getByRole("switch", { name: `Follow: ${islandKing.title}` }).click();
-    await mine.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
+    await mine.getByRole("switch", { name: "Follow: The story" }).click();
 
     // Moving a guide up or down, the walkthrough like the others; the ends can't go further.
-    await expect(mine.getByRole("button", { name: "Move up: Main walkthrough" })).toBeDisabled();
+    await expect(mine.getByRole("button", { name: "Move up: The story" })).toBeDisabled();
     await mine.getByRole("button", { name: `Move up: ${flamingo.title}` }).click();
-    await inOrder("Main walkthrough", flamingo.title, islandKing.title);
+    await inOrder("The story", flamingo.title, islandKing.title);
     await expect(
       mine.getByRole("button", { name: `Move down: ${islandKing.title}` }),
     ).toBeDisabled();
-    await mine.getByRole("button", { name: "Move down: Main walkthrough" }).click();
-    await inOrder(flamingo.title, "Main walkthrough", islandKing.title);
+    await mine.getByRole("button", { name: "Move down: The story" }).click();
+    await inOrder(flamingo.title, "The story", islandKing.title);
     await reload(page);
-    await inOrder(flamingo.title, "Main walkthrough", islandKing.title);
+    await inOrder(flamingo.title, "The story", islandKing.title);
     // While searching the list can't be reordered.
-    await page.getByRole("searchbox", { name: "Search guides" }).fill("flamingo");
+    await page.getByRole("searchbox", { name: "Search the library" }).fill("flamingo");
     await inOrder(flamingo.title);
     await expect(mine.getByRole("button", { name: /^Move/ })).toHaveCount(0);
 
@@ -660,7 +663,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     const onDashboard = page.getByRole("group", { name: "Guides you follow" }).getByRole("button");
     await expect(onDashboard).toHaveText([
       new RegExp(flamingo.title),
-      /Main walkthrough/,
+      /The story/,
       new RegExp(islandKing.title),
     ]);
   });
@@ -778,7 +781,7 @@ test.describe("several weapon plans together", () => {
     // Saving makes a collection of the user's own plans, not switched on yet.
     await page.getByLabel("Name of the collection").fill("My two weapons");
     await page.getByRole("button", { name: "Save as a collection" }).click();
-    await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Library", level: 1 })).toBeVisible();
     const collection = page.getByRole("region", { name: "My two weapons", exact: true });
     await expect(collection.getByRole("link")).toHaveCount(2);
     let p = await activeProfile(page);
@@ -808,14 +811,14 @@ test.describe("several weapon plans together", () => {
     await go(page, "/chapters/3");
     await expect(page.getByRole("main")).toContainText(second.title);
     // A plan of the collection opens on its own, as a plan of the user's.
-    await go(page, "/guides");
+    await go(page, "/library");
     await collection.getByRole("link", { name: new RegExp(second.title) }).click();
     await expect(page.getByRole("heading", { name: second.title, level: 1 })).toBeVisible();
 
     // Editing the combined plan: fitted anew from the settings it was saved with (no grinding),
     // keeping a tick made meanwhile, and saved where it is.
     await page.getByRole("checkbox", { name: second.steps[0].title, exact: true }).first().click();
-    await go(page, "/guides");
+    await go(page, "/library");
     await page.getByRole("button", { name: "More actions: My two weapons" }).click();
     await page.getByRole("menuitem", { name: "Edit combined plan" }).click();
     await expect(page).toHaveURL(/replace=/);
@@ -830,7 +833,7 @@ test.describe("several weapon plans together", () => {
     await expect(mine).toContainText("Editing My two weapons");
     await page.getByLabel("Grinding I accept per chapter").fill("100");
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Library", level: 1 })).toBeVisible();
     p = await activeProfile(page);
     // Still the same two plans in the same collection, on the dashboard, with the tick.
     expect(p.plans.map((g: { id: string }) => g.id)).toEqual(made.planIds);
@@ -852,13 +855,15 @@ test.describe("several weapon plans together", () => {
 });
 
 test("a guide opened by its id is named in the tab and the breadcrumb", async ({ page }) => {
-  await go(page, "/guides/view?id=main");
-  await expect(page).toHaveTitle(/^Main walkthrough · /);
-  await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(
-    "Main walkthrough",
-  );
-  await expect(page.getByRole("link", { name: /^Continue at Ch\. 1/ })).toHaveAttribute(
-    "href",
-    /\/chapters\/1\?guide=main$/,
-  );
+  const plan = builtinPlan("island-king/balanced");
+  await startPlan(page, plan.id);
+  await expect(page).toHaveTitle(new RegExp(`^${plan.title.replace(/[()]/g, "\\$&")} · `));
+  const crumbs = page.getByRole("navigation", { name: "breadcrumb" });
+  await expect(crumbs).toContainText(plan.title);
+  await expect(crumbs.getByRole("link", { name: "Library" })).toBeVisible();
+});
+
+test("the story's old page leads to the Tracking page", async ({ page }) => {
+  await page.goto(`${basePath}/library/view?id=main`);
+  await expect(page).toHaveURL(/\/chapters\/?$/);
 });

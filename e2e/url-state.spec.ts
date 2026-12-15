@@ -29,7 +29,7 @@ test.describe("navigation state in the URL", () => {
   });
 
   test("weapon filters survive a reload", async ({ page }) => {
-    await go(page, "/db/weapons");
+    await go(page, "/compendium/weapons");
     const type = page.getByRole("group", { name: "Type" });
     const sort = page.getByRole("group", { name: "Sort" });
     await type.getByRole("button", { name: "Swords" }).click();
@@ -65,13 +65,13 @@ test.describe("navigation state in the URL", () => {
   test("a weapon page's plan link picks the target, then leaves the URL clean", async ({
     page,
   }) => {
-    await go(page, "/tools/planner?target=chronicle-2");
+    await go(page, "/tools/generate?target=chronicle-2");
     await expect(page.getByLabel("Choose the end weapon")).toHaveValue("chronicle-2");
-    await expect(page).toHaveURL(/\/tools\/planner$/);
+    await expect(page).toHaveURL(/\/tools\/generate$/);
   });
 
   test("a tracker jump is kept in the hash", async ({ page }) => {
-    await go(page, "/db/spheda");
+    await go(page, "/compendium/spheda");
     const nav = page.getByRole("navigation", { name: "Jump to a group" });
     const chip = nav.getByRole("button").last();
     await chip.click();
@@ -87,7 +87,7 @@ test.describe("navigation state in the URL", () => {
   }) => {
     // Without scripts the island never applies the query; the CSS fallback shows it after 1.5s.
     await page.route(/\/_astro\/.*\.js$/, (r) => r.abort());
-    await page.goto(`${basePath}/db/weapons?type=sword`);
+    await page.goto(`${basePath}/compendium/weapons?type=sword`);
     const gate = page.locator("[data-gate]").first();
     await expect(gate).toBeHidden({ timeout: 1000 });
     await expect(gate).toBeVisible({ timeout: 5000 });

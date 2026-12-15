@@ -109,11 +109,11 @@ test.describe("shopping list", () => {
   });
 
   test("items, Georama lists and guide build steps add to the list", async ({ page }) => {
-    await go(page, "/db/items");
+    await go(page, "/compendium/items");
     await page.getByRole("button", { name: "Add Gunpowder to shopping list" }).click();
 
     // A Ridepod part is added as its invention.
-    await go(page, "/db/ridepod");
+    await go(page, "/compendium/ridepod");
     await page.getByRole("button", { name: "Add Cannonball Arm II to shopping list" }).click();
 
     // A Georama goal that asks for a number of one part (Sindain: 15 River Parts placed).
@@ -123,7 +123,7 @@ test.describe("shopping list", () => {
 
     const plan = builtinPlan("island-king/balanced");
     // A built-in plan is started first: the shopping goal follows the user's copy.
-    await go(page, `/guides/${plan.id}`);
+    await go(page, `/library/plans/${plan.id}`);
     await page.getByRole("button", { name: "Start this plan" }).click();
     await page.getByRole("button", { name: "Add remaining steps to list" }).click();
 

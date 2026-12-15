@@ -1,4 +1,4 @@
-// Building blocks shared by the database pages (/db): the lists (a sticky search, segmented tabs,
+// Building blocks shared by the database pages (/compendium): the lists (a sticky search, segmented tabs,
 // filter chips, a sort with its direction, card lists) and the pages of single things (a header card
 // with facts, then boxed sections of linked rows). Detail pages render on the server only, so
 // nothing here may depend on browser state.

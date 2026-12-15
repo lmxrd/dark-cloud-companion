@@ -36,13 +36,13 @@ const shots: Shot[] = [
   },
   {
     name: "builds",
-    path: () => "/guides",
+    path: () => "/library",
     from: (page) => page.getByRole("region", { name: "Weapon builds" }),
     margin: 12,
   },
   {
     name: "plan",
-    path: () => `/guides/${builtinPlan("island-king/balanced").id}`,
+    path: () => `/library/plans/${builtinPlan("island-king/balanced").id}`,
     from: (page) => page.locator("main"),
   },
 ];

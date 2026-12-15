@@ -1,12 +1,12 @@
-/** Strings of the database pages (/db): lists, pages of single things and their shared parts. */
+/** Strings of the Compendium's pages (/compendium): lists, pages of single things and their shared parts. */
 export const enDb = {
   // Navigation and the home
-  "nav.db": "Database",
-  "db.title": "Database",
+  "nav.db": "Compendium",
+  "db.title": "Compendium",
   "db.intro": "Everything in the game, linked together.",
 
   // Page descriptions for search engines and link previews
-  "seo.title.db": "Database: weapons, items, enemies and more",
+  "seo.title.db": "Compendium: weapons, items, enemies and more",
   "seo.title.weapons": "Weapon list and build-up chart",
   "seo.title.items": "Item list",
   "seo.title.bestiary": "Bestiary: every enemy",
@@ -128,7 +128,7 @@ export const enDb = {
   "seo.georamaPart":
     "{name}, a Georama part in Dark Cloud 2 (Dark Chronicle): materials, cost and where it is unlocked.",
   "db.search": "Search {n} things: weapons, items, enemies, people…",
-  "db.searchLabel": "Search the database",
+  "db.searchLabel": "Search the compendium",
   "db.noResults": "Nothing is called that.",
   "db.group.gear": "Gear",
   "db.group.creatures": "Creatures",
@@ -638,9 +638,9 @@ export const enDb = {
   "plan.nothingSynthed": "Nothing synthed: levelled only",
 
   // Offline
-  "db.offline.title": "Offline database",
+  "db.offline.title": "Offline compendium",
   "db.offline.intro":
-    "Database pages are saved for offline use when you open them. Save them all to use the whole database without a connection (about {mb} MB).",
+    "Compendium pages are saved for offline use when you open them. Save them all to use the whole compendium without a connection (about {mb} MB).",
   "db.offline.status": "{done} of {total} pages saved",
   "db.offline.save": "Save all for offline",
   "db.offline.saving": "Saving… {done} of {total}",

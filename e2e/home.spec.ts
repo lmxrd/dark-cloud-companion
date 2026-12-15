@@ -66,11 +66,12 @@ test.describe("home", () => {
   }) => {
     await go(page, "/");
     const guides = page.getByRole("region", { name: "Guides you follow" });
-    await guides.getByRole("link", { name: /^Main walkthrough/ }).click();
+    await guides.getByRole("link", { name: /^The story/ }).click();
     await expect(page).toHaveURL(/\/chapters\/1\/?\?guide=main$/);
     await go(page, "/");
-    await guides.getByRole("link", { name: "Open Main walkthrough" }).click();
-    await expect(page).toHaveURL(/\/guides\/view\/?\?id=main$/);
+    // The story's own page is the Tracking page.
+    await guides.getByRole("link", { name: "Open The story" }).click();
+    await expect(page).toHaveURL(/\/chapters\/?$/);
   });
 
   test("Continue tracking opens the chapter the player is in", async ({ page }) => {

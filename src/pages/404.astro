@@ -2,18 +2,32 @@
 import Layout from "@/layouts/Layout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { useTranslations } from "@/i18n";
-import { withBase } from "@/lib/app/base";
+import { withBase, withRoot } from "@/lib/app/base";
+import { MOVED, movedTo } from "@/lib/app/moved-paths";
+import { GAME_PATH } from "@/lib/app/site";
+
+// A page that moved (MOVED) is sent on to its new address, query and hash kept: Netlify redirects
+// these itself, any other host shows this page.
+const game = withRoot(GAME_PATH);
+const sendOn = `{
+  const p = location.pathname;
+  const to = p === ${JSON.stringify(game)} || p.startsWith(${JSON.stringify(game + "/")})
+    ? (${movedTo})(p.slice(${game.length}) || "/", ${JSON.stringify(MOVED)})
+    : null;
+  if (to) location.replace(${JSON.stringify(game)} + to + "/" + location.search + location.hash);
+}`;
 
 const t = useTranslations();
 ---
 
 <Layout title={t("notFound.title")}>
+  <script is:inline set:html={sendOn} />
   <div class="flex max-w-2xl flex-col gap-4 text-sm">
     <PageHeader className="mb-2" title={t("notFound.title")} />
     <p>{t("notFound.text")}</p>
     <p class="flex flex-wrap gap-4">
       <a class="font-semibold underline underline-offset-4" href={withBase("/")}>{t("notFound.home")}</a>
-      <a class="font-semibold underline underline-offset-4" href={withBase("/db")}>{t("notFound.db")}</a>
+      <a class="font-semibold underline underline-offset-4" href={withBase("/compendium")}>{t("notFound.db")}</a>
     </p>
   </div>
 </Layout>

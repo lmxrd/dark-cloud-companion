@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-/** Where the game's pages are: the paths the tests name ("/db/weapons") are below it. */
+/** Where the game's pages are: the paths the tests name ("/compendium/weapons") are below it. */
 export const basePath = "/dc2";
 
 /** The app's persisted state (localStorage), parsed. */
@@ -112,8 +112,8 @@ export const typeTabs = (page: Page) => page.getByRole("tablist", { name: "Weapo
  * the next navigation doesn't race it.
  */
 export async function startPlan(page: Page, id: string) {
-  await go(page, `/guides/${id}`);
+  await go(page, `/library/plans/${id}`);
   await page.getByRole("button", { name: "Start this plan" }).click();
-  await page.waitForURL(/\/guides\/view\/?\?id=/);
+  await page.waitForURL(/\/library\/view\/?\?id=/);
   await hydrated(page);
 }

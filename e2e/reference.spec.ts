@@ -4,7 +4,7 @@ import { basePath, go, reload, targetPicker } from "./helpers";
 
 test.describe("reference pages", () => {
   test("items can be filtered by buyable / found-only", async ({ page }) => {
-    await go(page, "/db/items");
+    await go(page, "/compendium/items");
     const filter = page.getByRole("group", { name: "Get" });
     await filter.getByRole("button", { name: "Found" }).click();
     await expect(page.getByText("Moon Stone", { exact: true })).toBeVisible();
@@ -21,7 +21,7 @@ test.describe("reference pages", () => {
   });
 
   test("weapon pages show build-up links and a planner deep link", async ({ page }) => {
-    await go(page, "/db/weapons/poison-wrench");
+    await go(page, "/compendium/weapons/poison-wrench");
     await expect(page.getByRole("heading", { name: "Poison Wrench" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Sigma Breaker" })).toBeVisible();
     await page.getByRole("link", { name: "Plan this weapon" }).click();
@@ -38,7 +38,7 @@ test.describe("reference pages", () => {
 });
 
 test("the weapons list has one filter per weapon type", async ({ page }) => {
-  await go(page, "/db/weapons");
+  await go(page, "/compendium/weapons");
   const types = page.getByRole("group", { name: "Type" });
   await expect(types.getByRole("button")).toHaveCount(6); // All + 5 types
   await types.getByRole("button", { name: "Armbands" }).click();
@@ -47,7 +47,7 @@ test("the weapons list has one filter per weapon type", async ({ page }) => {
 });
 
 test("the Gives filter lists items that add a stat, sortable by the gain", async ({ page }) => {
-  await go(page, "/db/items");
+  await go(page, "/compendium/items");
   await page
     .getByRole("group", { name: "Gives" })
     .getByRole("button", { name: "Lightning" })
@@ -70,7 +70,7 @@ test("the Gives filter lists items that add a stat, sortable by the gain", async
 });
 
 test("the weapons list groups by owner and can show finals only", async ({ page }) => {
-  await go(page, "/db/weapons");
+  await go(page, "/compendium/weapons");
   await expect(page.getByRole("heading", { name: "Max · Wrenches & hammers" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Monica · Swords" })).toBeVisible();
   await page.getByRole("button", { name: "Finals" }).click();
@@ -79,18 +79,18 @@ test("the weapons list groups by owner and can show finals only", async ({ page 
 });
 
 test("database pages link to each other", async ({ page }) => {
-  await go(page, "/db/items/treasure-chest-key");
+  await go(page, "/compendium/items/treasure-chest-key");
   await expect(page.getByRole("heading", { name: "Treasure Chest Key", level: 1 })).toBeVisible();
   await page.getByRole("link", { name: "Donny Mart" }).first().click();
   await expect(page.getByRole("heading", { name: "Donny Mart", level: 1 })).toBeVisible();
-  await go(page, "/db/bestiary/arthur");
+  await go(page, "/compendium/bestiary/arthur");
   await page.getByRole("link", { name: "Chronicle Sword" }).click();
   await expect(page.getByRole("heading", { name: "Chronicle Sword", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Arthur" })).toBeVisible();
 });
 
 test("a weapon page counts the ABS between two levels", async ({ page }) => {
-  await go(page, "/db/weapons/battle-wrench");
+  await go(page, "/compendium/weapons/battle-wrench");
   const from = page.getByLabel("From");
   await expect(page.getByText(/\d[\d,]* ABS$/).first()).toBeVisible();
   const before = await page.locator("output").textContent();
@@ -99,14 +99,14 @@ test("a weapon page counts the ABS between two levels", async ({ page }) => {
 });
 
 test("the weapon table compares a type's stats", async ({ page }) => {
-  await go(page, "/db/weapons?type=sword&view=table");
+  await go(page, "/compendium/weapons?type=sword&view=table");
   await expect(page.getByRole("table")).toBeVisible();
   await page.getByRole("columnheader", { name: /Li/ }).getByRole("button").click();
   await expect(page.getByRole("columnheader", { name: /Li ↑/ })).toBeVisible();
 });
 
 test("the database home finds anything by name", async ({ page }) => {
-  await go(page, "/db");
+  await go(page, "/compendium");
   await page.getByLabel(/Search .* things/).fill("geron");
   await page.getByRole("link", { name: /Geron.*Transformation/ }).click();
   await expect(page.getByRole("heading", { name: "Geron", level: 1 })).toBeVisible();
@@ -117,7 +117,7 @@ test.describe("trackers", () => {
   test("the jump chips open a group, and choosing parts names the core they need", async ({
     page,
   }) => {
-    await go(page, "/db/ridepod");
+    await go(page, "/compendium/ridepod");
     const build = page.getByRole("region", { name: "Steve's build" });
     await expect(build).toContainText("Core needed");
     await expect(build.getByRole("definition").first()).toHaveText("Core");
@@ -144,7 +144,7 @@ test.describe("trackers", () => {
   test("a monster badge is owned, levelled, evolved along one branch and mastered", async ({
     page,
   }) => {
-    await go(page, "/db/monsters");
+    await go(page, "/compendium/monsters");
     const aquatic = page.locator("#group-aquatic");
     await expect(aquatic.getByRole("list", { name: "Forms" })).toContainText("Mariner");
     await aquatic.getByRole("button", { name: "I have the badge" }).click();
@@ -177,7 +177,7 @@ test.describe("trackers", () => {
   });
 
   test("Spheda clubs can be marked as owned", async ({ page }) => {
-    await go(page, "/db/spheda");
+    await go(page, "/compendium/spheda");
     const club = page.getByRole("checkbox", { name: /^I own / }).first();
     await club.check();
     await expect(club).toBeChecked();
@@ -189,7 +189,7 @@ test.describe("trackers", () => {
 });
 
 test("a Gives filter with no matches says so", async ({ page }) => {
-  await go(page, "/db/items");
+  await go(page, "/compendium/items");
   await page.getByRole("group", { name: "Gives" }).getByRole("button", { name: "Flame" }).click();
   await page.getByLabel("Search items").fill("zzz");
   await expect(page.getByText("No items match.")).toBeVisible();
@@ -214,7 +214,7 @@ test("the synth sphere calculator shows what a filled sphere passes on", async (
 });
 
 test("the weapon map shows a type's tree and lights up a weapon's family", async ({ page }) => {
-  await go(page, "/db/weapons/build-up-chart?type=sword");
+  await go(page, "/compendium/weapons/build-up-chart?type=sword");
   const map = page.getByRole("group", { name: "Monica · Swords" });
   const card = map.getByRole("link", { name: /^Chronicle Sword/ });
   await expect(card).toContainText("At 111/152");
@@ -232,10 +232,10 @@ test("the weapon map shows a type's tree and lights up a weapon's family", async
 test("the weapon list's views lead to the build-up chart and back, keeping the filters", async ({
   page,
 }) => {
-  await go(page, "/db/weapons?type=sword");
+  await go(page, "/compendium/weapons?type=sword");
   const views = page.getByRole("radiogroup", { name: "Compare" });
   await views.getByRole("radio", { name: "Map" }).click();
-  await expect(page).toHaveURL(/\/db\/weapons\/build-up-chart\?type=sword$/);
+  await expect(page).toHaveURL(/\/compendium\/weapons\/build-up-chart\?type=sword$/);
   await expect(
     page.getByRole("heading", { name: "Weapon build-up chart", level: 1 }),
   ).toBeVisible();
@@ -243,11 +243,11 @@ test("the weapon list's views lead to the build-up chart and back, keeping the f
     .getByRole("radiogroup", { name: "Compare" })
     .getByRole("radio", { name: "Table" })
     .click();
-  await expect(page).toHaveURL(/\/db\/weapons\?type=sword&view=table$/);
+  await expect(page).toHaveURL(/\/compendium\/weapons\?type=sword&view=table$/);
   await expect(page.getByRole("heading", { name: "Weapons", level: 1 })).toBeVisible();
   // The list's old map address is the chart's page now.
-  await page.goto(`${basePath}/db/weapons?view=map&type=gun`);
-  await expect(page).toHaveURL(/\/db\/weapons\/build-up-chart\?type=gun$/);
+  await page.goto(`${basePath}/compendium/weapons?view=map&type=gun`);
+  await expect(page).toHaveURL(/\/compendium\/weapons\/build-up-chart\?type=gun$/);
 });
 
 test("the browser tab's title follows tabs that change the page without loading it", async ({
@@ -263,7 +263,7 @@ test("the browser tab's title follows tabs that change the page without loading 
 });
 
 test("a weapon guide has a map and a detailed map", async ({ page }) => {
-  await go(page, `/guides/${builtinPlan("island-king/balanced").id}`);
+  await go(page, `/library/plans/${builtinPlan("island-king/balanced").id}`);
   const start = startWeapon("island-king/balanced");
   const views = page.getByRole("radiogroup", { name: "View" });
   await views.getByRole("radio", { name: "Map", exact: true }).click();

@@ -109,7 +109,7 @@ function HomeInner() {
     {
       key: "weapons",
       done: own.some(isStoryPlan),
-      href: "/guides#guides-builds",
+      href: "/library#guides-builds",
       icon: SwordsIcon,
     },
     {
@@ -289,7 +289,7 @@ function HomeInner() {
         <section aria-labelledby="home-guides" className="flex flex-col gap-2">
           <div className="flex h-6 items-baseline justify-between gap-2">
             <Heading id="home-guides">{t("next.guides")}</Heading>
-            <a className="text-muted-foreground text-xs underline" href={withBase("/guides")}>
+            <a className="text-muted-foreground text-xs underline" href={withBase("/library")}>
               {t("home.manageGuides")}
             </a>
           </div>

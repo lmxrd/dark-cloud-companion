@@ -377,6 +377,14 @@ export function GuidesPage() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<a href={withBase(COMBINE_PATH)} />}
+            >
+              <LayersIcon />
+              {t("guides.combinePlans")}
+            </Button>
             <Button nativeButton={false} render={<a href={withBase(`${EDITOR_PATH}?new`)} />}>
               <PlusIcon />
               {t("guides.new")}
@@ -459,7 +467,7 @@ export function GuidesPage() {
               {(
                 [
                   ["guides.way.start", "guides.way.startAction", "#guides-builds"],
-                  ["guides.way.plan", "guides.openPlanner", withBase("/tools/planner")],
+                  ["guides.way.plan", "guides.openPlanner", withBase("/tools/generate")],
                   ["guides.way.combine", "guides.way.combineAction", withBase(COMBINE_PATH)],
                   ["guides.way.write", "guides.way.writeAction", withBase(EDITOR_PATH)],
                 ] as const

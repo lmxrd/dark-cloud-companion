@@ -23,7 +23,7 @@ export const NOINDEX = [
   `${GAME_PATH}/chapters`,
   // The old progress overview, which sends the browser on to the home page.
   `${GAME_PATH}/overview`,
-  `${GAME_PATH}/guides/view`,
+  `${GAME_PATH}/library/view`,
   // The old dashboard's "By guide" tab, which sends the browser on to the Tracking page.
   `${GAME_PATH}/by-guide`,
   // The guide editor's old addresses, which send the browser on to /tools/editor.
@@ -33,7 +33,7 @@ export const NOINDEX = [
   `${GAME_PATH}/tools/planner/combine`,
   `${GAME_PATH}/guides/combine`,
   // Retired built-in plans' pages, which send the browser on to the plan that took their place.
-  ...Object.keys(RETIRED_PLANS).map((id) => `${GAME_PATH}/guides/${id}`),
+  ...Object.keys(RETIRED_PLANS).map((id) => `${GAME_PATH}/library/plans/${id}`),
   "/moving",
   "/404",
 ];

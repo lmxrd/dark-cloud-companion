@@ -28,7 +28,7 @@ test.describe("tracking and progress", () => {
   }) => {
     const plan = builtinPlan("island-king/balanced");
     const first = plan.steps[0];
-    await go(page, `/guides/${plan.id}`);
+    await go(page, `/library/plans/${plan.id}`);
     await page.getByRole("button", { name: "Start this plan" }).click();
     await page.getByRole("checkbox", { name: first.title, exact: true }).click();
     await go(page, `/chapters/${first.chapterId}`);
@@ -66,18 +66,18 @@ test.describe("tracking and progress", () => {
   });
 
   test("progress is shown only for switched-on guides", async ({ page }) => {
-    await go(page, "/guides");
-    await page.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
+    await go(page, "/library");
+    await page.getByRole("switch", { name: "Follow: The story" }).click();
     await go(page, "/chapters");
     await expect(page.getByText("No guides are switched on")).toBeVisible();
     await expect(page.getByRole("progressbar")).toHaveCount(0);
     // The chapters are there all the same.
     await expect(page.getByRole("button", { name: /Palace of Flowers/ })).toBeVisible();
 
-    await go(page, "/guides");
-    await page.getByRole("switch", { name: "Follow: Main walkthrough" }).click();
+    await go(page, "/library");
+    await page.getByRole("switch", { name: "Follow: The story" }).click();
     await go(page, "/chapters");
-    await expect(page.getByRole("progressbar", { name: "Main walkthrough" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "The story" })).toBeVisible();
   });
 
   test("the chapter arrows, the rail and set-as-current", async ({ page }) => {
@@ -188,7 +188,7 @@ test.describe("tracking and progress", () => {
     await page.getByRole("button", { name: "Section facts" }).last().click();
     await expect(
       page.getByRole("link", { name: "Halloween", exact: true }).first(),
-    ).toHaveAttribute("href", /\/db\/bestiary\/halloween$/);
+    ).toHaveAttribute("href", /\/compendium\/bestiary\/halloween$/);
     // The scoop says what to photograph, in the app's own words.
     await expect(
       page.getByRole("checkbox", { name: /Photograph the Clown Robo as it fires its missiles\./ }),
@@ -196,7 +196,7 @@ test.describe("tracking and progress", () => {
     // An invention's photos are links, and following one does not tick the invention.
     await go(page, "/chapters/1?q=parasol");
     const parasol = page.getByRole("link", { name: "Parasol", exact: true }).first();
-    await expect(parasol).toHaveAttribute("href", /\/db\/photos\/parasol$/);
+    await expect(parasol).toHaveAttribute("href", /\/compendium\/photos\/parasol$/);
     await parasol.click();
     await expect(page.getByRole("heading", { level: 1, name: "Parasol" })).toBeVisible();
     // (Nothing is saved until something is ticked.)

@@ -575,8 +575,8 @@ export function GeneratorSection() {
             {saved && (
               <span className="text-sm" role="status">
                 {t("planner.saved")}{" "}
-                <a className="underline" href={withBase("/guides")}>
-                  {t("nav.guides")}
+                <a className="underline" href={withBase("/library")}>
+                  {t("nav.library")}
                 </a>
               </span>
             )}
