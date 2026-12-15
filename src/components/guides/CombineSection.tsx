@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { CombinedSummary } from "@/components/guides/CombinedSummary";
 import { PlanPicker } from "@/components/guides/PlanPicker";
-import { XIcon } from "lucide-react";
+import { PenLineIcon, XIcon } from "lucide-react";
 import { cn } from "cn";
 import { useActiveGuides } from "@/components/tracking/useActiveGuides";
 import { Button } from "@/components/ui/button";
@@ -338,12 +338,20 @@ export function CombineSection() {
           {t("combined.guides")}
         </h2>
         {ownGuides.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            {t("combined.noGuides")}{" "}
-            <a href={withBase(`${EDITOR_PATH}?new`)} className="font-semibold underline">
-              {t("combined.writeGuide")} →
-            </a>
-          </p>
+          <div className="bg-card flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border-2 border-dashed px-3 py-2">
+            <p className="text-muted-foreground min-w-0 flex-1 basis-60 text-sm">
+              {t("combined.noGuides")}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<a href={withBase(`${EDITOR_PATH}?new`)} />}
+            >
+              <PenLineIcon />
+              {t("combined.writeGuide")}
+            </Button>
+          </div>
         ) : (
           <ul className="bg-card divide-border/30 divide-y rounded-lg border-2">
             {ownGuides.map((g) => (

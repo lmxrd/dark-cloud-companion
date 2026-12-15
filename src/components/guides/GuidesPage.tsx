@@ -12,11 +12,11 @@ import {
   ArrowUpIcon,
   BookOpenIcon,
   ColumnsIcon,
-  DownloadIcon,
   LayersIcon,
   MoreHorizontalIcon,
   PlusIcon,
   SearchIcon,
+  ShareIcon,
 } from "lucide-react";
 import { guidePath, withBase } from "@/lib/app/base";
 import { editCollectionHref } from "@/lib/plans/combine/combined";
@@ -185,7 +185,7 @@ function GuideRow({
           aria-label={`${t("transfer.export")}: ${guide.title}`}
           title={t("transfer.export")}
         >
-          <DownloadIcon />
+          <ShareIcon />
         </Button>
       )}
       {move && <MoveButtons title={guide.title} move={move} />}

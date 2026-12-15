@@ -903,6 +903,12 @@ test("a collection holds a guide and keeps its plan as written", async ({ page }
   await expect(page).toHaveURL(/guides=my-notes.*fit=off/);
   await expect(page.getByRole("checkbox", { name: guide.title })).toBeChecked();
   await expect(page.getByRole("switch", { name: /^Fit the plans to the story/ })).not.toBeChecked();
+  // The copy saved with it is one of the user's own plans now, under its own tab.
+  const pick = page.getByRole("region", { name: "Weapon plans" });
+  await pick.getByRole("tab", { name: "Your plans (1)" }).click();
+  await expect(pick.getByRole("group")).toHaveText([/Island King/]);
+  await pick.getByRole("tab", { name: "Built-in plans" }).click();
+  await expect(pick.getByRole("group", { name: "Island King", exact: true })).toBeVisible();
 });
 
 test("a guide opened by its id is named in the tab and the breadcrumb", async ({ page }) => {

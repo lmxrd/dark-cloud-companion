@@ -1022,6 +1022,9 @@ export const en = {
   "compare.weaponNamed": "Compare the plans for {weapon}",
   "combined.search": "Search weapons and plans",
   "combined.noMatch": "No weapon or plan matches.",
+  "combined.tabBuiltin": "Built-in plans",
+  "combined.tabYours": "Your plans ({n})",
+  "combined.noOwn": "No weapon plans of your own yet: start a built-in one, or generate one.",
   "combined.picked": "Picked ({n})",
   "combined.pickedNone": "Click a plan above to add it. Click it here to take it out again.",
   "combined.add": "Add {title}",
@@ -1071,7 +1074,7 @@ export const en = {
   "combined.guides": "Your guides",
   "combined.noGuides":
     "You have no guides of your own yet: notes placed on the story, to follow beside your plans.",
-  "combined.writeGuide": "Write one",
+  "combined.writeGuide": "Write a guide",
   "combined.fit": "Fit the plans to the story",
   "combined.fitHint":
     "Each step is moved to the chapter where the story, with the grinding you accept, pays for it, taking turns between the plans.",

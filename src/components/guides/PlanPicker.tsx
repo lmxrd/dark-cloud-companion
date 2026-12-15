@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { cn } from "cn";
 import { PlusIcon, SearchIcon, UserIcon } from "lucide-react";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
 import { useTranslations } from "@/i18n";
@@ -13,9 +14,9 @@ const variantOrder = (a: Guide, b: Guide) =>
   byVariant(planVariant(a.id) ?? "~", planVariant(b.id) ?? "~");
 
 /**
- * Weapon plans to pick from, a weapon at a time (by type, then name) with its plans as pills
- * under its name: the user's own first, then the built-in kinds. With a search over weapons and
- * plans. For Collections and Compare plans.
+ * Weapon plans to pick from, in two tabs: the built-in ones and the user's own. A weapon at a time
+ * (by type, then name) with its plans as pills under its name, and a search over weapons and plans.
+ * For Collections and Compare plans.
  */
 export function PlanPicker({
   own,
@@ -31,6 +32,7 @@ export function PlanPicker({
 }) {
   const t = useTranslations();
   const [search, setSearch] = useState("");
+  const [tab, setTab] = useState<"builtin" | "own">("builtin");
   const rows = useMemo(() => {
     const byWeapon = new Map<string, { own: Guide[]; builtin: Guide[] }>();
     const at = (g: Guide) => {
@@ -38,8 +40,8 @@ export function PlanPicker({
       if (!byWeapon.has(id)) byWeapon.set(id, { own: [], builtin: [] });
       return byWeapon.get(id)!;
     };
-    for (const g of own) at(g).own.push(g);
-    for (const g of builtin) at(g).builtin.push(g);
+    if (tab === "own") for (const g of own) at(g).own.push(g);
+    else for (const g of builtin) at(g).builtin.push(g);
     for (const r of byWeapon.values()) r.builtin.sort(variantOrder);
     const type = (id: string) => TYPE_ORDER.indexOf(getWeapon(id).type);
     return [...byWeapon]
@@ -48,7 +50,7 @@ export function PlanPicker({
         (a, b) =>
           type(a.weapon.id) - type(b.weapon.id) || a.weapon.name.localeCompare(b.weapon.name),
       );
-  }, [own, builtin]);
+  }, [own, builtin, tab]);
   const needle = search.trim().toLowerCase();
   const shown = rows.filter(
     (r) =>
@@ -57,8 +59,33 @@ export function PlanPicker({
       [...r.own, ...r.builtin].some((g) => g.title.toLowerCase().includes(needle)),
   );
 
+  const tabs = [
+    ["builtin", t("combined.tabBuiltin")],
+    ["own", t("combined.tabYours", { n: own.length })],
+  ] as const;
+
   return (
     <>
+      <div role="tablist" aria-label={label} className="flex gap-1.5">
+        {tabs.map(([id, name]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cn(
+              "flex shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-semibold whitespace-nowrap",
+              tab === id
+                ? "border-border bg-accent text-accent-foreground shadow-sticker-sm"
+                : "border-border/40 text-muted-foreground hover:border-border",
+            )}
+          >
+            {id === "own" && <UserIcon className="size-3.5" aria-hidden />}
+            {name}
+          </button>
+        ))}
+      </div>
       <label className="bg-card focus-within:ring-ring flex h-10 items-center gap-2 rounded-md border-2 px-3 focus-within:ring-2">
         <SearchIcon className="text-muted-foreground size-4" aria-hidden />
         <input
@@ -75,7 +102,9 @@ export function PlanPicker({
         className="bg-card divide-border/30 max-h-56 divide-y overflow-y-auto rounded-lg border-2"
       >
         {shown.length === 0 && (
-          <li className="text-muted-foreground px-3 py-2 text-sm">{t("combined.noMatch")}</li>
+          <li className="text-muted-foreground px-3 py-2 text-sm">
+            {t(tab === "own" && own.length === 0 ? "combined.noOwn" : "combined.noMatch")}
+          </li>
         )}
         {shown.map(({ weapon, own: mine, builtin: kinds }) => {
           const Icon = TYPE_ICON[weapon.type];
