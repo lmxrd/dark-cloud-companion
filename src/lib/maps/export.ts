@@ -10,6 +10,7 @@ import {
   type MapLabel,
   type MapPin,
   type MapShape,
+  shapeTurn,
 } from "./shapes";
 import type { MapStamp } from "./stamps";
 
@@ -37,8 +38,16 @@ export const num = (n: number) => {
 const str = (s: string) => JSON.stringify(s);
 const nums = (...ns: number[]) => ns.map(num).join(", ");
 
-/** One shape as a call of its helper, without the arguments that are the helper's defaults. */
+/**
+ * One shape as a call of its helper, without the arguments that are the helper's defaults; a turned
+ * one inside `turn(degrees, …)`.
+ */
 export function shapeSource(s: MapShape): string {
+  const a = shapeTurn(s);
+  return a ? `turn(${num(a)}, ${plainSource(s)})` : plainSource(s);
+}
+
+function plainSource(s: MapShape): string {
   const k = str(s.kind);
   switch (s.type) {
     case "rect":
@@ -64,6 +73,7 @@ export function shapeSource(s: MapShape): string {
 function shapeLines(s: MapShape, indent: string): string[] {
   const one = `${indent}${shapeSource(s)},`;
   if (one.length <= 100 || s.type !== "poly") return [one];
+  // A polygon of any points keeps no turn of its own: its points are turned.
   return [
     `${indent}poly(${str(s.kind)}, [`,
     ...s.points.map(([x, y]) => `${indent}  [${nums(x, y)}],`),
@@ -119,6 +129,7 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
     ...new Set<string>([
       ...map.shapes.map((s) => s.type),
       ...(map.shapes.some((s) => s.level) ? ["onLevel"] : []),
+      ...(map.shapes.some((s) => shapeTurn(s)) ? ["turn"] : []),
     ]),
   ].sort();
   const stamps = map.stamps ?? [];

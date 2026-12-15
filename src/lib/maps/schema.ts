@@ -10,23 +10,47 @@ const Kind = z.enum(SHAPE_KINDS);
 const Point = z.tuple([N, N]);
 const ThingId = z.union([z.string().check(z.maxLength(200)), N]);
 
+/** Degrees a shape is turned round its middle. */
+const Turn = z.optional(N);
+
 export const MapShapeData = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("rect"), kind: Kind, level: Level, x: N, y: N, w: N, h: N, r: N }),
+  z.object({
+    type: z.literal("rect"),
+    kind: Kind,
+    level: Level,
+    rotate: Turn,
+    x: N,
+    y: N,
+    w: N,
+    h: N,
+    r: N,
+  }),
   z.object({ type: z.literal("circle"), kind: Kind, level: Level, cx: N, cy: N, r: N }),
   z.object({
     type: z.literal("polygon"),
     kind: Kind,
     level: Level,
+    rotate: Turn,
     cx: N,
     cy: N,
     r: N,
     n: z.number().check(z.int(), z.minimum(3), z.maximum(64)),
   }),
-  z.object({ type: z.literal("ellipse"), kind: Kind, level: Level, cx: N, cy: N, rx: N, ry: N }),
+  z.object({
+    type: z.literal("ellipse"),
+    kind: Kind,
+    level: Level,
+    rotate: Turn,
+    cx: N,
+    cy: N,
+    rx: N,
+    ry: N,
+  }),
   z.object({
     type: z.literal("ring"),
     kind: Kind,
     level: Level,
+    rotate: Turn,
     cx: N,
     cy: N,
     rx: N,
@@ -38,6 +62,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     type: z.literal("arch"),
     kind: Kind,
     level: Level,
+    rotate: Turn,
     cx: N,
     cy: N,
     rx: N,

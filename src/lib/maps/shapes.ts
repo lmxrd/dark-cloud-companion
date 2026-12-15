@@ -4,7 +4,9 @@
  * give their pins kinds of their own.
  *
  * A shape is kept as what it is and its measures (a rectangle's corner, size and rounding), so that
- * the map editor can change it; its outline is worked out when it is drawn (`shapePath`). The helpers
+ * the map editor can change it; its outline is worked out when it is drawn (`shapePath`). A rectangle,
+ * an ellipse, a ring, an arch or a regular polygon can be turned round its middle (`rotate`); a band and
+ * a polygon of any points are turned by their points, and a circle looks the same either way. The helpers
  * (`rect`, `circle`, …) make them, so that a map file reads as a list of shapes.
  */
 
@@ -31,6 +33,8 @@ export type RectShape = {
   type: "rect";
   kind: ShapeKind;
   level?: string;
+  /** Degrees turned clockwise round its middle (`shapeCenter`). */
+  rotate?: number;
   x: number;
   y: number;
   w: number;
@@ -51,6 +55,8 @@ export type PolygonShape = {
   type: "polygon";
   kind: ShapeKind;
   level?: string;
+  /** Degrees turned clockwise round its middle (`shapeCenter`). */
+  rotate?: number;
   cx: number;
   cy: number;
   r: number;
@@ -61,6 +67,8 @@ export type EllipseShape = {
   type: "ellipse";
   kind: ShapeKind;
   level?: string;
+  /** Degrees turned clockwise round its middle (`shapeCenter`). */
+  rotate?: number;
   cx: number;
   cy: number;
   rx: number;
@@ -71,6 +79,8 @@ export type RingShape = {
   type: "ring";
   kind: ShapeKind;
   level?: string;
+  /** Degrees turned clockwise round its middle (`shapeCenter`). */
+  rotate?: number;
   cx: number;
   cy: number;
   rx: number;
@@ -83,6 +93,8 @@ export type ArchShape = {
   type: "arch";
   kind: ShapeKind;
   level?: string;
+  /** Degrees turned clockwise round its middle (`shapeCenter`). */
+  rotate?: number;
   cx: number;
   cy: number;
   rx: number;
@@ -243,6 +255,20 @@ export function poly(kind: ShapeKind, points: Point[]): PolyShape {
   return { type: "poly", kind, points };
 }
 
+/** The shapes that keep a turn of their own, `rotate`; the others are turned by their points. */
+export type TurnableShape = RectShape | PolygonShape | EllipseShape | RingShape | ArchShape;
+export const isTurnable = (s: MapShape): s is TurnableShape =>
+  s.type === "rect" ||
+  s.type === "polygon" ||
+  s.type === "ellipse" ||
+  s.type === "ring" ||
+  s.type === "arch";
+
+/** A shape turned `degrees` clockwise round its middle (a map file writes `turn(30, rect(…))`). */
+export function turn<S extends TurnableShape>(degrees: number, shape: S): S {
+  return { ...shape, rotate: degrees };
+}
+
 /** Shapes on a level (a map file lists each level's shapes in a group of their own). */
 export function onLevel<S extends MapShape>(level: string, shapes: S[]): S[] {
   return shapes.map((s) => ({ ...s, level }));
@@ -279,7 +305,47 @@ export function polygonCorners(s: PolygonShape): Point[] {
 const through = (pts: Point[]) =>
   pts.length ? `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}z` : "";
 
-/** A shape's outline as an SVG path (drawn with the even-odd rule: a ring's middle is open). */
+/** The point a shape turns round: a rectangle's middle, the centre of the others, a band's or a
+ * polygon's middle (by its box). */
+export function shapeCenter(s: MapShape): Point {
+  switch (s.type) {
+    case "rect":
+      return [s.x + s.w / 2, s.y + s.h / 2];
+    case "band":
+      return [(s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2];
+    case "poly": {
+      const xs = s.points.map((p) => p[0]);
+      const ys = s.points.map((p) => p[1]);
+      return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    }
+    default:
+      return [s.cx, s.cy];
+  }
+}
+
+/** The degrees a shape is turned (0 for one that is turned by its points, or not at all). */
+export const shapeTurn = (s: MapShape): number => (isTurnable(s) ? (s.rotate ?? 0) : 0);
+
+/** A point turned `degrees` clockwise round `c` (y down, as on the map). */
+export function turnPoint([x, y]: Point, [cx, cy]: Point, degrees: number): Point {
+  if (!degrees) return [x, y];
+  const a = (degrees * Math.PI) / 180;
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  return [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c];
+}
+
+/** An SVG transform that turns a shape as `rotate` says, if it is turned. */
+export function shapeTransform(s: MapShape): string | undefined {
+  const a = shapeTurn(s);
+  if (!a) return undefined;
+  const [cx, cy] = shapeCenter(s);
+  return `rotate(${f(a)} ${f(cx)} ${f(cy)})`;
+}
+
+/**
+ * A shape's outline as an SVG path, before it is turned (drawn with the even-odd rule: a ring's middle
+ * is open); `shapeTransform` turns it.
+ */
 export function shapePath(s: MapShape): string {
   switch (s.type) {
     case "rect": {

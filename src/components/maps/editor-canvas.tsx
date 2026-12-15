@@ -18,9 +18,16 @@ import type Konva from "konva";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import type { MapDrawing, MapLabel, MapPin, MapShape, Point } from "@/lib/maps/shapes";
-import { shapePath } from "@/lib/maps/shapes";
+import { shapeCenter, shapePath, shapeTurn } from "@/lib/maps/shapes";
 import { STAMPS, type MapStamp } from "@/lib/maps/stamps";
-import { dragHandle, moveShape, shapeBounds, shapeFromDrag, shapeHandles } from "@/lib/maps/edit";
+import {
+  dragTurnedHandle,
+  moveShape,
+  shapeBounds,
+  shapeFromDrag,
+  turnedHandles,
+  turnShape,
+} from "@/lib/maps/edit";
 import { mapUnit } from "./MapLayers";
 import {
   gridPath,
@@ -295,40 +302,16 @@ export function MapCanvas(props: CanvasProps) {
               <Group key={level ?? "-"} listening={listen} opacity={faded ? 0.4 : 1}>
                 {map.shapes.map((s, i) =>
                   s.level !== level ? null : (
-                    <Path
+                    <ShapeNode
                       key={`s${i}`}
-                      ref={ref(`shapes:${i}`)}
-                      data={shapePath(s)}
-                      fill={colors.kinds[s.kind].fill}
-                      stroke={colors.kinds[s.kind].stroke}
-                      strokeWidth={1.5}
-                      strokeScaleEnabled={false}
-                      dash={faded ? [5, 4] : undefined}
-                      fillRule="evenodd"
+                      nodeRef={ref(`shapes:${i}`)}
+                      shape={s}
+                      paint={colors.kinds[s.kind]}
+                      faded={faded}
                       draggable={listen}
-                      onMouseDown={() => props.onSelect({ list: "shapes", i })}
-                      onDragMove={(e) => {
-                        // Moving snaps the shape's box to the grid.
-                        const b = shapeBounds(s);
-                        const [x, y] = snapped([b.x + e.target.x(), b.y + e.target.y()], grid);
-                        e.target.position({ x: x - b.x, y: y - b.y });
-                      }}
-                      onDragEnd={(e) => {
-                        const { x, y } = e.target.position();
-                        e.target.position({ x: 0, y: 0 });
-                        set("shapes", i, moveShape(s, r1(x), r1(y)));
-                      }}
-                      onTransformEnd={(e) => {
-                        const n = e.target;
-                        const b = shapeBounds(s);
-                        const [sx, sy] = [n.scaleX(), n.scaleY()];
-                        // Konva scales round the layer's origin: the shape taken to its box's frame and back.
-                        const local = scaleShape(moveShape(s, -b.x, -b.y), sx, sy);
-                        const nx = b.x * sx + n.x();
-                        const ny = b.y * sy + n.y();
-                        n.setAttrs({ x: 0, y: 0, scaleX: 1, scaleY: 1 });
-                        set("shapes", i, moveShape(local, r1(nx), r1(ny)));
-                      }}
+                      onPick={() => props.onSelect({ list: "shapes", i })}
+                      grid={grid}
+                      onChange={(next) => set("shapes", i, next)}
                     />
                   ),
                 )}
@@ -382,7 +365,9 @@ export function MapCanvas(props: CanvasProps) {
           })}
           <Transformer
             ref={shapeTr}
-            rotateEnabled={false}
+            // A circle looks the same turned.
+            rotateEnabled={shapeSel?.type !== "circle"}
+            rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
             borderStroke={colors.pick}
             anchorStroke={colors.pick}
           />
@@ -399,7 +384,7 @@ export function MapCanvas(props: CanvasProps) {
           {shapeSel &&
             live &&
             lookOf(map, shapeSel.level, view, front) === "solid" &&
-            shapeHandles(shapeSel).map((hd) => (
+            turnedHandles(shapeSel).map((hd) => (
               <Circle
                 key={hd.id}
                 x={hd.at[0]}
@@ -410,9 +395,12 @@ export function MapCanvas(props: CanvasProps) {
                 strokeWidth={1.5 / vp.k}
                 draggable
                 onDragMove={(e) => {
-                  const at = snapped([e.target.x(), e.target.y()], grid);
+                  // A turned shape's handles don't snap: the grid is square to the map, not to it.
+                  const at: Point = shapeTurn(shapeSel)
+                    ? [r1(e.target.x()), r1(e.target.y())]
+                    : snapped([e.target.x(), e.target.y()], grid);
                   e.target.position({ x: at[0], y: at[1] });
-                  set("shapes", selected!.i, dragHandle(shapeSel, hd.id, at), `h${hd.id}`);
+                  set("shapes", selected!.i, dragTurnedHandle(shapeSel, hd.id, at), `h${hd.id}`);
                 }}
               />
             ))}
@@ -449,6 +437,79 @@ export function MapCanvas(props: CanvasProps) {
         />
       )}
     </div>
+  );
+}
+/**
+ * A shape on the canvas: its outline before it is turned, drawn turned round its middle, so that
+ * Konva's Transformer sizes it in its own frame and turns it. Moved, sized or turned, the shape is
+ * worked out again from the node and the node put back to match it.
+ */
+function ShapeNode({
+  nodeRef,
+  shape: s,
+  paint,
+  faded,
+  draggable,
+  onPick,
+  grid,
+  onChange,
+}: {
+  nodeRef: (n: Konva.Node | null) => void;
+  shape: MapShape;
+  paint: { fill: string; stroke: string };
+  faded: boolean;
+  draggable: boolean;
+  onPick: () => void;
+  grid: number;
+  onChange: (s: MapShape) => void;
+}) {
+  const [cx, cy] = shapeCenter(s);
+  const turn = shapeTurn(s);
+  const settle = (n: Konva.Node, next: MapShape) => {
+    const [x, y] = shapeCenter(next);
+    n.setAttrs({ x, y, offsetX: x, offsetY: y, rotation: shapeTurn(next), scaleX: 1, scaleY: 1 });
+    onChange(next);
+  };
+  return (
+    <Path
+      ref={nodeRef}
+      data={shapePath(s)}
+      x={cx}
+      y={cy}
+      offsetX={cx}
+      offsetY={cy}
+      rotation={turn}
+      fill={paint.fill}
+      stroke={paint.stroke}
+      strokeWidth={1.5}
+      strokeScaleEnabled={false}
+      dash={faded ? [5, 4] : undefined}
+      fillRule="evenodd"
+      draggable={draggable}
+      onMouseDown={onPick}
+      onDragMove={(e) => {
+        // Moving snaps the shape's box to the grid.
+        const b = shapeBounds(s);
+        const [dx, dy] = [e.target.x() - cx, e.target.y() - cy];
+        const [x, y] = snapped([b.x + dx, b.y + dy], grid);
+        e.target.position({ x: cx + x - b.x, y: cy + y - b.y });
+      }}
+      onDragEnd={(e) => {
+        const n = e.target;
+        settle(n, moveShape(s, r1(n.x() - cx), r1(n.y() - cy)));
+      }}
+      onTransformEnd={(e) => {
+        const n = e.target;
+        // Sized in the shape's own frame round its middle, which the node has moved to (x, y).
+        const sized = moveShape(
+          scaleShape(moveShape(s, -cx, -cy), n.scaleX(), n.scaleY()),
+          r1(n.x()),
+          r1(n.y()),
+        );
+        const by = n.rotation() - turn;
+        settle(n, Math.abs(by) < 0.05 ? sized : turnShape(sized, by));
+      }}
+    />
   );
 }
 

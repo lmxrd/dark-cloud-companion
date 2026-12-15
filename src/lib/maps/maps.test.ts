@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dragHandle,
+  dragTurnedHandle,
   insertPoint,
   moveShape,
   removePoint,
@@ -8,6 +9,8 @@ import {
   shapeFromDrag,
   shapeHandles,
   snappedMove,
+  turnedHandles,
+  turnShape,
 } from "./edit";
 import { constName, fileName, mapSource } from "./export";
 import { commit, history, redo, undo } from "./history";
@@ -15,7 +18,8 @@ import { addLevel, ALL_LEVELS, inDrawingOrder, levelLook, moveLevel, viewFor } f
 import * as shapeHelpers from "./shapes";
 import * as stampHelpers from "./stamps";
 import { STAMP_NAMES, STAMPS, stamp, stampBounds, stampTransform } from "./stamps";
-import { SHAPE_TYPES, shapePath, type MapDrawing, type MapShape } from "./shapes";
+import { SHAPE_TYPES, shapePath, type MapDrawing, type MapShape, type Point } from "./shapes";
+import { MapData } from "./schema";
 
 const helpers = { ...shapeHelpers, ...stampHelpers };
 const { arch, band, circle, ellipse, poly, polygon, rect, ring } = helpers;
@@ -307,5 +311,67 @@ describe("changing a map's levels", () => {
     expect(ids(moveLevel(map, 2, -1))).toBe("acb");
     expect(moveLevel(map, 2, 1)).toBe(map);
     expect(moveLevel(map, 0, -1)).toBe(map);
+  });
+});
+
+describe("turned shapes", () => {
+  const { turn } = shapeHelpers;
+  const near = (p: Point, q: Point) => {
+    expect(p[0]).toBeCloseTo(q[0], 0);
+    expect(p[1]).toBeCloseTo(q[1], 0);
+  };
+
+  it("are drawn turned round their middle, and their box is the turned one", () => {
+    const r = turn(90, rect("floor", 0, 0, 100, 20));
+    expect(shapeHelpers.shapeTransform(r)).toBe("rotate(90 50 10)");
+    expect(shapeHelpers.shapeTransform(rect("floor", 0, 0, 100, 20))).toBeUndefined();
+    const b = shapeBounds(r);
+    expect([b.x, b.y, b.w, b.h].map(Math.round)).toEqual([40, -40, 20, 100]);
+  });
+
+  it("turn a band's and a polygon's points, and keep a turn of their own otherwise", () => {
+    expect(turnShape(band("walkway", 0, 0, 100, 0, 10), 90)).toMatchObject({
+      x1: 50,
+      y1: -50,
+      x2: 50,
+      y2: 50,
+    });
+    expect(turnShape(turnShape(rect("floor", 0, 0, 10, 10), 300), 90)).toMatchObject({
+      rotate: 30,
+    });
+    expect(turnShape(turn(270, rect("floor", 0, 0, 10, 10)), 90)).not.toHaveProperty("rotate");
+    // Turned round another point, the shape moves with its turn.
+    expect(turnShape(rect("floor", 10, 0, 10, 10), 90, [0, 0])).toMatchObject({
+      x: -10,
+      y: 10,
+      rotate: 90,
+    });
+  });
+
+  it("keep the side a dragged handle doesn't move in place", () => {
+    const r = turn(90, rect("floor", 0, 0, 100, 20));
+    const west = (s: MapShape) => turnedHandles(s).find((h) => h.id === "w")!.at;
+    const east = turnedHandles(r).find((h) => h.id === "e")!.at;
+    const dragged = dragTurnedHandle(r, "e", [east[0], east[1] + 40]);
+    near(west(dragged), west(r));
+    expect(dragged).toMatchObject({ w: 140, h: 20, rotate: 90 });
+  });
+
+  it("are written inside turn(), read back the same, and checked by the schema", () => {
+    const turned: MapDrawing = {
+      width: 200,
+      height: 200,
+      shapes: [
+        turn(30, rect("floor", 10, 20, 100, 50)),
+        turn(45, ellipse("water", 80, 40, 30, 20)),
+      ],
+      labels: [],
+      pins: [],
+    };
+    const source = mapSource(turned, { name: "test", from: "./shapes", type: "Drawing" });
+    expect(source).toContain('turn(30, rect("floor", 10, 20, 100, 50)),');
+    expect(source).toContain("import { ellipse, rect, turn, type Drawing }");
+    expect(run(source)).toEqual(turned);
+    expect(MapData.safeParse(turned).success).toBe(true);
   });
 });

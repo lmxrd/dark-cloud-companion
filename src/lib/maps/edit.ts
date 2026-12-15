@@ -7,7 +7,11 @@ import {
   bandCorners,
   DEFAULT_POLYGON_SIDES,
   DEFAULT_RECT_RADIUS,
+  isTurnable,
   polygonCorners,
+  shapeCenter,
+  shapeTurn,
+  turnPoint,
   type MapShape,
   type Point,
   type ShapeKind,
@@ -155,8 +159,76 @@ export function snappedMove(s: MapShape, [dx, dy]: Point, step: number): Point {
   return [snap(ax + dx, step) - ax, snap(ay + dy, step) - ay];
 }
 
-/** The box round a shape. */
+/** The handles of a shape where they are on the map, turned with it. */
+export function turnedHandles(s: MapShape): Handle[] {
+  const a = shapeTurn(s);
+  const c = shapeCenter(s);
+  return shapeHandles(s).map((h) => ({ ...h, at: turnPoint(h.at, c, a) }));
+}
+
+/**
+ * A turned shape with one of its handles dragged to `p` on the map: the handle moved in the shape's
+ * own frame, and the shape moved so that what the handle doesn't change stays where it was (a
+ * rectangle's other side), though its middle, which it turns round, moves.
+ */
+export function dragTurnedHandle(s: MapShape, id: string, p: Point): MapShape {
+  const a = shapeTurn(s);
+  if (!a) return dragHandle(s, id, p);
+  const c = shapeCenter(s);
+  const [lx, ly] = turnPoint(p, c, -a);
+  const next = dragHandle(s, id, [r1(lx), r1(ly)]);
+  const c2 = shapeCenter(next);
+  // (R − I)(c′ − c): what keeps the points the handle doesn't move in place.
+  const [tx, ty] = turnPoint(c2, c, a);
+  return moveShape(next, r1(tx - c2[0]), r1(ty - c2[1]));
+}
+
+/**
+ * A shape turned `degrees` more round `c`: one that keeps a turn of its own turned round its middle
+ * and moved with it, a band's or a polygon's points turned.
+ */
+export function turnShape(s: MapShape, degrees: number, c: Point = shapeCenter(s)): MapShape {
+  if (!degrees) return s;
+  const t = (p: Point): Point => {
+    const [x, y] = turnPoint(p, c, degrees);
+    return [r1(x), r1(y)];
+  };
+  if (s.type === "band") {
+    const [[x1, y1], [x2, y2]] = [t([s.x1, s.y1]), t([s.x2, s.y2])];
+    return { ...s, x1, y1, x2, y2 };
+  }
+  if (s.type === "poly") return { ...s, points: s.points.map(t) };
+  if (s.type === "circle") {
+    const [cx, cy] = t([s.cx, s.cy]);
+    return { ...s, cx, cy };
+  }
+  const own = shapeCenter(s);
+  const [mx, my] = t(own);
+  const moved = moveShape(s, mx - own[0], my - own[1]);
+  if (!isTurnable(moved)) return moved;
+  const r = r1(((((moved.rotate ?? 0) + degrees) % 360) + 360) % 360);
+  const { rotate: _, ...rest } = moved;
+  return r ? { ...rest, rotate: r } : rest;
+}
+
+/** The box round a shape, turned as it is. */
 export function shapeBounds(s: MapShape): { x: number; y: number; w: number; h: number } {
+  const a = shapeTurn(s);
+  if (a) {
+    const b = shapeBounds({ ...s, rotate: 0 } as MapShape);
+    const c = shapeCenter(s);
+    const pts: Point[] = [
+      [b.x, b.y],
+      [b.x + b.w, b.y],
+      [b.x + b.w, b.y + b.h],
+      [b.x, b.y + b.h],
+    ].map((p) => turnPoint(p as Point, c, a));
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+  }
   const pts: Point[] =
     s.type === "rect"
       ? [
