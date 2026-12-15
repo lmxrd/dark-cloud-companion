@@ -1,7 +1,7 @@
-import { TOWN_MAPS } from "./maps/town-maps";
+import { GEORAMA_LAYOUTS, TOWN_MAPS } from "./maps/town-maps";
 import { describe, expect, it } from "vitest";
 import { core, pickupsInTown } from "./data";
-import { georamaTown, placesByArea, townPickups, townPinThings } from "./places";
+import { georamaTown, placesByArea, townPickups, townPinThings, townStampThings } from "./places";
 
 const town = (id: string) => core.towns.find((t) => t.id === id)!;
 
@@ -96,6 +96,25 @@ describe("town maps", () => {
         expect(x > 0 && x < map!.width && y > 0 && y < map!.height, town).toBe(true);
       }
       expect(new Set(pins.map((p) => `${p.kind}:${p.id}`)).size, town).toBe(pins.length);
+    }
+  });
+
+  it("stamp only Georama parts of their town", () => {
+    const maps = [...Object.entries(TOWN_MAPS), ...Object.entries(GEORAMA_LAYOUTS)];
+    expect(maps.some(([, m]) => (m?.stamps ?? []).length > 0)).toBe(true);
+    for (const [town, map] of maps) {
+      const parts = new Set(townStampThings(town).map((t) => `${t.kind}:${t.id}`));
+      for (const s of map?.stamps ?? []) {
+        if (s.link)
+          expect(parts, `${town}: ${s.link.kind}:${s.link.id}`).toContain(
+            `${s.link.kind}:${s.link.id}`,
+          );
+        if (s.level)
+          expect(
+            map?.levels?.map((l) => l.id),
+            town,
+          ).toContain(s.level);
+      }
     }
   });
 });

@@ -2,6 +2,7 @@
 // drawn by whoever knows what they are.
 import type { MapLabel, MapShape, ShapeKind } from "@/lib/maps/shapes";
 import { shapePath } from "@/lib/maps/shapes";
+import { STAMPS, stampTransform, type MapStamp } from "@/lib/maps/stamps";
 
 export const SHAPE_FILL: Record<ShapeKind, string> = {
   floor: "fill-muted stroke-border",
@@ -33,6 +34,15 @@ export function MapShapes({ shapes }: { shapes: MapShape[] }) {
       className={SHAPE_FILL[s.kind]}
     />
   ));
+}
+
+/** A stamp's drawing where it is placed. */
+export function MapStampDrawing({ stamp }: { stamp: MapStamp }) {
+  return (
+    <g transform={stampTransform(stamp)}>
+      <MapShapes shapes={(STAMPS[stamp.stamp] ?? STAMPS.marker).shapes} />
+    </g>
+  );
 }
 
 export function MapLabelText({ label: l, unit }: { label: MapLabel; unit: number }) {

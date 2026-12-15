@@ -20,10 +20,12 @@ interface Props {
   page?: string;
   /** Crumbs between a database list and the page (a monster form's class). */
   parents?: { label: string; href?: string }[];
+  /** The whole width of the window for the page (an editor), not the reading width. */
+  wide?: boolean;
 }
 
 const t = useTranslations();
-const { title, front = false, page, parents } = Astro.props;
+const { title, front = false, page, parents, wide = false } = Astro.props;
 const description = Astro.props.description ?? t(front ? "seo.site" : "seo.home");
 // The page as the app names it ("/compendium/weapons"), and from the site's root ("/dc2/compendium/weapons").
 const pathname = stripBase(Astro.url.pathname);
@@ -116,7 +118,7 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
       front ? (
         <slot />
       ) : (
-        <AppShell client:load pathname={pathname} page={page} parents={parents}>
+        <AppShell client:load pathname={pathname} page={page} parents={parents} wide={wide}>
           <slot />
         </AppShell>
       )

@@ -8,7 +8,7 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import type { TownMap } from "@/lib/db/maps/shapes";
-import type { PlacePin } from "@/lib/db/places";
+import type { Link, PlacePin } from "@/lib/db/places";
 import {
   ALL_LEVELS,
   hasLevels,
@@ -21,6 +21,7 @@ import {
   FADED_SHAPE,
   MapLabelText,
   MapShapes,
+  MapStampDrawing,
   mapUnit,
 } from "@/components/maps/MapLayers";
 import { Segments } from "../kit";
@@ -72,6 +73,7 @@ export function TownMapView({
   floors: given,
   initialFloor,
   selector = true,
+  stampLinks = {},
 }: {
   map: Omit<TownMap, "pins">;
   pins: MapPin[];
@@ -85,6 +87,8 @@ export function TownMapView({
   initialFloor?: LevelView;
   /** Whether the floors can be chosen above the map (not where it is never hydrated). */
   selector?: boolean;
+  /** What the linked stamps stand for, by `kind:id`: named and linked to their pages. */
+  stampLinks?: Record<string, Link>;
 }) {
   const t = useTranslations();
   const own = useFloors(map, initialFloor);
@@ -93,6 +97,9 @@ export function TownMapView({
   const levelled = hasLevels(map);
   const look = (level?: string) => (levelled ? levelLook(level, view, front) : "solid");
   const shapes = levelled ? inDrawingOrder(map.shapes, view, front, map.levels ?? []) : [];
+  const stamps = levelled
+    ? inDrawingOrder(map.stamps ?? [], view, front, map.levels ?? [])
+    : (map.stamps ?? []).map((thing, index) => ({ thing, index, look: "solid" as const }));
   const labels = levelled
     ? inDrawingOrder(map.labels, view, front, map.levels ?? [])
     : map.labels.map((thing, index) => ({ thing, index, look: "solid" as const }));
@@ -121,6 +128,28 @@ export function TownMapView({
       ) : (
         <MapShapes shapes={map.shapes} />
       )}
+      {stamps.map(({ thing, index, look: l }) => {
+        const link = thing.link && stampLinks[`${thing.link.kind}:${thing.link.id}`];
+        const drawing = <MapStampDrawing stamp={thing} />;
+        return link ? (
+          <a
+            key={`s${index}`}
+            href={withBase(link.href)}
+            aria-label={link.name}
+            className={cn(
+              "hover:opacity-80 focus-visible:opacity-80",
+              l === "faded" && FADED_SHAPE,
+            )}
+          >
+            <title>{link.name}</title>
+            {drawing}
+          </a>
+        ) : (
+          <g key={`s${index}`} className={cn(l === "faded" && FADED_SHAPE)}>
+            {drawing}
+          </g>
+        );
+      })}
       {labels.map(({ thing, index, look: l }) => (
         <g key={index} className={cn(l === "faded" && FADED_LABEL)}>
           <MapLabelText label={thing} unit={u} />

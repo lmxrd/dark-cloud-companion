@@ -5,7 +5,8 @@
 import Layout from "@/layouts/Layout.astro";
 import { useTranslations } from "@/i18n";
 import { core } from "@/lib/db/data";
-import { townPinThings } from "@/lib/db/places";
+import { townPinThings, townStampThings } from "@/lib/db/places";
+import { partStamp } from "@/lib/db/maps/shapes";
 import { GEORAMA_LAYOUTS, TOWN_MAPS } from "@/lib/db/maps/town-maps";
 import { constName } from "@/lib/maps/export";
 import { TownMapEditor } from "@/components/db/places/TownMapEditor";
@@ -15,6 +16,17 @@ const t = useTranslations();
 const places = core.towns.map((x) => ({ id: x.id, name: x.name }));
 const choices = Object.fromEntries(
   core.towns.map((x) => [x.id, townPinThings(x.id).map(({ href: _, ...c }) => c)]),
+);
+const stampChoices = Object.fromEntries(
+  core.towns.map((x) => [
+    x.id,
+    townStampThings(x.id).map(({ kind, id, name, category }) => ({
+      kind,
+      id,
+      name,
+      stamp: partStamp(name, category),
+    })),
+  ]),
 );
 const townName = (id: string) => core.towns.find((x) => x.id === id)?.name ?? id;
 const presets: EditorPreset[] = [
@@ -34,12 +46,12 @@ const presets: EditorPreset[] = [
 ];
 ---
 
-<Layout title={t("mapEditor.title")} description={t("mapEditor.about")}>
+<Layout title={t("mapEditor.title")} description={t("mapEditor.about")} wide>
   <div class="flex flex-col gap-3">
     <header class="flex flex-col gap-1">
       <h1 class="font-heading text-2xl font-extrabold tracking-tight">{t("mapEditor.title")}</h1>
       <p class="text-muted-foreground max-w-3xl text-sm">{t("mapEditor.about")}</p>
     </header>
-    <TownMapEditor client:only="react" places={places} choices={choices} presets={presets} />
+    <TownMapEditor client:only="react" places={places} choices={choices} stampChoices={stampChoices} presets={presets} />
   </div>
 </Layout>

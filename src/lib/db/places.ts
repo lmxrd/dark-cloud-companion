@@ -260,6 +260,43 @@ export function townMapPins(townId: string): PlacePin[] {
   });
 }
 
+/** What a stamp of a town's map can stand for: one of the Georama parts the town can build. */
+export type StampThing = Link & { kind: "georama"; id: string; category?: string | null };
+
+/** The things a town's stamps can stand for, in the database's order. */
+export function townStampThings(townId: string): StampThing[] {
+  return georama.townParts
+    .filter((p) => p.townId === townId)
+    .flatMap((p) => {
+      const part = georama.parts.find((x) => x.id === p.georamaPartId);
+      return part
+        ? [
+            {
+              kind: "georama" as const,
+              id: part.id,
+              name: part.name,
+              category: part.category,
+              href: dbHref("georamaPart", part.id),
+            },
+          ]
+        : [];
+    });
+}
+
+/** The name and page of what each linked stamp of a map stands for, by `kind:id`. */
+export function townStampLinks(
+  townId: string,
+  map?: Pick<TownMap, "stamps">,
+): Record<string, Link> {
+  const things = townStampThings(townId);
+  return Object.fromEntries(
+    (map?.stamps ?? []).flatMap((s) => {
+      const t = s.link && things.find((x) => x.kind === s.link!.kind && x.id === s.link!.id);
+      return t ? [[`${t.kind}:${t.id}`, { name: t.name, href: t.href }]] : [];
+    }),
+  );
+}
+
 // ─── a Georama town ───────────────────────────────────────────────────────────────────────────────
 
 export type TownGoal = {

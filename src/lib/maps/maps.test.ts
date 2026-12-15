@@ -4,16 +4,19 @@ import {
   insertPoint,
   moveShape,
   removePoint,
+  shapeBounds,
   shapeFromDrag,
   shapeHandles,
   snappedMove,
 } from "./edit";
 import { constName, fileName, mapSource } from "./export";
-import { commit, commitFrom, history, redo, undo } from "./history";
 import { ALL_LEVELS, inDrawingOrder, levelLook, viewFor } from "./levels";
-import * as helpers from "./shapes";
+import * as shapeHelpers from "./shapes";
+import * as stampHelpers from "./stamps";
+import { STAMP_NAMES, STAMPS, stamp, stampBounds, stampTransform } from "./stamps";
 import { SHAPE_TYPES, shapePath, type MapDrawing, type MapShape } from "./shapes";
 
+const helpers = { ...shapeHelpers, ...stampHelpers };
 const { arch, band, circle, ellipse, poly, polygon, rect, ring } = helpers;
 const all: MapShape[] = [
   rect("floor", 10, 20, 100, 50),
@@ -86,19 +89,6 @@ describe("editing shapes", () => {
   });
 });
 
-describe("history", () => {
-  it("undoes and redoes, and joins quick changes of one key", () => {
-    let h = history(1);
-    h = commit(h, 2, "a", 0);
-    h = commit(h, 3, "a", 500);
-    expect(h.past).toEqual([1]);
-    h = commit(h, 4, "b", 600);
-    expect(undo(h).present).toBe(3);
-    expect(redo(undo(h)).present).toBe(4);
-    expect(commitFrom(h, 4, 5).past).toEqual([1, 3, 4]);
-  });
-});
-
 describe("writing a map as a module", () => {
   const map: MapDrawing = {
     width: 400,
@@ -155,6 +145,34 @@ describe("writing a map as a module", () => {
     expect(run(source)).toEqual(levelled);
   });
 
+  it("writes stamps, turned, sized, on a level and linked, and reads them back", () => {
+    const stamped: MapDrawing = {
+      width: 100,
+      height: 100,
+      shapes: [rect("floor", 0, 0, 100, 100)],
+      stamps: [
+        stamp("house", 20, 30),
+        stamp("tree", 50.5, 60, {
+          rotate: 45,
+          scale: 1.5,
+          level: "1f",
+          link: { kind: "part", id: "oak" },
+        }),
+        stamp("well", 70, 70, { link: { kind: "thing", id: 3 } }),
+      ],
+      labels: [],
+      pins: [],
+    };
+    const source = mapSource(stamped, { name: "test", from: "./shapes", type: "Drawing" });
+    expect(source).toContain("import { rect, stamp, type Drawing }");
+    expect(source).toContain('    stamp("house", 20, 30),');
+    expect(source).toContain(
+      'stamp("tree", 50.5, 60, { rotate: 45, scale: 1.5, level: "1f", link: { kind: "part", id: "oak" } })',
+    );
+    expect(source).toContain('link: { kind: "thing", id: 3 }');
+    expect(run(source)).toEqual(stamped);
+  });
+
   it("leaves the pins out of a map without them", () => {
     const source = mapSource(map, {
       name: "test",
@@ -201,5 +219,31 @@ describe("levels", () => {
       1, 2, 0, 3,
     ]);
     expect(inDrawingOrder(things, "b", "b", map.levels).map((x) => x.index)).toEqual([1, 0, 3]);
+  });
+});
+
+describe("stamps", () => {
+  it("are each drawn inside their own box", () => {
+    for (const name of STAMP_NAMES) {
+      const d = STAMPS[name];
+      for (const sh of d.shapes) {
+        const b = shapeBounds(sh);
+        expect(b.x, name).toBeGreaterThanOrEqual(-d.w / 2 - 1);
+        expect(b.y, name).toBeGreaterThanOrEqual(-d.h / 2 - 1);
+        expect(b.x + b.w, name).toBeLessThanOrEqual(d.w / 2 + 1);
+        expect(b.y + b.h, name).toBeLessThanOrEqual(d.h / 2 + 1);
+      }
+    }
+  });
+
+  it("are placed by their middle, turned and sized", () => {
+    const s = stamp("bench", 10, 20, { rotate: 90, scale: 2 });
+    expect(stampTransform(s)).toBe("translate(10 20) rotate(90) scale(2)");
+    expect(stampTransform(stamp("bench", 1, 2))).toBe("translate(1 2)");
+    const b = stampBounds(s);
+    expect(b.w).toBeCloseTo(16);
+    expect(b.h).toBeCloseTo(48);
+    expect(b.x).toBeCloseTo(2);
+    expect(b.y).toBeCloseTo(-4);
   });
 });

@@ -1,6 +1,6 @@
 // The map editor for Dark Chronicle's towns: pins are the game's things (pickups numbered as on the
-// town's page, people, photos, fishing spots, shops), drawn as on the town's page, and the map is
-// written as a module of src/lib/db/maps/.
+// town's page, people, photos, fishing spots, shops), drawn as on the town's page; stamps can stand for
+// the town's Georama parts; and the map is written as a module of src/lib/db/maps/.
 import { useCallback } from "react";
 import { useTranslations } from "@/i18n";
 import { constName } from "@/lib/maps/export";
@@ -11,28 +11,31 @@ import {
   type EditorPreset,
   type MapEditorProps,
   type PinChoice,
+  type StampChoice,
 } from "@/components/maps/MapEditor";
-import { choiceLabel } from "@/components/maps/editor-panels";
 import { PinMark } from "./pin-marks";
+
+const choiceLabel = (c: PinChoice) => (c.n !== undefined ? `${c.n}. ${c.name}` : c.name);
 
 export function TownMapEditor({
   places,
   choices,
+  stampChoices,
   presets,
 }: {
   places: EditorPlace[];
   choices: Record<string, PinChoice[]>;
+  stampChoices: Record<string, StampChoice[]>;
   presets: EditorPreset[];
 }) {
   const t = useTranslations();
   const renderPin = useCallback<MapEditorProps["renderPin"]>(
-    (pin, choice, active) => (
+    (pin, choice) => (
       <PinMark
         kind={
           (PIN_KINDS as readonly string[]).includes(pin.kind) ? (pin.kind as PinKind) : "pickup"
         }
         n={choice?.n}
-        active={active}
         missable={choice?.missable}
       />
     ),
@@ -60,8 +63,10 @@ export function TownMapEditor({
     <MapEditor
       places={places}
       choices={choices}
+      stampChoices={stampChoices}
       presets={presets}
       pinKinds={PIN_KINDS.map((kind) => ({ kind, label: t(`mapEditor.pin.${kind}`) }))}
+      stampKinds={[{ kind: "georama", label: t("mapEditor.link.georama") }]}
       renderPin={renderPin}
       exportOptions={exportOptions}
       storageKey="gw:map-editor:draft"

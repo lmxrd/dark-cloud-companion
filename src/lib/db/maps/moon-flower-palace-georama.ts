@@ -4,8 +4,9 @@
 // it; a Petal Stream runs down each side, Starlight Stairs where the road crosses them; the Palace
 // Stairs sit on the east stream between the Silver Benches; Flower Beds by the streams, the Hall of
 // Sorrow south-west, the Stardust Pond south-east. The Camellia Trees may go anywhere they fit: here
-// either side of the palace door.
-import { band, circle, rect, type MapShape, type TownMap } from "./shapes";
+// either side of the palace door. The parts with a drawing of their own are stamps, linked to their
+// pages.
+import { band, circle, rect, stamp, type MapShape, type TownMap } from "./shapes";
 
 const columns: MapShape[] = [52, 100, 148, 196, 324, 372, 420, 468].flatMap((y) => [
   circle("building", 274, y, 8),
@@ -21,31 +22,38 @@ export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
     rect("walkway", 290, 30, 60, 520, 4),
     ...columns,
     rect("floor", 262, 212, 116, 100, 6),
-    circle("water", 320, 262, 32),
     // The Petal Streams and the stairs on them.
     band("water", 130, 34, 130, 410, 16),
     band("water", 510, 34, 510, 410, 16),
     rect("landmark", 98, 244, 64, 36, 4),
     rect("landmark", 478, 244, 64, 36, 4),
     rect("landmark", 482, 70, 56, 52, 6),
-    rect("building", 448, 80, 20, 34, 4),
-    rect("building", 552, 80, 20, 34, 4),
-    // Flower Beds and Camellia Trees.
-    ...[
-      [58, 80],
-      [168, 80],
-      [58, 150],
-      [168, 150],
-      [428, 316],
-      [552, 316],
-    ].map(([x, y]) => rect("planting", x, y, 34, 34, 4)),
-    circle("planting", 238, 34, 18),
-    circle("planting", 402, 34, 18),
     // The Hall of Sorrow and the Stardust Pond.
     rect("building", 22, 420, 238, 120, 8),
     circle("water", 512, 472, 66),
     rect("landmark", 296, 14, 48, 16, 3),
     rect("landmark", 296, 548, 48, 16, 3),
+  ],
+  stamps: [
+    stamp("fountain", 320, 262, { scale: 1.8, link: { kind: "georama", id: "fountain" } }),
+    ...[458, 562].map((x) =>
+      stamp("bench", x, 97, {
+        rotate: 90,
+        scale: 1.4,
+        link: { kind: "georama", id: "silver-bench" },
+      }),
+    ),
+    ...[
+      [75, 97],
+      [185, 97],
+      [75, 167],
+      [185, 167],
+      [445, 333],
+      [569, 333],
+    ].map(([x, y]) => stamp("flowers", x!, y!, { link: { kind: "georama", id: "flower-bed" } })),
+    ...[238, 402].map((x) =>
+      stamp("tree", x, 34, { scale: 1.2, link: { kind: "georama", id: "camellia-tree" } }),
+    ),
   ],
   labels: [
     { text: "Palace door", x: 430, y: 14, anchor: "start" },

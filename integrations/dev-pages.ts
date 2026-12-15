@@ -15,12 +15,6 @@ export default function devPages({ game }: { game: string }): AstroIntegration {
           entrypoint: "./src/dev/map-editor.astro",
           prerender: true,
         });
-        // Trials of map editor libraries (src/dev/spikes/), to compare them.
-        injectRoute({
-          pattern: `${game}/tools/map-editor/try/[lib]/[town]`,
-          entrypoint: "./src/dev/spikes/spike.astro",
-          prerender: true,
-        });
       },
     },
   };

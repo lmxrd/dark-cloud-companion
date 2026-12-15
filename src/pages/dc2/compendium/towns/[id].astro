@@ -2,7 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { useTranslations } from "@/i18n";
 import { core } from "@/lib/db/data";
-import { georamaTown, townMap, townMapPins, townPickups } from "@/lib/db/places";
+import { georamaTown, townMap, townMapPins, townPickups, townStampLinks } from "@/lib/db/places";
 import { TownPage } from "@/components/db/pages/PlacePages";
 import { GeoramaTownView } from "@/components/db/places/GeoramaTownView";
 import { TownPickups } from "@/components/db/places/TownPickups";
@@ -21,6 +21,7 @@ const pickups = townPickups(town.id);
 const layout = GEORAMA_LAYOUTS[town.id];
 const map = townMap(town.id);
 const places = townMapPins(town.id);
+const stampLinks = { ...townStampLinks(town.id, map), ...townStampLinks(town.id, layout) };
 const tracked = [...(georama ? ["georama" as const] : []), ...(pickups.length ? ["pickups" as const] : [])];
 ---
 
@@ -35,16 +36,17 @@ const tracked = [...(georama ? ["georama" as const] : []), ...(pickups.length ? 
           <TownMapView
             map={layout}
             pins={[]}
+            stampLinks={stampLinks}
             label={t("town.layoutMap", { town: town.name })}
             className="max-h-[75vh]"
           />
         </section>
       )
     }
-    {pickups.length > 0 && <TownPickups client:load pickups={pickups} map={map} places={places} town={town.name} />}
+    {pickups.length > 0 && <TownPickups client:load pickups={pickups} map={map} places={places} stampLinks={stampLinks} town={town.name} />}
     {
       !pickups.length && map && (
-        <TownMapView client:load map={map} pins={[]} places={places} label={t("town.mapOf", { town: town.name })} className="max-h-[75vh]" />
+        <TownMapView client:load map={map} pins={[]} places={places} stampLinks={stampLinks} label={t("town.mapOf", { town: town.name })} className="max-h-[75vh]" />
       )
     }
   </TownPage>

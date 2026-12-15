@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { useChecks } from "@/lib/state/use-app-store";
 import { setChecked } from "@/lib/state/store";
-import type { PlacePin, TownPickup } from "@/lib/db/places";
+import type { Link, PlacePin, TownPickup } from "@/lib/db/places";
 import type { TownMap } from "@/lib/db/maps/shapes";
 import { TownMapView, useFloors } from "./TownMapView";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,12 +16,14 @@ export function TownPickups({
   pickups,
   map,
   places,
+  stampLinks,
   town,
 }: {
   pickups: TownPickup[];
   map?: Omit<TownMap, "pins">;
   /** The map's other pins: people, photos, fishing spots, shops. */
   places?: PlacePin[];
+  stampLinks?: Record<string, Link>;
   town: string;
 }) {
   const t = useTranslations();
@@ -57,6 +59,7 @@ export function TownPickups({
         <TownMapView
           map={map}
           places={places}
+          stampLinks={stampLinks}
           floors={floors}
           label={t("town.map", { town })}
           className="max-h-[75vh]"

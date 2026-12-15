@@ -12,6 +12,8 @@
  * What a shape is, which sets its colours: a floor to walk on, a walkway, a building, a landmark,
  * water, or planting (trees, flower beds).
  */
+import type { MapStamp } from "./stamps";
+
 export const SHAPE_KINDS = [
   "floor",
   "walkway",
@@ -146,12 +148,16 @@ export type MapPin<K extends string = string> = {
  */
 export type MapLevel = { id: string; name: string };
 
-/** A map: its view box's size, its levels, its shapes in drawing order, its labels and its pins. */
+/**
+ * A map: its view box's size, its levels, its shapes in drawing order, the stamps drawn over them, its
+ * labels and its pins.
+ */
 export type MapDrawing<K extends string = string> = {
   width: number;
   height: number;
   levels?: MapLevel[];
   shapes: MapShape[];
+  stamps?: MapStamp[];
   labels: MapLabel[];
   pins: MapPin<K>[];
 };
