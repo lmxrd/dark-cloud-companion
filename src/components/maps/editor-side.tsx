@@ -91,29 +91,57 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+/** A number field that can be cleared and typed afresh: what is typed is kept while it has focus, and
+ *  each number it makes is passed on; leaving it shows the value again. */
+function NumInput({
+  value,
+  onChange,
+  step = 1,
+  min,
+  className,
+}: {
+  value: number;
+  onChange: (n: number) => void;
+  step?: number;
+  min?: number;
+  className?: string;
+}) {
+  const shown = Number.isFinite(value) ? String(Math.round(value * 100) / 100) : "";
+  const [text, setText] = useState<string | null>(null);
+  return (
+    <Input
+      type="number"
+      step={step}
+      min={min}
+      value={text ?? shown}
+      onFocus={() => setText(shown)}
+      onBlur={() => setText(null)}
+      onChange={(e) => {
+        setText(e.currentTarget.value);
+        const n = e.currentTarget.valueAsNumber;
+        if (Number.isFinite(n) && (min === undefined || n >= min)) onChange(n);
+      }}
+      className={cn("h-8 tabular-nums", className)}
+    />
+  );
+}
+
 function NumField({
   label,
   value,
   onChange,
   step = 1,
+  min,
 }: {
   label: string;
   value: number;
   onChange: (n: number) => void;
   step?: number;
+  min?: number;
 }) {
   return (
     <Field label={label}>
-      <Input
-        type="number"
-        step={step}
-        value={Number.isFinite(value) ? Math.round(value * 100) / 100 : ""}
-        onChange={(e) => {
-          const n = e.currentTarget.valueAsNumber;
-          if (Number.isFinite(n)) onChange(n);
-        }}
-        className="h-8 tabular-nums"
-      />
+      <NumInput value={value} onChange={onChange} step={step} min={min} />
     </Field>
   );
 }
@@ -280,15 +308,11 @@ export function ToolBar({ editor }: { editor: Editor | null }) {
           onCheckedChange={(v) => editor?.updateInstanceState({ isGridMode: !!v })}
         />
         {t("mapEditor.gridSize")}
-        <Input
-          type="number"
+        <NumInput
           min={1}
           value={gridSize}
-          onChange={(e) => {
-            const n = e.currentTarget.valueAsNumber;
-            if (n >= 1) editor?.updateDocumentSettings({ gridSize: n });
-          }}
-          className="h-7 w-14 tabular-nums"
+          onChange={(n) => editor?.updateDocumentSettings({ gridSize: n })}
+          className="h-7 w-14"
         />
       </label>
       <div className="ml-auto flex gap-0.5">
