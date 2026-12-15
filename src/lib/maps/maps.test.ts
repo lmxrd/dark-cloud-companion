@@ -26,12 +26,11 @@ import {
   viewFor,
 } from "./levels";
 import * as shapeHelpers from "./shapes";
-import * as stampHelpers from "./stamps";
-import { STAMP_NAMES, STAMPS, stamp, stampBounds, stampTransform } from "./stamps";
+import { STAMP_NAMES, STAMPS, stampShapes } from "./stamps";
 import { SHAPE_TYPES, shapePath, type MapDrawing, type MapShape, type Point } from "./shapes";
 import { MapData } from "./schema";
 
-const helpers = { ...shapeHelpers, ...stampHelpers };
+const helpers = shapeHelpers;
 const { arch, band, circle, ellipse, poly, polygon, rect, ring } = helpers;
 const all: MapShape[] = [
   rect("ground", 10, 20, 100, 50),
@@ -160,34 +159,6 @@ describe("writing a map as a module", () => {
     expect(run(source)).toEqual(levelled);
   });
 
-  it("writes stamps, turned, sized, on a level and linked, and reads them back", () => {
-    const stamped: MapDrawing = {
-      width: 100,
-      height: 100,
-      shapes: [rect("ground", 0, 0, 100, 100)],
-      stamps: [
-        stamp("house", 20, 30),
-        stamp("tree", 50.5, 60, {
-          rotate: 45,
-          scale: 1.5,
-          level: "1f",
-          link: { kind: "part", id: "oak" },
-        }),
-        stamp("well", 70, 70, { link: { kind: "thing", id: 3 } }),
-      ],
-      labels: [],
-      pins: [],
-    };
-    const source = mapSource(stamped, { name: "test", from: "./shapes", type: "Drawing" });
-    expect(source).toContain("import { rect, stamp, type Drawing }");
-    expect(source).toContain('    stamp("house", 20, 30),');
-    expect(source).toContain(
-      'stamp("tree", 50.5, 60, { rotate: 45, scale: 1.5, level: "1f", link: { kind: "part", id: "oak" } })',
-    );
-    expect(source).toContain('link: { kind: "thing", id: 3 }');
-    expect(run(source)).toEqual(stamped);
-  });
-
   it("leaves the pins out of a map without them", () => {
     const source = mapSource(map, {
       name: "test",
@@ -251,15 +222,39 @@ describe("stamps", () => {
     }
   });
 
-  it("are placed by their middle, turned and sized", () => {
-    const s = stamp("bench", 10, 20, { rotate: 90, scale: 2 });
-    expect(stampTransform(s)).toBe("translate(10 20) rotate(90) scale(2)");
-    expect(stampTransform(stamp("bench", 1, 2))).toBe("translate(1 2)");
-    const b = stampBounds(s);
+  it("are read, in a map saved with them, as their shapes where they were, sized and turned", () => {
+    const shapes = stampShapes({
+      stamp: "bench",
+      at: [10, 20],
+      rotate: 90,
+      scale: 2,
+      level: "1f",
+      link: { kind: "georama", id: "bench" },
+    });
+    expect(shapes).toHaveLength(1);
+    const b = shapeBounds(shapes[0]!);
     expect(b.w).toBeCloseTo(16);
     expect(b.h).toBeCloseTo(48);
     expect(b.x).toBeCloseTo(2);
     expect(b.y).toBeCloseTo(-4);
+    expect(shapes[0]).toMatchObject({ level: "1f", link: { kind: "georama", id: "bench" } });
+    // A tree's shapes, its leaves no longer green but a thing's.
+    const map = MapData.parse({
+      width: 100,
+      height: 100,
+      shapes: [rect("ground", 0, 0, 100, 100)],
+      stamps: [{ stamp: "tree", at: [50, 50] }],
+      labels: [],
+      pins: [],
+    });
+    expect(map).not.toHaveProperty("stamps");
+    expect(map.shapes.map((x) => [x.type, x.kind])).toEqual([
+      ["rect", "ground"],
+      ["circle", "thing"],
+      ["circle", "thing"],
+      ["circle", "thing"],
+    ]);
+    expect(map.shapes[1]).toMatchObject({ cx: 50, cy: 50, r: 15 });
   });
 });
 

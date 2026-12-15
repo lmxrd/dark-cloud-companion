@@ -27,7 +27,6 @@ import { useContentTransfer } from "@/components/ContentTransfer";
 import type { EditorPlace, EditorPreset } from "@/components/maps/MapEditor";
 import { Modal, NewMapForm } from "@/components/maps/editor-side";
 import { MapPreview } from "./MapPreview";
-import { storedMap } from "@/lib/maps/schema";
 import { exportMap, moveOldDraft } from "./maps";
 
 export function MapsPage({ places, presets }: { places: EditorPlace[]; presets: EditorPreset[] }) {
@@ -68,7 +67,7 @@ export function MapsPage({ places, presets }: { places: EditorPlace[]; presets: 
                 name,
                 place,
                 kind: withoutPins ? "georama" : "town",
-                map: storedMap(map),
+                map,
               }),
             )
           }

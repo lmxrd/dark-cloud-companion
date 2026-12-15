@@ -16,14 +16,14 @@ export function TownPickups({
   pickups,
   map,
   places,
-  stampLinks,
+  shapeLinks,
   town,
 }: {
   pickups: TownPickup[];
   map?: Omit<TownMap, "pins">;
   /** The map's other pins: people, photos, fishing spots, shops. */
   places?: PlacePin[];
-  stampLinks?: Record<string, Link>;
+  shapeLinks?: Record<string, Link>;
   town: string;
 }) {
   const t = useTranslations();
@@ -59,7 +59,7 @@ export function TownPickups({
         <TownMapView
           map={map}
           places={places}
-          stampLinks={stampLinks}
+          shapeLinks={shapeLinks}
           floors={floors}
           label={t("town.map", { town })}
           className="max-h-[75vh]"

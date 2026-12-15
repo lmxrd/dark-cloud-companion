@@ -2,7 +2,7 @@
 // shape as `MapDrawing` (shapes.ts, stamps.ts), checked, with limits on how much one map may hold.
 import * as z from "zod/mini";
 import { OLD_SHAPE_KINDS, SHAPE_KINDS, type MapDrawing, type ShapeKind } from "./shapes";
-import { STAMP_NAMES, type StampName } from "./stamps";
+import { STAMP_NAMES, stampShapes, type StampName } from "./stamps";
 
 const N = z.number().check(z.refine(Number.isFinite));
 const Level = z.optional(z.string().check(z.minLength(1), z.maxLength(100)));
@@ -127,69 +127,63 @@ export const MapShapeData = z.discriminatedUnion("type", [
 ]);
 export type MapShapeData = z.infer<typeof MapShapeData>;
 
-/** A map: its size, levels, shapes, stamps, labels and pins. */
-export const MapData = z.object({
-  width: z.number().check(z.positive(), z.maximum(100_000)),
-  height: z.number().check(z.positive(), z.maximum(100_000)),
-  levels: z.optional(
-    z
+/** A stamp, as maps were saved with them: read as its shapes (`stampShapes`). */
+const OldStamp = z.object({
+  stamp: z.enum(STAMP_NAMES as [StampName, ...StampName[]]),
+  at: Point,
+  rotate: z.optional(N),
+  scale: z.optional(z.number().check(z.positive(), z.maximum(100))),
+  level: Level,
+  link: Link,
+});
+
+/** A map: its size, levels, shapes, labels and pins; one saved with stamps has their shapes instead. */
+export const MapData = z.pipe(
+  z.object({
+    width: z.number().check(z.positive(), z.maximum(100_000)),
+    height: z.number().check(z.positive(), z.maximum(100_000)),
+    levels: z.optional(
+      z
+        .array(
+          z.object({
+            id: z.string().check(z.minLength(1), z.maxLength(100)),
+            name: z.string().check(z.minLength(1), z.maxLength(100)),
+          }),
+        )
+        .check(z.maxLength(20)),
+    ),
+    ground: z.optional(z.string().check(z.minLength(1), z.maxLength(100))),
+    shapes: z.array(MapShapeData).check(z.maxLength(2000)),
+    stamps: z.optional(z.array(OldStamp).check(z.maxLength(1000))),
+    labels: z
       .array(
         z.object({
-          id: z.string().check(z.minLength(1), z.maxLength(100)),
-          name: z.string().check(z.minLength(1), z.maxLength(100)),
-        }),
-      )
-      .check(z.maxLength(20)),
-  ),
-  ground: z.optional(z.string().check(z.minLength(1), z.maxLength(100))),
-  shapes: z.array(MapShapeData).check(z.maxLength(2000)),
-  stamps: z.optional(
-    z
-      .array(
-        z.object({
-          stamp: z.enum(STAMP_NAMES as [StampName, ...StampName[]]),
-          at: Point,
-          rotate: z.optional(N),
-          scale: z.optional(z.number().check(z.positive(), z.maximum(100))),
+          text: z.string().check(z.maxLength(200)),
+          x: N,
+          y: N,
+          anchor: z.optional(z.enum(["start", "middle", "end"])),
           level: Level,
-          link: Link,
         }),
       )
       .check(z.maxLength(1000)),
+    pins: z
+      .array(
+        z.object({
+          kind: z.string().check(z.minLength(1), z.maxLength(50)),
+          id: ThingId,
+          at: Point,
+          level: Level,
+        }),
+      )
+      .check(z.maxLength(1000)),
+  }),
+  z.transform(({ stamps, ...m }) =>
+    stamps?.length
+      ? { ...m, shapes: [...m.shapes, ...(stamps.flatMap(stampShapes) as typeof m.shapes)] }
+      : m,
   ),
-  labels: z
-    .array(
-      z.object({
-        text: z.string().check(z.maxLength(200)),
-        x: N,
-        y: N,
-        anchor: z.optional(z.enum(["start", "middle", "end"])),
-        level: Level,
-      }),
-    )
-    .check(z.maxLength(1000)),
-  pins: z
-    .array(
-      z.object({
-        kind: z.string().check(z.minLength(1), z.maxLength(50)),
-        id: ThingId,
-        at: Point,
-        level: Level,
-      }),
-    )
-    .check(z.maxLength(1000)),
-});
-export type MapData = z.infer<typeof MapData>;
-
-/**
- * A map as it is stored: a shape of a map is never green (that is a stamp's drawing's), so one drawn
- * so is stored as a thing.
- */
-export const storedMap = (m: MapDrawing): MapData =>
-  ({
-    ...m,
-    shapes: m.shapes.map((x) => (x.kind === "planting" ? { ...x, kind: "thing" } : x)),
-  }) as MapData;
+);
+export type MapData = z.output<typeof MapData>;
 
 // The schema's maps are maps the editor and the map's drawing take.
 const _sameShape = (m: MapData): MapDrawing => m;

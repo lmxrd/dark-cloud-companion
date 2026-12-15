@@ -1,7 +1,6 @@
 // The map editor's canvas, on Konva (react-konva): the map as React components, a group per floor;
-// shapes as paths resized by Konva's Transformer, with our handles as circles dragged on them; stamps
-// turned and sized by a Transformer; labels moved on the canvas and their text typed there
-// (double-click). The pins are drawn over the canvas by the page's own marks.
+// shapes as paths resized by Konva's Transformer, with our handles as circles dragged on them; labels
+// moved on the canvas and their text typed there (double-click). The pins are drawn over the canvas by the page's own marks.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Circle,
@@ -19,7 +18,6 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import type { MapDrawing, MapLabel, MapPin, MapShape, Point } from "@/lib/maps/shapes";
 import { shapeCenter, shapeNameLabels, shapePath, shapeTurn } from "@/lib/maps/shapes";
-import { STAMPS, type MapStamp } from "@/lib/maps/stamps";
 import {
   dragTurnedHandle,
   moveShape,
@@ -54,7 +52,6 @@ export function MapCanvas(props: CanvasProps) {
   const [space, setSpace] = useState(false);
   const [refImage, setRefImage] = useState<HTMLImageElement | null>(null);
   const shapeTr = useRef<Konva.Transformer>(null);
-  const stampTr = useRef<Konva.Transformer>(null);
   const refTr = useRef<Konva.Transformer>(null);
   const nodes = useRef(new Map<string, Konva.Node>());
   const refNode = useRef<Konva.Image>(null);
@@ -159,7 +156,6 @@ export function MapCanvas(props: CanvasProps) {
   useEffect(() => {
     const n = selected ? nodes.current.get(`${selected.list}:${selected.i}`) : undefined;
     shapeTr.current?.nodes(n && selected?.list === "shapes" ? [n] : []);
-    stampTr.current?.nodes(n && selected?.list === "stamps" ? [n] : []);
     refTr.current?.nodes(
       reference && !reference.locked && refNode.current ? [refNode.current] : [],
     );
@@ -221,7 +217,7 @@ export function MapCanvas(props: CanvasProps) {
             setDrawing({ from: at, to: at });
             return;
           }
-          if (tool === "pin" || tool === "stamp" || tool === "label") {
+          if (tool === "pin" || tool === "label") {
             // The press doesn't take focus, so that a new label's text field keeps it.
             e.evt.preventDefault();
             props.onPlace(scenePoint());
@@ -234,9 +230,12 @@ export function MapCanvas(props: CanvasProps) {
         }}
         onMouseUp={() => {
           if (!drawing || !drawType) return;
+          // A shape drawn for a thing is that thing's: a thing's shape linked to it.
+          const link = props.drawFor;
           const spec: MapShape = {
-            ...shapeFromDrag(drawType, props.kind, drawing.from, scenePoint()),
+            ...shapeFromDrag(drawType, link ? "thing" : props.kind, drawing.from, scenePoint()),
             ...(props.level ? { level: props.level } : {}),
+            ...(link ? { link } : {}),
           };
           setDrawing(null);
           props.onChange({ ...map, shapes: [...map.shapes, spec] }, "draw");
@@ -315,30 +314,6 @@ export function MapCanvas(props: CanvasProps) {
                     />
                   ),
                 )}
-                {(map.stamps ?? []).map((st, i) =>
-                  st.level !== level ? null : (
-                    <StampNode
-                      key={`t${i}`}
-                      nodeRef={ref(`stamps:${i}`)}
-                      stamp={st}
-                      kinds={colors.kinds}
-                      draggable={listen}
-                      onPick={() => props.onSelect({ list: "stamps", i })}
-                      onMove={(at) => set("stamps", i, { ...st, at: snapped(at, grid) })}
-                      onTransform={(n) => {
-                        const r = r1(((n.rotation() % 360) + 360) % 360);
-                        const k = Math.round(n.scaleX() * 100) / 100;
-                        const { rotate: _, scale: __, ...rest } = st;
-                        set("stamps", i, {
-                          ...rest,
-                          at: [r1(n.x()), r1(n.y())],
-                          ...(r ? { rotate: r } : {}),
-                          ...(k !== 1 ? { scale: k } : {}),
-                        });
-                      }}
-                    />
-                  ),
-                )}
                 {/* The names on shapes, which go with their shapes: picked and moved by them. */}
                 <Group listening={false}>
                   {shapeNameLabels(map.shapes).map((l, i) =>
@@ -391,15 +366,6 @@ export function MapCanvas(props: CanvasProps) {
             ref={shapeTr}
             // A circle looks the same turned.
             rotateEnabled={shapeSel?.type !== "circle"}
-            rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
-            borderStroke={colors.pick}
-            anchorStroke={colors.pick}
-          />
-          <Transformer
-            ref={stampTr}
-            keepRatio
-            centeredScaling
-            enabledAnchors={["top-left", "top-right", "bottom-left", "bottom-right"]}
             rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
             borderStroke={colors.pick}
             anchorStroke={colors.pick}
@@ -534,52 +500,6 @@ function ShapeNode({
         settle(n, Math.abs(by) < 0.05 ? sized : turnShape(sized, by));
       }}
     />
-  );
-}
-
-function StampNode({
-  stamp: s,
-  kinds,
-  nodeRef,
-  draggable,
-  onPick,
-  onMove,
-  onTransform,
-}: {
-  stamp: MapStamp;
-  kinds: CanvasProps["colors"]["kinds"];
-  nodeRef: (n: Konva.Node | null) => void;
-  draggable: boolean;
-  onPick: () => void;
-  onMove: (at: Point) => void;
-  onTransform: (n: Konva.Node) => void;
-}) {
-  const d = STAMPS[s.stamp] ?? STAMPS.marker;
-  return (
-    <Group
-      ref={nodeRef}
-      x={s.at[0]}
-      y={s.at[1]}
-      rotation={s.rotate ?? 0}
-      scaleX={s.scale ?? 1}
-      scaleY={s.scale ?? 1}
-      draggable={draggable}
-      onMouseDown={onPick}
-      onDragEnd={(e) => onMove([r1(e.target.x()), r1(e.target.y())])}
-      onTransformEnd={(e) => onTransform(e.target)}
-    >
-      <Rect x={-d.w / 2} y={-d.h / 2} width={d.w} height={d.h} />
-      {d.shapes.map((x, j) => (
-        <Path
-          key={j}
-          data={shapePath(x)}
-          fill={kinds[x.kind].fill}
-          stroke={kinds[x.kind].stroke}
-          strokeWidth={1}
-          fillRule="evenodd"
-        />
-      ))}
-    </Group>
   );
 }
 

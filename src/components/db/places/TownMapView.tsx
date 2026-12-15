@@ -23,7 +23,6 @@ import {
   FADED_SHAPE,
   MapLabelText,
   MapShapes,
-  MapStampDrawing,
   mapUnit,
 } from "@/components/maps/MapLayers";
 import { Segments } from "../kit";
@@ -78,7 +77,7 @@ export function TownMapView({
   floors: given,
   initialFloor,
   selector = true,
-  stampLinks = {},
+  shapeLinks = {},
 }: {
   map: Omit<TownMap, "pins">;
   pins: MapPin[];
@@ -92,8 +91,8 @@ export function TownMapView({
   initialFloor?: LevelView;
   /** Whether the floors can be chosen above the map (not where it is never hydrated). */
   selector?: boolean;
-  /** What the linked stamps stand for, by `kind:id`: named and linked to their pages. */
-  stampLinks?: Record<string, Link>;
+  /** What the linked shapes stand for, by `kind:id`: named and linked to their pages. */
+  shapeLinks?: Record<string, Link>;
 }) {
   const t = useTranslations();
   const own = useFloors(map, initialFloor);
@@ -101,10 +100,9 @@ export function TownMapView({
   const u = mapUnit(map.width);
   const levelled = hasLevels(map);
   const look = (level?: string) => (levelled ? levelLook(level, view, front) : "solid");
-  const shapes = levelled ? inDrawingOrder(map.shapes, view, front, map.levels ?? []) : [];
-  const stamps = levelled
-    ? inDrawingOrder(map.stamps ?? [], view, front, map.levels ?? [])
-    : (map.stamps ?? []).map((thing, index) => ({ thing, index, look: "solid" as const }));
+  const shapes = levelled
+    ? inDrawingOrder(map.shapes, view, front, map.levels ?? [])
+    : map.shapes.map((thing, index) => ({ thing, index, look: "solid" as const }));
   // The labels, and the names written on shapes.
   const allLabels = [...map.labels, ...shapeNameLabels(map.shapes)];
   const labels = levelled
@@ -126,21 +124,13 @@ export function TownMapView({
       aria-label={label}
       className={cn("bg-card w-full rounded-lg border-2", className)}
     >
-      {levelled ? (
-        shapes.map(({ thing, index, look: l }) => (
-          <g key={index} className={cn(l === "faded" && FADED_SHAPE)}>
-            <MapShapes shapes={[thing]} />
-          </g>
-        ))
-      ) : (
-        <MapShapes shapes={map.shapes} />
-      )}
-      {stamps.map(({ thing, index, look: l }) => {
-        const link = thing.link && stampLinks[`${thing.link.kind}:${thing.link.id}`];
-        const drawing = <MapStampDrawing stamp={thing} />;
+      {shapes.map(({ thing, index, look: l }) => {
+        // A shape that stands for a thing with a page links to it.
+        const link = thing.link && shapeLinks[`${thing.link.kind}:${thing.link.id}`];
+        const drawing = <MapShapes shapes={[thing]} />;
         return link ? (
           <a
-            key={`s${index}`}
+            key={index}
             href={withBase(link.href)}
             aria-label={link.name}
             className={cn(
@@ -152,7 +142,7 @@ export function TownMapView({
             {drawing}
           </a>
         ) : (
-          <g key={`s${index}`} className={cn(l === "faded" && FADED_SHAPE)}>
+          <g key={index} className={cn(l === "faded" && FADED_SHAPE)}>
             {drawing}
           </g>
         );

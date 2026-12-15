@@ -102,7 +102,7 @@ export function validateContent(c: {
         .filter((id) => !ids.has(id))
         .map((id) => `Collection "${x.name}": holds "${id}", which is not there`),
     ),
-    // A map's pins and stamps name things the editor finds by their town; one it doesn't know is
+    // A map's pins and linked shapes name things the editor finds by their town; one it doesn't know is
     // shown without a name, so only the town must be one the app has.
     ...(c.maps ?? []).flatMap((m) =>
       names.towns[m.place] ? [] : [`Map "${m.name}": unknown town "${m.place}"`],

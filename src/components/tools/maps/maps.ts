@@ -43,8 +43,7 @@ export function moveOldDraft(placeName: (id: string) => string, georamaName: str
       return;
     }
     const { id: _, ...m } = parsed.data;
-    const drawn =
-      m.map.shapes.length + m.map.labels.length + m.map.pins.length + (m.map.stamps?.length ?? 0);
+    const drawn = m.map.shapes.length + m.map.labels.length + m.map.pins.length;
     if (drawn) createMap(m);
     localStorage.setItem(MOVED, "1");
   } catch (error) {

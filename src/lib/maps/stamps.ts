@@ -1,8 +1,10 @@
 /**
- * Stamps: small ready-made drawings (a house, a tree, a fountain) placed on a map by name, turned and
- * sized, each made of the map's own shapes in its own frame round the origin. A stamp may stand for a
- * thing (`link`: what kind and which), as a pin does; what it links to is the game's business.
+ * Stamps, as maps were saved with them: small ready-made drawings (a house, a tree, a fountain) placed
+ * by name, turned and sized, each made of the map's own shapes round the origin, which may stand for a
+ * thing (`link`). Maps no longer have them: a map saved with stamps is read with each stamp's shapes
+ * in its place (`stampShapes`, by `MapData`), and a thing is drawn as a shape of its own.
  */
+import { moveShape, turnShape } from "./edit";
 import {
   band,
   circle,
@@ -47,14 +49,14 @@ export const STAMPS = {
   tree: {
     w: 30,
     h: 30,
-    shapes: [circle("planting", 0, 0, 15), circle("planting", -4, -4, 7), circle("thing", 0, 0, 3)],
+    shapes: [circle("thing", 0, 0, 15), circle("thing", -4, -4, 7), circle("thing", 0, 0, 3)],
   },
-  bush: { w: 18, h: 18, shapes: [circle("planting", 0, 0, 9)] },
+  bush: { w: 18, h: 18, shapes: [circle("thing", 0, 0, 9)] },
   flowers: {
     w: 32,
     h: 32,
     shapes: [
-      rect("planting", -16, -16, 32, 32, 4),
+      rect("thing", -16, -16, 32, 32, 4),
       ...[
         [-7, -7],
         [7, -7],
@@ -138,33 +140,49 @@ export const STAMPS = {
 export type StampName = keyof typeof STAMPS;
 export const STAMP_NAMES = Object.keys(STAMPS) as StampName[];
 
-/** A stamp of a drawing at x, y (its middle). */
-export function stamp(
-  name: StampName,
-  x: number,
-  y: number,
-  options: Omit<MapStamp, "stamp" | "at"> = {},
-): MapStamp {
-  return { stamp: name, at: [x, y], ...options };
+/** A shape `k` times its size, round the origin. */
+function scaled(s: MapShape, k: number): MapShape {
+  if (k === 1) return s;
+  const m = (n: number) => Math.round(n * k * 10) / 10;
+  switch (s.type) {
+    case "rect":
+      return { ...s, x: m(s.x), y: m(s.y), w: m(s.w), h: m(s.h), r: m(s.r) };
+    case "circle":
+    case "polygon":
+      return { ...s, cx: m(s.cx), cy: m(s.cy), r: m(s.r) };
+    case "ellipse":
+      return { ...s, cx: m(s.cx), cy: m(s.cy), rx: m(s.rx), ry: m(s.ry) };
+    case "ring":
+      return { ...s, cx: m(s.cx), cy: m(s.cy), rx: m(s.rx), ry: m(s.ry), hx: m(s.hx), hy: m(s.hy) };
+    case "arch":
+      return {
+        ...s,
+        cx: m(s.cx),
+        cy: m(s.cy),
+        rx: m(s.rx),
+        ry: m(s.ry),
+        w: m(s.w),
+        legs: m(s.legs),
+      };
+    case "band":
+      return { ...s, x1: m(s.x1), y1: m(s.y1), x2: m(s.x2), y2: m(s.y2), w: m(s.w) };
+    case "poly":
+      return { ...s, points: s.points.map(([x, y]) => [m(x), m(y)]) };
+  }
 }
 
-/** The SVG transform that places a stamp's drawing. */
-export function stampTransform(s: MapStamp): string {
-  const [x, y] = s.at;
-  return (
-    `translate(${x} ${y})` +
-    (s.rotate ? ` rotate(${s.rotate})` : "") +
-    (s.scale && s.scale !== 1 ? ` scale(${s.scale})` : "")
-  );
-}
-
-/** The box round a stamp as placed (round its turned corners). */
-export function stampBounds(s: MapStamp): { x: number; y: number; w: number; h: number } {
-  const d = STAMPS[s.stamp] ?? STAMPS.marker;
-  const k = s.scale ?? 1;
-  const a = ((s.rotate ?? 0) * Math.PI) / 180;
-  const [hw, hh] = [(d.w * k) / 2, (d.h * k) / 2];
-  const w = Math.abs(hw * Math.cos(a)) + Math.abs(hh * Math.sin(a));
-  const h = Math.abs(hw * Math.sin(a)) + Math.abs(hh * Math.cos(a));
-  return { x: s.at[0] - w, y: s.at[1] - h, w: 2 * w, h: 2 * h };
+/**
+ * The shapes a stamp was drawn with, where it was placed: sized, turned round its middle and moved
+ * there, on its level; what it stood for goes with its first shape, the one round the others.
+ */
+export function stampShapes(st: MapStamp): MapShape[] {
+  const d: StampDrawing = STAMPS[st.stamp] ?? STAMPS.marker;
+  return d.shapes.map((s, i) => {
+    const placed = moveShape(turnShape(scaled(s, st.scale ?? 1), st.rotate ?? 0, [0, 0]), ...st.at);
+    return {
+      ...placed,
+      ...(st.level ? { level: st.level } : {}),
+      ...(i === 0 && st.link ? { link: st.link } : {}),
+    };
+  });
 }

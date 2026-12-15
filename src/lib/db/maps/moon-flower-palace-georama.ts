@@ -4,9 +4,11 @@
 // it; a Petal Stream runs down each side, Starlight Stairs where the road crosses them; the Palace
 // Stairs sit on the east stream between the Silver Benches; Flower Beds by the streams, the Hall of
 // Sorrow south-west, the Stardust Pond south-east. The Camellia Trees may go anywhere they fit: here
-// either side of the palace door. The parts with a drawing of their own are stamps, linked to their
+// either side of the palace door. The parts placed one by one are things' shapes linked to their
 // pages.
-import { band, circle, rect, stamp, type MapShape, type TownMap } from "./shapes";
+import { band, circle, linked, rect, type MapShape, type TownMap } from "./shapes";
+
+const part = (id: string) => ({ kind: "georama", id });
 
 const columns: MapShape[] = [52, 100, 148, 196, 324, 372, 420, 468].flatMap((y) => [
   circle("building", 274, y, 8),
@@ -33,16 +35,9 @@ export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
     circle("water", 512, 472, 66),
     rect("thing", 296, 14, 48, 16, 3),
     rect("thing", 296, 548, 48, 16, 3),
-  ],
-  stamps: [
-    stamp("fountain", 320, 262, { scale: 1.8, link: { kind: "georama", id: "fountain" } }),
-    ...[458, 562].map((x) =>
-      stamp("bench", x, 97, {
-        rotate: 90,
-        scale: 1.4,
-        link: { kind: "georama", id: "silver-bench" },
-      }),
-    ),
+    // The parts placed one by one.
+    linked(part("fountain"), circle("water", 320, 262, 24)),
+    ...[458, 562].map((x) => linked(part("silver-bench"), rect("thing", x - 6, 80, 12, 34, 2))),
     ...[
       [75, 97],
       [185, 97],
@@ -50,10 +45,8 @@ export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
       [185, 167],
       [445, 333],
       [569, 333],
-    ].map(([x, y]) => stamp("flowers", x!, y!, { link: { kind: "georama", id: "flower-bed" } })),
-    ...[238, 402].map((x) =>
-      stamp("tree", x, 34, { scale: 1.2, link: { kind: "georama", id: "camellia-tree" } }),
-    ),
+    ].map(([x, y]) => linked(part("flower-bed"), rect("thing", x! - 16, y! - 16, 32, 32, 4))),
+    ...[238, 402].map((x) => linked(part("camellia-tree"), circle("thing", x, 34, 18))),
   ],
   labels: [
     { text: "Palace door", x: 430, y: 14, anchor: "start" },

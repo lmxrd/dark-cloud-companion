@@ -1,8 +1,8 @@
-// A small picture of a map: its shapes and stamps, every level at once, without labels or pins.
+// A small picture of a map: its shapes, every level at once, without labels or pins.
 import { cn } from "cn";
 import { ALL_LEVELS, inDrawingOrder } from "@/lib/maps/levels";
 import type { MapDrawing } from "@/lib/maps/shapes";
-import { MapShapes, MapStampDrawing } from "@/components/maps/MapLayers";
+import { MapShapes } from "@/components/maps/MapLayers";
 
 export function MapPreview({ map, className }: { map: MapDrawing; className?: string }) {
   const pad = Math.max(map.width, map.height) * 0.04;
@@ -18,9 +18,6 @@ export function MapPreview({ map, className }: { map: MapDrawing; className?: st
           (x) => x.thing,
         )}
       />
-      {(map.stamps ?? []).map((s, i) => (
-        <MapStampDrawing key={i} stamp={s} />
-      ))}
     </svg>
   );
 }

@@ -1,7 +1,7 @@
-// The map editor: draws a map's shapes, stamps, labels and pins, floor by floor, over a picture to
+// The map editor: draws a map's shapes, labels and pins, floor by floor, over a picture to
 // trace (kept on the canvas only, never saved or written out), and writes the map as a module of
 // helper calls. The map is plain state with an undo history; the canvas is Konva's. Nothing here names
-// a game: what pins and stamps can stand for, the maps to start from and how pins are drawn are given
+// a game: what pins and shapes can stand for, the maps to start from and how pins are drawn are given
 // by the page.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -28,7 +28,6 @@ import {
   moveLevel,
 } from "@/lib/maps/levels";
 import { type MapDrawing, type MapPin, type Point, type ShapeKind } from "@/lib/maps/shapes";
-import type { MapStamp, StampName } from "@/lib/maps/stamps";
 import { Button } from "@/components/ui/button";
 import { MapCanvas, PinLayer } from "./editor-canvas";
 import { LevelPicker } from "./editor-levels";
@@ -53,7 +52,7 @@ import {
   ToolButtons,
 } from "./editor-side";
 
-/** A kind of pin or stamp link, as the editor names it. */
+/** A kind of thing a pin or a shape can stand for, as the editor names it. */
 export type KindInfo = { kind: string; label: string };
 /** A thing a pin can be the spot of. */
 export type PinChoice = {
@@ -64,8 +63,8 @@ export type PinChoice = {
   n?: number;
   missable?: boolean;
 };
-/** A thing a stamp can stand for, and the stamp it is drawn with unless another is chosen. */
-export type StampChoice = { kind: string; id: string | number; name: string; stamp: StampName };
+/** A thing drawn as a shape of its own (a Georama part), not pinned. */
+export type ShapeChoice = { kind: string; id: string | number; name: string };
 /** A place maps are drawn of. */
 export type EditorPlace = {
   id: string;
@@ -92,10 +91,10 @@ export type MapEditorProps = {
   withoutPins?: boolean;
   /** The things of the place a pin can be the spot of. */
   choices: PinChoice[];
-  /** The things of the place a stamp can stand for. */
-  stampChoices: StampChoice[];
+  /** The things of the place drawn as shapes of their own. */
+  shapeChoices: ShapeChoice[];
   pinKinds: KindInfo[];
-  stampKinds: KindInfo[];
+  shapeKinds: KindInfo[];
   /** A pin's mark, drawn round (0, 0) at the size of a map 820 wide. */
   renderPin: (pin: MapPin, choice: PinChoice | undefined) => ReactNode;
   /** How the map is written as a module; without it, the toolbar has no Export. */
@@ -134,7 +133,7 @@ const PANEL_FOLDED_KEY = "gw:map-editor:panel-folded";
 const CARD = "bg-card absolute z-10 rounded-xl border-2 shadow-[4px_4px_0_rgb(0_0_0/0.3)]";
 
 export function MapEditor(props: MapEditorProps) {
-  const { choices, stampChoices, renderPin, withoutPins = false } = props;
+  const { choices, shapeChoices, renderPin, withoutPins = false } = props;
   const t = useTranslations();
   const colors = useMapColors();
   const [h, setH] = useState(() => history<MapDrawing>(EMPTY_MAP));
@@ -198,36 +197,35 @@ export function MapEditor(props: MapEditorProps) {
   }, [map, loaded]);
 
   const placeChoices = choices;
-  const placeStamps = stampChoices;
+  const placeShapes = shapeChoices;
   // What a thing's shape can stand for: any of the place's things, by kind.
   const linkChoices = useMemo(
     () =>
-      [...props.pinKinds, ...props.stampKinds].map((k) => ({
+      [...props.pinKinds, ...props.shapeKinds].map((k) => ({
         label: k.label,
-        options: [...placeChoices, ...placeStamps]
+        options: [...placeChoices, ...placeShapes]
           .filter((c) => c.kind === k.kind)
           .map((c) => ({ kind: c.kind, id: c.id, name: c.name })),
       })),
-    [props.pinKinds, props.stampKinds, placeChoices, placeStamps],
+    [props.pinKinds, props.shapeKinds, placeChoices, placeShapes],
   );
   const choiceOf = (pin: Pick<MapPin, "kind" | "id">) =>
     placeChoices.find((c) => c.kind === pin.kind && c.id === pin.id);
 
   const pickTool = (next: Tool) => {
     setTool(next);
-    if (next !== "pin" && next !== "stamp") setArmed({});
+    // A pin stays armed for the pin tool, a thing to draw for the shape tools.
+    setArmed((a) =>
+      next === "pin" ? a : next.startsWith("draw-") && a.shape ? { shape: a.shape } : {},
+    );
   };
   const select = (next: Sel) => setSel(next);
-  /** A click with a placing tool: the armed pin or stamp, or a new label, where the map was clicked. */
+  /** A click with a placing tool: the armed pin, or a new label, where the map was clicked. */
   const place = (at: Point) => {
     const lv = level ? { level } : {};
     if (tool === "pin" && armed.pin) {
       change({ ...map, pins: [...map.pins, { ...armed.pin, at, ...lv }] }, "place");
       select({ list: "pins", i: map.pins.length });
-    } else if (tool === "stamp" && armed.stamp) {
-      const s: MapStamp = { ...armed.stamp, at, ...lv };
-      change({ ...map, stamps: [...(map.stamps ?? []), s] }, "place");
-      select({ list: "stamps", i: map.stamps?.length ?? 0 });
     } else if (tool === "label") {
       change({ ...map, labels: [...map.labels, { text: "Label", x: at[0], y: at[1], ...lv }] });
       select({ list: "labels", i: map.labels.length });
@@ -366,6 +364,7 @@ export function MapEditor(props: MapEditorProps) {
               front={front}
               tool={tool}
               kind={kind}
+              drawFor={tool.startsWith("draw-") ? armed.shape : undefined}
               grid={grid.on ? grid.size : 0}
               level={level}
               selected={sel}
@@ -410,9 +409,7 @@ export function MapEditor(props: MapEditorProps) {
             }}
             onMove={(i, d) => change(moveLevel(map, i, d))}
             inUse={(id) =>
-              [...map.shapes, ...(map.stamps ?? []), ...map.labels, ...map.pins].filter(
-                (x) => x.level === id,
-              ).length
+              [...map.shapes, ...map.labels, ...map.pins].filter((x) => x.level === id).length
             }
             onRemove={(i) => {
               const gone = levels[i]!.id;
@@ -557,9 +554,9 @@ export function MapEditor(props: MapEditorProps) {
                   <ThingsPanel
                     map={map}
                     pinKinds={props.pinKinds}
-                    stampKinds={props.stampKinds}
+                    shapeKinds={props.shapeKinds}
                     choices={placeChoices}
-                    stampChoices={placeStamps}
+                    shapeChoices={placeShapes}
                     armed={armed}
                     arm={(a, next) => {
                       setArmed(a);

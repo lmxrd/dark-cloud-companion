@@ -1,6 +1,6 @@
 // The map editor for Dark Chronicle's towns: pins are the game's things (pickups numbered as on the
-// town's page, people, photos, fishing spots, shops), drawn as on the town's page; stamps can stand for
-// the town's Georama parts. In the dev server it also writes the map as a module of src/lib/db/maps/.
+// town's page, people, photos, fishing spots, shops), drawn as on the town's page; a shape of its own
+// for each of the town's Georama parts. In the dev server it also writes the map as a module of src/lib/db/maps/.
 import { useCallback } from "react";
 import { useTranslations } from "@/i18n";
 import type { DrawnMap } from "@/lib/content/schemas";
@@ -12,7 +12,7 @@ import {
   type EditorPlace,
   type MapEditorProps,
   type PinChoice,
-  type StampChoice,
+  type ShapeChoice,
 } from "@/components/maps/MapEditor";
 import { PinMark } from "./pin-marks";
 
@@ -22,15 +22,15 @@ export function TownMapEditor({
   drawn,
   place,
   choices,
-  stampChoices,
+  shapeChoices,
   onChange,
 }: {
   drawn: DrawnMap;
   place?: EditorPlace;
   /** The town's things a pin can be the spot of. */
   choices: PinChoice[];
-  /** The town's Georama parts a stamp can stand for. */
-  stampChoices: StampChoice[];
+  /** The town's Georama parts, each drawn as a shape of its own. */
+  shapeChoices: ShapeChoice[];
   onChange: (map: MapDrawing) => void;
 }) {
   const t = useTranslations();
@@ -71,9 +71,9 @@ export function TownMapEditor({
       place={place}
       withoutPins={drawn.kind === "georama"}
       choices={choices}
-      stampChoices={stampChoices}
+      shapeChoices={shapeChoices}
       pinKinds={PIN_KINDS.map((kind) => ({ kind, label: t(`mapEditor.pin.${kind}`) }))}
-      stampKinds={[{ kind: "georama", label: t("mapEditor.link.georama") }]}
+      shapeKinds={[{ kind: "georama", label: t("mapEditor.link.georama") }]}
       renderPin={renderPin}
       // A module of the app's own maps is written in the dev server only.
       exportOptions={import.meta.env.DEV ? exportOptions : undefined}

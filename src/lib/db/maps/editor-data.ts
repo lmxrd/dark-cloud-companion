@@ -1,17 +1,16 @@
 // What the Maps pages are given at build time (they load no game data of their own): the towns, in
-// story order by area as on Places; the things each town's map can pin and its Georama parts a stamp
-// can stand for; and the maps the app has drawn, to start a new one from. Reads `db/data.ts`, so only
+// story order by area as on Places; the things each town's map can pin and its Georama parts, each drawn
+// as a shape of its own; and the maps the app has drawn, to start a new one from. Reads `db/data.ts`, so only
 // pages use it, never an island.
 import { core } from "@/lib/db/data";
-import { placesByArea, townPinThings, townStampThings } from "@/lib/db/places";
-import { partStamp } from "@/lib/db/maps/shapes";
+import { placesByArea, townPinThings, townShapeThings } from "@/lib/db/places";
 import { GEORAMA_LAYOUTS, TOWN_MAPS } from "@/lib/db/maps/town-maps";
 import { constName } from "@/lib/maps/export";
 import type {
   EditorPlace,
   EditorPreset,
   PinChoice,
-  StampChoice,
+  ShapeChoice,
 } from "@/components/maps/MapEditor";
 
 /** The towns maps can be drawn of, a town of the present and its futures under its area. */
@@ -35,17 +34,12 @@ export const mapPinChoices = (): Record<string, PinChoice[]> =>
     ]),
   );
 
-/** The Georama parts of each town a stamp can stand for, by town id, each with its stamp. */
-export const mapStampChoices = (): Record<string, StampChoice[]> =>
+/** The Georama parts of each town, drawn as shapes of their own, by town id. */
+export const mapShapeChoices = (): Record<string, ShapeChoice[]> =>
   Object.fromEntries(
     core.towns.map((x) => [
       x.id,
-      townStampThings(x.id).map(({ kind, id, name, category }) => ({
-        kind,
-        id,
-        name,
-        stamp: partStamp(name, category),
-      })),
+      townShapeThings(x.id).map(({ kind, id, name }) => ({ kind, id, name })),
     ]),
   );
 

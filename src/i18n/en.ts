@@ -44,7 +44,7 @@ export const en = {
   "seo.compare":
     "Compare Dark Cloud 2 (Dark Chronicle) weapon build plans side by side: the ABS, gilda, side weapons and synth items each takes, chapter by chapter.",
   "seo.maps":
-    "Draw your own maps of Dark Cloud 2 (Dark Chronicle)'s towns, on floors, with pins for their pickups, people, photos and shops and stamps for their Georama parts, kept in your browser.",
+    "Draw your own maps of Dark Cloud 2 (Dark Chronicle)'s towns, on floors, with pins for their pickups, people, photos and shops and a shape for each of their Georama parts, kept in your browser.",
   "seo.mapEditor":
     "Draw a map of a Dark Cloud 2 (Dark Chronicle) town: its floors, the spots of its pickups and people, and its Georama layout.",
   "seo.combine":
@@ -110,7 +110,7 @@ export const en = {
     "Which plan for a Dark Cloud 2 (Dark Chronicle) weapon suits you? This sets any weapon plans side by side, built-in ones and your own: what each takes in ABS, gilda, side weapons and synth items in every chapter, and in all against the first plan.",
   "about.maps.heading": "About maps",
   "about.maps.p1":
-    "Draw a Dark Cloud 2 (Dark Chronicle) town the way you find your way round it: its buildings and floors, each pickup, person, photo and shop where you found it, or the town's Georama layout with a stamp for each part. Your maps are kept in this browser with your profile, and can be exported as a file and imported again in another browser.",
+    "Draw a Dark Cloud 2 (Dark Chronicle) town the way you find your way round it: its buildings and floors, each pickup, person, photo and shop where you found it, or the town's Georama layout with a shape for each part. Your maps are kept in this browser with your profile, and can be exported as a file and imported again in another browser.",
   "about.links.places": "Places",
   "about.combine.heading": "About collections",
   "about.combine.p1":

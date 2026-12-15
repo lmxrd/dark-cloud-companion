@@ -22,19 +22,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { EditorPlace, PinChoice, StampChoice } from "@/components/maps/MapEditor";
+import type { EditorPlace, PinChoice, ShapeChoice } from "@/components/maps/MapEditor";
 import { TownMapEditor } from "@/components/db/places/TownMapEditor";
-import { storedMap } from "@/lib/maps/schema";
 import { exportMap } from "./maps";
 
 export function MapEditPage({
   places,
   choices,
-  stampChoices,
+  shapeChoices,
 }: {
   places: EditorPlace[];
   choices: Record<string, PinChoice[]>;
-  stampChoices: Record<string, StampChoice[]>;
+  shapeChoices: Record<string, ShapeChoice[]>;
 }) {
   const t = useTranslations();
   const ready = useReady();
@@ -58,7 +57,7 @@ export function MapEditPage({
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const flush = () => {
     clearTimeout(timer.current);
-    if (pending.current) updateMap(id, { map: storedMap(pending.current) });
+    if (pending.current) updateMap(id, { map: pending.current });
     pending.current = null;
   };
   useEffect(() => {
@@ -160,7 +159,7 @@ export function MapEditPage({
         drawn={drawn}
         place={place}
         choices={choices[drawn.place] ?? []}
-        stampChoices={stampChoices[drawn.place] ?? []}
+        shapeChoices={shapeChoices[drawn.place] ?? []}
         onChange={(map) => {
           pending.current = map;
           clearTimeout(timer.current);

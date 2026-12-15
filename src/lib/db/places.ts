@@ -260,11 +260,11 @@ export function townMapPins(townId: string): PlacePin[] {
   });
 }
 
-/** What a stamp of a town's map can stand for: one of the Georama parts the town can build. */
-export type StampThing = Link & { kind: "georama"; id: string; category?: string | null };
+/** A thing a town's map draws as a shape of its own: one of the Georama parts the town can build. */
+export type ShapeThing = Link & { kind: "georama"; id: string; category?: string | null };
 
-/** The things a town's stamps can stand for, in the database's order. */
-export function townStampThings(townId: string): StampThing[] {
+/** The things a town's map draws as shapes of their own, in the database's order. */
+export function townShapeThings(townId: string): ShapeThing[] {
   return georama.townParts
     .filter((p) => p.townId === townId)
     .flatMap((p) => {
@@ -283,14 +283,14 @@ export function townStampThings(townId: string): StampThing[] {
     });
 }
 
-/** The name and page of what each linked stamp of a map stands for, by `kind:id`. */
-export function townStampLinks(
+/** The name and page of what each linked shape of a map stands for, by `kind:id`. */
+export function townShapeLinks(
   townId: string,
-  map?: Pick<TownMap, "stamps">,
+  map?: Pick<TownMap, "shapes">,
 ): Record<string, Link> {
-  const things = townStampThings(townId);
+  const things = townShapeThings(townId);
   return Object.fromEntries(
-    (map?.stamps ?? []).flatMap((s) => {
+    (map?.shapes ?? []).flatMap((s) => {
       const t = s.link && things.find((x) => x.kind === s.link!.kind && x.id === s.link!.id);
       return t ? [[`${t.kind}:${t.id}`, { name: t.name, href: t.href }]] : [];
     }),

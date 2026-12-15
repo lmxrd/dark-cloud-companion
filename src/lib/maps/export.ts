@@ -12,7 +12,6 @@ import {
   type MapShape,
   shapeTurn,
 } from "./shapes";
-import type { MapStamp } from "./stamps";
 
 export type ExportOptions = {
   /** The exported constant's name ("palmBrinks"). */
@@ -98,16 +97,6 @@ function pinSource(p: MapPin): string {
   return `{ kind: ${str(p.kind)}, id: ${id}, at: [${nums(...p.at)}]${levelField(p.level)} }`;
 }
 
-function stampSource(s: MapStamp): string {
-  const opts = [
-    s.rotate ? `rotate: ${num(s.rotate)}` : "",
-    s.scale && s.scale !== 1 ? `scale: ${num(s.scale)}` : "",
-    s.level ? `level: ${str(s.level)}` : "",
-    s.link ? `link: ${linkSource(s.link)}` : "",
-  ].filter(Boolean);
-  return `stamp(${str(s.stamp)}, ${nums(...s.at)}${opts.length ? `, { ${opts.join(", ")} }` : ""})`;
-}
-
 /** The shapes, each run of shapes on one level in an `onLevel` group. */
 function shapesLines(shapes: MapShape[]): string[] {
   const lines: string[] = [];
@@ -137,11 +126,10 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
       ...(map.shapes.some((s) => s.name) ? ["named"] : []),
     ]),
   ].sort();
-  const stamps = map.stamps ?? [];
   const type = o.withoutPins ? `Omit<${o.type}, "pins">` : o.type;
   const lines = [
     ...(o.header ?? []).map((l) => `// ${l}`.trimEnd()),
-    `import { ${[...helpers, ...(stamps.length ? ["stamp"] : []), `type ${o.type}`].join(", ")} } from ${str(o.from)};`,
+    `import { ${[...helpers, `type ${o.type}`].join(", ")} } from ${str(o.from)};`,
     "",
     `export const ${o.name}: ${type} = {`,
     `  width: ${num(map.width)},`,
@@ -157,9 +145,6 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
     "  shapes: [",
     ...shapesLines(map.shapes),
     "  ],",
-    ...(stamps.length
-      ? ["  stamps: [", ...stamps.map((s) => `    ${stampSource(s)},`), "  ],"]
-      : []),
     "  labels: [",
     ...map.labels.map((l) => `    ${labelSource(l)},`),
     "  ],",

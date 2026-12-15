@@ -131,7 +131,7 @@ export const Collection = z.object({
 });
 export type Collection = z.infer<typeof Collection>;
 
-/** What a map shows: a town and its things (pins), or only a town's Georama layout (stamps, no pins). */
+/** What a map shows: a town and its things (pins), or only a town's Georama layout (a shape for each part, no pins). */
 export const MapKind = z.enum(["town", "georama"]);
 export type MapKind = z.infer<typeof MapKind>;
 

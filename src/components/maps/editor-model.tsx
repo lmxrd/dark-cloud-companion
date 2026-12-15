@@ -4,19 +4,18 @@ import { useEffect, useState } from "react";
 import { shapeBounds, snapPoint } from "@/lib/maps/edit";
 import { levelLook, type LevelLook } from "@/lib/maps/levels";
 import {
-  PAINT_KINDS,
+  SHAPE_KINDS,
   type MapDrawing,
   type MapShape,
   type Point,
-  type PaintKind,
   type ShapeKind,
+  type ShapeLink,
   type ShapeType,
 } from "@/lib/maps/shapes";
-import type { StampLink, StampName } from "@/lib/maps/stamps";
 import { SHAPE_FILL } from "./MapLayers";
 
-export type Tool = "select" | "hand" | `draw-${ShapeType}` | "pin" | "stamp" | "label";
-export type ListName = "shapes" | "stamps" | "pins" | "labels";
+export type Tool = "select" | "hand" | `draw-${ShapeType}` | "pin" | "label";
+export type ListName = "shapes" | "pins" | "labels";
 /** What is picked: an entry of one of the map's lists. */
 export type Sel = { list: ListName; i: number } | null;
 /** The picture to trace, on the canvas only: never saved or written out. */
@@ -39,6 +38,8 @@ export type CanvasProps = {
   front: string;
   tool: Tool;
   kind: ShapeKind;
+  /** The thing a shape drawn now stands for, as it was armed in the list of things. */
+  drawFor?: ShapeLink;
   /** The grid's step, or 0 when off. */
   grid: number;
   /** The level new things go on. */
@@ -55,7 +56,7 @@ export type CanvasProps = {
   onSelect: (sel: Sel) => void;
   /** A change of the map; changes with one `key` in a row are one step of the undo history. */
   onChange: (next: MapDrawing, key?: string) => void;
-  /** A click with the pin, stamp or label tool. */
+  /** A click with the pin or label tool. */
   onPlace: (at: Point) => void;
   /** The label whose text is being typed on the canvas, if any. */
   editing: number | null;
@@ -121,7 +122,7 @@ export function scaleShape(s: MapShape, sx: number, sy: number): MapShape {
 
 export type Paint = { fill: string; stroke: string };
 export type MapColors = {
-  kinds: Record<PaintKind, Paint>;
+  kinds: Record<ShapeKind, Paint>;
   label: Paint;
   frame: string;
   grid: string;
@@ -140,8 +141,8 @@ function readColors(): MapColors {
     return { fill: s.fill, stroke: s.stroke };
   };
   document.body.appendChild(svg);
-  const kinds = Object.fromEntries(PAINT_KINDS.map((k) => [k, paint(SHAPE_FILL[k])])) as Record<
-    PaintKind,
+  const kinds = Object.fromEntries(SHAPE_KINDS.map((k) => [k, paint(SHAPE_FILL[k])])) as Record<
+    ShapeKind,
     Paint
   >;
   const label = paint("fill-muted-foreground stroke-card");
@@ -168,7 +169,8 @@ export function useMapColors() {
 
 export type Armed = {
   pin?: { kind: string; id: string | number };
-  stamp?: { stamp: StampName; link?: StampLink };
+  /** A thing the next shape drawn stands for (a thing's shape, linked to it). */
+  shape?: ShapeLink;
 };
 export const entry = (map: MapDrawing, sel: Sel) =>
   sel ? ((map[sel.list] ?? []) as { level?: string }[])[sel.i] : undefined;
@@ -192,6 +194,5 @@ export function entryAt(map: MapDrawing, sel: Exclude<Sel, null>): Point {
     return [b.x + b.w / 2, b.y + b.h / 2];
   }
   if (sel.list === "labels") return [map.labels[sel.i]!.x, map.labels[sel.i]!.y];
-  if (sel.list === "stamps") return map.stamps![sel.i]!.at;
   return map.pins[sel.i]!.at;
 }

@@ -1,4 +1,4 @@
-// The map editor's parts beside the canvas: the panel's Things (to pin and stamp) and Settings (the
+// The map editor's parts beside the canvas: the panel's Things (to pin and to draw) and Settings (the
 // map's size, the picture to trace), the new-map and export dialogs, and the toolbar's tools, with
 // those for what is picked.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -34,7 +34,6 @@ import { fileName, mapSource, type ExportOptions } from "@/lib/maps/export";
 import { setField } from "@/lib/maps/edit";
 import { withLevel } from "@/lib/maps/levels";
 import { SHAPE_KINDS, type LabelAnchor, type MapDrawing, type ShapeKind } from "@/lib/maps/shapes";
-import { STAMP_NAMES, STAMPS, type StampName } from "@/lib/maps/stamps";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -45,7 +44,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MapShapes } from "./MapLayers";
 import {
   EMPTY_MAP,
   type EditorPlace,
@@ -139,21 +137,6 @@ export function NumField({
   );
 }
 
-/** A stamp's drawing, small, for a button. */
-export function StampIcon({ name, className }: { name: StampName; className?: string }) {
-  const d = STAMPS[name];
-  const m = Math.max(d.w, d.h) / 2 + 2;
-  return (
-    <svg
-      viewBox={`${-m} ${-m} ${2 * m} ${2 * m}`}
-      className={cn("size-7 shrink-0", className)}
-      aria-hidden
-    >
-      <MapShapes shapes={d.shapes} />
-    </svg>
-  );
-}
-
 /** Options, under a heading for each run of one group (those without a group first, bare). */
 export function GroupedOptions<T>({
   items,
@@ -212,6 +195,10 @@ export const TOOL_BUTTONS: { id: string; tool: string; icon: LucideIcon }[] = [
 const SHAPE_BUTTONS = TOOL_BUTTONS.filter((b) => b.id.startsWith("draw-"));
 /** The shape tool used last, kept between visits: the shapes button draws it. */
 const LAST_SHAPE_KEY = "gw:map-editor:last-shape";
+/** The shape tool used last, which a thing armed to be drawn draws with. */
+export const lastShapeTool = (): Tool =>
+  (SHAPE_BUTTONS.find((b) => b.id === localStorage.getItem(LAST_SHAPE_KEY)) ?? SHAPE_BUTTONS[0]!)
+    .id as Tool;
 
 /** The toolbar's tools: select, move the view, the shapes under one button, and labels. */
 export function ToolButtons({ tool, onTool }: { tool: string; onTool: (id: Tool) => void }) {
@@ -564,14 +551,14 @@ export function SettingsPanel(p: {
   );
 }
 
-// ─── the things to pin and stamp ──────────────────────────────────────────────────────────────────
+// ─── the things to pin and to draw ────────────────────────────────────────────────────────────────
 
 export function ThingsPanel(p: {
   map: MapDrawing;
   pinKinds: MapEditorProps["pinKinds"];
-  stampKinds: MapEditorProps["stampKinds"];
+  shapeKinds: MapEditorProps["shapeKinds"];
   choices: PinChoice[];
-  stampChoices: MapEditorProps["stampChoices"];
+  shapeChoices: MapEditorProps["shapeChoices"];
   armed: Armed;
   arm: (a: Armed, tool: Tool) => void;
   reveal: (s: Exclude<Sel, null>) => void;
@@ -585,17 +572,18 @@ export function ThingsPanel(p: {
   /** Whether a name is among those searched for. */
   const found = (name: string) => !q || name.toLowerCase().includes(q);
   const pins = new Map(p.map.pins.map((x, i) => [keyOf(x.kind, x.id), i]));
-  const stamped = new Map(
-    (p.map.stamps ?? []).flatMap((x, i) =>
-      x.link ? [[keyOf(x.link.kind, x.link.id), i] as const] : [],
-    ),
-  );
+  // The things drawn as shapes, by the first shape linked to each.
+  const drawn = new Map<string, number>();
+  p.map.shapes.forEach((x, i) => {
+    const k = x.link && keyOf(x.link.kind, x.link.id);
+    if (k && !drawn.has(k)) drawn.set(k, i);
+  });
   const ofKind = p.choices.filter((c) => c.kind === pinKind);
   const shown = ofKind.filter((c) => found(choiceLabel(c)));
   const armedKey = p.armed.pin
     ? keyOf(p.armed.pin.kind, p.armed.pin.id)
-    : p.armed.stamp?.link
-      ? keyOf(p.armed.stamp.link.kind, p.armed.stamp.link.id)
+    : p.armed.shape
+      ? keyOf(p.armed.shape.kind, p.armed.shape.id)
       : "";
   const row = (key: string, placed: boolean, onClick: () => void, children: ReactNode) => (
     <button
@@ -614,8 +602,10 @@ export function ThingsPanel(p: {
   );
   return (
     <>
-      {(p.armed.pin || p.armed.stamp) && (
-        <p className="bg-primary/15 rounded-md px-2 py-1.5 text-xs">{t("mapEditor.armed")}</p>
+      {(p.armed.pin || p.armed.shape) && (
+        <p className="bg-primary/15 rounded-md px-2 py-1.5 text-xs">
+          {t(p.armed.pin ? "mapEditor.armed" : "mapEditor.armedShape")}
+        </p>
       )}
       <Input
         type="search"
@@ -661,14 +651,14 @@ export function ThingsPanel(p: {
           </div>
         </Section>
       )}
-      {p.stampKinds.map((sk) => {
-        const list = p.stampChoices.filter((c) => c.kind === sk.kind);
+      {p.shapeKinds.map((sk) => {
+        const list = p.shapeChoices.filter((c) => c.kind === sk.kind);
         const listed = list.filter((c) => found(c.name));
         return (
-          <Section key={sk.kind} title={sk.label} about={t("mapEditor.stampsLinkedAbout")}>
+          <Section key={sk.kind} title={sk.label} about={t("mapEditor.shapesLinkedAbout")}>
             <span className="text-muted-foreground text-xs">
-              {t("mapEditor.stamped", {
-                done: list.filter((c) => stamped.has(keyOf(c.kind, c.id))).length,
+              {t("mapEditor.drawn", {
+                done: list.filter((c) => drawn.has(keyOf(c.kind, c.id))).length,
                 total: list.length,
               })}
             </span>
@@ -678,59 +668,27 @@ export function ThingsPanel(p: {
             <div className="flex flex-col">
               {listed.map((c) => {
                 const k = keyOf(c.kind, c.id);
-                const at = stamped.get(k);
+                const at = drawn.get(k);
                 return row(
                   k,
                   at !== undefined,
                   () =>
                     at !== undefined
-                      ? p.reveal({ list: "stamps", i: at })
-                      : p.arm(
-                          { stamp: { stamp: c.stamp, link: { kind: c.kind, id: c.id } } },
-                          "stamp",
-                        ),
-                  <>
-                    <StampIcon name={c.stamp} className="size-5" />
-                    <span>{c.name}</span>
-                  </>,
+                      ? p.reveal({ list: "shapes", i: at })
+                      : p.arm({ shape: { kind: c.kind, id: c.id } }, lastShapeTool()),
+                  <span>{c.name}</span>,
                 );
               })}
             </div>
           </Section>
         );
       })}
-      <Section title={t("mapEditor.stamps")} about={t("mapEditor.stampsAbout")}>
-        <div className="grid grid-cols-5 gap-1">
-          {STAMP_NAMES.filter((n) => found(t(`mapEditor.stamp.${n}`))).map((n) => {
-            const label = t(`mapEditor.stamp.${n}`);
-            return (
-              <button
-                key={n}
-                type="button"
-                title={label}
-                aria-label={label}
-                onClick={() => p.arm({ stamp: { stamp: n } }, "stamp")}
-                className={cn(
-                  "flex items-center justify-center rounded-md border-2 p-1",
-                  p.armed.stamp && !p.armed.stamp.link && p.armed.stamp.stamp === n
-                    ? "border-primary bg-primary/15"
-                    : "hover:bg-muted border-transparent",
-                )}
-              >
-                <StampIcon name={n} />
-              </button>
-            );
-          })}
-        </div>
-      </Section>
     </>
   );
 }
 
-// ─── what is picked, in the toolbar ───────────────────────────────────────────────────────────────
+// ─── what is picked, in the panel ─────────────────────────────────────────────────────────────────
 
-/** The toolbar's part for what is picked: what it is (a shape's kind, a stamp's drawing, a label's
- *  anchor), its level, to the front or back, a copy, and deleting it. Everything else is on the canvas. */
 /** What a thing's shape can stand for, in groups by kind. */
 export type LinkGroup = {
   label: string;
@@ -850,18 +808,6 @@ export function SelectionTools(p: {
           className="w-24"
         />,
       ]);
-  } else if (sel.list === "stamps") {
-    const st = map.stamps![sel.i]!;
-    title = t("mapEditor.stamp");
-    fields.push([
-      t("mapEditor.stamp"),
-      select(
-        t("mapEditor.stamp"),
-        st.stamp,
-        STAMP_NAMES.map((n) => [n, t(`mapEditor.stamp.${n}`)]),
-        (v) => set({ ...st, stamp: v as StampName }),
-      ),
-    ]);
   } else if (sel.list === "labels") {
     const l = map.labels[sel.i]!;
     title = t("mapEditor.tool.label");

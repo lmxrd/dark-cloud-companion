@@ -69,7 +69,6 @@ export const withLevel = <T extends { level?: string }>(x: T, level: string | un
 export const relevel = (m: MapDrawing, f: (level?: string) => string | undefined): MapDrawing => ({
   ...m,
   shapes: m.shapes.map((x) => withLevel(x, f(x.level))),
-  stamps: (m.stamps ?? []).map((x) => withLevel(x, f(x.level))),
   labels: m.labels.map((x) => withLevel(x, f(x.level))),
   pins: m.pins.map((x) => withLevel(x, f(x.level))),
 });

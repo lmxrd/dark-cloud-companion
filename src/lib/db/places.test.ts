@@ -1,7 +1,7 @@
 import { GEORAMA_LAYOUTS, TOWN_MAPS } from "./maps/town-maps";
 import { describe, expect, it } from "vitest";
 import { core, pickupsInTown } from "./data";
-import { georamaTown, placesByArea, townPickups, townPinThings, townStampThings } from "./places";
+import { georamaTown, placesByArea, townPickups, townPinThings, townShapeThings } from "./places";
 
 const town = (id: string) => core.towns.find((t) => t.id === id)!;
 
@@ -99,12 +99,14 @@ describe("town maps", () => {
     }
   });
 
-  it("stamp only Georama parts of their town", () => {
+  it("link shapes only to things of their town", () => {
     const maps = [...Object.entries(TOWN_MAPS), ...Object.entries(GEORAMA_LAYOUTS)];
-    expect(maps.some(([, m]) => (m?.stamps ?? []).length > 0)).toBe(true);
+    expect(maps.some(([, m]) => (m?.shapes ?? []).some((s) => s.link))).toBe(true);
     for (const [town, map] of maps) {
-      const parts = new Set(townStampThings(town).map((t) => `${t.kind}:${t.id}`));
-      for (const s of map?.stamps ?? []) {
+      const parts = new Set(
+        [...townShapeThings(town), ...townPinThings(town)].map((t) => `${t.kind}:${t.id}`),
+      );
+      for (const s of map?.shapes ?? []) {
         if (s.link)
           expect(parts, `${town}: ${s.link.kind}:${s.link.id}`).toContain(
             `${s.link.kind}:${s.link.id}`,
