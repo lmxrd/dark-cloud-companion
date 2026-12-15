@@ -6,7 +6,7 @@
     {
       "id": "five-star-armlet-ac0de1",
       "title": "Five-Star Armlet — Balanced",
-      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Magic Brassard · done after Palace Watchdog (chapter 7) · 64,192 ABS · 35,610 gilda",
+      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Magic Brassard · done after Palace Watchdog (chapter 7) · 64,744 ABS · 35,520 gilda",
       "target": "five-star-armlet",
       "variant": "balanced",
       "start": {
@@ -102,11 +102,6 @@
               "levelTo": 2,
               "synths": [
                 {
-                  "kind": "item",
-                  "name": "Dark Coin",
-                  "count": 1
-                },
-                {
                   "kind": "sphere",
                   "recipe": {
                     "acquire": {
@@ -128,7 +123,7 @@
                           {
                             "kind": "item",
                             "name": "Scrap of Metal",
-                            "count": 10
+                            "count": 13
                           }
                         ]
                       }
@@ -141,7 +136,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Grind about 442 ABS more than the story gives by this point. Farm about 616 gilda more than the story pays by this point."
+              "text": "Grind about 442 ABS more than the story gives by this point."
             }
           ]
         },
@@ -302,11 +297,6 @@
               "levelTo": 4,
               "synths": [
                 {
-                  "kind": "item",
-                  "name": "Indestructible Coin",
-                  "count": 1
-                },
-                {
                   "kind": "sphere",
                   "recipe": {
                     "acquire": {
@@ -442,15 +432,15 @@
           }
         },
         {
-          "id": "moon-armlet+5",
+          "id": "moon-armlet+6",
           "title": "Moon Armlet",
           "chapterId": "4",
-          "sectionId": "puppet-shingala",
+          "sectionId": "wandering-zappy",
           "work": {
             "kind": "build",
             "stage": {
               "weaponId": "moon-armlet",
-              "levelTo": 5,
+              "levelTo": 6,
               "synths": [
                 {
                   "kind": "sphere",
@@ -467,8 +457,13 @@
                         "synths": [
                           {
                             "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 14
+                          },
+                          {
+                            "kind": "item",
                             "name": "Gunpowder",
-                            "count": 27
+                            "count": 13
                           }
                         ]
                       }
@@ -481,27 +476,22 @@
                     "acquire": {
                       "kind": "invent",
                       "chapter": 4,
-                      "gilda": 2550
+                      "gilda": 1320
                     },
                     "stages": [
                       {
-                        "weaponId": "wild-cat",
+                        "weaponId": "cubic-hammer",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Glass Material",
-                            "count": 12
-                          },
-                          {
-                            "kind": "item",
                             "name": "Antidote Drink",
-                            "count": 3
+                            "count": 21
                           },
                           {
                             "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 12
+                            "name": "Gunpowder",
+                            "count": 6
                           }
                         ]
                       }
@@ -513,24 +503,19 @@
                   "recipe": {
                     "acquire": {
                       "kind": "shop",
-                      "shop": "Jurak Arms",
-                      "price": 160,
-                      "chapter": 2
+                      "shop": "Gerald's Guns",
+                      "price": 560,
+                      "chapter": 4
                     },
                     "stages": [
                       {
-                        "weaponId": "dryer-gun",
+                        "weaponId": "magic-gun",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 6
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Sturdy Cloth",
-                            "count": 15
+                            "name": "Gunpowder",
+                            "count": 27
                           }
                         ]
                       }
@@ -542,7 +527,7 @@
           }
         },
         {
-          "id": "moon-armlet+5-2",
+          "id": "moon-armlet+6-2",
           "title": "Moon Armlet",
           "chapterId": "5",
           "sectionId": "rebuilding-heim-rada",
@@ -550,7 +535,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "moon-armlet",
-              "levelTo": 5,
+              "levelTo": 6,
               "synths": [
                 {
                   "kind": "sphere",
@@ -580,6 +565,34 @@
                   "kind": "sphere",
                   "recipe": {
                     "acquire": {
+                      "kind": "invent",
+                      "chapter": 5,
+                      "gilda": 1890
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "soul-breaker",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 19
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Gunpowder",
+                            "count": 8
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
                       "kind": "shop",
                       "shop": "Jurak Arms",
                       "price": 880,
@@ -593,7 +606,12 @@
                           {
                             "kind": "item",
                             "name": "Rolling Log",
-                            "count": 27
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Unknown Bone",
+                            "count": 25
                           }
                         ]
                       }
@@ -615,7 +633,7 @@
           }
         },
         {
-          "id": "star-armlet+5",
+          "id": "star-armlet+4",
           "title": "Star Armlet",
           "chapterId": "6",
           "sectionId": "looking-for-the-fire-gem",
@@ -623,7 +641,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "star-armlet",
-              "levelTo": 5,
+              "levelTo": 4,
               "synths": [
                 {
                   "kind": "sphere",
@@ -642,31 +660,7 @@
                           {
                             "kind": "item",
                             "name": "Unknown Bone",
-                            "count": 27
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "G-Weapons",
-                      "price": 960,
-                      "chapter": 5
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "choora",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 9
+                            "count": 16
                           },
                           {
                             "kind": "item",
@@ -676,41 +670,7 @@
                           {
                             "kind": "item",
                             "name": "Scrap of Metal",
-                            "count": 13
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "Milane's Weapon Shop",
-                      "price": 200,
-                      "chapter": 1
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "battle-wrench",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 4
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Gunpowder",
-                            "count": 8
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Glass Material",
-                            "count": 9
+                            "count": 6
                           }
                         ]
                       }
@@ -757,6 +717,75 @@
                         "synths": [
                           {
                             "kind": "item",
+                            "name": "Gunpowder",
+                            "count": 37
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 5,
+                      "gilda": 800
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "heavy-hammer",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Gunpowder",
+                            "count": 37
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 5,
+                      "gilda": 800
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "heavy-hammer",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 37
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 5,
+                      "gilda": 800
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "heavy-hammer",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
                             "name": "Scrap of Metal",
                             "count": 37
                           }
@@ -804,7 +833,7 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Scrap of Metal",
+                            "name": "Sturdy Cloth",
                             "count": 27
                           }
                         ]
@@ -828,8 +857,8 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Sturdy Cloth",
-                            "count": 27
+                            "name": "Bundle of Hay",
+                            "count": 20
                           }
                         ]
                       }
@@ -877,17 +906,12 @@
                           {
                             "kind": "item",
                             "name": "Sturdy Cloth",
-                            "count": 12
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Bundle of Hay",
-                            "count": 7
+                            "count": 13
                           },
                           {
                             "kind": "item",
                             "name": "Gunpowder",
-                            "count": 3
+                            "count": 8
                           }
                         ]
                       }
@@ -910,7 +934,7 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Gunpowder",
+                            "name": "Bundle of Hay",
                             "count": 27
                           }
                         ]
@@ -922,24 +946,6 @@
                   "kind": "sphere",
                   "recipe": {
                     "acquire": {
-                      "kind": "shop",
-                      "shop": "G-Weapons",
-                      "price": 1100,
-                      "chapter": 6
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "claymore",
-                        "levelTo": 5,
-                        "synths": []
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
                       "kind": "invent",
                       "chapter": 5,
                       "gilda": 800
@@ -976,11 +982,11 @@
                     "acquire": {
                       "kind": "invent",
                       "chapter": 5,
-                      "gilda": 800
+                      "gilda": 1260
                     },
                     "stages": [
                       {
-                        "weaponId": "digi-hammer",
+                        "weaponId": "albatross",
                         "levelTo": 5,
                         "synths": []
                       }
@@ -988,55 +994,14 @@
                   }
                 },
                 {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "invent",
-                      "chapter": 5,
-                      "gilda": 800
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "digi-hammer",
-                        "levelTo": 5,
-                        "synths": []
-                      }
-                    ]
-                  }
+                  "kind": "item",
+                  "name": "Gunpowder",
+                  "count": 5
                 },
                 {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "invent",
-                      "chapter": 5,
-                      "gilda": 800
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "digi-hammer",
-                        "levelTo": 5,
-                        "synths": []
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "invent",
-                      "chapter": 5,
-                      "gilda": 800
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "digi-hammer",
-                        "levelTo": 5,
-                        "synths": []
-                      }
-                    ]
-                  }
+                  "kind": "item",
+                  "name": "Power Crystal",
+                  "count": 8
                 }
               ]
             }

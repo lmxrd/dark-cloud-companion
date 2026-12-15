@@ -6,7 +6,7 @@
     {
       "id": "griffon-fork-9be0cd",
       "title": "Griffon Fork — Balanced",
-      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Bone Rapier · done after Palace Watchdog (chapter 7) · 33,296 ABS · 31,760 gilda",
+      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Bone Rapier · done after Palace Watchdog (chapter 7) · 33,648 ABS · 30,760 gilda",
       "target": "griffon-fork",
       "variant": "balanced",
       "start": {
@@ -149,21 +149,16 @@
           ]
         },
         {
-          "id": "bone-rapier+4-2",
+          "id": "bone-rapier+5",
           "title": "Bone Rapier",
           "chapterId": "3",
-          "sectionId": "elephant-army-in-the-valley",
+          "sectionId": "earth-shaking-demon",
           "work": {
             "kind": "build",
             "stage": {
               "weaponId": "bone-rapier",
-              "levelTo": 4,
+              "levelTo": 5,
               "synths": [
-                {
-                  "kind": "item",
-                  "name": "Indestructible Coin",
-                  "count": 1
-                },
                 {
                   "kind": "sphere",
                   "recipe": {
@@ -201,14 +196,14 @@
           "id": "to-evilcise",
           "title": "Bone Rapier → Evilcise",
           "chapterId": "3",
-          "sectionId": "elephant-army-in-the-valley",
+          "sectionId": "earth-shaking-demon",
           "work": {
             "kind": "buildUp",
             "weaponId": "evilcise"
           }
         },
         {
-          "id": "evilcise+3",
+          "id": "evilcise+2",
           "title": "Evilcise",
           "chapterId": "3",
           "sectionId": "lighthouse-on-the-cape-dual-boss-battle",
@@ -216,7 +211,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "evilcise",
-              "levelTo": 3,
+              "levelTo": 2,
               "synths": [
                 {
                   "kind": "sphere",
@@ -413,7 +408,7 @@
           "id": "drain-seeker+6",
           "title": "Drain Seeker",
           "chapterId": "4",
-          "sectionId": "tons-of-fish",
+          "sectionId": "tank-and-boss",
           "work": {
             "kind": "build",
             "stage": {
@@ -615,7 +610,7 @@
           }
         },
         {
-          "id": "sargatanas+1",
+          "id": "sargatanas+0",
           "title": "Sargatanas",
           "chapterId": "5",
           "sectionId": "end-of-chapter-5",
@@ -623,7 +618,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "sargatanas",
-              "levelTo": 1,
+              "levelTo": 0,
               "synths": [
                 {
                   "kind": "sphere",
@@ -631,87 +626,28 @@
                     "acquire": {
                       "kind": "shop",
                       "shop": "Milane's Weapon Shop",
-                      "price": 200,
-                      "chapter": 1
+                      "price": 600,
+                      "chapter": 4
                     },
                     "stages": [
                       {
-                        "weaponId": "battle-wrench",
-                        "levelTo": 3,
-                        "synths": []
-                      },
-                      {
-                        "weaponId": "true-battle-wrench",
+                        "weaponId": "shamshir",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
                             "name": "Glass Material",
-                            "count": 9
+                            "count": 10
                           },
                           {
                             "kind": "item",
                             "name": "Rolling Log",
-                            "count": 7
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Sturdy Cloth",
-                            "count": 9
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 8
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "Milane's Weapon Shop",
-                      "price": 200,
-                      "chapter": 1
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "battle-wrench",
-                        "levelTo": 3,
-                        "synths": []
-                      },
-                      {
-                        "weaponId": "true-battle-wrench",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Glass Material",
                             "count": 2
                           },
                           {
                             "kind": "item",
-                            "name": "Rolling Log",
-                            "count": 4
-                          },
-                          {
-                            "kind": "item",
                             "name": "Sturdy Cloth",
-                            "count": 10
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 10
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 7
+                            "count": 15
                           }
                         ]
                       }
@@ -740,12 +676,12 @@
                           {
                             "kind": "item",
                             "name": "Sturdy Cloth",
-                            "count": 10
+                            "count": 9
                           },
                           {
                             "kind": "item",
                             "name": "Antidote Drink",
-                            "count": 7
+                            "count": 10
                           },
                           {
                             "kind": "item",
@@ -755,7 +691,7 @@
                           {
                             "kind": "item",
                             "name": "Gunpowder",
-                            "count": 7
+                            "count": 5
                           }
                         ]
                       }
@@ -793,18 +729,18 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Sturdy Cloth",
+                            "name": "Antidote Drink",
                             "count": 10
                           },
                           {
                             "kind": "item",
                             "name": "Scrap of Metal",
-                            "count": 4
+                            "count": 10
                           },
                           {
                             "kind": "item",
                             "name": "Gunpowder",
-                            "count": 8
+                            "count": 2
                           }
                         ]
                       }
@@ -909,6 +845,30 @@
                   "recipe": {
                     "acquire": {
                       "kind": "shop",
+                      "shop": "G-Weapons",
+                      "price": 950,
+                      "chapter": 5
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "cubic-hammer",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 27
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
                       "shop": "Jurak Arms",
                       "price": 880,
                       "chapter": 5
@@ -920,13 +880,13 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Gunpowder",
-                            "count": 11
+                            "name": "Scrap of Metal",
+                            "count": 5
                           },
                           {
                             "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 10
+                            "name": "Gunpowder",
+                            "count": 22
                           }
                         ]
                       }
@@ -948,31 +908,8 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 32
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "invent",
-                      "chapter": 5,
-                      "gilda": 800
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "digi-hammer",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
                             "name": "Gunpowder",
-                            "count": 27
+                            "count": 37
                           }
                         ]
                       }
@@ -1020,7 +957,17 @@
                           {
                             "kind": "item",
                             "name": "Gunpowder",
-                            "count": 27
+                            "count": 15
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Antidote Drink",
+                            "count": 7
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Rolling Log",
+                            "count": 5
                           }
                         ]
                       }
@@ -1030,17 +977,22 @@
                 {
                   "kind": "item",
                   "name": "Antidote Drink",
-                  "count": 6
+                  "count": 5
+                },
+                {
+                  "kind": "item",
+                  "name": "Rolling Log",
+                  "count": 3
                 },
                 {
                   "kind": "item",
                   "name": "Power Crystal",
-                  "count": 13
+                  "count": 17
                 },
                 {
                   "kind": "item",
                   "name": "Sticky Clay",
-                  "count": 1
+                  "count": 3
                 }
               ]
             }
