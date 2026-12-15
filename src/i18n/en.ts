@@ -154,7 +154,7 @@ export const en = {
   "nav.tracking": "Tracking",
   "nav.library": "Library",
   "nav.guide": "Guide",
-  "nav.editor": "Editor",
+  "nav.editor": "Edit plans",
   "nav.combine": "Combine plans",
   "nav.compare": "Compare plans",
   "nav.generate": "Generate plans",
@@ -1289,8 +1289,8 @@ export const en = {
   "guides.way.plan":
     "Have a build worked out for the weapon you want, from where you are now, and save it as a plan.",
   "guides.way.combine":
-    "Follow several weapon plans at once: combine them, fitted to the story, and save them as a collection with one switch.",
-  "guides.way.combineAction": "Combine plans",
+    "Follow several weapon plans at once: make a collection of them, fitted together to the story, with one switch.",
+  "guides.way.combineAction": "Make a collection",
   "guides.way.write":
     "Write your own guide of notes placed on the story, or a weapon plan, from scratch or from a copy of another one.",
   "guides.way.writeAction": "Open the editor",
@@ -1302,7 +1302,7 @@ export const en = {
   "guides.duplicate": "Duplicate to edit",
   "guides.deleteConfirm": "Delete this guide and its progress?",
   "guides.new": "New guide",
-  "guides.combinePlans": "Combine plans",
+  "guides.combinePlans": "Make a collection",
   "guides.search": "Search the library",
   "guides.openPlanner": "Generate a plan",
   "guides.weaponBuilds": "Weapon builds",

@@ -12,6 +12,7 @@ import {
   ArrowUpIcon,
   BookOpenIcon,
   ColumnsIcon,
+  DownloadIcon,
   LayersIcon,
   MoreHorizontalIcon,
   PlusIcon,
@@ -178,12 +179,13 @@ function GuideRow({
       {guide.source !== "story" && (
         <Button
           variant="ghost"
-          size="xs"
-          className="hidden shrink-0 sm:inline-flex"
+          size="icon-sm"
+          className="text-muted-foreground hidden shrink-0 sm:inline-flex"
           onClick={() => void exportGuide(guide)}
           aria-label={`${t("transfer.export")}: ${guide.title}`}
+          title={t("transfer.export")}
         >
-          {t("transfer.export")}
+          <DownloadIcon />
         </Button>
       )}
       {move && <MoveButtons title={guide.title} move={move} />}

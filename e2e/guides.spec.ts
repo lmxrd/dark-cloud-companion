@@ -179,7 +179,7 @@ test.describe("guides, planner and editor", () => {
   test("the editor's old addresses lead to it under Tools", async ({ page }) => {
     await page.goto(`${basePath}/tools/planner/editor?new`);
     await expect(page).toHaveURL(new RegExp(`${basePath}/tools/editor/\\?new$`));
-    await expect(page.getByRole("heading", { name: "Editor", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Edit plans", level: 1 })).toBeVisible();
     await page.goto(`${basePath}/guides/edit?new`);
     await expect(page).toHaveURL(new RegExp(`${basePath}/tools/editor/\\?new$`));
   });
