@@ -1,37 +1,47 @@
-// The map editor, on tldraw: draws a map's shapes, stamps, labels and pins, floor by floor, over a
-// picture to trace (kept on the canvas only, never saved or written out), and writes the map as a
-// module of helper calls. Nothing here names a game: what pins and stamps can stand for, the maps to
-// start from and how pins are drawn are given by the page.
+// The map editor: draws a map's shapes, stamps, labels and pins, floor by floor, over a picture to
+// trace (kept on the canvas only, never saved or written out), and writes the map as a module of
+// helper calls. The map is plain state with an undo history; the canvas is Konva's. Nothing here names
+// a game: what pins and stamps can stand for, the maps to start from and how pins are drawn are given
+// by the page.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import {
-  Tldraw,
-  react,
-  useValue,
-  type Editor,
-  type TLComponents,
-  type TLUiOverrides,
-} from "tldraw";
-import "tldraw/tldraw.css";
+import { MaximizeIcon, Redo2Icon, Undo2Icon } from "lucide-react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import type { ExportOptions } from "@/lib/maps/export";
-import type { MapDrawing, MapPin } from "@/lib/maps/shapes";
-import type { StampName } from "@/lib/maps/stamps";
+import { commit, history, redo, undo } from "@/lib/maps/history";
+import { ALL_LEVELS } from "@/lib/maps/levels";
 import {
-  CanvasLookContext,
-  SHAPE_UTILS,
-  TOOLS,
-  front$,
-  height$,
-  levels$,
-  loadMap,
-  lockFaded,
-  readMap,
-  shapeVisibility,
-  view$,
-  width$,
-} from "./editor-canvas";
-import { MapTab, ModuleTab, PickedTab, ThingsTab, ToolBar, type Draft } from "./editor-side";
+  SHAPE_KINDS,
+  type MapDrawing,
+  type MapPin,
+  type Point,
+  type ShapeKind,
+} from "@/lib/maps/shapes";
+import type { MapStamp, StampName } from "@/lib/maps/stamps";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { NativeSelect } from "@/components/ui/native-select";
+import { MapCanvas, PinLayer } from "./editor-canvas";
+import {
+  entry,
+  entryAt,
+  setEntry,
+  useMapColors,
+  type Armed,
+  type Reference,
+  type Sel,
+  type Tool,
+  type Viewport,
+} from "./editor-model";
+import {
+  MapPanel,
+  ModuleTab,
+  NumInput,
+  PickedPanel,
+  ThingsPanel,
+  TOOL_BUTTONS,
+  type Draft,
+} from "./editor-side";
 
 /** A kind of pin or stamp link, as the editor names it. */
 export type KindInfo = { kind: string; label: string };
@@ -86,228 +96,386 @@ export type MapEditorProps = {
 
 export const EMPTY_MAP: MapDrawing = { width: 820, height: 540, shapes: [], labels: [], pins: [] };
 
-/** The map's own box on the canvas: what is outside it is not on the map. */
-function MapFrame() {
-  const width = useValue("width", () => width$.get(), []);
-  const height = useValue("height", () => height$.get(), []);
-  return (
-    <div
-      className="border-muted-foreground/60 pointer-events-none absolute top-0 left-0 rounded-sm border-2 border-dashed"
-      style={{ width, height }}
-    />
-  );
-}
-
-/** tldraw's own menus and panels are left out: the editor's are beside the canvas. */
-const COMPONENTS: TLComponents = {
-  ContextMenu: null,
-  ActionsMenu: null,
-  HelpMenu: null,
-  MainMenu: null,
-  StylePanel: null,
-  PageMenu: null,
-  Toolbar: null,
-  KeyboardShortcutsDialog: null,
-  QuickActions: null,
-  HelperButtons: null,
-  DebugPanel: null,
-  DebugMenu: null,
-  MenuPanel: null,
-  TopPanel: null,
-  SharePanel: null,
-  ImageToolbar: null,
-  RichTextToolbar: null,
-  OnTheCanvas: MapFrame,
+type Stored = Draft & { map: MapDrawing };
+const KEYS: Record<string, Tool> = {
+  v: "select",
+  h: "hand",
+  r: "draw-rect",
+  c: "draw-circle",
+  e: "draw-ellipse",
+  o: "draw-polygon",
+  i: "draw-ring",
+  a: "draw-arch",
+  b: "draw-band",
+  g: "draw-poly",
+  t: "label",
 };
 
-/** Of tldraw's tools only select and hand are kept: the editor's own draw the map. */
-const OVERRIDES: TLUiOverrides = {
-  tools: (_editor, tools) => ({ select: tools.select, hand: tools.hand }),
-};
-
-const readDraft = (key: string): (Draft & { map: MapDrawing }) | undefined => {
+const readStored = (key: string): Stored | undefined => {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as Draft & { map: MapDrawing }) : undefined;
+    return raw ? (JSON.parse(raw) as Stored) : undefined;
   } catch {
-    // A draft that can't be read is left alone, and the editor starts empty.
     return undefined;
   }
 };
-
 export function MapEditor(props: MapEditorProps) {
   const { places, choices, stampChoices, presets, renderPin, storageKey } = props;
   const t = useTranslations();
-  const [editor, setEditor] = useState<Editor | null>(null);
+  const colors = useMapColors();
+  const [h, setH] = useState(() => history<MapDrawing>(EMPTY_MAP));
+  const map = h.present;
+  const change = (next: MapDrawing, key?: string) => setH((x) => commit(x, next, key, Date.now()));
   const [draft, setDraftState] = useState<Draft>({
     place: places[0]?.id ?? "",
     name: "",
     withoutPins: false,
   });
-  const [tab, setTab] = useState<"map" | "things" | "picked" | "module">("things");
-  // Bumped when the map changes, for the panels that read it (the module).
-  const [, setRevision] = useState(0);
-  const draftRef = useRef(draft);
-  draftRef.current = draft;
   const setDraft = (d: Partial<Draft>) => setDraftState((x) => ({ ...x, ...d }));
+  const [loaded, setLoaded] = useState(false);
+  const [tab, setTab] = useState<"map" | "things" | "picked" | "module">("things");
+  const [sel, setSel] = useState<Sel>(null);
+  const [editing, setEditing] = useState<number | null>(null);
+  // Typing stops when the label goes (an undo, another map loaded).
+  if (editing !== null && !h.present.labels[editing]) setEditing(null);
+  const [tool, setTool] = useState<Tool>("select");
+  const [kind, setKind] = useState<ShapeKind>("floor");
+  const [view, setView] = useState<string>(ALL_LEVELS);
+  const [front, setFront] = useState("");
+  const [grid, setGrid] = useState({ on: true, size: 12 });
+  const [armed, setArmed] = useState<Armed>({});
+  const [reference, setReference] = useState<Reference | null>(null);
+  const [fit, setFit] = useState(0);
+  const [focus, setFocus] = useState<{ at: Point; n: number } | null>(null);
+  const [viewport, setViewport] = useState<Viewport>({ k: 1, x: 0, y: 0 });
+  const levels = map.levels ?? [];
+  const level = (view === ALL_LEVELS ? front : view) || undefined;
+
+  /** The editor set to a map, its floors shown from the first, fitted to the window. */
+  const load = (next: MapDrawing) => {
+    setH(history(next));
+    setSel(null);
+    const first = next.levels?.[0]?.id;
+    setView(first ?? ALL_LEVELS);
+    setFront(first ?? "");
+    setFit((n) => n + 1);
+  };
+  useEffect(() => {
+    const s = readStored(storageKey);
+    if (s) setDraft({ place: s.place, name: s.name, withoutPins: s.withoutPins });
+    load(s?.map ?? EMPTY_MAP);
+    setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // The draft is kept as it changes.
+  useEffect(() => {
+    if (!loaded) return;
+    const id = setTimeout(
+      () => localStorage.setItem(storageKey, JSON.stringify({ ...draft, map })),
+      300,
+    );
+    return () => clearTimeout(id);
+  }, [map, draft, loaded, storageKey]);
 
   const placeChoices = useMemo(() => choices[draft.place] ?? [], [choices, draft.place]);
   const placeStamps = useMemo(() => stampChoices[draft.place] ?? [], [stampChoices, draft.place]);
-  const look = useMemo(
-    () => ({
-      renderPin: (pin: MapPin) =>
-        renderPin(
-          pin,
-          placeChoices.find((c) => c.kind === pin.kind && c.id === pin.id),
-        ),
-      nameOf: (kind: string, id: string | number) =>
-        [...placeChoices, ...placeStamps].find((c) => c.kind === kind && c.id === id)?.name,
-    }),
-    [placeChoices, placeStamps, renderPin],
-  );
+  const choiceOf = (pin: Pick<MapPin, "kind" | "id">) =>
+    placeChoices.find((c) => c.kind === pin.kind && c.id === pin.id);
 
-  const read = (e: Editor) =>
-    readMap(e, { width: width$.get(), height: height$.get(), levels: levels$.get() });
-
-  /** The canvas set to a map, fitted to the window. */
-  const show = (e: Editor, map: MapDrawing) => {
-    loadMap(e, map);
-    lockFaded(e);
-    e.zoomToBounds({ x: -20, y: -20, w: map.width + 40, h: map.height + 40 }, { inset: 0 });
-    setRevision((r) => r + 1);
+  const pickTool = (next: Tool) => {
+    setTool(next);
+    if (next !== "pin" && next !== "stamp") setArmed({});
+  };
+  const select = (next: Sel) => {
+    setSel(next);
+    if (next) setTab("picked");
+  };
+  /** A click with a placing tool: the armed pin or stamp, or a new label, where the map was clicked. */
+  const place = (at: Point) => {
+    const lv = level ? { level } : {};
+    if (tool === "pin" && armed.pin) {
+      change({ ...map, pins: [...map.pins, { ...armed.pin, at, ...lv }] }, "place");
+      select({ list: "pins", i: map.pins.length });
+    } else if (tool === "stamp" && armed.stamp) {
+      const s: MapStamp = { ...armed.stamp, at, ...lv };
+      change({ ...map, stamps: [...(map.stamps ?? []), s] }, "place");
+      select({ list: "stamps", i: map.stamps?.length ?? 0 });
+    } else if (tool === "label") {
+      change({ ...map, labels: [...map.labels, { text: "Label", x: at[0], y: at[1], ...lv }] });
+      select({ list: "labels", i: map.labels.length });
+      // A new label's text is typed straight away.
+      setEditing(map.labels.length);
+    }
+    pickTool("select");
+  };
+  const reveal = (s: Exclude<Sel, null>) => {
+    const lv = entry(map, s)?.level;
+    if (lv && view !== ALL_LEVELS && view !== lv) setView(lv);
+    if (lv) setFront(lv);
+    pickTool("select");
+    select(s);
+    setFocus((f) => ({ at: entryAt(map, s), n: (f?.n ?? 0) + 1 }));
+  };
+  const showLevel = (id: string) => {
+    setView(id);
+    if (id !== ALL_LEVELS) setFront(id);
+    setSel(null);
   };
 
-  const mount = (e: Editor) => {
-    setEditor(e);
-    e.updateInstanceState({ isGridMode: true });
-    e.updateDocumentSettings({ gridSize: 12 });
-    e.setColorMode(document.documentElement.classList.contains("dark") ? "dark" : "light");
-    const saved = readDraft(storageKey);
-    if (saved) setDraft({ place: saved.place, name: saved.name, withoutPins: saved.withoutPins });
-    show(e, saved?.map ?? EMPTY_MAP);
-  };
-
-  // The draft is kept on every change the user makes, and the map's size and levels with it.
+  // Shortcuts: undo and redo, delete, the tools by letter, Escape back to selecting.
+  const keyState = useRef({ sel, map });
+  keyState.current = { sel, map };
   useEffect(() => {
-    if (!editor) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const keep = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        localStorage.setItem(
-          storageKey,
-          JSON.stringify({ ...draftRef.current, map: read(editor) }),
-        );
-        setRevision((r) => r + 1);
-      }, 300);
+    const key = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.closest("input, textarea, select, [contenteditable=true]")) return;
+      if (e.key.toLowerCase() === "z" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setH((x) => (e.shiftKey ? redo(x) : undo(x)));
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const { sel: s, map: m } = keyState.current;
+      if ((e.key === "Delete" || e.key === "Backspace") && s) {
+        change(setEntry(m, s.list, s.i, null));
+        setSel(null);
+      } else if (e.key === "Escape") {
+        pickTool("select");
+        setSel(null);
+      } else if (KEYS[e.key.toLowerCase()]) pickTool(KEYS[e.key.toLowerCase()]!);
     };
-    const stop = editor.store.listen(keep, { scope: "document", source: "user" });
-    let first = true;
-    const stopSize = react("keep the map's size and levels", () => {
-      width$.get();
-      height$.get();
-      levels$.get();
-      if (!first) keep();
-      first = false;
-    });
-    return () => {
-      stop();
-      stopSize();
-      clearTimeout(timer);
-    };
-  }, [editor, storageKey]);
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Things on faded floors are locked, so that only the floor in front can be picked.
-  const view = useValue("view", () => view$.get(), []);
-  const front = useValue("front", () => front$.get(), []);
-  const levels = useValue("levels", () => levels$.get(), []);
-  useEffect(() => {
-    if (editor) lockFaded(editor);
-  }, [editor, view, front, levels]);
+  const tabs = (["map", "things", "picked", "module"] as const).map((x) => (
+    <button
+      key={x}
+      type="button"
+      role="tab"
+      aria-selected={tab === x}
+      onClick={() => setTab(x)}
+      className={cn(
+        "flex-1 px-2 py-2 text-xs font-bold",
+        tab === x ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+      )}
+    >
+      {t(`mapEditor.tab.${x}`)}
+    </button>
+  ));
 
   return (
-    <CanvasLookContext.Provider value={look}>
-      <div className="flex flex-col gap-2">
-        <ToolBar editor={editor} />
-        <div className="flex h-[calc(100dvh-15rem)] min-h-[520px] gap-3">
-          <section
-            aria-label={t("mapEditor.canvas")}
-            className="relative min-w-0 flex-1 overflow-hidden rounded-lg border-2"
+    <div className="flex flex-col gap-2">
+      {/* The toolbar: tools, the kind of new shapes, the floors, the grid, undo and fit. */}
+      <div className="bg-card flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 px-2 py-1.5">
+        <div role="toolbar" aria-label={t("mapEditor.tools")} className="flex flex-wrap gap-0.5">
+          {TOOL_BUTTONS.map(({ id, tool: name, icon: Icon }) => {
+            const label = t(`mapEditor.tool.${name}` as "mapEditor.tool.rect");
+            return (
+              <Button
+                key={id}
+                size="icon-sm"
+                variant={tool === id ? "default" : "ghost"}
+                aria-pressed={tool === id}
+                aria-label={label}
+                title={label}
+                onClick={() => pickTool(id as Tool)}
+              >
+                <Icon />
+              </Button>
+            );
+          })}
+        </div>
+        <label className="flex items-center gap-1.5 text-xs">
+          <span className="text-muted-foreground">{t("mapEditor.newKind")}</span>
+          <NativeSelect value={kind} onChange={(e) => setKind(e.currentTarget.value as ShapeKind)}>
+            {SHAPE_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`mapEditor.kind.${k}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </label>
+        {levels.length > 1 && (
+          <div
+            role="radiogroup"
+            aria-label={t("mapEditor.level")}
+            className="flex rounded-lg border-2 p-0.5"
           >
-            <Tldraw
-              shapeUtils={SHAPE_UTILS}
-              tools={TOOLS}
-              components={COMPONENTS}
-              overrides={OVERRIDES}
-              getShapeVisibility={shapeVisibility}
-              onMount={mount}
-            />
-          </section>
-          <aside className="bg-card flex w-80 shrink-0 flex-col overflow-hidden rounded-lg border-2">
-            <div role="tablist" className="flex border-b-2">
-              {(["map", "things", "picked", "module"] as const).map((x) => (
-                <button
-                  key={x}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === x}
-                  onClick={() => setTab(x)}
-                  className={cn(
-                    "flex-1 px-2 py-2 text-xs font-bold",
-                    tab === x ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-                  )}
-                >
-                  {t(`mapEditor.tab.${x}`)}
-                </button>
-              ))}
-            </div>
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-              {editor && tab === "map" && (
-                <MapTab
-                  editor={editor}
-                  places={places}
-                  presets={presets}
-                  draft={draft}
-                  setDraft={setDraft}
-                  load={(map) => show(editor, map)}
-                />
-              )}
-              {editor && tab === "things" && (
-                <ThingsTab
-                  editor={editor}
-                  pinKinds={props.pinKinds}
-                  stampKinds={props.stampKinds}
-                  choices={placeChoices}
-                  stampChoices={placeStamps}
-                />
-              )}
-              {editor && tab === "picked" && (
-                <PickedTab
-                  editor={editor}
-                  choices={placeChoices}
-                  stampChoices={placeStamps}
-                  pinKinds={props.pinKinds}
-                  stampKinds={props.stampKinds}
-                />
-              )}
-              {editor && tab === "module" && (
-                <ModuleTab
-                  map={read(editor)}
-                  draft={draft}
-                  setDraft={setDraft}
-                  options={props.exportOptions({
-                    place: places.find((p) => p.id === draft.place),
-                    name: draft.name,
-                    withoutPins: draft.withoutPins,
-                    choiceOf: (pin) =>
-                      placeChoices.find((c) => c.kind === pin.kind && c.id === pin.id),
-                  })}
-                />
-              )}
-            </div>
-          </aside>
+            {[...levels, { id: ALL_LEVELS, name: t("mapEditor.allLevels") }].map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                role="radio"
+                aria-checked={view === l.id}
+                onClick={() => showLevel(l.id)}
+                className={cn(
+                  "rounded-md px-2 py-0.5 text-xs font-semibold",
+                  view === l.id ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+              >
+                {l.name}
+              </button>
+            ))}
+          </div>
+        )}
+        <label
+          className="flex items-center gap-1.5 text-xs"
+          title={t("mapEditor.gridAbout", { n: grid.size })}
+        >
+          <Checkbox
+            checked={grid.on}
+            onCheckedChange={(v) => setGrid((g) => ({ ...g, on: !!v }))}
+          />
+          {t("mapEditor.gridSize")}
+          <NumInput
+            min={1}
+            value={grid.size}
+            onChange={(n) => setGrid((g) => ({ ...g, size: n }))}
+            className="h-7 w-14"
+          />
+        </label>
+        <div className="ml-auto flex gap-0.5">
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            disabled={!h.past.length}
+            aria-label={t("mapEditor.undo")}
+            title={t("mapEditor.undo")}
+            onClick={() => setH(undo)}
+          >
+            <Undo2Icon />
+          </Button>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            disabled={!h.future.length}
+            aria-label={t("mapEditor.redo")}
+            title={t("mapEditor.redo")}
+            onClick={() => setH(redo)}
+          >
+            <Redo2Icon />
+          </Button>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={t("mapEditor.fit")}
+            title={t("mapEditor.fit")}
+            onClick={() => setFit((n) => n + 1)}
+          >
+            <MaximizeIcon />
+          </Button>
         </div>
       </div>
-    </CanvasLookContext.Provider>
+      <div className="flex h-[calc(100dvh-15rem)] min-h-[520px] gap-3">
+        <section
+          aria-label={t("mapEditor.canvas")}
+          className="bg-background relative min-w-0 flex-1 overflow-hidden rounded-lg border-2"
+        >
+          {colors && loaded && (
+            <MapCanvas
+              map={map}
+              view={view}
+              front={front}
+              tool={tool}
+              kind={kind}
+              grid={grid.on ? grid.size : 0}
+              level={level}
+              selected={sel}
+              colors={colors}
+              reference={reference}
+              fit={fit}
+              focus={focus}
+              onSelect={select}
+              onChange={change}
+              onPlace={place}
+              onTool={pickTool}
+              onViewport={setViewport}
+              onReference={setReference}
+              editing={editing}
+              onEdit={setEditing}
+            />
+          )}
+          <PinLayer
+            map={map}
+            viewport={viewport}
+            view={view}
+            front={front}
+            tool={tool}
+            grid={grid.on ? grid.size : 0}
+            selected={sel}
+            renderPin={(p) => renderPin(p, choiceOf(p))}
+            nameOf={(p) => choiceOf(p)?.name}
+            onSelect={select}
+            onChange={change}
+          />
+        </section>
+        <aside className="bg-card flex w-80 shrink-0 flex-col overflow-hidden rounded-lg border-2">
+          <div role="tablist" className="flex border-b-2">
+            {tabs}
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+            {tab === "map" && (
+              <MapPanel
+                map={map}
+                change={change}
+                load={load}
+                places={places}
+                presets={presets}
+                draft={draft}
+                setDraft={setDraft}
+                view={view}
+                front={front}
+                setView={setView}
+                setFront={setFront}
+                reference={reference}
+                setReference={setReference}
+              />
+            )}
+            {tab === "things" && (
+              <ThingsPanel
+                map={map}
+                pinKinds={props.pinKinds}
+                stampKinds={props.stampKinds}
+                choices={placeChoices}
+                stampChoices={placeStamps}
+                armed={armed}
+                arm={(a, next) => {
+                  setArmed(a);
+                  setTool(next);
+                }}
+                reveal={reveal}
+              />
+            )}
+            {tab === "picked" && (
+              <PickedPanel
+                map={map}
+                sel={sel}
+                setSel={setSel}
+                change={change}
+                choices={placeChoices}
+                stampChoices={placeStamps}
+                pinKinds={props.pinKinds}
+                stampKinds={props.stampKinds}
+              />
+            )}
+            {tab === "module" && (
+              <ModuleTab
+                map={map}
+                draft={draft}
+                setDraft={setDraft}
+                options={props.exportOptions({
+                  place: places.find((p) => p.id === draft.place),
+                  name: draft.name,
+                  withoutPins: draft.withoutPins,
+                  choiceOf,
+                })}
+              />
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
   );
 }

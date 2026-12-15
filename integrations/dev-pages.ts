@@ -15,12 +15,6 @@ export default function devPages({ game }: { game: string }): AstroIntegration {
           entrypoint: "./src/dev/map-editor.astro",
           prerender: true,
         });
-        // The map editor on Fabric and on Konva, to compare with the tldraw one.
-        injectRoute({
-          pattern: `${game}/tools/map-editor/[lib]`,
-          entrypoint: "./src/dev/map-editor-on.astro",
-          prerender: true,
-        });
       },
     },
   };

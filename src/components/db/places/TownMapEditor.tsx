@@ -1,7 +1,7 @@
 // The map editor for Dark Chronicle's towns: pins are the game's things (pickups numbered as on the
 // town's page, people, photos, fishing spots, shops), drawn as on the town's page; stamps can stand for
 // the town's Georama parts; and the map is written as a module of src/lib/db/maps/.
-import { useCallback, type ComponentType } from "react";
+import { useCallback } from "react";
 import { useTranslations } from "@/i18n";
 import { constName } from "@/lib/maps/export";
 import { PIN_KINDS, type PinKind } from "@/lib/db/maps/shapes";
@@ -22,17 +22,11 @@ export function TownMapEditor({
   choices,
   stampChoices,
   presets,
-  Editor = MapEditor,
-  storageKey = "gw:map-editor:draft",
 }: {
   places: EditorPlace[];
   choices: Record<string, PinChoice[]>;
   stampChoices: Record<string, StampChoice[]>;
   presets: EditorPreset[];
-  /** The editor to use: the tldraw one, or (in the dev server) one to compare it with. */
-  Editor?: ComponentType<MapEditorProps>;
-  /** Where the draft is kept: each editor keeps its own. */
-  storageKey?: string;
 }) {
   const t = useTranslations();
   const renderPin = useCallback<MapEditorProps["renderPin"]>(
@@ -66,7 +60,7 @@ export function TownMapEditor({
     [],
   );
   return (
-    <Editor
+    <MapEditor
       places={places}
       choices={choices}
       stampChoices={stampChoices}
@@ -75,7 +69,7 @@ export function TownMapEditor({
       stampKinds={[{ kind: "georama", label: t("mapEditor.link.georama") }]}
       renderPin={renderPin}
       exportOptions={exportOptions}
-      storageKey={storageKey}
+      storageKey="gw:map-editor:draft"
     />
   );
 }

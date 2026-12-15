@@ -1,5 +1,5 @@
-// The map editor's toolbar and side panels: the map (its place, size, floors and picture to trace),
-// the things to pin and stamp, what is picked, and the module the map is written as.
+// The map editor's side panels: the map (its place, size, floors and picture to trace), the things to
+// pin and stamp, what is picked, and the module the map is written as; and the toolbar's tools.
 import { useMemo, useState, type ReactNode } from "react";
 import {
   CircleDotIcon,
@@ -9,23 +9,18 @@ import {
   EggIcon,
   HandIcon,
   HexagonIcon,
-  MaximizeIcon,
   MinusIcon,
   MousePointer2Icon,
   PentagonIcon,
   RainbowIcon,
-  Redo2Icon,
   SquareIcon,
   TypeIcon,
-  Undo2Icon,
   type LucideIcon,
 } from "lucide-react";
-import { AssetRecordType, createShapeId, useValue, type Editor, type TLImageShape } from "tldraw";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { setField, shapeFields } from "@/lib/maps/edit";
 import { fileName, mapSource, type ExportOptions } from "@/lib/maps/export";
-import { ALL_LEVELS } from "@/lib/maps/levels";
 import { SHAPE_KINDS, type LabelAnchor, type MapDrawing, type ShapeKind } from "@/lib/maps/shapes";
 import { STAMP_NAMES, STAMPS, type StampName } from "@/lib/maps/stamps";
 import { Button } from "@/components/ui/button";
@@ -33,31 +28,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { MapShapes } from "./MapLayers";
+import { EMPTY_MAP, type MapEditorProps, type PinChoice } from "./MapEditor";
 import {
-  armedPin$,
-  armedStamp$,
-  front$,
-  height$,
-  isMapThing,
-  kind$,
-  levels$,
-  lockFaded,
-  pinAt,
-  setLabelAnchor,
-  setLabelText,
-  setLevel,
-  setSpec,
-  setStamp,
-  specOf,
-  stampOf,
-  thingLevel,
-  view$,
-  width$,
-  type MapThing,
-  type PinS,
-  type StampS,
-} from "./editor-canvas";
-import type { EditorPlace, EditorPreset, KindInfo, PinChoice, StampChoice } from "./MapEditor";
+  entry,
+  setEntry,
+  withLevel,
+  type Armed,
+  type Reference,
+  type Sel,
+  type Tool,
+} from "./editor-model";
 
 /** What is kept with the map between visits: what it is of and the module's name. */
 export type Draft = { place: string; name: string; withoutPins: boolean };
@@ -200,20 +180,7 @@ export const choiceLabel = (c: { n?: number; name: string }) =>
   c.n !== undefined ? `${c.n}. ${c.name}` : c.name;
 export const keyOf = (kind: string, id: string | number) => `${kind}:${id}`;
 
-/** A thing on the canvas brought into view: its floor shown, picked and centred. */
-function reveal(editor: Editor, s: MapThing) {
-  const level = thingLevel(s);
-  if (level && view$.get() !== ALL_LEVELS && view$.get() !== level) {
-    view$.set(level);
-    front$.set(level);
-  } else if (level && view$.get() === ALL_LEVELS) front$.set(level);
-  editor.setCurrentTool("select");
-  editor.select(s.id);
-  const b = editor.getShapePageBounds(s.id);
-  if (b) editor.centerOnPoint(b.center, { animation: { duration: 200 } });
-}
-
-// ─── the toolbar ──────────────────────────────────────────────────────────────────────────────────
+// ─── the toolbar's tools ─────────────────────────────────────────────────────────────────────────
 
 export const TOOL_BUTTONS: { id: string; tool: string; icon: LucideIcon }[] = [
   { id: "select", tool: "select", icon: MousePointer2Icon },
@@ -229,170 +196,73 @@ export const TOOL_BUTTONS: { id: string; tool: string; icon: LucideIcon }[] = [
   { id: "label", tool: "label", icon: TypeIcon },
 ];
 
-export function ToolBar({ editor }: { editor: Editor | null }) {
-  const t = useTranslations();
-  const tool = useValue("tool", () => editor?.getCurrentToolId() ?? "select", [editor]);
-  const kind = useValue("kind", () => kind$.get(), []);
-  const levels = useValue("levels", () => levels$.get(), []);
-  const view = useValue("view", () => view$.get(), []);
-  const grid = useValue("grid", () => editor?.getInstanceState().isGridMode ?? true, [editor]);
-  const gridSize = useValue("grid size", () => editor?.getDocumentSettings().gridSize ?? 12, [
-    editor,
-  ]);
-  const canUndo = useValue("undo", () => editor?.getCanUndo() ?? false, [editor]);
-  const canRedo = useValue("redo", () => editor?.getCanRedo() ?? false, [editor]);
-  const showLevel = (id: string) => {
-    view$.set(id);
-    if (id !== ALL_LEVELS) front$.set(id);
-    editor?.selectNone();
-  };
-  return (
-    <div className="bg-card flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 px-2 py-1.5">
-      <div role="toolbar" aria-label={t("mapEditor.tools")} className="flex flex-wrap gap-0.5">
-        {TOOL_BUTTONS.map(({ id, tool: name, icon: Icon }) => {
-          const label = t(`mapEditor.tool.${name}` as "mapEditor.tool.rect");
-          return (
-            <Button
-              key={id}
-              size="icon-sm"
-              variant={tool === id ? "default" : "ghost"}
-              aria-pressed={tool === id}
-              aria-label={label}
-              title={label}
-              onClick={() => editor?.setCurrentTool(id)}
-            >
-              <Icon />
-            </Button>
-          );
-        })}
-      </div>
-      <label className="flex items-center gap-1.5 text-xs">
-        <span className="text-muted-foreground">{t("mapEditor.newKind")}</span>
-        <NativeSelect value={kind} onChange={(e) => kind$.set(e.currentTarget.value as ShapeKind)}>
-          {SHAPE_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {t(`mapEditor.kind.${k}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </label>
-      {levels.length > 1 && (
-        <div
-          role="radiogroup"
-          aria-label={t("mapEditor.level")}
-          className="flex rounded-lg border-2 p-0.5"
-        >
-          {[...levels, { id: ALL_LEVELS, name: t("mapEditor.allLevels") }].map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              role="radio"
-              aria-checked={view === l.id}
-              onClick={() => showLevel(l.id)}
-              className={cn(
-                "rounded-md px-2 py-0.5 text-xs font-semibold",
-                view === l.id ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-              )}
-            >
-              {l.name}
-            </button>
-          ))}
-        </div>
-      )}
-      <label
-        className="flex items-center gap-1.5 text-xs"
-        title={t("mapEditor.gridAbout", { n: gridSize })}
-      >
-        <Checkbox
-          checked={grid}
-          onCheckedChange={(v) => editor?.updateInstanceState({ isGridMode: !!v })}
-        />
-        {t("mapEditor.gridSize")}
-        <NumInput
-          min={1}
-          value={gridSize}
-          onChange={(n) => editor?.updateDocumentSettings({ gridSize: n })}
-          className="h-7 w-14"
-        />
-      </label>
-      <div className="ml-auto flex gap-0.5">
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          disabled={!canUndo}
-          aria-label={t("mapEditor.undo")}
-          title={t("mapEditor.undo")}
-          onClick={() => editor?.undo()}
-        >
-          <Undo2Icon />
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          disabled={!canRedo}
-          aria-label={t("mapEditor.redo")}
-          title={t("mapEditor.redo")}
-          onClick={() => editor?.redo()}
-        >
-          <Redo2Icon />
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          aria-label={t("mapEditor.fit")}
-          title={t("mapEditor.fit")}
-          onClick={() =>
-            editor?.zoomToBounds(
-              { x: -20, y: -20, w: width$.get() + 40, h: height$.get() + 40 },
-              { inset: 0, animation: { duration: 200 } },
-            )
-          }
-        >
-          <MaximizeIcon />
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 // ─── the map ──────────────────────────────────────────────────────────────────────────────────────
 
-export function MapTab({
-  editor,
-  places,
-  presets,
-  draft,
-  setDraft,
-  load,
-}: {
-  editor: Editor;
-  places: EditorPlace[];
-  presets: EditorPreset[];
+export function MapPanel(p: {
+  map: MapDrawing;
+  change: (m: MapDrawing) => void;
+  load: (m: MapDrawing) => void;
+  places: MapEditorProps["places"];
+  presets: MapEditorProps["presets"];
   draft: Draft;
   setDraft: (d: Partial<Draft>) => void;
-  load: (map: MapDrawing) => void;
+  view: string;
+  front: string;
+  setView: (v: string) => void;
+  setFront: (v: string) => void;
+  reference: Reference | null;
+  setReference: (r: Reference | null) => void;
 }) {
   const t = useTranslations();
-  const width = useValue("width", () => width$.get(), []);
-  const height = useValue("height", () => height$.get(), []);
-  const replace = (map: MapDrawing, d: Partial<Draft>) => {
-    if (editor.getCurrentPageShapes().some(isMapThing) && !confirm(t("mapEditor.replace"))) return;
-    setDraft(d);
-    load(map);
+  const { map, change } = p;
+  const levels = map.levels ?? [];
+  const all = [...map.shapes, ...(map.stamps ?? []), ...map.labels, ...map.pins];
+  const used = (id: string) => all.filter((x) => x.level === id).length;
+  const everywhere = all.filter((x) => !x.level).length;
+  const target = levels.find((l) => l.id === p.front) ?? levels[0];
+  const replace = (next: MapDrawing, d: Partial<Draft>) => {
+    if (all.length && !confirm(t("mapEditor.replace"))) return;
+    p.setDraft(d);
+    p.load(next);
+  };
+  /** Every list with its entries' levels changed by `f`. */
+  const relevel = (m: MapDrawing, f: (level?: string) => string | undefined): MapDrawing => ({
+    ...m,
+    shapes: m.shapes.map((x) => withLevel(x, f(x.level))),
+    stamps: (m.stamps ?? []).map((x) => withLevel(x, f(x.level))),
+    labels: m.labels.map((x) => withLevel(x, f(x.level))),
+    pins: m.pins.map((x) => withLevel(x, f(x.level))),
+  });
+  const setLevels = (next: typeof levels, m = map) => change({ ...m, levels: next });
+  const add = (file: File) => {
+    const src = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () =>
+      p.setReference({
+        src,
+        w: img.naturalWidth,
+        h: img.naturalHeight,
+        x: 0,
+        y: 0,
+        scale: map.width / img.naturalWidth,
+        opacity: 0.5,
+        locked: true,
+      });
+    img.src = src;
   };
   return (
     <>
       <Section title={t("mapEditor.map")}>
         <Field label={t("mapEditor.place")}>
           <NativeSelect
-            value={draft.place}
-            onChange={(e) => setDraft({ place: e.currentTarget.value })}
+            value={p.draft.place}
+            onChange={(e) => p.setDraft({ place: e.currentTarget.value })}
           >
             <GroupedOptions
-              items={places}
-              group={(p) => p.group}
-              value={(p) => p.id}
-              label={(p) => p.name}
+              items={p.places}
+              group={(x) => x.group}
+              value={(x) => x.id}
+              label={(x) => x.name}
             />
           </NativeSelect>
         </Field>
@@ -401,344 +271,222 @@ export function MapTab({
             <NativeSelect
               value=""
               onChange={(e) => {
-                const p = presets.find((x) => x.id === e.currentTarget.value);
-                if (p) replace(p.map, { place: p.place, name: p.id, withoutPins: !!p.withoutPins });
+                const x = p.presets.find((y) => y.id === e.currentTarget.value);
+                if (x) replace(x.map, { place: x.place, name: x.id, withoutPins: !!x.withoutPins });
               }}
             >
               <option value="">{t("mapEditor.loadPick")}</option>
               <GroupedOptions
-                items={presets}
-                group={(p) => places.find((x) => x.id === p.place)?.group}
-                value={(p) => p.id}
-                label={(p) => p.name}
+                items={p.presets}
+                group={(x) => p.places.find((y) => y.id === x.place)?.group}
+                value={(x) => x.id}
+                label={(x) => x.name}
               />
             </NativeSelect>
           </Field>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              replace({ width: 820, height: 540, shapes: [], labels: [], pins: [] }, { name: "" })
-            }
-          >
+          <Button size="sm" variant="outline" onClick={() => replace(EMPTY_MAP, { name: "" })}>
             {t("mapEditor.new")}
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <NumField
             label={t("mapEditor.width")}
-            value={width}
-            onChange={(n) => n > 0 && width$.set(n)}
+            value={map.width}
+            onChange={(n) => n > 0 && change({ ...map, width: n })}
           />
           <NumField
             label={t("mapEditor.height")}
-            value={height}
-            onChange={(n) => n > 0 && height$.set(n)}
+            value={map.height}
+            onChange={(n) => n > 0 && change({ ...map, height: n })}
           />
         </div>
       </Section>
-      <LevelsSection editor={editor} />
-      <ReferenceSection editor={editor} />
-    </>
-  );
-}
-
-function LevelsSection({ editor }: { editor: Editor }) {
-  const t = useTranslations();
-  const levels = useValue("levels", () => levels$.get(), []);
-  const things = useValue("things", () => editor.getCurrentPageShapes().filter(isMapThing), [
-    editor,
-  ]);
-  const used = (id: string) => things.filter((s) => thingLevel(s) === id).length;
-  const set = (next: typeof levels) => levels$.set(next);
-  const rename = (i: number, id: string) => {
-    const old = levels[i]!.id;
-    if (!id || levels.some((l, j) => j !== i && l.id === id)) return;
-    set(levels.map((l, j) => (j === i ? { ...l, id } : l)));
-    // Everything on the level goes with it.
-    editor.run(() =>
-      things.filter((s) => thingLevel(s) === old).forEach((s) => setLevel(editor, s, id)),
-    );
-    if (view$.get() === old) view$.set(id);
-    if (front$.get() === old) front$.set(id);
-  };
-  const everywhere = things.filter((s) => !thingLevel(s));
-  /** The things on every level put on one. */
-  const moveTo = (id: string) => {
-    editor.markHistoryStoppingPoint("to level");
-    editor.run(() => everywhere.forEach((s) => setLevel(editor, s, id)), { ignoreShapeLock: true });
-    lockFaded(editor);
-  };
-  const target = levels.find((l) => l.id === front$.get()) ?? levels[0];
-  const move = (i: number, d: number) => {
-    const j = i + d;
-    if (j < 0 || j >= levels.length) return;
-    const next = [...levels];
-    [next[i], next[j]] = [next[j]!, next[i]!];
-    set(next);
-  };
-  return (
-    <Section title={t("mapEditor.levels", { n: levels.length })} about={t("mapEditor.levelsAbout")}>
-      {levels.map((l, i) => (
-        <div key={i} className="flex items-end gap-1">
-          <div className="w-16">
-            <Field label={t("mapEditor.levelId")}>
+      <Section
+        title={t("mapEditor.levels", { n: levels.length })}
+        about={t("mapEditor.levelsAbout")}
+      >
+        {levels.map((l, i) => (
+          <div key={l.id} className="flex items-end gap-1">
+            <div className="w-16">
+              <Field label={t("mapEditor.levelId")}>
+                <Input
+                  defaultValue={l.id}
+                  onBlur={(e) => {
+                    const id = e.currentTarget.value.trim();
+                    if (!id || id === l.id || levels.some((x) => x.id === id)) return;
+                    const moved = relevel(map, (lv) => (lv === l.id ? id : lv));
+                    setLevels(
+                      levels.map((x, j) => (j === i ? { ...x, id } : x)),
+                      moved,
+                    );
+                    if (p.view === l.id) p.setView(id);
+                    if (p.front === l.id) p.setFront(id);
+                  }}
+                  className="h-8"
+                />
+              </Field>
+            </div>
+            <Field label={t("mapEditor.levelTitle")}>
               <Input
-                defaultValue={l.id}
-                onBlur={(e) => rename(i, e.currentTarget.value.trim())}
+                value={l.name}
+                onChange={(e) =>
+                  setLevels(
+                    levels.map((x, j) => (j === i ? { ...x, name: e.currentTarget.value } : x)),
+                  )
+                }
                 className="h-8"
               />
             </Field>
-          </div>
-          <Field label={t("mapEditor.levelTitle")}>
-            <Input
-              value={l.name}
-              onChange={(e) =>
-                set(levels.map((x, j) => (j === i ? { ...x, name: e.currentTarget.value } : x)))
+            {(
+              [
+                [-1, "↑", t("mapEditor.levelUp"), i === 0],
+                [1, "↓", t("mapEditor.levelDown"), i === levels.length - 1],
+              ] as const
+            ).map(([d, mark, label, off]) => (
+              <Button
+                key={d}
+                size="icon-sm"
+                variant="ghost"
+                disabled={off}
+                aria-label={label}
+                onClick={() => {
+                  const next = [...levels];
+                  [next[i], next[i + d]] = [next[i + d]!, next[i]!];
+                  setLevels(next);
+                }}
+              >
+                {mark}
+              </Button>
+            ))}
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              disabled={used(l.id) > 0}
+              aria-label={t("mapEditor.levelRemove")}
+              title={
+                used(l.id)
+                  ? t("mapEditor.levelInUse", { n: used(l.id) })
+                  : t("mapEditor.levelRemove")
               }
-              className="h-8"
-            />
-          </Field>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            disabled={i === 0}
-            aria-label={t("mapEditor.levelUp")}
-            onClick={() => move(i, -1)}
-          >
-            ↑
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            disabled={i === levels.length - 1}
-            aria-label={t("mapEditor.levelDown")}
-            onClick={() => move(i, 1)}
-          >
-            ↓
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            disabled={used(l.id) > 0}
-            aria-label={t("mapEditor.levelRemove")}
-            title={
-              used(l.id) ? t("mapEditor.levelInUse", { n: used(l.id) }) : t("mapEditor.levelRemove")
-            }
-            onClick={() => set(levels.filter((_, j) => j !== i))}
-          >
-            ×
-          </Button>
-        </div>
-      ))}
-      {target && everywhere.length > 0 && (
-        <div className="bg-muted/60 flex flex-col gap-1.5 rounded-md p-2 text-xs">
-          <p>{t("mapEditor.onEveryLevel", { n: everywhere.length })}</p>
-          <Button
-            size="sm"
-            variant="outline"
-            className="self-start"
-            onClick={() => moveTo(target.id)}
-          >
-            {t("mapEditor.moveToLevel", { level: target.name })}
-          </Button>
-        </div>
-      )}
-      <Button
-        size="sm"
-        variant="outline"
-        className="self-start"
-        onClick={() => {
-          let n = levels.length + 1;
-          while (levels.some((l) => l.id === `l${n}`)) n++;
-          const id = `l${n}`;
-          set([...levels, { id, name: t("mapEditor.levelName", { n }) }]);
-          // A map's first level takes what is drawn already: on a map without levels it was all on one.
-          if (levels.length === 0) moveTo(id);
-          if (!front$.get() || levels.length === 0) front$.set(id);
-          if (levels.length === 0) view$.set(id);
-        }}
-      >
-        {t("mapEditor.levelAdd")}
-      </Button>
-    </Section>
-  );
-}
-
-/** The picture to trace: an image on the canvas, under the map, locked; never saved or written out. */
-function ReferenceSection({ editor }: { editor: Editor }) {
-  const t = useTranslations();
-  const image = useValue(
-    "reference",
-    () => editor.getCurrentPageShapes().find((s): s is TLImageShape => s.type === "image"),
-    [editor],
-  );
-  const add = async (file: File) => {
-    const src = URL.createObjectURL(file);
-    const size = await new Promise<{ w: number; h: number }>((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
-      img.src = src;
-    });
-    const assetId = AssetRecordType.createId();
-    const k = width$.get() / size.w;
-    editor.run(
-      () => {
-        if (image) editor.deleteShapes([image.id]);
-        editor.createAssets([
-          {
-            id: assetId,
-            typeName: "asset",
-            type: "image",
-            meta: {},
-            props: {
-              name: file.name,
-              src,
-              w: size.w,
-              h: size.h,
-              mimeType: file.type,
-              isAnimated: false,
-            },
-          },
-        ]);
-        const id = createShapeId();
-        editor.createShape<TLImageShape>({
-          id,
-          type: "image",
-          x: 0,
-          y: 0,
-          opacity: 0.5,
-          isLocked: true,
-          props: { assetId, w: size.w * k, h: size.h * k },
-        });
-        editor.sendToBack([id]);
-      },
-      { history: "ignore", ignoreShapeLock: true },
-    );
-  };
-  const update = (p: Partial<TLImageShape>) =>
-    image &&
-    editor.run(() => editor.updateShape({ id: image.id, type: "image", ...p }), {
-      ignoreShapeLock: true,
-    });
-  return (
-    <Section title={t("mapEditor.reference")} about={t("mapEditor.referenceAbout")}>
-      <Input
-        type="file"
-        accept="image/*"
-        onChange={(e) => {
-          const f = e.currentTarget.files?.[0];
-          if (f) void add(f);
-        }}
-      />
-      {image && (
-        <>
-          <label className="flex items-center gap-2 text-xs">
-            <span className="text-muted-foreground w-14">{t("mapEditor.referenceOpacity")}</span>
-            <input
-              type="range"
-              min={0.05}
-              max={1}
-              step={0.05}
-              value={image.opacity}
-              onChange={(e) => update({ opacity: e.currentTarget.valueAsNumber })}
-              className="accent-primary flex-1"
-            />
-          </label>
-          <label className="flex items-center gap-2 text-xs">
-            <Checkbox checked={image.isLocked} onCheckedChange={(v) => update({ isLocked: !!v })} />
-            {t("mapEditor.referenceLock")}
-          </label>
-          <Button
-            size="sm"
-            variant="outline"
-            className="self-start"
-            onClick={() =>
-              editor.run(() => editor.deleteShapes([image.id]), {
-                history: "ignore",
-                ignoreShapeLock: true,
-              })
-            }
-          >
-            {t("mapEditor.referenceRemove")}
-          </Button>
-        </>
-      )}
-    </Section>
+              onClick={() => setLevels(levels.filter((_, j) => j !== i))}
+            >
+              ×
+            </Button>
+          </div>
+        ))}
+        {target && everywhere > 0 && (
+          <div className="bg-muted/60 flex flex-col gap-1.5 rounded-md p-2 text-xs">
+            <p>{t("mapEditor.onEveryLevel", { n: everywhere })}</p>
+            <Button
+              size="sm"
+              variant="outline"
+              className="self-start"
+              onClick={() => change(relevel(map, (lv) => lv ?? target.id))}
+            >
+              {t("mapEditor.moveToLevel", { level: target.name })}
+            </Button>
+          </div>
+        )}
+        <Button
+          size="sm"
+          variant="outline"
+          className="self-start"
+          onClick={() => {
+            let n = levels.length + 1;
+            while (levels.some((l) => l.id === `l${n}`)) n++;
+            const id = `l${n}`;
+            const next = [...levels, { id, name: t("mapEditor.levelName", { n }) }];
+            // A map's first level takes what is drawn already.
+            setLevels(next, levels.length === 0 ? relevel(map, (lv) => lv ?? id) : map);
+            if (!p.front || levels.length === 0) p.setFront(id);
+            if (levels.length === 0) p.setView(id);
+          }}
+        >
+          {t("mapEditor.levelAdd")}
+        </Button>
+      </Section>
+      <Section title={t("mapEditor.reference")} about={t("mapEditor.referenceAbout")}>
+        <Input
+          type="file"
+          accept="image/*"
+          onChange={(e) => {
+            const f = e.currentTarget.files?.[0];
+            if (f) add(f);
+          }}
+        />
+        {p.reference && (
+          <>
+            <label className="flex items-center gap-2 text-xs">
+              <span className="text-muted-foreground w-14">{t("mapEditor.referenceOpacity")}</span>
+              <input
+                type="range"
+                min={0.05}
+                max={1}
+                step={0.05}
+                value={p.reference.opacity}
+                onChange={(e) =>
+                  p.setReference({ ...p.reference!, opacity: e.currentTarget.valueAsNumber })
+                }
+                className="accent-primary flex-1"
+              />
+            </label>
+            <label className="flex items-center gap-2 text-xs">
+              <Checkbox
+                checked={p.reference.locked}
+                onCheckedChange={(v) => p.setReference({ ...p.reference!, locked: !!v })}
+              />
+              {t("mapEditor.referenceLock")}
+            </label>
+            <Button
+              size="sm"
+              variant="outline"
+              className="self-start"
+              onClick={() => p.setReference(null)}
+            >
+              {t("mapEditor.referenceRemove")}
+            </Button>
+          </>
+        )}
+      </Section>
+    </>
   );
 }
 
 // ─── the things to pin and stamp ──────────────────────────────────────────────────────────────────
 
-export function ThingsTab({
-  editor,
-  pinKinds,
-  stampKinds,
-  choices,
-  stampChoices,
-}: {
-  editor: Editor;
-  pinKinds: KindInfo[];
-  stampKinds: KindInfo[];
+export function ThingsPanel(p: {
+  map: MapDrawing;
+  pinKinds: MapEditorProps["pinKinds"];
+  stampKinds: MapEditorProps["stampKinds"];
   choices: PinChoice[];
-  stampChoices: StampChoice[];
+  stampChoices: MapEditorProps["stampChoices"][string];
+  armed: Armed;
+  arm: (a: Armed, tool: Tool) => void;
+  reveal: (s: Exclude<Sel, null>) => void;
 }) {
   const t = useTranslations();
-  const [pinKind, setPinKind] = useState(pinKinds[0]?.kind ?? "");
-  const armedPin = useValue("armed pin", () => armedPin$.get(), []);
-  const armedStamp = useValue("armed stamp", () => armedStamp$.get(), []);
-  const things = useValue("things", () => editor.getCurrentPageShapes().filter(isMapThing), [
-    editor,
-  ]);
-  const pins = useMemo(() => {
-    const m = new Map<string, PinS>();
-    for (const s of things)
-      if (s.type === "map-pin")
-        m.set(keyOf(s.props.kind, s.props.num ? Number(s.props.pid) : s.props.pid), s);
-    return m;
-  }, [things]);
-  const stamped = useMemo(() => {
-    const m = new Map<string, StampS>();
-    for (const s of things)
-      if (s.type === "map-stamp" && s.props.link)
-        m.set(keyOf(s.props.link.kind, s.props.link.id), s);
-    return m;
-  }, [things]);
-  const ofKind = choices.filter((c) => c.kind === pinKind);
-  const pinThing = (c: PinChoice) => {
-    const placed = pins.get(keyOf(c.kind, c.id));
-    if (placed) return reveal(editor, placed);
-    armedStamp$.set(null);
-    armedPin$.set({ kind: c.kind, id: c.id });
-    editor.setCurrentTool("pin");
-  };
-  const stampThing = (stamp: StampName, c?: StampChoice) => {
-    const placed = c && stamped.get(keyOf(c.kind, c.id));
-    if (placed) return reveal(editor, placed);
-    armedPin$.set(null);
-    armedStamp$.set({ stamp, ...(c ? { link: { kind: c.kind, id: c.id } } : {}) });
-    editor.setCurrentTool("stamp");
-  };
-  const armedKey = armedPin
-    ? keyOf(armedPin.kind, armedPin.id)
-    : armedStamp?.link
-      ? keyOf(armedStamp.link.kind, armedStamp.link.id)
+  const [pinKind, setPinKind] = useState(p.pinKinds[0]?.kind ?? "");
+  const pins = new Map(p.map.pins.map((x, i) => [keyOf(x.kind, x.id), i]));
+  const stamped = new Map(
+    (p.map.stamps ?? []).flatMap((x, i) =>
+      x.link ? [[keyOf(x.link.kind, x.link.id), i] as const] : [],
+    ),
+  );
+  const ofKind = p.choices.filter((c) => c.kind === pinKind);
+  const armedKey = p.armed.pin
+    ? keyOf(p.armed.pin.kind, p.armed.pin.id)
+    : p.armed.stamp?.link
+      ? keyOf(p.armed.stamp.link.kind, p.armed.stamp.link.id)
       : "";
-  const row = (
-    key: string,
-    on: boolean,
-    placed: boolean,
-    onClick: () => void,
-    children: ReactNode,
-  ) => (
+  const row = (key: string, placed: boolean, onClick: () => void, children: ReactNode) => (
     <button
       key={key}
       type="button"
       onClick={onClick}
       className={cn(
         "flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs",
-        on ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-        placed && !on && "text-muted-foreground",
+        armedKey === key ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+        placed && armedKey !== key && "text-muted-foreground",
       )}
     >
       {children}
@@ -747,15 +495,15 @@ export function ThingsTab({
   );
   return (
     <>
-      {(armedPin || armedStamp) && (
+      {(p.armed.pin || p.armed.stamp) && (
         <p className="bg-primary/15 rounded-md px-2 py-1.5 text-xs">{t("mapEditor.armed")}</p>
       )}
       <Section title={t("mapEditor.pins")} about={t("mapEditor.pinsAbout")}>
         <div className="flex items-center gap-2">
           <NativeSelect value={pinKind} onChange={(e) => setPinKind(e.currentTarget.value)}>
-            {pinKinds.map((k) => (
+            {p.pinKinds.map((k) => (
               <option key={k.kind} value={k.kind}>
-                {k.label} ({choices.filter((c) => c.kind === k.kind).length})
+                {k.label} ({p.choices.filter((c) => c.kind === k.kind).length})
               </option>
             ))}
           </NativeSelect>
@@ -772,18 +520,21 @@ export function ThingsTab({
         <div className="flex flex-col">
           {ofKind.map((c) => {
             const k = keyOf(c.kind, c.id);
+            const at = pins.get(k);
             return row(
               k,
-              armedKey === k,
-              pins.has(k),
-              () => pinThing(c),
+              at !== undefined,
+              () =>
+                at !== undefined
+                  ? p.reveal({ list: "pins", i: at })
+                  : p.arm({ pin: { kind: c.kind, id: c.id } }, "pin"),
               <span>{choiceLabel(c)}</span>,
             );
           })}
         </div>
       </Section>
-      {stampKinds.map((sk) => {
-        const list = stampChoices.filter((c) => c.kind === sk.kind);
+      {p.stampKinds.map((sk) => {
+        const list = p.stampChoices.filter((c) => c.kind === sk.kind);
         return (
           <Section key={sk.kind} title={sk.label} about={t("mapEditor.stampsLinkedAbout")}>
             <span className="text-muted-foreground text-xs">
@@ -798,11 +549,17 @@ export function ThingsTab({
             <div className="flex flex-col">
               {list.map((c) => {
                 const k = keyOf(c.kind, c.id);
+                const at = stamped.get(k);
                 return row(
                   k,
-                  armedKey === k,
-                  stamped.has(k),
-                  () => stampThing(c.stamp, c),
+                  at !== undefined,
+                  () =>
+                    at !== undefined
+                      ? p.reveal({ list: "stamps", i: at })
+                      : p.arm(
+                          { stamp: { stamp: c.stamp, link: { kind: c.kind, id: c.id } } },
+                          "stamp",
+                        ),
                   <>
                     <StampIcon name={c.stamp} className="size-5" />
                     <span>{c.name}</span>
@@ -823,10 +580,10 @@ export function ThingsTab({
                 type="button"
                 title={label}
                 aria-label={label}
-                onClick={() => stampThing(n)}
+                onClick={() => p.arm({ stamp: { stamp: n } }, "stamp")}
                 className={cn(
                   "flex items-center justify-center rounded-md border-2 p-1",
-                  armedStamp && !armedStamp.link && armedStamp.stamp === n
+                  p.armed.stamp && !p.armed.stamp.link && p.armed.stamp.stamp === n
                     ? "border-primary bg-primary/15"
                     : "hover:bg-muted border-transparent",
                 )}
@@ -843,40 +600,28 @@ export function ThingsTab({
 
 // ─── what is picked ───────────────────────────────────────────────────────────────────────────────
 
-export function PickedTab({
-  editor,
-  choices,
-  stampChoices,
-  pinKinds,
-  stampKinds,
-}: {
-  editor: Editor;
+export function PickedPanel(p: {
+  map: MapDrawing;
+  sel: Sel;
+  setSel: (s: Sel) => void;
+  change: (m: MapDrawing, key?: string) => void;
   choices: PinChoice[];
-  stampChoices: StampChoice[];
-  pinKinds: KindInfo[];
-  stampKinds: KindInfo[];
+  stampChoices: MapEditorProps["stampChoices"][string];
+  pinKinds: MapEditorProps["pinKinds"];
+  stampKinds: MapEditorProps["stampKinds"];
 }) {
   const t = useTranslations();
-  const picked = useValue(
-    "picked",
-    () => {
-      const s = editor.getOnlySelectedShape();
-      return s && isMapThing(s) ? s : null;
-    },
-    [editor],
-  );
-  const levels = useValue("levels", () => levels$.get(), []);
-  if (!picked)
+  const { map, sel, change } = p;
+  const e = entry(map, sel);
+  if (!sel || !e)
     return <p className="text-muted-foreground text-xs">{t("mapEditor.nothingPicked")}</p>;
-  const level = thingLevel(picked) ?? "";
+  const set = <T,>(next: T, key?: string) => change(setEntry(map, sel.list, sel.i, next), key);
+  const levels = map.levels ?? [];
   const levelField = levels.length > 0 && (
     <Field label={t("mapEditor.level")}>
       <NativeSelect
-        value={level}
-        onChange={(e) => {
-          editor.markHistoryStoppingPoint("level");
-          setLevel(editor, picked, e.currentTarget.value || undefined);
-        }}
+        value={e.level ?? ""}
+        onChange={(ev) => set(withLevel(e, ev.currentTarget.value || undefined))}
       >
         <option value="">{t("mapEditor.everyLevel")}</option>
         {levels.map((l) => (
@@ -887,37 +632,52 @@ export function PickedTab({
       </NativeSelect>
     </Field>
   );
+  const xs = (map[sel.list] ?? []) as unknown[];
+  const reorder = (to: number) => {
+    const next = xs.filter((_, j) => j !== sel.i);
+    next.splice(to, 0, xs[sel.i]);
+    change({ ...map, [sel.list]: next });
+    p.setSel({ list: sel.list, i: to });
+  };
   const actions = (
     <div className="flex flex-wrap gap-1">
-      <Button size="sm" variant="outline" onClick={() => editor.bringToFront([picked.id])}>
+      <Button size="sm" variant="outline" onClick={() => reorder(xs.length - 1)}>
         {t("mapEditor.toFront")}
       </Button>
-      <Button size="sm" variant="outline" onClick={() => editor.sendToBack([picked.id])}>
+      <Button size="sm" variant="outline" onClick={() => reorder(0)}>
         {t("mapEditor.toBack")}
       </Button>
       <Button
         size="sm"
         variant="outline"
-        onClick={() => editor.duplicateShapes([picked.id], { x: 12, y: 12 })}
+        onClick={() => {
+          const copy = structuredClone(e) as never;
+          change({ ...map, [sel.list]: [...xs, copy] });
+          p.setSel({ list: sel.list, i: xs.length });
+        }}
       >
         {t("mapEditor.duplicate")}
       </Button>
-      <Button size="sm" variant="outline" onClick={() => editor.deleteShapes([picked.id])}>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          change(setEntry(map, sel.list, sel.i, null));
+          p.setSel(null);
+        }}
+      >
         {t("mapEditor.delete")}
       </Button>
     </div>
   );
-
-  if (picked.type === "map-shape") {
-    const spec = specOf(picked);
+  if (sel.list === "shapes") {
+    const spec = map.shapes[sel.i]!;
     return (
       <Section title={`${t("mapEditor.shape")}: ${t(`mapEditor.tool.${spec.type}`)}`}>
         <Field label={t("mapEditor.kind")}>
           <NativeSelect
             value={spec.kind}
-            onChange={(e) =>
-              setSpec(editor, picked, { ...spec, kind: e.currentTarget.value as ShapeKind })
-            }
+            onChange={(ev) => set({ ...spec, kind: ev.currentTarget.value as ShapeKind })}
           >
             {SHAPE_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -933,7 +693,7 @@ export function PickedTab({
               key={f}
               label={f}
               value={(spec as unknown as Record<string, number>)[f]!}
-              onChange={(n) => setSpec(editor, picked, setField(spec, f, n))}
+              onChange={(n) => set(setField(spec, f, n), `field-${f}`)}
             />
           ))}
         </div>
@@ -944,17 +704,15 @@ export function PickedTab({
       </Section>
     );
   }
-  if (picked.type === "map-stamp") {
-    const s = stampOf(picked);
+  if (sel.list === "stamps") {
+    const s = map.stamps![sel.i]!;
     const linkValue = s.link ? keyOf(s.link.kind, s.link.id) : "";
     return (
       <Section title={`${t("mapEditor.stamp")}: ${t(`mapEditor.stamp.${s.stamp}`)}`}>
         <Field label={t("mapEditor.stamp")}>
           <NativeSelect
             value={s.stamp}
-            onChange={(e) =>
-              setStamp(editor, picked, { ...s, stamp: e.currentTarget.value as StampName })
-            }
+            onChange={(ev) => set({ ...s, stamp: ev.currentTarget.value as StampName })}
           >
             {STAMP_NAMES.map((n) => (
               <option key={n} value={n}>
@@ -966,16 +724,19 @@ export function PickedTab({
         <Field label={t("mapEditor.link")}>
           <NativeSelect
             value={linkValue}
-            onChange={(e) => {
-              const c = stampChoices.find((x) => keyOf(x.kind, x.id) === e.currentTarget.value);
+            onChange={(ev) => {
+              const c = p.stampChoices.find((x) => keyOf(x.kind, x.id) === ev.currentTarget.value);
               const { link: _, ...rest } = s;
-              setStamp(editor, picked, c ? { ...rest, link: { kind: c.kind, id: c.id } } : rest);
+              set(c ? { ...rest, link: { kind: c.kind, id: c.id } } : rest);
             }}
           >
             <option value="">{t("mapEditor.noLink")}</option>
-            {stampKinds.map((k) => (
+            {s.link && !p.stampChoices.some((c) => keyOf(c.kind, c.id) === linkValue) && (
+              <option value={linkValue}>{t("mapEditor.notHere", { id: String(s.link.id) })}</option>
+            )}
+            {p.stampKinds.map((k) => (
               <optgroup key={k.kind} label={k.label}>
-                {stampChoices
+                {p.stampChoices
                   .filter((c) => c.kind === k.kind)
                   .map((c) => (
                     <option key={keyOf(c.kind, c.id)} value={keyOf(c.kind, c.id)}>
@@ -984,9 +745,6 @@ export function PickedTab({
                   ))}
               </optgroup>
             ))}
-            {s.link && !stampChoices.some((c) => keyOf(c.kind, c.id) === linkValue) && (
-              <option value={linkValue}>{t("mapEditor.notHere", { id: String(s.link.id) })}</option>
-            )}
           </NativeSelect>
         </Field>
         {levelField}
@@ -994,50 +752,40 @@ export function PickedTab({
           <NumField
             label="x"
             value={s.at[0]}
-            onChange={(n) => setStamp(editor, picked, { ...s, at: [n, s.at[1]] })}
+            onChange={(n) => set({ ...s, at: [n, s.at[1]] }, "x")}
           />
           <NumField
             label="y"
             value={s.at[1]}
-            onChange={(n) => setStamp(editor, picked, { ...s, at: [s.at[0], n] })}
+            onChange={(n) => set({ ...s, at: [s.at[0], n] }, "y")}
           />
           <NumField
             label={t("mapEditor.rotate")}
             value={s.rotate ?? 0}
             step={15}
-            onChange={(n) => setStamp(editor, picked, { ...s, rotate: n })}
+            onChange={(n) => set({ ...s, rotate: n || undefined }, "rotate")}
           />
           <NumField
             label={t("mapEditor.scale")}
             value={s.scale ?? 1}
             step={0.1}
-            onChange={(n) => n > 0 && setStamp(editor, picked, { ...s, scale: n })}
+            onChange={(n) => n > 0 && set({ ...s, scale: n === 1 ? undefined : n }, "scale")}
           />
         </div>
         {actions}
       </Section>
     );
   }
-  if (picked.type === "map-pin") {
-    const pin = {
-      kind: picked.props.kind,
-      id: picked.props.num ? Number(picked.props.pid) : picked.props.pid,
-    };
-    const [x, y] = pinAt(picked);
+  if (sel.list === "pins") {
+    const pin = map.pins[sel.i]!;
     return (
       <Section title={t("mapEditor.tool.pin")}>
         <Field label={t("mapEditor.pinKind")}>
           <NativeSelect
             value={pin.kind}
-            onChange={(e) =>
-              editor.updateShape({
-                id: picked.id,
-                type: "map-pin",
-                props: { kind: e.currentTarget.value, pid: "", num: false },
-              })
-            }
+            onChange={(ev) => set({ ...pin, kind: ev.currentTarget.value, id: "" })}
           >
-            {pinKinds.map((k) => (
+            {p.pinKinds.map((k) => (
               <option key={k.kind} value={k.kind}>
                 {k.label}
               </option>
@@ -1047,20 +795,15 @@ export function PickedTab({
         <Field label={t("mapEditor.pinThing")}>
           <NativeSelect
             value={String(pin.id)}
-            onChange={(e) => {
-              const c = choices.find(
-                (x) => x.kind === pin.kind && String(x.id) === e.currentTarget.value,
+            onChange={(ev) => {
+              const c = p.choices.find(
+                (x) => x.kind === pin.kind && String(x.id) === ev.currentTarget.value,
               );
-              if (c)
-                editor.updateShape({
-                  id: picked.id,
-                  type: "map-pin",
-                  props: { pid: String(c.id), num: typeof c.id === "number" },
-                });
+              if (c) set({ ...pin, id: c.id });
             }}
           >
             {pin.id === "" && <option value="">{t("mapEditor.unchosen")}</option>}
-            {choices
+            {p.choices
               .filter((c) => c.kind === pin.kind)
               .map((c) => (
                 <option key={String(c.id)} value={String(c.id)}>
@@ -1071,25 +814,25 @@ export function PickedTab({
         </Field>
         {levelField}
         <p className="text-muted-foreground text-xs tabular-nums">
-          {Math.round(x)}, {Math.round(y)}
+          {Math.round(pin.at[0])}, {Math.round(pin.at[1])}
         </p>
         {actions}
       </Section>
     );
   }
+  const l = map.labels[sel.i]!;
   return (
     <Section title={t("mapEditor.tool.label")}>
       <Field label={t("mapEditor.text")}>
         <Input
-          value={picked.props.text}
-          onFocus={() => editor.markHistoryStoppingPoint("text")}
-          onChange={(e) => setLabelText(editor, picked, e.currentTarget.value)}
+          value={l.text}
+          onChange={(ev) => set({ ...l, text: ev.currentTarget.value }, "text")}
         />
       </Field>
       <Field label={t("mapEditor.anchor")}>
         <NativeSelect
-          value={picked.props.anchor}
-          onChange={(e) => setLabelAnchor(editor, picked, e.currentTarget.value as LabelAnchor)}
+          value={l.anchor ?? "middle"}
+          onChange={(ev) => set({ ...l, anchor: ev.currentTarget.value as LabelAnchor })}
         >
           {(["start", "middle", "end"] as const).map((a) => (
             <option key={a} value={a}>

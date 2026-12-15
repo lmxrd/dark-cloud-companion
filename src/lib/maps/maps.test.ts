@@ -10,6 +10,7 @@ import {
   snappedMove,
 } from "./edit";
 import { constName, fileName, mapSource } from "./export";
+import { commit, history, redo, undo } from "./history";
 import { ALL_LEVELS, inDrawingOrder, levelLook, viewFor } from "./levels";
 import * as shapeHelpers from "./shapes";
 import * as stampHelpers from "./stamps";
@@ -245,5 +246,31 @@ describe("stamps", () => {
     expect(b.h).toBeCloseTo(48);
     expect(b.x).toBeCloseTo(2);
     expect(b.y).toBeCloseTo(-4);
+  });
+});
+
+describe("the undo history", () => {
+  it("undoes and redoes a step at a time, and a new change drops what was undone", () => {
+    let h = commit(commit(history(1), 2, undefined, 0), 3, undefined, 10);
+    h = undo(h);
+    expect(h.present).toBe(2);
+    expect(redo(h).present).toBe(3);
+    h = commit(undo(h), 4, undefined, 20);
+    expect([h.past, h.present, h.future]).toEqual([[1], 4, []]);
+    expect(undo(undo(undo(h))).present).toBe(1);
+  });
+
+  it("joins changes of one key soon after each other into one step", () => {
+    let h = commit(history("a"), "ab", "text", 0);
+    h = commit(h, "abc", "text", 500);
+    expect(undo(h).present).toBe("a");
+    h = commit(h, "abcd", "text", 2000);
+    expect(undo(h).present).toBe("abc");
+    expect(undo(commit(h, "x", "other", 2100)).present).toBe("abcd");
+  });
+
+  it("keeps a change to the same state out of the history", () => {
+    const h = history({ n: 1 });
+    expect(commit(h, h.present)).toBe(h);
   });
 });

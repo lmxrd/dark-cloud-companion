@@ -58,13 +58,11 @@
     "@types/node": "^26.6.12",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
-    "fabric": "^7.4.0",
     "konva": "^10.14.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "react-konva": "^19.3.2",
     "sharp": "^0.35.6",
-    "tldraw": "^5.7.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

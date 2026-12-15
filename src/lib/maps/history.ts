@@ -23,12 +23,6 @@ export function commit<T>(h: History<T>, next: T, key?: string, now = Date.now()
   };
 }
 
-/** The history with `next` as its present and `before` (where a drag started) as the last step. */
-export function commitFrom<T>(h: History<T>, before: T, next: T): History<T> {
-  if (before === next) return { ...h, present: next };
-  return { past: [...h.past, before].slice(-LIMIT), present: next, future: [] };
-}
-
 export function undo<T>(h: History<T>): History<T> {
   if (!h.past.length) return h;
   return { past: h.past.slice(0, -1), present: h.past.at(-1)!, future: [h.present, ...h.future] };
