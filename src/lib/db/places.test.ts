@@ -1,33 +1,37 @@
 import { describe, expect, it } from "vitest";
 import { core } from "./data";
-import { georamaTown, placesByChapter, townPickups } from "./places";
+import { georamaTown, placesByArea, townPickups } from "./places";
 
 const town = (id: string) => core.towns.find((t) => t.id === id)!;
 
-describe("placesByChapter", () => {
-  const chapters = placesByChapter();
-  const names = (n: number) => chapters.find((c) => c.number === n)?.places.map((p) => p.name);
+describe("placesByArea", () => {
+  const areas = placesByArea();
+  const names = (id: string) => areas.find((a) => a.id === id)?.places.map((p) => p.name);
 
-  it("lists each chapter's town, its dungeon and then its future", () => {
-    expect(names(1)).toEqual(["Palm Brinks", "Underground Channel"]);
-    expect(names(4)).toEqual(["Veniccio", "Ocean's Roar Cave", "Luna Lab"]);
-  });
-
-  it("brings a town back in the chapter its next dungeon opens", () => {
-    const mine = chapters.find((c) => c.number === 8)?.places.find((p) => p.id === "zelmite-mine");
-    expect(mine?.of).toBe("Palm Brinks");
+  it("lists the areas in story order, each town with its dungeons and then its future", () => {
+    expect(areas.map((a) => a.name)).toEqual([
+      "Palm Brinks",
+      "Sindain",
+      "Balance Valley",
+      "Veniccio",
+      "Heim Rada",
+      "Moon Flower Palace",
+    ]);
+    expect(names("palm-brinks")).toEqual(["Palm Brinks", "Underground Channel", "Zelmite Mine"]);
+    expect(names("veniccio")).toEqual(["Veniccio", "Ocean's Roar Cave", "Luna Lab"]);
+    expect(names("moon-flower-palace")).toEqual(["Moon Flower Palace", "Moon Flower Palace"]);
   });
 
   it("counts a Georama town's tasks, a fixed town's pickups and a dungeon's medals", () => {
-    const four = chapters.find((c) => c.number === 4)!.places;
-    expect(four.map((p) => [p.kind, p.unit])).toEqual([
-      ["georama", "goals"],
-      ["dungeon", "medals"],
-      ["future", "pickups"],
+    const v = areas.find((a) => a.id === "veniccio")!.places;
+    expect(v.map((p) => [p.kind, p.unit, p.chapter])).toEqual([
+      ["georama", "goals", 4],
+      ["dungeon", "medals", 4],
+      ["future", "pickups", 4],
     ]);
-    expect(four[0].groups).toHaveLength(9);
-    expect(four[2].groups).toHaveLength(23);
-    expect(four[1].groups.length).toBeGreaterThan(17);
+    expect(v[0].groups).toHaveLength(9);
+    expect(v[2].groups).toHaveLength(23);
+    expect(v[1].groups.length).toBeGreaterThan(17);
   });
 });
 

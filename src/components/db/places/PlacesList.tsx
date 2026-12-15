@@ -1,11 +1,12 @@
-// The Places list in story order: a rail of chapters, each with the places it opens and how far
-// the player is with each; the player's chapter open, the ones before folded, the ones after dimmed.
+// The Places list by area: a rail of the towns of the present in the order the story reaches them,
+// each with its dungeons and its future, and how far the player is with each place. A reference
+// page: every area is shown in full; the one the player is in is marked.
 import { Building2Icon, CheckIcon, ClockIcon, HammerIcon, SwordsIcon } from "lucide-react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
-import type { PlaceItem, PlacesChapter } from "@/lib/db/places";
+import type { PlaceItem, PlacesArea } from "@/lib/db/places";
 import { Gate } from "@/components/Gate";
 import { Empty, FilterChips, Ref, StickyBar, matches } from "../kit";
 
@@ -19,7 +20,13 @@ export function progressOf(groups: string[][], checks: Record<string, true>) {
   return { done: groups.filter((g) => g.every((id) => checks[id])).length, total: groups.length };
 }
 
-export function PlacesList({ chapters }: { chapters: PlacesChapter[] }) {
+const leftOf = (places: PlaceItem[], checks: Record<string, true>) =>
+  places.reduce((n, p) => {
+    const { done, total } = progressOf(p.groups, checks);
+    return n + total - done;
+  }, 0);
+
+export function PlacesList({ areas }: { areas: PlacesArea[] }) {
   const t = useTranslations();
   const checks = useChecks();
   const profile = useProfile();
@@ -27,16 +34,12 @@ export function PlacesList({ chapters }: { chapters: PlacesChapter[] }) {
   const [show, setShow] = useQueryChoice<Show>("show", SHOWS, "all");
   const needle = q.trim().toLowerCase();
 
-  const left = (c: PlacesChapter) =>
-    c.places.reduce((n, p) => {
-      const { done, total } = progressOf(p.groups, checks);
-      return n + total - done;
-    }, 0);
-  // The chapter the player says they are in, or else the first with something left.
-  const current =
-    chapters.find((c) => c.id === profile.dashboard.currentChapter)?.number ??
-    chapters.find((c) => left(c) > 0)?.number ??
-    chapters[0]?.number;
+  // The area of the chapter the player says they are in, or else the first with something left.
+  const chapter = Number(profile.dashboard.currentChapter) || undefined;
+  const here =
+    (chapter &&
+      [...areas].reverse().find((a) => a.places.some((p) => p.chapter === chapter))?.id) ||
+    areas.find((a) => leftOf(a.places, checks) > 0)?.id;
 
   const kept = (p: PlaceItem) =>
     (show === "all" ||
@@ -44,9 +47,9 @@ export function PlacesList({ chapters }: { chapters: PlacesChapter[] }) {
       (show === "future" && p.kind === "future") ||
       (show === "dungeons" && p.kind === "dungeon")) &&
     (matches(needle, p.name) || (p.floors ?? []).some((f) => matches(needle, f.name)));
-  const shown = chapters
-    .map((c) => ({ ...c, places: c.places.filter(kept) }))
-    .filter((c) => c.places.length > 0);
+  const shown = areas
+    .map((a) => ({ ...a, places: a.places.filter(kept) }))
+    .filter((a) => a.places.length > 0);
 
   return (
     <Gate on={["url", "state"]} className="flex flex-col gap-5">
@@ -60,60 +63,54 @@ export function PlacesList({ chapters }: { chapters: PlacesChapter[] }) {
       </StickyBar>
       {shown.length === 0 && <Empty>{t("reference.noMatch")}</Empty>}
       <ol className="flex flex-col">
-        {shown.map((c, i) => {
-          const rest = left(chapters.find((x) => x.id === c.id)!);
-          const past = c.number < current;
-          const future = c.number > current;
+        {shown.map((a, i) => {
+          const rest = leftOf(areas.find((x) => x.id === a.id)!.places, checks);
+          const total = areas
+            .find((x) => x.id === a.id)!
+            .places.reduce((n, p) => n + p.groups.length, 0);
           const last = i === shown.length - 1;
           return (
-            <li key={c.id} className="flex gap-3">
+            <li key={a.id} className="flex gap-3">
               <div className="flex flex-col items-center">
                 <span
                   className={cn(
                     "grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold tabular-nums",
-                    c.number === current && "bg-primary text-primary-foreground shadow-sticker-sm",
-                    past && rest === 0 && "bg-secondary",
-                    future && "text-muted-foreground border-border/60",
+                    a.id === here && "bg-primary text-primary-foreground shadow-sticker-sm",
+                    a.id !== here && rest === 0 && "bg-secondary",
                   )}
                 >
-                  {past && rest === 0 ? (
+                  {rest === 0 ? (
                     <CheckIcon className="size-3.5" strokeWidth={3} />
                   ) : (
-                    c.number
+                    areas.findIndex((x) => x.id === a.id) + 1
                   )}
                 </span>
                 {!last && <span aria-hidden className="bg-border/60 w-0.5 flex-1" />}
               </div>
-              <details
-                open={c.number === current || !!needle || show !== "all"}
-                className={cn("group mb-4 min-w-0 flex-1", future && "opacity-70")}
-              >
-                <summary className="flex cursor-pointer list-none flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-0.5">
+              <section className="mb-5 flex min-w-0 flex-1 flex-col gap-2">
+                <h2 className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-0.5">
                   <span className="font-heading text-base font-extrabold tracking-tight">
-                    {c.number}. {c.title}
-                    {c.number === current && (
+                    {a.name}
+                    {a.id === here && (
                       <span className="bg-accent text-accent-foreground ml-2 rounded-full border-2 px-2 py-0.5 align-middle text-[11px] font-semibold">
                         {t("places.here")}
                       </span>
                     )}
                   </span>
                   <span className="text-muted-foreground text-xs tabular-nums">
-                    {future
-                      ? t("places.notYet")
-                      : rest === 0
-                        ? t("places.allDone")
-                        : t("places.left", { n: rest })}
+                    {rest === 0
+                      ? t("places.allDone")
+                      : rest < total
+                        ? t("places.left", { n: rest })
+                        : null}
                   </span>
-                  <span className="text-muted-foreground w-full text-xs group-open:hidden">
-                    {c.places.map((p) => p.name).join(" · ")}
-                  </span>
-                </summary>
-                <ul className="mt-2 flex flex-col gap-2">
-                  {c.places.map((p) => (
-                    <PlaceRow key={p.id} place={p} checks={checks} needle={needle} />
+                </h2>
+                <ul className="flex flex-col gap-2">
+                  {a.places.map((p) => (
+                    <PlaceRow key={p.href} place={p} checks={checks} needle={needle} />
                   ))}
                 </ul>
-              </details>
+              </section>
             </li>
           );
         })}
@@ -135,8 +132,8 @@ function PlaceRow({
   const Icon = ICONS[p.kind];
   const { done, total } = progressOf(p.groups, checks);
   const sub = [
-    p.kind === "future" && p.of && t("places.futureOf", { name: p.of }),
-    p.kind === "dungeon" && p.of && t("places.backIn", { name: p.of }),
+    t("reference.chapterShort", { n: p.chapter }),
+    p.kind === "future" && t("db.era.future"),
     p.kind === "georama" && t("db.georama"),
     p.floors && t("db.floorsN", { n: p.floors.length }),
     !!p.shops && t("db.shopsN", { n: p.shops }),

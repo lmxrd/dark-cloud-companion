@@ -27,7 +27,7 @@ const sectionLink = (id: string): Link | undefined => {
   return s ? { name: s.title, href: sectionHref(s) } : undefined;
 };
 
-// ─── Places in story order ────────────────────────────────────────────────────────────────────────
+// ─── Places by area ───────────────────────────────────────────────────────────────────────────────
 
 /**
  * A place as the Places list shows it. Its progress is `groups`: each group a thing done when all
@@ -38,15 +38,16 @@ export type PlaceItem = {
   id: string;
   name: string;
   href: string;
+  /** The chapter it opens in. */
+  chapter: number;
   /** What the progress counts. */
   unit: "goals" | "pickups" | "medals";
   groups: string[][];
   shops?: number;
   floors?: { name: string; href: string; boss: boolean }[];
-  /** A future town's present one, or a dungeon's town when the chapter comes back to it. */
-  of?: string;
 };
-export type PlacesChapter = { id: string; number: number; title: string; places: PlaceItem[] };
+/** An area: a town of the present, its dungeons and its future, named after the town. */
+export type PlacesArea = { id: string; name: string; chapter: number; places: PlaceItem[] };
 
 /** Each Georama task's ticks: its goals, but those that follow from another task, or the task's own. */
 export function taskTicks(task: (typeof collectables.georamaTasks)[number]): string[] {
@@ -73,20 +74,21 @@ function townItem(tw: Town): PlaceItem {
     id: tw.id,
     name: tw.name,
     href: dbHref("town", tw.id),
+    chapter: townChapter(tw),
     unit: georamaTown ? "goals" : "pickups",
     groups: georamaTown ? tasks.map(taskTicks) : pickups.map((p) => [tick.pickup(p.id)]),
     shops: shops.shops.filter((s) => s.townId === tw.id).length,
-    ...(tw.presentTownId ? { of: names.towns[tw.presentTownId] } : {}),
   };
 }
 
-function dungeonItem(d: (typeof core.dungeons)[number], returning: boolean): PlaceItem {
+function dungeonItem(d: (typeof core.dungeons)[number]): PlaceItem {
   const floors = checklistSections.filter((s) => s.dungeonId === d.id);
   return {
     kind: "dungeon",
     id: d.id,
     name: d.name,
     href: dbHref("dungeon", d.id),
+    chapter: d.chapterNumber,
     unit: "medals",
     groups: floors.flatMap((s) => medalItems(s).map((m) => [m.id])),
     floors: floors.map((s) => ({
@@ -94,34 +96,25 @@ function dungeonItem(d: (typeof core.dungeons)[number], returning: boolean): Pla
       href: sectionHref({ id: s.id, type: s.kind, chapterNumber: Number(s.chapterId) }),
       boss: s.kind === "boss",
     })),
-    ...(returning && d.townId ? { of: names.towns[d.townId] } : {}),
   };
 }
 
-/** The chapters with the places each opens: its town, the town's dungeon, then the town's future. */
-export function placesByChapter(): PlacesChapter[] {
-  const towns = core.towns.map((tw) => ({ tw, chapter: townChapter(tw) }));
-  return core.chapters
-    .map((c) => {
-      const places: PlaceItem[] = [];
-      const opened = towns.filter((x) => x.chapter === c.number && x.tw.era === "present");
-      for (const { tw } of opened) {
-        places.push(townItem(tw));
-        for (const d of core.dungeons.filter(
-          (x) => x.townId === tw.id && x.chapterNumber === c.number,
-        ))
-          places.push(dungeonItem(d, false));
-      }
-      // Dungeons of a town opened earlier, or of no town.
-      for (const d of core.dungeons.filter(
-        (x) => x.chapterNumber === c.number && !opened.some((o) => o.tw.id === x.townId),
-      ))
-        places.push(dungeonItem(d, !!d.townId));
-      for (const { tw } of towns.filter((x) => x.chapter === c.number && x.tw.era === "future"))
-        places.push(townItem(tw));
-      return { id: String(c.number), number: c.number, title: c.title, places };
+/**
+ * The areas in the order the story reaches them: each town of the present, then its dungeons by
+ * chapter, then its future. A dungeon of no town belongs to the town of its name (Moon Flower Palace).
+ */
+export function placesByArea(): PlacesArea[] {
+  return core.towns
+    .filter((tw) => tw.era === "present")
+    .map((tw) => {
+      const dungeons = core.dungeons
+        .filter((d) => d.townId === tw.id || (!d.townId && d.name === tw.name))
+        .sort((a, b) => a.chapterNumber - b.chapterNumber);
+      const futures = core.towns.filter((x) => x.presentTownId === tw.id);
+      const places = [townItem(tw), ...dungeons.map(dungeonItem), ...futures.map(townItem)];
+      return { id: tw.id, name: tw.name, chapter: places[0].chapter, places };
     })
-    .filter((c) => c.places.length > 0);
+    .sort((a, b) => a.chapter - b.chapter);
 }
 
 // ─── a town's pickups ─────────────────────────────────────────────────────────────────────────────
