@@ -10,6 +10,7 @@ import {
 } from "./edit";
 import { constName, fileName, mapSource } from "./export";
 import { commit, commitFrom, history, redo, undo } from "./history";
+import { ALL_LEVELS, inDrawingOrder, levelLook, viewFor } from "./levels";
 import * as helpers from "./shapes";
 import { SHAPE_TYPES, shapePath, type MapDrawing, type MapShape } from "./shapes";
 
@@ -129,6 +130,31 @@ describe("writing a map as a module", () => {
     expect(back).toEqual({ ...map, pins: [map.pins[0], { ...map.pins[1], at: [20.3, 30] }] });
   });
 
+  it("writes levels, a group of shapes on each and the level of each label and pin", () => {
+    const levelled: MapDrawing = {
+      width: 100,
+      height: 100,
+      levels: [
+        { id: "1f", name: "1st floor" },
+        { id: "2f", name: "2nd floor" },
+      ],
+      shapes: [
+        rect("floor", 0, 0, 10, 10),
+        ...helpers.onLevel("1f", [circle("floor", 5, 5, 5), band("walkway", 0, 0, 9, 9, 2)]),
+        ...helpers.onLevel("2f", [rect("floor", 1, 1, 8, 8)]),
+        ...helpers.onLevel("1f", [ellipse("water", 5, 5, 3, 2)]),
+      ],
+      labels: [{ text: "Up", x: 5, y: 5, level: "2f" }],
+      pins: [{ kind: "thing", id: 1, at: [5, 5], level: "1f" }],
+    };
+    const source = mapSource(levelled, { name: "test", from: "./shapes", type: "Drawing" });
+    expect(source).toContain('    { id: "1f", name: "1st floor" },');
+    expect(source).toContain('    ...onLevel("2f", [\n      rect("floor", 1, 1, 8, 8),\n    ]),');
+    expect(source).toContain('{ text: "Up", x: 5, y: 5, level: "2f" }');
+    expect(source).toContain("onLevel, rect");
+    expect(run(source)).toEqual(levelled);
+  });
+
   it("leaves the pins out of a map without them", () => {
     const source = mapSource(map, {
       name: "test",
@@ -144,5 +170,34 @@ describe("writing a map as a module", () => {
     expect(constName("palm-brinks")).toBe("palmBrinks");
     expect(constName("Moon Flower Palace")).toBe("moonFlowerPalace");
     expect(fileName("moonFlowerPalaceGeorama")).toBe("moon-flower-palace-georama.ts");
+  });
+});
+
+describe("levels", () => {
+  const map = {
+    levels: [
+      { id: "a", name: "A" },
+      { id: "b", name: "B" },
+    ],
+  };
+
+  it("shows one level, or all with the front one solid", () => {
+    expect(levelLook(undefined, "a")).toBe("solid");
+    expect(levelLook("b", "a")).toBe("hidden");
+    expect(levelLook("b", ALL_LEVELS, "a")).toBe("faded");
+    expect(levelLook("a", ALL_LEVELS, "a")).toBe("solid");
+  });
+
+  it("opens on the one level of some spots, or on all of them", () => {
+    expect(viewFor(["b", "b"], map)).toBe("b");
+    expect(viewFor(["a", "b"], map)).toBe(ALL_LEVELS);
+    expect(viewFor([], map)).toBe("a");
+    expect(viewFor(["a"], { levels: [] })).toBe(ALL_LEVELS);
+  });
+
+  it("draws the shared things, then the faded ones, then the front ones", () => {
+    const things = [{ level: "a" }, {}, { level: "b" }];
+    expect(inDrawingOrder(things, ALL_LEVELS, "a").map((x) => x.index)).toEqual([1, 2, 0]);
+    expect(inDrawingOrder(things, "b").map((x) => x.index)).toEqual([1, 2]);
   });
 });

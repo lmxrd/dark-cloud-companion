@@ -68,7 +68,7 @@ describe("a town's page", () => {
 });
 
 describe("town maps", () => {
-  it("pin every pickup of their town once, and only things of their town", () => {
+  it("pin every pickup of their town once, and only things of their town, each on a level of the map", () => {
     for (const [town, map] of Object.entries(TOWN_MAPS)) {
       const ids = (pickupsInTown.get(town) ?? []).map((p) => p.id).sort((a, b) => a - b);
       const pins = map!.pins;
@@ -84,6 +84,13 @@ describe("town maps", () => {
         expect(
           things.some((x) => x.kind === pin.kind && x.id === pin.id),
           `${town}: ${pin.kind} ${pin.id}`,
+        ).toBe(true);
+        // On a map of levels every pin is on one of them; on any other, on none.
+        expect(
+          map!.levels?.length
+            ? map!.levels.some((l) => l.id === pin.level)
+            : pin.level === undefined,
+          `${town}: ${pin.kind} ${pin.id} on ${pin.level}`,
         ).toBe(true);
         const [x, y] = pin.at;
         expect(x > 0 && x < map!.width && y > 0 && y < map!.height, town).toBe(true);

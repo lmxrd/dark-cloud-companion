@@ -22,7 +22,7 @@ import {
 } from "./data";
 import { dbHref, dbListHref, sectionHref } from "./routes";
 import type { Point } from "@/lib/maps/shapes";
-import { pickupSpot, type PinKind, type TownMap } from "./maps/shapes";
+import { pickupPin, type PinKind, type TownMap } from "./maps/shapes";
 import { TOWN_MAPS } from "./maps/town-maps";
 
 /** A link to a page of the Compendium. */
@@ -142,8 +142,9 @@ export type TownPickup = {
   missable: boolean;
   /** The Georama task of the present town that opens the spot. */
   after?: string;
-  /** Its spot on the town's map. */
+  /** Its spot on the town's map, and the level of the map it is on. */
   pin?: [number, number];
+  level?: string;
 };
 
 /** A town's map without its pins (those go with the pickups), if it has one. */
@@ -165,9 +166,12 @@ export function townPickups(townId: string): TownPickup[] {
     ...(p.notes?.length ? { where: p.notes.join(" · ") } : {}),
     missable: !!p.missable,
     ...(p.afterGeoramaTaskId ? { after: tasks.get(p.afterGeoramaTaskId) } : {}),
-    ...(map && pickupSpot(map, p.id) ? { pin: pickupSpot(map, p.id) } : {}),
+    ...pinFields(map && pickupPin(map, p.id)),
   }));
 }
+
+const pinFields = (pin: TownMap["pins"][number] | undefined) =>
+  pin ? { pin: pin.at, ...(pin.level ? { level: pin.level } : {}) } : {};
 
 // ─── the things a town's map can pin ──────────────────────────────────────────────────────────────
 
@@ -232,7 +236,7 @@ export function townPinThings(townId: string): PinThing[] {
 }
 
 /** A pin of a town's map that is not a pickup's (those go with the pickups), named and linked. */
-export type PlacePin = Link & { kind: Exclude<PinKind, "pickup">; at: Point };
+export type PlacePin = Link & { kind: Exclude<PinKind, "pickup">; at: Point; level?: string };
 
 /** The pins of a town's map but its pickups'. */
 export function townMapPins(townId: string): PlacePin[] {
@@ -242,7 +246,17 @@ export function townMapPins(townId: string): PlacePin[] {
   return map.pins.flatMap((pin) => {
     if (pin.kind === "pickup") return [];
     const thing = things.find((x) => x.kind === pin.kind && x.id === pin.id);
-    return thing ? [{ kind: pin.kind, at: pin.at, name: thing.name, href: thing.href }] : [];
+    return thing
+      ? [
+          {
+            kind: pin.kind,
+            at: pin.at,
+            name: thing.name,
+            href: thing.href,
+            ...(pin.level ? { level: pin.level } : {}),
+          },
+        ]
+      : [];
   });
 }
 

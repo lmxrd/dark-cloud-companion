@@ -28,6 +28,7 @@ export type Point = [number, number];
 export type RectShape = {
   type: "rect";
   kind: ShapeKind;
+  level?: string;
   x: number;
   y: number;
   w: number;
@@ -35,11 +36,19 @@ export type RectShape = {
   r: number;
 };
 /** A circle. */
-export type CircleShape = { type: "circle"; kind: ShapeKind; cx: number; cy: number; r: number };
+export type CircleShape = {
+  type: "circle";
+  kind: ShapeKind;
+  level?: string;
+  cx: number;
+  cy: number;
+  r: number;
+};
 /** A regular polygon of `n` sides round a centre, flat on top. */
 export type PolygonShape = {
   type: "polygon";
   kind: ShapeKind;
+  level?: string;
   cx: number;
   cy: number;
   r: number;
@@ -49,6 +58,7 @@ export type PolygonShape = {
 export type EllipseShape = {
   type: "ellipse";
   kind: ShapeKind;
+  level?: string;
   cx: number;
   cy: number;
   rx: number;
@@ -58,6 +68,7 @@ export type EllipseShape = {
 export type RingShape = {
   type: "ring";
   kind: ShapeKind;
+  level?: string;
   cx: number;
   cy: number;
   rx: number;
@@ -69,6 +80,7 @@ export type RingShape = {
 export type ArchShape = {
   type: "arch";
   kind: ShapeKind;
+  level?: string;
   cx: number;
   cy: number;
   rx: number;
@@ -80,6 +92,7 @@ export type ArchShape = {
 export type BandShape = {
   type: "band";
   kind: ShapeKind;
+  level?: string;
   x1: number;
   y1: number;
   x2: number;
@@ -87,7 +100,7 @@ export type BandShape = {
   w: number;
 };
 /** A polygon of any points. */
-export type PolyShape = { type: "poly"; kind: ShapeKind; points: Point[] };
+export type PolyShape = { type: "poly"; kind: ShapeKind; level?: string; points: Point[] };
 
 export type MapShape =
   | RectShape
@@ -111,15 +124,33 @@ export const SHAPE_TYPES = [
 ] as const satisfies readonly ShapeType[];
 
 export type LabelAnchor = "start" | "middle" | "end";
-export type MapLabel = { text: string; x: number; y: number; anchor?: LabelAnchor };
+export type MapLabel = {
+  text: string;
+  x: number;
+  y: number;
+  anchor?: LabelAnchor;
+  level?: string;
+};
 
 /** A pin: the spot of a thing, by its kind and its id. */
-export type MapPin<K extends string = string> = { kind: K; id: string | number; at: Point };
+export type MapPin<K extends string = string> = {
+  kind: K;
+  id: string | number;
+  at: Point;
+  level?: string;
+};
 
-/** A map: its view box's size, its shapes in drawing order, its labels and its pins. */
+/**
+ * A level of a map: a floor of a building, drawn in its real place over the others. A map with levels
+ * names one on each of its shapes, labels and pins; a shape without one is on every level.
+ */
+export type MapLevel = { id: string; name: string };
+
+/** A map: its view box's size, its levels, its shapes in drawing order, its labels and its pins. */
 export type MapDrawing<K extends string = string> = {
   width: number;
   height: number;
+  levels?: MapLevel[];
   shapes: MapShape[];
   labels: MapLabel[];
   pins: MapPin<K>[];
@@ -204,6 +235,11 @@ export function band(
 /** A polygon through the points given, for an outline no other shape draws (a shore, a square). */
 export function poly(kind: ShapeKind, points: Point[]): PolyShape {
   return { type: "poly", kind, points };
+}
+
+/** Shapes on a level (a map file lists each level's shapes in a group of their own). */
+export function onLevel<S extends MapShape>(level: string, shapes: S[]): S[] {
+  return shapes.map((s) => ({ ...s, level }));
 }
 
 // ─── outlines ─────────────────────────────────────────────────────────────────────────────────────

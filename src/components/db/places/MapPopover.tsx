@@ -4,6 +4,7 @@
 import { useId, useRef } from "react";
 import { MapPinIcon } from "lucide-react";
 import type { TownMap } from "@/lib/db/maps/shapes";
+import { viewFor } from "@/lib/maps/levels";
 import { TownMapView } from "./TownMapView";
 
 export function MapPopover({
@@ -12,7 +13,8 @@ export function MapPopover({
   label,
 }: {
   map: Omit<TownMap, "pins">;
-  spots: [number, number][];
+  /** The spots, each with the floor it is on (on a map of floors). */
+  spots: { at: [number, number]; level?: string }[];
   /** The button's name and the map's ("Where in Starlight Temple"). */
   label: string;
 }) {
@@ -64,7 +66,12 @@ export function MapPopover({
           map={map}
           className="max-h-[60vh]"
           label={label}
-          pins={spots.map(([x, y]) => ({ x, y }))}
+          pins={spots.map(({ at: [x, y], level }) => ({ x, y, level }))}
+          initialFloor={viewFor(
+            spots.map((s) => s.level),
+            map,
+          )}
+          selector={false}
         />
       </div>
     </>

@@ -1,5 +1,5 @@
 // The towns with a map, by town id.
-import { pickupSpot, type TownMap } from "./shapes";
+import { pickupPin, type TownMap } from "./shapes";
 import { gundoradaWorkshop } from "./gundorada-workshop";
 import { jurakMall } from "./jurak-mall";
 import { lunaLab } from "./luna-lab";
@@ -23,8 +23,8 @@ export const GEORAMA_LAYOUTS: Partial<Record<string, Omit<TownMap, "pins">>> = {
 /** A pickup's town map without its pins and the pickup's spot on it, if its town has a map. */
 export function pickupOnMap(townId: string | undefined, pickupId: number) {
   const map = townId ? TOWN_MAPS[townId] : undefined;
-  const spot = map && pickupSpot(map, pickupId);
-  if (!map || !spot) return undefined;
+  const pin = map && pickupPin(map, pickupId);
+  if (!map || !pin) return undefined;
   const { pins: _, ...rest } = map;
-  return { map: rest, spot };
+  return { map: rest, spot: { at: pin.at, level: pin.level } };
 }

@@ -44,7 +44,7 @@ const tracked = [...(georama ? ["georama" as const] : []), ...(pickups.length ? 
     {pickups.length > 0 && <TownPickups client:load pickups={pickups} map={map} places={places} town={town.name} />}
     {
       !pickups.length && map && (
-        <TownMapView map={map} pins={[]} places={places} label={t("town.mapOf", { town: town.name })} className="max-h-[75vh]" />
+        <TownMapView client:load map={map} pins={[]} places={places} label={t("town.mapOf", { town: town.name })} className="max-h-[75vh]" />
       )
     }
   </TownPage>

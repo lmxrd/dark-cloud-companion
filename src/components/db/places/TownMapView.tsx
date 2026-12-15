@@ -1,11 +1,23 @@
 // A town's map, drawn in the page's colours, with a numbered pin for each pickup (ticked ones fade,
 // the one picked in the list stands out), or a mark on the spots of one thing, and the town's other
 // things (people, photos, fishing spots, shops) as icons that name them and link to their pages.
+// A map of several floors shows one at a time, chosen above it, or all of them in their real places,
+// the front one solid and the others faded.
+import { useState } from "react";
 import { cn } from "cn";
+import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import type { TownMap } from "@/lib/db/maps/shapes";
 import type { PlacePin } from "@/lib/db/places";
-import { MapLabels, MapShapes, mapUnit } from "@/components/maps/MapLayers";
+import {
+  ALL_LEVELS,
+  hasLevels,
+  inDrawingOrder,
+  levelLook,
+  type LevelView,
+} from "@/lib/maps/levels";
+import { MapLabelText, MapShapes, mapUnit } from "@/components/maps/MapLayers";
+import { Segments } from "../kit";
 import { PickupMark, ThingMark } from "./pin-marks";
 
 /** A pin: numbered (with a warning when it can be missed), or with no number a mark on the spot. */
@@ -13,11 +25,37 @@ export type MapPin = {
   n?: number;
   x: number;
   y: number;
+  /** The floor it is on, on a map of floors. */
+  level?: string;
   done?: boolean;
   missable?: boolean;
   /** Its name, shown when it is pointed at. */
   name?: string;
 };
+
+/** Which floor is shown and which is in front when all are: kept by the map or by its page. */
+export type FloorState = {
+  view: LevelView;
+  front?: string;
+  show: (view: LevelView) => void;
+};
+
+/** The floor shown on a map: one, or all of them with the last one chosen in front. */
+export function useFloors(map: Pick<TownMap, "levels">, initial?: LevelView): FloorState {
+  const first = map.levels?.[0]?.id;
+  const [view, setView] = useState<LevelView>(initial ?? first ?? ALL_LEVELS);
+  const [front, setFront] = useState(initial && initial !== ALL_LEVELS ? initial : first);
+  return {
+    view,
+    front,
+    show: (v) => {
+      setView(v);
+      if (v !== ALL_LEVELS) setFront(v);
+    },
+  };
+}
+
+const FADED = "opacity-30";
 
 export function TownMapView({
   map,
@@ -27,6 +65,9 @@ export function TownMapView({
   onPin,
   label,
   className,
+  floors: given,
+  initialFloor,
+  selector = true,
 }: {
   map: Omit<TownMap, "pins">;
   pins: MapPin[];
@@ -35,23 +76,61 @@ export function TownMapView({
   onPin?: (n: number) => void;
   label: string;
   className?: string;
+  /** The floor shown, when the page keeps it; else the map keeps its own. */
+  floors?: FloorState;
+  initialFloor?: LevelView;
+  /** Whether the floors can be chosen above the map (not where it is never hydrated). */
+  selector?: boolean;
 }) {
+  const t = useTranslations();
+  const own = useFloors(map, initialFloor);
+  const { view, front, show } = given ?? own;
   const u = mapUnit(map.width);
-  return (
+  const levelled = hasLevels(map);
+  const look = (level?: string) => (levelled ? levelLook(level, view, front) : "solid");
+  const shapes = levelled ? inDrawingOrder(map.shapes, view, front) : [];
+  const labels = levelled
+    ? inDrawingOrder(map.labels, view, front)
+    : map.labels.map((thing, index) => ({ thing, index, look: "solid" as const }));
+  // Pins on a faded floor first, so that those in front are drawn over them.
+  const order = (l?: string) => (look(l) === "faded" ? 0 : 1);
+  const shownPins = pins
+    .filter((p) => look(p.level) !== "hidden")
+    .sort((a, b) => order(a.level) - order(b.level));
+  const shownPlaces = places
+    .filter((p) => look(p.level) !== "hidden")
+    .sort((a, b) => order(a.level) - order(b.level));
+
+  const svg = (
     <svg
       viewBox={`0 0 ${map.width} ${map.height}`}
       role="img"
       aria-label={label}
       className={cn("bg-card w-full rounded-lg border-2", className)}
     >
-      <MapShapes shapes={map.shapes} />
-      <MapLabels labels={map.labels} unit={u} />
-      {places.map((p, i) => (
+      {levelled ? (
+        shapes.map(({ thing, index, look: l }) => (
+          <g key={index} className={cn(l === "faded" && FADED)}>
+            <MapShapes shapes={[thing]} />
+          </g>
+        ))
+      ) : (
+        <MapShapes shapes={map.shapes} />
+      )}
+      {labels.map(({ thing, index, look: l }) => (
+        <g key={index} className={cn(l === "faded" && FADED)}>
+          <MapLabelText label={thing} unit={u} />
+        </g>
+      ))}
+      {shownPlaces.map((p, i) => (
         <a
           key={`${p.kind}-${i}`}
           href={withBase(p.href)}
           aria-label={p.name}
-          className="focus-visible:outline-none [&:focus-visible>g]:opacity-80"
+          className={cn(
+            "focus-visible:outline-none [&:focus-visible>g]:opacity-80",
+            look(p.level) === "faded" && "opacity-50",
+          )}
         >
           <title>{p.name}</title>
           <g transform={`translate(${p.at[0]} ${p.at[1]}) scale(${u})`}>
@@ -59,9 +138,13 @@ export function TownMapView({
           </g>
         </a>
       ))}
-      {pins.map((p, i) =>
+      {shownPins.map((p, i) =>
         p.n === undefined ? (
-          <g key={i} transform={`translate(${p.x} ${p.y}) scale(${u})`}>
+          <g
+            key={i}
+            transform={`translate(${p.x} ${p.y}) scale(${u})`}
+            className={cn(look(p.level) === "faded" && "opacity-60")}
+          >
             <circle r={24} className="fill-primary/25" />
             <circle r={11} strokeWidth={3} className="fill-primary stroke-background" />
           </g>
@@ -69,8 +152,14 @@ export function TownMapView({
           <g
             key={p.n}
             transform={`translate(${p.x} ${p.y}) scale(${u})`}
-            onClick={() => onPin?.(p.n!)}
-            className={cn("cursor-pointer", p.done && p.n !== active && "opacity-40")}
+            onClick={() => {
+              if (p.level && look(p.level) === "faded") show(p.level);
+              onPin?.(p.n!);
+            }}
+            className={cn(
+              "cursor-pointer",
+              ((p.done && p.n !== active) || look(p.level) === "faded") && "opacity-40",
+            )}
           >
             {p.name && <title>{p.name}</title>}
             <PickupMark n={p.n} active={p.n === active} done={p.done} missable={p.missable} />
@@ -78,5 +167,25 @@ export function TownMapView({
         ),
       )}
     </svg>
+  );
+  if (!levelled) return svg;
+  const levelName = map.levels!.find((l) => l.id === view)?.name ?? t("town.allFloors");
+  return (
+    <div className="flex flex-col gap-1.5">
+      {selector ? (
+        <Segments
+          label={t("town.floor")}
+          value={view}
+          onChange={show}
+          options={[
+            ...map.levels!.map((l) => ({ value: l.id, label: l.name })),
+            { value: ALL_LEVELS, label: t("town.allFloors") },
+          ]}
+        />
+      ) : (
+        <p className="text-muted-foreground px-1 text-xs font-semibold">{levelName}</p>
+      )}
+      {svg}
+    </div>
   );
 }

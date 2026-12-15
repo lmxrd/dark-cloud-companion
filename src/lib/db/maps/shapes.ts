@@ -10,11 +10,13 @@ export {
   band,
   circle,
   ellipse,
+  onLevel,
   poly,
   polygon,
   rect,
   ring,
   type MapLabel,
+  type MapLevel,
   type MapShape,
   type ShapeKind,
 } from "@/lib/maps/shapes";
@@ -30,6 +32,9 @@ export type TownPin = MapPin<PinKind>;
 
 export type TownMap = MapDrawing<PinKind>;
 
+/** The pin of the pickup with this id on a map, if it has one. */
+export const pickupPin = (map: Pick<TownMap, "pins">, id: number) =>
+  map.pins.find((p) => p.kind === "pickup" && p.id === id);
+
 /** The spot of the pickup with this id on a map, if it has one. */
-export const pickupSpot = (map: Pick<TownMap, "pins">, id: number) =>
-  map.pins.find((p) => p.kind === "pickup" && p.id === id)?.at;
+export const pickupSpot = (map: Pick<TownMap, "pins">, id: number) => pickupPin(map, id)?.at;

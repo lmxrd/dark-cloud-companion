@@ -70,19 +70,44 @@ function shapeLines(s: MapShape, indent: string): string[] {
   ];
 }
 
+const levelField = (level: string | undefined) => (level ? `, level: ${str(level)}` : "");
+
 function labelSource(l: MapLabel): string {
   const anchor = l.anchor && l.anchor !== "middle" ? `, anchor: ${str(l.anchor)}` : "";
-  return `{ text: ${str(l.text)}, x: ${num(l.x)}, y: ${num(l.y)}${anchor} }`;
+  return `{ text: ${str(l.text)}, x: ${num(l.x)}, y: ${num(l.y)}${anchor}${levelField(l.level)} }`;
 }
 
 function pinSource(p: MapPin): string {
   const id = typeof p.id === "number" ? String(p.id) : str(p.id);
-  return `{ kind: ${str(p.kind)}, id: ${id}, at: [${nums(...p.at)}] }`;
+  return `{ kind: ${str(p.kind)}, id: ${id}, at: [${nums(...p.at)}]${levelField(p.level)} }`;
+}
+
+/** The shapes, each run of shapes on one level in an `onLevel` group. */
+function shapesLines(shapes: MapShape[]): string[] {
+  const lines: string[] = [];
+  for (let i = 0; i < shapes.length;) {
+    const level = shapes[i].level;
+    let j = i;
+    while (j < shapes.length && shapes[j].level === level) j++;
+    const run = shapes.slice(i, j);
+    if (level) {
+      lines.push(`    ...onLevel(${str(level)}, [`);
+      lines.push(...run.flatMap((s) => shapeLines(s, "      ")));
+      lines.push("    ]),");
+    } else lines.push(...run.flatMap((s) => shapeLines(s, "    ")));
+    i = j;
+  }
+  return lines;
 }
 
 /** The map as a module. */
 export function mapSource(map: MapDrawing, o: ExportOptions): string {
-  const helpers = [...new Set(map.shapes.map((s) => s.type))].sort();
+  const helpers = [
+    ...new Set<string>([
+      ...map.shapes.map((s) => s.type),
+      ...(map.shapes.some((s) => s.level) ? ["onLevel"] : []),
+    ]),
+  ].sort();
   const type = o.withoutPins ? `Omit<${o.type}, "pins">` : o.type;
   const lines = [
     ...(o.header ?? []).map((l) => `// ${l}`.trimEnd()),
@@ -91,8 +116,15 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
     `export const ${o.name}: ${type} = {`,
     `  width: ${num(map.width)},`,
     `  height: ${num(map.height)},`,
+    ...(map.levels?.length
+      ? [
+          "  levels: [",
+          ...map.levels.map((l) => `    { id: ${str(l.id)}, name: ${str(l.name)} },`),
+          "  ],",
+        ]
+      : []),
     "  shapes: [",
-    ...map.shapes.flatMap((s) => shapeLines(s, "    ")),
+    ...shapesLines(map.shapes),
     "  ],",
     "  labels: [",
     ...map.labels.map((l) => `    ${labelSource(l)},`),
