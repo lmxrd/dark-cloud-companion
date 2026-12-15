@@ -8,15 +8,23 @@ import type { Guide, GuideNote, Place } from "./schemas";
 const refEntry = (ref: string): Entry =>
   knownSectionIds.has(ref) ? { kind: "section", ref } : { kind: "item", ref };
 
-function placeOf(at: Place | undefined): Pick<Step, "chapterId" | "sectionId" | "onSection"> {
+function placeOf(
+  at: Place | undefined,
+): Pick<Step, "chapterId" | "sectionId" | "onSection" | "beforeSection"> {
   if (!at) return {};
   if ("chapterId" in at) return { chapterId: at.chapterId };
-  const sectionId = "sectionId" in at ? at.sectionId : at.afterSectionId;
+  const sectionId =
+    "sectionId" in at
+      ? at.sectionId
+      : "beforeSectionId" in at
+        ? at.beforeSectionId
+        : at.afterSectionId;
   const chapterId = sectionById.get(sectionId)?.chapterId;
   return {
     ...(chapterId ? { chapterId } : {}),
     sectionId,
     ...("sectionId" in at ? { onSection: true as const } : {}),
+    ...("beforeSectionId" in at ? { beforeSection: true as const } : {}),
   };
 }
 
@@ -45,7 +53,11 @@ export function guideView(g: Guide, kind: View["kind"] = "custom"): View {
 
 function placeFor(s: Step): Place | undefined {
   if (s.sectionId)
-    return s.onSection ? { sectionId: s.sectionId } : { afterSectionId: s.sectionId };
+    return s.onSection
+      ? { sectionId: s.sectionId }
+      : s.beforeSection
+        ? { beforeSectionId: s.sectionId }
+        : { afterSectionId: s.sectionId };
   return s.chapterId ? { chapterId: s.chapterId } : undefined;
 }
 

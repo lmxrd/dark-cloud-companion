@@ -999,14 +999,23 @@ export function GuideEditor({ initial, persisted, onSave, kind: fixedKind }: Pro
                     <Label className="flex flex-col items-start gap-1 text-xs">
                       {t("editor.place")}
                       <NativeSelect
-                        value={s.onSection ? "on" : "after"}
+                        value={s.onSection ? "on" : s.beforeSection ? "before" : "after"}
                         onChange={(e) => {
-                          const { onSection: _o, ...rest } = s;
-                          setStep(i, e.target.value === "on" ? { ...rest, onSection: true } : rest);
+                          const { onSection: _o, beforeSection: _b, ...rest } = s;
+                          const v = e.target.value;
+                          setStep(
+                            i,
+                            v === "on"
+                              ? { ...rest, onSection: true }
+                              : v === "before"
+                                ? { ...rest, beforeSection: true }
+                                : rest,
+                          );
                         }}
                       >
-                        <option value="after">{t("editor.place.after")}</option>
+                        <option value="before">{t("editor.place.before")}</option>
                         <option value="on">{t("editor.place.on")}</option>
+                        <option value="after">{t("editor.place.after")}</option>
                       </NativeSelect>
                     </Label>
                   )}

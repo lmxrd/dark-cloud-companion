@@ -611,6 +611,7 @@ export const en = {
   "editor.place": "Where",
   "editor.place.after": "After the section",
   "editor.place.on": "On the section",
+  "editor.place.before": "Before the section",
   "editor.tickable": "Can be ticked off",
   "editor.refs": "Things in the game it is about",
   "editor.titlePlaceholder": "Name your guide",

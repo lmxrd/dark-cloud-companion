@@ -33,13 +33,15 @@ export type Note = z.infer<typeof Note>;
 
 /**
  * Where a guide's note sits on the story, by database ids: under a chapter's heading, on a
- * section's card (a story moment, a dungeon floor or a boss fight), or between a section and the
- * next. Without one it is not tied to a place.
+ * section's card (a story moment, a dungeon floor or a boss fight), between a section and the
+ * next, or just before a section (an introduction to the floors that follow). Without one it is
+ * not tied to a place.
  */
 export const Place = z.union([
   z.strictObject({ chapterId: z.string().check(z.minLength(1)) }),
   z.strictObject({ sectionId: z.string().check(z.minLength(1)) }),
   z.strictObject({ afterSectionId: z.string().check(z.minLength(1)) }),
+  z.strictObject({ beforeSectionId: z.string().check(z.minLength(1)) }),
 ]);
 export type Place = z.infer<typeof Place>;
 

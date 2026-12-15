@@ -6,6 +6,8 @@ import { entryTickIds } from "../refs";
 import { stepTickIds } from "./progress";
 import type { StepFilters } from "./shown";
 import { anytimeTimeline, chapterTimeline } from "./timeline";
+import { guideView, viewToGuide } from "@/lib/content/guide-view";
+import type { Place } from "@/lib/content/schemas";
 
 const filters: StepFilters = { hideDone: false, hidePostgame: false, showFacts: false, needle: "" };
 const plan = weaponGuides.find(
@@ -98,5 +100,40 @@ describe("steps without a chapter", () => {
     expect(lines.map((l) => [l.guide.id, l.step.title, l.kind])).toEqual([
       ["own", "Fish everywhere", "step"],
     ]);
+  });
+});
+
+describe("a guide's notes before, on and after a floor", () => {
+  const floor = sectionsOf("2").find((s) => s.kind === "dungeon")!;
+  const note = (id: string, at: Place) => ({ id, title: id, text: "", at });
+  const own = guideView({
+    id: "g",
+    title: "Notes",
+    notes: [
+      note("after", { afterSectionId: floor.id }),
+      note("on", { sectionId: floor.id }),
+      note("before", { beforeSectionId: floor.id }),
+    ],
+  });
+  const lines = chapterTimeline([mainWalkthrough, own], "2", {}, filters);
+  const at = (pred: (l: (typeof lines)[number]) => boolean) => lines.findIndex(pred);
+
+  it("keeps the place through the view and back", () => {
+    expect(viewToGuide(own).guide.notes.map((n) => n.at)).toEqual([
+      { afterSectionId: floor.id },
+      { sectionId: floor.id },
+      { beforeSectionId: floor.id },
+    ]);
+  });
+
+  it("puts a note before the floor's card, one on it after the card, one after it last", () => {
+    const card = at((l) => l.guide === mainWalkthrough && l.section?.id === floor.id);
+    const of = (id: string) => at((l) => l.guide === own && l.step.id === id);
+    expect(of("before")).toBeLessThan(card);
+    expect(of("before")).toBeGreaterThan(card - 2);
+    expect(of("on")).toBeGreaterThan(card);
+    expect(of("after")).toBeGreaterThan(of("on"));
+    expect(lines[of("before")].kind).toBe("step");
+    expect(lines[of("on")].kind).toBe("floor");
   });
 });

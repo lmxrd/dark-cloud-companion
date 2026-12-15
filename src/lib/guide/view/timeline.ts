@@ -93,16 +93,24 @@ export function chapterTimeline(
       const kind = kindOf(guide, step, section);
       const progress = stepProgress(guide, step, checks);
       const at = section ? order.get(section.id) : undefined;
-      // Carried steps first, in their chapters' order; then by the moment the step is at: a
-      // floor's card, a note placed on it, then what comes once it is cleared, then other guides'
-      // steps placed after it.
+      // Carried steps first, in their chapters' order; then by the moment the step is at: a note
+      // placed before it, a floor's card, a note placed on it, then what comes once it is
+      // cleared, then other guides' steps placed after it.
       const rank =
         from !== undefined
           ? [0, from, 0]
           : [
               1,
               at ?? -1,
-              kind === "floor" || kind === "boss" ? 0 : step.onSection ? 0.5 : main ? 1 : 2,
+              step.beforeSection
+                ? -1
+                : kind === "floor" || kind === "boss"
+                  ? 0
+                  : step.onSection
+                    ? 0.5
+                    : main
+                      ? 1
+                      : 2,
             ];
       lines.push({
         line: {

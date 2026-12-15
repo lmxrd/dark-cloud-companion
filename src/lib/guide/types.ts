@@ -65,6 +65,8 @@ export const Step = z.object({
   sinceSectionId: z.optional(z.string()),
   /** A guide's note on the section's own card rather than after it. */
   onSection: z.optional(z.literal(true)),
+  /** A guide's note just before the section rather than after it. */
+  beforeSection: z.optional(z.literal(true)),
   /**
    * Whether the step has a tick of its own (a guide's note: whether it is tickable). Absent: a
    * build step, or one with nothing else to tick (`hasOwnTick`).
