@@ -765,10 +765,9 @@ export function SelectionTools(p: {
   ) => (
     <NativeSelect
       aria-label={label}
-      title={label}
       value={value}
       onChange={(ev) => on(ev.currentTarget.value)}
-      className="h-7 w-auto"
+      className="w-full"
     >
       {options.map(([v, name]) => (
         <option key={v} value={v}>
@@ -777,101 +776,118 @@ export function SelectionTools(p: {
       ))}
     </NativeSelect>
   );
-  let what: ReactNode = null;
+  /** The settings of what is picked, each with its name above it. */
+  const fields: [string, ReactNode][] = [];
+  let title = "";
   if (sel.list === "shapes") {
     const spec = map.shapes[sel.i]!;
-    what = (
-      <>
-        <KindButtons
-          label={t("mapEditor.kind")}
-          value={spec.kind}
-          onChange={(k) => set({ ...spec, kind: k })}
-        />
-        {/* Its name, written on it: one undo for what is typed at a time. */}
-        <Input
-          aria-label={t("mapEditor.shapeName")}
-          title={t("mapEditor.shapeName")}
-          placeholder={t("mapEditor.shapeName")}
-          value={spec.name ?? ""}
-          onChange={(ev) => {
-            const name = ev.currentTarget.value;
-            const { name: _, ...rest } = spec;
-            change(
-              setEntry(map, sel.list, sel.i, name ? { ...rest, name } : rest),
-              `name:${sel.i}`,
-            );
-          }}
-          className="h-7 w-36"
-        />
-      </>
-    );
+    title = t(`mapEditor.tool.${spec.type}` as "mapEditor.tool.rect");
+    fields.push([
+      t("mapEditor.kind"),
+      <KindButtons
+        key="kind"
+        label={t("mapEditor.kind")}
+        value={spec.kind}
+        onChange={(k) => set({ ...spec, kind: k })}
+      />,
+    ]);
+    fields.push([
+      t("mapEditor.shapeName"),
+      // One undo for what is typed at a time.
+      <Input
+        key="name"
+        aria-label={t("mapEditor.shapeName")}
+        placeholder={t("mapEditor.shapeNameHint")}
+        value={spec.name ?? ""}
+        onChange={(ev) => {
+          const name = ev.currentTarget.value;
+          const { name: _, ...rest } = spec;
+          change(setEntry(map, sel.list, sel.i, name ? { ...rest, name } : rest), `name:${sel.i}`);
+        }}
+      />,
+    ]);
     // A thing's shape may stand for one of the place's things.
     if (spec.kind === "thing") {
       const key = (l?: { kind: string; id: string | number }) => (l ? `${l.kind}:${l.id}` : "");
-      what = (
-        <>
-          {what}
-          <NativeSelect
-            aria-label={t("mapEditor.shapeLink")}
-            title={t("mapEditor.shapeLink")}
-            value={key(spec.link)}
-            onChange={(ev) => {
-              const v = ev.currentTarget.value;
-              const o = p.links.flatMap((g) => g.options).find((x) => key(x) === v);
-              const { link: _, ...rest } = spec;
-              set(o ? { ...rest, link: { kind: o.kind, id: o.id } } : rest);
-            }}
-            className="h-7 w-auto max-w-48"
-          >
-            <option value="">{t("mapEditor.shapeNoLink")}</option>
-            {p.links
-              .filter((g) => g.options.length)
-              .map((g) => (
-                <optgroup key={g.label} label={g.label}>
-                  {g.options.map((o) => (
-                    <option key={key(o)} value={key(o)}>
-                      {o.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-          </NativeSelect>
-        </>
-      );
+      fields.push([
+        t("mapEditor.shapeLink"),
+        <NativeSelect
+          key="link"
+          aria-label={t("mapEditor.shapeLink")}
+          value={key(spec.link)}
+          onChange={(ev) => {
+            const v = ev.currentTarget.value;
+            const o = p.links.flatMap((g) => g.options).find((x) => key(x) === v);
+            const { link: _, ...rest } = spec;
+            set(o ? { ...rest, link: { kind: o.kind, id: o.id } } : rest);
+          }}
+          className="w-full"
+        >
+          <option value="">{t("mapEditor.shapeNoLink")}</option>
+          {p.links
+            .filter((g) => g.options.length)
+            .map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.options.map((o) => (
+                  <option key={key(o)} value={key(o)}>
+                    {o.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+        </NativeSelect>,
+      ]);
     }
     // A polygon's sides have no handle on the canvas.
     if (spec.type === "polygon")
-      what = (
-        <>
-          {what}
-          <label className="flex items-center gap-1 text-xs">
-            <span className="text-muted-foreground">{t("mapEditor.sides")}</span>
-            <NumInput
-              min={3}
-              value={spec.n}
-              onChange={(n) => set(setField(spec, "n", n))}
-              className="h-7 w-14"
-            />
-          </label>
-        </>
-      );
+      fields.push([
+        t("mapEditor.sides"),
+        <NumInput
+          key="sides"
+          min={3}
+          value={spec.n}
+          onChange={(n) => set(setField(spec, "n", n))}
+          className="w-24"
+        />,
+      ]);
   } else if (sel.list === "stamps") {
     const st = map.stamps![sel.i]!;
-    what = select(
+    title = t("mapEditor.stamp");
+    fields.push([
       t("mapEditor.stamp"),
-      st.stamp,
-      STAMP_NAMES.map((n) => [n, t(`mapEditor.stamp.${n}`)]),
-      (v) => set({ ...st, stamp: v as StampName }),
-    );
+      select(
+        t("mapEditor.stamp"),
+        st.stamp,
+        STAMP_NAMES.map((n) => [n, t(`mapEditor.stamp.${n}`)]),
+        (v) => set({ ...st, stamp: v as StampName }),
+      ),
+    ]);
   } else if (sel.list === "labels") {
     const l = map.labels[sel.i]!;
-    what = select(
+    title = t("mapEditor.tool.label");
+    fields.push([
       t("mapEditor.anchor"),
-      l.anchor ?? "middle",
-      (["start", "middle", "end"] as const).map((a) => [a, t(`mapEditor.anchor.${a}`)]),
-      (v) => set({ ...l, anchor: v as LabelAnchor }),
-    );
-  }
+      select(
+        t("mapEditor.anchor"),
+        l.anchor ?? "middle",
+        (["start", "middle", "end"] as const).map((a) => [a, t(`mapEditor.anchor.${a}`)]),
+        (v) => set({ ...l, anchor: v as LabelAnchor }),
+      ),
+    ]);
+  } else title = t("mapEditor.tool.pin");
+  if (levels.length > 0)
+    fields.push([
+      t("mapEditor.level"),
+      select(
+        t("mapEditor.level"),
+        e.level ?? "",
+        [
+          ["", t("mapEditor.everyLevel")],
+          ...[...levels].reverse().map((l) => [l.id, l.name] as [string, string]),
+        ],
+        (v) => set(withLevel(e, v || undefined)),
+      ),
+    ]);
   const actions: [string, LucideIcon, () => void][] = [
     [t("mapEditor.toFront"), BringToFrontIcon, () => reorder(xs.length - 1)],
     [t("mapEditor.toBack"), SendToBackIcon, () => reorder(0)],
@@ -893,33 +909,34 @@ export function SelectionTools(p: {
     ],
   ];
   return (
-    <div role="group" aria-label={t("mapEditor.picked")} className="flex items-center gap-1.5">
-      {what}
-      {levels.length > 0 &&
-        select(
-          t("mapEditor.level"),
-          e.level ?? "",
-          [
-            ["", t("mapEditor.everyLevel")],
-            ...[...levels].reverse().map((l) => [l.id, l.name] as [string, string]),
-          ],
-          (v) => set(withLevel(e, v || undefined)),
-        )}
-      <div className="flex gap-0.5">
+    <section aria-label={t("mapEditor.picked")} className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-heading text-sm font-extrabold tracking-tight">{title}</h3>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={t("mapEditor.unpick")}
+          title={t("mapEditor.unpick")}
+          onClick={() => p.setSel(null)}
+        >
+          <XIcon />
+        </Button>
+      </div>
+      {fields.map(([label, control]) => (
+        <div key={label} className="flex flex-col gap-1">
+          <span className="text-muted-foreground text-xs font-semibold">{label}</span>
+          {control}
+        </div>
+      ))}
+      <div className="grid grid-cols-2 gap-1.5">
         {actions.map(([label, Icon, act]) => (
-          <Button
-            key={label}
-            size="icon-sm"
-            variant="ghost"
-            aria-label={label}
-            title={label}
-            onClick={act}
-          >
+          <Button key={label} size="sm" variant="outline" onClick={act} className="justify-start">
             <Icon />
+            {label}
           </Button>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 

@@ -9,6 +9,7 @@ import {
   ChevronRightIcon,
   CodeIcon,
   MapPinIcon,
+  SquareDashedMousePointerIcon,
   MaximizeIcon,
   Redo2Icon,
   SettingsIcon,
@@ -125,6 +126,7 @@ const KEYS: Record<string, Tool> = {
 /** The panel's tabs, with their icons on the folded rail. */
 const TABS = [
   ["things", MapPinIcon],
+  ["object", SquareDashedMousePointerIcon],
   ["settings", SettingsIcon],
 ] as const;
 const PANEL_FOLDED_KEY = "gw:map-editor:panel-folded";
@@ -142,8 +144,19 @@ export function MapEditor(props: MapEditorProps) {
   const [moduleName, setModuleName] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("things");
+  // The panel shows what is picked while something is, and the tab it was on once nothing is.
+  const tabBefore = useRef<(typeof TABS)[number][0]>("things");
   const [exporting, setExporting] = useState(false);
   const [sel, setSel] = useState<Sel>(null);
+  const picked = sel !== null;
+  useEffect(() => {
+    if (picked) {
+      setTab((x) => {
+        if (x !== "object") tabBefore.current = x;
+        return "object";
+      });
+    } else setTab((x) => (x === "object" ? tabBefore.current : x));
+  }, [picked]);
   const [editing, setEditing] = useState<number | null>(null);
   // Typing stops when the label goes (an undo, another map loaded).
   if (editing !== null && !h.present.labels[editing]) setEditing(null);
@@ -442,17 +455,7 @@ export function MapEditor(props: MapEditorProps) {
             <ToolButtons tool={tool} onTool={pickTool} />
             {/* The tools, then the kind of new shapes or what is picked. */}
             <div aria-hidden className="bg-border/60 h-6 w-0.5 self-center" />
-            {sel ? (
-              <SelectionTools
-                map={map}
-                sel={sel}
-                setSel={setSel}
-                change={change}
-                links={linkChoices}
-              />
-            ) : (
-              <KindButtons label={t("mapEditor.newKind")} value={kind} onChange={setKind} />
-            )}
+            <KindButtons label={t("mapEditor.newKind")} value={kind} onChange={setKind} />
             <div className="ml-auto flex gap-0.5">
               <Button
                 size="icon-sm"
@@ -566,6 +569,18 @@ export function MapEditor(props: MapEditorProps) {
                     withPins={!withoutPins}
                   />
                 )}
+                {tab === "object" &&
+                  (sel ? (
+                    <SelectionTools
+                      map={map}
+                      sel={sel}
+                      setSel={setSel}
+                      change={change}
+                      links={linkChoices}
+                    />
+                  ) : (
+                    <p className="text-muted-foreground text-xs">{t("mapEditor.nothingPicked")}</p>
+                  ))}
                 {tab === "settings" && (
                   <SettingsPanel
                     map={map}
