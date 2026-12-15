@@ -6,7 +6,7 @@
     {
       "id": "legend-e22c5f",
       "title": "LEGEND — Gilda max",
-      "description": "Gilda max · maxed stats · from Battle Wrench · done after Mr. Big Shot Shadow (chapter 8) · 8,688 ABS · 1,910,790 gilda",
+      "description": "Gilda max · maxed stats · from Battle Wrench · done after Mr. Big Shot Shadow (chapter 8) · 10,816 ABS · 1,850,460 gilda",
       "target": "legend",
       "variant": "gilda-max",
       "start": {
@@ -63,9 +63,47 @@
                   "count": 1
                 },
                 {
-                  "kind": "item",
-                  "name": "Dark Coin",
-                  "count": 1
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 5,
+                      "gilda": 1890
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "soul-breaker",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Garnet",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Diamond",
+                            "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Amethyst",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Aquamarine",
+                            "count": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
                 },
                 {
                   "kind": "item",
@@ -81,30 +119,6 @@
                   "kind": "item",
                   "name": "Time Coin",
                   "count": 1
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "Jurak Arms",
-                      "price": 250,
-                      "chapter": 2
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "long-sword",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Diamond",
-                            "count": 7
-                          }
-                        ]
-                      }
-                    ]
-                  }
                 }
               ]
             }
@@ -112,7 +126,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 184,994 gilda more than the story pays by this point."
+              "text": "Farm about 125,134 gilda more than the story pays by this point."
             }
           ]
         },
@@ -548,13 +562,43 @@
                 },
                 {
                   "kind": "item",
+                  "name": "Antidote Drink",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Forest Dew",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Glass Material",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Chill Crystal",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Wind Crystal",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Sea Dragon Crystal",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
                   "name": "Power Crystal",
-                  "count": 14
+                  "count": 9
                 },
                 {
                   "kind": "item",
                   "name": "Amethyst",
-                  "count": 26
+                  "count": 27
                 },
                 {
                   "kind": "item",
@@ -564,7 +608,7 @@
                 {
                   "kind": "item",
                   "name": "Topaz",
-                  "count": 9
+                  "count": 8
                 },
                 {
                   "kind": "item",
@@ -577,7 +621,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 473,340 gilda more than the story pays by this point."
+              "text": "Farm about 472,870 gilda more than the story pays by this point."
             }
           ]
         }
