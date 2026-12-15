@@ -75,7 +75,7 @@ describe("racing", () => {
 
 describe("goals", () => {
   test("every fishing medal, Fabio's Nonky, the Baron Garayan trophy and the first wins", () => {
-    expect(fishingGoals.filter((g) => g.kind === "medal")).toHaveLength(22);
+    expect(fishingGoals.filter((g) => g.kind === "medal")).toHaveLength(23);
     expect(fishingGoals).toContainEqual(
       expect.objectContaining({
         kind: "recruit",
