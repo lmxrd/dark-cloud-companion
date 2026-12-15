@@ -12,16 +12,16 @@ export const moonFlowerPalace: TownMap = {
   ],
   shapes: [
     ...onLevel("ground", [
-      polygon("floor", 190, 185, 168, 12),
-      rect("landmark", 152, 88, 66, 130, 4),
-      rect("landmark", 160, 332, 60, 14, 3),
+      polygon("ground", 190, 185, 168, 12),
+      rect("thing", 152, 88, 66, 130, 4),
+      rect("thing", 160, 332, 60, 14, 3),
       rect("building", 118, 316, 24, 16, 3),
       rect("building", 238, 316, 24, 16, 3),
     ]),
     ...onLevel("balcony", [
-      arch("floor", 190, 185, [145, 128], 58, 45),
-      rect("landmark", 162, 125, 56, 62, 4),
-      rect("landmark", 162, 45, 56, 14, 3),
+      arch("ground", 190, 185, [145, 128], 58, 45),
+      rect("thing", 162, 125, 56, 62, 4),
+      rect("thing", 162, 45, 56, 14, 3),
     ]),
   ],
   labels: [

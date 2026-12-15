@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { shapeBounds, snapPoint } from "@/lib/maps/edit";
 import { levelLook, type LevelLook } from "@/lib/maps/levels";
 import {
-  SHAPE_KINDS,
+  PAINT_KINDS,
   type MapDrawing,
   type MapShape,
   type Point,
+  type PaintKind,
   type ShapeKind,
   type ShapeType,
 } from "@/lib/maps/shapes";
@@ -120,7 +121,7 @@ export function scaleShape(s: MapShape, sx: number, sy: number): MapShape {
 
 export type Paint = { fill: string; stroke: string };
 export type MapColors = {
-  kinds: Record<ShapeKind, Paint>;
+  kinds: Record<PaintKind, Paint>;
   label: Paint;
   frame: string;
   grid: string;
@@ -139,8 +140,8 @@ function readColors(): MapColors {
     return { fill: s.fill, stroke: s.stroke };
   };
   document.body.appendChild(svg);
-  const kinds = Object.fromEntries(SHAPE_KINDS.map((k) => [k, paint(SHAPE_FILL[k])])) as Record<
-    ShapeKind,
+  const kinds = Object.fromEntries(PAINT_KINDS.map((k) => [k, paint(SHAPE_FILL[k])])) as Record<
+    PaintKind,
     Paint
   >;
   const label = paint("fill-muted-foreground stroke-card");

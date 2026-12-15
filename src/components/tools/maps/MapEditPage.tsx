@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { EditorPlace, PinChoice, StampChoice } from "@/components/maps/MapEditor";
 import { TownMapEditor } from "@/components/db/places/TownMapEditor";
+import { storedMap } from "@/lib/maps/schema";
 import { exportMap } from "./maps";
 
 export function MapEditPage({
@@ -57,7 +58,7 @@ export function MapEditPage({
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const flush = () => {
     clearTimeout(timer.current);
-    if (pending.current) updateMap(id, { map: pending.current });
+    if (pending.current) updateMap(id, { map: storedMap(pending.current) });
     pending.current = null;
   };
   useEffect(() => {

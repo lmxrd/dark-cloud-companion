@@ -1,5 +1,5 @@
 /**
- * A map written as a TypeScript module that calls the shape helpers (`rect("floor", 10, 20, 80, 40)`),
+ * A map written as a TypeScript module that calls the shape helpers (`rect("ground", 10, 20, 80, 40)`),
  * so that a map file stays easy to read and to change by hand. Nothing here names a game: the module
  * the helpers and the map's type come from, and what each pin is called, are given.
  */
@@ -44,8 +44,12 @@ const nums = (...ns: number[]) => ns.map(num).join(", ");
  */
 export function shapeSource(s: MapShape): string {
   const a = shapeTurn(s);
-  return a ? `turn(${num(a)}, ${plainSource(s)})` : plainSource(s);
+  const turned = a ? `turn(${num(a)}, ${plainSource(s)})` : plainSource(s);
+  return s.link ? `linked(${linkSource(s.link)}, ${turned})` : turned;
 }
+
+const linkSource = (l: { kind: string; id: string | number }) =>
+  `{ kind: ${str(l.kind)}, id: ${typeof l.id === "number" ? l.id : str(l.id)} }`;
 
 function plainSource(s: MapShape): string {
   const k = str(s.kind);
@@ -98,9 +102,7 @@ function stampSource(s: MapStamp): string {
     s.rotate ? `rotate: ${num(s.rotate)}` : "",
     s.scale && s.scale !== 1 ? `scale: ${num(s.scale)}` : "",
     s.level ? `level: ${str(s.level)}` : "",
-    s.link
-      ? `link: { kind: ${str(s.link.kind)}, id: ${typeof s.link.id === "number" ? s.link.id : str(s.link.id)} }`
-      : "",
+    s.link ? `link: ${linkSource(s.link)}` : "",
   ].filter(Boolean);
   return `stamp(${str(s.stamp)}, ${nums(...s.at)}${opts.length ? `, { ${opts.join(", ")} }` : ""})`;
 }
@@ -130,6 +132,7 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
       ...map.shapes.map((s) => s.type),
       ...(map.shapes.some((s) => s.level) ? ["onLevel"] : []),
       ...(map.shapes.some((s) => shapeTurn(s)) ? ["turn"] : []),
+      ...(map.shapes.some((s) => s.link) ? ["linked"] : []),
     ]),
   ].sort();
   const stamps = map.stamps ?? [];
@@ -146,6 +149,7 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
           "  levels: [",
           ...map.levels.map((l) => `    { id: ${str(l.id)}, name: ${str(l.name)} },`),
           "  ],",
+          ...(map.ground ? [`  ground: ${str(map.ground)},`] : []),
         ]
       : []),
     "  shapes: [",

@@ -14,17 +14,17 @@ export const gundoradaWorkshop: TownMap = {
   ],
   shapes: [
     ...onLevel("1f", [
-      ring("floor", 192, 215, [185, 192], [122, 132]),
+      ring("ground", 192, 215, [185, 192], [122, 132]),
       rect("building", 72, 22, 62, 34, 4),
       rect("building", 250, 22, 62, 34, 4),
-      circle("landmark", 192, 402, 11),
+      circle("thing", 192, 402, 11),
     ]),
     ...onLevel("2f", [
-      arch("floor", 192, 257, [188, 150], 58, 150),
+      arch("ground", 192, 257, [188, 150], 58, 150),
       rect("building", 257, 111, 62, 34, 4),
     ]),
     ...onLevel("3f", [
-      arch("floor", 192, 257, [188, 150], 58, 150),
+      arch("ground", 192, 257, [188, 150], 58, 150),
       rect("building", 161, 104, 62, 34, 4),
     ]),
   ],

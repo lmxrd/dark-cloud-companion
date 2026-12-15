@@ -29,6 +29,8 @@ export function LevelPicker({
   levels,
   view,
   front,
+  ground,
+  mark,
   onShow,
   onAdd,
   onMove,
@@ -40,8 +42,13 @@ export function LevelPicker({
   levels: MapLevel[];
   view: string;
   front: string;
+  /** The ground level's id, which can't be removed. */
+  ground: string | undefined;
+  /** A level's number from the ground as shown: "G", "+1", "−1". */
+  mark: (id: string) => string;
   onShow: (id: string) => void;
-  onAdd: () => void;
+  /** A level added above the top one or below the lowest (the first one is the ground). */
+  onAdd: (where: "above" | "below") => void;
   /** Level `i` moved up (1) or down (-1). */
   onMove: (i: number, d: 1 | -1) => void;
   onRename: (i: number, name: string) => void;
@@ -67,6 +74,22 @@ export function LevelPicker({
     const name = input.value.trim();
     if (name && name !== levels[i]?.name) onRename(i, name);
   };
+  const addButton = (where: "above" | "below") => (
+    <button
+      type="button"
+      onClick={() => onAdd(where)}
+      className={cn(ROW, "text-muted-foreground hover:bg-muted hover:text-foreground")}
+    >
+      <PlusIcon className="size-4" />
+      {t(
+        !levels.length
+          ? "mapEditor.levelAdd"
+          : where === "above"
+            ? "mapEditor.levelAddAbove"
+            : "mapEditor.levelAddBelow",
+      )}
+    </button>
+  );
   /** Shown alone, or in front when all are shown. */
   const state = (id: string) => (view === id ? "on" : all && front === id ? "front" : "off");
 
@@ -76,7 +99,7 @@ export function LevelPicker({
         aria-label={t("mapEditor.levelsTitle")}
         className={cn(CARD, "flex w-12 flex-col items-center gap-0.5 p-0.5")}
       >
-        {top.map(([i, l]) => (
+        {top.map(([, l]) => (
           <button
             key={l.id}
             type="button"
@@ -90,7 +113,7 @@ export function LevelPicker({
               state(l.id) === "front" && "ring-primary ring-2 ring-inset",
             )}
           >
-            {i + 1}
+            {mark(l.id)}
           </button>
         ))}
         {levels.length > 1 && (
@@ -140,6 +163,7 @@ export function LevelPicker({
           <ChevronLeftIcon className="size-4" />
         </button>
       </div>
+      {levels.length > 0 && addButton("above")}
       {top.map(([i, l]) =>
         editing === l.id ? (
           <form
@@ -167,12 +191,14 @@ export function LevelPicker({
             />
             <button
               type="button"
-              disabled={inUse(l.id) > 0}
+              disabled={l.id === ground || inUse(l.id) > 0}
               aria-label={`${t("mapEditor.levelRemove")}: ${l.name}`}
               title={
-                inUse(l.id)
-                  ? t("mapEditor.levelInUse", { n: inUse(l.id) })
-                  : t("mapEditor.levelRemove")
+                l.id === ground
+                  ? t("mapEditor.levelIsGround")
+                  : inUse(l.id)
+                    ? t("mapEditor.levelInUse", { n: inUse(l.id) })
+                    : t("mapEditor.levelRemove")
               }
               // Pressed without taking the field's focus, so that leaving it doesn't end the editing first.
               onMouseDown={(e) => e.preventDefault()}
@@ -202,7 +228,9 @@ export function LevelPicker({
               onDoubleClick={() => setEditing(l.id)}
               className={cn(ROW, "min-w-0 flex-1")}
             >
-              <span className="w-3 shrink-0 text-xs font-bold opacity-70">{i + 1}</span>
+              <span className="w-5 shrink-0 text-xs font-bold tabular-nums opacity-70">
+                {mark(l.id)}
+              </span>
               <span className="truncate">{l.name}</span>
             </button>
             {/* The level's buttons take room only while the pointer or focus is on it. */}
@@ -234,14 +262,7 @@ export function LevelPicker({
           </div>
         ),
       )}
-      <button
-        type="button"
-        onClick={onAdd}
-        className={cn(ROW, "text-muted-foreground hover:bg-muted hover:text-foreground")}
-      >
-        <PlusIcon className="size-4" />
-        {t("mapEditor.levelAdd")}
-      </button>
+      {addButton(levels.length ? "below" : "above")}
       {levels.length > 1 && (
         <>
           <div className="bg-border/40 mx-1 my-0.5 h-0.5" />

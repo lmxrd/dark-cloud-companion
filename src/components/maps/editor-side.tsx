@@ -3,7 +3,9 @@
 // those for what is picked.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  BoxIcon,
   BringToFrontIcon,
+  ChevronDownIcon,
   CircleDotIcon,
   CopyPlusIcon,
   CircleIcon,
@@ -12,6 +14,8 @@ import {
   EggIcon,
   HandIcon,
   HexagonIcon,
+  HouseIcon,
+  LandPlotIcon,
   MinusIcon,
   MousePointer2Icon,
   PentagonIcon,
@@ -20,6 +24,7 @@ import {
   SquareIcon,
   Trash2Icon,
   TypeIcon,
+  WavesIcon,
   XIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -34,6 +39,12 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { MapShapes } from "./MapLayers";
 import {
   EMPTY_MAP,
@@ -197,6 +208,120 @@ export const TOOL_BUTTONS: { id: string; tool: string; icon: LucideIcon }[] = [
   { id: "draw-poly", tool: "poly", icon: PentagonIcon },
   { id: "label", tool: "label", icon: TypeIcon },
 ];
+
+const SHAPE_BUTTONS = TOOL_BUTTONS.filter((b) => b.id.startsWith("draw-"));
+/** The shape tool used last, kept between visits: the shapes button draws it. */
+const LAST_SHAPE_KEY = "gw:map-editor:last-shape";
+
+/** The toolbar's tools: select, move the view, the shapes under one button, and labels. */
+export function ToolButtons({ tool, onTool }: { tool: string; onTool: (id: Tool) => void }) {
+  const t = useTranslations();
+  const [last, setLast] = useState(() => {
+    const kept = localStorage.getItem(LAST_SHAPE_KEY);
+    return SHAPE_BUTTONS.find((b) => b.id === kept) ?? SHAPE_BUTTONS[0]!;
+  });
+  // A shape picked by its key is the one the button draws next time too.
+  const current = SHAPE_BUTTONS.find((b) => b.id === tool);
+  if (current && current !== last) {
+    setLast(current);
+    localStorage.setItem(LAST_SHAPE_KEY, current.id);
+  }
+  const label = (b: (typeof TOOL_BUTTONS)[number]) =>
+    t(`mapEditor.tool.${b.tool}` as "mapEditor.tool.rect");
+  const plain = (b: (typeof TOOL_BUTTONS)[number]) => (
+    <Button
+      key={b.id}
+      size="icon-sm"
+      variant={tool === b.id ? "default" : "ghost"}
+      aria-pressed={tool === b.id}
+      aria-label={label(b)}
+      title={label(b)}
+      onClick={() => onTool(b.id as Tool)}
+    >
+      <b.icon />
+    </Button>
+  );
+  const on = !!current;
+  return (
+    <div role="toolbar" aria-label={t("mapEditor.tools")} className="flex items-center gap-0.5">
+      {TOOL_BUTTONS.filter((b) => b.id === "select" || b.id === "hand").map(plain)}
+      <div
+        className={cn("flex items-center rounded-[min(var(--radius-md),12px)]", on && "bg-primary")}
+      >
+        {plain(last)}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                aria-label={t("mapEditor.shapes")}
+                title={t("mapEditor.shapes")}
+                className={cn(
+                  "flex h-7 w-4 items-center justify-center rounded-md",
+                  on ? "text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+                )}
+              >
+                <ChevronDownIcon className="size-3" />
+              </button>
+            }
+          />
+          <DropdownMenuContent align="start" className="min-w-44">
+            {SHAPE_BUTTONS.map((b) => (
+              <DropdownMenuItem key={b.id} onClick={() => onTool(b.id as Tool)}>
+                <b.icon />
+                {label(b)}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {TOOL_BUTTONS.filter((b) => b.id === "label").map(plain)}
+    </div>
+  );
+}
+
+/** Each kind's icon, for the kind buttons. */
+export const KIND_ICONS: Record<ShapeKind, LucideIcon> = {
+  ground: LandPlotIcon,
+  water: WavesIcon,
+  building: HouseIcon,
+  thing: BoxIcon,
+};
+
+/** A shape's kind as buttons side by side, its icon each. */
+export function KindButtons({
+  value,
+  onChange,
+  label,
+}: {
+  value: string;
+  onChange: (k: ShapeKind) => void;
+  label: string;
+}) {
+  const t = useTranslations();
+  return (
+    <div role="radiogroup" aria-label={label} title={label} className="flex gap-0.5">
+      {SHAPE_KINDS.map((k) => {
+        const Icon = KIND_ICONS[k];
+        const name = t(`mapEditor.kind.${k}`);
+        return (
+          <Button
+            key={k}
+            role="radio"
+            aria-checked={value === k}
+            size="icon-sm"
+            variant={value === k ? "default" : "ghost"}
+            aria-label={name}
+            title={name}
+            onClick={() => onChange(k)}
+          >
+            <Icon />
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
 
 // ─── dialogs ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -590,11 +715,18 @@ export function ThingsPanel(p: {
 
 /** The toolbar's part for what is picked: what it is (a shape's kind, a stamp's drawing, a label's
  *  anchor), its level, to the front or back, a copy, and deleting it. Everything else is on the canvas. */
+/** What a thing's shape can stand for, in groups by kind. */
+export type LinkGroup = {
+  label: string;
+  options: { kind: string; id: string | number; name: string }[];
+};
+
 export function SelectionTools(p: {
   map: MapDrawing;
   sel: Exclude<Sel, null>;
   setSel: (s: Sel) => void;
   change: (m: MapDrawing, key?: string) => void;
+  links: LinkGroup[];
 }) {
   const t = useTranslations();
   const { map, sel, change } = p;
@@ -632,12 +764,47 @@ export function SelectionTools(p: {
   let what: ReactNode = null;
   if (sel.list === "shapes") {
     const spec = map.shapes[sel.i]!;
-    what = select(
-      t("mapEditor.kind"),
-      spec.kind,
-      SHAPE_KINDS.map((k) => [k, t(`mapEditor.kind.${k}`)]),
-      (v) => set({ ...spec, kind: v as ShapeKind }),
+    what = (
+      <KindButtons
+        label={t("mapEditor.kind")}
+        value={spec.kind}
+        onChange={(k) => set({ ...spec, kind: k })}
+      />
     );
+    // A thing's shape may stand for one of the place's things.
+    if (spec.kind === "thing") {
+      const key = (l?: { kind: string; id: string | number }) => (l ? `${l.kind}:${l.id}` : "");
+      what = (
+        <>
+          {what}
+          <NativeSelect
+            aria-label={t("mapEditor.shapeLink")}
+            title={t("mapEditor.shapeLink")}
+            value={key(spec.link)}
+            onChange={(ev) => {
+              const v = ev.currentTarget.value;
+              const o = p.links.flatMap((g) => g.options).find((x) => key(x) === v);
+              const { link: _, ...rest } = spec;
+              set(o ? { ...rest, link: { kind: o.kind, id: o.id } } : rest);
+            }}
+            className="h-7 w-auto max-w-48"
+          >
+            <option value="">{t("mapEditor.shapeNoLink")}</option>
+            {p.links
+              .filter((g) => g.options.length)
+              .map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.options.map((o) => (
+                    <option key={key(o)} value={key(o)}>
+                      {o.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+          </NativeSelect>
+        </>
+      );
+    }
     // A polygon's sides have no handle on the canvas.
     if (spec.type === "polygon")
       what = (

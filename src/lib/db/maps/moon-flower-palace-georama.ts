@@ -18,21 +18,21 @@ export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
   height: 600,
   shapes: [
     // The cross road and the Road to Golbad.
-    rect("walkway", 20, 246, 600, 32, 4),
-    rect("walkway", 290, 30, 60, 520, 4),
+    rect("ground", 20, 246, 600, 32, 4),
+    rect("ground", 290, 30, 60, 520, 4),
     ...columns,
-    rect("floor", 262, 212, 116, 100, 6),
+    rect("ground", 262, 212, 116, 100, 6),
     // The Petal Streams and the stairs on them.
     band("water", 130, 34, 130, 410, 16),
     band("water", 510, 34, 510, 410, 16),
-    rect("landmark", 98, 244, 64, 36, 4),
-    rect("landmark", 478, 244, 64, 36, 4),
-    rect("landmark", 482, 70, 56, 52, 6),
+    rect("thing", 98, 244, 64, 36, 4),
+    rect("thing", 478, 244, 64, 36, 4),
+    rect("thing", 482, 70, 56, 52, 6),
     // The Hall of Sorrow and the Stardust Pond.
     rect("building", 22, 420, 238, 120, 8),
     circle("water", 512, 472, 66),
-    rect("landmark", 296, 14, 48, 16, 3),
-    rect("landmark", 296, 548, 48, 16, 3),
+    rect("thing", 296, 14, 48, 16, 3),
+    rect("thing", 296, 548, 48, 16, 3),
   ],
   stamps: [
     stamp("fountain", 320, 262, { scale: 1.8, link: { kind: "georama", id: "fountain" } }),

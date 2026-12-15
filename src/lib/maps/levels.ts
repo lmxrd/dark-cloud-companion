@@ -74,17 +74,49 @@ export const relevel = (m: MapDrawing, f: (level?: string) => string | undefined
   pins: m.pins.map((x) => withLevel(x, f(x.level))),
 });
 
-/** The map with a new level on top, named by its number; a map's first level takes what is drawn. */
-export function addLevel(m: MapDrawing, name: (n: number) => string) {
+/**
+ * The ground level: the one the map names, else the first the editor made (`l1`), else the lowest.
+ */
+export function groundLevel(m: Pick<MapDrawing, "levels" | "ground">): string | undefined {
   const levels = m.levels ?? [];
-  let n = levels.length + 1;
-  while (levels.some((l) => l.id === `l${n}`)) n++;
-  const id = `l${n}`;
-  const map = {
-    ...(levels.length ? m : relevel(m, (lv) => lv ?? id)),
-    levels: [...levels, { id, name: name(n) }],
-  };
-  return { map, id };
+  return (
+    levels.find((l) => l.id === m.ground)?.id ??
+    levels.find((l) => l.id === "l1")?.id ??
+    levels[0]?.id
+  );
+}
+
+/** A level's number from the ground: 0 for the ground, 1 for the level above it, -1 below. */
+export function levelNumber(m: Pick<MapDrawing, "levels" | "ground">, id: string): number {
+  const levels = m.levels ?? [];
+  return levels.findIndex((l) => l.id === id) - levels.findIndex((l) => l.id === groundLevel(m));
+}
+
+/** A level's number as it is shown: "G" for the ground, "+1" above it, "−1" below. */
+export const levelMark = (n: number) => (n === 0 ? "G" : n > 0 ? `+${n}` : `−${-n}`);
+
+/**
+ * The map with a new level above its top one or below its lowest, named by its number from the
+ * ground (`name`); a map's first level is its ground, and takes what is drawn.
+ */
+export function addLevel(
+  m: MapDrawing,
+  name: (n: number) => string,
+  where: "above" | "below" = "above",
+) {
+  const levels = m.levels ?? [];
+  let k = levels.length + 1;
+  while (levels.some((l) => l.id === `l${k}`)) k++;
+  const id = `l${k}`;
+  if (!levels.length) {
+    const map = { ...relevel(m, (lv) => lv ?? id), levels: [{ id, name: name(0) }], ground: id };
+    return { map, id };
+  }
+  const ground = groundLevel(m)!;
+  const next = where === "above" ? [...levels, { id, name: "" }] : [{ id, name: "" }, ...levels];
+  const n = levelNumber({ levels: next, ground }, id);
+  next[where === "above" ? next.length - 1 : 0] = { id, name: name(n) };
+  return { map: { ...m, levels: next, ground }, id };
 }
 
 /** The map with level `i` moved up (`d` 1) or down (-1) past the next one; levels are lowest first. */

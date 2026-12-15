@@ -11,6 +11,7 @@ import type { TownMap } from "@/lib/db/maps/shapes";
 import type { Link, PlacePin } from "@/lib/db/places";
 import {
   ALL_LEVELS,
+  groundLevel,
   hasLevels,
   inDrawingOrder,
   levelLook,
@@ -48,8 +49,11 @@ export type FloorState = {
 };
 
 /** The floor shown on a map: one, or all of them with the last one chosen in front. */
-export function useFloors(map: Pick<TownMap, "levels">, initial?: LevelView): FloorState {
-  const first = map.levels?.[0]?.id;
+export function useFloors(
+  map: Pick<TownMap, "levels" | "ground">,
+  initial?: LevelView,
+): FloorState {
+  const first = groundLevel(map);
   const [view, setView] = useState<LevelView>(initial ?? first ?? ALL_LEVELS);
   const [front, setFront] = useState(initial && initial !== ALL_LEVELS ? initial : first);
   return {

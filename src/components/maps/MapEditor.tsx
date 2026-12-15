@@ -3,7 +3,7 @@
 // helper calls. The map is plain state with an undo history; the canvas is Konva's. Nothing here names
 // a game: what pins and stamps can stand for, the maps to start from and how pins are drawn are given
 // by the page.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -18,18 +18,18 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import type { ExportOptions } from "@/lib/maps/export";
 import { commit, history, redo, undo } from "@/lib/maps/history";
-import { addLevel, ALL_LEVELS, moveLevel } from "@/lib/maps/levels";
 import {
-  SHAPE_KINDS,
-  type MapDrawing,
-  type MapPin,
-  type Point,
-  type ShapeKind,
-} from "@/lib/maps/shapes";
+  addLevel,
+  ALL_LEVELS,
+  groundLevel,
+  levelMark,
+  levelNumber,
+  moveLevel,
+} from "@/lib/maps/levels";
+import { type MapDrawing, type MapPin, type Point, type ShapeKind } from "@/lib/maps/shapes";
 import type { MapStamp, StampName } from "@/lib/maps/stamps";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { NativeSelect } from "@/components/ui/native-select";
 import { MapCanvas, PinLayer } from "./editor-canvas";
 import { LevelPicker } from "./editor-levels";
 import {
@@ -50,7 +50,8 @@ import {
   SelectionTools,
   SettingsPanel,
   ThingsPanel,
-  TOOL_BUTTONS,
+  KindButtons,
+  ToolButtons,
 } from "./editor-side";
 
 /** A kind of pin or stamp link, as the editor names it. */
@@ -149,7 +150,7 @@ export function MapEditor(props: MapEditorProps) {
   // Typing stops when the label goes (an undo, another map loaded).
   if (editing !== null && !h.present.labels[editing]) setEditing(null);
   const [tool, setTool] = useState<Tool>("select");
-  const [kind, setKind] = useState<ShapeKind>("floor");
+  const [kind, setKind] = useState<ShapeKind>("ground");
   const [view, setView] = useState<string>(ALL_LEVELS);
   const [front, setFront] = useState("");
   const [grid, setGrid] = useState({ on: true, size: 12 });
@@ -161,11 +162,11 @@ export function MapEditor(props: MapEditorProps) {
   const levels = map.levels ?? [];
   const level = (view === ALL_LEVELS ? front : view) || undefined;
 
-  /** The editor set to a map, its floors shown from the first, fitted to the window. */
+  /** The editor set to a map, showing its ground level, fitted to the window. */
   const load = (next: MapDrawing) => {
     setH(history(next));
     setSel(null);
-    const first = next.levels?.[0]?.id;
+    const first = groundLevel(next);
     setView(first ?? ALL_LEVELS);
     setFront(first ?? "");
     setFit((n) => n + 1);
@@ -187,6 +188,17 @@ export function MapEditor(props: MapEditorProps) {
 
   const placeChoices = choices;
   const placeStamps = stampChoices;
+  // What a thing's shape can stand for: any of the place's things, by kind.
+  const linkChoices = useMemo(
+    () =>
+      [...props.pinKinds, ...props.stampKinds].map((k) => ({
+        label: k.label,
+        options: [...placeChoices, ...placeStamps]
+          .filter((c) => c.kind === k.kind)
+          .map((c) => ({ kind: c.kind, id: c.id, name: c.name })),
+      })),
+    [props.pinKinds, props.stampKinds, placeChoices, placeStamps],
+  );
   const choiceOf = (pin: Pick<MapPin, "kind" | "id">) =>
     placeChoices.find((c) => c.kind === pin.kind && c.id === pin.id);
 
@@ -343,8 +355,17 @@ export function MapEditor(props: MapEditorProps) {
             view={view}
             front={front}
             onShow={showLevel}
-            onAdd={() => {
-              const added = addLevel(map, (n) => t("mapEditor.levelName", { n }));
+            ground={groundLevel(map)}
+            mark={(id) => levelMark(levelNumber(map, id))}
+            onAdd={(where) => {
+              const added = addLevel(
+                map,
+                (n) =>
+                  n === 0
+                    ? t("mapEditor.groundName")
+                    : t("mapEditor.levelName", { n: levelMark(n) }),
+                where,
+              );
               change(added.map);
               showLevel(added.id);
             }}
@@ -356,6 +377,8 @@ export function MapEditor(props: MapEditorProps) {
             }
             onRemove={(i) => {
               const gone = levels[i]!.id;
+              // The ground level stays, so that the others keep their numbers.
+              if (gone === groundLevel(map)) return;
               change({ ...map, levels: levels.filter((_, j) => j !== i) });
               const next = levels.find((l) => l.id !== gone)?.id;
               if (view === gone) setView(next ?? ALL_LEVELS);
@@ -387,44 +410,20 @@ export function MapEditor(props: MapEditorProps) {
               "top-3 left-3 flex w-fit flex-wrap items-center gap-x-3 gap-y-2 px-2 py-1.5",
             )}
           >
-            <div
-              role="toolbar"
-              aria-label={t("mapEditor.tools")}
-              className="flex flex-wrap gap-0.5"
-            >
-              {TOOL_BUTTONS.map(({ id, tool: name, icon: Icon }) => {
-                const label = t(`mapEditor.tool.${name}` as "mapEditor.tool.rect");
-                return (
-                  <Button
-                    key={id}
-                    size="icon-sm"
-                    variant={tool === id ? "default" : "ghost"}
-                    aria-pressed={tool === id}
-                    aria-label={label}
-                    title={label}
-                    onClick={() => pickTool(id as Tool)}
-                  >
-                    <Icon />
-                  </Button>
-                );
-              })}
-            </div>
+            <ToolButtons tool={tool} onTool={pickTool} />
             {sel ? (
-              <SelectionTools map={map} sel={sel} setSel={setSel} change={change} />
+              <SelectionTools
+                map={map}
+                sel={sel}
+                setSel={setSel}
+                change={change}
+                links={linkChoices}
+              />
             ) : (
-              <label className="flex items-center gap-1.5 text-xs">
+              <div className="flex items-center gap-1.5 text-xs">
                 <span className="text-muted-foreground">{t("mapEditor.newKind")}</span>
-                <NativeSelect
-                  value={kind}
-                  onChange={(e) => setKind(e.currentTarget.value as ShapeKind)}
-                >
-                  {SHAPE_KINDS.map((k) => (
-                    <option key={k} value={k}>
-                      {t(`mapEditor.kind.${k}`)}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
+                <KindButtons label={t("mapEditor.newKind")} value={kind} onChange={setKind} />
+              </div>
             )}
             <label
               className="flex items-center gap-1.5 text-xs"

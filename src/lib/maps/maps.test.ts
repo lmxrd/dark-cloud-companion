@@ -14,7 +14,17 @@ import {
 } from "./edit";
 import { constName, fileName, mapSource } from "./export";
 import { commit, history, redo, undo } from "./history";
-import { addLevel, ALL_LEVELS, inDrawingOrder, levelLook, moveLevel, viewFor } from "./levels";
+import {
+  addLevel,
+  ALL_LEVELS,
+  groundLevel,
+  inDrawingOrder,
+  levelLook,
+  levelMark,
+  levelNumber,
+  moveLevel,
+  viewFor,
+} from "./levels";
 import * as shapeHelpers from "./shapes";
 import * as stampHelpers from "./stamps";
 import { STAMP_NAMES, STAMPS, stamp, stampBounds, stampTransform } from "./stamps";
@@ -24,15 +34,15 @@ import { MapData } from "./schema";
 const helpers = { ...shapeHelpers, ...stampHelpers };
 const { arch, band, circle, ellipse, poly, polygon, rect, ring } = helpers;
 const all: MapShape[] = [
-  rect("floor", 10, 20, 100, 50),
+  rect("ground", 10, 20, 100, 50),
   rect("building", 10, 20, 100, 50, 2),
   circle("water", 50, 50, 20),
-  polygon("landmark", 60, 60, 30),
-  polygon("landmark", 60, 60, 30, 6),
-  ellipse("planting", 80, 40, 30, 20),
-  ring("floor", 100, 100, [60, 40], [30, 20]),
-  arch("walkway", 100, 100, [60, 40], 12, 30),
-  band("walkway", 0, 0, 100, 50, 18),
+  polygon("thing", 60, 60, 30),
+  polygon("thing", 60, 60, 30, 6),
+  ellipse("thing", 80, 40, 30, 20),
+  ring("ground", 100, 100, [60, 40], [30, 20]),
+  arch("ground", 100, 100, [60, 40], 12, 30),
+  band("ground", 0, 0, 100, 50, 18),
   poly("water", [
     [0, 0],
     [10.5, 0],
@@ -55,7 +65,7 @@ describe("map shapes", () => {
 
 describe("editing shapes", () => {
   it("resizes a rectangle by a corner, past the opposite one too", () => {
-    const r = rect("floor", 10, 10, 50, 50);
+    const r = rect("ground", 10, 10, 50, 50);
     expect(dragHandle(r, "se", [100, 80])).toMatchObject({ x: 10, y: 10, w: 90, h: 70 });
     expect(dragHandle(r, "nw", [80, 0])).toMatchObject({ x: 60, y: 0, w: 20, h: 60 });
   });
@@ -76,13 +86,13 @@ describe("editing shapes", () => {
 
   it("draws every kind of shape by a drag or a click", () => {
     for (const t of SHAPE_TYPES) {
-      expect(shapeFromDrag(t, "floor", [10, 10], [60, 40]).type).toBe(t);
-      expect(shapePath(shapeFromDrag(t, "floor", [10, 10], [10, 10]))).not.toBe("");
+      expect(shapeFromDrag(t, "ground", [10, 10], [60, 40]).type).toBe(t);
+      expect(shapePath(shapeFromDrag(t, "ground", [10, 10], [10, 10]))).not.toBe("");
     }
   });
 
   it("adds and removes a polygon's points, keeping three", () => {
-    const p = poly("floor", [
+    const p = poly("ground", [
       [0, 0],
       [10, 0],
       [10, 10],
@@ -119,7 +129,7 @@ describe("writing a map as a module", () => {
     expect(source).toContain(
       'import { arch, band, circle, ellipse, poly, polygon, rect, ring, type Drawing } from "./shapes";',
     );
-    expect(source).toContain('rect("floor", 10, 20, 100, 50),');
+    expect(source).toContain('rect("ground", 10, 20, 100, 50),');
     expect(source).toContain('{ kind: "thing", id: 4, at: [10, 10] }, // pin 4');
     const back = run(source);
     expect(back).toEqual({ ...map, pins: [map.pins[0], { ...map.pins[1], at: [20.3, 30] }] });
@@ -134,9 +144,9 @@ describe("writing a map as a module", () => {
         { id: "2f", name: "2nd floor" },
       ],
       shapes: [
-        rect("floor", 0, 0, 10, 10),
-        ...helpers.onLevel("1f", [circle("floor", 5, 5, 5), band("walkway", 0, 0, 9, 9, 2)]),
-        ...helpers.onLevel("2f", [rect("floor", 1, 1, 8, 8)]),
+        rect("ground", 0, 0, 10, 10),
+        ...helpers.onLevel("1f", [circle("ground", 5, 5, 5), band("ground", 0, 0, 9, 9, 2)]),
+        ...helpers.onLevel("2f", [rect("ground", 1, 1, 8, 8)]),
         ...helpers.onLevel("1f", [ellipse("water", 5, 5, 3, 2)]),
       ],
       labels: [{ text: "Up", x: 5, y: 5, level: "2f" }],
@@ -144,7 +154,7 @@ describe("writing a map as a module", () => {
     };
     const source = mapSource(levelled, { name: "test", from: "./shapes", type: "Drawing" });
     expect(source).toContain('    { id: "1f", name: "1st floor" },');
-    expect(source).toContain('    ...onLevel("2f", [\n      rect("floor", 1, 1, 8, 8),\n    ]),');
+    expect(source).toContain('    ...onLevel("2f", [\n      rect("ground", 1, 1, 8, 8),\n    ]),');
     expect(source).toContain('{ text: "Up", x: 5, y: 5, level: "2f" }');
     expect(source).toContain("onLevel, rect");
     expect(run(source)).toEqual(levelled);
@@ -154,7 +164,7 @@ describe("writing a map as a module", () => {
     const stamped: MapDrawing = {
       width: 100,
       height: 100,
-      shapes: [rect("floor", 0, 0, 100, 100)],
+      shapes: [rect("ground", 0, 0, 100, 100)],
       stamps: [
         stamp("house", 20, 30),
         stamp("tree", 50.5, 60, {
@@ -283,7 +293,7 @@ describe("changing a map's levels", () => {
   const drawn: MapDrawing = {
     width: 100,
     height: 100,
-    shapes: [{ type: "rect", kind: "floor", x: 0, y: 0, w: 10, h: 10, r: 0 }],
+    shapes: [{ type: "rect", kind: "ground", x: 0, y: 0, w: 10, h: 10, r: 0 }],
     labels: [{ text: "Hall", x: 5, y: 5 }],
     pins: [],
   };
@@ -291,12 +301,39 @@ describe("changing a map's levels", () => {
   it("puts what is drawn on a map's first level, and leaves it where it is for the next", () => {
     const first = addLevel(drawn, (n) => `Level ${n}`);
     expect(first.id).toBe("l1");
-    expect(first.map.levels).toEqual([{ id: "l1", name: "Level 1" }]);
+    expect(first.map.levels).toEqual([{ id: "l1", name: "Level 0" }]);
+    expect(first.map.ground).toBe("l1");
     expect(first.map.shapes[0]!.level).toBe("l1");
     expect(first.map.labels[0]!.level).toBe("l1");
     const second = addLevel(first.map, (n) => `Level ${n}`);
     expect(second.map.levels!.map((l) => l.id)).toEqual(["l1", "l2"]);
     expect(second.map.shapes[0]!.level).toBe("l1");
+  });
+
+  it("counts levels up and down from the ground, its first level, and adds them above or below", () => {
+    const first = addLevel(drawn, levelMark).map;
+    const up = addLevel(first, levelMark, "above").map;
+    const down = addLevel(up, levelMark, "below").map;
+    const down2 = addLevel(down, levelMark, "below").map;
+    expect(down2.levels!.map((l) => [l.id, l.name])).toEqual([
+      ["l4", "−2"],
+      ["l3", "−1"],
+      ["l1", "G"],
+      ["l2", "+1"],
+    ]);
+    expect(groundLevel(down2)).toBe("l1");
+    expect(down2.levels!.map((l) => levelNumber(down2, l.id))).toEqual([-2, -1, 0, 1]);
+    // A map saved without its ground: the level the editor made first, else the lowest.
+    const { ground: _, ...unnamed } = down2;
+    expect(groundLevel(unnamed)).toBe("l1");
+    expect(
+      groundLevel({
+        levels: [
+          { id: "b", name: "B" },
+          { id: "a", name: "A" },
+        ],
+      }),
+    ).toBe("b");
   });
 
   it("gives a new level an id no other level has", () => {
@@ -322,26 +359,26 @@ describe("turned shapes", () => {
   };
 
   it("are drawn turned round their middle, and their box is the turned one", () => {
-    const r = turn(90, rect("floor", 0, 0, 100, 20));
+    const r = turn(90, rect("ground", 0, 0, 100, 20));
     expect(shapeHelpers.shapeTransform(r)).toBe("rotate(90 50 10)");
-    expect(shapeHelpers.shapeTransform(rect("floor", 0, 0, 100, 20))).toBeUndefined();
+    expect(shapeHelpers.shapeTransform(rect("ground", 0, 0, 100, 20))).toBeUndefined();
     const b = shapeBounds(r);
     expect([b.x, b.y, b.w, b.h].map(Math.round)).toEqual([40, -40, 20, 100]);
   });
 
   it("turn a band's and a polygon's points, and keep a turn of their own otherwise", () => {
-    expect(turnShape(band("walkway", 0, 0, 100, 0, 10), 90)).toMatchObject({
+    expect(turnShape(band("ground", 0, 0, 100, 0, 10), 90)).toMatchObject({
       x1: 50,
       y1: -50,
       x2: 50,
       y2: 50,
     });
-    expect(turnShape(turnShape(rect("floor", 0, 0, 10, 10), 300), 90)).toMatchObject({
+    expect(turnShape(turnShape(rect("ground", 0, 0, 10, 10), 300), 90)).toMatchObject({
       rotate: 30,
     });
-    expect(turnShape(turn(270, rect("floor", 0, 0, 10, 10)), 90)).not.toHaveProperty("rotate");
+    expect(turnShape(turn(270, rect("ground", 0, 0, 10, 10)), 90)).not.toHaveProperty("rotate");
     // Turned round another point, the shape moves with its turn.
-    expect(turnShape(rect("floor", 10, 0, 10, 10), 90, [0, 0])).toMatchObject({
+    expect(turnShape(rect("ground", 10, 0, 10, 10), 90, [0, 0])).toMatchObject({
       x: -10,
       y: 10,
       rotate: 90,
@@ -349,7 +386,7 @@ describe("turned shapes", () => {
   });
 
   it("keep the side a dragged handle doesn't move in place", () => {
-    const r = turn(90, rect("floor", 0, 0, 100, 20));
+    const r = turn(90, rect("ground", 0, 0, 100, 20));
     const west = (s: MapShape) => turnedHandles(s).find((h) => h.id === "w")!.at;
     const east = turnedHandles(r).find((h) => h.id === "e")!.at;
     const dragged = dragTurnedHandle(r, "e", [east[0], east[1] + 40]);
@@ -362,16 +399,44 @@ describe("turned shapes", () => {
       width: 200,
       height: 200,
       shapes: [
-        turn(30, rect("floor", 10, 20, 100, 50)),
+        turn(30, rect("ground", 10, 20, 100, 50)),
         turn(45, ellipse("water", 80, 40, 30, 20)),
+        shapeHelpers.linked({ kind: "person", id: "donny" }, rect("thing", 0, 0, 5, 5)),
       ],
       labels: [],
       pins: [],
     };
     const source = mapSource(turned, { name: "test", from: "./shapes", type: "Drawing" });
-    expect(source).toContain('turn(30, rect("floor", 10, 20, 100, 50)),');
-    expect(source).toContain("import { ellipse, rect, turn, type Drawing }");
+    expect(source).toContain('turn(30, rect("ground", 10, 20, 100, 50)),');
+    expect(source).toContain("import { ellipse, linked, rect, turn, type Drawing }");
+    expect(source).toContain('linked({ kind: "person", id: "donny" }, rect("thing", 0, 0, 5, 5)),');
     expect(run(source)).toEqual(turned);
     expect(MapData.safeParse(turned).success).toBe(true);
+  });
+});
+
+describe("shape kinds", () => {
+  it("read a map saved with the old kinds as the four kinds", () => {
+    const old = {
+      width: 10,
+      height: 10,
+      shapes: [
+        { type: "circle", kind: "floor", cx: 1, cy: 1, r: 1 },
+        { type: "circle", kind: "walkway", cx: 1, cy: 1, r: 1 },
+        { type: "circle", kind: "landmark", cx: 1, cy: 1, r: 1 },
+        { type: "circle", kind: "planting", cx: 1, cy: 1, r: 1 },
+        { type: "circle", kind: "building", cx: 1, cy: 1, r: 1 },
+      ],
+      labels: [],
+      pins: [],
+    };
+    const parsed = MapData.parse(old);
+    expect(parsed.shapes.map((s) => s.kind)).toEqual([
+      "ground",
+      "ground",
+      "thing",
+      "thing",
+      "building",
+    ]);
   });
 });

@@ -1,15 +1,14 @@
 // A map's shapes and labels in the page's colours, for an <svg> whose view box is the map's. Pins are
 // drawn by whoever knows what they are.
-import type { MapLabel, MapShape, ShapeKind } from "@/lib/maps/shapes";
+import type { MapLabel, MapShape, PaintKind } from "@/lib/maps/shapes";
 import { shapePath, shapeTransform } from "@/lib/maps/shapes";
 import { STAMPS, stampTransform, type MapStamp } from "@/lib/maps/stamps";
 
-export const SHAPE_FILL: Record<ShapeKind, string> = {
-  floor: "fill-muted stroke-border",
-  walkway: "fill-muted/70 stroke-border/70",
-  building: "fill-card stroke-border",
-  landmark: "fill-accent/70 stroke-border",
+export const SHAPE_FILL: Record<PaintKind, string> = {
+  ground: "fill-muted stroke-border",
   water: "fill-chart-2/55 stroke-chart-2",
+  building: "fill-card stroke-border",
+  thing: "fill-accent/70 stroke-border",
   planting: "fill-emerald-600/55 stroke-emerald-600",
 };
 

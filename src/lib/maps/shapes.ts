@@ -10,29 +10,45 @@
  * (`rect`, `circle`, …) make them, so that a map file reads as a list of shapes.
  */
 
-/**
- * What a shape is, which sets its colours: a floor to walk on, a walkway, a building, a landmark,
- * water, or planting (trees, flower beds).
- */
 import type { MapStamp } from "./stamps";
 
-export const SHAPE_KINDS = [
-  "floor",
-  "walkway",
-  "building",
-  "landmark",
-  "water",
-  "planting",
-] as const;
+/**
+ * What a shape is, which sets its colours: ground to walk on, water, a building, or a thing (a
+ * landmark, a tree, a stall: anything that is something, which may link to the thing it is).
+ */
+export const SHAPE_KINDS = ["ground", "water", "building", "thing"] as const;
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
+
+/**
+ * The kinds a map's shapes had before they were four, and the kind each is now: maps saved or written
+ * with them are read with these.
+ */
+export const OLD_SHAPE_KINDS = {
+  floor: "ground",
+  walkway: "ground",
+  landmark: "thing",
+  planting: "thing",
+} as const satisfies Record<string, ShapeKind>;
+
+/**
+ * The colours a shape is drawn in: its kind's, or green for the trees and flower beds of stamps'
+ * drawings (no shape of a map is green).
+ */
+export const PAINT_KINDS = [...SHAPE_KINDS, "planting"] as const;
+export type PaintKind = (typeof PAINT_KINDS)[number];
+
+/** What a shape stands for, when it is a thing of the game's: its kind and its id. */
+export type ShapeLink = { kind: string; id: string | number };
 
 export type Point = [number, number];
 
 /** A rectangle with rounded corners. */
 export type RectShape = {
   type: "rect";
-  kind: ShapeKind;
+  kind: PaintKind;
   level?: string;
+  /** The thing it stands for (a thing's shape). */
+  link?: ShapeLink;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   x: number;
@@ -44,8 +60,10 @@ export type RectShape = {
 /** A circle. */
 export type CircleShape = {
   type: "circle";
-  kind: ShapeKind;
+  kind: PaintKind;
   level?: string;
+  /** The thing it stands for (a thing's shape). */
+  link?: ShapeLink;
   cx: number;
   cy: number;
   r: number;
@@ -53,8 +71,10 @@ export type CircleShape = {
 /** A regular polygon of `n` sides round a centre, flat on top. */
 export type PolygonShape = {
   type: "polygon";
-  kind: ShapeKind;
+  kind: PaintKind;
   level?: string;
+  /** The thing it stands for (a thing's shape). */
+  link?: ShapeLink;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -65,8 +85,10 @@ export type PolygonShape = {
 /** An ellipse. */
 export type EllipseShape = {
   type: "ellipse";
-  kind: ShapeKind;
+  kind: PaintKind;
   level?: string;
+  /** The thing it stands for (a thing's shape). */
+  link?: ShapeLink;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -77,8 +99,10 @@ export type EllipseShape = {
 /** An ellipse with an ellipse cut out of its middle. */
 export type RingShape = {
   type: "ring";
-  kind: ShapeKind;
+  kind: PaintKind;
   level?: string;
+  /** The thing it stands for (a thing's shape). */
+  link?: ShapeLink;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -91,8 +115,10 @@ export type RingShape = {
 /** The top half of a ring `w` wide, its two ends carried on down `legs` far. */
 export type ArchShape = {
   type: "arch";
-  kind: ShapeKind;
+  kind: PaintKind;
   level?: string;
+  /** The thing it stands for (a thing's shape). */
+  link?: ShapeLink;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -105,8 +131,10 @@ export type ArchShape = {
 /** A straight band from one point to another, `w` wide. */
 export type BandShape = {
   type: "band";
-  kind: ShapeKind;
+  kind: PaintKind;
   level?: string;
+  /** The thing it stands for (a thing's shape). */
+  link?: ShapeLink;
   x1: number;
   y1: number;
   x2: number;
@@ -114,7 +142,14 @@ export type BandShape = {
   w: number;
 };
 /** A polygon of any points. */
-export type PolyShape = { type: "poly"; kind: ShapeKind; level?: string; points: Point[] };
+export type PolyShape = {
+  type: "poly";
+  kind: PaintKind;
+  level?: string;
+  /** The thing it stands for (a thing's shape). */
+  link?: ShapeLink;
+  points: Point[];
+};
 
 export type MapShape =
   | RectShape
@@ -168,6 +203,8 @@ export type MapDrawing<K extends string = string> = {
   width: number;
   height: number;
   levels?: MapLevel[];
+  /** The ground level's id: the map's first level; levels above it count up, those below down. */
+  ground?: string;
   shapes: MapShape[];
   stamps?: MapStamp[];
   labels: MapLabel[];
@@ -181,7 +218,7 @@ export const DEFAULT_POLYGON_SIDES = 8;
 // ─── the helpers ──────────────────────────────────────────────────────────────────────────────────
 
 export function rect(
-  kind: ShapeKind,
+  kind: PaintKind,
   x: number,
   y: number,
   w: number,
@@ -192,7 +229,7 @@ export function rect(
 }
 
 export function polygon(
-  kind: ShapeKind,
+  kind: PaintKind,
   cx: number,
   cy: number,
   r: number,
@@ -201,12 +238,12 @@ export function polygon(
   return { type: "polygon", kind, cx, cy, r, n };
 }
 
-export function circle(kind: ShapeKind, cx: number, cy: number, r: number): CircleShape {
+export function circle(kind: PaintKind, cx: number, cy: number, r: number): CircleShape {
   return { type: "circle", kind, cx, cy, r };
 }
 
 export function ellipse(
-  kind: ShapeKind,
+  kind: PaintKind,
   cx: number,
   cy: number,
   rx: number,
@@ -217,7 +254,7 @@ export function ellipse(
 
 /** A ring, for a floor round a hall or a void. */
 export function ring(
-  kind: ShapeKind,
+  kind: PaintKind,
   cx: number,
   cy: number,
   [rx, ry]: [number, number],
@@ -228,7 +265,7 @@ export function ring(
 
 /** An arch: a floor that runs round a void and ends at both sides. */
 export function arch(
-  kind: ShapeKind,
+  kind: PaintKind,
   cx: number,
   cy: number,
   [rx, ry]: [number, number],
@@ -240,7 +277,7 @@ export function arch(
 
 /** A band: a bridge or a corridor. */
 export function band(
-  kind: ShapeKind,
+  kind: PaintKind,
   x1: number,
   y1: number,
   x2: number,
@@ -251,7 +288,7 @@ export function band(
 }
 
 /** A polygon through the points given, for an outline no other shape draws (a shore, a square). */
-export function poly(kind: ShapeKind, points: Point[]): PolyShape {
+export function poly(kind: PaintKind, points: Point[]): PolyShape {
   return { type: "poly", kind, points };
 }
 
@@ -267,6 +304,11 @@ export const isTurnable = (s: MapShape): s is TurnableShape =>
 /** A shape turned `degrees` clockwise round its middle (a map file writes `turn(30, rect(…))`). */
 export function turn<S extends TurnableShape>(degrees: number, shape: S): S {
   return { ...shape, rotate: degrees };
+}
+
+/** A shape that stands for a thing (a map file writes `linked({ kind: "person", id: "donny" }, rect(…))`). */
+export function linked<S extends MapShape>(link: ShapeLink, shape: S): S {
+  return { ...shape, link };
 }
 
 /** Shapes on a level (a map file lists each level's shapes in a group of their own). */
