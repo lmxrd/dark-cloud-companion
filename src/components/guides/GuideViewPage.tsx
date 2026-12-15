@@ -1,4 +1,4 @@
-import { EDITOR_PATH } from "@/lib/guide/edit/draft";
+import { editHref } from "@/lib/guide/edit/paths";
 import { useActiveIds, useOwnViews } from "@/lib/state/use-own";
 import { stepNeedsItems } from "@/lib/guide/build-items";
 import { PageHeader } from "@/components/PageHeader";
@@ -71,7 +71,6 @@ const viewHref = (id: string) => withBase(guidePath(id));
 function GuideMenu({ guide }: { guide: Guide }) {
   const t = useTranslations();
   const mine = guide.kind === "custom";
-  const q = encodeURIComponent(guide.id);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -82,7 +81,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         {mine && (
-          <DropdownMenuItem render={<a href={withBase(`${EDITOR_PATH}?edit=${q}`)} />}>
+          <DropdownMenuItem render={<a href={withBase(editHref(guide.id))} />}>
             {t("guides.edit")}
           </DropdownMenuItem>
         )}
@@ -90,7 +89,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
           onClick={() => {
             const copy = duplicateGuide(guide);
             saveGuide(copy);
-            location.href = withBase(`${EDITOR_PATH}?edit=${encodeURIComponent(copy.id)}`);
+            location.href = withBase(editHref(copy.id));
           }}
         >
           {t("guides.duplicate")}

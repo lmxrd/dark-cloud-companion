@@ -1,5 +1,7 @@
-/** The editor for a guide or plan of the user's own (`?edit=<id>`; `?new` still asks which). */
-export const EDITOR_PATH = "/tools/editor";
+/** The editor for a guide or plan of the user's own (`?id=<id>`; `?new` still asks which). */
+export const EDITOR_PATH = "/guides/edit";
+/** The editor's address for one guide or plan (a built-in plan opens as a copy). */
+export const editHref = (id: string) => `${EDITOR_PATH}?id=${encodeURIComponent(id)}`;
 /** Generate a plan: the weapon planner, a plan worked out for you. */
 export const GENERATE_PATH = "/guides/generate";
 /** Write a guide: the editor on a new guide (notes placed on the story). */

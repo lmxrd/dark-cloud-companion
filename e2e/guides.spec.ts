@@ -176,12 +176,29 @@ test.describe("guides, planner and editor", () => {
     expect(titles.some((x: string) => x.includes("Smash Wrench"))).toBe(false);
   });
 
-  test("the editor's old addresses lead to it under Tools", async ({ page }) => {
+  test("the editor's old addresses lead to it under Guides", async ({ page }) => {
     await page.goto(`${basePath}/tools/planner/editor?new`);
-    await expect(page).toHaveURL(new RegExp(`${basePath}/tools/editor/\\?new$`));
+    await expect(page).toHaveURL(new RegExp(`${basePath}/guides/edit/\\?new$`));
     await expect(page.getByRole("heading", { name: "Edit", level: 1 })).toBeVisible();
-    await page.goto(`${basePath}/guides/edit?new`);
-    await expect(page).toHaveURL(new RegExp(`${basePath}/tools/editor/\\?new$`));
+    await page.goto(`${basePath}/tools/editor?edit=x`);
+    await expect(page).toHaveURL(new RegExp(`${basePath}/guides/edit/\\?edit=x$`));
+  });
+
+  test("Edit in a guide's menu opens it by its id, as what it is", async ({ page }) => {
+    await go(page, "/guides/create-guide");
+    await page.getByLabel("Guide title").fill("My notes");
+    await page.getByLabel("Step title").fill("A note");
+    await page.getByRole("button", { name: "Save guide" }).click();
+    await expect(page.getByText("Saved.")).toBeVisible();
+    const id = (await activeProfile(page)).guides.find(
+      (g: { title: string }) => g.title === "My notes",
+    ).id;
+    await go(page, `/guides/view?id=${id}`);
+    await page.getByRole("button", { name: "More actions" }).first().click();
+    await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/guides/edit/?\\?id=${id}$`));
+    await expect(page.getByLabel("Guide title")).toHaveValue("My notes");
+    await expect(page.getByRole("region", { name: "What you are writing" })).toHaveCount(0);
   });
 
   test("plans are compared side by side, any one of them the reference", async ({ page }) => {
@@ -267,7 +284,7 @@ test.describe("guides, planner and editor", () => {
   test("a new draft at the editor's old address switches between a guide and a plan until something is written", async ({
     page,
   }) => {
-    await go(page, "/tools/editor?new");
+    await go(page, "/guides/edit?new");
     const kind = page.getByRole("region", { name: "What you are writing" });
     await kind.getByRole("button", { name: "A weapon plan" }).click();
     await expect(page.getByRole("button", { name: "Save plan" })).toBeVisible();

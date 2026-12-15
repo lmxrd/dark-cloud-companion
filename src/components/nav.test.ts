@@ -74,9 +74,9 @@ describe("crumbsFor", () => {
       { label: "Guides", href: "/guides" },
       { label: "Write a plan" },
     ]);
-    // The editor of the player's own is under Tools, though not in its menu.
-    expect(crumbsFor(t, "/tools/editor")).toEqual([
-      { label: "Tools", href: "/tools" },
+    // The editor of the player's own is under Guides.
+    expect(crumbsFor(t, "/guides/edit")).toEqual([
+      { label: "Guides", href: "/guides" },
       { label: "Edit" },
     ]);
   });
@@ -99,7 +99,7 @@ describe("mainNav", () => {
       "/tools/shopping",
       "/tools/spheres",
     ]);
-    for (const path of ["/tools", "/tools/editor", "/tools/spheres"])
+    for (const path of ["/tools", "/tools/spheres"])
       expect(isSectionActive(tools, path)).toBe(true);
     for (const path of ["/tools/compare", "/tools/collections"]) {
       expect(isSectionActive(tools, path)).toBe(true);
@@ -113,6 +113,7 @@ describe("mainNav", () => {
       "/guides/island-king-42c60d",
       "/guides/generate",
       "/guides/create-guide",
+      "/guides/edit",
     ])
       expect(isSectionActive(guides, path)).toBe(true);
   });

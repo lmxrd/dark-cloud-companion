@@ -27,10 +27,9 @@ export type NavItem = {
 
 /** The Tools pages, under /tools/. */
 const TOOL_PAGES = ["compare", "collections", "shopping", "spheres"] as const;
-/** Pages under /guides/ for making a guide or plan (Guides' New menu), named in the breadcrumb. */
+/** Pages under /guides/ for making a guide or plan (Guides' New menu), named in the breadcrumb;
+ * /guides/edit, the editor of one the player has, is named Edit. */
 const GUIDE_PAGES = ["generate", "create-plan", "create-guide"] as const;
-/** Pages under /tools/ that are not in the menu: the editor of a guide or plan the user has. */
-const OTHER_TOOL_PAGES = ["editor"] as const;
 
 /** The main sections: the sidebar on wide screens, the bottom tab bar on phones. */
 export function mainNav(t: Translate): NavItem[] {
@@ -150,14 +149,10 @@ export function crumbsFor(
     }[head] ?? head;
 
   if (head === "tools" && sub)
-    return ([...TOOL_PAGES, ...OTHER_TOOL_PAGES] as readonly string[]).includes(sub)
+    return (TOOL_PAGES as readonly string[]).includes(sub)
       ? [
           { label, href: "/tools" },
-          {
-            label: t(
-              `nav.${sub as (typeof TOOL_PAGES)[number] | (typeof OTHER_TOOL_PAGES)[number]}` as const,
-            ),
-          },
+          { label: t(`nav.${sub as (typeof TOOL_PAGES)[number]}` as const) },
         ]
       : [{ label, href: "/tools" }];
   // A guide's page: /guides/view?id= for any guide, /guides/<id> for a built-in plan.
@@ -165,9 +160,12 @@ export function crumbsFor(
     return [
       { label, href: "/guides" },
       {
-        label: (GUIDE_PAGES as readonly string[]).includes(sub)
-          ? t(`nav.${sub as (typeof GUIDE_PAGES)[number]}` as const)
-          : (page ?? t("nav.guide")),
+        label:
+          sub === "edit"
+            ? t("nav.editor")
+            : (GUIDE_PAGES as readonly string[]).includes(sub)
+              ? t(`nav.${sub as (typeof GUIDE_PAGES)[number]}` as const)
+              : (page ?? t("nav.guide")),
       },
     ];
   return [{ label }];

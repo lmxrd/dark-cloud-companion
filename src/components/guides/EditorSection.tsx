@@ -24,12 +24,18 @@ export function EditorSection({ kind }: { kind?: "guide" | "plan" }) {
   const draft = useStore($draft);
   const [savedMessage, setSavedMessage] = useState(false);
 
-  // ?edit=<id> opens one of the user's guides; ?draft a guide handed over (a generated plan);
-  // anything else a new, empty guide.
+  // ?id=<id> (or the old ?edit=<id>) opens one of the user's guides; ?draft a guide handed over (a
+  // generated plan); anything else a new, empty guide.
+  const [opened] = useState(() =>
+    typeof location === "undefined"
+      ? null
+      : (new URLSearchParams(location.search).get("id") ??
+        new URLSearchParams(location.search).get("edit")),
+  );
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const handed = params.has("draft") ? takeHandedOverDraft() : undefined;
-    const id = params.get("edit");
+    const id = opened;
     const own = id ? ownGuides.find((g) => g.id === id) : undefined;
     if (handed) $draft.set({ guide: handed, persisted: false });
     else if (own) $draft.set({ guide: own, persisted: true });
@@ -49,7 +55,8 @@ export function EditorSection({ kind }: { kind?: "guide" | "plan" }) {
   return (
     <div className="flex flex-col gap-4">
       <GuideEditor
-        kind={kind}
+        // One that is opened stays what it is: a plan or a guide, with no choice.
+        kind={kind ?? (opened ? (draft.guide.source === "plan" ? "plan" : "guide") : undefined)}
         initial={draft.guide}
         persisted={draft.persisted}
         onSave={(g) => {
