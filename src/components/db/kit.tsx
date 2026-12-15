@@ -95,7 +95,7 @@ export function Segments<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="bg-muted/60 flex w-full overflow-x-auto rounded-lg border-2 p-0.5 [scrollbar-width:none] sm:w-fit"
+      className="bg-muted/60 flex w-full max-w-full overflow-x-auto rounded-lg border-2 p-0.5 [scrollbar-width:none] sm:w-fit"
     >
       {options.map((o) => (
         <button
