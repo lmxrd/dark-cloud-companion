@@ -317,6 +317,19 @@ export const photoRows = () =>
   }));
 export type PhotoRow = ReturnType<typeof photoRows>[number];
 
+/** The album's levels: the points each needs and Donny's prize for it. */
+export const photoLevelRows = () =>
+  collectables.photoLevels
+    .toSorted((a, b) => a.level - b.level)
+    .map((l) => ({
+      level: l.level,
+      points: l.minimumPoints,
+      reward: l.rewardItemId
+        ? { id: l.rewardItemId, name: byId.item.get(l.rewardItemId)?.name ?? l.rewardItemId }
+        : undefined,
+    }));
+export type PhotoLevelRow = ReturnType<typeof photoLevelRows>[number];
+
 // ─── Georama parts ────────────────────────────────────────────────────────────────────────────────
 
 export const georamaRows = () =>

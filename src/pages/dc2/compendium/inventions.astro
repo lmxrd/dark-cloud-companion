@@ -3,12 +3,16 @@ import Layout from "@/layouts/Layout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { InventionsPage } from "@/components/db/ListPages";
 import { useTranslations } from "@/i18n";
-import { inventionRows, photoRows } from "@/lib/db/lists";
+import { inventionRows, photoLevelRows, photoRows } from "@/lib/db/lists";
 
 const t = useTranslations();
 ---
 
 <Layout title={t("seo.title.inventions")} description={t("seo.inventions")}>
   <PageHeader title={t("nav.inventions")} description={t("db.intro.inventions")} />
-  <InventionsPage client:load inventions={inventionRows()} photos={photoRows()} />
+  <InventionsPage
+    client:load
+    inventions={inventionRows()} photos={photoRows()}
+    levels={photoLevelRows()}
+  />
 </Layout>

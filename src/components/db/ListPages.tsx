@@ -8,8 +8,11 @@ import { setChecked } from "@/lib/state/store";
 import { tick } from "@/lib/gamedata/checklist/ticks";
 import { CheckRow } from "@/components/chapter/CheckRow";
 import { dbHref, sectionHref } from "@/lib/db/routes";
+import { CheckIcon } from "lucide-react";
+import { cn } from "cn";
 import type {
   AbilityRow,
+  PhotoLevelRow,
   GeoramaRow,
   InventionRow,
   PhotoRow,
@@ -60,13 +63,84 @@ function Progress({ items }: { items: { label: string; done: number; total: numb
 
 // ─── inventions and photos ────────────────────────────────────────────────────────────────────────
 
+/**
+ * The photo album: the level the ticked photos come to, the way to the next, and Donny's prize at
+ * each level.
+ */
+function PhotoAlbum({ levels, points }: { levels: PhotoLevelRow[]; points: number }) {
+  const t = useTranslations();
+  const current = levels.findLast((l) => points >= l.points) ?? levels[0];
+  const next = levels.find((l) => l.points > points);
+  const pct = next
+    ? Math.round((100 * (points - current.points)) / (next.points - current.points))
+    : 100;
+  return (
+    <section
+      aria-label={t("db.album")}
+      className="bg-card shadow-sticker flex flex-col gap-3 rounded-xl border-2 p-4"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div className="flex flex-col gap-1">
+          <span className="text-muted-foreground text-[11px] font-bold tracking-wider uppercase">
+            {t("db.album")}
+          </span>
+          <span className="font-heading text-2xl font-extrabold tabular-nums">
+            {t("db.album.level", { n: current.level })}{" "}
+            <span className="text-muted-foreground text-base">
+              · {t("db.album.points", { n: points })}
+            </span>
+          </span>
+        </div>
+        <span className="text-muted-foreground text-sm tabular-nums">
+          {next
+            ? t("db.album.toNext", { n: next.points - points, level: next.level })
+            : t("db.album.max")}
+        </span>
+      </div>
+      <ProgressBar label={t("db.album")} percent={pct} className="h-2.5 border-2" />
+      <ol aria-label={t("db.album.prizes")} className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+        {levels
+          .filter((l) => l.reward)
+          .map((l) => {
+            const reached = points >= l.points;
+            return (
+              <li key={l.level} className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "grid size-5 shrink-0 place-items-center rounded-full border-2 text-[10px] font-bold tabular-nums",
+                    reached ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {reached ? <CheckIcon className="size-3" /> : l.level}
+                </span>
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="sr-only">
+                    {t("db.album.level", { n: l.level })}
+                    {reached ? `, ${t("db.album.reached")}` : ""}:{" "}
+                  </span>
+                  <Ref href={dbHref("item", l.reward!.id)}>{l.reward!.name}</Ref>
+                </span>
+                <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                  {t("db.album.atPoints", { n: l.points })}
+                </span>
+              </li>
+            );
+          })}
+      </ol>
+    </section>
+  );
+}
+
 /** Every invention and photo by chapter, with the ticks the dashboard shares. */
 export function InventionsPage({
   inventions,
   photos,
+  levels,
 }: {
   inventions: InventionRow[];
   photos: PhotoRow[];
+  levels: PhotoLevelRow[];
 }) {
   const t = useTranslations();
   const checks = useChecks();
@@ -109,6 +183,10 @@ export function InventionsPage({
             total: photos.length,
           },
         ]}
+      />
+      <PhotoAlbum
+        levels={levels}
+        points={photos.reduce((n, p) => n + (checks[tick.photo(p.id)] ? p.points : 0), 0)}
       />
       <StickyBar label={t("db.searchInventions")} value={q} onChange={setQ}>
         <Segments
