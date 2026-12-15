@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import type { Translate } from "@/i18n";
 import { TRACKING_PATH } from "@/components/tracking/route";
-import { DB_KINDS, DB_LISTS, type DbList } from "@/lib/db/routes";
+import { DB_KINDS, DB_LISTS, DB_PARENT, NAV_LISTS, type DbList } from "@/lib/db/routes";
 
 type NavChild = {
   title: string;
@@ -52,7 +52,7 @@ export function mainNav(t: Translate): NavItem[] {
       title: t("nav.db"),
       href: "/compendium",
       icon: BookOpenIcon,
-      children: DB_LISTS.map((page) => ({
+      children: NAV_LISTS.map((page) => ({
         title: t(`nav.${page}` as const),
         href: `/compendium/${page}`,
       })),
@@ -106,7 +106,7 @@ const dbNavPath = (pathname: string) => {
   const list = dbListOf(pathname);
   if (!list) return pathname;
   const parts = pathname.replace(/^\/|\/$/g, "").split("/");
-  return "/" + ["compendium", list, ...parts.slice(2)].join("/");
+  return "/" + ["compendium", DB_PARENT[list] ?? list, ...parts.slice(2)].join("/");
 };
 
 /**
@@ -124,11 +124,16 @@ export function crumbsFor(
     const home = { label: t("nav.db"), href: "/compendium" };
     const list = dbListOf(pathname);
     if (!sub || !list) return [{ label: t("nav.db") }];
+    // A list under another (abilities under weapons) has its parent's crumb before its own.
+    const parent = DB_PARENT[list];
+    const top = parent
+      ? [home, { label: t(`nav.${parent}` as const), href: `/compendium/${parent}` }]
+      : [home];
     const listLabel = t(`nav.${list}` as const);
     return sub === list && !rest.length
-      ? [home, { label: listLabel }]
+      ? [...top, { label: listLabel }]
       : [
-          home,
+          ...top,
           { label: listLabel, href: `/compendium/${list}` },
           ...parents,
           { label: page ?? rest.at(-1) ?? sub },

@@ -21,6 +21,20 @@ describe("crumbsFor", () => {
     ]);
   });
 
+  it("puts the abilities under the weapons", () => {
+    expect(crumbsFor(t, "/compendium/abilities/")).toEqual([
+      { label: "Compendium", href: "/compendium" },
+      { label: "Weapons", href: "/compendium/weapons" },
+      { label: "Abilities" },
+    ]);
+    expect(crumbsFor(t, "/compendium/abilities/poison", "Poison")).toEqual([
+      { label: "Compendium", href: "/compendium" },
+      { label: "Weapons", href: "/compendium/weapons" },
+      { label: "Abilities", href: "/compendium/abilities" },
+      { label: "Poison" },
+    ]);
+  });
+
   it("shows the full path to a weapon", () => {
     expect(crumbsFor(t, "/compendium/weapons/poison-wrench/", "Poison Wrench")).toEqual([
       { label: "Compendium", href: "/compendium" },
@@ -158,5 +172,8 @@ describe("activeChild", () => {
     );
     expect(activeChild(reference, "/compendium/towns/palm-brinks", "")).toBe("/compendium/places");
     expect(activeChild(reference, "/compendium/photos/clock", "")).toBe("/compendium/inventions");
+    expect(activeChild(reference, "/compendium/abilities", "")).toBe("/compendium/weapons");
+    expect(activeChild(reference, "/compendium/abilities/poison", "")).toBe("/compendium/weapons");
+    expect(reference.children?.some((c) => c.href === "/compendium/abilities")).toBe(false);
   });
 });

@@ -13,6 +13,7 @@ import { weaponData } from "@/lib/planner/inputs/sources";
 import { dbHref } from "@/lib/db/routes";
 import { byTier } from "@/lib/weapons/info";
 import { BuildUpMap } from "./BuildUpMap";
+import { openView, WeaponViews, type WeaponView } from "./views";
 import {
   directed,
   FilterChips,
@@ -65,18 +66,8 @@ function useGuideWeapons(): Set<string> {
  * All weapons by owner and type, in build-up order by default. A table view compares the stats of
  * each type side by side; its column headers sort.
  */
-type View = "list" | "table" | "map";
-const LIST_PATH = "/compendium/weapons";
+type View = Exclude<WeaponView, "abilities">;
 const CHART_PATH = "/compendium/weapons/build-up-chart";
-
-/** Goes to the page that shows a view: the build-up chart for the map, the list page for the others. */
-function openView(view: View) {
-  const query = new URLSearchParams(location.search);
-  if (view === "list" || view === "map") query.delete("view");
-  else query.set("view", view);
-  const rest = query.size ? `?${query}` : "";
-  location.assign(withBase(view === "map" ? CHART_PATH : LIST_PATH) + rest);
-}
 
 /**
  * The weapon list (`/compendium/weapons`: list and table views, `?view=`) and the build-up chart
@@ -93,7 +84,7 @@ export function WeaponList({ chart = false }: { chart?: boolean }) {
   const [dir, setDir] = useQueryChoice<SortDir>("dir", ["asc", "desc"], "asc");
   const [listView] = useQueryChoice<View>("view", ["list", "table", "map"], "list");
   const view: View = chart ? "map" : listView;
-  const setView = (v: View) => {
+  const setView = (v: WeaponView) => {
     if (v !== view) openView(v);
   };
   // The list's old map view (`?view=map`) is the chart's page now.
@@ -145,16 +136,7 @@ export function WeaponList({ chart = false }: { chart?: boolean }) {
     <Gate on={["url"]} className="flex flex-col gap-5">
       <StickyBar label={t("weapons.search")} value={q} onChange={setQ}>
         <div className="flex flex-wrap items-center gap-2">
-          <Segments
-            label={t("db.compare")}
-            value={view}
-            onChange={setView}
-            options={[
-              { value: "list", label: t("db.view.list") },
-              { value: "table", label: t("db.view.table") },
-              { value: "map", label: t("db.view.map") },
-            ]}
-          />
+          <WeaponViews value={view} onChange={setView} />
           {view === "table" && (
             <Segments
               label={t("weapons.statsTitle")}
