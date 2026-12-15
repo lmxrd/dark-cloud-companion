@@ -26,11 +26,20 @@ import {
   type ShapeKind,
   type ShapeType,
 } from "@/lib/maps/shapes";
-import { MapLabelText, MapShapes, mapUnit, SHAPE_FILL } from "./MapLayers";
+import { ALL_LEVELS, inDrawingOrder } from "@/lib/maps/levels";
+import {
+  FADED_LABEL,
+  FADED_SHAPE,
+  MapLabelText,
+  MapShapes,
+  mapUnit,
+  SHAPE_FILL,
+} from "./MapLayers";
 import {
   ExportPanel,
   InspectorPanel,
   LayersPanel,
+  LevelsPanel,
   MapPanel,
   PinsPanel,
   Toolbar,
@@ -112,6 +121,7 @@ export function MapEditor(props: MapEditorProps) {
       if (raw) {
         const d = JSON.parse(raw) as Draft;
         setH(history({ ...EMPTY_MAP, ...d.map }));
+        setLevel(d.map.levels?.[0]?.id ?? "");
         setPlace(d.place);
         setName(d.name);
         setWithoutPins(d.withoutPins);
@@ -130,6 +140,9 @@ export function MapEditor(props: MapEditorProps) {
   const [point, setPoint] = useState<number>(); // a polygon's point picked by its handle
   const [tool, setTool] = useState<Tool>("select");
   const [kind, setKind] = useState<ShapeKind>("floor");
+  /** The level new things go on and that is drawn in front ("" on a map without levels). */
+  const [level, setLevel] = useState("");
+  const [fadeOthers, setFadeOthers] = useState(true);
   const [grid, setGrid] = useState(10);
   const [snapOn, setSnapOn] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
@@ -147,6 +160,15 @@ export function MapEditor(props: MapEditorProps) {
   const svg = useRef<SVGSVGElement>(null);
   const box = useRef<HTMLDivElement>(null);
 
+  /** A new thing, put on the current level. */
+  const onCurrent = <T extends object>(x: T): T => (level ? { ...x, level } : x);
+  const levels = map.levels ?? [];
+  const current = levels.some((l) => l.id === level) ? level : "";
+  const ordered = <T extends { level?: string }>(things: T[]) =>
+    current
+      ? inDrawingOrder(things, fadeOthers ? ALL_LEVELS : current, current, levels)
+      : things.map((thing, index) => ({ thing, index, look: "solid" as const }));
+
   const step = snapOn ? grid : 0;
   const u = mapUnit(map.width);
   const placeChoices = useMemo(() => choices[place] ?? [], [choices, place]);
@@ -163,10 +185,12 @@ export function MapEditor(props: MapEditorProps) {
   /** A change while dragging: the step is made when the drag ends. */
   const live = (f: (m: MapDrawing) => MapDrawing) => setH((x) => ({ ...x, present: f(x.present) }));
 
-  const fit = useCallback(() => {
+  /** The zoom that fits a map `width` wide in the window. */
+  const fitTo = useCallback((width: number) => {
     const w = box.current?.clientWidth;
-    if (w) setZoom(Math.max(0.1, Math.floor(((w - 4) / map.width) * 100) / 100));
-  }, [map.width]);
+    if (w) setZoom(Math.max(0.1, Math.floor(((w - 4) / width) * 100) / 100));
+  }, []);
+  const fit = useCallback(() => fitTo(map.width), [fitTo, map.width]);
   useEffect(() => {
     if (loaded) fit();
     // Fitted once the draft is read; afterwards only by the button.
@@ -181,6 +205,18 @@ export function MapEditor(props: MapEditorProps) {
 
   // ─── changes ───────────────────────────────────────────────────────────────────────────────────
 
+  /** A new shape, picked: after the last shape on its level, so that a level's shapes stay together. */
+  const addShape = useCallback(
+    (shape: MapShape) => {
+      const i = shape.level
+        ? map.shapes.findLastIndex((s) => s.level === shape.level) + 1 || map.shapes.length
+        : map.shapes.length;
+      change((m) => ({ ...m, shapes: [...m.shapes.slice(0, i), shape, ...m.shapes.slice(i)] }));
+      setSel({ t: "shape", i });
+    },
+    [map.shapes, change],
+  );
+
   const remove = useCallback(() => {
     if (!sel) return;
     const key = ({ shape: "shapes", label: "labels", pin: "pins" } as const)[sel.t];
@@ -192,8 +228,7 @@ export function MapEditor(props: MapEditorProps) {
     if (!sel || sel.t === "pin") return;
     const d = grid || 10;
     if (sel.t === "shape") {
-      change((m) => ({ ...m, shapes: [...m.shapes, moveShape(m.shapes[sel.i], d, d)] }));
-      setSel({ t: "shape", i: map.shapes.length });
+      addShape(moveShape(map.shapes[sel.i], d, d));
     } else {
       change((m) => {
         const l = m.labels[sel.i];
@@ -201,7 +236,7 @@ export function MapEditor(props: MapEditorProps) {
       });
       setSel({ t: "label", i: map.labels.length });
     }
-  }, [sel, grid, change, map.shapes.length, map.labels.length]);
+  }, [sel, grid, change, addShape, map.shapes, map.labels.length]);
 
   const nudge = useCallback(
     (dx: number, dy: number) => {
@@ -227,11 +262,10 @@ export function MapEditor(props: MapEditorProps) {
 
   const finishPoly = useCallback(() => {
     if (polyDraft.length >= 3) {
-      change((m) => ({ ...m, shapes: [...m.shapes, { type: "poly", kind, points: polyDraft }] }));
-      setSel({ t: "shape", i: map.shapes.length });
+      addShape(onCurrent({ type: "poly", kind, points: polyDraft }));
     }
     setPolyDraft([]);
-  }, [polyDraft, kind, change, map.shapes.length]);
+  }, [polyDraft, addShape, onCurrent, kind]);
 
   /** The next thing of the same kind still without a pin, after placing one for `id`. */
   const nextUnpinned = (k: string, pinned: MapPin[]) =>
@@ -325,7 +359,7 @@ export function MapEditor(props: MapEditorProps) {
       return;
     }
     if (tool === "pin") {
-      const pin: MapPin = { kind: pinNext.kind, id: pinNext.id, at: p };
+      const pin: MapPin = onCurrent({ kind: pinNext.kind, id: pinNext.id, at: p });
       const pins = [...map.pins, pin];
       change((m) => ({ ...m, pins }));
       setSel({ t: "pin", i: map.pins.length });
@@ -335,7 +369,7 @@ export function MapEditor(props: MapEditorProps) {
     if (tool === "label") {
       change((m) => ({
         ...m,
-        labels: [...m.labels, { text: t("mapEditor.newLabel"), x: p[0], y: p[1] }],
+        labels: [...m.labels, onCurrent({ text: t("mapEditor.newLabel"), x: p[0], y: p[1] })],
       }));
       setSel({ t: "label", i: map.labels.length });
       setTool("select");
@@ -343,7 +377,7 @@ export function MapEditor(props: MapEditorProps) {
       return;
     }
     drag.current = { mode: "create", a: p };
-    setPreview(shapeFromDrag(tool, kind, p, p));
+    setPreview(onCurrent(shapeFromDrag(tool, kind, p, p)));
     svg.current?.setPointerCapture(e.pointerId);
   };
 
@@ -353,7 +387,7 @@ export function MapEditor(props: MapEditorProps) {
     const d = drag.current;
     if (!d) return;
     if (d.mode === "create") {
-      setPreview(shapeFromDrag(tool as ShapeType, kind, d.a, snapPoint(raw, step)));
+      setPreview(onCurrent(shapeFromDrag(tool as ShapeType, kind, d.a, snapPoint(raw, step))));
     } else if (d.mode === "handle") {
       const s0 = d.before.shapes[d.i];
       const next = dragHandle(s0, d.id, snapPoint(raw, step));
@@ -386,8 +420,7 @@ export function MapEditor(props: MapEditorProps) {
     if (!d) return;
     if (d.mode === "create") {
       if (preview) {
-        change((m) => ({ ...m, shapes: [...m.shapes, preview] }));
-        setSel({ t: "shape", i: map.shapes.length });
+        addShape(preview);
       }
       setPreview(undefined);
     } else {
@@ -404,13 +437,14 @@ export function MapEditor(props: MapEditorProps) {
     )
       return;
     change(() => (preset ? preset.map : EMPTY_MAP));
+    setLevel(preset?.map.levels?.[0]?.id ?? "");
     if (preset) {
       setPlace(preset.place);
       setName(preset.id);
       setWithoutPins(!!preset.withoutPins);
     } else setName("");
     setSel(null);
-    requestAnimationFrame(fit);
+    fitTo((preset?.map ?? EMPTY_MAP).width);
   };
 
   const selShape = sel?.t === "shape" ? map.shapes[sel.i] : undefined;
@@ -420,6 +454,11 @@ export function MapEditor(props: MapEditorProps) {
     <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Toolbar
+          levels={levels}
+          level={current}
+          setLevel={setLevel}
+          fadeOthers={fadeOthers}
+          setFadeOthers={setFadeOthers}
           tool={tool}
           setTool={(x) => {
             setTool(x);
@@ -495,21 +534,24 @@ export function MapEditor(props: MapEditorProps) {
               />
             )}
             <g opacity={shapeOpacity}>
-              {tool === "select" ? (
-                map.shapes.map((s, i) => (
-                  <path
-                    key={i}
-                    d={shapePath(s)}
-                    fillRule="evenodd"
-                    strokeWidth={1.5}
-                    vectorEffect="non-scaling-stroke"
-                    className={cn(SHAPE_FILL[s.kind], "cursor-move")}
-                    onPointerDown={(e) => startMove(e, { t: "shape", i })}
-                  />
-                ))
-              ) : (
-                <MapShapes shapes={map.shapes} />
-              )}
+              {ordered(map.shapes).map(({ thing: s, index: i, look: l }) => (
+                <path
+                  key={i}
+                  d={shapePath(s)}
+                  fillRule="evenodd"
+                  strokeWidth={1.5}
+                  vectorEffect="non-scaling-stroke"
+                  className={cn(
+                    SHAPE_FILL[s.kind],
+                    l === "faded"
+                      ? cn(FADED_SHAPE, "pointer-events-none")
+                      : tool === "select" && "cursor-move",
+                  )}
+                  onPointerDown={(e) =>
+                    tool === "select" && l === "solid" && startMove(e, { t: "shape", i })
+                  }
+                />
+              ))}
               {preview && <MapShapes shapes={[preview]} />}
             </g>
             {selShape && (
@@ -534,11 +576,17 @@ export function MapEditor(props: MapEditorProps) {
                 className="stroke-primary pointer-events-none"
               />
             )}
-            {map.labels.map((l, i) => (
+            {ordered(map.labels).map(({ thing: l, index: i, look: lk }) => (
               <g
                 key={i}
-                onPointerDown={(e) => tool === "select" && startMove(e, { t: "label", i })}
-                className={cn(tool === "select" && "cursor-move")}
+                onPointerDown={(e) =>
+                  tool === "select" && lk === "solid" && startMove(e, { t: "label", i })
+                }
+                className={cn(
+                  lk === "faded"
+                    ? cn(FADED_LABEL, "pointer-events-none")
+                    : tool === "select" && "cursor-move",
+                )}
               >
                 <MapLabelText label={l} unit={u} />
                 {sel?.t === "label" && sel.i === i && (
@@ -546,14 +594,20 @@ export function MapEditor(props: MapEditorProps) {
                 )}
               </g>
             ))}
-            {map.pins.map((p, i) => (
+            {ordered(map.pins).map(({ thing: p, index: i, look: lk }) => (
               <g
                 key={i}
                 transform={`translate(${p.at[0]} ${p.at[1]}) scale(${u})`}
                 onPointerDown={(e) =>
-                  (tool === "select" || tool === "pin") && startMove(e, { t: "pin", i })
+                  (tool === "select" || tool === "pin") &&
+                  lk === "solid" &&
+                  startMove(e, { t: "pin", i })
                 }
-                className={cn((tool === "select" || tool === "pin") && "cursor-move")}
+                className={cn(
+                  lk === "faded"
+                    ? "pointer-events-none opacity-35"
+                    : (tool === "select" || tool === "pin") && "cursor-move",
+                )}
               >
                 <title>{choiceOf(p)?.name ?? t("mapEditor.unchosen")}</title>
                 {renderPin(p, choiceOf(p), sel?.t === "pin" && sel.i === i)}
@@ -624,6 +678,7 @@ export function MapEditor(props: MapEditorProps) {
           shapeOpacity={shapeOpacity}
           setShapeOpacity={setShapeOpacity}
         />
+        <LevelsPanel map={map} current={current} setCurrent={setLevel} change={change} />
         <InspectorPanel
           map={map}
           sel={sel}
@@ -644,7 +699,10 @@ export function MapEditor(props: MapEditorProps) {
             setPinNext(n);
             setTool("pin");
           }}
-          select={(i) => setSel({ t: "pin", i })}
+          select={(i) => {
+            setSel({ t: "pin", i });
+            if (map.pins[i]?.level) setLevel(map.pins[i].level!);
+          }}
         />
         <LayersPanel
           map={map}
@@ -652,6 +710,8 @@ export function MapEditor(props: MapEditorProps) {
           select={(s) => {
             setSel(s);
             setTool("select");
+            const on = s && (s.t === "shape" ? map.shapes : map.labels)[s.i]?.level;
+            if (on) setLevel(on);
           }}
           reorder={(i, j) => {
             change((m) => ({ ...m, shapes: moveItem(m.shapes, i, j) }));

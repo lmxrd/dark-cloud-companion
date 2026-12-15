@@ -22,12 +22,13 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
-import { insertPoint, removePoint, setField, shapeFields } from "@/lib/maps/edit";
+import { insertPoint, moveItem, removePoint, setField, shapeFields } from "@/lib/maps/edit";
 import { fileName, mapSource, type ExportOptions } from "@/lib/maps/export";
 import {
   SHAPE_KINDS,
   type LabelAnchor,
   type MapDrawing,
+  type MapLevel,
   type MapPin,
   type Point,
   type ShapeKind,
@@ -165,6 +166,11 @@ const TOOLS: { tool: Tool; icon: LucideIcon; key: string }[] = [
 ];
 
 export function Toolbar(p: {
+  levels: MapLevel[];
+  level: string;
+  setLevel: (id: string) => void;
+  fadeOthers: boolean;
+  setFadeOthers: (v: boolean) => void;
   tool: Tool;
   setTool: (t: Tool) => void;
   kind: ShapeKind;
@@ -218,6 +224,29 @@ export function Toolbar(p: {
           ))}
         </NativeSelect>
       </label>
+      {p.levels.length > 0 && (
+        <>
+          <label className="flex items-center gap-1.5 text-xs">
+            <span className="text-muted-foreground">{t("mapEditor.level")}</span>
+            <NativeSelect
+              className="w-32"
+              value={p.level}
+              onChange={(e) => p.setLevel(e.currentTarget.value)}
+            >
+              <option value="">{t("mapEditor.everyLevel")}</option>
+              {p.levels.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+          <label className="flex items-center gap-1.5 text-xs">
+            <Checkbox checked={p.fadeOthers} onCheckedChange={(v) => p.setFadeOthers(!!v)} />
+            {t("mapEditor.fadeOthers")}
+          </label>
+        </>
+      )}
       <label className="flex items-center gap-1.5 text-xs">
         <span className="text-muted-foreground">{t("mapEditor.grid")}</span>
         <Input
@@ -481,6 +510,22 @@ export function InspectorPanel(p: {
     </div>
   );
 
+  const levels = map.levels ?? [];
+  /** The level field of a thing, on a map with levels. */
+  const levelField = (value: string | undefined, set: (level: string | undefined) => void) =>
+    levels.length > 0 && (
+      <Field label={t("mapEditor.level")}>
+        <NativeSelect value={value ?? ""} onChange={(e) => set(e.currentTarget.value || undefined)}>
+          <option value="">{t("mapEditor.everyLevel")}</option>
+          {levels.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
+          ))}
+          {value && !levels.some((l) => l.id === value) && <option value={value}>{value}</option>}
+        </NativeSelect>
+      </Field>
+    );
   let body: ReactNode = (
     <p className="text-muted-foreground text-xs">{t("mapEditor.nothingPicked")}</p>
   );
@@ -512,6 +557,7 @@ export function InspectorPanel(p: {
             </NativeSelect>
           </Field>
         </div>
+        {levelField(s.level, (level) => set({ ...s, level }))}
         {s.type === "poly" ? (
           <>
             <Field label={t("mapEditor.points")}>
@@ -598,6 +644,7 @@ export function InspectorPanel(p: {
             </NativeSelect>
           </Field>
         </div>
+        {levelField(l.level, (level) => set({ level }))}
         {actions(true)}
       </>
     );
@@ -651,11 +698,128 @@ export function InspectorPanel(p: {
           <NumField label="x" value={pin.at[0]} onChange={(x) => set({ at: [x, pin.at[1]] })} />
           <NumField label="y" value={pin.at[1]} onChange={(y) => set({ at: [pin.at[0], y] })} />
         </div>
+        {levelField(pin.level, (level) => set({ level }))}
         {actions(false)}
       </>
     );
   }
   return <Panel title={t("mapEditor.picked")}>{body}</Panel>;
+}
+
+// ─── levels ───────────────────────────────────────────────────────────────────────────────────────
+
+/** A map with a level's id changed everywhere it is named. */
+const renameLevel = (m: MapDrawing, from: string, to: string): MapDrawing => {
+  const on = <T extends { level?: string }>(x: T): T =>
+    x.level === from ? { ...x, level: to } : x;
+  return {
+    ...m,
+    levels: m.levels?.map((l) => (l.id === from ? { ...l, id: to } : l)),
+    shapes: m.shapes.map(on),
+    labels: m.labels.map(on),
+    pins: m.pins.map(on),
+  };
+};
+
+export function LevelsPanel(p: {
+  map: MapDrawing;
+  current: string;
+  setCurrent: (id: string) => void;
+  change: Change;
+}) {
+  const t = useTranslations();
+  const levels = p.map.levels ?? [];
+  const used = (id: string) =>
+    [...p.map.shapes, ...p.map.labels, ...p.map.pins].filter((x) => x.level === id).length;
+  const setLevels = (next: MapLevel[]) =>
+    p.change((m) => {
+      const { levels: _, ...rest } = m;
+      return next.length ? { ...rest, levels: next } : rest;
+    });
+  const add = () => {
+    let n = levels.length + 1;
+    while (levels.some((l) => l.id === `l${n}`)) n++;
+    setLevels([...levels, { id: `l${n}`, name: t("mapEditor.levelName", { n }) }]);
+    p.setCurrent(`l${n}`);
+  };
+  return (
+    <Panel title={t("mapEditor.levels", { n: levels.length })} open={levels.length > 0}>
+      <p className="text-muted-foreground text-xs">{t("mapEditor.levelsAbout")}</p>
+      {levels.map((l, i) => (
+        <div
+          key={i}
+          className={cn(
+            "flex items-end gap-1.5 rounded-md",
+            l.id === p.current && "bg-accent/40 -mx-1 px-1 py-0.5",
+          )}
+        >
+          <Field label={t("mapEditor.levelId")}>
+            <Input
+              className="w-16"
+              value={l.id}
+              onChange={(e) => {
+                const id = e.currentTarget.value.trim();
+                if (!id || levels.some((x) => x.id === id)) return;
+                p.change((m) => renameLevel(m, l.id, id), `level-id:${i}`);
+                if (p.current === l.id) p.setCurrent(id);
+              }}
+            />
+          </Field>
+          <Field label={t("mapEditor.levelTitle")}>
+            <Input
+              value={l.name}
+              onFocus={() => p.setCurrent(l.id)}
+              onChange={(e) => {
+                const name = e.currentTarget.value;
+                p.change(
+                  (m) => ({
+                    ...m,
+                    levels: m.levels?.map((x, j) => (j === i ? { ...x, name } : x)),
+                  }),
+                  `level-name:${i}`,
+                );
+              }}
+            />
+          </Field>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={t("mapEditor.levelUp")}
+            title={t("mapEditor.levelUp")}
+            disabled={i === levels.length - 1}
+            onClick={() => setLevels(moveItem(levels, i, i + 1))}
+          >
+            ↑
+          </Button>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={t("mapEditor.levelDown")}
+            title={t("mapEditor.levelDown")}
+            disabled={i === 0}
+            onClick={() => setLevels(moveItem(levels, i, i - 1))}
+          >
+            ↓
+          </Button>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={t("mapEditor.levelRemove")}
+            title={
+              used(l.id) ? t("mapEditor.levelInUse", { n: used(l.id) }) : t("mapEditor.levelRemove")
+            }
+            disabled={used(l.id) > 0}
+            onClick={() => setLevels(levels.filter((_, j) => j !== i))}
+          >
+            ×
+          </Button>
+        </div>
+      ))}
+      <Button size="sm" variant="outline" className="self-start" onClick={add}>
+        {t("mapEditor.levelAdd")}
+      </Button>
+    </Panel>
+  );
 }
 
 // ─── pins ─────────────────────────────────────────────────────────────────────────────────────────
@@ -779,6 +943,7 @@ export function LayersPanel(p: {
               <span className="w-6 shrink-0 text-right tabular-nums">{j + 1}</span>
               <span className="flex-1">
                 {t(`mapEditor.tool.${s.type}`)} · {t(`mapEditor.kind.${s.kind}`)}
+                {s.level && ` · ${p.map.levels?.find((l) => l.id === s.level)?.name ?? s.level}`}
               </span>
             </button>
           </li>
