@@ -10,8 +10,8 @@ const FILL: Record<ShapeKind, string> = {
   landmark: "fill-accent/70 stroke-border",
 };
 
-/** A pin: numbered, or with no number a mark on the spot. */
-export type MapPin = { n?: number; x: number; y: number; done?: boolean };
+/** A pin: numbered (with a warning when it can be missed), or with no number a mark on the spot. */
+export type MapPin = { n?: number; x: number; y: number; done?: boolean; missable?: boolean };
 
 export function TownMapView({
   map,
@@ -91,6 +91,18 @@ export function TownMapView({
             >
               {p.n}
             </text>
+            {p.missable && (
+              <g transform="translate(12 -12)">
+                <circle r={8.5} strokeWidth={1.5} className="fill-destructive stroke-background" />
+                <text
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="fill-background text-[12px] font-extrabold"
+                >
+                  !
+                </text>
+              </g>
+            )}
           </g>
         ),
       )}

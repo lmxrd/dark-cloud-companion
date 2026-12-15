@@ -54,7 +54,17 @@ export function TownPickups({
           active={active}
           onPin={pick}
           pins={pickups.flatMap((p, i) =>
-            p.pin ? [{ n: i + 1, x: p.pin[0], y: p.pin[1], done: !!checks[p.tick] }] : [],
+            p.pin
+              ? [
+                  {
+                    n: i + 1,
+                    x: p.pin[0],
+                    y: p.pin[1],
+                    done: !!checks[p.tick],
+                    missable: p.missable,
+                  },
+                ]
+              : [],
           )}
         />
       )}
