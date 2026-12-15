@@ -2,8 +2,9 @@
 // the land's outline, which is drawn our own simple way). Palm Brinks in the south-east, Sindain in the
 // middle, Veniccio west of it and Balance Valley south of Veniccio, Heim Rada in the north, Kazarov
 // east of it, the Moon Flower Palace east of Kazarov. A road joins the places in the order the story
-// reaches them; each future town lies beside the present town whose Time Gate leads to it. A town with
-// a map of its own leads to it; every town links to its page.
+// reaches them; each future town lies beside the present town whose Time Gate leads to it, and each
+// dungeon beside the place it is reached from. A town with a map of its own leads to it; every town and
+// dungeon links to its page.
 import {
   band,
   circle,
@@ -12,6 +13,7 @@ import {
   poly,
   polygon,
   rect,
+  turn,
   type MapLabel,
   type MapShape,
   type TownMap,
@@ -34,6 +36,16 @@ const FUTURE: [id: string, name: string, at: Point, from: string][] = [
   ["starlight-temple", "Starlight Temple", [175, 450], "balance-valley"],
   ["luna-lab", "Luna Lab", [120, 205], "veniccio"],
   ["gundorada-workshop", "Gundorada Workshop", [205, 80], "heim-rada"],
+];
+/** Each dungeon beside the place it is reached from, a path between them. */
+const DUNGEONS: [id: string, name: string, at: Point, from: string][] = [
+  ["underground-channel", "Underground Channel", [625, 460], "palm-brinks"],
+  ["zelmite-mine", "Zelmite Mine", [640, 385], "palm-brinks"],
+  ["rainbow-butterfly-wood", "Rainbow Butterfly Wood", [510, 300], "sindain"],
+  ["starlight-canyon", "Starlight Canyon", [320, 455], "balance-valley"],
+  ["oceans-roar-cave", "Ocean's Roar Cave", [95, 345], "veniccio"],
+  ["mount-gundor", "Mount Gundor", [410, 60], "heim-rada"],
+  ["moon-flower-palace", "Moon Flower Palace", [655, 165], "moon-flower-palace"],
 ];
 /** The towns with a map of their own in the app's maps. */
 const MAPPED = new Set([
@@ -77,6 +89,10 @@ export const world: TownMap = {
     // The road in the story's order, and the Time Gates to the future.
     ...PRESENT.slice(1).map(([, , p], i) => way(PRESENT[i]![2], p, 8)),
     ...FUTURE.map(([, , p, from]) => way(at(from), p, 4)),
+    ...DUNGEONS.map(([, , p, from]) => way(at(from), p, 3)),
+    ...DUNGEONS.map(([id, , p]) =>
+      linked({ kind: "dungeon", id }, turn(45, polygon("thing", p[0], p[1], 13, 4))),
+    ),
     ...PRESENT.map(([id, , p]) => leading(id, circle("thing", p[0], p[1], R))),
     ...FUTURE.map(([id, , p]) => leading(id, polygon("thing", p[0], p[1], R + 2, 6))),
   ],
@@ -88,6 +104,12 @@ export const world: TownMap = {
       y: id === "kazarov-stonehenge" ? y - 28 : y + 36,
     })),
     ...FUTURE.map(([, name, [x, y]]): MapLabel => ({ text: name, x, y: y + 38 })),
+    // A dungeon's name to its right; Ocean's Roar Cave's under it, clear of the road.
+    ...DUNGEONS.map(([id, name, [x, y]]): MapLabel =>
+      id === "oceans-roar-cave"
+        ? { text: name, x, y: y + 30 }
+        : { text: name, x: x + 18, y: y + 4, anchor: "start" },
+    ),
   ],
   pins: [],
 };

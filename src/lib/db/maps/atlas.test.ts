@@ -37,10 +37,12 @@ describe("the app's maps", () => {
     }
   });
 
-  it("put every town on the world map, linked to it, and lead to each town's map", () => {
+  it("put every town and dungeon on the world map, linked to it, and lead to each town's map", () => {
     const world = atlasMap(WORLD)!.map;
     const linked = world.shapes.flatMap((s) => (s.link?.kind === "town" ? [s.link.id] : []));
     expect(new Set(linked)).toEqual(new Set(core.towns.map((x) => x.id)));
+    const dungeons = world.shapes.flatMap((s) => (s.link?.kind === "dungeon" ? [s.link.id] : []));
+    expect(new Set(dungeons)).toEqual(new Set(core.dungeons.map((x) => x.id)));
     const led = new Set(world.shapes.flatMap((s) => (s.to ? [s.to.map] : [])));
     for (const m of ATLAS) if (m.town) expect(led, m.id).toContain(m.id);
   });

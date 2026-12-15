@@ -9,10 +9,11 @@ import { atlasLinks, atlasMap, WORLD } from "@/lib/db/maps/atlas";
 
 const t = useTranslations();
 const world = atlasMap(WORLD)!;
-// Every town links to its page; a town with a map of its own leads to it.
-const shapeLinks = Object.fromEntries(
-  core.towns.map((x) => [`town:${x.id}`, { name: x.name, href: dbHref("town", x.id) }]),
-);
+// Every town and dungeon links to its page; a town with a map of its own leads to it.
+const shapeLinks = Object.fromEntries([
+  ...core.towns.map((x) => [`town:${x.id}`, { name: x.name, href: dbHref("town", x.id) }]),
+  ...core.dungeons.map((x) => [`dungeon:${x.id}`, { name: x.name, href: dbHref("dungeon", x.id) }]),
+]);
 ---
 
 <Layout title={t("seo.title.map")} description={t("seo.map")}>

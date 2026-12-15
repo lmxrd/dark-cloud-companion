@@ -18,6 +18,7 @@ export {
   polygon,
   rect,
   ring,
+  turn,
   type MapLabel,
   type MapDoor,
   type MapLevel,
