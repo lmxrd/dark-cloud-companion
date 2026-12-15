@@ -48,11 +48,23 @@ export const Substep = z.object({
 });
 export type Substep = z.infer<typeof Substep>;
 
+/**
+ * A block of a note after its text: more text, or a code block, shown in a fixed-width font as
+ * written (a map drawn in characters, a table lined up in columns). Neither is read as markup.
+ */
+export const NoteBlock = z.strictObject({
+  kind: z.enum(["text", "code"]),
+  text: z.string().check(z.maxLength(20000)),
+});
+export type NoteBlock = z.infer<typeof NoteBlock>;
+
 export const Step = z.object({
   id: z.string().check(z.minLength(1)),
   title: z.string().check(z.maxLength(200)),
   /** Free text shown as written (never interpreted as markup). */
   notes: z.string().check(z.maxLength(20000)),
+  /** A guide's note's blocks after its text (`NoteBlock`). */
+  blocks: z.optional(z.array(NoteBlock).check(z.maxLength(50))),
   /** Optional placement: a chapter ("1"…"8") and a section of that chapter. */
   chapterId: z.optional(z.string()),
   sectionId: z.optional(z.string()),

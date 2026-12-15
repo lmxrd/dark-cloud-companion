@@ -165,9 +165,23 @@ export function StepContent({
 
   return (
     <>
-      {(step.notes || step.build || step.buildUp || step.prepare) && (
+      {(step.notes || step.blocks?.length || step.build || step.buildUp || step.prepare) && (
         <div className="flex flex-col gap-2 px-2 py-1">
           {step.notes && <p className="text-sm whitespace-pre-wrap">{step.notes}</p>}
+          {step.blocks?.map((b, i) =>
+            b.kind === "code" ? (
+              <pre
+                key={i}
+                className="bg-muted max-w-full overflow-x-auto rounded-md border px-3 py-2 font-mono text-xs leading-snug [tab-size:8]"
+              >
+                <code>{b.text}</code>
+              </pre>
+            ) : (
+              <p key={i} className="text-sm whitespace-pre-wrap">
+                {b.text}
+              </p>
+            ),
+          )}
           <BuildStepBody
             step={step}
             derived={derived}

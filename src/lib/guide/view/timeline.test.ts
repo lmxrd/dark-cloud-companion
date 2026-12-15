@@ -137,3 +137,20 @@ describe("a guide's notes before, on and after a floor", () => {
     expect(lines[of("on")].kind).toBe("floor");
   });
 });
+
+describe("a note's blocks", () => {
+  it("keeps text and code blocks through the view and back, leaving out empty ones", () => {
+    const blocks = [
+      { kind: "code" as const, text: " P-\nSP-P-S" },
+      { kind: "text" as const, text: "Then the houses." },
+    ];
+    const view = guideView({
+      id: "g",
+      title: "Blocks",
+      notes: [{ id: "n", text: "Lay the piers out so:", blocks }],
+    });
+    expect(view.steps[0].blocks).toEqual(blocks);
+    view.steps[0].blocks = [...blocks, { kind: "code", text: "  " }];
+    expect(viewToGuide(view).guide.notes[0].blocks).toEqual(blocks);
+  });
+});

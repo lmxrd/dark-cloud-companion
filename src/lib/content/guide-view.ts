@@ -42,6 +42,7 @@ export function guideView(g: Guide, kind: View["kind"] = "custom"): View {
       id: n.id,
       title: n.title ?? "",
       notes: n.text,
+      ...(n.blocks?.length ? { blocks: n.blocks } : {}),
       ...placeOf(n.at),
       entries: (n.refs ?? []).map(refEntry),
       ownTick: !!n.tickable,
@@ -84,11 +85,13 @@ export function viewToGuide(v: View, opts: { id?: string; oldTick?: string } = {
     const placed = at ? { at } : {};
     const refs = s.entries.flatMap((e) => (e.kind === "text" ? [] : [e.ref]));
     const own = hasOwnTick(s);
-    if (s.title || s.notes || refs.length || own) {
+    const blocks = (s.blocks ?? []).filter((b) => b.text.trim());
+    if (s.title || s.notes || blocks.length || refs.length || own) {
       notes.push({
         id: s.id,
         ...(s.title ? { title: s.title } : {}),
         text: s.notes,
+        ...(blocks.length ? { blocks } : {}),
         ...(refs.length ? { refs } : {}),
         ...(own ? { tickable: true as const } : {}),
         ...placed,

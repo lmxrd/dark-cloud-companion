@@ -4,7 +4,7 @@
 // the game database's, never part of any of them. Built-in and the player's own guides and plans
 // share these shapes: the app knows a built-in one by where it loaded it from.
 import * as z from "zod/mini";
-import { BuildStartShape } from "@/lib/guide/types";
+import { BuildStartShape, NoteBlock } from "@/lib/guide/types";
 import { Recipe, Stage } from "@/lib/planner/types";
 import { TITLE_MAX } from "@/lib/guide/ids";
 import { APP_ID, OLD_APP_ID } from "@/lib/app/names";
@@ -24,6 +24,8 @@ export const Note = z.object({
   title: z.optional(z.string().check(z.maxLength(200))),
   /** Shown as written, never read as markup. */
   text: z.string().check(z.maxLength(20000)),
+  /** More text or code blocks after it, in order (a guide's notes; plans keep to `text`). */
+  blocks: z.optional(z.array(NoteBlock).check(z.maxLength(50))),
   /** Game things it points at by their database ids: checklist items, sections (a floor's facts and medals). */
   refs: z.optional(z.array(z.string().check(z.minLength(1))).check(z.maxLength(300))),
   /** A step to tick off rather than only a note. */

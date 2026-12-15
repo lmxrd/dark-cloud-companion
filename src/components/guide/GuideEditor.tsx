@@ -16,7 +16,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, PlusIcon, XIcon } from "lucide-react";
+import { cn } from "cn";
 import { Segments } from "@/components/db/kit";
 import { GuideRail } from "@/components/guides/GuideRail";
 import type { StepFilters } from "@/lib/guide/view/shown";
@@ -39,7 +40,14 @@ import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
 import { emptyStep } from "@/lib/guide/edit/ops";
 import { freshPlanStart } from "@/lib/guide/edit/new-plan";
 import { resolveEntry } from "@/lib/guide/refs";
-import { newId, type Entry, type Guide, type Step, type Substep } from "@/lib/guide/types";
+import {
+  newId,
+  type Entry,
+  type Guide,
+  type NoteBlock,
+  type Step,
+  type Substep,
+} from "@/lib/guide/types";
 import { getWeapon, itemAvailability, synthSources } from "@/lib/planner/inputs/sources";
 import type { Stage } from "@/lib/planner/types";
 import { ITEM_SETS } from "@/lib/planner/inputs/candidates";
@@ -586,6 +594,69 @@ interface Props {
   onSave: (g: Guide) => void;
 }
 
+/**
+ * A note's blocks after its text, each removable, and a "+" that adds one of a kind: more text,
+ * or a code block in a fixed-width font.
+ */
+function BlocksEditor({
+  blocks,
+  onChange,
+}: {
+  blocks: NoteBlock[];
+  onChange: (blocks: NoteBlock[]) => void;
+}) {
+  const t = useTranslations();
+  const set = (i: number, b: NoteBlock) => onChange(blocks.map((x, n) => (n === i ? b : x)));
+  return (
+    <div className="flex flex-col gap-2">
+      {blocks.map((b, i) => (
+        <div key={i} className="flex items-start gap-2">
+          <Label className="flex min-w-0 flex-1 flex-col items-start gap-1 text-xs">
+            {t(b.kind === "code" ? "editor.block.code" : "editor.block.text")}
+            <textarea
+              className={cn(
+                "bg-background min-h-20 w-full rounded-md border px-3 py-2",
+                b.kind === "code" ? "font-mono text-xs whitespace-pre [tab-size:8]" : "text-sm",
+              )}
+              spellCheck={b.kind !== "code"}
+              wrap={b.kind === "code" ? "off" : "soft"}
+              maxLength={20000}
+              value={b.text}
+              onChange={(e) => set(i, { ...b, text: e.target.value })}
+            />
+          </Label>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="mt-5"
+            aria-label={t("editor.block.remove")}
+            onClick={() => onChange(blocks.filter((_, n) => n !== i))}
+          >
+            <XIcon />
+          </Button>
+        </div>
+      ))}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={<Button variant="outline" size="sm" className="w-fit" />}
+          aria-label={t("editor.block.add")}
+        >
+          <PlusIcon />
+          {t("editor.block.add")}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem onClick={() => onChange([...blocks, { kind: "text", text: "" }])}>
+            {t("editor.block.text")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onChange([...blocks, { kind: "code", text: "" }])}>
+            {t("editor.block.code")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
 /** The draft on the guide page's rail, with the story by default: how Tracking will show it. */
 function EditorPreview({ guide }: { guide: Guide }) {
   const profile = useProfile();
@@ -1046,6 +1117,15 @@ export function GuideEditor({ initial, persisted, onSave, kind: fixedKind }: Pro
                     onChange={(e) => setStep(i, { ...s, notes: e.target.value })}
                   />
                 </Label>
+                {!isPlan && (
+                  <BlocksEditor
+                    blocks={s.blocks ?? []}
+                    onChange={(blocks) => {
+                      const { blocks: _b, ...rest } = s;
+                      setStep(i, blocks.length ? { ...rest, blocks } : rest);
+                    }}
+                  />
+                )}
                 {s.build && (
                   <>
                     <StageEditor
