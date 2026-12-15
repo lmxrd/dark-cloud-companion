@@ -7,7 +7,7 @@ import {
   EllipsisIcon,
   PlusIcon,
   Trash2Icon,
-  UploadIcon,
+  ImportIcon,
 } from "lucide-react";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
@@ -51,7 +51,7 @@ export function MapsPage({ places, presets }: { places: EditorPlace[]; presets: 
           {t("maps.new")}
         </Button>
         <Button variant="outline" onClick={transfer.openImport}>
-          <UploadIcon />
+          <ImportIcon />
           {t("maps.import")}
         </Button>
         {transfer.input}
