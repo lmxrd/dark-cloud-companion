@@ -7,8 +7,10 @@ import {
   DEFAULT_POLYGON_SIDES,
   DEFAULT_RECT_RADIUS,
   type MapDrawing,
+  type MapDoor,
   type MapLabel,
   type MapPin,
+  type MapRef,
   type MapShape,
   shapeTurn,
 } from "./shapes";
@@ -45,7 +47,17 @@ export function shapeSource(s: MapShape): string {
   const a = shapeTurn(s);
   const turned = a ? `turn(${num(a)}, ${plainSource(s)})` : plainSource(s);
   const link = s.link ? `linked(${linkSource(s.link)}, ${turned})` : turned;
-  return s.name ? `named(${str(s.name)}, ${link})` : link;
+  const to = s.to ? `leadsTo(${refSource(s.to)}, ${link})` : link;
+  return s.name ? `named(${str(s.name)}, ${to})` : to;
+}
+
+const refSource = (r: MapRef) =>
+  `{ map: ${str(r.map)}${r.door ? `, door: ${str(r.door)}` : ""}${r.atlas ? ", atlas: true" : ""} }`;
+
+function doorSource(d: MapDoor): string {
+  const name = d.name ? `, name: ${str(d.name)}` : "";
+  const to = d.to ? `, to: ${refSource(d.to)}` : "";
+  return `{ id: ${str(d.id)}, at: [${nums(...d.at)}]${levelField(d.level)}${name}${to} }`;
 }
 
 const linkSource = (l: { kind: string; id: string | number }) =>
@@ -124,6 +136,7 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
       ...(map.shapes.some((s) => shapeTurn(s)) ? ["turn"] : []),
       ...(map.shapes.some((s) => s.link) ? ["linked"] : []),
       ...(map.shapes.some((s) => s.name) ? ["named"] : []),
+      ...(map.shapes.some((s) => s.to) ? ["leadsTo"] : []),
     ]),
   ].sort();
   const type = o.withoutPins ? `Omit<${o.type}, "pins">` : o.type;
@@ -148,6 +161,9 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
     "  labels: [",
     ...map.labels.map((l) => `    ${labelSource(l)},`),
     "  ],",
+    ...(map.doors?.length
+      ? ["  doors: [", ...map.doors.map((d) => `    ${doorSource(d)},`), "  ],"]
+      : []),
   ];
   if (!o.withoutPins) {
     lines.push("  pins: [");

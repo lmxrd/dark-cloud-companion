@@ -34,11 +34,13 @@ import { LevelPicker } from "./editor-levels";
 import {
   entry,
   entryAt,
+  nextDoorId,
   setEntry,
   useMapColors,
   type Armed,
   type Reference,
   type Sel,
+  type MapTarget,
   type Tool,
   type Viewport,
 } from "./editor-model";
@@ -97,6 +99,8 @@ export type MapEditorProps = {
   shapeKinds: KindInfo[];
   /** A pin's mark, drawn round (0, 0) at the size of a map 820 wide. */
   renderPin: (pin: MapPin, choice: PinChoice | undefined) => ReactNode;
+  /** The maps a door or a shape can lead to. */
+  targets?: MapTarget[];
   /** How the map is written as a module; without it, the toolbar has no Export. */
   exportOptions?: (o: {
     place?: EditorPlace;
@@ -120,6 +124,7 @@ const KEYS: Record<string, Tool> = {
   b: "draw-band",
   g: "draw-poly",
   t: "label",
+  d: "door",
 };
 
 /** The panel's tabs, with their icons on the folded rail. */
@@ -226,6 +231,10 @@ export function MapEditor(props: MapEditorProps) {
     if (tool === "pin" && armed.pin) {
       change({ ...map, pins: [...map.pins, { ...armed.pin, at, ...lv }] }, "place");
       select({ list: "pins", i: map.pins.length });
+    } else if (tool === "door") {
+      const doors = map.doors ?? [];
+      change({ ...map, doors: [...doors, { id: nextDoorId(map), at, ...lv }] });
+      select({ list: "doors", i: doors.length });
     } else if (tool === "label") {
       change({ ...map, labels: [...map.labels, { text: "Label", x: at[0], y: at[1], ...lv }] });
       select({ list: "labels", i: map.labels.length });
@@ -409,7 +418,9 @@ export function MapEditor(props: MapEditorProps) {
             }}
             onMove={(i, d) => change(moveLevel(map, i, d))}
             inUse={(id) =>
-              [...map.shapes, ...map.labels, ...map.pins].filter((x) => x.level === id).length
+              [...map.shapes, ...map.labels, ...map.pins, ...(map.doors ?? [])].filter(
+                (x) => x.level === id,
+              ).length
             }
             onRemove={(i) => {
               const gone = levels[i]!.id;
@@ -574,6 +585,7 @@ export function MapEditor(props: MapEditorProps) {
                       setSel={setSel}
                       change={change}
                       links={linkChoices}
+                      targets={props.targets ?? []}
                     />
                   ) : (
                     <p className="text-muted-foreground text-xs">{t("mapEditor.nothingPicked")}</p>

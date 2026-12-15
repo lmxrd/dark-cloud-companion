@@ -10,6 +10,7 @@ export {
   band,
   circle,
   ellipse,
+  leadsTo,
   linked,
   named,
   onLevel,
@@ -18,7 +19,9 @@ export {
   rect,
   ring,
   type MapLabel,
+  type MapDoor,
   type MapLevel,
+  type MapRef,
   type MapShape,
   type ShapeKind,
 } from "@/lib/maps/shapes";

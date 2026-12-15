@@ -14,8 +14,8 @@ import {
 } from "@/lib/maps/shapes";
 import { SHAPE_FILL } from "./MapLayers";
 
-export type Tool = "select" | "hand" | `draw-${ShapeType}` | "pin" | "label";
-export type ListName = "shapes" | "pins" | "labels";
+export type Tool = "select" | "hand" | `draw-${ShapeType}` | "pin" | "label" | "door";
+export type ListName = "shapes" | "pins" | "labels" | "doors";
 /** What is picked: an entry of one of the map's lists. */
 export type Sel = { list: ListName; i: number } | null;
 /** The picture to trace, on the canvas only: never saved or written out. */
@@ -194,5 +194,28 @@ export function entryAt(map: MapDrawing, sel: Exclude<Sel, null>): Point {
     return [b.x + b.w / 2, b.y + b.h / 2];
   }
   if (sel.list === "labels") return [map.labels[sel.i]!.x, map.labels[sel.i]!.y];
+  if (sel.list === "doors") return map.doors![sel.i]!.at;
   return map.pins[sel.i]!.at;
 }
+
+/** A new door's id on a map: the next free `d<n>`. */
+export function nextDoorId(map: MapDrawing): string {
+  const ids = new Set((map.doors ?? []).map((d) => d.id));
+  let n = 1;
+  while (ids.has(`d${n}`)) n++;
+  return `d${n}`;
+}
+
+/**
+ * A map a door or a shape can lead to: how it is led to (`ref`, without a door), its name, the group
+ * it is listed under (the player's maps, the app's), and its doors to arrive at.
+ */
+export type MapTarget = {
+  ref: { map: string; atlas?: boolean };
+  name: string;
+  group: string;
+  doors: { id: string; name?: string }[];
+};
+/** A target's key in a list: its map's id, the app's marked. */
+export const targetKey = (r: { map: string; atlas?: boolean }) =>
+  `${r.atlas ? "atlas:" : ""}${r.map}`;

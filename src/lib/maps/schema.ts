@@ -25,6 +25,10 @@ const Link = z.optional(
 /** A name written on a shape. */
 const Name = z.optional(z.string().check(z.minLength(1), z.maxLength(100)));
 
+/** The map a door or a shape leads to. */
+const Id = z.string().check(z.minLength(1), z.maxLength(100));
+const To = z.optional(z.object({ map: Id, door: z.optional(Id), atlas: z.optional(z.boolean()) }));
+
 /** Degrees a shape is turned round its middle. */
 const Turn = z.optional(N);
 
@@ -35,6 +39,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    to: To,
     rotate: Turn,
     x: N,
     y: N,
@@ -48,6 +53,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    to: To,
     cx: N,
     cy: N,
     r: N,
@@ -58,6 +64,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    to: To,
     rotate: Turn,
     cx: N,
     cy: N,
@@ -70,6 +77,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    to: To,
     rotate: Turn,
     cx: N,
     cy: N,
@@ -82,6 +90,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    to: To,
     rotate: Turn,
     cx: N,
     cy: N,
@@ -96,6 +105,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    to: To,
     rotate: Turn,
     cx: N,
     cy: N,
@@ -110,6 +120,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    to: To,
     x1: N,
     y1: N,
     x2: N,
@@ -122,6 +133,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    to: To,
     points: z.array(Point).check(z.minLength(3), z.maxLength(500)),
   }),
 ]);
@@ -176,6 +188,11 @@ export const MapData = z.pipe(
         }),
       )
       .check(z.maxLength(1000)),
+    doors: z.optional(
+      z
+        .array(z.object({ id: Id, at: Point, level: Level, name: Name, to: To }))
+        .check(z.maxLength(500)),
+    ),
   }),
   z.transform(({ stamps, ...m }) =>
     stamps?.length

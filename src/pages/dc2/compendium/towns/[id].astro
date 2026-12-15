@@ -8,6 +8,8 @@ import { GeoramaTownView } from "@/components/db/places/GeoramaTownView";
 import { TownPickups } from "@/components/db/places/TownPickups";
 import { TownMapView } from "@/components/db/places/TownMapView";
 import { GEORAMA_LAYOUTS } from "@/lib/db/maps/town-maps";
+import { atlasHref, atlasMap } from "@/lib/db/maps/atlas";
+import { withBase } from "@/lib/app/base";
 
 export function getStaticPaths() {
   return core.towns.map((t) => ({ params: { id: t.id }, props: { town: t } }));
@@ -41,6 +43,15 @@ const tracked = [...(georama ? ["georama" as const] : []), ...(pickups.length ? 
             className="max-h-[75vh]"
           />
         </section>
+      )
+    }
+    {
+      atlasMap(town.id) && (
+        <p class="text-sm">
+          <a class="text-primary font-semibold hover:underline" href={withBase(atlasHref(town.id))}>
+            {t("town.onMap")}
+          </a>
+        </p>
       )
     }
     {pickups.length > 0 && <TownPickups client:load pickups={pickups} map={map} places={places} shapeLinks={shapeLinks} town={town.name} />}

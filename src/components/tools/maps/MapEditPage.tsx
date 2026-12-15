@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { EditorPlace, PinChoice, ShapeChoice } from "@/components/maps/MapEditor";
+import type { MapTarget } from "@/components/maps/editor-model";
 import { TownMapEditor } from "@/components/db/places/TownMapEditor";
 import { exportMap } from "./maps";
 
@@ -30,10 +31,13 @@ export function MapEditPage({
   places,
   choices,
   shapeChoices,
+  atlas,
 }: {
   places: EditorPlace[];
   choices: Record<string, PinChoice[]>;
   shapeChoices: Record<string, ShapeChoice[]>;
+  /** The app's own maps, which a door or a shape may lead to. */
+  atlas: { id: string; name: string; doors: { id: string; name?: string }[] }[];
 }) {
   const t = useTranslations();
   const ready = useReady();
@@ -86,6 +90,23 @@ export function MapEditPage({
       </div>
     );
   const place = places.find((p) => p.id === drawn.place);
+  // A door or a shape may lead to another of the player's maps, or to one of the app's.
+  const targets: MapTarget[] = [
+    ...profile.maps
+      .filter((m) => m.id !== drawn.id)
+      .map((m) => ({
+        ref: { map: m.id },
+        name: m.name,
+        group: t("maps.yours"),
+        doors: (m.map.doors ?? []).map((d) => ({ id: d.id, name: d.name })),
+      })),
+    ...atlas.map((m) => ({
+      ref: { map: m.id, atlas: true },
+      name: m.name,
+      group: t("maps.apps"),
+      doors: m.doors,
+    })),
+  ];
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -160,6 +181,7 @@ export function MapEditPage({
         place={place}
         choices={choices[drawn.place] ?? []}
         shapeChoices={shapeChoices[drawn.place] ?? []}
+        targets={targets}
         onChange={(map) => {
           pending.current = map;
           clearTimeout(timer.current);

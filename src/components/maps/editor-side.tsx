@@ -10,6 +10,7 @@ import {
   CopyPlusIcon,
   CircleIcon,
   CopyIcon,
+  DoorOpenIcon,
   DownloadIcon,
   EggIcon,
   HandIcon,
@@ -33,7 +34,13 @@ import { useTranslations } from "@/i18n";
 import { fileName, mapSource, type ExportOptions } from "@/lib/maps/export";
 import { setField } from "@/lib/maps/edit";
 import { withLevel } from "@/lib/maps/levels";
-import { SHAPE_KINDS, type LabelAnchor, type MapDrawing, type ShapeKind } from "@/lib/maps/shapes";
+import {
+  SHAPE_KINDS,
+  type LabelAnchor,
+  type MapDrawing,
+  type MapRef,
+  type ShapeKind,
+} from "@/lib/maps/shapes";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -51,7 +58,17 @@ import {
   type MapEditorProps,
   type PinChoice,
 } from "./MapEditor";
-import { entry, setEntry, type Armed, type Reference, type Sel, type Tool } from "./editor-model";
+import {
+  entry,
+  nextDoorId,
+  setEntry,
+  targetKey,
+  type Armed,
+  type MapTarget,
+  type Reference,
+  type Sel,
+  type Tool,
+} from "./editor-model";
 
 // ─── small parts ──────────────────────────────────────────────────────────────────────────────────
 
@@ -190,6 +207,7 @@ export const TOOL_BUTTONS: { id: string; tool: string; icon: LucideIcon }[] = [
   { id: "draw-band", tool: "band", icon: MinusIcon },
   { id: "draw-poly", tool: "poly", icon: PentagonIcon },
   { id: "label", tool: "label", icon: TypeIcon },
+  { id: "door", tool: "door", icon: DoorOpenIcon },
 ];
 
 const SHAPE_BUTTONS = TOOL_BUTTONS.filter((b) => b.id.startsWith("draw-"));
@@ -200,7 +218,7 @@ export const lastShapeTool = (): Tool =>
   (SHAPE_BUTTONS.find((b) => b.id === localStorage.getItem(LAST_SHAPE_KEY)) ?? SHAPE_BUTTONS[0]!)
     .id as Tool;
 
-/** The toolbar's tools: select, move the view, the shapes under one button, and labels. */
+/** The toolbar's tools: select, move the view, the shapes under one button, labels and doors. */
 export function ToolButtons({ tool, onTool }: { tool: string; onTool: (id: Tool) => void }) {
   const t = useTranslations();
   const [last, setLast] = useState(() => {
@@ -262,7 +280,7 @@ export function ToolButtons({ tool, onTool }: { tool: string; onTool: (id: Tool)
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {TOOL_BUTTONS.filter((b) => b.id === "label").map(plain)}
+      {TOOL_BUTTONS.filter((b) => b.id === "label" || b.id === "door").map(plain)}
     </div>
   );
 }
@@ -701,6 +719,7 @@ export function SelectionTools(p: {
   setSel: (s: Sel) => void;
   change: (m: MapDrawing, key?: string) => void;
   links: LinkGroup[];
+  targets: MapTarget[];
 }) {
   const t = useTranslations();
   const { map, sel, change } = p;
@@ -796,6 +815,18 @@ export function SelectionTools(p: {
         </NativeSelect>,
       ]);
     }
+    fields.push([
+      t("mapEditor.leadsTo"),
+      <LeadsTo
+        key="to"
+        value={spec.to}
+        targets={p.targets}
+        onChange={(to) => {
+          const { to: _, ...rest } = spec;
+          set(to ? { ...rest, to } : rest);
+        }}
+      />,
+    ]);
     // A polygon's sides have no handle on the canvas.
     if (spec.type === "polygon")
       fields.push([
@@ -820,6 +851,35 @@ export function SelectionTools(p: {
         (v) => set({ ...l, anchor: v as LabelAnchor }),
       ),
     ]);
+  } else if (sel.list === "doors") {
+    const d = map.doors![sel.i]!;
+    title = t("mapEditor.tool.door");
+    fields.push([
+      t("mapEditor.doorName"),
+      <Input
+        key="name"
+        aria-label={t("mapEditor.doorName")}
+        placeholder={d.id}
+        value={d.name ?? ""}
+        onChange={(ev) => {
+          const name = ev.currentTarget.value;
+          const { name: _, ...rest } = d;
+          change(setEntry(map, "doors", sel.i, name ? { ...rest, name } : rest), `door:${sel.i}`);
+        }}
+      />,
+    ]);
+    fields.push([
+      t("mapEditor.leadsTo"),
+      <LeadsTo
+        key="to"
+        value={d.to}
+        targets={p.targets}
+        onChange={(to) => {
+          const { to: _, ...rest } = d;
+          set(to ? { ...rest, to } : rest);
+        }}
+      />,
+    ]);
   } else title = t("mapEditor.tool.pin");
   if (levels.length > 0)
     fields.push([
@@ -841,7 +901,12 @@ export function SelectionTools(p: {
       t("mapEditor.duplicate"),
       CopyPlusIcon,
       () => {
-        change({ ...map, [sel.list]: [...xs, structuredClone(e)] });
+        // A door's copy is a door of its own, with an id of its own.
+        const copy =
+          sel.list === "doors"
+            ? { ...structuredClone(e), id: nextDoorId(map) }
+            : structuredClone(e);
+        change({ ...map, [sel.list]: [...xs, copy] });
         p.setSel({ list: sel.list, i: xs.length });
       },
     ],
@@ -883,6 +948,72 @@ export function SelectionTools(p: {
         ))}
       </div>
     </section>
+  );
+}
+
+/**
+ * Where a door or a shape leads: a map, then the door on it to arrive at. A map that is gone keeps
+ * its place in the list, marked so.
+ */
+function LeadsTo({
+  value,
+  targets,
+  onChange,
+}: {
+  value?: MapRef;
+  targets: MapTarget[];
+  onChange: (to: MapRef | undefined) => void;
+}) {
+  const t = useTranslations();
+  const current = value ? targets.find((x) => targetKey(x.ref) === targetKey(value)) : undefined;
+  const groups = [...new Set(targets.map((x) => x.group))];
+  return (
+    <div className="flex flex-col gap-1.5">
+      <NativeSelect
+        aria-label={t("mapEditor.leadsTo")}
+        value={value ? targetKey(value) : ""}
+        onChange={(ev) => {
+          const next = targets.find((x) => targetKey(x.ref) === ev.currentTarget.value);
+          onChange(next ? { ...next.ref } : undefined);
+        }}
+        className="w-full"
+      >
+        <option value="">{t("mapEditor.leadsNowhere")}</option>
+        {value && !current && (
+          <option value={targetKey(value)}>{t("mapEditor.mapGone", { id: value.map })}</option>
+        )}
+        {groups.map((g) => (
+          <optgroup key={g} label={g}>
+            {targets
+              .filter((x) => x.group === g)
+              .map((x) => (
+                <option key={targetKey(x.ref)} value={targetKey(x.ref)}>
+                  {x.name}
+                </option>
+              ))}
+          </optgroup>
+        ))}
+      </NativeSelect>
+      {value && current && current.doors.length > 0 && (
+        <NativeSelect
+          aria-label={t("mapEditor.arriveAt")}
+          value={value.door ?? ""}
+          onChange={(ev) => {
+            const door = ev.currentTarget.value;
+            const { door: _, ...rest } = value;
+            onChange(door ? { ...rest, door } : rest);
+          }}
+          className="w-full"
+        >
+          <option value="">{t("mapEditor.arriveAnywhere")}</option>
+          {current.doors.map((d) => (
+            <option key={d.id} value={d.id}>
+              {t("mapEditor.arriveAtDoor", { name: d.name ?? d.id })}
+            </option>
+          ))}
+        </NativeSelect>
+      )}
+    </div>
   );
 }
 

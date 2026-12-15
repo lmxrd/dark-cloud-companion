@@ -8,7 +8,7 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import type { TownMap } from "@/lib/db/maps/shapes";
-import { shapeNameLabels } from "@/lib/maps/shapes";
+import { shapeNameLabels, type MapRef } from "@/lib/maps/shapes";
 import type { Link, PlacePin } from "@/lib/db/places";
 import {
   ALL_LEVELS,
@@ -20,6 +20,7 @@ import {
 } from "@/lib/maps/levels";
 import {
   FADED_LABEL,
+  DoorMark,
   FADED_SHAPE,
   MapLabelText,
   MapShapes,
@@ -78,6 +79,7 @@ export function TownMapView({
   initialFloor,
   selector = true,
   shapeLinks = {},
+  mapLinks,
 }: {
   map: Omit<TownMap, "pins">;
   pins: MapPin[];
@@ -93,8 +95,17 @@ export function TownMapView({
   selector?: boolean;
   /** What the linked shapes stand for, by `kind:id`: named and linked to their pages. */
   shapeLinks?: Record<string, Link>;
+  /**
+   * The pages of the maps a door or a shape may lead to, by map id (the app's maps marked `atlas:`
+   * where the map is a player's); one that isn't there leads nowhere.
+   */
+  mapLinks?: Record<string, string>;
 }) {
   const t = useTranslations();
+  const mapHref = (r: MapRef) => {
+    const page = mapLinks?.[`${r.atlas ? "atlas:" : ""}${r.map}`];
+    return page && page + (r.door ? `#door-${r.door}` : "");
+  };
   const own = useFloors(map, initialFloor);
   const { view, front, show } = given ?? own;
   const u = mapUnit(map.width);
@@ -125,8 +136,10 @@ export function TownMapView({
       className={cn("bg-card w-full rounded-lg border-2", className)}
     >
       {shapes.map(({ thing, index, look: l }) => {
-        // A shape that stands for a thing with a page links to it.
-        const link = thing.link && shapeLinks[`${thing.link.kind}:${thing.link.id}`];
+        // A shape that leads to a map goes there; one that stands for a thing with a page links to it.
+        const thingLink = thing.link && shapeLinks[`${thing.link.kind}:${thing.link.id}`];
+        const to = thing.to && mapHref(thing.to);
+        const link = to ? { name: thingLink?.name ?? thing.name ?? "", href: to } : thingLink;
         const drawing = <MapShapes shapes={[thing]} />;
         return link ? (
           <a
@@ -147,6 +160,35 @@ export function TownMapView({
           </g>
         );
       })}
+      {(map.doors ?? [])
+        .filter((d) => look(d.level) !== "hidden")
+        .map((d) => {
+          const href = d.to && mapHref(d.to);
+          const mark = (
+            <g transform={`translate(${d.at[0]} ${d.at[1]}) scale(${u})`}>
+              <circle r={22} className="fill-primary/30 hidden [:target>&]:block" />
+              <DoorMark leads={!!href} />
+            </g>
+          );
+          const faded = look(d.level) === "faded" && "opacity-50";
+          return href ? (
+            <a
+              key={d.id}
+              id={`door-${d.id}`}
+              href={withBase(href)}
+              aria-label={d.name ?? d.id}
+              className={cn("hover:opacity-80 focus-visible:opacity-80", faded)}
+            >
+              <title>{d.name ?? d.id}</title>
+              {mark}
+            </a>
+          ) : (
+            <g key={d.id} id={`door-${d.id}`} className={cn(faded)}>
+              {d.name && <title>{d.name}</title>}
+              {mark}
+            </g>
+          );
+        })}
       {labels.map(({ thing, index, look: l }) => (
         <g key={index} className={cn(l === "faded" && FADED_LABEL)}>
           <MapLabelText label={thing} unit={u} />

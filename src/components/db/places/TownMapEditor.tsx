@@ -14,6 +14,7 @@ import {
   type PinChoice,
   type ShapeChoice,
 } from "@/components/maps/MapEditor";
+import type { MapTarget } from "@/components/maps/editor-model";
 import { PinMark } from "./pin-marks";
 
 const choiceLabel = (c: PinChoice) => (c.n !== undefined ? `${c.n}. ${c.name}` : c.name);
@@ -23,6 +24,7 @@ export function TownMapEditor({
   place,
   choices,
   shapeChoices,
+  targets,
   onChange,
 }: {
   drawn: DrawnMap;
@@ -31,6 +33,8 @@ export function TownMapEditor({
   choices: PinChoice[];
   /** The town's Georama parts, each drawn as a shape of its own. */
   shapeChoices: ShapeChoice[];
+  /** The maps a door or a shape may lead to. */
+  targets?: MapTarget[];
   onChange: (map: MapDrawing) => void;
 }) {
   const t = useTranslations();
@@ -72,6 +76,7 @@ export function TownMapEditor({
       withoutPins={drawn.kind === "georama"}
       choices={choices}
       shapeChoices={shapeChoices}
+      targets={targets}
       pinKinds={PIN_KINDS.map((kind) => ({ kind, label: t(`mapEditor.pin.${kind}`) }))}
       shapeKinds={[{ kind: "georama", label: t("mapEditor.link.georama") }]}
       renderPin={renderPin}

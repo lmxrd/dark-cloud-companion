@@ -31,6 +31,27 @@ export const OLD_SHAPE_KINDS = {
 /** What a shape stands for, when it is a thing of the game's: its kind and its id. */
 export type ShapeLink = { kind: string; id: string | number };
 
+/**
+ * Where a door or a shape leads: a map, by its id, and the door on it to arrive at. A map is one of
+ * its own set (the app's maps lead to the app's, a player's to the player's), or with `atlas` one of
+ * the app's own maps, which a player's map may lead to.
+ */
+export type MapRef = { map: string; door?: string; atlas?: boolean };
+
+/**
+ * A door: a spot on a map that leads to another map (a town's gate to the world, a house's door to
+ * its inside), arriving at a door there. Each side is a door of its own, on its own map, so a way may
+ * lead one way only.
+ */
+export type MapDoor = {
+  /** Its id on its map, that a door leading here arrives at. */
+  id: string;
+  at: Point;
+  level?: string;
+  name?: string;
+  to?: MapRef;
+};
+
 export type Point = [number, number];
 
 /** A rectangle with rounded corners. */
@@ -42,6 +63,8 @@ export type RectShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** The map it leads to: a building to its inside, a town to its map. */
+  to?: MapRef;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   x: number;
@@ -59,6 +82,8 @@ export type CircleShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** The map it leads to: a building to its inside, a town to its map. */
+  to?: MapRef;
   cx: number;
   cy: number;
   r: number;
@@ -72,6 +97,8 @@ export type PolygonShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** The map it leads to: a building to its inside, a town to its map. */
+  to?: MapRef;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -88,6 +115,8 @@ export type EllipseShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** The map it leads to: a building to its inside, a town to its map. */
+  to?: MapRef;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -104,6 +133,8 @@ export type RingShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** The map it leads to: a building to its inside, a town to its map. */
+  to?: MapRef;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -122,6 +153,8 @@ export type ArchShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** The map it leads to: a building to its inside, a town to its map. */
+  to?: MapRef;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -140,6 +173,8 @@ export type BandShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** The map it leads to: a building to its inside, a town to its map. */
+  to?: MapRef;
   x1: number;
   y1: number;
   x2: number;
@@ -155,6 +190,8 @@ export type PolyShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** The map it leads to: a building to its inside, a town to its map. */
+  to?: MapRef;
   points: Point[];
 };
 
@@ -212,6 +249,8 @@ export type MapDrawing<K extends string = string> = {
   shapes: MapShape[];
   labels: MapLabel[];
   pins: MapPin<K>[];
+  /** The doors to other maps. */
+  doors?: MapDoor[];
 };
 
 /** Defaults the helpers fill in, left out when a map is written as a file. */
@@ -333,6 +372,11 @@ export function shapeNameLabels(shapes: MapShape[]): MapLabel[] {
 /** A shape that stands for a thing (a map file writes `linked({ kind: "person", id: "donny" }, rect(…))`). */
 export function linked<S extends MapShape>(link: ShapeLink, shape: S): S {
   return { ...shape, link };
+}
+
+/** A shape that leads to a map (a building to its inside, a town to its map). */
+export function leadsTo<S extends MapShape>(to: MapRef, shape: S): S {
+  return { ...shape, to };
 }
 
 /** Shapes on a level (a map file lists each level's shapes in a group of their own). */

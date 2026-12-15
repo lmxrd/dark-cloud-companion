@@ -26,7 +26,7 @@ import {
   turnedHandles,
   turnShape,
 } from "@/lib/maps/edit";
-import { mapUnit } from "./MapLayers";
+import { DoorMark, mapUnit } from "./MapLayers";
 import {
   gridPath,
   lookOf,
@@ -217,7 +217,7 @@ export function MapCanvas(props: CanvasProps) {
             setDrawing({ from: at, to: at });
             return;
           }
-          if (tool === "pin" || tool === "label") {
+          if (tool === "pin" || tool === "label" || tool === "door") {
             // The press doesn't take focus, so that a new label's text field keeps it.
             e.evt.preventDefault();
             props.onPlace(scenePoint());
@@ -649,7 +649,7 @@ export function PinLayer({
   onChange: (next: MapDrawing, key?: string) => void;
 }) {
   const ref = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ i: number; from: Point; at: Point } | null>(null);
+  const drag = useRef<{ list: "pins" | "doors"; i: number; from: Point; at: Point } | null>(null);
   const unit = mapUnit(map.width);
   const live = tool === "select";
   const scene = (e: React.PointerEvent): Point => {
@@ -662,14 +662,24 @@ export function PinLayer({
   return (
     <svg ref={ref} className="pointer-events-none absolute inset-0 size-full overflow-hidden">
       <g transform={`matrix(${viewport.k} 0 0 ${viewport.k} ${viewport.x} ${viewport.y})`}>
-        {map.pins.map((p, i) => {
-          const look = lookOf(map, p.level, view, front);
+        {[
+          ...(map.doors ?? []).map((d, i) => ({
+            list: "doors" as const,
+            i,
+            at: d.at,
+            level: d.level,
+          })),
+          ...map.pins.map((p, i) => ({ list: "pins" as const, i, at: p.at, level: p.level })),
+        ].map(({ list, i, at: spot, level }) => {
+          const look = lookOf(map, level, view, front);
           if (look === "hidden") return null;
-          const on = selected?.list === "pins" && selected.i === i;
+          const on = selected?.list === list && selected.i === i;
+          const door = list === "doors" ? map.doors![i]! : undefined;
+          const pin = list === "pins" ? map.pins[i]! : undefined;
           return (
             <g
-              key={i}
-              transform={`translate(${p.at[0]} ${p.at[1]}) scale(${unit})`}
+              key={`${list}${i}`}
+              transform={`translate(${spot[0]} ${spot[1]}) scale(${unit})`}
               className={cn(
                 live && look === "solid" ? "pointer-events-auto cursor-move" : "",
                 look === "faded" && "opacity-40",
@@ -678,25 +688,26 @@ export function PinLayer({
                 if (!live || look !== "solid") return;
                 e.stopPropagation();
                 (e.currentTarget as Element).setPointerCapture(e.pointerId);
-                onSelect({ list: "pins", i });
-                drag.current = { i, from: scene(e), at: p.at };
+                onSelect({ list, i });
+                drag.current = { list, i, from: scene(e), at: spot };
               }}
               onPointerMove={(e) => {
                 const d = drag.current;
-                if (!d || d.i !== i) return;
+                if (!d || d.list !== list || d.i !== i) return;
                 const s = scene(e);
                 const at = snapped([d.at[0] + s[0] - d.from[0], d.at[1] + s[1] - d.from[1]], grid);
-                if (at[0] === p.at[0] && at[1] === p.at[1]) return;
+                if (at[0] === spot[0] && at[1] === spot[1]) return;
+                const xs = (map[list] ?? []) as { at: Point }[];
                 onChange(
-                  { ...map, pins: map.pins.map((x, j) => (j === i ? { ...x, at } : x)) },
-                  `pin${i}`,
+                  { ...map, [list]: xs.map((x, j) => (j === i ? { ...x, at } : x)) },
+                  `${list}${i}`,
                 );
               }}
               onPointerUp={() => (drag.current = null)}
             >
-              <title>{nameOf(p) ?? String(p.id)}</title>
+              <title>{door ? (door.name ?? door.id) : (nameOf(pin!) ?? String(pin!.id))}</title>
               {on && <circle r={20} className="fill-none stroke-primary" strokeWidth={3} />}
-              {renderPin(p)}
+              {door ? <DoorMark leads={!!door.to} /> : renderPin(pin!)}
             </g>
           );
         })}

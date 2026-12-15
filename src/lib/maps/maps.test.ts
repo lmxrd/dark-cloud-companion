@@ -159,6 +159,35 @@ describe("writing a map as a module", () => {
     expect(run(source)).toEqual(levelled);
   });
 
+  it("writes doors and shapes that lead to maps, and reads them back", () => {
+    const linkedMap: MapDrawing = {
+      width: 100,
+      height: 100,
+      shapes: [
+        helpers.leadsTo({ map: "max-house", door: "front" }, rect("building", 10, 10, 30, 20)),
+        helpers.named(
+          "Gate",
+          helpers.leadsTo({ map: "world", atlas: true }, circle("thing", 80, 80, 5)),
+        ),
+      ],
+      labels: [],
+      pins: [],
+      doors: [
+        { id: "gate", at: [90, 50], name: "To the world", to: { map: "world", door: "palm" } },
+        { id: "back", at: [5.5, 5], level: "1f" },
+      ],
+    };
+    const source = mapSource(linkedMap, { name: "test", from: "./shapes", type: "Drawing" });
+    expect(source).toContain(
+      'leadsTo({ map: "max-house", door: "front" }, rect("building", 10, 10, 30, 20))',
+    );
+    expect(source).toContain(
+      '{ id: "gate", at: [90, 50], name: "To the world", to: { map: "world", door: "palm" } },',
+    );
+    expect(run(source)).toEqual(linkedMap);
+    expect(MapData.parse(linkedMap)).toEqual(linkedMap);
+  });
+
   it("leaves the pins out of a map without them", () => {
     const source = mapSource(map, {
       name: "test",

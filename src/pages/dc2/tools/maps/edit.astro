@@ -3,12 +3,12 @@
 // src/lib/app/moved-paths.ts): the island reads the id from the address, or from ?id=<id>.
 import Layout from "@/layouts/Layout.astro";
 import { MapEditPage } from "@/components/tools/maps/MapEditPage";
-import { mapPinChoices, mapPlaces, mapShapeChoices } from "@/lib/db/maps/editor-data";
+import { mapAtlas, mapPinChoices, mapPlaces, mapShapeChoices } from "@/lib/db/maps/editor-data";
 import { useTranslations } from "@/i18n";
 
 const t = useTranslations();
 ---
 
 <Layout title={t("seo.title.mapEditor")} description={t("seo.mapEditor")} wide>
-  <MapEditPage client:only="react" places={mapPlaces()} choices={mapPinChoices()} shapeChoices={mapShapeChoices()} />
+  <MapEditPage client:only="react" places={mapPlaces()} choices={mapPinChoices()} shapeChoices={mapShapeChoices()} atlas={mapAtlas(t("map.world"))} />
 </Layout>

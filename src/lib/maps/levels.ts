@@ -71,6 +71,7 @@ export const relevel = (m: MapDrawing, f: (level?: string) => string | undefined
   shapes: m.shapes.map((x) => withLevel(x, f(x.level))),
   labels: m.labels.map((x) => withLevel(x, f(x.level))),
   pins: m.pins.map((x) => withLevel(x, f(x.level))),
+  ...(m.doors ? { doors: m.doors.map((x) => withLevel(x, f(x.level))) } : {}),
 });
 
 /**

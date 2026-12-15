@@ -1,0 +1,60 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { TownMapView } from "@/components/db/places/TownMapView";
+import { useTranslations } from "@/i18n";
+import { withBase } from "@/lib/app/base";
+import { core } from "@/lib/db/data";
+import { dbHref } from "@/lib/db/routes";
+import { townMapPins, townPinThings, townShapeLinks } from "@/lib/db/places";
+import { ATLAS, WORLD, atlasHref, atlasLinks, atlasTrail, type AtlasMap } from "@/lib/db/maps/atlas";
+
+export function getStaticPaths() {
+  return ATLAS.filter((m) => m.id !== WORLD).map((m) => ({ params: { id: m.id }, props: { atlas: m } }));
+}
+
+const t = useTranslations();
+const { atlas } = Astro.props as { atlas: AtlasMap };
+const nameOf = (m: AtlasMap) =>
+  m.id === WORLD ? t("map.world") : (core.towns.find((x) => x.id === m.town)?.name ?? m.id);
+const name = nameOf(atlas);
+// The maps it lies in between the world (the Map page itself) and it.
+const parents = atlasTrail(atlas.id)
+  .slice(1, -1)
+  .map((m) => ({ label: nameOf(m), href: atlasHref(m.id) }));
+const town = atlas.town;
+// Its pickups numbered as on the town's page, and its other things as icons that link to them.
+const things = town ? townPinThings(town) : [];
+const pins = atlas.map.pins.flatMap((p) => {
+  if (p.kind !== "pickup") return [];
+  const thing = things.find((x) => x.kind === "pickup" && x.id === p.id);
+  return thing
+    ? [{ n: thing.n, x: p.at[0], y: p.at[1], level: p.level, name: thing.name, missable: thing.missable }]
+    : [];
+});
+const places = town ? townMapPins(town) : [];
+const shapeLinks = town ? townShapeLinks(town, atlas.map) : {};
+---
+
+<Layout title={t("seo.title.mapOf", { town: name })} description={t("seo.mapOf", { town: name })} page={name} parents={parents}>
+  <PageHeader title={name} description={town ? t("map.townAbout") : undefined} />
+  {
+    town && (
+      <p class="text-sm">
+        <a class="text-primary font-semibold hover:underline" href={withBase(dbHref("town", town))}>
+          {t("map.townPage", { town: name })}
+        </a>
+      </p>
+    )
+  }
+  <TownMapView
+    client:load
+    map={atlas.map}
+    pins={pins}
+    places={places}
+    shapeLinks={shapeLinks}
+    mapLinks={atlasLinks()}
+    label={t("town.mapOf", { town: name })}
+    className="max-h-[75vh]"
+  />
+</Layout>

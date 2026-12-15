@@ -55,3 +55,32 @@ export function MapLabelText({ label: l, unit }: { label: MapLabel; unit: number
 export function MapLabels({ labels, unit }: { labels: MapLabel[]; unit: number }) {
   return labels.map((l, i) => <MapLabelText key={i} label={l} unit={unit} />);
 }
+
+/**
+ * A door's mark, drawn round (0, 0) at the size of a map 820 wide: a door with an arrow out of it,
+ * dashed when it leads nowhere yet.
+ */
+export function DoorMark({ leads = true }: { leads?: boolean }) {
+  return (
+    <g>
+      <rect
+        x={-10}
+        y={-10}
+        width={20}
+        height={20}
+        rx={5}
+        strokeWidth={2.5}
+        strokeDasharray={leads ? undefined : "4 3"}
+        className="fill-background stroke-primary"
+      />
+      <path
+        d="M-5 6V-6h7v12M2 0h6m-2.5-2.5L8 0l-2.5 2.5"
+        fill="none"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="stroke-primary"
+      />
+    </g>
+  );
+}

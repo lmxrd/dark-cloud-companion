@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { core } from "@/lib/db/data";
+import { ATLAS, WORLD, atlasMap, atlasRefs, atlasTrail } from "./atlas";
+
+describe("the app's maps", () => {
+  it("lead only to maps there are, arriving at doors they have", () => {
+    for (const m of ATLAS)
+      for (const ref of atlasRefs(m)) {
+        const to = atlasMap(ref.map);
+        expect(to, `${m.id} → ${ref.map}`).toBeDefined();
+        expect(ref.atlas, `${m.id} → ${ref.map}`).toBeUndefined();
+        if (ref.door)
+          expect(
+            to!.map.doors?.map((d) => d.id),
+            `${m.id} → ${ref.map}#${ref.door}`,
+          ).toContain(ref.door);
+      }
+  });
+
+  it("have doors of distinct ids, on their own levels", () => {
+    for (const m of ATLAS) {
+      const ids = (m.map.doors ?? []).map((d) => d.id);
+      expect(new Set(ids).size, m.id).toBe(ids.length);
+      for (const d of m.map.doors ?? [])
+        if (d.level)
+          expect(
+            m.map.levels?.map((l) => l.id),
+            m.id,
+          ).toContain(d.level);
+    }
+  });
+
+  it("lie in the world, of towns there are", () => {
+    for (const m of ATLAS) {
+      expect(atlasTrail(m.id)[0]?.id, m.id).toBe(WORLD);
+      if (m.town) expect(core.towns.map((x) => x.id)).toContain(m.town);
+    }
+  });
+
+  it("put every town on the world map, linked to it, and lead to each town's map", () => {
+    const world = atlasMap(WORLD)!.map;
+    const linked = world.shapes.flatMap((s) => (s.link?.kind === "town" ? [s.link.id] : []));
+    expect(new Set(linked)).toEqual(new Set(core.towns.map((x) => x.id)));
+    const led = new Set(world.shapes.flatMap((s) => (s.to ? [s.to.map] : [])));
+    for (const m of ATLAS) if (m.town) expect(led, m.id).toContain(m.id);
+  });
+});
