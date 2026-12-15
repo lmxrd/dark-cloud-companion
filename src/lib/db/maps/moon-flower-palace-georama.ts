@@ -2,8 +2,9 @@
 // and the town is done when it looks like them. North is the palace door. The Road to Golbad runs
 // from it to the exit, lined with Moon Columns; the Fountain sits in the middle where a road crosses
 // it; a Petal Stream runs down each side, Starlight Stairs where the road crosses them; the Palace
-// Stairs sit on the east stream between the Silver Benches; Flower Beds by the streams, Camellia Trees
-// by the Hall of Sorrow (south-west), the Stardust Pond south-east.
+// Stairs sit on the east stream between the Silver Benches; Flower Beds by the streams, the Hall of
+// Sorrow south-west, the Stardust Pond south-east. The Camellia Trees may go anywhere they fit: here
+// either side of the palace door.
 import { band, circle, rect, type MapShape, type TownMap } from "./shapes";
 
 const columns: MapShape[] = [52, 100, 148, 196, 324, 372, 420, 468].flatMap((y) => [
@@ -38,8 +39,8 @@ export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
       [428, 316],
       [552, 316],
     ].map(([x, y]) => rect("planting", x, y, 34, 34, 4)),
-    circle("planting", 76, 372, 20),
-    circle("planting", 186, 372, 20),
+    circle("planting", 238, 34, 18),
+    circle("planting", 402, 34, 18),
     // The Hall of Sorrow and the Stardust Pond.
     rect("building", 22, 420, 238, 120, 8),
     circle("water", 512, 472, 66),
@@ -47,7 +48,7 @@ export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
     rect("landmark", 296, 548, 48, 16, 3),
   ],
   labels: [
-    { text: "Palace door", x: 360, y: 14, anchor: "start" },
+    { text: "Palace door", x: 430, y: 14, anchor: "start" },
     { text: "Exit", x: 356, y: 557, anchor: "start" },
     { text: "Fountain", x: 320, y: 330 },
     { text: "Road to Golbad and Moon Columns", x: 284, y: 586, anchor: "end" },
@@ -58,7 +59,7 @@ export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
     { text: "Silver Benches", x: 510, y: 162 },
     { text: "Flower Beds", x: 130, y: 206 },
     { text: "Flower Beds", x: 510, y: 372 },
-    { text: "Camellia Trees", x: 130, y: 404 },
+    { text: "Camellia Trees", x: 214, y: 34, anchor: "end" },
     { text: "Hall of Sorrow", x: 141, y: 480 },
     { text: "Stardust Pond", x: 512, y: 472 },
   ],
