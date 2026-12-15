@@ -33,6 +33,10 @@ export const en = {
     "Tools for Dark Cloud 2 (Dark Chronicle): the weapon build planner, a shopping list and the synth sphere calculator.",
   "seo.planner":
     "Weapon build planner for Dark Cloud 2 (Dark Chronicle): a plan from any weapon to any other along the story, chapter by chapter, within what the story pays, or for the least ABS when money is no object.",
+  "seo.create-guide":
+    "Write your own Dark Cloud 2 (Dark Chronicle) guide: notes placed on the story, chapter by chapter, with the collectables, floors and things in the game each one is about.",
+  "seo.create-plan":
+    "Write your own Dark Cloud 2 (Dark Chronicle) weapon build plan step by step, with each step's stats, synth spheres, ABS and gilda worked out for you.",
   "seo.editor":
     "Write or edit your own Dark Cloud 2 (Dark Chronicle) guide step by step, from scratch or from an existing one, with each weapon build's stats and costs worked out for you.",
   "seo.compare":
@@ -66,7 +70,9 @@ export const en = {
   "seo.title.guides": "Weapon build guides",
   "seo.title.tools": "Tools: build planner, shopping list and sphere calculator",
   "seo.title.planner": "Weapon build-up planner",
-  "seo.title.editor": "Guide and plan editor",
+  "seo.title.editor": "Edit a guide or plan",
+  "seo.title.create-guide": "Write your own walkthrough guide",
+  "seo.title.create-plan": "Write your own weapon build plan",
   "seo.title.combine": "Combine weapon build plans and guides",
   "seo.title.compare": "Compare weapon build plans",
   "seo.title.spheres": "Synth sphere calculator",
@@ -82,6 +88,12 @@ export const en = {
     "The planner works out how to build any weapon in Dark Cloud 2 (Dark Chronicle): the weapons to build up through, how far to level each one and which synth spheres to make, with as little ABS and gilda as it can.",
   "about.planner.p2":
     "It follows the story: every chapter takes an even share of what it pays, each step is done no earlier than what it uses can be had, and the weapon finishes by the chapter you choose. Save the result as a guide and tick it off as you play.",
+  "about.create-guide.heading": "About writing a guide",
+  "about.create-guide.p1":
+    "A guide is notes placed on the Dark Cloud 2 (Dark Chronicle) story: each in a chapter, on a floor or another point of the story or after it, or for anytime, with the things in the game it is about, and ticked off as you play. Follow it beside the story and your weapon plans on the Tracking page.",
+  "about.create-plan.heading": "About writing a weapon plan",
+  "about.create-plan.p1":
+    "A weapon plan follows one Dark Cloud 2 (Dark Chronicle) weapon from its start to its target: steps that level it, synth into it and build it up, each in the chapter it is done in. Each step's stats, synth spheres, ABS and gilda are worked out for you, and anything that would not work in the game is pointed out.",
   "about.editor.heading": "About the editor",
   "about.editor.p1":
     "Write your own Dark Cloud 2 (Dark Chronicle) guide step by step, with sub-steps and checklists of the game's collectables, from scratch or from one of the built-in plans. A guide can hold a weapon build: each step's stats, synth spheres, ABS and gilda are worked out for you, and anything that would not work in the game is pointed out.",
@@ -154,7 +166,9 @@ export const en = {
   "nav.tracking": "Tracking",
   "nav.guides": "Guides",
   "nav.guide": "Guide",
-  "nav.editor": "Edit plans",
+  "nav.editor": "Edit",
+  "nav.create-guide": "Create guide",
+  "nav.create-plan": "Create plan",
   "nav.collections": "Collections",
   "nav.compare": "Compare plans",
   "nav.generate": "Generate plans",
@@ -562,13 +576,18 @@ export const en = {
   "planner.saveAsGuide": "Save as guide",
   "planner.saved": "Saved to your guides.",
   "editor.title": "Guide title",
+  "editor.planTitle": "Plan title",
   "editor.description": "Description (optional)",
   "editor.substep": "Sub-step {n}",
   "editor.substepTitle": "Sub-step title",
   "editor.addSubstep": "Add sub-step",
   "editor.download": "Download",
+  "editor.intro.guide":
+    "Notes placed on the story: each in a chapter, on or after a point of the story, or for anytime, with the things in the game it is about. A note can be ticked off.",
+  "editor.intro.plan":
+    "One weapon from its start to its target: steps that level it, synth into it and build it up, each in the chapter it is done in, with its stats and costs worked out for you.",
   "editor.intro":
-    "Write your own guide, notes placed on the story, or your own weapon plan, whose stats and costs are worked out for you.",
+    "Change a guide or a weapon plan of your own. A built-in plan opens as a copy of your own.",
   "editor.buildHint":
     "Choose what the weapon starts as, then add steps that level it, synth into it and build it up. Each step's stats, ABS and gilda are worked out, and anything that would not work in the game is pointed out.",
   "editor.kind": "What you are writing",
@@ -586,6 +605,7 @@ export const en = {
   "editor.tickable": "Can be ticked off",
   "editor.refs": "Things in the game it is about",
   "editor.titlePlaceholder": "Name your guide",
+  "editor.planTitlePlaceholder": "Name your plan",
   "editor.import": "Import",
   "editor.importGuide": "From an existing guide",
   "editor.importFile": "From a file",
@@ -606,6 +626,7 @@ export const en = {
   "editor.discard": "Discard changes",
   "editor.unsaved": "Unsaved changes",
   "editor.new": "New guide",
+  "editor.newPlan": "New plan",
   "editor.addStep": "Add text step",
   "editor.addBuildStep": "Add weapon step",
   "editor.addBuildUpStep": "Add build-up step",
@@ -733,7 +754,8 @@ export const en = {
     "Plan weapon builds, compare plans, make collections, write your own guides, make a shopping list and work out synth spheres.",
   "tools.compare": "Set weapon plans side by side, chapter by chapter",
   "tools.combine": "Follow guides and weapon plans together, fitted to the story or as written",
-  "tools.editor": "Write your own guide, or change a copy of a plan",
+  "tools.create-guide": "Write notes of your own, placed on the story",
+  "tools.create-plan": "Write a weapon plan by hand, its stats worked out for you",
   "tools.planner": "Generate an optimal weapon build",
   "tools.spheres": "See what a side weapon's synth sphere passes on",
   "tools.shopping": "Everything to buy for your inventions, Georama and builds, by shop",
@@ -1191,11 +1213,11 @@ export const en = {
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",
   "help.own.plannerLabel": "Generate plans",
-  "help.own.editorLabel": "The editor",
+  "help.own.editorLabel": "Create plan and Create guide",
   "help.own.planner":
     "builds a weapon plan along the story, the way the built-in Balanced plans are made. Pick the weapon you want, the stats, durability and abilities it should end with, and where you are now, and press Generate plan. It spreads the work over the chapters, within what the story pays, and finishes by the chapter you pick; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Switched to Gilda max, it plans as the built-in Gilda max plans are made instead: the least ABS when money is no object, every item on sale and every build-up route tried, by default all in chapter 8; over chapters you pick, each one ends with a weapon strong enough for the next. Save as guide puts the result under Guides.",
   "help.own.editor":
-    "is where you write a guide or a weapon plan by hand, or change one of your own. A guide is notes placed on the story: each in a chapter, on a section or after it, with the things in the game it is about, and ticked off when it can be. A plan follows one weapon from its start, step by step, with its stats and costs worked out. New guide on the Guides page opens it, ready to write in. Import fills it with a copy of an existing guide or plan, or of the first in a file, in place of what is there. Download saves what is in the editor as a file you can edit in any text editor, and Import → From a file loads it back in.",
+    "are where you write a weapon plan or a guide by hand. A guide is notes placed on the story: each in a chapter, on a section or after it, with the things in the game it is about, and ticked off when it can be. A plan follows one weapon from its start, step by step, with its stats and costs worked out. New guide on the Guides page opens Create guide, ready to write in; to change one of your own later, choose Edit in its menu. Import fills it with a copy of an existing guide or plan, or of the first in a file, in place of what is there. Download saves what you are writing as a file you can edit in any text editor, and Import → From a file loads it back in.",
   "help.own.sharing":
     "every guide, plan and collection, the built-in plans too, can be exported from its menu, and all of yours at once from Guides; the same page imports any of them, each added as your own. An export never holds your progress.",
   "help.own.sharingLabel": "Sharing",
@@ -1295,7 +1317,7 @@ export const en = {
   "guides.custom": "Your guides and plans",
   "guides.reorder": "Reorder",
   "guides.reorderDone": "Done",
-  "guides.customEmpty": "No guides or plans of your own yet. There are four ways to get one:",
+  "guides.customEmpty": "No guides or plans of your own yet. There are a few ways to get one:",
   "guides.way.start":
     "Follow a ready-made weapon build: pick a Balanced or Gilda max plan below and start it to get your own copy to tick off.",
   "guides.way.startAction": "See the weapon builds",
@@ -1304,9 +1326,12 @@ export const en = {
   "guides.way.combine":
     "Follow several weapon plans at once: make a collection of them, fitted together to the story, with one switch.",
   "guides.way.combineAction": "Make a collection",
+  "guides.way.writePlan":
+    "Write a weapon plan by hand, from scratch or from a copy of another one, with its stats worked out for you.",
+  "guides.way.writePlanAction": "Create a plan",
   "guides.way.write":
-    "Write your own guide of notes placed on the story, or a weapon plan, from scratch or from a copy of another one.",
-  "guides.way.writeAction": "Open the editor",
+    "Write your own guide: notes placed on the story, to follow beside your plans.",
+  "guides.way.writeAction": "Create a guide",
   "guides.start": "Start this plan",
   "guides.startHint":
     "Starting makes your own copy to follow and tick off. Your copy stays as it is when the plans in the app are updated.",

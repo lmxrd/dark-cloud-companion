@@ -1,0 +1,16 @@
+---
+// Create plan: the editor on a new plan. ?draft takes a plan the generator hands over ("Open in editor").
+import Layout from "@/layouts/Layout.astro";
+import PageAbout from "@/components/seo/PageAbout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { GuideEditorPage } from "@/components/guides/GuideEditorPage";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
+---
+
+<Layout title={t("seo.title.create-plan")} description={t("seo.create-plan")}>
+  <PageHeader title={t("nav.create-plan")} description={t("editor.intro.plan")} />
+  <GuideEditorPage client:only="react" kind="plan" />
+  <PageAbout heading={t("about.create-plan.heading")} paragraphs={[t("about.create-plan.p1")]} links={[{ label: t("about.links.guides"), href: "/guides" }, { label: t("about.links.planner"), href: "/tools/generate" }]} />
+</Layout>

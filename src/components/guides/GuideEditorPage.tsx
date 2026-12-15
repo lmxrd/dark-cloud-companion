@@ -2,12 +2,15 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useTranslations } from "@/i18n";
 import { EditorSection } from "./EditorSection";
 
-/** The guide editor's page (under Guides): writes or changes a guide of the user's own. */
-export function GuideEditorPage() {
+/**
+ * The editor's pages (under Tools): Create guide and Create plan (`kind`), and the editor for a
+ * guide or plan of the user's own.
+ */
+export function GuideEditorPage({ kind }: { kind?: "guide" | "plan" }) {
   const t = useTranslations();
   return (
     <ErrorBoundary label={t("error.editor")}>
-      <EditorSection />
+      <EditorSection kind={kind} />
     </ErrorBoundary>
   );
 }

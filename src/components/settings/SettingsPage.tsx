@@ -127,7 +127,9 @@ function ProfileCard({
               {t("profiles.rename")}
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => downloadJson(`georama-workshop-${profile.name}.json`, buildExport([profile.id]))}
+              onClick={() =>
+                downloadJson(`georama-workshop-${profile.name}.json`, buildExport([profile.id]))
+              }
             >
               {t("profiles.exportOne")}
             </DropdownMenuItem>

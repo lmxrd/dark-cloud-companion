@@ -69,6 +69,11 @@ describe("crumbsFor", () => {
       { label: "Tools", href: "/tools" },
       { label: "Generate plans" },
     ]);
+    // The editor of the player's own is under Tools, though not in its menu.
+    expect(crumbsFor(t, "/tools/editor")).toEqual([
+      { label: "Tools", href: "/tools" },
+      { label: "Edit" },
+    ]);
   });
 });
 
@@ -85,7 +90,8 @@ describe("mainNav", () => {
     ]);
     expect(tools.children!.map((c) => c.href)).toEqual([
       "/tools/generate",
-      "/tools/editor",
+      "/tools/create-plan",
+      "/tools/create-guide",
       "/tools/compare",
       "/tools/collections",
       "/tools/shopping",
@@ -93,7 +99,7 @@ describe("mainNav", () => {
     ]);
     for (const path of ["/tools", "/tools/generate", "/tools/spheres"])
       expect(isSectionActive(tools, path)).toBe(true);
-    for (const path of ["/tools/editor", "/tools/collections", "/tools/compare"]) {
+    for (const path of ["/tools/editor", "/tools/create-guide", "/tools/collections"]) {
       expect(isSectionActive(tools, path)).toBe(true);
       expect(isSectionActive(guides, path)).toBe(false);
     }

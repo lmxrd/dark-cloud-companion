@@ -9,13 +9,16 @@ import { builtinGuideById } from "@/lib/plans/builtin";
 import { $draft, takeHandedOverDraft } from "@/lib/guide/edit/draft";
 import { editableCopy, isBlankGuide } from "@/lib/guide/edit/editable";
 import { emptyGuide } from "@/lib/guide/edit/ops";
+import { emptyPlan } from "@/lib/guide/edit/new-plan";
 import { saveGuide } from "@/lib/state/store";
 
 /**
- * Creates or edits a guide: the editor opens at once, on a new guide unless the address names one.
- * Drafts handed over by the generator open here without being saved.
+ * Creates or edits a guide or plan: the editor opens at once, on a new one unless the address names
+ * one. `kind` is the page's (Create guide, Create plan): what a new one is, with no choice. Drafts
+ * handed over by the generator open (on Create plan) without being saved.
  */
-export function EditorSection() {
+export function EditorSection({ kind }: { kind?: "guide" | "plan" }) {
+  const fresh = () => (kind === "plan" ? emptyPlan() : emptyGuide(""));
   const t = useTranslations();
   const ownGuides = useOwnViews();
   const draft = useStore($draft);
@@ -36,7 +39,7 @@ export function EditorSection() {
         guide: editableCopy(builtinGuideById.get(id)!, ownGuides),
         persisted: false,
       });
-    else $draft.set({ guide: emptyGuide(""), persisted: false });
+    else $draft.set({ guide: fresh(), persisted: false });
     // Only on first load of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -46,6 +49,7 @@ export function EditorSection() {
   return (
     <div className="flex flex-col gap-4">
       <GuideEditor
+        kind={kind}
         initial={draft.guide}
         persisted={draft.persisted}
         onSave={(g) => {
@@ -68,10 +72,10 @@ export function EditorSection() {
           className="w-fit"
           onClick={() => {
             setSavedMessage(false);
-            $draft.set({ guide: emptyGuide(""), persisted: false });
+            $draft.set({ guide: fresh(), persisted: false });
           }}
         >
-          {t("editor.new")}
+          {t(kind === "plan" ? "editor.newPlan" : "editor.new")}
         </Button>
       )}
     </div>

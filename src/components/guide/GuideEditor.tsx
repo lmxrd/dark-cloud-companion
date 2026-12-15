@@ -33,6 +33,7 @@ import {
 import { deriveBuild, startToState } from "@/lib/guide/derive";
 import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
 import { emptyStep } from "@/lib/guide/edit/ops";
+import { freshPlanStart } from "@/lib/guide/edit/new-plan";
 import { resolveEntry } from "@/lib/guide/refs";
 import { newId, type Entry, type Guide, type Step, type Substep } from "@/lib/guide/types";
 import { getWeapon, itemAvailability, synthSources } from "@/lib/planner/inputs/sources";
@@ -574,12 +575,14 @@ function StageEditor({
 
 interface Props {
   initial: Guide;
+  /** What is written, when the page says (Create guide, Create plan): no choice between them. */
+  kind?: "guide" | "plan";
   /** True when the guide already exists in the profile (affects the "unsaved" hint only). */
   persisted: boolean;
   onSave: (g: Guide) => void;
 }
 
-export function GuideEditor({ initial, persisted, onSave }: Props) {
+export function GuideEditor({ initial, persisted, onSave, kind: fixedKind }: Props) {
   const t = useTranslations();
   const [draft, setDraft] = useState<Guide>(initial);
   const [saved, setSaved] = useState(persisted);
@@ -604,7 +607,7 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
   const isPlan = draft.source === "plan" || !!draft.build || draft.steps.some(isWorkStep);
   // A plan starts on a fresh Battle Wrench; while that start is untouched and nothing else is
   // written, the draft is still blank and can turn back into a guide.
-  const freshStart = () => stateToBuildStart(freshState(getWeapon("battle-wrench")), 1);
+  const freshStart = freshPlanStart;
   const blank = isBlankGuide(
     draft.build && JSON.stringify(draft.build) === JSON.stringify(freshStart())
       ? { ...draft, build: undefined }
@@ -705,11 +708,11 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
       <div className="grid gap-3">
         <div className="flex items-end gap-2">
           <Label className="flex flex-1 flex-col items-start gap-1">
-            {t("editor.title")}
+            {t(isPlan ? "editor.planTitle" : "editor.title")}
             <Input
               value={draft.title}
               maxLength={200}
-              placeholder={t("editor.titlePlaceholder")}
+              placeholder={t(isPlan ? "editor.planTitlePlaceholder" : "editor.titlePlaceholder")}
               className="text-base font-medium"
               onChange={(e) => update({ title: e.target.value })}
             />
@@ -774,26 +777,31 @@ export function GuideEditor({ initial, persisted, onSave }: Props) {
         </Label>
       </div>
 
-      <section className="flex flex-col gap-2 rounded-md border p-3" aria-label={t("editor.kind")}>
-        <h3 className="font-medium">{t("editor.kind")}</h3>
-        {blank ? (
-          <div className="flex flex-wrap gap-2" role="group">
-            <Button variant={isPlan ? "outline" : "default"} onClick={() => chooseMode(false)}>
-              {t("editor.kind.guide")}
-            </Button>
-            <Button variant={isPlan ? "default" : "outline"} onClick={() => chooseMode(true)}>
-              {t("editor.kind.plan")}
-            </Button>
-          </div>
-        ) : (
-          <p className="text-sm font-semibold">
-            {t(isPlan ? "editor.kind.plan" : "editor.kind.guide")}
+      {!fixedKind && (
+        <section
+          className="flex flex-col gap-2 rounded-md border p-3"
+          aria-label={t("editor.kind")}
+        >
+          <h3 className="font-medium">{t("editor.kind")}</h3>
+          {blank ? (
+            <div className="flex flex-wrap gap-2" role="group">
+              <Button variant={isPlan ? "outline" : "default"} onClick={() => chooseMode(false)}>
+                {t("editor.kind.guide")}
+              </Button>
+              <Button variant={isPlan ? "default" : "outline"} onClick={() => chooseMode(true)}>
+                {t("editor.kind.plan")}
+              </Button>
+            </div>
+          ) : (
+            <p className="text-sm font-semibold">
+              {t(isPlan ? "editor.kind.plan" : "editor.kind.guide")}
+            </p>
+          )}
+          <p className="text-muted-foreground text-sm">
+            {t(isPlan ? "editor.kind.planHint" : "editor.kind.guideHint")}
           </p>
-        )}
-        <p className="text-muted-foreground text-sm">
-          {t(isPlan ? "editor.kind.planHint" : "editor.kind.guideHint")}
-        </p>
-      </section>
+        </section>
+      )}
 
       {isPlan && (
         <section className="flex flex-col gap-3 rounded-md border p-3">

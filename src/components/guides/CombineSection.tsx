@@ -27,7 +27,7 @@ import { isStepDone } from "@/lib/guide/view/progress";
 import { titleWith, type Guide, type Step } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/view/use-derived";
 import { getWeapon } from "@/lib/planner/inputs/sources";
-import { COLLECTIONS_PATH, EDITOR_PATH } from "@/lib/guide/edit/paths";
+import { COLLECTIONS_PATH, CREATE_GUIDE_PATH } from "@/lib/guide/edit/paths";
 import { saveCollection } from "@/lib/state/store";
 import { useQueryChoice, useQueryText } from "@/lib/app/url";
 import { num } from "@/lib/app/format";
@@ -346,7 +346,7 @@ export function CombineSection() {
               variant="outline"
               size="sm"
               nativeButton={false}
-              render={<a href={withBase(`${EDITOR_PATH}?new`)} />}
+              render={<a href={withBase(CREATE_GUIDE_PATH)} />}
             >
               <PenLineIcon />
               {t("combined.writeGuide")}

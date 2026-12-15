@@ -1,5 +1,4 @@
-import { EDITOR_PATH } from "@/lib/guide/edit/draft";
-import { COLLECTIONS_PATH } from "@/lib/guide/edit/paths";
+import { COLLECTIONS_PATH, CREATE_GUIDE_PATH, CREATE_PLAN_PATH } from "@/lib/guide/edit/paths";
 import { COMPARE_PATH } from "@/lib/guide/edit/paths";
 import { useChecks } from "@/lib/state/use-app-store";
 import { useActiveIds, useOwnRows } from "@/lib/state/use-own";
@@ -385,7 +384,7 @@ export function GuidesPage() {
               <LayersIcon />
               {t("guides.combinePlans")}
             </Button>
-            <Button nativeButton={false} render={<a href={withBase(`${EDITOR_PATH}?new`)} />}>
+            <Button nativeButton={false} render={<a href={withBase(CREATE_GUIDE_PATH)} />}>
               <PlusIcon />
               {t("guides.new")}
             </Button>
@@ -469,7 +468,12 @@ export function GuidesPage() {
                   ["guides.way.start", "guides.way.startAction", "#guides-builds"],
                   ["guides.way.plan", "guides.openPlanner", withBase("/tools/generate")],
                   ["guides.way.combine", "guides.way.combineAction", withBase(COLLECTIONS_PATH)],
-                  ["guides.way.write", "guides.way.writeAction", withBase(EDITOR_PATH)],
+                  [
+                    "guides.way.writePlan",
+                    "guides.way.writePlanAction",
+                    withBase(CREATE_PLAN_PATH),
+                  ],
+                  ["guides.way.write", "guides.way.writeAction", withBase(CREATE_GUIDE_PATH)],
                 ] as const
               ).map(([text, action, href]) => (
                 <li

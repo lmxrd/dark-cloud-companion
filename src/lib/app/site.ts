@@ -26,7 +26,8 @@ export const NOINDEX = [
   `${GAME_PATH}/guides/view`,
   // The old dashboard's "By guide" tab, which sends the browser on to the Tracking page.
   `${GAME_PATH}/by-guide`,
-  // The guide editor's old addresses, which send the browser on to /tools/editor.
+  // The editor of the player's own guides and plans, and its old addresses.
+  `${GAME_PATH}/tools/editor`,
   `${GAME_PATH}/tools/planner/editor`,
   `${GAME_PATH}/guides/edit`,
   // Combine plans' old addresses, which send the browser on to /tools/collections.

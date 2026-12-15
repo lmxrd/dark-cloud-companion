@@ -148,6 +148,18 @@
   html {
     @apply font-sans;
   }
+  /* Tailwind v4 leaves buttons with the default cursor: everything that can be clicked shows a hand. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="menuitem"]:not([data-disabled]),
+  summary,
+  label:has(input, [role="switch"], [role="checkbox"]),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 /*
