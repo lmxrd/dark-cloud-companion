@@ -67,7 +67,7 @@ export const isActive = (href: string, pathname: string) => {
 
 /**
  * The sub-item to mark for the current page: the most specific path match, and for sub-items with a
- * query (`/guides/view?id=main`) only when the page's query matches too. `search` is only known in
+ * query (`/tools/compare?plans=…`) only when the page's query matches too. `search` is only known in
  * the browser; pass "" on the server.
  */
 export function activeChild(item: NavItem, pathname: string, search: string): string | undefined {
