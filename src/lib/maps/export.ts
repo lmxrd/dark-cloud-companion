@@ -1,0 +1,128 @@
+/**
+ * A map written as a TypeScript module that calls the shape helpers (`rect("floor", 10, 20, 80, 40)`),
+ * so that a map file stays easy to read and to change by hand. Nothing here names a game: the module
+ * the helpers and the map's type come from, and what each pin is called, are given.
+ */
+import {
+  DEFAULT_POLYGON_SIDES,
+  DEFAULT_RECT_RADIUS,
+  type MapDrawing,
+  type MapLabel,
+  type MapPin,
+  type MapShape,
+} from "./shapes";
+
+export type ExportOptions = {
+  /** The exported constant's name ("palmBrinks"). */
+  name: string;
+  /** Where the helpers and the type come from ("./shapes"). */
+  from: string;
+  /** The type the map is imported as ("TownMap"). */
+  type: string;
+  /** Leave the pins out, and type the map without them (`Omit<TownMap, "pins">`). */
+  withoutPins?: boolean;
+  /** Lines of a comment at the top of the file, saying what the map shows. */
+  header?: string[];
+  /** A comment after a pin, naming what it is the spot of. */
+  pinComment?: (pin: MapPin) => string | undefined;
+};
+
+/** A number as it is written: to a tenth, and no "-0". */
+export const num = (n: number) => {
+  const r = Math.round(n * 10) / 10;
+  return String(Object.is(r, -0) ? 0 : r);
+};
+
+const str = (s: string) => JSON.stringify(s);
+const nums = (...ns: number[]) => ns.map(num).join(", ");
+
+/** One shape as a call of its helper, without the arguments that are the helper's defaults. */
+export function shapeSource(s: MapShape): string {
+  const k = str(s.kind);
+  switch (s.type) {
+    case "rect":
+      return `rect(${k}, ${nums(s.x, s.y, s.w, s.h)}${s.r === DEFAULT_RECT_RADIUS ? "" : `, ${num(s.r)}`})`;
+    case "circle":
+      return `circle(${k}, ${nums(s.cx, s.cy, s.r)})`;
+    case "polygon":
+      return `polygon(${k}, ${nums(s.cx, s.cy, s.r)}${s.n === DEFAULT_POLYGON_SIDES ? "" : `, ${s.n}`})`;
+    case "ellipse":
+      return `ellipse(${k}, ${nums(s.cx, s.cy, s.rx, s.ry)})`;
+    case "ring":
+      return `ring(${k}, ${nums(s.cx, s.cy)}, [${nums(s.rx, s.ry)}], [${nums(s.hx, s.hy)}])`;
+    case "arch":
+      return `arch(${k}, ${nums(s.cx, s.cy)}, [${nums(s.rx, s.ry)}], ${nums(s.w, s.legs)})`;
+    case "band":
+      return `band(${k}, ${nums(s.x1, s.y1, s.x2, s.y2, s.w)})`;
+    case "poly":
+      return `poly(${k}, [${s.points.map(([x, y]) => `[${nums(x, y)}]`).join(", ")}])`;
+  }
+}
+
+/** A long polygon's points a line each, as the formatter would write them. */
+function shapeLines(s: MapShape, indent: string): string[] {
+  const one = `${indent}${shapeSource(s)},`;
+  if (one.length <= 100 || s.type !== "poly") return [one];
+  return [
+    `${indent}poly(${str(s.kind)}, [`,
+    ...s.points.map(([x, y]) => `${indent}  [${nums(x, y)}],`),
+    `${indent}]),`,
+  ];
+}
+
+function labelSource(l: MapLabel): string {
+  const anchor = l.anchor && l.anchor !== "middle" ? `, anchor: ${str(l.anchor)}` : "";
+  return `{ text: ${str(l.text)}, x: ${num(l.x)}, y: ${num(l.y)}${anchor} }`;
+}
+
+function pinSource(p: MapPin): string {
+  const id = typeof p.id === "number" ? String(p.id) : str(p.id);
+  return `{ kind: ${str(p.kind)}, id: ${id}, at: [${nums(...p.at)}] }`;
+}
+
+/** The map as a module. */
+export function mapSource(map: MapDrawing, o: ExportOptions): string {
+  const helpers = [...new Set(map.shapes.map((s) => s.type))].sort();
+  const type = o.withoutPins ? `Omit<${o.type}, "pins">` : o.type;
+  const lines = [
+    ...(o.header ?? []).map((l) => `// ${l}`.trimEnd()),
+    `import { ${[...helpers, `type ${o.type}`].join(", ")} } from ${str(o.from)};`,
+    "",
+    `export const ${o.name}: ${type} = {`,
+    `  width: ${num(map.width)},`,
+    `  height: ${num(map.height)},`,
+    "  shapes: [",
+    ...map.shapes.flatMap((s) => shapeLines(s, "    ")),
+    "  ],",
+    "  labels: [",
+    ...map.labels.map((l) => `    ${labelSource(l)},`),
+    "  ],",
+  ];
+  if (!o.withoutPins) {
+    lines.push("  pins: [");
+    for (const p of map.pins) {
+      const note = o.pinComment?.(p);
+      lines.push(`    ${pinSource(p)},${note ? ` // ${note}` : ""}`);
+    }
+    lines.push("  ],");
+  }
+  lines.push("};", "");
+  return lines.join("\n");
+}
+
+/** A name for a module's constant from a name or an id ("palm-brinks", "Palm Brinks" → "palmBrinks"). */
+export function constName(s: string): string {
+  const words = s
+    .normalize("NFKD")
+    .replace(/[^\w\s-]/g, "")
+    .split(/[\s_-]+/)
+    .filter(Boolean);
+  const name = words
+    .map((w, i) => (i ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()))
+    .join("");
+  return /^[a-z]/.test(name) ? name : `map${name}`;
+}
+
+/** A file name from a constant's name ("palmBrinks" → "palm-brinks.ts"). */
+export const fileName = (name: string) =>
+  `${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}.ts`;
