@@ -1,0 +1,286 @@
+/**
+ * The Places list in story order and a town's tickable parts (its pickups, or its Georama goals,
+ * residents and parts), made at build time from the whole database and handed to islands as
+ * props, so that the islands load no game data of their own.
+ */
+import { tick } from "@/lib/gamedata/checklist/ticks";
+import { medalItems, sections as checklistSections } from "@/lib/gamedata/checklist/data";
+import type { GeoramaGoal, Town } from "@/lib/gamedata/types";
+import {
+  byId,
+  collectables,
+  core,
+  georama,
+  geostoneFloorsOf,
+  names,
+  peopleOfTown,
+  pickupsInTown,
+  shops,
+} from "./data";
+import { dbHref, sectionHref } from "./routes";
+
+/** A link to a page of the Compendium. */
+export type Link = { name: string; href: string };
+
+const sectionLink = (id: string): Link | undefined => {
+  const s = byId.section.get(id);
+  return s ? { name: s.title, href: sectionHref(s) } : undefined;
+};
+
+// ─── Places in story order ────────────────────────────────────────────────────────────────────────
+
+/**
+ * A place as the Places list shows it. Its progress is `groups`: each group a thing done when all
+ * its ticks are (a Georama task is its goals; a pickup or a medal is one tick).
+ */
+export type PlaceItem = {
+  kind: "town" | "georama" | "future" | "dungeon";
+  id: string;
+  name: string;
+  href: string;
+  /** What the progress counts. */
+  unit: "goals" | "pickups" | "medals";
+  groups: string[][];
+  shops?: number;
+  floors?: { name: string; href: string; boss: boolean }[];
+  /** A future town's present one, or a dungeon's town when the chapter comes back to it. */
+  of?: string;
+};
+export type PlacesChapter = { id: string; number: number; title: string; places: PlaceItem[] };
+
+/** Each Georama task's ticks: its goals, but those that follow from another task, or the task's own. */
+export function taskTicks(task: (typeof collectables.georamaTasks)[number]): string[] {
+  const goals = task.goals.filter((g) => g.type !== "task-completed");
+  return goals.length ? goals.map((g) => tick.georamaGoal(g.id)) : [tick.georamaTask(task.id)];
+}
+
+/** The chapter a town is first there: its dungeon's, its Georama's, or its first pickup's. */
+function townChapter(tw: Town): number {
+  const n = [
+    ...core.dungeons.filter((d) => d.townId === tw.id).map((d) => d.chapterNumber),
+    tw.georamaSectionId ? byId.section.get(tw.georamaSectionId)?.chapterNumber : undefined,
+    ...(pickupsInTown.get(tw.id) ?? []).map((p) => p.chapterNumber),
+  ].filter((x): x is number => x != null);
+  return n.length ? Math.min(...n) : 1;
+}
+
+function townItem(tw: Town): PlaceItem {
+  const tasks = collectables.georamaTasks.filter((x) => x.townId === tw.id);
+  const pickups = pickupsInTown.get(tw.id) ?? [];
+  const georamaTown = !!tw.hasGeorama && tasks.length > 0;
+  return {
+    kind: tw.era === "future" ? "future" : georamaTown ? "georama" : "town",
+    id: tw.id,
+    name: tw.name,
+    href: dbHref("town", tw.id),
+    unit: georamaTown ? "goals" : "pickups",
+    groups: georamaTown ? tasks.map(taskTicks) : pickups.map((p) => [tick.pickup(p.id)]),
+    shops: shops.shops.filter((s) => s.townId === tw.id).length,
+    ...(tw.presentTownId ? { of: names.towns[tw.presentTownId] } : {}),
+  };
+}
+
+function dungeonItem(d: (typeof core.dungeons)[number], returning: boolean): PlaceItem {
+  const floors = checklistSections.filter((s) => s.dungeonId === d.id);
+  return {
+    kind: "dungeon",
+    id: d.id,
+    name: d.name,
+    href: dbHref("dungeon", d.id),
+    unit: "medals",
+    groups: floors.flatMap((s) => medalItems(s).map((m) => [m.id])),
+    floors: floors.map((s) => ({
+      name: s.title,
+      href: sectionHref({ id: s.id, type: s.kind, chapterNumber: Number(s.chapterId) }),
+      boss: s.kind === "boss",
+    })),
+    ...(returning && d.townId ? { of: names.towns[d.townId] } : {}),
+  };
+}
+
+/** The chapters with the places each opens: its town, the town's dungeon, then the town's future. */
+export function placesByChapter(): PlacesChapter[] {
+  const towns = core.towns.map((tw) => ({ tw, chapter: townChapter(tw) }));
+  return core.chapters
+    .map((c) => {
+      const places: PlaceItem[] = [];
+      const opened = towns.filter((x) => x.chapter === c.number && x.tw.era === "present");
+      for (const { tw } of opened) {
+        places.push(townItem(tw));
+        for (const d of core.dungeons.filter(
+          (x) => x.townId === tw.id && x.chapterNumber === c.number,
+        ))
+          places.push(dungeonItem(d, false));
+      }
+      // Dungeons of a town opened earlier, or of no town.
+      for (const d of core.dungeons.filter(
+        (x) => x.chapterNumber === c.number && !opened.some((o) => o.tw.id === x.townId),
+      ))
+        places.push(dungeonItem(d, !!d.townId));
+      for (const { tw } of towns.filter((x) => x.chapter === c.number && x.tw.era === "future"))
+        places.push(townItem(tw));
+      return { id: String(c.number), number: c.number, title: c.title, places };
+    })
+    .filter((c) => c.places.length > 0);
+}
+
+// ─── a town's pickups ─────────────────────────────────────────────────────────────────────────────
+
+export type TownPickup = {
+  tick: string;
+  item: Link;
+  quantity: number;
+  chapter: number;
+  where?: string;
+  missable: boolean;
+  /** The Georama task of the present town that opens the spot. */
+  after?: string;
+};
+
+export function townPickups(townId: string): TownPickup[] {
+  const tasks = new Map(collectables.georamaTasks.map((x) => [x.id, x.name]));
+  return (pickupsInTown.get(townId) ?? []).map((p) => ({
+    tick: tick.pickup(p.id),
+    item: { name: names.items[p.itemId], href: dbHref("item", p.itemId) },
+    quantity: p.quantity,
+    chapter: p.chapterNumber,
+    ...(p.notes?.length ? { where: p.notes.join(" · ") } : {}),
+    missable: !!p.missable,
+    ...(p.afterGeoramaTaskId ? { after: tasks.get(p.afterGeoramaTaskId) } : {}),
+  }));
+}
+
+// ─── a Georama town ───────────────────────────────────────────────────────────────────────────────
+
+export type TownGoal = {
+  tick: string;
+  name: string;
+  part?: Link & { polyns?: number };
+  npc?: Link;
+  /** For a goal that another task must be done for: that task's id. */
+  task?: number;
+};
+export type TownTask = {
+  id: number;
+  name: string;
+  percent: number;
+  ticks: string[];
+  goals: TownGoal[];
+  /** The tasks it waits for. */
+  needs: number[];
+  /** Where in the story it is told of. */
+  told?: Link;
+  /** What it opens in the town's future: how many pickups there wait for it. */
+  opens: number;
+};
+/** A housing wish: its kind and its part, colour, number or words. */
+export type Wish = {
+  type: "near-part" | "in-part" | "not-in-part" | "roof-color" | "minimum-stories" | "other";
+  value: string;
+};
+export type Resident = Link & { id: string; wishes: Wish[]; goal?: { tick: string; name: string } };
+export type PartNeed = Link & { quantity: number; from: Link[] };
+export type GeoramaTown = {
+  tasks: TownTask[];
+  residents: Resident[];
+  parts: PartNeed[];
+  allParts: number;
+  rewards: Link[];
+  future?: Link & { open: number; total: number };
+};
+
+export function georamaTown(tw: Town): GeoramaTown | undefined {
+  const tasks = collectables.georamaTasks.filter((x) => x.townId === tw.id);
+  if (!tw.hasGeorama || !tasks.length) return undefined;
+  const future = core.towns.find((x) => x.presentTownId === tw.id);
+  const futurePickups = future ? (pickupsInTown.get(future.id) ?? []) : [];
+  const parts = new Map<string, PartNeed>();
+  const goal = (g: GeoramaGoal): TownGoal => {
+    if (g.type === "parts-placed" && g.georamaPartId) {
+      const need = parts.get(g.georamaPartId) ?? {
+        name: names.georamaParts[g.georamaPartId],
+        href: dbHref("georamaPart", g.georamaPartId),
+        quantity: 0,
+        from: (geostoneFloorsOf.get(g.georamaPartId) ?? []).flatMap((id) => sectionLink(id) ?? []),
+      };
+      need.quantity += g.quantity ?? 1;
+      parts.set(g.georamaPartId, need);
+    }
+    const part = g.georamaPartId ? georama.parts.find((p) => p.id === g.georamaPartId) : undefined;
+    return {
+      tick: tick.georamaGoal(g.id),
+      name: g.name,
+      ...(part
+        ? {
+            part: {
+              name: part.name,
+              href: dbHref("georamaPart", part.id),
+              ...(part.polynCost != null ? { polyns: part.polynCost } : {}),
+            },
+          }
+        : {}),
+      ...(g.npcId ? { npc: { name: names.npcs[g.npcId], href: dbHref("npc", g.npcId) } } : {}),
+      ...(g.type === "task-completed" && g.requiredTaskId ? { task: g.requiredTaskId } : {}),
+    };
+  };
+  const townTasks: TownTask[] = tasks.map((x) => {
+    const told = x.revealedSectionId ? sectionLink(x.revealedSectionId) : undefined;
+    return {
+      id: x.id,
+      name: x.name,
+      percent: x.percent,
+      ticks: taskTicks(x),
+      goals: x.goals.map(goal),
+      needs: x.goals.flatMap((g) =>
+        g.type === "task-completed" && g.requiredTaskId ? [g.requiredTaskId] : [],
+      ),
+      ...(told ? { told } : {}),
+      opens: futurePickups.filter((p) => p.afterGeoramaTaskId === x.id).length,
+    };
+  });
+  const residentGoals = tasks.flatMap((x) => x.goals).filter((g) => g.type === "npc-resides");
+  const residents: Resident[] = (peopleOfTown.get(tw.id) ?? []).map((n) => {
+    const g = residentGoals.find((x) => x.npcId === n.id);
+    return {
+      id: n.id,
+      name: n.name,
+      href: dbHref("npc", n.id),
+      wishes: georama.housingRequirements
+        .filter((r) => r.npcId === n.id)
+        .map((r) => ({
+          type: r.type as Wish["type"],
+          value:
+            (r.georamaPartId && names.georamaParts[r.georamaPartId]) ||
+            r.color ||
+            (r.quantity != null ? String(r.quantity) : "") ||
+            r.text ||
+            "",
+        })),
+      ...(g ? { goal: { tick: tick.georamaGoal(g.id), name: g.name } } : {}),
+    };
+  });
+  return {
+    tasks: townTasks,
+    residents,
+    parts: [...parts.values()],
+    allParts: georama.townParts.filter((x) => x.townId === tw.id).length,
+    rewards: georama.townRewards
+      .filter((r) => r.townId === tw.id)
+      .map((r) => {
+        const id = r.itemId ?? r.weaponId ?? r.ridepodPartId ?? "";
+        const kind = r.itemId ? "item" : r.weaponId ? "weapon" : "ridepodPart";
+        const name = names.items[id] ?? names.weapons[id] ?? names.ridepodParts[id] ?? id;
+        return { name: r.quantity > 1 ? `${name} ×${r.quantity}` : name, href: dbHref(kind, id) };
+      }),
+    ...(future
+      ? {
+          future: {
+            name: future.name,
+            href: dbHref("town", future.id),
+            open: futurePickups.filter((p) => !p.afterGeoramaTaskId).length,
+            total: futurePickups.length,
+          },
+        }
+      : {}),
+  };
+}

@@ -14,7 +14,6 @@ import {
   byId,
   chapterOf,
   collectables,
-  core,
   enemies,
   georama,
   items,
@@ -346,37 +345,6 @@ export const georamaRows = () =>
     towns: georama.townParts.filter((x) => x.georamaPartId === p.id).map((x) => x.townId),
   }));
 export type GeoramaRow = ReturnType<typeof georamaRows>[number];
-
-// ─── places ───────────────────────────────────────────────────────────────────────────────────────
-
-export const placeRows = () =>
-  core.towns.map((tw) => ({
-    id: tw.id,
-    name: tw.name,
-    era: tw.era,
-    georama: !!tw.hasGeorama,
-    shops: shops.shops.filter((s) => s.townId === tw.id).length,
-    dungeons: core.dungeons
-      .filter((d) => d.townId === tw.id)
-      .map((d) => {
-        const floors = core.sections
-          .filter((s) => s.dungeonId === d.id)
-          .sort((a, b) => a.chapterNumber - b.chapterNumber || a.position - b.position);
-        return {
-          id: d.id,
-          name: d.name,
-          chapter: d.chapterNumber,
-          floors: floors.map((s) => ({
-            id: s.id,
-            title: s.title,
-            type: s.type,
-            chapter: s.chapterNumber,
-            abs: s.abs,
-          })),
-        };
-      }),
-  }));
-export type PlaceRow = ReturnType<typeof placeRows>[number];
 
 // ─── shops ────────────────────────────────────────────────────────────────────────────────────────
 

@@ -4,7 +4,7 @@ import { core, names } from "@/lib/gamedata";
 import { monsters } from "@/lib/gamedata/monsters";
 import { dbHref, monsterFormHref, productHref, sectionHref } from "./routes";
 import { byId, floorDetail, floors, killRequiredBy, sphedaPrizesOf } from "./data";
-import { enemyRows, firstChapter, itemRows, personRows, placeRows } from "./lists";
+import { enemyRows, firstChapter, itemRows, personRows } from "./lists";
 
 const t = useTranslations();
 
@@ -64,10 +64,8 @@ describe("list rows", () => {
     expect(arthur.chapter).toBe(6);
   });
 
-  it("gives people their recruit chapter and towns their dungeons", () => {
+  it("gives people their recruit chapter", () => {
     expect(personRows().find((p) => p.id === "rufio")!.chapter).toBe(2);
-    const palm = placeRows().find((p) => p.id === "palm-brinks")!;
-    expect(palm.dungeons.map((d) => d.id)).toContain("underground-channel");
   });
 });
 

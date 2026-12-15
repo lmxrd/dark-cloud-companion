@@ -7,7 +7,7 @@ import { useChecks } from "@/lib/state/use-app-store";
 import { setChecked } from "@/lib/state/store";
 import { tick } from "@/lib/gamedata/checklist/ticks";
 import { CheckRow } from "@/components/chapter/CheckRow";
-import { dbHref, sectionHref } from "@/lib/db/routes";
+import { dbHref } from "@/lib/db/routes";
 import { CheckIcon } from "lucide-react";
 import { cn } from "cn";
 import type {
@@ -16,7 +16,6 @@ import type {
   GeoramaRow,
   InventionRow,
   PhotoRow,
-  PlaceRow,
   TrophyRow,
 } from "@/lib/db/lists";
 import {
@@ -389,100 +388,6 @@ export function GeoramaPage({
           ))}
         </Section>
       )}
-    </Gate>
-  );
-}
-
-// ─── places ───────────────────────────────────────────────────────────────────────────────────────
-
-/** Towns, each with its dungeons and their floors. */
-export function PlacesPage({ rows }: { rows: PlaceRow[] }) {
-  const t = useTranslations();
-  const [era, setEra] = useQueryChoice("era", ["present", "future"], "present");
-  const [q, setQ] = useQueryText("q");
-  const needle = q.trim().toLowerCase();
-  const shown = rows
-    .filter((tw) => tw.era === era || !!needle)
-    .map((tw) => ({
-      ...tw,
-      dungeons: tw.dungeons
-        .map((d) => ({
-          ...d,
-          floors: matches(needle, tw.name, d.name)
-            ? d.floors
-            : d.floors.filter((f) => matches(needle, f.title)),
-        }))
-        .filter((d) => matches(needle, tw.name, d.name) || d.floors.length > 0),
-    }))
-    .filter((tw) => matches(needle, tw.name) || tw.dungeons.length > 0);
-  return (
-    <Gate on={["url"]} className="flex flex-col gap-5">
-      <StickyBar label={t("db.searchPlaces")} value={q} onChange={setQ}>
-        <Segments
-          label={t("db.era")}
-          value={era}
-          onChange={setEra}
-          options={(["present", "future"] as const).map((e) => ({
-            value: e,
-            label: t(`db.era.${e}` as const),
-          }))}
-        />
-      </StickyBar>
-      {shown.length === 0 && <Empty>{t("reference.noMatch")}</Empty>}
-      {shown.map((tw) => (
-        <section key={tw.id} className="flex flex-col gap-2">
-          <h2 className="font-heading flex items-baseline justify-between gap-2 text-lg font-extrabold tracking-tight">
-            <Ref href={dbHref("town", tw.id)}>{tw.name}</Ref>
-            <span className="text-muted-foreground text-xs font-normal">
-              {[tw.georama && t("db.georama"), tw.shops > 0 && t("db.shopsN", { n: tw.shops })]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          </h2>
-          {tw.dungeons.map((d) => (
-            <details
-              key={d.id}
-              open={!!needle}
-              className="bg-card group overflow-hidden rounded-lg border-2"
-            >
-              <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2">
-                <span className="min-w-0 flex-1 text-sm font-semibold">
-                  <Ref href={dbHref("dungeon", d.id)}>{d.name}</Ref>
-                </span>
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {t("db.floorsN", { n: d.floors.length })} ·{" "}
-                  {t("reference.chapterShort", { n: d.chapter ?? "?" })}
-                </span>
-                <span
-                  aria-hidden
-                  className="text-muted-foreground transition-transform group-open:rotate-180"
-                >
-                  ▾
-                </span>
-              </summary>
-              <ul className="flex flex-col divide-y-2 border-t-2">
-                {d.floors.map((f) => (
-                  <Row
-                    key={f.id}
-                    title={
-                      <Ref href={sectionHref({ id: f.id, type: f.type, chapterNumber: f.chapter })}>
-                        {f.title}
-                      </Ref>
-                    }
-                    aside={
-                      f.abs ? (
-                        <span className="text-muted-foreground">{t("db.absN", { n: f.abs })}</span>
-                      ) : undefined
-                    }
-                  >
-                    {f.type === "boss" && <Detail>{t("section.kind.boss")}</Detail>}
-                  </Row>
-                ))}
-              </ul>
-            </details>
-          ))}
-        </section>
-      ))}
     </Gate>
   );
 }
