@@ -12,6 +12,13 @@ export const SHAPE_FILL: Record<ShapeKind, string> = {
   planting: "fill-emerald-600/55 stroke-emerald-600",
 };
 
+/**
+ * A shape or label on a level behind the one in front: a light fill and a dashed outline, so that it
+ * still reads over a floor of its own colour.
+ */
+export const FADED_SHAPE = "opacity-80 [fill-opacity:0.18] [stroke-dasharray:5_4]";
+export const FADED_LABEL = "opacity-40";
+
 /** Pins and labels are drawn at one size on every map: in units of a map 820 wide. */
 export const mapUnit = (width: number) => width / 820;
 

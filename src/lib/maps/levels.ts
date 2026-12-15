@@ -37,22 +37,22 @@ export function viewFor(
 }
 
 /**
- * Things in drawing order for a view, the hidden ones left out: those on every level first, then the
- * faded ones, then the solid ones over them (each group in its own order).
+ * Things in drawing order for a view, the hidden ones left out: those on every level first, then each
+ * level's from the bottom up (so that a faded floor above the front one still shows over it).
  */
 export function inDrawingOrder<T extends { level?: string }>(
   things: T[],
   view: LevelView,
-  front?: string,
+  front: string | undefined,
+  levels: { id: string }[],
 ): { thing: T; index: number; look: LevelLook }[] {
-  const all = things.map((thing, index) => ({
-    thing,
-    index,
-    look: levelLook(thing.level, view, front),
-  }));
-  return [
-    ...all.filter((x) => !x.thing.level),
-    ...all.filter((x) => x.look === "faded"),
-    ...all.filter((x) => x.thing.level && x.look === "solid"),
-  ];
+  const rank = new Map(levels.map((l, i) => [l.id, i + 1]));
+  return things
+    .map((thing, index) => ({ thing, index, look: levelLook(thing.level, view, front) }))
+    .filter((x) => x.look !== "hidden")
+    .sort(
+      (a, b) =>
+        (rank.get(a.thing.level ?? "") ?? 0) - (rank.get(b.thing.level ?? "") ?? 0) ||
+        a.index - b.index,
+    );
 }

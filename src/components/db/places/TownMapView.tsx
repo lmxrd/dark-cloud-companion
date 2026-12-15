@@ -16,7 +16,13 @@ import {
   levelLook,
   type LevelView,
 } from "@/lib/maps/levels";
-import { MapLabelText, MapShapes, mapUnit } from "@/components/maps/MapLayers";
+import {
+  FADED_LABEL,
+  FADED_SHAPE,
+  MapLabelText,
+  MapShapes,
+  mapUnit,
+} from "@/components/maps/MapLayers";
 import { Segments } from "../kit";
 import { PickupMark, ThingMark } from "./pin-marks";
 
@@ -55,8 +61,6 @@ export function useFloors(map: Pick<TownMap, "levels">, initial?: LevelView): Fl
   };
 }
 
-const FADED = "opacity-30";
-
 export function TownMapView({
   map,
   pins,
@@ -88,9 +92,9 @@ export function TownMapView({
   const u = mapUnit(map.width);
   const levelled = hasLevels(map);
   const look = (level?: string) => (levelled ? levelLook(level, view, front) : "solid");
-  const shapes = levelled ? inDrawingOrder(map.shapes, view, front) : [];
+  const shapes = levelled ? inDrawingOrder(map.shapes, view, front, map.levels ?? []) : [];
   const labels = levelled
-    ? inDrawingOrder(map.labels, view, front)
+    ? inDrawingOrder(map.labels, view, front, map.levels ?? [])
     : map.labels.map((thing, index) => ({ thing, index, look: "solid" as const }));
   // Pins on a faded floor first, so that those in front are drawn over them.
   const order = (l?: string) => (look(l) === "faded" ? 0 : 1);
@@ -110,7 +114,7 @@ export function TownMapView({
     >
       {levelled ? (
         shapes.map(({ thing, index, look: l }) => (
-          <g key={index} className={cn(l === "faded" && FADED)}>
+          <g key={index} className={cn(l === "faded" && FADED_SHAPE)}>
             <MapShapes shapes={[thing]} />
           </g>
         ))
@@ -118,7 +122,7 @@ export function TownMapView({
         <MapShapes shapes={map.shapes} />
       )}
       {labels.map(({ thing, index, look: l }) => (
-        <g key={index} className={cn(l === "faded" && FADED)}>
+        <g key={index} className={cn(l === "faded" && FADED_LABEL)}>
           <MapLabelText label={thing} unit={u} />
         </g>
       ))}

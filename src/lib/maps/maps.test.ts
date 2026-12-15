@@ -195,9 +195,11 @@ describe("levels", () => {
     expect(viewFor(["a"], { levels: [] })).toBe(ALL_LEVELS);
   });
 
-  it("draws the shared things, then the faded ones, then the front ones", () => {
-    const things = [{ level: "a" }, {}, { level: "b" }];
-    expect(inDrawingOrder(things, ALL_LEVELS, "a").map((x) => x.index)).toEqual([1, 2, 0]);
-    expect(inDrawingOrder(things, "b").map((x) => x.index)).toEqual([1, 2]);
+  it("draws the shared things, then each level from the bottom up", () => {
+    const things = [{ level: "b" }, {}, { level: "a" }, { level: "b" }];
+    expect(inDrawingOrder(things, ALL_LEVELS, "b", map.levels).map((x) => x.index)).toEqual([
+      1, 2, 0, 3,
+    ]);
+    expect(inDrawingOrder(things, "b", "b", map.levels).map((x) => x.index)).toEqual([1, 0, 3]);
   });
 });
