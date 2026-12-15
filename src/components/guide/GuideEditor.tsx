@@ -17,6 +17,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDownIcon } from "lucide-react";
+import { Segments } from "@/components/db/kit";
+import { GuideRail } from "@/components/guides/GuideRail";
+import type { StepFilters } from "@/lib/guide/view/shown";
+import { useProfile } from "@/lib/state/use-app-store";
 import { allGuides } from "@/lib/plans/builtin";
 import { editableCopy, isBlankGuide } from "@/lib/guide/edit/editable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -582,10 +586,37 @@ interface Props {
   onSave: (g: Guide) => void;
 }
 
+/** The draft on the guide page's rail, with the story by default: how Tracking will show it. */
+function EditorPreview({ guide }: { guide: Guide }) {
+  const profile = useProfile();
+  const [needle, setNeedle] = useState("");
+  const [story, setStory] = useState(true);
+  const filters: StepFilters = {
+    hideDone: false,
+    hidePostgame: profile.view.hidePostgame,
+    hideMedalOnly: false,
+    showFacts: profile.view.showFacts,
+    needle: needle.trim().toLowerCase(),
+  };
+  return (
+    <GuideRail
+      guide={guide}
+      filters={filters}
+      needle={needle}
+      onNeedle={setNeedle}
+      story={story}
+      onStory={setStory}
+      current={guide.steps[0]?.chapterId}
+    />
+  );
+}
+
 export function GuideEditor({ initial, persisted, onSave, kind: fixedKind }: Props) {
   const t = useTranslations();
   const [draft, setDraft] = useState<Guide>(initial);
   const [saved, setSaved] = useState(persisted);
+  // A guide's notes as they will read once followed, beside the story (`EditorPreview`).
+  const [preview, setPreview] = useState(false);
   useEffect(() => {
     setDraft(initial);
     setSaved(persisted);
@@ -876,166 +907,181 @@ export function GuideEditor({ initial, persisted, onSave, kind: fixedKind }: Pro
         </section>
       )}
 
-      {draft.steps.map((s, i) => {
-        const sections = s.chapterId ? sectionsOf(s.chapterId) : [];
-        return (
-          <Card key={s.id} size="sm">
-            <CardHeader>
-              <CardTitle className="flex flex-wrap items-center justify-between gap-2">
-                <span>{t(isPlan ? "editor.step" : "editor.note", { n: i + 1 })}</span>
-                <span className="flex gap-1">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={i === 0}
-                    onClick={() => update({ steps: move(draft.steps, i, i - 1) })}
-                    aria-label={t("editor.moveUp")}
-                  >
-                    ↑
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={i === draft.steps.length - 1}
-                    onClick={() => update({ steps: move(draft.steps, i, i + 1) })}
-                    aria-label={t("editor.moveDown")}
-                  >
-                    ↓
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => update({ steps: draft.steps.filter((_, n) => n !== i) })}
-                  >
-                    {t("editor.remove")}
-                  </Button>
-                </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Label className="flex flex-col items-start gap-1 text-xs">
-                  {t("editor.chapter")}
-                  <NativeSelect
-                    value={s.chapterId ?? ""}
-                    onChange={(e) =>
-                      setStep(i, {
-                        ...s,
-                        chapterId: e.target.value || undefined,
-                        sectionId: undefined,
-                      })
-                    }
-                  >
-                    <option value="">{t("editor.anyChapter")}</option>
-                    {chapters.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {chapterLabel(c)}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </Label>
-                <Label className="flex flex-col items-start gap-1 text-xs">
-                  {t("editor.section")}
-                  <NativeSelect
-                    value={s.sectionId ?? ""}
-                    disabled={!s.chapterId}
-                    onChange={(e) => setStep(i, { ...s, sectionId: e.target.value || undefined })}
-                  >
-                    <option value="">{t("editor.noSection")}</option>
-                    {sections.map((x) => (
-                      <option key={x.id} value={x.id}>
-                        {sectionName(x, t)}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </Label>
-                {!isPlan && s.sectionId && (
-                  <Label className="flex flex-col items-start gap-1 text-xs">
-                    {t("editor.place")}
-                    <NativeSelect
-                      value={s.onSection ? "on" : "after"}
-                      onChange={(e) => {
-                        const { onSection: _o, ...rest } = s;
-                        setStep(i, e.target.value === "on" ? { ...rest, onSection: true } : rest);
-                      }}
+      {!isPlan && (
+        <Segments
+          label={t("editor.mode")}
+          value={preview ? "preview" : "edit"}
+          onChange={(v) => setPreview(v === "preview")}
+          options={[
+            { value: "edit", label: t("editor.mode.edit") },
+            { value: "preview", label: t("editor.mode.preview") },
+          ]}
+        />
+      )}
+
+      {!isPlan && preview && <EditorPreview guide={draft} />}
+
+      {!(preview && !isPlan) &&
+        draft.steps.map((s, i) => {
+          const sections = s.chapterId ? sectionsOf(s.chapterId) : [];
+          return (
+            <Card key={s.id} size="sm">
+              <CardHeader>
+                <CardTitle className="flex flex-wrap items-center justify-between gap-2">
+                  <span>{t(isPlan ? "editor.step" : "editor.note", { n: i + 1 })}</span>
+                  <span className="flex gap-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={i === 0}
+                      onClick={() => update({ steps: move(draft.steps, i, i - 1) })}
+                      aria-label={t("editor.moveUp")}
                     >
-                      <option value="after">{t("editor.place.after")}</option>
-                      <option value="on">{t("editor.place.on")}</option>
+                      ↑
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={i === draft.steps.length - 1}
+                      onClick={() => update({ steps: move(draft.steps, i, i + 1) })}
+                      aria-label={t("editor.moveDown")}
+                    >
+                      ↓
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => update({ steps: draft.steps.filter((_, n) => n !== i) })}
+                    >
+                      {t("editor.remove")}
+                    </Button>
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Label className="flex flex-col items-start gap-1 text-xs">
+                    {t("editor.chapter")}
+                    <NativeSelect
+                      value={s.chapterId ?? ""}
+                      onChange={(e) =>
+                        setStep(i, {
+                          ...s,
+                          chapterId: e.target.value || undefined,
+                          sectionId: undefined,
+                        })
+                      }
+                    >
+                      <option value="">{t("editor.anyChapter")}</option>
+                      {chapters.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {chapterLabel(c)}
+                        </option>
+                      ))}
                     </NativeSelect>
                   </Label>
-                )}
-                {!isPlan && (
-                  <Label className="flex items-center gap-2 text-xs">
-                    <Checkbox
-                      checked={s.ownTick ?? true}
-                      onCheckedChange={(on) => setStep(i, { ...s, ownTick: !!on })}
-                    />
-                    {t("editor.tickable")}
-                  </Label>
-                )}
-              </div>
-              <Label className="flex flex-col items-start gap-1 text-xs">
-                {t("editor.stepTitle")}
-                <Input
-                  value={s.title}
-                  maxLength={200}
-                  onChange={(e) => setStep(i, { ...s, title: e.target.value })}
-                />
-              </Label>
-              <Label className="flex flex-col items-start gap-1 text-xs">
-                {t("editor.notes")}
-                <textarea
-                  className="bg-background min-h-20 w-full rounded-md border px-3 py-2 text-sm"
-                  maxLength={20000}
-                  value={s.notes}
-                  onChange={(e) => setStep(i, { ...s, notes: e.target.value })}
-                />
-              </Label>
-              {s.build && (
-                <>
-                  <StageEditor
-                    stage={s.build}
-                    allowed={allowedFor(i)}
-                    spBonus={draft.build?.spBonus ?? 1}
-                    onChange={(stage) => setStep(i, { ...s, build: stage })}
-                  />
-                  <BuildStepBody step={s} derived={derived.steps.get(s.id)} />
-                </>
-              )}
-              {s.buildUp && (
-                <>
                   <Label className="flex flex-col items-start gap-1 text-xs">
-                    {t("editor.buildUpTo")}
-                    <WeaponSelect
-                      value={s.buildUp.weaponId}
-                      ids={new Set([s.buildUp.weaponId, ...targetsFor(i)])}
-                      onChange={(id) => setStep(i, { ...s, buildUp: { weaponId: id } })}
-                    />
+                    {t("editor.section")}
+                    <NativeSelect
+                      value={s.sectionId ?? ""}
+                      disabled={!s.chapterId}
+                      onChange={(e) => setStep(i, { ...s, sectionId: e.target.value || undefined })}
+                    >
+                      <option value="">{t("editor.noSection")}</option>
+                      {sections.map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {sectionName(x, t)}
+                        </option>
+                      ))}
+                    </NativeSelect>
                   </Label>
-                  <BuildStepBody step={s} derived={derived.steps.get(s.id)} />
-                </>
-              )}
-              <ChecklistEditor
-                entries={s.entries}
-                chapterId={s.chapterId}
-                legend={t(isPlan ? "editor.entries" : "editor.refs")}
-                allowText={isPlan || s.entries.some((e) => e.kind === "text")}
-                onChange={(entries) => setStep(i, { ...s, entries })}
-              />
-              {/* Older guides' sub-steps: shown while they have any (saved, each is a note). */}
-              {!!s.substeps?.length && (
-                <SubstepsEditor
-                  substeps={s.substeps}
+                  {!isPlan && s.sectionId && (
+                    <Label className="flex flex-col items-start gap-1 text-xs">
+                      {t("editor.place")}
+                      <NativeSelect
+                        value={s.onSection ? "on" : "after"}
+                        onChange={(e) => {
+                          const { onSection: _o, ...rest } = s;
+                          setStep(i, e.target.value === "on" ? { ...rest, onSection: true } : rest);
+                        }}
+                      >
+                        <option value="after">{t("editor.place.after")}</option>
+                        <option value="on">{t("editor.place.on")}</option>
+                      </NativeSelect>
+                    </Label>
+                  )}
+                  {!isPlan && (
+                    <Label className="flex items-center gap-2 text-xs">
+                      <Checkbox
+                        checked={s.ownTick ?? true}
+                        onCheckedChange={(on) => setStep(i, { ...s, ownTick: !!on })}
+                      />
+                      {t("editor.tickable")}
+                    </Label>
+                  )}
+                </div>
+                <Label className="flex flex-col items-start gap-1 text-xs">
+                  {t("editor.stepTitle")}
+                  <Input
+                    value={s.title}
+                    maxLength={200}
+                    onChange={(e) => setStep(i, { ...s, title: e.target.value })}
+                  />
+                </Label>
+                <Label className="flex flex-col items-start gap-1 text-xs">
+                  {t("editor.notes")}
+                  <textarea
+                    className="bg-background min-h-20 w-full rounded-md border px-3 py-2 text-sm"
+                    maxLength={20000}
+                    value={s.notes}
+                    onChange={(e) => setStep(i, { ...s, notes: e.target.value })}
+                  />
+                </Label>
+                {s.build && (
+                  <>
+                    <StageEditor
+                      stage={s.build}
+                      allowed={allowedFor(i)}
+                      spBonus={draft.build?.spBonus ?? 1}
+                      onChange={(stage) => setStep(i, { ...s, build: stage })}
+                    />
+                    <BuildStepBody step={s} derived={derived.steps.get(s.id)} />
+                  </>
+                )}
+                {s.buildUp && (
+                  <>
+                    <Label className="flex flex-col items-start gap-1 text-xs">
+                      {t("editor.buildUpTo")}
+                      <WeaponSelect
+                        value={s.buildUp.weaponId}
+                        ids={new Set([s.buildUp.weaponId, ...targetsFor(i)])}
+                        onChange={(id) => setStep(i, { ...s, buildUp: { weaponId: id } })}
+                      />
+                    </Label>
+                    <BuildStepBody step={s} derived={derived.steps.get(s.id)} />
+                  </>
+                )}
+                <ChecklistEditor
+                  entries={s.entries}
                   chapterId={s.chapterId}
-                  onChange={(substeps) =>
-                    setStep(i, { ...s, substeps: substeps.length ? substeps : undefined })
-                  }
+                  legend={t(isPlan ? "editor.entries" : "editor.refs")}
+                  allowText={isPlan || s.entries.some((e) => e.kind === "text")}
+                  onChange={(entries) => setStep(i, { ...s, entries })}
                 />
-              )}
-            </CardContent>
-          </Card>
-        );
-      })}
+                {/* Older guides' sub-steps: shown while they have any (saved, each is a note). */}
+                {!!s.substeps?.length && (
+                  <SubstepsEditor
+                    substeps={s.substeps}
+                    chapterId={s.chapterId}
+                    onChange={(substeps) =>
+                      setStep(i, { ...s, substeps: substeps.length ? substeps : undefined })
+                    }
+                  />
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
 
       {derived.errors.length > 0 && (
         <ul className="text-destructive list-disc pl-5 text-sm">
@@ -1046,7 +1092,7 @@ export function GuideEditor({ initial, persisted, onSave, kind: fixedKind }: Pro
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {!isPlan && (
+        {!isPlan && !preview && (
           <Button
             variant="outline"
             onClick={() =>
