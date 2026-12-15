@@ -104,7 +104,8 @@ class MapShapeUtil extends ShapeUtil<MapS> {
   override hideRotateHandle = () => true;
   getGeometry(shape: MapS) {
     const s = shape.props.spec;
-    const pts = (p: Point[]) => new Polygon2d({ points: p.map(([x, y]) => new Vec(x, y)), isFilled: true });
+    const pts = (p: Point[]) =>
+      new Polygon2d({ points: p.map(([x, y]) => new Vec(x, y)), isFilled: true });
     if (s.type === "poly") return pts(s.points);
     if (s.type === "polygon") return pts(polygonCorners(s));
     if (s.type === "band") return pts(bandCorners(s));
@@ -181,8 +182,17 @@ class PinUtil extends ShapeUtil<PinS> {
     const l = useValue("look", () => look(shape), [shape]);
     return (
       <SVGContainer style={{ opacity: l === "faded" ? 0.45 : 1 }}>
-        <title>{things.get(thingKey(shape.props.kind, shape.props.pid))?.name ?? shape.props.pid}</title>
-        <circle cx={PIN} cy={PIN} r={PIN} fill={KIND_COLOR[shape.props.kind] ?? "#ccc"} stroke="#1f2330" strokeWidth={1.5} />
+        <title>
+          {things.get(thingKey(shape.props.kind, shape.props.pid))?.name ?? shape.props.pid}
+        </title>
+        <circle
+          cx={PIN}
+          cy={PIN}
+          r={PIN}
+          fill={KIND_COLOR[shape.props.kind] ?? "#ccc"}
+          stroke="#1f2330"
+          strokeWidth={1.5}
+        />
         <text x={PIN} y={PIN + 4} textAnchor="middle" fontSize={10} fontWeight={700} fill="#1f2330">
           {shape.props.label}
         </text>
@@ -229,7 +239,14 @@ function load(editor: Editor, map: MapDrawing, names: Map<string, string>) {
   editor.createShapes([
     ...map.shapes.map((s) => {
       const { x, y, w, h, local } = toLocal(s);
-      return { id: createShapeId(), type: "map" as const, x, y, meta: meta(s.level), props: { w, h, spec: local } };
+      return {
+        id: createShapeId(),
+        type: "map" as const,
+        x,
+        y,
+        meta: meta(s.level),
+        props: { w, h, spec: local },
+      };
     }),
     ...map.labels.map((l) => ({
       id: createShapeId(),
@@ -266,7 +283,12 @@ function save(editor: Editor, map: MapDrawing): MapDrawing {
       .map((s) => ({ ...fromLocal(s.props.spec, s.x, s.y), ...level(s) }) as MapShape),
     labels: all
       .filter((s): s is LabelS => s.type === "maplabel")
-      .map((s) => ({ text: s.props.text, x: Math.round(s.x + 20), y: Math.round(s.y + 12), ...level(s) })),
+      .map((s) => ({
+        text: s.props.text,
+        x: Math.round(s.x + 20),
+        y: Math.round(s.y + 12),
+        ...level(s),
+      })),
     pins: all
       .filter((s): s is PinS => s.type === "mappin")
       .map((s) => {
@@ -299,12 +321,33 @@ function Floors({ map }: { map: MapDrawing }) {
     const c = editor.getViewportPageBounds().center;
     const { w, h, local } = toLocal(spec);
     const level = view === ALL ? front : view;
-    editor.createShape({ id: createShapeId(), type: "map", x: c.x - w / 2, y: c.y - h / 2, meta: level ? { level } : {}, props: { w, h, spec: local } });
+    editor.createShape({
+      id: createShapeId(),
+      type: "map",
+      x: c.x - w / 2,
+      y: c.y - h / 2,
+      meta: level ? { level } : {},
+      props: { w, h, spec: local },
+    });
   };
   return (
-    <div style={{ pointerEvents: "all", display: "flex", gap: 6, padding: 8, flexWrap: "wrap", alignItems: "center", font: "13px system-ui" }}>
+    <div
+      style={{
+        pointerEvents: "all",
+        display: "flex",
+        gap: 6,
+        padding: 8,
+        flexWrap: "wrap",
+        alignItems: "center",
+        font: "13px system-ui",
+      }}
+    >
       {(map.levels ?? []).map((l) => (
-        <button key={l.id} style={btn(view === l.id)} onClick={() => (view$.set(l.id), front$.set(l.id))}>
+        <button
+          key={l.id}
+          style={btn(view === l.id)}
+          onClick={() => (view$.set(l.id), front$.set(l.id))}
+        >
           {l.name}
         </button>
       ))}
@@ -312,9 +355,28 @@ function Floors({ map }: { map: MapDrawing }) {
         All floors
       </button>
       <span style={{ width: 12 }} />
-      <button style={btn(false)} onClick={() => add({ type: "ring", kind: "floor", cx: 0, cy: 0, rx: 60, ry: 50, hx: 30, hy: 25 })}>+ Ring</button>
-      <button style={btn(false)} onClick={() => add({ type: "arch", kind: "walkway", cx: 0, cy: 0, rx: 60, ry: 50, w: 20, legs: 40 })}>+ Arch</button>
-      <button style={btn(false)} onClick={() => add({ type: "band", kind: "walkway", x1: 0, y1: 0, x2: 120, y2: 40, w: 16 })}>+ Band</button>
+      <button
+        style={btn(false)}
+        onClick={() =>
+          add({ type: "ring", kind: "floor", cx: 0, cy: 0, rx: 60, ry: 50, hx: 30, hy: 25 })
+        }
+      >
+        + Ring
+      </button>
+      <button
+        style={btn(false)}
+        onClick={() =>
+          add({ type: "arch", kind: "walkway", cx: 0, cy: 0, rx: 60, ry: 50, w: 20, legs: 40 })
+        }
+      >
+        + Arch
+      </button>
+      <button
+        style={btn(false)}
+        onClick={() => add({ type: "band", kind: "walkway", x1: 0, y1: 0, x2: 120, y2: 40, w: 16 })}
+      >
+        + Band
+      </button>
       <button
         style={btn(false)}
         onClick={() => {
@@ -326,7 +388,19 @@ function Floors({ map }: { map: MapDrawing }) {
         Export
       </button>
       {out && (
-        <textarea readOnly value={out} style={{ position: "fixed", right: 8, top: 56, width: 420, height: "70vh", font: "11px monospace" }} onDoubleClick={() => setOut("")} />
+        <textarea
+          readOnly
+          value={out}
+          style={{
+            position: "fixed",
+            right: 8,
+            top: 56,
+            width: 420,
+            height: "70vh",
+            font: "11px monospace",
+          }}
+          onDoubleClick={() => setOut("")}
+        />
       )}
     </div>
   );
@@ -351,7 +425,9 @@ function Picker({ list }: { list: SpikeThing[] }) {
     "picked",
     () => {
       const s = editor.getOnlySelectedShape();
-      return s?.type === "mappin" ? things.get(thingKey((s as PinS).props.kind, (s as PinS).props.pid)) : undefined;
+      return s?.type === "mappin"
+        ? things.get(thingKey((s as PinS).props.kind, (s as PinS).props.pid))
+        : undefined;
     },
     [editor],
   );
