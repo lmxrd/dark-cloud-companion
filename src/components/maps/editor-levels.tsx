@@ -9,6 +9,7 @@ import {
   LayersIcon,
   PencilIcon,
   PlusIcon,
+  Trash2Icon,
 } from "lucide-react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
@@ -32,6 +33,8 @@ export function LevelPicker({
   onAdd,
   onMove,
   onRename,
+  onRemove,
+  inUse,
 }: {
   /** The map's levels, lowest first. */
   levels: MapLevel[];
@@ -42,6 +45,10 @@ export function LevelPicker({
   /** Level `i` moved up (1) or down (-1). */
   onMove: (i: number, d: 1 | -1) => void;
   onRename: (i: number, name: string) => void;
+  /** Level `i` removed; only one with nothing on it. */
+  onRemove: (i: number) => void;
+  /** How many things are on a level. */
+  inUse: (id: string) => number;
 }) {
   const t = useTranslations();
   const [folded, setFolded] = useState(() => localStorage.getItem(FOLDED_KEY) === "1");
@@ -137,6 +144,7 @@ export function LevelPicker({
         editing === l.id ? (
           <form
             key={l.id}
+            className="flex items-center gap-1"
             onSubmit={(e) => {
               e.preventDefault();
               rename(i, e.currentTarget.elements.namedItem("name") as HTMLInputElement);
@@ -155,8 +163,27 @@ export function LevelPicker({
                 e.currentTarget.value = l.name;
                 setEditing(null);
               }}
-              className="h-9"
+              className="h-9 min-w-0 flex-1"
             />
+            <button
+              type="button"
+              disabled={inUse(l.id) > 0}
+              aria-label={`${t("mapEditor.levelRemove")}: ${l.name}`}
+              title={
+                inUse(l.id)
+                  ? t("mapEditor.levelInUse", { n: inUse(l.id) })
+                  : t("mapEditor.levelRemove")
+              }
+              // Pressed without taking the field's focus, so that leaving it doesn't end the editing first.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setEditing(null);
+                onRemove(i);
+              }}
+              className="hover:bg-muted flex size-8 shrink-0 items-center justify-center rounded-md disabled:opacity-30"
+            >
+              <Trash2Icon className="size-4" />
+            </button>
           </form>
         ) : (
           <div

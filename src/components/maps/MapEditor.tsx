@@ -8,11 +8,11 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CodeIcon,
-  MapIcon,
   MapPinIcon,
   MaximizeIcon,
-  MousePointer2Icon,
+  PlusIcon,
   Redo2Icon,
+  SettingsIcon,
   Undo2Icon,
 } from "lucide-react";
 import { cn } from "cn";
@@ -45,10 +45,12 @@ import {
   type Viewport,
 } from "./editor-model";
 import {
-  MapPanel,
+  Modal,
   ModuleTab,
+  NewMapForm,
   NumInput,
-  PickedPanel,
+  SelectionTools,
+  SettingsPanel,
   ThingsPanel,
   TOOL_BUTTONS,
   type Draft,
@@ -132,10 +134,8 @@ const readStored = (key: string): Stored | undefined => {
 };
 /** The panel's tabs, with their icons on the folded rail. */
 const TABS = [
-  ["map", MapIcon],
   ["things", MapPinIcon],
-  ["picked", MousePointer2Icon],
-  ["module", CodeIcon],
+  ["settings", SettingsIcon],
 ] as const;
 const PANEL_FOLDED_KEY = "gw:map-editor:panel-folded";
 /** A card over the canvas, as the levels are. */
@@ -155,7 +155,8 @@ export function MapEditor(props: MapEditorProps) {
   });
   const setDraft = (d: Partial<Draft>) => setDraftState((x) => ({ ...x, ...d }));
   const [loaded, setLoaded] = useState(false);
-  const [tab, setTab] = useState<"map" | "things" | "picked" | "module">("things");
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>("things");
+  const [dialog, setDialog] = useState<"new" | "export" | null>(null);
   const [sel, setSel] = useState<Sel>(null);
   const [editing, setEditing] = useState<number | null>(null);
   // Typing stops when the label goes (an undo, another map loaded).
@@ -208,10 +209,7 @@ export function MapEditor(props: MapEditorProps) {
     setTool(next);
     if (next !== "pin" && next !== "stamp") setArmed({});
   };
-  const select = (next: Sel) => {
-    setSel(next);
-    if (next) setTab("picked");
-  };
+  const select = (next: Sel) => setSel(next);
   /** A click with a placing tool: the armed pin or stamp, or a new label, where the map was clicked. */
   const place = (at: Point) => {
     const lv = level ? { level } : {};
@@ -310,6 +308,54 @@ export function MapEditor(props: MapEditorProps) {
 
   return (
     <div className="flex flex-col gap-2">
+      {/* What is being drawn, and a new map. */}
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm">
+          <span className="font-semibold">
+            {places.find((x) => x.id === draft.place)?.name ?? draft.place}
+          </span>
+          <span className="text-muted-foreground">
+            {" · "}
+            {t(draft.withoutPins ? "mapEditor.mapKind.georama" : "mapEditor.mapKind.town")}
+          </span>
+        </p>
+        <Button size="sm" variant="outline" onClick={() => setDialog("new")}>
+          <PlusIcon />
+          {t("mapEditor.new")}
+        </Button>
+      </div>
+      <Modal open={dialog === "new"} onClose={() => setDialog(null)} title={t("mapEditor.new")}>
+        <NewMapForm
+          places={places}
+          presets={presets}
+          draft={draft}
+          onCreate={(next, d) => {
+            const drawn =
+              map.shapes.length + map.labels.length + map.pins.length + (map.stamps?.length ?? 0);
+            if (drawn && !confirm(t("mapEditor.replace"))) return;
+            setDraft(d);
+            load(next);
+            setDialog(null);
+          }}
+        />
+      </Modal>
+      <Modal
+        open={dialog === "export"}
+        onClose={() => setDialog(null)}
+        title={t("mapEditor.export")}
+      >
+        <ModuleTab
+          map={map}
+          draft={draft}
+          setDraft={setDraft}
+          options={props.exportOptions({
+            place: places.find((p) => p.id === draft.place),
+            name: draft.name,
+            withoutPins: draft.withoutPins,
+            choiceOf,
+          })}
+        />
+      </Modal>
       <div className="flex h-[calc(100dvh-11rem)] min-h-[560px]">
         <section
           aria-label={t("mapEditor.canvas")}
@@ -351,6 +397,18 @@ export function MapEditor(props: MapEditorProps) {
               showLevel(added.id);
             }}
             onMove={(i, d) => change(moveLevel(map, i, d))}
+            inUse={(id) =>
+              [...map.shapes, ...(map.stamps ?? []), ...map.labels, ...map.pins].filter(
+                (x) => x.level === id,
+              ).length
+            }
+            onRemove={(i) => {
+              const gone = levels[i]!.id;
+              change({ ...map, levels: levels.filter((_, j) => j !== i) });
+              const next = levels.find((l) => l.id !== gone)?.id;
+              if (view === gone) setView(next ?? ALL_LEVELS);
+              if (front === gone) setFront(next ?? "");
+            }}
             onRename={(i, name) =>
               change({ ...map, levels: levels.map((l, j) => (j === i ? { ...l, name } : l)) })
             }
@@ -399,19 +457,23 @@ export function MapEditor(props: MapEditorProps) {
                 );
               })}
             </div>
-            <label className="flex items-center gap-1.5 text-xs">
-              <span className="text-muted-foreground">{t("mapEditor.newKind")}</span>
-              <NativeSelect
-                value={kind}
-                onChange={(e) => setKind(e.currentTarget.value as ShapeKind)}
-              >
-                {SHAPE_KINDS.map((k) => (
-                  <option key={k} value={k}>
-                    {t(`mapEditor.kind.${k}`)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </label>
+            {sel ? (
+              <SelectionTools map={map} sel={sel} setSel={setSel} change={change} />
+            ) : (
+              <label className="flex items-center gap-1.5 text-xs">
+                <span className="text-muted-foreground">{t("mapEditor.newKind")}</span>
+                <NativeSelect
+                  value={kind}
+                  onChange={(e) => setKind(e.currentTarget.value as ShapeKind)}
+                >
+                  {SHAPE_KINDS.map((k) => (
+                    <option key={k} value={k}>
+                      {t(`mapEditor.kind.${k}`)}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </label>
+            )}
             <label
               className="flex items-center gap-1.5 text-xs"
               title={t("mapEditor.gridAbout", { n: grid.size })}
@@ -457,6 +519,15 @@ export function MapEditor(props: MapEditorProps) {
                 onClick={() => setFit((n) => n + 1)}
               >
                 <MaximizeIcon />
+              </Button>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t("mapEditor.export")}
+                title={t("mapEditor.export")}
+                onClick={() => setDialog("export")}
+              >
+                <CodeIcon />
               </Button>
             </div>
           </div>
@@ -512,23 +583,6 @@ export function MapEditor(props: MapEditorProps) {
                 </button>
               </div>
               <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-                {tab === "map" && (
-                  <MapPanel
-                    map={map}
-                    change={change}
-                    load={load}
-                    places={places}
-                    presets={presets}
-                    draft={draft}
-                    setDraft={setDraft}
-                    view={view}
-                    front={front}
-                    setView={setView}
-                    setFront={setFront}
-                    reference={reference}
-                    setReference={setReference}
-                  />
-                )}
                 {tab === "things" && (
                   <ThingsPanel
                     map={map}
@@ -542,31 +596,15 @@ export function MapEditor(props: MapEditorProps) {
                       setTool(next);
                     }}
                     reveal={reveal}
+                    withPins={!draft.withoutPins}
                   />
                 )}
-                {tab === "picked" && (
-                  <PickedPanel
+                {tab === "settings" && (
+                  <SettingsPanel
                     map={map}
-                    sel={sel}
-                    setSel={setSel}
                     change={change}
-                    choices={placeChoices}
-                    stampChoices={placeStamps}
-                    pinKinds={props.pinKinds}
-                    stampKinds={props.stampKinds}
-                  />
-                )}
-                {tab === "module" && (
-                  <ModuleTab
-                    map={map}
-                    draft={draft}
-                    setDraft={setDraft}
-                    options={props.exportOptions({
-                      place: places.find((p) => p.id === draft.place),
-                      name: draft.name,
-                      withoutPins: draft.withoutPins,
-                      choiceOf,
-                    })}
+                    reference={reference}
+                    setReference={setReference}
                   />
                 )}
               </div>
