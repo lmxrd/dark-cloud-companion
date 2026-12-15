@@ -15,10 +15,15 @@ describe("placesByArea", () => {
       "Balance Valley",
       "Veniccio",
       "Heim Rada",
+      "Kazarov Stonehenge",
       "Moon Flower Palace",
     ]);
     expect(names("palm-brinks")).toEqual(["Palm Brinks", "Underground Channel", "Zelmite Mine"]);
     expect(names("veniccio")).toEqual(["Veniccio", "Ocean's Roar Cave", "Luna Lab"]);
+    const kazarov = areas.find((a) => a.id === "kazarov-stonehenge")!;
+    expect(kazarov.chapter).toBe(6);
+    expect(kazarov.places[0].unit).toBe("photos");
+    expect(kazarov.places[0].groups).toHaveLength(5);
     expect(names("moon-flower-palace")).toEqual(["Moon Flower Palace", "Moon Flower Palace"]);
   });
 

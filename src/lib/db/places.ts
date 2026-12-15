@@ -14,6 +14,7 @@ import {
   geostoneFloorsOf,
   names,
   peopleOfTown,
+  photosInTown,
   pickupsInTown,
   shops,
 } from "./data";
@@ -41,7 +42,7 @@ export type PlaceItem = {
   /** The chapter it opens in. */
   chapter: number;
   /** What the progress counts. */
-  unit: "goals" | "pickups" | "medals";
+  unit: "goals" | "pickups" | "photos" | "medals";
   groups: string[][];
   shops?: number;
   floors?: { name: string; href: string; boss: boolean }[];
@@ -61,6 +62,7 @@ function townChapter(tw: Town): number {
     ...core.dungeons.filter((d) => d.townId === tw.id).map((d) => d.chapterNumber),
     tw.georamaSectionId ? byId.section.get(tw.georamaSectionId)?.chapterNumber : undefined,
     ...(pickupsInTown.get(tw.id) ?? []).map((p) => p.chapterNumber),
+    ...(photosInTown.get(tw.id) ?? []).map((p) => p.chapterNumber),
   ].filter((x): x is number => x != null);
   return n.length ? Math.min(...n) : 1;
 }
@@ -68,15 +70,22 @@ function townChapter(tw: Town): number {
 function townItem(tw: Town): PlaceItem {
   const tasks = collectables.georamaTasks.filter((x) => x.townId === tw.id);
   const pickups = pickupsInTown.get(tw.id) ?? [];
+  const photos = photosInTown.get(tw.id) ?? [];
   const georamaTown = !!tw.hasGeorama && tasks.length > 0;
+  // A town is ticked by its Georama, or else its pickups, or else (Kazarov Stonehenge) its photos.
+  const byPhotos = !georamaTown && !pickups.length && photos.length > 0;
   return {
     kind: tw.era === "future" ? "future" : georamaTown ? "georama" : "town",
     id: tw.id,
     name: tw.name,
     href: dbHref("town", tw.id),
     chapter: townChapter(tw),
-    unit: georamaTown ? "goals" : "pickups",
-    groups: georamaTown ? tasks.map(taskTicks) : pickups.map((p) => [tick.pickup(p.id)]),
+    unit: georamaTown ? "goals" : byPhotos ? "photos" : "pickups",
+    groups: georamaTown
+      ? tasks.map(taskTicks)
+      : byPhotos
+        ? photos.map((p) => [tick.photo(p.id)])
+        : pickups.map((p) => [tick.pickup(p.id)]),
     shops: shops.shops.filter((s) => s.townId === tw.id).length,
   };
 }

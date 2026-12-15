@@ -661,6 +661,7 @@ export const enDb = {
   "places.left": "{n} left",
   "places.count.goals": "{done}/{total} goals",
   "places.count.pickups": "{done}/{total} pickups",
+  "places.count.photos": "{done}/{total} photos",
   "places.count.medals": "{done}/{total} medals",
   "places.show": "Show",
   "places.show.all": "All",
