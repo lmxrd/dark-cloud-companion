@@ -47,7 +47,12 @@ export type PinChoice = {
 /** A thing a stamp can stand for, and the stamp it is drawn with unless another is chosen. */
 export type StampChoice = { kind: string; id: string | number; name: string; stamp: StampName };
 /** A place maps are drawn of. */
-export type EditorPlace = { id: string; name: string };
+export type EditorPlace = {
+  id: string;
+  name: string;
+  /** The section it is listed under, if places are listed in sections. */
+  group?: string;
+};
 /** A map to start from. */
 export type EditorPreset = {
   id: string;

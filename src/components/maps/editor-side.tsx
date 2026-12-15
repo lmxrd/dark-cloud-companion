@@ -41,6 +41,7 @@ import {
   isMapThing,
   kind$,
   levels$,
+  lockFaded,
   pinAt,
   setLabelAnchor,
   setLabelText,
@@ -130,6 +131,41 @@ function StampIcon({ name, className }: { name: StampName; className?: string })
       <MapShapes shapes={d.shapes} />
     </svg>
   );
+}
+
+/** Options, under a heading for each run of one group (those without a group first, bare). */
+function GroupedOptions<T>({
+  items,
+  group,
+  value,
+  label,
+}: {
+  items: T[];
+  group: (x: T) => string | undefined;
+  value: (x: T) => string;
+  label: (x: T) => string;
+}) {
+  const runs: { group?: string; items: T[] }[] = [];
+  for (const x of items) {
+    const g = group(x);
+    const last = runs.at(-1);
+    if (last && last.group === g) last.items.push(x);
+    else runs.push({ group: g, items: [x] });
+  }
+  return runs.map((r, i) => {
+    const options = r.items.map((x) => (
+      <option key={value(x)} value={value(x)}>
+        {label(x)}
+      </option>
+    ));
+    return r.group ? (
+      <optgroup key={`${r.group}-${i}`} label={r.group}>
+        {options}
+      </optgroup>
+    ) : (
+      options
+    );
+  });
 }
 
 const choiceLabel = (c: { n?: number; name: string }) =>
@@ -328,11 +364,12 @@ export function MapTab({
             value={draft.place}
             onChange={(e) => setDraft({ place: e.currentTarget.value })}
           >
-            {places.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
+            <GroupedOptions
+              items={places}
+              group={(p) => p.group}
+              value={(p) => p.id}
+              label={(p) => p.name}
+            />
           </NativeSelect>
         </Field>
         <div className="flex items-end gap-2">
@@ -345,11 +382,12 @@ export function MapTab({
               }}
             >
               <option value="">{t("mapEditor.loadPick")}</option>
-              {presets.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
+              <GroupedOptions
+                items={presets}
+                group={(p) => places.find((x) => x.id === p.place)?.group}
+                value={(p) => p.id}
+                label={(p) => p.name}
+              />
             </NativeSelect>
           </Field>
           <Button
@@ -400,6 +438,14 @@ function LevelsSection({ editor }: { editor: Editor }) {
     if (view$.get() === old) view$.set(id);
     if (front$.get() === old) front$.set(id);
   };
+  const everywhere = things.filter((s) => !thingLevel(s));
+  /** The things on every level put on one. */
+  const moveTo = (id: string) => {
+    editor.markHistoryStoppingPoint("to level");
+    editor.run(() => everywhere.forEach((s) => setLevel(editor, s, id)), { ignoreShapeLock: true });
+    lockFaded(editor);
+  };
+  const target = levels.find((l) => l.id === front$.get()) ?? levels[0];
   const move = (i: number, d: number) => {
     const j = i + d;
     if (j < 0 || j >= levels.length) return;
@@ -461,6 +507,19 @@ function LevelsSection({ editor }: { editor: Editor }) {
           </Button>
         </div>
       ))}
+      {target && everywhere.length > 0 && (
+        <div className="bg-muted/60 flex flex-col gap-1.5 rounded-md p-2 text-xs">
+          <p>{t("mapEditor.onEveryLevel", { n: everywhere.length })}</p>
+          <Button
+            size="sm"
+            variant="outline"
+            className="self-start"
+            onClick={() => moveTo(target.id)}
+          >
+            {t("mapEditor.moveToLevel", { level: target.name })}
+          </Button>
+        </div>
+      )}
       <Button
         size="sm"
         variant="outline"
@@ -468,8 +527,12 @@ function LevelsSection({ editor }: { editor: Editor }) {
         onClick={() => {
           let n = levels.length + 1;
           while (levels.some((l) => l.id === `l${n}`)) n++;
-          set([...levels, { id: `l${n}`, name: t("mapEditor.levelName", { n }) }]);
-          if (!front$.get()) front$.set(`l${n}`);
+          const id = `l${n}`;
+          set([...levels, { id, name: t("mapEditor.levelName", { n }) }]);
+          // A map's first level takes what is drawn already: on a map without levels it was all on one.
+          if (levels.length === 0) moveTo(id);
+          if (!front$.get() || levels.length === 0) front$.set(id);
+          if (levels.length === 0) view$.set(id);
         }}
       >
         {t("mapEditor.levelAdd")}

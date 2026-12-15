@@ -34,6 +34,9 @@ export const enMaps = {
   "mapEditor.level": "Level",
   "mapEditor.everyLevel": "Every level",
   "mapEditor.allLevels": "All levels",
+  "mapEditor.onEveryLevel":
+    "{n} things are on no level, so they are shown on every one and switching levels doesn't hide them.",
+  "mapEditor.moveToLevel": "Move them to {level}",
   "mapEditor.levels": "Levels ({n})",
   "mapEditor.levelsAbout":
     "Floors drawn in their real places, one over another, the lowest first. New shapes, labels and pins go on the level picked above the map; a thing on no level is on every one.",

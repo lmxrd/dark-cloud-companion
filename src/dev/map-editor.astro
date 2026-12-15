@@ -5,7 +5,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { useTranslations } from "@/i18n";
 import { core } from "@/lib/db/data";
-import { townPinThings, townStampThings } from "@/lib/db/places";
+import { placesByArea, townPinThings, townStampThings } from "@/lib/db/places";
 import { partStamp } from "@/lib/db/maps/shapes";
 import { GEORAMA_LAYOUTS, TOWN_MAPS } from "@/lib/db/maps/town-maps";
 import { constName } from "@/lib/maps/export";
@@ -13,7 +13,10 @@ import { TownMapEditor } from "@/components/db/places/TownMapEditor";
 import type { EditorPreset } from "@/components/maps/MapEditor";
 
 const t = useTranslations();
-const places = core.towns.map((x) => ({ id: x.id, name: x.name }));
+// The towns in story order, in sections by area as on Places: a town of the present and its futures.
+const places = placesByArea().flatMap((area) =>
+  area.places.filter((p) => p.kind !== "dungeon").map((p) => ({ id: p.id, name: p.name, group: area.name })),
+);
 const choices = Object.fromEntries(
   core.towns.map((x) => [x.id, townPinThings(x.id).map(({ href: _, ...c }) => c)]),
 );
@@ -29,6 +32,7 @@ const stampChoices = Object.fromEntries(
   ]),
 );
 const townName = (id: string) => core.towns.find((x) => x.id === id)?.name ?? id;
+const placeOrder = (id: string) => places.findIndex((p) => p.id === id);
 const presets: EditorPreset[] = [
   ...Object.entries(TOWN_MAPS).map(([id, map]) => ({
     id: constName(id),
@@ -43,7 +47,7 @@ const presets: EditorPreset[] = [
     map: { ...map!, pins: [] },
     withoutPins: true,
   })),
-];
+].sort((a, b) => placeOrder(a.place) - placeOrder(b.place));
 ---
 
 <Layout title={t("mapEditor.title")} description={t("mapEditor.about")} wide>
