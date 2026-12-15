@@ -55,10 +55,44 @@ export function MapCanvas(props: CanvasProps) {
   const isSel = (list: ListName, i: number) => selected?.list === list && selected.i === i;
   const panning = tool === "hand" || space;
 
+  /** The view as last set, for events that come faster than renders (a trackpad's wheel). */
+  const vpNow = useRef(vp);
   const setView = (v: View) => {
+    vpNow.current = v;
     setVp(v);
     props.onViewport(v);
   };
+  /** Zoomed to `k`, keeping the map's point under `p` (a point on the canvas) where it is. */
+  const zoomAt = (p: { x: number; y: number }, k: number) => {
+    const v = vpNow.current;
+    k = Math.min(40, Math.max(0.05, k));
+    setView({ k, x: p.x - ((p.x - v.x) / v.k) * k, y: p.y - ((p.y - v.y) / v.k) * k });
+  };
+  // Safari tells of a pinch by gesture events, not wheels.
+  const zoomRef = useRef(zoomAt);
+  zoomRef.current = zoomAt;
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    type Gesture = UIEvent & { scale: number; clientX: number; clientY: number };
+    let start = 1;
+    const begin = (e: Event) => {
+      e.preventDefault();
+      start = vpNow.current.k;
+    };
+    const change = (e: Event) => {
+      const g = e as Gesture;
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      zoomRef.current({ x: g.clientX - r.left, y: g.clientY - r.top }, start * g.scale);
+    };
+    el.addEventListener("gesturestart", begin);
+    el.addEventListener("gesturechange", change);
+    return () => {
+      el.removeEventListener("gesturestart", begin);
+      el.removeEventListener("gesturechange", change);
+    };
+  }, []);
   /** The map fitted to the canvas, as big as it is now. */
   const fitMap = () => {
     const w = host.current!.clientWidth;
@@ -148,10 +182,18 @@ export function MapCanvas(props: CanvasProps) {
           if (e.target === stage.current) setView({ k: vp.k, x: e.target.x(), y: e.target.y() });
         }}
         onWheel={(e) => {
-          e.evt.preventDefault();
-          const p = stage.current!.getPointerPosition()!;
-          const k = vp.k * (e.evt.deltaY > 0 ? 0.92 : 1.08);
-          setView({ k, x: p.x - ((p.x - vp.x) / vp.k) * k, y: p.y - ((p.y - vp.y) / vp.k) * k });
+          const w = e.evt;
+          w.preventDefault();
+          const v = vpNow.current;
+          // A pinch on a trackpad comes as a wheel with Ctrl held; ⌘ or Ctrl with a mouse wheel too.
+          if (w.ctrlKey || w.metaKey) {
+            const p = stage.current!.getPointerPosition()!;
+            zoomAt(p, v.k * Math.exp(-w.deltaY * (w.deltaMode ? 0.05 : 0.01)));
+            return;
+          }
+          // Two fingers on a trackpad, or a mouse wheel, move the map; lines count as 16 px.
+          const line = w.deltaMode ? 16 : 1;
+          setView({ ...v, x: v.x - w.deltaX * line, y: v.y - w.deltaY * line });
         }}
         onMouseDown={(e) => {
           if (panning) return;
