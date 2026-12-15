@@ -657,7 +657,6 @@ export const enDb = {
     "Offline saving needs the installed site (it isn't available in this preview).",
   "db.offline.failed": "Some pages couldn't be saved. Try again when you're online.",
   // Places in story order, and a town's tickable parts.
-  "places.here": "You're here",
   "places.allDone": "All done",
   "places.left": "{n} left",
   "places.count.goals": "{done}/{total} goals",

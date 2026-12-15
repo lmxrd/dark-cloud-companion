@@ -1,11 +1,10 @@
-// The Places list by area: a rail of the towns of the present in the order the story reaches them,
-// each with its dungeons and its future, and how far the player is with each place. A reference
-// page: every area is shown in full; the one the player is in is marked.
-import { Building2Icon, CheckIcon, ClockIcon, HammerIcon, SwordsIcon } from "lucide-react";
-import { cn } from "cn";
+// The Places list by area: the towns of the present in the order the story reaches them, each with
+// its dungeons and its future, and how far the player is with each place. A reference page: every
+// area is shown in full.
+import { Building2Icon, ClockIcon, HammerIcon, SwordsIcon } from "lucide-react";
 import { useTranslations } from "@/i18n";
 import { useQueryChoice, useQueryText } from "@/lib/app/url";
-import { useChecks, useProfile } from "@/lib/state/use-app-store";
+import { useChecks } from "@/lib/state/use-app-store";
 import type { PlaceItem, PlacesArea } from "@/lib/db/places";
 import { Gate } from "@/components/Gate";
 import { Empty, FilterChips, Ref, StickyBar, matches } from "../kit";
@@ -29,17 +28,9 @@ const leftOf = (places: PlaceItem[], checks: Record<string, true>) =>
 export function PlacesList({ areas }: { areas: PlacesArea[] }) {
   const t = useTranslations();
   const checks = useChecks();
-  const profile = useProfile();
   const [q, setQ] = useQueryText("q");
   const [show, setShow] = useQueryChoice<Show>("show", SHOWS, "all");
   const needle = q.trim().toLowerCase();
-
-  // The area of the chapter the player says they are in, or else the first with something left.
-  const chapter = Number(profile.dashboard.currentChapter) || undefined;
-  const here =
-    (chapter &&
-      [...areas].reverse().find((a) => a.places.some((p) => p.chapter === chapter))?.id) ||
-    areas.find((a) => leftOf(a.places, checks) > 0)?.id;
 
   const kept = (p: PlaceItem) =>
     (show === "all" ||
@@ -62,59 +53,30 @@ export function PlacesList({ areas }: { areas: PlacesArea[] }) {
         />
       </StickyBar>
       {shown.length === 0 && <Empty>{t("reference.noMatch")}</Empty>}
-      <ol className="flex flex-col">
-        {shown.map((a, i) => {
-          const rest = leftOf(areas.find((x) => x.id === a.id)!.places, checks);
-          const total = areas
-            .find((x) => x.id === a.id)!
-            .places.reduce((n, p) => n + p.groups.length, 0);
-          const last = i === shown.length - 1;
-          return (
-            <li key={a.id} className="flex gap-3">
-              <div className="flex flex-col items-center">
-                <span
-                  className={cn(
-                    "grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold tabular-nums",
-                    a.id === here && "bg-primary text-primary-foreground shadow-sticker-sm",
-                    a.id !== here && rest === 0 && "bg-secondary",
-                  )}
-                >
-                  {rest === 0 ? (
-                    <CheckIcon className="size-3.5" strokeWidth={3} />
-                  ) : (
-                    areas.findIndex((x) => x.id === a.id) + 1
-                  )}
-                </span>
-                {!last && <span aria-hidden className="bg-border/60 w-0.5 flex-1" />}
-              </div>
-              <section className="mb-5 flex min-w-0 flex-1 flex-col gap-2">
-                <h2 className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-0.5">
-                  <span className="font-heading text-base font-extrabold tracking-tight">
-                    {a.name}
-                    {a.id === here && (
-                      <span className="bg-accent text-accent-foreground ml-2 rounded-full border-2 px-2 py-0.5 align-middle text-[11px] font-semibold">
-                        {t("places.here")}
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-muted-foreground text-xs tabular-nums">
-                    {rest === 0
-                      ? t("places.allDone")
-                      : rest < total
-                        ? t("places.left", { n: rest })
-                        : null}
-                  </span>
-                </h2>
-                <ul className="flex flex-col gap-2">
-                  {a.places.map((p) => (
-                    <PlaceRow key={p.href} place={p} checks={checks} needle={needle} />
-                  ))}
-                </ul>
-              </section>
-            </li>
-          );
-        })}
-      </ol>
+      {shown.map((a) => {
+        const all = areas.find((x) => x.id === a.id)!.places;
+        const rest = leftOf(all, checks);
+        const total = all.reduce((n, p) => n + p.groups.length, 0);
+        return (
+          <section key={a.id} className="flex flex-col gap-2">
+            <h2 className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+              <span className="font-heading text-base font-extrabold tracking-tight">{a.name}</span>
+              <span className="text-muted-foreground text-xs tabular-nums">
+                {rest === 0
+                  ? t("places.allDone")
+                  : rest < total
+                    ? t("places.left", { n: rest })
+                    : null}
+              </span>
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {a.places.map((p) => (
+                <PlaceRow key={p.href} place={p} checks={checks} needle={needle} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </Gate>
   );
 }
