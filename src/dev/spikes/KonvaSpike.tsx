@@ -128,7 +128,10 @@ export function KonvaSpike({ map, things }: SpikeProps) {
             setArmed(null);
             return;
           }
-          if (e.target === e.target.getStage()) (setSel(null), setPickedPin(null));
+          if (e.target === e.target.getStage()) {
+            setSel(null);
+            setPickedPin(null);
+          }
         }}
         onWheel={(e) => {
           e.evt.preventDefault();
