@@ -1,18 +1,36 @@
-// A town's pickups, numbered (the numbers its map will pin) and ticked as on Tracking.
+// A town's pickups, numbered and ticked as on Tracking, and the town's map with a pin for each:
+// a row picks its pin, a pin its row.
 import { useState } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { useChecks } from "@/lib/state/use-app-store";
 import { setChecked } from "@/lib/state/store";
 import type { TownPickup } from "@/lib/db/places";
+import type { TownMap } from "@/lib/db/maps/shapes";
+import { TownMapView } from "./TownMapView";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Gate } from "@/components/Gate";
 import { Chip, Ref } from "../kit";
 
-export function TownPickups({ pickups }: { pickups: TownPickup[] }) {
+export function TownPickups({
+  pickups,
+  map,
+  town,
+}: {
+  pickups: TownPickup[];
+  map?: Omit<TownMap, "pins">;
+  town: string;
+}) {
   const t = useTranslations();
   const checks = useChecks();
   const [hide, setHide] = useState(false);
+  const [active, setActive] = useState<number>();
+  const pick = (n: number) => {
+    setActive(n);
+    document
+      .getElementById(`pickup-${n}`)
+      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
   const done = pickups.filter((p) => checks[p.tick]).length;
   return (
     <Gate on={["state"]} className="flex flex-col gap-2">
@@ -28,12 +46,33 @@ export function TownPickups({ pickups }: { pickups: TownPickup[] }) {
           </label>
         </span>
       </h2>
+      {map && (
+        <TownMapView
+          map={{ ...map, pins: {} }}
+          label={t("town.map", { town })}
+          active={active}
+          onPin={pick}
+          pins={pickups.flatMap((p, i) =>
+            p.pin ? [{ n: i + 1, x: p.pin[0], y: p.pin[1], done: !!checks[p.tick] }] : [],
+          )}
+        />
+      )}
       <ol className="bg-card flex flex-col divide-y-2 overflow-hidden rounded-lg border-2">
         {pickups.map((p, i) => {
           const on = !!checks[p.tick];
           if (hide && on) return null;
           return (
-            <li key={p.tick} className={cn("flex items-start gap-3 px-3 py-2", on && "opacity-60")}>
+            <li
+              key={p.tick}
+              id={`pickup-${i + 1}`}
+              onMouseEnter={() => setActive(i + 1)}
+              onFocus={() => setActive(i + 1)}
+              className={cn(
+                "flex scroll-mt-24 items-start gap-3 px-3 py-2",
+                on && "opacity-60",
+                active === i + 1 && "bg-accent/30",
+              )}
+            >
               <Checkbox
                 className="mt-0.5"
                 checked={on}
@@ -42,7 +81,10 @@ export function TownPickups({ pickups }: { pickups: TownPickup[] }) {
               />
               <span
                 aria-hidden
-                className="bg-muted grid size-5 shrink-0 place-items-center rounded-full border-2 text-[10px] font-bold tabular-nums"
+                className={cn(
+                  "grid size-5 shrink-0 place-items-center rounded-full border-2 text-[10px] font-bold tabular-nums",
+                  active === i + 1 ? "bg-primary text-primary-foreground" : "bg-muted",
+                )}
               >
                 {i + 1}
               </span>

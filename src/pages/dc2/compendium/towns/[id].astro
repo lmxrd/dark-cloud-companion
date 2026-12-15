@@ -2,7 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { useTranslations } from "@/i18n";
 import { core } from "@/lib/db/data";
-import { georamaTown, townPickups } from "@/lib/db/places";
+import { georamaTown, townMap, townPickups } from "@/lib/db/places";
 import { TownPage } from "@/components/db/pages/PlacePages";
 import { GeoramaTownView } from "@/components/db/places/GeoramaTownView";
 import { TownPickups } from "@/components/db/places/TownPickups";
@@ -22,6 +22,6 @@ const tracked = georama ? "georama" : pickups.length ? "pickups" : undefined;
 <Layout title={town.name} description={t("seo.town", { name: town.name })} page={town.name}>
   <TownPage town={town} tracked={tracked}>
     {georama && <GeoramaTownView client:load town={georama} />}
-    {!georama && pickups.length > 0 && <TownPickups client:load pickups={pickups} />}
+    {!georama && pickups.length > 0 && <TownPickups client:load pickups={pickups} map={townMap(town.id)} town={town.name} />}
   </TownPage>
 </Layout>

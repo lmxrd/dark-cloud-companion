@@ -19,6 +19,8 @@ import {
   shops,
 } from "./data";
 import { dbHref, sectionHref } from "./routes";
+import type { TownMap } from "./maps/shapes";
+import { TOWN_MAPS } from "./maps/town-maps";
 
 /** A link to a page of the Compendium. */
 export type Link = { name: string; href: string };
@@ -137,10 +139,21 @@ export type TownPickup = {
   missable: boolean;
   /** The Georama task of the present town that opens the spot. */
   after?: string;
+  /** Its spot on the town's map. */
+  pin?: [number, number];
 };
+
+/** A town's map without its pins (those go with the pickups), if it has one. */
+export function townMap(townId: string): Omit<TownMap, "pins"> | undefined {
+  const map = TOWN_MAPS[townId];
+  if (!map) return undefined;
+  const { pins: _, ...rest } = map;
+  return rest;
+}
 
 export function townPickups(townId: string): TownPickup[] {
   const tasks = new Map(collectables.georamaTasks.map((x) => [x.id, x.name]));
+  const pins = TOWN_MAPS[townId]?.pins;
   return (pickupsInTown.get(townId) ?? []).map((p) => ({
     tick: tick.pickup(p.id),
     item: { name: names.items[p.itemId], href: dbHref("item", p.itemId) },
@@ -149,6 +162,7 @@ export function townPickups(townId: string): TownPickup[] {
     ...(p.notes?.length ? { where: p.notes.join(" · ") } : {}),
     missable: !!p.missable,
     ...(p.afterGeoramaTaskId ? { after: tasks.get(p.afterGeoramaTaskId) } : {}),
+    ...(pins?.[p.id] ? { pin: pins[p.id] } : {}),
   }));
 }
 

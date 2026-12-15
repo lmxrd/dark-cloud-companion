@@ -1,5 +1,6 @@
+import { TOWN_MAPS } from "./maps/town-maps";
 import { describe, expect, it } from "vitest";
-import { core } from "./data";
+import { core, pickupsInTown } from "./data";
 import { georamaTown, placesByArea, townPickups } from "./places";
 
 const town = (id: string) => core.towns.find((t) => t.id === id)!;
@@ -63,5 +64,22 @@ describe("a town's page", () => {
     const lab = townPickups("luna-lab");
     expect(lab).toHaveLength(23);
     expect(lab[0].where).toBe("bridge to Lab 1 (red)");
+  });
+});
+
+describe("town maps", () => {
+  it("pin every pickup of their town, and nothing else", () => {
+    for (const [town, map] of Object.entries(TOWN_MAPS)) {
+      const ids = (pickupsInTown.get(town) ?? []).map((p) => p.id).sort((a, b) => a - b);
+      expect(
+        Object.keys(map!.pins)
+          .map(Number)
+          .sort((a, b) => a - b),
+        town,
+      ).toEqual(ids);
+      for (const [x, y] of Object.values(map!.pins)) {
+        expect(x > 0 && x < map!.width && y > 0 && y < map!.height, town).toBe(true);
+      }
+    }
   });
 });
