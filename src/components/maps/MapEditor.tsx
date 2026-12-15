@@ -4,7 +4,17 @@
 // a game: what pins and stamps can stand for, the maps to start from and how pins are drawn are given
 // by the page.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { MaximizeIcon, Redo2Icon, Undo2Icon } from "lucide-react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CodeIcon,
+  MapIcon,
+  MapPinIcon,
+  MaximizeIcon,
+  MousePointer2Icon,
+  Redo2Icon,
+  Undo2Icon,
+} from "lucide-react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import type { ExportOptions } from "@/lib/maps/export";
@@ -120,6 +130,17 @@ const readStored = (key: string): Stored | undefined => {
     return undefined;
   }
 };
+/** The panel's tabs, with their icons on the folded rail. */
+const TABS = [
+  ["map", MapIcon],
+  ["things", MapPinIcon],
+  ["picked", MousePointer2Icon],
+  ["module", CodeIcon],
+] as const;
+const PANEL_FOLDED_KEY = "gw:map-editor:panel-folded";
+/** A card over the canvas, as the levels are. */
+const CARD = "bg-card absolute z-10 rounded-xl border-2 shadow-[4px_4px_0_rgb(0_0_0/0.3)]";
+
 export function MapEditor(props: MapEditorProps) {
   const { places, choices, stampChoices, presets, renderPin, storageKey } = props;
   const t = useTranslations();
@@ -250,7 +271,28 @@ export function MapEditor(props: MapEditorProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const tabs = (["map", "things", "picked", "module"] as const).map((x) => (
+  // The panel over the canvas folds to a rail of its tabs; kept between visits.
+  const [panelFolded, setPanelFolded] = useState(
+    () => localStorage.getItem(PANEL_FOLDED_KEY) === "1",
+  );
+  const foldPanel = (f: boolean) => {
+    setPanelFolded(f);
+    localStorage.setItem(PANEL_FOLDED_KEY, f ? "1" : "0");
+  };
+  /** What the panel takes of the canvas's right, so that the toolbar and a fitted map stay clear. */
+  const panelRight = panelFolded ? 12 + 48 + 12 : 12 + 320 + 12;
+  // The toolbar wraps when the canvas is narrow; a fitted map goes under it.
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const [toolbarH, setToolbarH] = useState(56);
+  useEffect(() => {
+    const el = toolbarRef.current;
+    if (!el) return;
+    const o = new ResizeObserver(() => setToolbarH(el.offsetHeight + 12));
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+
+  const tabs = TABS.map(([x]) => (
     <button
       key={x}
       type="button"
@@ -268,85 +310,7 @@ export function MapEditor(props: MapEditorProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      {/* The toolbar: tools, the kind of new shapes, the floors, the grid, undo and fit. */}
-      <div className="bg-card flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 px-2 py-1.5">
-        <div role="toolbar" aria-label={t("mapEditor.tools")} className="flex flex-wrap gap-0.5">
-          {TOOL_BUTTONS.map(({ id, tool: name, icon: Icon }) => {
-            const label = t(`mapEditor.tool.${name}` as "mapEditor.tool.rect");
-            return (
-              <Button
-                key={id}
-                size="icon-sm"
-                variant={tool === id ? "default" : "ghost"}
-                aria-pressed={tool === id}
-                aria-label={label}
-                title={label}
-                onClick={() => pickTool(id as Tool)}
-              >
-                <Icon />
-              </Button>
-            );
-          })}
-        </div>
-        <label className="flex items-center gap-1.5 text-xs">
-          <span className="text-muted-foreground">{t("mapEditor.newKind")}</span>
-          <NativeSelect value={kind} onChange={(e) => setKind(e.currentTarget.value as ShapeKind)}>
-            {SHAPE_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {t(`mapEditor.kind.${k}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </label>
-        <label
-          className="flex items-center gap-1.5 text-xs"
-          title={t("mapEditor.gridAbout", { n: grid.size })}
-        >
-          <Checkbox
-            checked={grid.on}
-            onCheckedChange={(v) => setGrid((g) => ({ ...g, on: !!v }))}
-          />
-          {t("mapEditor.gridSize")}
-          <NumInput
-            min={1}
-            value={grid.size}
-            onChange={(n) => setGrid((g) => ({ ...g, size: n }))}
-            className="h-7 w-14"
-          />
-        </label>
-        <div className="ml-auto flex gap-0.5">
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            disabled={!h.past.length}
-            aria-label={t("mapEditor.undo")}
-            title={t("mapEditor.undo")}
-            onClick={() => setH(undo)}
-          >
-            <Undo2Icon />
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            disabled={!h.future.length}
-            aria-label={t("mapEditor.redo")}
-            title={t("mapEditor.redo")}
-            onClick={() => setH(redo)}
-          >
-            <Redo2Icon />
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t("mapEditor.fit")}
-            title={t("mapEditor.fit")}
-            onClick={() => setFit((n) => n + 1)}
-          >
-            <MaximizeIcon />
-          </Button>
-        </div>
-      </div>
-      <div className="flex h-[calc(100dvh-15rem)] min-h-[520px] gap-3">
+      <div className="flex h-[calc(100dvh-11rem)] min-h-[560px]">
         <section
           aria-label={t("mapEditor.canvas")}
           className="bg-background relative min-w-0 flex-1 overflow-hidden rounded-lg border-2"
@@ -364,6 +328,7 @@ export function MapEditor(props: MapEditorProps) {
               colors={colors}
               reference={reference}
               fit={fit}
+              inset={{ top: toolbarH + 12, right: panelRight, bottom: 12, left: 12 }}
               focus={focus}
               onSelect={select}
               onChange={change}
@@ -403,71 +368,211 @@ export function MapEditor(props: MapEditorProps) {
             onSelect={select}
             onChange={change}
           />
+          {/* The toolbar over the canvas: tools, the kind of new shapes, the grid, undo and fit. */}
+          <div
+            ref={toolbarRef}
+            style={{ right: panelRight }}
+            className={cn(
+              CARD,
+              "top-3 left-3 flex w-fit flex-wrap items-center gap-x-3 gap-y-2 px-2 py-1.5",
+            )}
+          >
+            <div
+              role="toolbar"
+              aria-label={t("mapEditor.tools")}
+              className="flex flex-wrap gap-0.5"
+            >
+              {TOOL_BUTTONS.map(({ id, tool: name, icon: Icon }) => {
+                const label = t(`mapEditor.tool.${name}` as "mapEditor.tool.rect");
+                return (
+                  <Button
+                    key={id}
+                    size="icon-sm"
+                    variant={tool === id ? "default" : "ghost"}
+                    aria-pressed={tool === id}
+                    aria-label={label}
+                    title={label}
+                    onClick={() => pickTool(id as Tool)}
+                  >
+                    <Icon />
+                  </Button>
+                );
+              })}
+            </div>
+            <label className="flex items-center gap-1.5 text-xs">
+              <span className="text-muted-foreground">{t("mapEditor.newKind")}</span>
+              <NativeSelect
+                value={kind}
+                onChange={(e) => setKind(e.currentTarget.value as ShapeKind)}
+              >
+                {SHAPE_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {t(`mapEditor.kind.${k}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+            <label
+              className="flex items-center gap-1.5 text-xs"
+              title={t("mapEditor.gridAbout", { n: grid.size })}
+            >
+              <Checkbox
+                checked={grid.on}
+                onCheckedChange={(v) => setGrid((g) => ({ ...g, on: !!v }))}
+              />
+              {t("mapEditor.gridSize")}
+              <NumInput
+                min={1}
+                value={grid.size}
+                onChange={(n) => setGrid((g) => ({ ...g, size: n }))}
+                className="h-7 w-14"
+              />
+            </label>
+            <div className="ml-auto flex gap-0.5">
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                disabled={!h.past.length}
+                aria-label={t("mapEditor.undo")}
+                title={t("mapEditor.undo")}
+                onClick={() => setH(undo)}
+              >
+                <Undo2Icon />
+              </Button>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                disabled={!h.future.length}
+                aria-label={t("mapEditor.redo")}
+                title={t("mapEditor.redo")}
+                onClick={() => setH(redo)}
+              >
+                <Redo2Icon />
+              </Button>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t("mapEditor.fit")}
+                title={t("mapEditor.fit")}
+                onClick={() => setFit((n) => n + 1)}
+              >
+                <MaximizeIcon />
+              </Button>
+            </div>
+          </div>
+          {panelFolded ? (
+            <aside
+              aria-label={t("mapEditor.panel")}
+              className={cn(CARD, "top-3 right-3 flex w-12 flex-col items-center gap-0.5 p-0.5")}
+            >
+              <button
+                type="button"
+                aria-label={t("mapEditor.panelUnfold")}
+                title={t("mapEditor.panelUnfold")}
+                onClick={() => foldPanel(false)}
+                className="hover:bg-muted flex size-10 items-center justify-center rounded-lg"
+              >
+                <ChevronLeftIcon className="size-4" />
+              </button>
+              <div className="bg-border/40 my-0.5 h-0.5 w-7" />
+              {TABS.map(([x, Icon]) => (
+                <button
+                  key={x}
+                  type="button"
+                  aria-label={t(`mapEditor.tab.${x}`)}
+                  title={t(`mapEditor.tab.${x}`)}
+                  onClick={() => {
+                    setTab(x);
+                    foldPanel(false);
+                  }}
+                  className={cn(
+                    "flex size-10 items-center justify-center rounded-lg",
+                    tab === x ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                  )}
+                >
+                  <Icon className="size-4" />
+                </button>
+              ))}
+            </aside>
+          ) : (
+            <aside
+              aria-label={t("mapEditor.panel")}
+              className={cn(CARD, "top-3 right-3 bottom-3 flex w-80 flex-col overflow-hidden")}
+            >
+              <div role="tablist" className="flex border-b-2">
+                {tabs}
+                <button
+                  type="button"
+                  aria-label={t("mapEditor.panelFold")}
+                  title={t("mapEditor.panelFold")}
+                  onClick={() => foldPanel(true)}
+                  className="hover:bg-muted flex w-10 shrink-0 items-center justify-center border-l-2"
+                >
+                  <ChevronRightIcon className="size-4" />
+                </button>
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+                {tab === "map" && (
+                  <MapPanel
+                    map={map}
+                    change={change}
+                    load={load}
+                    places={places}
+                    presets={presets}
+                    draft={draft}
+                    setDraft={setDraft}
+                    view={view}
+                    front={front}
+                    setView={setView}
+                    setFront={setFront}
+                    reference={reference}
+                    setReference={setReference}
+                  />
+                )}
+                {tab === "things" && (
+                  <ThingsPanel
+                    map={map}
+                    pinKinds={props.pinKinds}
+                    stampKinds={props.stampKinds}
+                    choices={placeChoices}
+                    stampChoices={placeStamps}
+                    armed={armed}
+                    arm={(a, next) => {
+                      setArmed(a);
+                      setTool(next);
+                    }}
+                    reveal={reveal}
+                  />
+                )}
+                {tab === "picked" && (
+                  <PickedPanel
+                    map={map}
+                    sel={sel}
+                    setSel={setSel}
+                    change={change}
+                    choices={placeChoices}
+                    stampChoices={placeStamps}
+                    pinKinds={props.pinKinds}
+                    stampKinds={props.stampKinds}
+                  />
+                )}
+                {tab === "module" && (
+                  <ModuleTab
+                    map={map}
+                    draft={draft}
+                    setDraft={setDraft}
+                    options={props.exportOptions({
+                      place: places.find((p) => p.id === draft.place),
+                      name: draft.name,
+                      withoutPins: draft.withoutPins,
+                      choiceOf,
+                    })}
+                  />
+                )}
+              </div>
+            </aside>
+          )}
         </section>
-        <aside className="bg-card flex w-80 shrink-0 flex-col overflow-hidden rounded-lg border-2">
-          <div role="tablist" className="flex border-b-2">
-            {tabs}
-          </div>
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-            {tab === "map" && (
-              <MapPanel
-                map={map}
-                change={change}
-                load={load}
-                places={places}
-                presets={presets}
-                draft={draft}
-                setDraft={setDraft}
-                view={view}
-                front={front}
-                setView={setView}
-                setFront={setFront}
-                reference={reference}
-                setReference={setReference}
-              />
-            )}
-            {tab === "things" && (
-              <ThingsPanel
-                map={map}
-                pinKinds={props.pinKinds}
-                stampKinds={props.stampKinds}
-                choices={placeChoices}
-                stampChoices={placeStamps}
-                armed={armed}
-                arm={(a, next) => {
-                  setArmed(a);
-                  setTool(next);
-                }}
-                reveal={reveal}
-              />
-            )}
-            {tab === "picked" && (
-              <PickedPanel
-                map={map}
-                sel={sel}
-                setSel={setSel}
-                change={change}
-                choices={placeChoices}
-                stampChoices={placeStamps}
-                pinKinds={props.pinKinds}
-                stampKinds={props.stampKinds}
-              />
-            )}
-            {tab === "module" && (
-              <ModuleTab
-                map={map}
-                draft={draft}
-                setDraft={setDraft}
-                options={props.exportOptions({
-                  place: places.find((p) => p.id === draft.place),
-                  name: draft.name,
-                  withoutPins: draft.withoutPins,
-                  choiceOf,
-                })}
-              />
-            )}
-          </div>
-        </aside>
       </div>
     </div>
   );

@@ -47,6 +47,8 @@ export type CanvasProps = {
   reference: Reference | null;
   /** Bumped to fit the map in the window. */
   fit: number;
+  /** The room the cards over the canvas take at each edge, in px, left free when fitting or focusing. */
+  inset: { top: number; right: number; bottom: number; left: number };
   /** A point to bring to the middle of the window, bumped by `n`. */
   focus: { at: Point; n: number } | null;
   onSelect: (sel: Sel) => void;

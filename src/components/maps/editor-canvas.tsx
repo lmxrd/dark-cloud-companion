@@ -57,7 +57,10 @@ export function MapCanvas(props: CanvasProps) {
 
   /** The view as last set, for events that come faster than renders (a trackpad's wheel). */
   const vpNow = useRef(vp);
-  const setView = (v: View) => {
+  /** Whether the view is as last fitted, so that it fits again when the cards over it change size. */
+  const fitted = useRef(false);
+  const setView = (v: View, fit = false) => {
+    fitted.current = fit;
     vpNow.current = v;
     setVp(v);
     props.onViewport(v);
@@ -95,11 +98,17 @@ export function MapCanvas(props: CanvasProps) {
   }, []);
   /** The map fitted to the canvas, as big as it is now. */
   const fitMap = () => {
-    const w = host.current!.clientWidth;
-    const h = host.current!.clientHeight;
+    const { top, right, bottom, left } = props.inset;
+    const w = host.current!.clientWidth - left - right;
+    const h = host.current!.clientHeight - top - bottom;
     const k = Math.min((w - 40) / map.width, (h - 40) / map.height);
-    setView({ k, x: (w - map.width * k) / 2, y: (h - map.height * k) / 2 });
+    setView({ k, x: left + (w - map.width * k) / 2, y: top + (h - map.height * k) / 2 }, true);
   };
+  const { top, right, bottom, left } = props.inset;
+  useEffect(() => {
+    if (fitted.current) fitMap();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [top, right, bottom, left, size.w, size.h]);
 
   useEffect(() => {
     const el = host.current!;
@@ -127,7 +136,10 @@ export function MapCanvas(props: CanvasProps) {
   }, [props.fit]);
   useEffect(() => {
     const f = props.focus;
-    if (f) setView({ k: vp.k, x: size.w / 2 - f.at[0] * vp.k, y: size.h / 2 - f.at[1] * vp.k });
+    const { top, right, bottom, left } = props.inset;
+    const cx = left + (size.w - left - right) / 2;
+    const cy = top + (size.h - top - bottom) / 2;
+    if (f) setView({ k: vp.k, x: cx - f.at[0] * vp.k, y: cy - f.at[1] * vp.k });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.focus]);
   useEffect(() => {
