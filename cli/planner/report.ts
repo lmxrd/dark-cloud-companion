@@ -107,7 +107,8 @@ export function needsReport(title: string, needs: Needs, spheres: SphereDate[]):
         a.coin
           ? [
               a.coin.name,
-              a.coin.shop && `shop ch. ${a.coin.shop.chapter}, ${a.coin.shop.price}`,
+              a.coin.shop &&
+                `shop ch. ${a.coin.shop.chapter}${a.coin.shop.untilRecruit ? ` until ${a.coin.shop.untilRecruit} is recruited` : ""}, ${a.coin.shop.price}`,
               a.coin.spheda !== undefined && `Spheda ch. ${a.coin.spheda}`,
             ]
               .filter(Boolean)

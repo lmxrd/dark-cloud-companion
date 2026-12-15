@@ -176,6 +176,13 @@ describe("builder, the small solve, late start", () => {
     });
     expect(r.errors).toEqual([]);
     expect(r.finished).toBe(7);
-    expect(r.spent.reduce((n, x) => n + x.abs, 0)).toBeLessThan(50_000);
+    // Dark and Durable from spheres, their coins no longer bought (sold only until Donny is
+    // recruited): 52,080 ABS on 2026-12-15, 50,000 before.
+    expect(r.spent.reduce((n, x) => n + x.abs, 0)).toBeLessThan(55_000);
+    // The abilities still due go on Sword of Zeus as spheres before the build-up.
+    const zeus = r.steps.filter((s) => s.weaponId === "sword-of-zeus");
+    expect(zeus.flatMap((s) => s.synths).filter((u) => u.kind === "sphere").length).toBeGreaterThan(
+      0,
+    );
   }, 300_000);
 });

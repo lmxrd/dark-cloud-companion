@@ -30,6 +30,7 @@ import {
   acquisitionOptions,
   allyBonus,
   coinFor,
+  soldIn,
   getWeapon,
   synthSourceByName,
 } from "@/lib/planner/inputs/sources";
@@ -231,6 +232,11 @@ export interface BuildOptions {
   spBonus: number;
   /** The first chapter an ability's coin may be bought in (default: as soon as sold). */
   coinsFrom?: number;
+  /**
+   * The allies whose recruiting ends a shop's sale of an item are recruited late, so the item may
+   * be bought to `LATE_RECRUIT_CHAPTER` (`soldIn`; default: never).
+   */
+  recruitLate?: boolean;
   /** The chapter the last weapon must be finished by (a start in a later chapter finishes in it). */
   finishBy?: number;
   /** The stats wanted on the last weapon, each at least, durability included (default: its maximum). */
@@ -910,13 +916,14 @@ async function buildWith(
     /**
      * The ability's coin, when one may be bought now: a plan started in chapter 8 may buy any coin
      * on sale then; otherwise only the coins sold before chapter 8 that stand in for a sphere
-     * (`ABILITY_SOURCES`), from chapter `coinsFrom` on.
+     * (`ABILITY_SOURCES`), from chapter `coinsFrom` on. A coin sold only until an ally is recruited
+     * (Dark and Indestructible Coins, until Donny) only with `recruitLate`, to chapter 4 (`soldIn`).
      */
     const coinPick = (a: AbilityId): Pick | undefined => {
       if (c < (opts.coinsFrom ?? 0)) return undefined;
       const name = ABILITY_SOURCES[a]!.coin ?? (startChapter >= 8 ? coinFor(a)?.name : undefined);
       const coin = name ? synthSourceByName.get(name) : undefined;
-      if (!coin || (coin.fromChapter ?? 99) > c || coin.price === undefined) return undefined;
+      if (!coin || !soldIn(coin, c, opts.recruitLate) || coin.price === undefined) return undefined;
       return {
         use: { kind: "item", name: coin.name, count: 1 },
         sp: 1,
