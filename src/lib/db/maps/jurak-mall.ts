@@ -1,0 +1,51 @@
+// Jurak Mall: the lower area, a clearing with the Time Gate, Woody Tailor up a ladder at its head,
+// and the upper area to the side, walkways out to Jurak Arms, Mushroom Burgers and the Golden Eggs.
+import { band, circle, ellipse, rect, type TownMap } from "./shapes";
+
+export const jurakMall: TownMap = {
+  width: 620,
+  height: 520,
+  shapes: [
+    ellipse("floor", 158, 300, 145, 205),
+    band("walkway", 160, 20, 160, 110, 18),
+    rect("building", 165, 40, 75, 50, 6),
+    band("walkway", 80, 225, 120, 110, 18),
+    circle("landmark", 210, 370, 10),
+    // The upper area.
+    band("walkway", 350, 210, 580, 200, 22),
+    band("walkway", 415, 120, 415, 205, 18),
+    band("walkway", 490, 120, 490, 290, 16),
+    band("walkway", 565, 105, 565, 200, 18),
+    band("walkway", 400, 215, 345, 300, 18),
+    rect("building", 388, 80, 54, 42, 6),
+    rect("building", 460, 72, 62, 48, 6),
+    circle("landmark", 565, 92, 18),
+  ],
+  labels: [
+    { text: "Lower area", x: 158, y: 290 },
+    { text: "Woody Tailor", x: 248, y: 30, anchor: "start" },
+    { text: "Time Gate", x: 210, y: 395 },
+    { text: "Upper area", x: 520, y: 320 },
+    { text: "Jurak Arms", x: 415, y: 62 },
+    { text: "Mushroom Burgers", x: 492, y: 52, anchor: "start" },
+    { text: "Golden Eggs", x: 565, y: 130 },
+  ],
+  pins: {
+    4: [215, 255],
+    5: [75, 362],
+    6: [243, 318],
+    7: [118, 140],
+    8: [262, 225],
+    9: [262, 200],
+    10: [138, 380],
+    11: [225, 110],
+    12: [55, 265],
+    13: [140, 70],
+    63: [270, 252],
+    64: [210, 75],
+    65: [415, 102],
+    66: [565, 92],
+    67: [185, 75],
+    68: [222, 52],
+  },
+};

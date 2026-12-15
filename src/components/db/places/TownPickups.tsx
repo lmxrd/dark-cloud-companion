@@ -50,6 +50,7 @@ export function TownPickups({
         <TownMapView
           map={{ ...map, pins: {} }}
           label={t("town.map", { town })}
+          className="max-h-[75vh]"
           active={active}
           onPin={pick}
           pins={pickups.flatMap((p, i) =>

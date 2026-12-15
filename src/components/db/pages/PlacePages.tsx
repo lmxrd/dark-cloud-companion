@@ -42,8 +42,8 @@ const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 
 /**
  * A town: dungeons, shops, people, fishing spots, pickups and its Georama. `children`, after the
- * header, is the island that ticks its Georama (`tracked: "georama"`) or its pickups
- * (`"pickups"`); the sections it replaces are left out.
+ * header, are the islands that tick its Georama (`tracked` has `"georama"`) and its pickups
+ * (`"pickups"`); the sections they replace are left out.
  */
 export function TownPage({
   town: tw,
@@ -51,7 +51,7 @@ export function TownPage({
   children,
 }: {
   town: Town;
-  tracked?: "georama" | "pickups";
+  tracked?: ("georama" | "pickups")[];
   children?: ReactNode;
 }) {
   const t = useTranslations();
@@ -135,7 +135,7 @@ export function TownPage({
       )}
       <DetailSection
         title={t("db.georamaTasks")}
-        rows={(tracked === "georama" ? [] : tasks).map((x) => (
+        rows={(tracked?.includes("georama") ? [] : tasks).map((x) => (
           <Row key={x.id} title={x.name} aside={`${x.percent}%`}>
             <Detail>{x.goals.map((g) => g.name).join(" · ")}</Detail>
           </Row>
@@ -144,7 +144,7 @@ export function TownPage({
       />
       <DetailSection
         title={t("db.georamaRewards")}
-        rows={(tracked === "georama" ? [] : rewards).map((r) => (
+        rows={(tracked?.includes("georama") ? [] : rewards).map((r) => (
           <Row
             key={r.id}
             title={
@@ -193,7 +193,7 @@ export function TownPage({
       />
       <DetailSection
         title={t("db.pickupsHere")}
-        rows={(tracked === "pickups" ? [] : pickups).map((p) => (
+        rows={(tracked?.includes("pickups") ? [] : pickups).map((p) => (
           <Row
             key={p.id}
             title={<Ref href={dbHref("item", p.itemId)}>{names.items[p.itemId]}</Ref>}

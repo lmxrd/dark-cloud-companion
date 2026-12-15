@@ -42,11 +42,46 @@ export function circle(kind: ShapeKind, cx: number, cy: number, r: number): MapS
   return { kind, d: `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 -${2 * r} 0z` };
 }
 
-/** A ring: a circle with a hole, for a round floor around something. */
-export function ring(kind: ShapeKind, cx: number, cy: number, r: number, hole: number): MapShape {
-  const c = (rr: number, sweep: 0 | 1) =>
-    `M${cx - rr} ${cy}a${rr} ${rr} 0 1 ${sweep} ${2 * rr} 0a${rr} ${rr} 0 1 ${sweep} -${2 * rr} 0z`;
-  return { kind, d: `${c(r, 0)}${c(hole, 1)}` };
+/** An ellipse. */
+export function ellipse(kind: ShapeKind, cx: number, cy: number, rx: number, ry: number): MapShape {
+  return {
+    kind,
+    d: `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 -${2 * rx} 0z`,
+  };
+}
+
+/** A ring: an ellipse with an ellipse cut out of its middle, for a floor round a hall or a void. */
+export function ring(
+  kind: ShapeKind,
+  cx: number,
+  cy: number,
+  [rx, ry]: [number, number],
+  [hx, hy]: [number, number],
+): MapShape {
+  const e = (a: number, b: number) =>
+    `M${cx - a} ${cy}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 -${2 * a} 0z`;
+  return { kind, d: e(rx, ry) + e(hx, hy) };
+}
+
+/**
+ * An arch: the top half of a ring `w` wide, its two ends carried on down `legs` far. A floor that runs
+ * round a void and ends at both sides.
+ */
+export function arch(
+  kind: ShapeKind,
+  cx: number,
+  cy: number,
+  [rx, ry]: [number, number],
+  w: number,
+  legs: number,
+): MapShape {
+  const [ix, iy] = [rx - w, ry - w];
+  return {
+    kind,
+    d:
+      `M${cx - rx} ${cy + legs}V${cy}A${rx} ${ry} 0 0 1 ${cx + rx} ${cy}V${cy + legs}` +
+      `H${cx + ix}V${cy}A${ix} ${iy} 0 0 0 ${cx - ix} ${cy}V${cy + legs}z`,
+  };
 }
 
 /** A straight band from one point to another, `w` wide: a bridge or a corridor. */

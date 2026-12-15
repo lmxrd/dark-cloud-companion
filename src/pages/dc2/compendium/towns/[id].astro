@@ -13,15 +13,15 @@ export function getStaticPaths() {
 
 const t = useTranslations();
 const { town } = Astro.props;
-// A Georama town is ticked by its goals; any other by its pickups.
+// A Georama town is ticked by its goals, and any town by its pickups.
 const georama = georamaTown(town);
-const pickups = georama ? [] : townPickups(town.id);
-const tracked = georama ? "georama" : pickups.length ? "pickups" : undefined;
+const pickups = townPickups(town.id);
+const tracked = [...(georama ? ["georama" as const] : []), ...(pickups.length ? ["pickups" as const] : [])];
 ---
 
 <Layout title={town.name} description={t("seo.town", { name: town.name })} page={town.name}>
   <TownPage town={town} tracked={tracked}>
     {georama && <GeoramaTownView client:load town={georama} />}
-    {!georama && pickups.length > 0 && <TownPickups client:load pickups={pickups} map={townMap(town.id)} town={town.name} />}
+    {pickups.length > 0 && <TownPickups client:load pickups={pickups} map={townMap(town.id)} town={town.name} />}
   </TownPage>
 </Layout>

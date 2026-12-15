@@ -1,0 +1,50 @@
+// Moon Flower Palace's foyer: a round hall with the entrance at the foot and a staircase in the
+// middle, up to a balcony that runs round to the door to the dungeon.
+import { arch, polygon, rect, type TownMap } from "./shapes";
+
+export const moonFlowerPalace: TownMap = {
+  width: 700,
+  height: 360,
+  shapes: [
+    polygon("floor", 190, 175, 168, 12),
+    rect("landmark", 152, 78, 66, 130, 4),
+    rect("landmark", 160, 322, 60, 14, 3),
+    rect("building", 118, 306, 24, 16, 3),
+    rect("building", 238, 306, 24, 16, 3),
+    arch("floor", 540, 210, [145, 128], 58, 45),
+    rect("landmark", 512, 150, 56, 62, 4),
+    rect("landmark", 512, 70, 56, 14, 3),
+  ],
+  labels: [
+    { text: "Ground floor", x: 190, y: 250 },
+    { text: "Entrance", x: 190, y: 350 },
+    { text: "Stairs up", x: 185, y: 228 },
+    { text: "Balcony", x: 540, y: 280 },
+    { text: "To the dungeon", x: 540, y: 56 },
+    { text: "Stairs down", x: 540, y: 228 },
+  ],
+  pins: {
+    90: [128, 290],
+    91: [252, 290],
+    92: [322, 200],
+    93: [318, 148],
+    94: [295, 98],
+    95: [255, 58],
+    96: [58, 200],
+    97: [62, 148],
+    98: [85, 98],
+    99: [125, 58],
+    100: [655, 240],
+    101: [640, 190],
+    102: [615, 145],
+    103: [578, 112],
+    104: [425, 240],
+    105: [440, 190],
+    106: [465, 145],
+    107: [502, 112],
+    108: [232, 192],
+    109: [138, 192],
+    110: [138, 100],
+    111: [232, 100],
+  },
+};
