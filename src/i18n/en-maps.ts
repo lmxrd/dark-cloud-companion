@@ -1,6 +1,8 @@
 /** Strings of the map editor (served by the dev server only) and the pages that host it. */
 export const enMaps = {
   "mapEditor.title": "Map editor",
+  "tools.mapEditor":
+    "Draw a town's map, on floors, with pins for its pickups and people, and write it as a module. In the dev server only.",
   "mapEditor.about":
     "Draw a town's map over a picture to trace, pin its things and write it as a module for src/lib/db/maps/. Served by the dev server only; the draft is kept in this browser.",
   "mapEditor.canvas": "The map being drawn",

@@ -12,6 +12,10 @@ export function ToolsHub({ compact = false }: { compact?: boolean }) {
     { href: COLLECTIONS_PATH, title: t("nav.collections"), meta: t("tools.combine") },
     { href: "/tools/shopping", title: t("nav.shopping"), meta: t("tools.shopping") },
     { href: "/tools/spheres", title: t("nav.spheres"), meta: t("tools.spheres") },
+    // Served by the dev server only, so listed only there (and not on the home page).
+    ...(import.meta.env.DEV && !compact
+      ? [{ href: "/tools/map-editor", title: t("nav.map-editor"), meta: t("tools.mapEditor") }]
+      : []),
   ];
   return (
     <ul className={cn("grid gap-3 sm:grid-cols-2", compact && "lg:grid-cols-3")}>

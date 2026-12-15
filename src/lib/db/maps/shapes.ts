@@ -1,6 +1,6 @@
 /**
  * Dark Chronicle's town maps: maps of `src/lib/maps/` with pins of the game's things. They are drawn
- * after the layout of the town, not traced from any picture (the map editor, `/dc2/dev/map-editor`
+ * after the layout of the town, not traced from any picture (the map editor, `/dc2/tools/map-editor`
  * in the dev server, helps to draw them).
  */
 import type { MapDrawing, MapPin } from "@/lib/maps/shapes";

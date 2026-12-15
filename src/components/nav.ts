@@ -25,8 +25,17 @@ export type NavItem = {
   children?: NavChild[];
 };
 
-/** The Tools pages, under /tools/. */
-const TOOL_PAGES = ["compare", "collections", "shopping", "spheres"] as const;
+/**
+ * The Tools pages, under /tools/; in the dev server also the map editor, which only it serves
+ * (integrations/dev-pages.ts).
+ */
+const TOOL_PAGES = [
+  "compare",
+  "collections",
+  "shopping",
+  "spheres",
+  ...(import.meta.env.DEV ? (["map-editor"] as const) : []),
+] as const;
 /** Pages under /guides/ for making a guide or plan (Guides' New menu), named in the breadcrumb;
  * /guides/edit, the editor of one the player has, is named Edit. */
 const GUIDE_PAGES = ["generate", "create-plan", "create-guide"] as const;

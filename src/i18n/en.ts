@@ -765,6 +765,7 @@ export const en = {
   "nav.spheda": "Spheda",
   "nav.tools": "Tools",
   "nav.spheres": "Synth sphere calculator",
+  "nav.map-editor": "Map editor",
   "tools.title": "Tools",
   "tools.intro":
     "Plan weapon builds, compare plans, make collections, write your own guides, make a shopping list and work out synth spheres.",
