@@ -7,10 +7,12 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   LayersIcon,
+  PencilIcon,
   PlusIcon,
 } from "lucide-react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
+import { Input } from "@/components/ui/input";
 import { ALL_LEVELS } from "@/lib/maps/levels";
 import type { MapLevel } from "@/lib/maps/shapes";
 
@@ -29,6 +31,7 @@ export function LevelPicker({
   onShow,
   onAdd,
   onMove,
+  onRename,
 }: {
   /** The map's levels, lowest first. */
   levels: MapLevel[];
@@ -38,6 +41,7 @@ export function LevelPicker({
   onAdd: () => void;
   /** Level `i` moved up (1) or down (-1). */
   onMove: (i: number, d: 1 | -1) => void;
+  onRename: (i: number, name: string) => void;
 }) {
   const t = useTranslations();
   const [folded, setFolded] = useState(() => localStorage.getItem(FOLDED_KEY) === "1");
@@ -48,6 +52,14 @@ export function LevelPicker({
   // The top level first, as a building's floors are.
   const top = [...levels.entries()].reverse();
   const all = view === ALL_LEVELS;
+  const [editing, setEditing] = useState<string | null>(null);
+  /** The level's name typed in place kept, unless left empty. */
+  const rename = (i: number, input: HTMLInputElement) => {
+    if (editing === null) return;
+    setEditing(null);
+    const name = input.value.trim();
+    if (name && name !== levels[i]?.name) onRename(i, name);
+  };
   /** Shown alone, or in front when all are shown. */
   const state = (id: string) => (view === id ? "on" : all && front === id ? "front" : "off");
 
@@ -105,7 +117,7 @@ export function LevelPicker({
   return (
     <nav
       aria-label={t("mapEditor.levelsTitle")}
-      className={cn(CARD, "flex w-52 flex-col gap-0.5 p-1.5")}
+      className={cn(CARD, "flex w-44 flex-col gap-0.5 p-1.5")}
     >
       <div className="flex items-center justify-between pl-2">
         <span className="text-muted-foreground text-xs font-semibold">
@@ -121,45 +133,80 @@ export function LevelPicker({
           <ChevronLeftIcon className="size-4" />
         </button>
       </div>
-      {top.map(([i, l]) => (
-        <div
-          key={l.id}
-          className={cn(
-            "group flex items-center rounded-lg",
-            state(l.id) === "on" ? ON : "hover:bg-muted",
-            state(l.id) === "front" && "ring-primary ring-2 ring-inset",
-          )}
-        >
-          <button
-            type="button"
-            aria-pressed={view === l.id}
-            title={state(l.id) === "front" ? t("mapEditor.levelFront") : undefined}
-            onClick={() => onShow(l.id)}
-            className={cn(ROW, "min-w-0 flex-1")}
+      {top.map(([i, l]) =>
+        editing === l.id ? (
+          <form
+            key={l.id}
+            onSubmit={(e) => {
+              e.preventDefault();
+              rename(i, e.currentTarget.elements.namedItem("name") as HTMLInputElement);
+            }}
           >
-            <span className="w-4 shrink-0 text-xs font-bold opacity-70">{i + 1}</span>
-            <span className="truncate">{l.name}</span>
-          </button>
-          {(
-            [
-              [1, ArrowUpIcon, t("mapEditor.levelUp"), i === levels.length - 1],
-              [-1, ArrowDownIcon, t("mapEditor.levelDown"), i === 0],
-            ] as const
-          ).map(([d, Icon, label, off]) => (
+            <Input
+              name="name"
+              aria-label={t("mapEditor.levelTitle")}
+              defaultValue={l.name}
+              autoFocus
+              onFocus={(e) => e.currentTarget.select()}
+              onBlur={(e) => rename(i, e.currentTarget)}
+              onKeyDown={(e) => {
+                if (e.key !== "Escape") return;
+                // Put back, so that the blur as it closes changes nothing.
+                e.currentTarget.value = l.name;
+                setEditing(null);
+              }}
+              className="h-9"
+            />
+          </form>
+        ) : (
+          <div
+            key={l.id}
+            className={cn(
+              "group flex items-center rounded-lg",
+              state(l.id) === "on" ? ON : "hover:bg-muted",
+              state(l.id) === "front" && "ring-primary ring-2 ring-inset",
+            )}
+          >
             <button
-              key={d}
               type="button"
-              disabled={off}
-              aria-label={`${label}: ${l.name}`}
-              title={label}
-              onClick={() => onMove(i, d)}
-              className="flex size-7 shrink-0 items-center justify-center rounded-md opacity-0 group-hover:opacity-100 hover:bg-black/15 focus-visible:opacity-100 disabled:invisible"
+              aria-pressed={view === l.id}
+              title={state(l.id) === "front" ? `${l.name} · ${t("mapEditor.levelFront")}` : l.name}
+              onClick={() => onShow(l.id)}
+              onDoubleClick={() => setEditing(l.id)}
+              className={cn(ROW, "min-w-0 flex-1")}
             >
-              <Icon className="size-3.5" />
+              <span className="w-3 shrink-0 text-xs font-bold opacity-70">{i + 1}</span>
+              <span className="truncate">{l.name}</span>
             </button>
-          ))}
-        </div>
-      ))}
+            {/* The level's buttons take room only while the pointer or focus is on it. */}
+            {(
+              [
+                ["edit", PencilIcon, t("mapEditor.levelRename"), false, () => setEditing(l.id)],
+                [
+                  "up",
+                  ArrowUpIcon,
+                  t("mapEditor.levelUp"),
+                  i === levels.length - 1,
+                  () => onMove(i, 1),
+                ],
+                ["down", ArrowDownIcon, t("mapEditor.levelDown"), i === 0, () => onMove(i, -1)],
+              ] as const
+            ).map(([key, Icon, label, off, act]) => (
+              <button
+                key={key}
+                type="button"
+                disabled={off}
+                aria-label={`${label}: ${l.name}`}
+                title={label}
+                onClick={act}
+                className="hidden size-6 shrink-0 items-center justify-center rounded-md group-focus-within:flex group-hover:flex hover:bg-black/15 disabled:opacity-30"
+              >
+                <Icon className="size-3.5" />
+              </button>
+            ))}
+          </div>
+        ),
+      )}
       <button
         type="button"
         onClick={onAdd}

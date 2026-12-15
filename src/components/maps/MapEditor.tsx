@@ -386,6 +386,9 @@ export function MapEditor(props: MapEditorProps) {
               showLevel(added.id);
             }}
             onMove={(i, d) => change(moveLevel(map, i, d))}
+            onRename={(i, name) =>
+              change({ ...map, levels: levels.map((l, j) => (j === i ? { ...l, name } : l)) })
+            }
           />
           <PinLayer
             map={map}

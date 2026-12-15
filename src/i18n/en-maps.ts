@@ -52,6 +52,7 @@ export const enMaps = {
   "mapEditor.levelsFold": "Fold the levels",
   "mapEditor.levelsUnfold": "Show the levels",
   "mapEditor.levelFront": "In front",
+  "mapEditor.levelRename": "Rename the level",
   "mapEditor.gridSize": "Grid size",
   "mapEditor.gridAbout": "A grid line, and a snapping step, every {n} units of the map",
   "mapEditor.fit": "Fit to the window",
