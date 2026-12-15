@@ -35,11 +35,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { MapShapes } from "./MapLayers";
-import { EMPTY_MAP, type MapEditorProps, type PinChoice } from "./MapEditor";
+import {
+  EMPTY_MAP,
+  type EditorPlace,
+  type EditorPreset,
+  type MapEditorProps,
+  type PinChoice,
+} from "./MapEditor";
 import { entry, setEntry, type Armed, type Reference, type Sel, type Tool } from "./editor-model";
-
-/** What is kept with the map between visits: what it is of and the module's name. */
-export type Draft = { place: string; name: string; withoutPins: boolean };
 
 // ─── small parts ──────────────────────────────────────────────────────────────────────────────────
 
@@ -251,23 +254,28 @@ export function Modal({
 
 /** What a new map is: of which place, a map of its things or its Georama layout, and from what. */
 export function NewMapForm(p: {
-  places: MapEditorProps["places"];
-  presets: MapEditorProps["presets"];
-  draft: Draft;
-  onCreate: (map: MapDrawing, d: Draft) => void;
+  places: EditorPlace[];
+  presets: EditorPreset[];
+  onCreate: (m: { map: MapDrawing; place: string; withoutPins: boolean; name: string }) => void;
 }) {
   const t = useTranslations();
-  const [place, setPlace] = useState(p.draft.place);
-  const [withoutPins, setWithoutPins] = useState(p.draft.withoutPins);
+  const [place, setPlace] = useState(p.places[0]?.id ?? "");
+  const [withoutPins, setWithoutPins] = useState(false);
   const [from, setFrom] = useState("");
   const starts = p.presets.filter((x) => x.place === place && !!x.withoutPins === withoutPins);
   const start = starts.find((x) => x.id === from);
+  const placeName = p.places.find((x) => x.id === place)?.name ?? place;
   return (
     <form
-      className="flex w-80 flex-col gap-3"
+      className="flex w-80 max-w-full flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        p.onCreate(start?.map ?? EMPTY_MAP, { place, withoutPins, name: start?.id ?? "" });
+        p.onCreate({
+          map: structuredClone(start?.map ?? EMPTY_MAP),
+          place,
+          withoutPins,
+          name: withoutPins ? `${placeName} · ${t("mapEditor.mapKind.georama")}` : placeName,
+        });
       }}
     >
       <Field label={t("mapEditor.place")}>
@@ -422,7 +430,7 @@ export function ThingsPanel(p: {
   pinKinds: MapEditorProps["pinKinds"];
   stampKinds: MapEditorProps["stampKinds"];
   choices: PinChoice[];
-  stampChoices: MapEditorProps["stampChoices"][string];
+  stampChoices: MapEditorProps["stampChoices"];
   armed: Armed;
   arm: (a: Armed, tool: Tool) => void;
   reveal: (s: Exclude<Sel, null>) => void;
@@ -718,13 +726,13 @@ export function SelectionTools(p: {
 
 export function ModuleTab({
   map,
-  draft,
-  setDraft,
+  name,
+  setName,
   options,
 }: {
   map: MapDrawing;
-  draft: Draft;
-  setDraft: (d: Partial<Draft>) => void;
+  name: string;
+  setName: (name: string) => void;
   options: ExportOptions;
 }) {
   const t = useTranslations();
@@ -754,9 +762,9 @@ export function ModuleTab({
     <div className="flex w-[min(40rem,90vw)] flex-col gap-2">
       <Field label={t("mapEditor.name")}>
         <Input
-          value={draft.name}
+          value={name}
           placeholder={options.name}
-          onChange={(e) => setDraft({ name: e.currentTarget.value })}
+          onChange={(e) => setName(e.currentTarget.value)}
         />
       </Field>
       <p className="text-muted-foreground text-xs">{t("mapEditor.exportAbout", { file })}</p>

@@ -3,14 +3,13 @@
 // helper calls. The map is plain state with an undo history; the canvas is Konva's. Nothing here names
 // a game: what pins and stamps can stand for, the maps to start from and how pins are drawn are given
 // by the page.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CodeIcon,
   MapPinIcon,
   MaximizeIcon,
-  PlusIcon,
   Redo2Icon,
   SettingsIcon,
   Undo2Icon,
@@ -47,13 +46,11 @@ import {
 import {
   Modal,
   ModuleTab,
-  NewMapForm,
   NumInput,
   SelectionTools,
   SettingsPanel,
   ThingsPanel,
   TOOL_BUTTONS,
-  type Draft,
 } from "./editor-side";
 
 /** A kind of pin or stamp link, as the editor names it. */
@@ -86,30 +83,32 @@ export type EditorPreset = {
 };
 
 export type MapEditorProps = {
-  places: EditorPlace[];
-  /** The things of each place a pin can be the spot of, by place id. */
-  choices: Record<string, PinChoice[]>;
-  /** The things of each place a stamp can stand for, by place id. */
-  stampChoices: Record<string, StampChoice[]>;
+  /** The map to start from; the editor reports each change to it with `onChange`. */
+  map: MapDrawing;
+  onChange: (map: MapDrawing) => void;
+  /** The place the map is of, for the module it is written as. */
+  place?: EditorPlace;
+  /** A map without pins (a layout of where things go): its things to pin aren't listed. */
+  withoutPins?: boolean;
+  /** The things of the place a pin can be the spot of. */
+  choices: PinChoice[];
+  /** The things of the place a stamp can stand for. */
+  stampChoices: StampChoice[];
   pinKinds: KindInfo[];
   stampKinds: KindInfo[];
-  presets: EditorPreset[];
   /** A pin's mark, drawn round (0, 0) at the size of a map 820 wide. */
   renderPin: (pin: MapPin, choice: PinChoice | undefined) => ReactNode;
-  /** How the map is written as a module. */
-  exportOptions: (o: {
+  /** How the map is written as a module; without it, the toolbar has no Export. */
+  exportOptions?: (o: {
     place?: EditorPlace;
     name: string;
     withoutPins: boolean;
     choiceOf: (pin: MapPin) => PinChoice | undefined;
   }) => ExportOptions;
-  /** Where the draft is kept in the browser. */
-  storageKey: string;
 };
 
 export const EMPTY_MAP: MapDrawing = { width: 820, height: 540, shapes: [], labels: [], pins: [] };
 
-type Stored = Draft & { map: MapDrawing };
 const KEYS: Record<string, Tool> = {
   v: "select",
   h: "hand",
@@ -124,14 +123,6 @@ const KEYS: Record<string, Tool> = {
   t: "label",
 };
 
-const readStored = (key: string): Stored | undefined => {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as Stored) : undefined;
-  } catch {
-    return undefined;
-  }
-};
 /** The panel's tabs, with their icons on the folded rail. */
 const TABS = [
   ["things", MapPinIcon],
@@ -142,21 +133,17 @@ const PANEL_FOLDED_KEY = "gw:map-editor:panel-folded";
 const CARD = "bg-card absolute z-10 rounded-xl border-2 shadow-[4px_4px_0_rgb(0_0_0/0.3)]";
 
 export function MapEditor(props: MapEditorProps) {
-  const { places, choices, stampChoices, presets, renderPin, storageKey } = props;
+  const { choices, stampChoices, renderPin, withoutPins = false } = props;
   const t = useTranslations();
   const colors = useMapColors();
   const [h, setH] = useState(() => history<MapDrawing>(EMPTY_MAP));
   const map = h.present;
   const change = (next: MapDrawing, key?: string) => setH((x) => commit(x, next, key, Date.now()));
-  const [draft, setDraftState] = useState<Draft>({
-    place: places[0]?.id ?? "",
-    name: "",
-    withoutPins: false,
-  });
-  const setDraft = (d: Partial<Draft>) => setDraftState((x) => ({ ...x, ...d }));
+  // The module's name, while the map is open.
+  const [moduleName, setModuleName] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("things");
-  const [dialog, setDialog] = useState<"new" | "export" | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [sel, setSel] = useState<Sel>(null);
   const [editing, setEditing] = useState<number | null>(null);
   // Typing stops when the label goes (an undo, another map loaded).
@@ -184,24 +171,22 @@ export function MapEditor(props: MapEditorProps) {
     setFit((n) => n + 1);
   };
   useEffect(() => {
-    const s = readStored(storageKey);
-    if (s) setDraft({ place: s.place, name: s.name, withoutPins: s.withoutPins });
-    load(s?.map ?? EMPTY_MAP);
+    load(props.map);
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // The draft is kept as it changes.
+  // Each change is reported (not the map it was given).
+  const onChange = useRef(props.onChange);
+  onChange.current = props.onChange;
+  const reported = useRef(props.map);
   useEffect(() => {
-    if (!loaded) return;
-    const id = setTimeout(
-      () => localStorage.setItem(storageKey, JSON.stringify({ ...draft, map })),
-      300,
-    );
-    return () => clearTimeout(id);
-  }, [map, draft, loaded, storageKey]);
+    if (!loaded || map === reported.current) return;
+    reported.current = map;
+    onChange.current(map);
+  }, [map, loaded]);
 
-  const placeChoices = useMemo(() => choices[draft.place] ?? [], [choices, draft.place]);
-  const placeStamps = useMemo(() => stampChoices[draft.place] ?? [], [stampChoices, draft.place]);
+  const placeChoices = choices;
+  const placeStamps = stampChoices;
   const choiceOf = (pin: Pick<MapPin, "kind" | "id">) =>
     placeChoices.find((c) => c.kind === pin.kind && c.id === pin.id);
 
@@ -308,54 +293,21 @@ export function MapEditor(props: MapEditorProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      {/* What is being drawn, and a new map. */}
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm">
-          <span className="font-semibold">
-            {places.find((x) => x.id === draft.place)?.name ?? draft.place}
-          </span>
-          <span className="text-muted-foreground">
-            {" · "}
-            {t(draft.withoutPins ? "mapEditor.mapKind.georama" : "mapEditor.mapKind.town")}
-          </span>
-        </p>
-        <Button size="sm" variant="outline" onClick={() => setDialog("new")}>
-          <PlusIcon />
-          {t("mapEditor.new")}
-        </Button>
-      </div>
-      <Modal open={dialog === "new"} onClose={() => setDialog(null)} title={t("mapEditor.new")}>
-        <NewMapForm
-          places={places}
-          presets={presets}
-          draft={draft}
-          onCreate={(next, d) => {
-            const drawn =
-              map.shapes.length + map.labels.length + map.pins.length + (map.stamps?.length ?? 0);
-            if (drawn && !confirm(t("mapEditor.replace"))) return;
-            setDraft(d);
-            load(next);
-            setDialog(null);
-          }}
-        />
-      </Modal>
-      <Modal
-        open={dialog === "export"}
-        onClose={() => setDialog(null)}
-        title={t("mapEditor.export")}
-      >
-        <ModuleTab
-          map={map}
-          draft={draft}
-          setDraft={setDraft}
-          options={props.exportOptions({
-            place: places.find((p) => p.id === draft.place),
-            name: draft.name,
-            withoutPins: draft.withoutPins,
-            choiceOf,
-          })}
-        />
-      </Modal>
+      {props.exportOptions && (
+        <Modal open={exporting} onClose={() => setExporting(false)} title={t("mapEditor.export")}>
+          <ModuleTab
+            map={map}
+            name={moduleName}
+            setName={setModuleName}
+            options={props.exportOptions({
+              place: props.place,
+              name: moduleName,
+              withoutPins,
+              choiceOf,
+            })}
+          />
+        </Modal>
+      )}
       <div className="flex h-[calc(100dvh-11rem)] min-h-[560px]">
         <section
           aria-label={t("mapEditor.canvas")}
@@ -520,15 +472,17 @@ export function MapEditor(props: MapEditorProps) {
               >
                 <MaximizeIcon />
               </Button>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label={t("mapEditor.export")}
-                title={t("mapEditor.export")}
-                onClick={() => setDialog("export")}
-              >
-                <CodeIcon />
-              </Button>
+              {props.exportOptions && (
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={t("mapEditor.export")}
+                  title={t("mapEditor.export")}
+                  onClick={() => setExporting(true)}
+                >
+                  <CodeIcon />
+                </Button>
+              )}
             </div>
           </div>
           {panelFolded ? (
@@ -596,7 +550,7 @@ export function MapEditor(props: MapEditorProps) {
                       setTool(next);
                     }}
                     reveal={reveal}
-                    withPins={!draft.withoutPins}
+                    withPins={!withoutPins}
                   />
                 )}
                 {tab === "settings" && (

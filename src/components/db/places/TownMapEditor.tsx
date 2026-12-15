@@ -1,14 +1,15 @@
 // The map editor for Dark Chronicle's towns: pins are the game's things (pickups numbered as on the
 // town's page, people, photos, fishing spots, shops), drawn as on the town's page; stamps can stand for
-// the town's Georama parts; and the map is written as a module of src/lib/db/maps/.
+// the town's Georama parts. In the dev server it also writes the map as a module of src/lib/db/maps/.
 import { useCallback } from "react";
 import { useTranslations } from "@/i18n";
+import type { DrawnMap } from "@/lib/content/schemas";
 import { constName } from "@/lib/maps/export";
+import type { MapDrawing } from "@/lib/maps/shapes";
 import { PIN_KINDS, type PinKind } from "@/lib/db/maps/shapes";
 import {
   MapEditor,
   type EditorPlace,
-  type EditorPreset,
   type MapEditorProps,
   type PinChoice,
   type StampChoice,
@@ -18,15 +19,19 @@ import { PinMark } from "./pin-marks";
 const choiceLabel = (c: PinChoice) => (c.n !== undefined ? `${c.n}. ${c.name}` : c.name);
 
 export function TownMapEditor({
-  places,
+  drawn,
+  place,
   choices,
   stampChoices,
-  presets,
+  onChange,
 }: {
-  places: EditorPlace[];
-  choices: Record<string, PinChoice[]>;
-  stampChoices: Record<string, StampChoice[]>;
-  presets: EditorPreset[];
+  drawn: DrawnMap;
+  place?: EditorPlace;
+  /** The town's things a pin can be the spot of. */
+  choices: PinChoice[];
+  /** The town's Georama parts a stamp can stand for. */
+  stampChoices: StampChoice[];
+  onChange: (map: MapDrawing) => void;
 }) {
   const t = useTranslations();
   const renderPin = useCallback<MapEditorProps["renderPin"]>(
@@ -41,7 +46,7 @@ export function TownMapEditor({
     ),
     [],
   );
-  const exportOptions = useCallback<MapEditorProps["exportOptions"]>(
+  const exportOptions = useCallback<NonNullable<MapEditorProps["exportOptions"]>>(
     ({ place, name, withoutPins, choiceOf }) => ({
       name: name.trim() || constName(`${place?.id ?? "town"}${withoutPins ? "-georama" : ""}`),
       from: "./shapes",
@@ -61,15 +66,17 @@ export function TownMapEditor({
   );
   return (
     <MapEditor
-      places={places}
+      map={drawn.map}
+      onChange={onChange}
+      place={place}
+      withoutPins={drawn.kind === "georama"}
       choices={choices}
       stampChoices={stampChoices}
-      presets={presets}
       pinKinds={PIN_KINDS.map((kind) => ({ kind, label: t(`mapEditor.pin.${kind}`) }))}
       stampKinds={[{ kind: "georama", label: t("mapEditor.link.georama") }]}
       renderPin={renderPin}
-      exportOptions={exportOptions}
-      storageKey="gw:map-editor:draft"
+      // A module of the app's own maps is written in the dev server only.
+      exportOptions={import.meta.env.DEV ? exportOptions : undefined}
     />
   );
 }

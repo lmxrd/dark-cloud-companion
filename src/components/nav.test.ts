@@ -120,8 +120,7 @@ describe("mainNav", () => {
       "/tools/collections",
       "/tools/shopping",
       "/tools/spheres",
-      // The map editor is served, and listed, by the dev server only (Vitest runs as dev).
-      ...(import.meta.env.DEV ? ["/tools/map-editor"] : []),
+      "/tools/maps",
     ]);
     for (const path of ["/tools", "/tools/spheres"])
       expect(isSectionActive(tools, path)).toBe(true);

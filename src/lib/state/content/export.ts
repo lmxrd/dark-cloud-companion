@@ -1,4 +1,4 @@
-// What an Export button writes: a content file with the guide, plan or collection it is on (a
+// What an Export button writes: a content file with the guide, plan, collection or map it is on (a
 // collection with its guides and plans), or everything of the profile's own.
 import { contentFile, type ContentFile, type Plan } from "@/lib/content/schemas";
 import { viewToGuide } from "@/lib/content/guide-view";
@@ -6,11 +6,17 @@ import { isWorkStep, viewToPlan } from "@/lib/content/plan-view";
 import type { Guide as View } from "@/lib/guide/types";
 import type { Profile } from "../profiles";
 
-type Own = Pick<Profile, "guides" | "plans" | "collections">;
+type Own = Pick<Profile, "guides" | "plans" | "collections"> & Partial<Pick<Profile, "maps">>;
 
-/** Everything of the profile's own: its guides, plans and collections. */
+/** Everything of the profile's own: its guides, plans, collections and maps. */
 export const allContent = (p: Own): ContentFile =>
-  contentFile({ guides: p.guides, plans: p.plans, collections: p.collections });
+  contentFile({ guides: p.guides, plans: p.plans, collections: p.collections, maps: p.maps });
+
+/** One of the profile's maps. */
+export function mapContent(p: Own, mapId: string): ContentFile | undefined {
+  const m = p.maps?.find((x) => x.id === mapId);
+  return m ? contentFile({ maps: [m] }) : undefined;
+}
 
 /** A collection with the guides and plans it holds. */
 export function collectionContent(p: Own, collectionId: string): ContentFile | undefined {

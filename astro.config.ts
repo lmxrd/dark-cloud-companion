@@ -2,7 +2,6 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
-import devPages from "./integrations/dev-pages";
 import gamedata from "./integrations/gamedata";
 import plans from "./integrations/plans";
 import pwa from "./integrations/pwa";
@@ -34,7 +33,6 @@ export default defineConfig({
   integrations: [
     react(),
     gamedata(),
-    devPages({ game: GAME_PATH }),
     plans(),
     pwa({ home: GAME_PATH }),
     redirects({ game: GAME_PATH }),

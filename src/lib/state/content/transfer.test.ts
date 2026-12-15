@@ -12,6 +12,9 @@ import { planWeapon } from "@/lib/planner/plan-weapon";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import type { Recipe } from "@/lib/planner/types";
 import { freshState } from "@/lib/weapons/mechanics";
+import type { DrawnMap } from "@/lib/content/schemas";
+import { MapData } from "@/lib/maps/schema";
+import { GEORAMA_LAYOUTS, TOWN_MAPS } from "@/lib/db/maps/town-maps";
 
 async function sampleBuildGuide(): Promise<Guide> {
   const result = await planWeapon({ target: "drill-wrench", start: { weapon: "battle-wrench" } });
@@ -204,10 +207,11 @@ describe("mergeContent", () => {
 
   test("a copy's title stays within the limit", () => {
     const g = sampleTextGuide();
-    const first = merge(profile(), g).profile;
-    const merged = merge(first, { ...g, title: "x".repeat(200) });
+    const long = { ...g, title: "x".repeat(200) };
+    const first = merge(profile(), long).profile;
+    const merged = merge(first, { ...long, steps: [] });
     expect(merged.profile.guides[1].title).toHaveLength(200);
-    expect(merged.profile.guides[1].title).toMatch(/\(imported\)$/);
+    expect(merged.profile.guides[1].title).toMatch(/ \(2\)$/);
   });
 
   test("adds new, skips identical, copies changed guides with the same id; each is followed, off", () => {
@@ -220,7 +224,10 @@ describe("mergeContent", () => {
     const clash = merge(first.profile, { ...g, title: "Edited elsewhere" });
     expect(clash.summary).toEqual({ added: 0, copied: 1, skipped: 0 });
     expect(clash.profile.guides.map((x) => x.id)).toEqual(["route", "route-copy"]);
-    expect(clash.profile.guides[1].title).toMatch(/\(imported\)$/);
+    // Its name is free, so it is kept; a copy of the same name is numbered, " (2)" first.
+    expect(clash.profile.guides[1].title).toBe("Edited elsewhere");
+    const same = merge(first.profile, { ...g, steps: [] });
+    expect(same.profile.guides.map((x) => x.title)).toEqual([g.title, `${g.title} (2)`]);
   });
 
   test("a collection comes with its guides, pointing at their copies", () => {
@@ -256,5 +263,50 @@ describe("mergeContent", () => {
     const g = sampleTextGuide();
     const first = merge(profile(), g).profile;
     expect(merge(first, { ...g, updatedAt: 99 }).summary.skipped).toBe(1);
+  });
+});
+
+describe("drawn maps", () => {
+  const drawn = (over: Partial<DrawnMap> = {}): DrawnMap => ({
+    id: "m1",
+    name: "My palace",
+    kind: "town",
+    place: Object.keys(TOWN_MAPS)[0]!,
+    map: { width: 100, height: 80, shapes: [], labels: [], pins: [] },
+    ...over,
+  });
+
+  test("every map the app has drawn is a map the schema takes", () => {
+    for (const [id, m] of [...Object.entries(TOWN_MAPS), ...Object.entries(GEORAMA_LAYOUTS)]) {
+      const parsed = MapData.safeParse({ pins: [], ...m });
+      expect(parsed.success, `${id}: ${JSON.stringify(parsed.error?.issues[0])}`).toBe(true);
+    }
+  });
+
+  test("a content file of maps is imported; a clash is a copy numbered from (2)", () => {
+    const file = contentFile({ maps: [drawn()] });
+    const parsed = parseContentImport(JSON.stringify(file));
+    expect(parsed.ok).toBe(true);
+    const first = mergeContent(createProfile("P"), file, (id) => `${id}-copy`);
+    expect(first.profile.maps.map((m) => m.id)).toEqual(["m1"]);
+    expect(first.profile.followed.some((f) => f.kind !== "story" && f.id === "m1")).toBe(false);
+    const again = mergeContent(first.profile, file, (id) => `${id}-copy`);
+    expect(again.summary).toEqual({ added: 0, copied: 0, skipped: 1 });
+    const changed = contentFile({ maps: [drawn({ map: { ...drawn().map, width: 120 } })] });
+    const copy = mergeContent(first.profile, changed, (id) => `${id}-copy`);
+    expect(copy.profile.maps.map((m) => [m.id, m.name])).toEqual([
+      ["m1", "My palace"],
+      ["m1-copy", "My palace (2)"],
+    ]);
+  });
+
+  test("a map of a town the app doesn't have is refused", () => {
+    const parsed = parseContentImport(
+      JSON.stringify(contentFile({ maps: [drawn({ place: "nowhere" })] })),
+    );
+    expect(parsed).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('unknown town "nowhere"'),
+    });
   });
 });

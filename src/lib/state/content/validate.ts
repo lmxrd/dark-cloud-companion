@@ -6,7 +6,8 @@ import { knownItemIds, knownSectionIds } from "@/lib/guide/refs";
 import type { Entry, Guide } from "@/lib/guide/types";
 import { synthSourceByName, weaponById } from "@/lib/planner/inputs/sources";
 import type { Recipe, Stage } from "@/lib/planner/types";
-import type { Collection, Guide as Guide4, Plan } from "@/lib/content/schemas";
+import type { Collection, DrawnMap, Guide as Guide4, Plan } from "@/lib/content/schemas";
+import { names } from "@/lib/gamedata";
 import { guideView } from "@/lib/content/guide-view";
 import { planView } from "@/lib/content/plan-view";
 
@@ -78,12 +79,14 @@ export function validateGuide(g: Guide): string[] {
 
 /**
  * Deep validation of guides and plans as stored (a content file, or a profile's), each checked as
- * the app shows it; collections may only hold guides and plans that are there.
+ * the app shows it; collections may only hold guides and plans that are there; maps must be of a
+ * town the app has.
  */
 export function validateContent(c: {
   guides?: Guide4[];
   plans?: Plan[];
   collections?: Collection[];
+  maps?: DrawnMap[];
 }): string[] {
   const guides = c.guides ?? [];
   const plans = c.plans ?? [];
@@ -98,6 +101,11 @@ export function validateContent(c: {
       [...x.guideIds, ...x.planIds]
         .filter((id) => !ids.has(id))
         .map((id) => `Collection "${x.name}": holds "${id}", which is not there`),
+    ),
+    // A map's pins and stamps name things the editor finds by their town; one it doesn't know is
+    // shown without a name, so only the town must be one the app has.
+    ...(c.maps ?? []).flatMap((m) =>
+      names.towns[m.place] ? [] : [`Map "${m.name}": unknown town "${m.place}"`],
     ),
   ];
 }

@@ -28,9 +28,10 @@ describe("shellFor", () => {
     ["/guides/p/plan-1/", "/guides/view", "plan-1"],
     ["/guides/p/plan-1/edit", "/guides/edit", "plan-1"],
     ["/guides/g/a%20b/edit/", "/guides/edit", "a b"],
+    ["/tools/maps/m-1/", "/tools/maps/edit", "m-1"],
   ])("%s is shown by %s", (path, to, id) => expect(shellFor(path, SHELLS)).toEqual({ to, id }));
 
-  it.each(["/guides", "/guides/p", "/guides/x", "/guides/p/x/y", "/guides/edit"])(
+  it.each(["/guides", "/guides/p", "/guides/x", "/guides/p/x/y", "/guides/edit", "/tools/maps"])(
     "%s is a page of its own",
     (path) => expect(shellFor(path, SHELLS)).toBeNull(),
   );
@@ -52,5 +53,6 @@ it("writes a Netlify rule per move, the page before the pages under it, then the
     "/dc2/guides/p/:id/edit  /dc2/guides/edit/  200",
     "/dc2/guides/g/:id  /dc2/guides/view/  200",
     "/dc2/guides/p/:id  /dc2/guides/view/  200",
+    "/dc2/tools/maps/:id  /dc2/tools/maps/edit/  200",
   ]);
 });

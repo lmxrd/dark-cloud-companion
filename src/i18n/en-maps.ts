@@ -1,10 +1,19 @@
-/** Strings of the map editor (served by the dev server only) and the pages that host it. */
+/** Strings of the map editor and the Maps pages. */
 export const enMaps = {
   "mapEditor.title": "Map editor",
-  "tools.mapEditor":
-    "Draw a town's map, on floors, with pins for its pickups and people and stamps for its Georama parts, and write it as a module. In the dev server only.",
-  "mapEditor.about":
-    "Draw a town's map over a picture to trace, pin its things, stamp its Georama parts and write it as a module for src/lib/db/maps/. Served by the dev server only; the draft is kept in this browser.",
+  "tools.maps": "Draw your own maps of the towns, their things and their Georama layouts",
+  "maps.intro":
+    "Your own maps of the towns: their floors, where their things are, or their Georama layouts. Kept in this browser with your profile.",
+  "maps.new": "New map",
+  "maps.import": "Import",
+  "maps.none": "No maps yet. Make one with New map, or import a map's file.",
+  "maps.menu": "{name}: more",
+  "maps.export": "Export",
+  "maps.duplicate": "Duplicate",
+  "maps.delete": "Delete",
+  "maps.deleteConfirm": 'Delete the map "{name}"? This can\'t be undone.',
+  "maps.name": "The map's name",
+  "maps.notFound": "There is no map at this address in this profile.",
   "mapEditor.tab.settings": "Settings",
   "mapEditor.tab.things": "Things",
   "mapEditor.canvas": "The map being drawn",

@@ -1,6 +1,6 @@
 // What the player keeps and shares (content version 4): guides, which are notes placed on the
-// story; plans, which build a weapon; and collections, which join guides and plans to be followed
-// together. The story itself (chapters, sections, floors, what each holds, each floor's medals) is
+// story; plans, which build a weapon; collections, which join guides and plans to be followed
+// together; and maps the player has drawn. The story itself (chapters, sections, floors, what each holds, each floor's medals) is
 // the game database's, never part of any of them. Built-in and the player's own guides and plans
 // share these shapes: the app knows a built-in one by where it loaded it from.
 import * as z from "zod/mini";
@@ -8,6 +8,7 @@ import { BuildStartShape, NoteBlock } from "@/lib/guide/types";
 import { Recipe, Stage } from "@/lib/planner/types";
 import { TITLE_MAX } from "@/lib/guide/ids";
 import { APP_ID, OLD_APP_ID } from "@/lib/app/names";
+import { MapData } from "@/lib/maps/schema";
 
 export const CONTENT_VERSION = 4;
 
@@ -130,6 +131,21 @@ export const Collection = z.object({
 });
 export type Collection = z.infer<typeof Collection>;
 
+/** What a map shows: a town and its things (pins), or only a town's Georama layout (stamps, no pins). */
+export const MapKind = z.enum(["town", "georama"]);
+export type MapKind = z.infer<typeof MapKind>;
+
+/** A map the player has drawn. */
+export const DrawnMap = z.object({
+  id: Id,
+  name: Title,
+  kind: MapKind,
+  /** What it is a map of, by its database id: a town, for both kinds so far. */
+  place: z.string().check(z.minLength(1), z.maxLength(100)),
+  map: MapData,
+});
+export type DrawnMap = z.infer<typeof DrawnMap>;
+
 /**
  * One row of what the player follows, in the order Home, Tracking and the Guides page show them:
  * the story, a guide, a plan or a collection, each switched on or off.
@@ -146,7 +162,7 @@ const Listed = <T extends z.ZodMiniType>(t: T) => z.optional(z.array(t).check(z.
 export const AppId = z.enum([APP_ID, OLD_APP_ID]);
 export type AppId = z.infer<typeof AppId>;
 
-/** The file guides, plans and collections are shared in (any list may be left out or empty). */
+/** The file guides, plans, collections and maps are shared in (any list may be left out or empty). */
 export const ContentFile = z.object({
   app: AppId,
   kind: z.literal("content"),
@@ -155,6 +171,7 @@ export const ContentFile = z.object({
   plans: Listed(Plan),
   /** Each names guides and plans in this file by id. */
   collections: Listed(Collection),
+  maps: Listed(DrawnMap),
 });
 export type ContentFile = z.infer<typeof ContentFile>;
 
@@ -163,6 +180,7 @@ export function contentFile(content: {
   guides?: Guide[];
   plans?: Plan[];
   collections?: Collection[];
+  maps?: DrawnMap[];
 }): ContentFile {
   return {
     app: APP_ID,
@@ -171,6 +189,7 @@ export function contentFile(content: {
     ...(content.guides?.length ? { guides: content.guides } : {}),
     ...(content.plans?.length ? { plans: content.plans } : {}),
     ...(content.collections?.length ? { collections: content.collections } : {}),
+    ...(content.maps?.length ? { maps: content.maps } : {}),
   };
 }
 

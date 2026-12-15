@@ -22,8 +22,8 @@ export const MOVED: readonly Move[] = [
 ];
 
 /**
- * Pages only the browser can show: the player's own guides and plans, by the id in their address
- * (`/guides/g/<id>`, `/guides/p/<id>`, `/edit` after either), and the page that shows each, which
+ * Pages only the browser can show: the player's own guides, plans and maps, by the id in their
+ * address (`/guides/g/<id>`, `/guides/p/<id>`, `/edit` after either, `/tools/maps/<id>`), and the page that shows each, which
  * reads the id from the address. Netlify serves that page at the address (a rewrite, `200`); a
  * built-in plan's page, a file, is served first. Elsewhere the 404 page sends the browser to it with
  * `?id=<id>`, and the page puts the address back; offline, the service worker serves it.
@@ -33,6 +33,7 @@ export const SHELLS = [
   { from: "/guides/p/:id/edit", to: "/guides/edit" },
   { from: "/guides/g/:id", to: "/guides/view" },
   { from: "/guides/p/:id", to: "/guides/view" },
+  { from: "/tools/maps/:id", to: "/tools/maps/edit" },
 ] as const;
 export type Shell = { from: string; to: string };
 

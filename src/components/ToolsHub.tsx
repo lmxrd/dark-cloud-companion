@@ -2,7 +2,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
-import { COLLECTIONS_PATH, COMPARE_PATH } from "@/lib/guide/edit/paths";
+import { COLLECTIONS_PATH, COMPARE_PATH, MAPS_PATH } from "@/lib/guide/edit/paths";
 
 /** The tools as tiles: large on the Tools page, smaller (`compact`) on the home page. */
 export function ToolsHub({ compact = false }: { compact?: boolean }) {
@@ -12,10 +12,7 @@ export function ToolsHub({ compact = false }: { compact?: boolean }) {
     { href: COLLECTIONS_PATH, title: t("nav.collections"), meta: t("tools.combine") },
     { href: "/tools/shopping", title: t("nav.shopping"), meta: t("tools.shopping") },
     { href: "/tools/spheres", title: t("nav.spheres"), meta: t("tools.spheres") },
-    // Served by the dev server only, so listed only there (and not on the home page).
-    ...(import.meta.env.DEV && !compact
-      ? [{ href: "/tools/map-editor", title: t("nav.map-editor"), meta: t("tools.mapEditor") }]
-      : []),
+    { href: MAPS_PATH, title: t("nav.maps"), meta: t("tools.maps") },
   ];
   return (
     <ul className={cn("grid gap-3 sm:grid-cols-2", compact && "lg:grid-cols-3")}>

@@ -1,0 +1,171 @@
+// A map of the player's own, drawn at its own address (`/tools/maps/<id>`, which this page shows by
+// the id in the address; `?id=<id>`, from the 404 page on hosts without Netlify's rewrites, is put back
+// as the address). Each change is saved to the profile as it is made.
+import { useEffect, useRef } from "react";
+import { ArrowLeftIcon, CopyPlusIcon, DownloadIcon, EllipsisIcon, Trash2Icon } from "lucide-react";
+import { useTranslations } from "@/i18n";
+import { stripBase, withBase } from "@/lib/app/base";
+import { $pageName } from "@/lib/app/page-name";
+import { pageTitle } from "@/lib/app/page-title";
+import { queryParam } from "@/lib/app/url";
+import { TITLE_MAX } from "@/lib/guide/ids";
+import { MAPS_PATH, mapAt, mapHref } from "@/lib/guide/edit/paths";
+import type { MapDrawing } from "@/lib/maps/shapes";
+import { useProfile, useReady } from "@/lib/state/use-app-store";
+import { $profile, deleteMap, duplicateMap, updateMap } from "@/lib/state/store";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { EditorPlace, PinChoice, StampChoice } from "@/components/maps/MapEditor";
+import { TownMapEditor } from "@/components/db/places/TownMapEditor";
+import { exportMap } from "./maps";
+
+export function MapEditPage({
+  places,
+  choices,
+  stampChoices,
+}: {
+  places: EditorPlace[];
+  choices: Record<string, PinChoice[]>;
+  stampChoices: Record<string, StampChoice[]>;
+}) {
+  const t = useTranslations();
+  const ready = useReady();
+  const profile = useProfile();
+  const id = useRef(mapAt(stripBase(location.pathname)) ?? queryParam("id") ?? "").current;
+  const drawn = profile.maps.find((m) => m.id === id);
+  // Opened by `?id=`, the address becomes the map's own; the tab takes the map's name.
+  useEffect(() => {
+    if (!drawn) return;
+    const address = withBase(mapHref(drawn.id));
+    if (location.pathname.replace(/\/$/, "") !== address.replace(/\/$/, ""))
+      history.replaceState(history.state, "", address + location.hash);
+  }, [drawn?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!drawn) return;
+    $pageName.set(drawn.name);
+    document.title = pageTitle(t, drawn.name);
+  }, [drawn?.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Changes come as fast as a shape is dragged: the profile is written once they stop.
+  const pending = useRef<MapDrawing | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const flush = () => {
+    clearTimeout(timer.current);
+    if (pending.current) updateMap(id, { map: pending.current });
+    pending.current = null;
+  };
+  useEffect(() => {
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!ready) return null;
+  const back = (
+    <a
+      href={withBase(MAPS_PATH)}
+      className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
+    >
+      <ArrowLeftIcon className="size-4" />
+      {t("nav.maps")}
+    </a>
+  );
+  if (!drawn)
+    return (
+      <div className="flex flex-col gap-2">
+        {back}
+        <p className="text-sm">{t("maps.notFound")}</p>
+      </div>
+    );
+  const place = places.find((p) => p.id === drawn.place);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {back}
+        <Input
+          aria-label={t("maps.name")}
+          defaultValue={drawn.name}
+          maxLength={TITLE_MAX}
+          onBlur={(e) => {
+            const name = e.currentTarget.value.trim();
+            if (name && name !== drawn.name) updateMap(drawn.id, { name });
+            else e.currentTarget.value = drawn.name;
+          }}
+          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          className="font-heading h-9 w-auto min-w-48 flex-1 text-lg font-extrabold tracking-tight sm:max-w-md"
+        />
+        <span className="text-muted-foreground text-sm">
+          {place?.name ?? drawn.place} · {t(`mapEditor.mapKind.${drawn.kind}`)}
+        </span>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t("maps.menu", { name: drawn.name })}
+                className="ml-auto"
+              >
+                <EllipsisIcon />
+              </Button>
+            }
+          />
+          <DropdownMenuContent align="end" className="min-w-44">
+            <DropdownMenuItem
+              onClick={() => {
+                flush();
+                exportMap($profile.get().maps.find((m) => m.id === drawn.id) ?? drawn);
+              }}
+            >
+              <DownloadIcon />
+              {t("maps.export")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                flush();
+                const copy = duplicateMap(drawn.id);
+                if (copy) location.assign(withBase(mapHref(copy)));
+              }}
+            >
+              <CopyPlusIcon />
+              {t("maps.duplicate")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => {
+                if (!confirm(t("maps.deleteConfirm", { name: drawn.name }))) return;
+                pending.current = null;
+                deleteMap(drawn.id);
+                location.assign(withBase(MAPS_PATH));
+              }}
+            >
+              <Trash2Icon />
+              {t("maps.delete")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <TownMapEditor
+        key={drawn.id}
+        drawn={drawn}
+        place={place}
+        choices={choices[drawn.place] ?? []}
+        stampChoices={stampChoices[drawn.place] ?? []}
+        onChange={(map) => {
+          pending.current = map;
+          clearTimeout(timer.current);
+          timer.current = setTimeout(flush, 400);
+        }}
+      />
+    </div>
+  );
+}
