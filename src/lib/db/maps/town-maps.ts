@@ -5,9 +5,11 @@ import { jurakMall } from "./jurak-mall";
 import { lunaLab } from "./luna-lab";
 import { moonFlowerPalace } from "./moon-flower-palace";
 import { moonFlowerPalaceGeorama } from "./moon-flower-palace-georama";
+import { palmBrinks } from "./palm-brinks";
 import { starlightTemple } from "./starlight-temple";
 
 export const TOWN_MAPS: Partial<Record<string, TownMap>> = {
+  "palm-brinks": palmBrinks,
   "jurak-mall": jurakMall,
   "starlight-temple": starlightTemple,
   "luna-lab": lunaLab,

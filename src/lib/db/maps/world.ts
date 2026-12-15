@@ -19,6 +19,7 @@ import {
   type TownMap,
 } from "./shapes";
 import type { Point } from "@/lib/maps/shapes";
+import { TOWN_MAPS } from "./town-maps";
 
 /** The places of the present, in the order the story reaches them, where they lie. */
 const PRESENT: [id: string, name: string, at: Point][] = [
@@ -48,13 +49,7 @@ const DUNGEONS: [id: string, name: string, at: Point, from: string][] = [
   ["moon-flower-palace", "Moon Flower Palace", [655, 165], "moon-flower-palace"],
 ];
 /** The towns with a map of their own in the app's maps. */
-const MAPPED = new Set([
-  "jurak-mall",
-  "starlight-temple",
-  "luna-lab",
-  "gundorada-workshop",
-  "moon-flower-palace",
-]);
+const MAPPED = new Set(Object.keys(TOWN_MAPS));
 const R = 18;
 
 const leading = (id: string, s: MapShape) =>
