@@ -1,5 +1,5 @@
 import { EDITOR_PATH } from "@/lib/guide/edit/draft";
-import { COMBINE_PATH } from "@/lib/guide/edit/paths";
+import { COLLECTIONS_PATH } from "@/lib/guide/edit/paths";
 import { COMPARE_PATH } from "@/lib/guide/edit/paths";
 import { useChecks } from "@/lib/state/use-app-store";
 import { useActiveIds, useOwnRows } from "@/lib/state/use-own";
@@ -19,7 +19,7 @@ import {
   SearchIcon,
 } from "lucide-react";
 import { guidePath, withBase } from "@/lib/app/base";
-import { editCombinedHref } from "@/lib/plans/combine/combined";
+import { editCollectionHref } from "@/lib/plans/combine/combined";
 import { useContentTransfer } from "@/components/ContentTransfer";
 import { PageHeader } from "@/components/PageHeader";
 import { TYPE_ICON } from "@/components/planner/WeaponTypeTabs";
@@ -240,11 +240,9 @@ function CollectionBlock({
               <MoreHorizontalIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
-              {collection.combine.mode === "fit" && (
-                <DropdownMenuItem render={<a href={withBase(editCombinedHref(collection))} />}>
-                  {t("combined.again")}
-                </DropdownMenuItem>
-              )}
+              <DropdownMenuItem render={<a href={withBase(editCollectionHref(collection))} />}>
+                {t("combined.again")}
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => exportCollection(collection.id, name)}>
                 {t("transfer.export")}
               </DropdownMenuItem>
@@ -382,7 +380,7 @@ export function GuidesPage() {
             <Button
               variant="outline"
               nativeButton={false}
-              render={<a href={withBase(COMBINE_PATH)} />}
+              render={<a href={withBase(COLLECTIONS_PATH)} />}
             >
               <LayersIcon />
               {t("guides.combinePlans")}
@@ -470,7 +468,7 @@ export function GuidesPage() {
                 [
                   ["guides.way.start", "guides.way.startAction", "#guides-builds"],
                   ["guides.way.plan", "guides.openPlanner", withBase("/tools/generate")],
-                  ["guides.way.combine", "guides.way.combineAction", withBase(COMBINE_PATH)],
+                  ["guides.way.combine", "guides.way.combineAction", withBase(COLLECTIONS_PATH)],
                   ["guides.way.write", "guides.way.writeAction", withBase(EDITOR_PATH)],
                 ] as const
               ).map(([text, action, href]) => (

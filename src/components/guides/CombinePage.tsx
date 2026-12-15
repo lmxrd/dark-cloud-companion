@@ -2,7 +2,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useTranslations } from "@/i18n";
 import { CombineSection } from "./CombineSection";
 
-/** Combine plans (`/tools/combine`): weapon plans fitted together into one collection. */
+/** Collections (`/tools/collections`): guides and weapon plans followed together. */
 export function CombinePage() {
   const t = useTranslations();
   return (

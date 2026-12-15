@@ -5,12 +5,12 @@ import { withBase } from "@/lib/app/base";
 import { num } from "@/lib/app/format";
 import type { Guide } from "@/lib/guide/types";
 import { derivedFor } from "@/lib/guide/view/use-derived";
-import { COMBINE_PATH } from "@/lib/guide/edit/paths";
+import { COLLECTIONS_PATH } from "@/lib/guide/edit/paths";
 import { isStoryPlan, plansLoad } from "@/lib/plans/combine/load";
 
 /**
  * What the weapon plans that are on cost by the end of a chapter, against what the story has paid
- * by then, with a way to Combine plans; nothing when no plan has a step by then.
+ * by then, with a way to fit them in Collections; nothing when no plan has a step by then.
  */
 export function PlansLoadLines({
   guides,
@@ -49,7 +49,7 @@ export function PlansLoadLines({
       {share(t("load.gilda"), row.gilda, row.storyGilda)}
       <a
         className="w-fit text-xs font-semibold underline"
-        href={withBase(`${COMBINE_PATH}?plans=${plans.map((g) => g.id).join(",")}`)}
+        href={withBase(`${COLLECTIONS_PATH}?plans=${plans.map((g) => g.id).join(",")}`)}
       >
         {t("combined.open")} →
       </a>

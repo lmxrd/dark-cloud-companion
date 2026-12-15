@@ -434,6 +434,8 @@ function ownCopy(plan: Plan, p: Profile): Plan {
  */
 export async function saveCollection(input: {
   name: string;
+  /** The profile's own guides it holds. */
+  guideIds?: string[];
   planIds: string[];
   combine: Collection["combine"];
   replace?: string;
@@ -461,13 +463,17 @@ export async function saveCollection(input: {
     const collection: Collection = {
       id,
       name: input.name,
-      guideIds: old?.guideIds ?? [],
+      guideIds: (input.guideIds ?? old?.guideIds ?? []).filter((g) =>
+        p.guides.some((x) => x.id === g),
+      ),
       planIds,
       combine: input.combine,
     };
     // The plans now in the collection are followed with it, not on their own: a new collection
     // is switched on when one of them was.
-    const taken = (f: Followed) => f.kind === "plan" && planIds.includes(f.id);
+    const taken = (f: Followed) =>
+      (f.kind === "plan" && planIds.includes(f.id)) ||
+      (f.kind === "guide" && collection.guideIds.includes(f.id));
     const wasOn = p.followed.some((f) => taken(f) && f.on);
     const followed = p.followed.filter((f) => !taken(f));
     return {

@@ -123,7 +123,7 @@ test.describe("shopping list", () => {
 
     const plan = builtinPlan("island-king/balanced");
     // A built-in plan is started first: the shopping goal follows the user's copy.
-    await go(page, `/library/plans/${plan.id}`);
+    await go(page, `/guides/${plan.id}`);
     await page.getByRole("button", { name: "Start this plan" }).click();
     await page.getByRole("button", { name: "Add remaining steps to list" }).click();
 

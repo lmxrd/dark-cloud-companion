@@ -26,7 +26,7 @@ test("the sitemap lists the pages search engines may show", async ({ request, ba
   expect(sitemap).toContain(`${basePath}/compendium/weapons/island-king/</loc>`);
   // The root only leads to the game, and personal pages are not for search engines.
   expect(sitemap).not.toContain(`<loc>${baseURL}/</loc>`);
-  for (const personal of ["/settings/", "/library/view/", "/moving/", "/404"])
+  for (const personal of ["/settings/", "/guides/view/", "/moving/", "/404"])
     expect(sitemap).not.toContain(`${personal}</loc>`);
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap-index.xml`);

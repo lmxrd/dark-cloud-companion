@@ -1,6 +1,6 @@
 // Built-in plans that were taken out of the catalogue, by id, with the plan their page now leads to.
 // Copies players started keep working (a copy never depends on its built-in plan); only the plans'
-// own pages (/library/plans/<id>) would otherwise be gone, and they may be bookmarked or indexed.
+// own pages (/guides/<id>) would otherwise be gone, and they may be bookmarked or indexed.
 
 /**
  * The Earliest plans, retired in December 2026 (docs/planning.md, "Built-in plans"): each one's

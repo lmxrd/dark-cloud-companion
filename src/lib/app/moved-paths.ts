@@ -12,12 +12,9 @@ export type Move = { from: string; to: string; exact?: true; below?: true };
 export const MOVED: readonly Move[] = [
   // The Database is the Compendium.
   { from: "/db", to: "/compendium", exact: true, below: true },
-  // Guides is the Library; a built-in plan's page is under its plans.
-  { from: "/guides/view", to: "/library/view", exact: true },
-  { from: "/guides", to: "/library", exact: true },
-  { from: "/guides", to: "/library/plans", below: true },
-  // The Planner is Generate plans.
+  // The Planner is Generate plans, and Combine plans is Collections.
   { from: "/tools/planner", to: "/tools/generate", exact: true },
+  { from: "/tools/combine", to: "/tools/collections", exact: true },
 ];
 
 /**

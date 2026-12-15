@@ -117,7 +117,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      // ignoreSearch: pages like /library/view?id=… share one prerendered file. ignoreVary: some servers send
+      // ignoreSearch: pages like /guides/view?id=… share one prerendered file. ignoreVary: some servers send
       // `Vary: Origin`, which would stop module scripts and fonts (CORS-mode requests) from matching precached copies.
       const opts = { ignoreSearch: true, ignoreVary: true };
       // Pages are cached with a trailing slash (integrations/pwa.ts); an address may come without: try both.

@@ -17,7 +17,7 @@ test.describe("sidebar shell", () => {
     await page.setViewportSize({ width: 900, height: 800 });
     const overflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    for (const path of ["/", `/library/plans/${builtinPlan("island-king/balanced").id}`]) {
+    for (const path of ["/", `/guides/${builtinPlan("island-king/balanced").id}`]) {
       await go(page, path);
       expect(await overflow(), path).toBeLessThanOrEqual(0);
       await page.locator("header").getByRole("button", { name: "Toggle Sidebar" }).click();
@@ -54,7 +54,7 @@ test.describe("sidebar shell", () => {
     await expect(plans.getByRole("listitem").filter({ hasText: "Start this plan" })).toBeVisible();
     await expect(plans.getByRole("img").first()).toBeVisible();
     await plans.getByRole("link", { name: /See the weapon plans/ }).click();
-    await expect(page.getByRole("heading", { name: "Library", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
   });
 
   test("the active sub-item is marked", async ({ page }) => {
@@ -99,10 +99,10 @@ test.describe("sidebar shell", () => {
     await expect(page.getByRole("navigation", { name: "Main sections" })).toBeHidden();
   });
 
-  test("a built-in plan's page is in the Library", async ({ page }) => {
+  test("a built-in plan's page is in Guides", async ({ page }) => {
     const sidebar = page.locator('[data-slot="sidebar"]');
-    await go(page, `/library/plans/${builtinPlan("grade-zero/balanced").id}`);
-    await expect(sidebar.getByRole("link", { name: "Library" })).toHaveAttribute("data-active", "");
+    await go(page, `/guides/${builtinPlan("grade-zero/balanced").id}`);
+    await expect(sidebar.getByRole("link", { name: "Guides" })).toHaveAttribute("data-active", "");
     await expect(sidebar.locator('[data-slot="sidebar-menu-sub-button"][data-active]')).toHaveCount(
       0,
     );

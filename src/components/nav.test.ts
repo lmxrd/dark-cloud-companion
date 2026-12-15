@@ -8,9 +8,9 @@ describe("crumbsFor", () => {
   it("names the home and Tracking pages", () => {
     expect(crumbsFor(t, "/")).toEqual([{ label: "Home" }]);
     expect(crumbsFor(t, "/chapters/3/")).toEqual([{ label: "Tracking" }]);
-    expect(crumbsFor(t, "/tools/combine/")).toEqual([
+    expect(crumbsFor(t, "/tools/collections/")).toEqual([
       { label: "Tools", href: "/tools" },
-      { label: "Combine plans" },
+      { label: "Collections" },
     ]);
   });
 
@@ -46,25 +46,25 @@ describe("crumbsFor", () => {
     ]);
   });
 
-  it("links a guide back to the Library", () => {
-    expect(crumbsFor(t, "/library/view")).toEqual([
-      { label: "Library", href: "/library" },
+  it("links a guide back to Guides", () => {
+    expect(crumbsFor(t, "/guides/view")).toEqual([
+      { label: "Guides", href: "/guides" },
       { label: "Guide" },
     ]);
   });
 
-  it("links a built-in plan's page back to the Library", () => {
+  it("links a built-in plan's page back to Guides", () => {
     expect(
-      crumbsFor(t, "/library/plans/island-king-42c60d/", "Island King build guide (Balanced)"),
+      crumbsFor(t, "/guides/island-king-42c60d/", "Island King build guide (Balanced)"),
     ).toEqual([
-      { label: "Library", href: "/library" },
+      { label: "Guides", href: "/guides" },
       { label: "Island King build guide (Balanced)" },
     ]);
   });
 
   it("gives top-level pages a single crumb", () => {
     expect(crumbsFor(t, "/compendium")).toEqual([{ label: "Compendium" }]);
-    expect(crumbsFor(t, "/library")).toEqual([{ label: "Library" }]);
+    expect(crumbsFor(t, "/guides")).toEqual([{ label: "Guides" }]);
     expect(crumbsFor(t, "/tools/generate")).toEqual([
       { label: "Tools", href: "/tools" },
       { label: "Generate plans" },
@@ -73,13 +73,13 @@ describe("crumbsFor", () => {
 });
 
 describe("mainNav", () => {
-  const [home, tracking, library, tools, reference] = mainNav(t);
+  const [home, tracking, guides, tools, reference] = mainNav(t);
 
   it("has the five main sections; generating, combining and comparing plans are tools", () => {
-    expect([home, tracking, library, tools, reference].map((i) => i.title)).toEqual([
+    expect([home, tracking, guides, tools, reference].map((i) => i.title)).toEqual([
       "Home",
       "Tracking",
-      "Library",
+      "Guides",
       "Tools",
       "Compendium",
     ]);
@@ -87,20 +87,20 @@ describe("mainNav", () => {
       "/tools/generate",
       "/tools/editor",
       "/tools/compare",
-      "/tools/combine",
+      "/tools/collections",
       "/tools/shopping",
       "/tools/spheres",
     ]);
     for (const path of ["/tools", "/tools/generate", "/tools/spheres"])
       expect(isSectionActive(tools, path)).toBe(true);
-    for (const path of ["/tools/editor", "/tools/combine", "/tools/compare"]) {
+    for (const path of ["/tools/editor", "/tools/collections", "/tools/compare"]) {
       expect(isSectionActive(tools, path)).toBe(true);
-      expect(isSectionActive(library, path)).toBe(false);
+      expect(isSectionActive(guides, path)).toBe(false);
     }
-    // The Library is one page, with a guide's and a built-in plan's pages under it.
-    expect(library.children).toBeUndefined();
-    for (const path of ["/library", "/library/view", "/library/plans/island-king-42c60d"])
-      expect(isSectionActive(library, path)).toBe(true);
+    // Guides is one page, with a guide's and a built-in plan's pages under it.
+    expect(guides.children).toBeUndefined();
+    for (const path of ["/guides", "/guides/view", "/guides/island-king-42c60d"])
+      expect(isSectionActive(guides, path)).toBe(true);
   });
 
   it("marks the Compendium active on its home and every page under it", () => {

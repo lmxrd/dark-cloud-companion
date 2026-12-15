@@ -28,7 +28,7 @@ test.describe("tracking and progress", () => {
   }) => {
     const plan = builtinPlan("island-king/balanced");
     const first = plan.steps[0];
-    await go(page, `/library/plans/${plan.id}`);
+    await go(page, `/guides/${plan.id}`);
     await page.getByRole("button", { name: "Start this plan" }).click();
     await page.getByRole("checkbox", { name: first.title, exact: true }).click();
     await go(page, `/chapters/${first.chapterId}`);
@@ -66,7 +66,7 @@ test.describe("tracking and progress", () => {
   });
 
   test("progress is shown only for switched-on guides", async ({ page }) => {
-    await go(page, "/library");
+    await go(page, "/guides");
     await page.getByRole("switch", { name: "Follow: The story" }).click();
     await go(page, "/chapters");
     await expect(page.getByText("No guides are switched on")).toBeVisible();
@@ -74,7 +74,7 @@ test.describe("tracking and progress", () => {
     // The chapters are there all the same.
     await expect(page.getByRole("button", { name: /Palace of Flowers/ })).toBeVisible();
 
-    await go(page, "/library");
+    await go(page, "/guides");
     await page.getByRole("switch", { name: "Follow: The story" }).click();
     await go(page, "/chapters");
     await expect(page.getByRole("progressbar", { name: "The story" })).toBeVisible();

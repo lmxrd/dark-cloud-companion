@@ -35,7 +35,7 @@ test("a page names itself, the game and the app, at the site's own address", asy
     [`${basePath}/chapters/3/`, "Chapter 3 walkthrough: The Sage of the Stars"],
     [`${basePath}/tools/generate/`, "Weapon build-up planner"],
     [
-      `${basePath}/library/plans/${builtinPlan("island-king/balanced").id}/`,
+      `${basePath}/guides/${builtinPlan("island-king/balanced").id}/`,
       "Island King build guide (Balanced)",
     ],
   ];
@@ -73,7 +73,7 @@ test("personal pages, the 404 page and the root stay out of search engines", asy
 }) => {
   const personal = [
     `${basePath}/settings/`,
-    `${basePath}/library/view/`,
+    `${basePath}/guides/view/`,
     "/moving/",
     "/no-such-page",
   ];

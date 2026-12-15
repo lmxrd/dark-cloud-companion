@@ -5,7 +5,7 @@ import {
   placedPlans,
   combinedPlans,
   combinePlans,
-  editCombinedHref,
+  editCollectionHref,
   type CombinedPlan,
 } from "./combined";
 import { deriveBuild } from "../../guide/derive";
@@ -800,7 +800,7 @@ describe("a collection that fits its plans", () => {
     }
   });
 
-  test("the link to edit it holds its plans, its id and what differs from the tab's start", () => {
+  test("the link to edit it holds its guides, plans, id and what differs from the page's start", () => {
     const c = {
       id: "c",
       name: "Two",
@@ -808,12 +808,16 @@ describe("a collection that fits its plans", () => {
       planIds: ["a", "b"],
       combine: { mode: "fit" as const, grinding: 0.5, useLeftover: false },
     };
-    expect(editCombinedHref(c)).toBe("/tools/combine?plans=a,b&replace=c&buffer=50&ahead=off");
+    expect(editCollectionHref(c)).toBe(
+      "/tools/collections?plans=a,b&replace=c&buffer=50&ahead=off",
+    );
     expect(
-      editCombinedHref({ ...c, combine: { mode: "fit", grinding: 0.3, useLeftover: true } }),
-    ).toBe("/tools/combine?plans=a,b&replace=c");
-    // A collection that keeps its plans as they are is not fitted.
-    expect(editCombinedHref({ ...c, combine: { mode: "as-is" } })).toBe("/tools/combine");
+      editCollectionHref({ ...c, combine: { mode: "fit", grinding: 0.3, useLeftover: true } }),
+    ).toBe("/tools/collections?plans=a,b&replace=c");
+    // A collection that keeps its plans as written, with a guide.
+    expect(editCollectionHref({ ...c, guideIds: ["g"], combine: { mode: "as-is" } })).toBe(
+      "/tools/collections?guides=g&plans=a,b&replace=c&fit=off",
+    );
   });
 });
 

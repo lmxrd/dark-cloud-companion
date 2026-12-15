@@ -6,14 +6,11 @@ describe("movedTo", () => {
     ["/db", "/compendium"],
     ["/db/", "/compendium"],
     ["/db/weapons/island-king", "/compendium/weapons/island-king"],
-    ["/guides", "/library"],
-    ["/guides/", "/library"],
-    ["/guides/view", "/library/view"],
-    ["/guides/island-king-42c60d", "/library/plans/island-king-42c60d"],
     ["/tools/planner/", "/tools/generate"],
+    ["/tools/combine", "/tools/collections"],
   ])("%s → %s", (from, to) => expect(movedTo(from, MOVED)).toBe(to));
 
-  it.each(["/", "/dbx", "/library", "/tools/compare", "/tools/planner/editor"])(
+  it.each(["/", "/dbx", "/guides", "/guides/view", "/tools/compare", "/tools/planner/editor"])(
     "%s did not move",
     (path) => expect(movedTo(path, MOVED)).toBeNull(),
   );
@@ -28,9 +25,7 @@ it("writes a Netlify rule per move, the page before the pages under it", () => {
   expect(netlifyRedirects("/dc2").split("\n").filter(Boolean)).toEqual([
     "/dc2/db  /dc2/compendium  301",
     "/dc2/db/*  /dc2/compendium/:splat  301",
-    "/dc2/guides/view  /dc2/library/view  301",
-    "/dc2/guides  /dc2/library  301",
-    "/dc2/guides/*  /dc2/library/plans/:splat  301",
     "/dc2/tools/planner  /dc2/tools/generate  301",
+    "/dc2/tools/combine  /dc2/tools/collections  301",
   ]);
 });

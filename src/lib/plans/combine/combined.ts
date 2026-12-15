@@ -4,7 +4,7 @@
 // quick calculation over the plans as they are, not a new solve: steps stay in their plan's order,
 // one that doesn't fit yet waits for a later chapter, and a work step that only fits in part is
 // split, so the weapon still gets somewhere in the chapter.
-import { COMBINE_PATH } from "../../guide/edit/paths";
+import { COLLECTIONS_PATH } from "../../guide/edit/paths";
 import { storyTotals } from "@/lib/planner/story/story";
 import { unfilled } from "@/lib/planner/simulate";
 import {
@@ -812,20 +812,24 @@ function tidy(p: Working, chapters: CombinedChapter[], derive: (g: Guide) => Der
 }
 
 /**
- * The Combine tab's address for editing a saved collection that fits its plans (without the site's
- * base path): its plans picked, its settings, and `replace` so that saving changes it in place.
+ * The Collections page's address for editing a saved collection (without the site's base path): its
+ * guides and plans picked, its settings, and `replace` so that saving changes it in place.
  */
-export function editCombinedHref(collection: Collection): string {
-  if (collection.combine.mode !== "fit") return COMBINE_PATH;
-  const { grinding, useLeftover } = collection.combine;
-  const percent = Math.round(grinding * 100);
+export function editCollectionHref(collection: Collection): string {
+  const { combine } = collection;
+  const list = (ids: string[]) => ids.map(encodeURIComponent).join(",");
+  const percent = combine.mode === "fit" ? Math.round(combine.grinding * 100) : undefined;
   const query = [
-    `plans=${collection.planIds.map(encodeURIComponent).join(",")}`,
+    ...(collection.guideIds.length > 0 ? [`guides=${list(collection.guideIds)}`] : []),
+    ...(collection.planIds.length > 0 ? [`plans=${list(collection.planIds)}`] : []),
     `replace=${encodeURIComponent(collection.id)}`,
-    ...(percent !== Math.round(DEFAULT_BUFFER * 100) ? [`buffer=${percent}`] : []),
-    ...(!useLeftover ? ["ahead=off"] : []),
+    ...(combine.mode === "as-is" ? ["fit=off"] : []),
+    ...(percent !== undefined && percent !== Math.round(DEFAULT_BUFFER * 100)
+      ? [`buffer=${percent}`]
+      : []),
+    ...(combine.mode === "fit" && !combine.useLeftover ? ["ahead=off"] : []),
   ];
-  return `${COMBINE_PATH}?${query.join("&")}`;
+  return `${COLLECTIONS_PATH}?${query.join("&")}`;
 }
 
 /** A plan's own note on grinding ("Grind about 454 ABS more than the story gives by this point."). */

@@ -1,7 +1,7 @@
 import {
   BookOpenIcon,
   HouseIcon,
-  LibraryIcon,
+  BookMarkedIcon,
   ListChecksIcon,
   WrenchIcon,
   type LucideIcon,
@@ -26,7 +26,7 @@ export type NavItem = {
 };
 
 /** The Tools pages, under /tools/. */
-const TOOL_PAGES = ["generate", "editor", "compare", "combine", "shopping", "spheres"] as const;
+const TOOL_PAGES = ["generate", "editor", "compare", "collections", "shopping", "spheres"] as const;
 
 /** The main sections: the sidebar on wide screens, the bottom tab bar on phones. */
 export function mainNav(t: Translate): NavItem[] {
@@ -35,7 +35,7 @@ export function mainNav(t: Translate): NavItem[] {
     { title: t("nav.tracking"), href: TRACKING_PATH, icon: ListChecksIcon },
     // Everything there is to follow: the player's guides, plans and collections, the story, and the
     // built-in plans.
-    { title: t("nav.library"), href: "/library", icon: LibraryIcon },
+    { title: t("nav.guides"), href: "/guides", icon: BookMarkedIcon },
     {
       title: t("nav.tools"),
       href: "/tools",
@@ -64,7 +64,7 @@ export const isActive = (href: string, pathname: string) => {
 
 /**
  * The sub-item to mark for the current page: the most specific path match, and for sub-items with a
- * query (`/library/view?id=main`) only when the page's query matches too. `search` is only known in
+ * query (`/guides/view?id=main`) only when the page's query matches too. `search` is only known in
  * the browser; pass "" on the server.
  */
 export function activeChild(item: NavItem, pathname: string, search: string): string | undefined {
@@ -136,7 +136,7 @@ export function crumbsFor(
 
   const label =
     {
-      library: t("nav.library"),
+      guides: t("nav.guides"),
       tools: t("nav.tools"),
       settings: t("nav.settings"),
       about: t("nav.about"),
@@ -152,8 +152,8 @@ export function crumbsFor(
           { label: t(`nav.${sub as (typeof TOOL_PAGES)[number]}` as const) },
         ]
       : [{ label, href: "/tools" }];
-  // A guide's page: /library/view?id= for any guide, /library/plans/<id> for a built-in plan.
-  if (head === "library" && sub)
-    return [{ label, href: "/library" }, { label: page ?? t("nav.guide") }];
+  // A guide's page: /guides/view?id= for any guide, /guides/<id> for a built-in plan.
+  if (head === "guides" && sub)
+    return [{ label, href: "/guides" }, { label: page ?? t("nav.guide") }];
   return [{ label }];
 }

@@ -24,8 +24,8 @@ test("the app works offline after the first visit", async ({ page, context }) =>
   await expect(
     page.getByRole("heading", { name: "Dark Cloud 2 (Dark Chronicle) companion", exact: true }),
   ).toBeVisible();
-  await go(page, "/library");
-  await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
+  await go(page, "/guides");
+  await expect(page.getByRole("heading", { name: "Guides", exact: true })).toBeVisible();
   await go(page, "/compendium/weapons/poison-wrench");
   await expect(page.getByRole("heading", { name: "Poison Wrench" })).toBeVisible();
   await go(page, "/compendium/items");
@@ -33,7 +33,7 @@ test("the app works offline after the first visit", async ({ page, context }) =>
   // A client-only page with a query string is served from the same cached file.
   // (A built-in plan opened by its id is shown there offline, not sent on to its own page.)
   const plan = builtinPlan("island-king/balanced");
-  await go(page, `/library/view?id=${plan.id}`);
+  await go(page, `/guides/view?id=${plan.id}`);
   await expect(page.getByRole("heading", { name: plan.title })).toBeVisible();
 });
 

@@ -15,7 +15,7 @@ const variantOrder = (a: Guide, b: Guide) =>
 /**
  * Weapon plans to pick from, a weapon at a time (by type, then name) with its plans as pills
  * under its name: the user's own first, then the built-in kinds. With a search over weapons and
- * plans. For Combine plans and Compare plans.
+ * plans. For Collections and Compare plans.
  */
 export function PlanPicker({
   own,

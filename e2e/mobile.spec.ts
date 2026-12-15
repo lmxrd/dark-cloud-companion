@@ -4,7 +4,7 @@ import { builtinPlan } from "./plans";
 
 const pages = [
   "/",
-  "/library",
+  "/guides",
   "/tools/generate",
   "/compendium",
   "/tools/shopping",
@@ -25,7 +25,7 @@ const pages = [
   "/compendium/trophies",
   "/compendium/weapons?view=table",
   "/compendium/weapons/build-up-chart?type=sword",
-  `/library/plans/${builtinPlan("island-king/balanced").id}?view=detailed`,
+  `/guides/${builtinPlan("island-king/balanced").id}?view=detailed`,
   "/compendium/items/treasure-chest-key",
   "/compendium/bestiary/arthur",
   "/compendium/floors/frightening-forest",
@@ -35,7 +35,7 @@ const pages = [
   "/settings",
   "/about",
   "/help",
-  "/tools/combine",
+  "/tools/collections",
 ];
 
 test.describe("phone layout", () => {
@@ -58,7 +58,7 @@ test.describe("phone layout", () => {
       page.locator("header").getByRole("button", { name: "Toggle Sidebar" }),
     ).toBeHidden();
     await expect(tabs.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    for (const name of ["Tracking", "Library", "Tools", "Compendium"]) {
+    for (const name of ["Tracking", "Guides", "Tools", "Compendium"]) {
       await tabs.getByRole("link", { name }).click();
       await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
       await expect(tabs.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
@@ -140,7 +140,7 @@ test("the install prompt waits for the second page and stays away once put aside
   await offerInstall(page);
   await expect(prompt).toHaveCount(0);
 
-  await go(page, "/library");
+  await go(page, "/guides");
   await offerInstall(page);
   await expect(prompt.getByRole("button", { name: "Install", exact: true })).toBeVisible();
   await prompt.getByRole("button", { name: "Not now" }).click();
@@ -159,7 +159,7 @@ test("the install prompt waits for the second page and stays away once put aside
 
 test("My guides shows its move buttons on a phone only while reordering", async ({ page }) => {
   await startPlan(page, builtinPlan("island-king/balanced").id);
-  await go(page, "/library");
+  await go(page, "/guides");
   const moveUp = page.getByRole("button", { name: /^Move up: / }).first();
   await expect(moveUp).toBeHidden();
   await page.getByRole("button", { name: "Reorder" }).click();

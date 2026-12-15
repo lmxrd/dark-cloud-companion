@@ -10,10 +10,10 @@ describe("canonical addresses", () => {
 
   it("keeps personal pages out of search engines", () => {
     expect(isIndexed("/dc2/settings/")).toBe(false);
-    expect(isIndexed("/dc2/library/view")).toBe(false);
+    expect(isIndexed("/dc2/guides/view")).toBe(false);
     expect(isIndexed("/moving/")).toBe(false);
     expect(isIndexed("/404")).toBe(false);
-    expect(isIndexed("/dc2/library/")).toBe(true);
+    expect(isIndexed("/dc2/guides/")).toBe(true);
     expect(isIndexed("/dc2/")).toBe(true);
     expect(isIndexed("/")).toBe(true);
   });

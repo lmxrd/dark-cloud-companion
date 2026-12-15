@@ -38,7 +38,7 @@ export const en = {
   "seo.compare":
     "Compare Dark Cloud 2 (Dark Chronicle) weapon build plans side by side: the ABS, gilda, side weapons and synth items each takes, chapter by chapter.",
   "seo.combine":
-    "Fit one or more Dark Cloud 2 (Dark Chronicle) weapon plans to the story, chapter by chapter, with the grinding you accept.",
+    "Follow Dark Cloud 2 (Dark Chronicle) guides and weapon plans together, the plans fitted to the story chapter by chapter with the grinding you accept, or as written.",
   "seo.shopping":
     "Shopping list for Dark Cloud 2 (Dark Chronicle): add inventions, Georama parts, build steps or items and see what to buy at each shop.",
   "seo.spheres":
@@ -67,7 +67,7 @@ export const en = {
   "seo.title.tools": "Tools: build planner, shopping list and sphere calculator",
   "seo.title.planner": "Weapon build-up planner",
   "seo.title.editor": "Guide and plan editor",
-  "seo.title.combine": "Combine weapon build plans",
+  "seo.title.combine": "Combine weapon build plans and guides",
   "seo.title.compare": "Compare weapon build plans",
   "seo.title.spheres": "Synth sphere calculator",
   "seo.homeH1": "Dark Cloud 2 (Dark Chronicle) companion",
@@ -88,9 +88,9 @@ export const en = {
   "about.compare.heading": "About comparing weapon plans",
   "about.compare.p1":
     "Which plan for a Dark Cloud 2 (Dark Chronicle) weapon suits you? This sets any weapon plans side by side, built-in ones and your own: what each takes in ABS, gilda, side weapons and synth items in every chapter, and in all against the first plan.",
-  "about.combine.heading": "About combining weapon plans",
+  "about.combine.heading": "About collections",
   "about.combine.p1":
-    "Building Max's and Monica's weapons at the same time, or following one plan? This fits one or more Dark Cloud 2 (Dark Chronicle) weapon plans to the story chapter by chapter, within the ABS and gilda the story pays and the grinding you accept, and can use what a chapter leaves over to level ahead and make side weapons ahead of their step.",
+    "Building Max's and Monica's weapons at the same time, or following a guide beside a plan? A collection follows guides and weapon plans together, with one switch. It can fit one or more Dark Cloud 2 (Dark Chronicle) weapon plans to the story chapter by chapter, within the ABS and gilda the story pays and the grinding you accept, and can use what a chapter leaves over to level ahead and make side weapons ahead of their step.",
   "about.shopping.heading": "About the shopping list",
   "about.shopping.p1":
     "Add the inventions, Georama parts, weapon build steps and items you want in Dark Cloud 2 (Dark Chronicle), and the list shows what to buy at each shop and what has to be found or dropped instead.",
@@ -152,10 +152,10 @@ export const en = {
   "notFound.db": "Search the compendium",
   "nav.home": "Home",
   "nav.tracking": "Tracking",
-  "nav.library": "Library",
+  "nav.guides": "Guides",
   "nav.guide": "Guide",
   "nav.editor": "Edit plans",
-  "nav.combine": "Combine plans",
+  "nav.collections": "Collections",
   "nav.compare": "Compare plans",
   "nav.generate": "Generate plans",
   "nav.weapons": "Weapons",
@@ -560,7 +560,7 @@ export const en = {
   "planner.customGoal": "Custom specs",
   "planner.openInEditor": "Open in editor",
   "planner.saveAsGuide": "Save as guide",
-  "planner.saved": "Saved to your library.",
+  "planner.saved": "Saved to your guides.",
   "editor.title": "Guide title",
   "editor.description": "Description (optional)",
   "editor.substep": "Sub-step {n}",
@@ -648,7 +648,7 @@ export const en = {
   "planner.intro":
     "Pick a target weapon and where you are now. The planner works out the whole build along the story: the weapons to build up through, how far to level each one, and which side weapons and items to synth in each chapter.",
   "planner.intro2":
-    "It builds the plan chapter by chapter along the story, in your browser, in well under a minute; the same choices always give the same plan. The built-in Balanced plans in the Library are made the same way.",
+    "It builds the plan chapter by chapter along the story, in your browser, in well under a minute; the same choices always give the same plan. The built-in Balanced plans under Guides are made the same way.",
   "planner.target": "Target weapon",
   "planner.goal.reach": "Just build up to the target",
   "planner.goal.max": "Maxed stats",
@@ -730,9 +730,9 @@ export const en = {
   "nav.spheres": "Synth sphere calculator",
   "tools.title": "Tools",
   "tools.intro":
-    "Plan weapon builds, compare and combine plans, write your own guides, make a shopping list and work out synth spheres.",
+    "Plan weapon builds, compare plans, make collections, write your own guides, make a shopping list and work out synth spheres.",
   "tools.compare": "Set weapon plans side by side, chapter by chapter",
-  "tools.combine": "Fit one or more weapon plans into your playthrough",
+  "tools.combine": "Follow guides and weapon plans together, fitted to the story or as written",
   "tools.editor": "Write your own guide, or change a copy of a plan",
   "tools.planner": "Generate an optimal weapon build",
   "tools.spheres": "See what a side weapon's synth sphere passes on",
@@ -894,7 +894,7 @@ export const en = {
   "dash.followProgress": "Follow my progress",
   "dash.goNext": "Continue with {title}",
   "dash.anytime": "Anytime",
-  "dash.noActive": "No guides are switched on. Pick some in the Library.",
+  "dash.noActive": "No guides are switched on. Pick some under Guides.",
   "dash.nothingHere": "None of your switched-on guides has steps in this chapter.",
   "dash.viewMenu": "View",
   "dash.search": "Search",
@@ -946,9 +946,9 @@ export const en = {
   "home.setup.weapons": "Choose the weapons to build",
   "home.setup.weapons.desc":
     "Pick a plan for Max's and Monica's weapons in the weapon builds table and start it.",
-  "home.setup.combine": "Fit your plans together",
+  "home.setup.combine": "Make a collection",
   "home.setup.combine.desc":
-    "Combine plans spreads the plans you follow over the story, with as much grinding as you like.",
+    "Follow your guides and plans together, the plans spread over the story with as much grinding as you like.",
   "home.setup.track": "Tick things off as you play",
   "home.setup.track.desc":
     "Tracking shows each chapter in the story's order: floors, collectables and your plans' steps.",
@@ -991,8 +991,8 @@ export const en = {
   "step.group.recruiting": "Recruiting",
   "step.group.badges": "Monster badges",
   "combined.intro":
-    "Following several weapons at once, or one plan your own way? Each plan is made as if it had the story's ABS and gilda to itself. Pick the plans to follow, one or several, and how much grinding you accept, and see what the story pays for chapter by chapter, with what a chapter leaves over used ahead if you like. Saving makes a copy of each plan with its steps in those chapters.",
-  "combined.pick": "Plans to combine",
+    "Follow guides and weapon plans together, with one switch. Each weapon plan is made as if it had the story's ABS and gilda to itself: fit the plans to the story to see what each chapter pays for with the grinding you accept, or keep them as they are written.",
+  "combined.pick": "Weapon plans",
   "compare.intro":
     "Pick two or more weapon plans, built-in or your own, and see them side by side: what each takes in every chapter and in all.",
   "compare.pick": "Plans to compare",
@@ -1027,11 +1027,11 @@ export const en = {
   "combined.add": "Add {title}",
   "combined.remove": "Remove {title}",
   "combined.yours": "Yours: {title}",
-  "combined.empty": "Pick a weapon plan, or several, to see how they fit the story.",
+  "combined.empty": "Pick a guide or a weapon plan, or several, to make a collection.",
   "combined.buffer": "Grinding I accept per chapter",
   "combined.bufferHint":
     "How much more than the story pays by a chapter you are willing to grind there. A step that doesn't fit waits, or is split so the weapon still gets somewhere; the last chapter takes whatever is left.",
-  "combined.result": "The combined plan",
+  "combined.result": "The plans fitted to the story",
   "combined.fromChapter":
     "Planned from chapter {n}, the chapter you are in: nothing still to do is put in an earlier chapter.",
   "combined.chapter": "Chapter {n}",
@@ -1056,25 +1056,35 @@ export const en = {
   "combined.grindGilda": "{n} gilda",
   "combined.and": "{a} and {b}",
   "combined.moveOn": "After these, move on to chapter {n}.",
-  "combined.name": "Combined: {weapons}",
+  "combined.name": "Collection: {things}",
   "combined.nameLabel": "Name of the collection",
   "combined.saveHint":
-    "Saving adds these plans to your library as one collection. A plan of yours that you follow is replaced by its copy; switch the rest on in the Library. To change it later, pick it under Your combined plans here, or choose Edit combined plan on the collection.",
+    "Saving adds it to Guides as one collection. A guide or plan of yours that you follow is followed through it; a built-in plan is copied. To change it later, pick it under Your collections here, or choose Edit collection on it.",
   "combined.save": "Save as a collection",
   "combined.replace": "Save changes",
   "combined.replaceHint":
-    "Saving changes this combined plan where it is: the plans as fitted now take the place of its plans, with your progress and their place among your guides.",
-  "combined.again": "Edit combined plan",
-  "combined.saved": "Your combined plans",
-  "combined.savedCount": "{n} plans",
+    "Saving changes this collection where it is, with your progress and its place among your guides.",
+  "combined.again": "Edit collection",
+  "combined.saved": "Your collections",
+  "combined.savedFitted": "Plans fitted to the story",
+  "combined.savedAsIs": "Plans as written",
+  "combined.guides": "Your guides",
+  "combined.noGuides":
+    "You have no guides of your own yet: notes placed on the story, to follow beside your plans.",
+  "combined.writeGuide": "Write one",
+  "combined.fit": "Fit the plans to the story",
+  "combined.fitHint":
+    "Each step is moved to the chapter where the story, with the grinding you accept, pays for it, taking turns between the plans.",
+  "combined.asIsHint":
+    "The plans are followed as they are written: each step in its own chapter, however much the plans ask of a chapter together.",
   "combined.edit": "Edit",
   "combined.editNamed": "Edit {name}",
   "combined.editing":
-    "Editing {name}: add or take out plans, change the grinding or the name, and save. It stays one combined plan, with your progress.",
+    "Editing {name}: add or take out guides and plans, change how the plans are followed or the name, and save. It stays one collection, with your progress.",
   "combined.editingNow": "editing",
   "combined.new": "Make a new one instead",
   "combined.open": "Fit these plans together",
-  "combined.count": "Combined plan · {n} plans",
+  "combined.count": "Collection of {n}",
   "combined.switch": "Follow all: {name}",
   "combined.delete": "Delete the collection",
   "combined.deleteConfirm":
@@ -1136,14 +1146,14 @@ export const en = {
   "help.track.part.guides":
     "beside the chapter (on a phone, above it, folded): how far each guide is and its next step. Tap one to see only its steps; the book opens its page. With weapon plans on, it also shows what they cost by the end of the chapter against what the story pays.",
   "help.track.p2":
-    "Tracking shows the story with the guides and plans you follow placed on it. The story is followed from the start; follow others or stop in the Library, and move them up or down there to change their order. Switch the story off there to see only what your guides and plans say.",
+    "Tracking shows the story with the guides and plans you follow placed on it. The story is followed from the start; follow others or stop under Guides, and move them up or down there to change their order. Switch the story off there to see only what your guides and plans say.",
   "help.track.homeShot": "The home page: the chapter you are in, getting started and your guides.",
   "help.track.shot":
     "The Tracking page: the chapter's moments in order, with your guides beside it.",
   "help.track.link": "Open the Tracking page",
   "help.plans.title": "Follow a weapon plan",
   "help.plans.p1":
-    "The Library has two plans for every final weapon. Both end in the same maxed weapon with the same abilities; they differ in what they ask of you:",
+    "Guides has two plans for every final weapon. Both end in the same maxed weapon with the same abilities; they differ in what they ask of you:",
   "help.plans.col.plan": "Plan",
   "help.plans.col.for": "Best for",
   "help.plans.col.grinding": "Grinding",
@@ -1158,14 +1168,14 @@ export const en = {
     "Building it the classic way, from JungleJim's Weapon FAQ (seven weapons), and comparing",
   "help.plans.junglejim.grinding": "Little for most; a lot for Island King, an old recipe",
   "help.plans.junglejim.gilda": "Less than Balanced",
-  "help.plans.shotTable": "The weapon builds in the Library: a row per weapon, a column per plan.",
+  "help.plans.shotTable": "The weapon builds under Guides: a row per weapon, a column per plan.",
   "help.plans.stepsIntro": "To follow one:",
   "help.plans.step1":
-    "In the Library, find the weapon under Weapon builds and open one of its plans.",
+    "Under Guides, find the weapon under Weapon builds and open one of its plans.",
   "help.plans.step2":
     "Read it. At the top, Plan at a glance lists the ABS, gilda, side weapons (by type) and synth items (by kind, coins apart) it takes in each chapter and in all. A plan can be shown as steps, as a map of its weapons, or as a detailed map of every sphere and item that goes in.",
   "help.plans.step3":
-    "Press Start this plan. That makes your own copy of the plan in your library and follows it: its steps show on the Tracking page.",
+    "Press Start this plan. That makes your own copy of the plan among your guides and follows it: its steps show on the Tracking page.",
   "help.plans.step4":
     "Tick the steps off in your copy as you do them. A step with several synths has a tick for each, for a step done in parts.",
   "help.plans.shotStart":
@@ -1173,18 +1183,18 @@ export const en = {
   "help.plans.p2":
     "Your copy is yours and never changes: when the plan in the app is improved, you carry on with yours, or start the new one and follow both. Starting a plan again always makes another copy.",
   "help.plans.p3":
-    "Following several weapons at once? Each plan is made as if it had the story to itself. Combine plans, under Tools, fits them together (or a single plan to the story, to have what a chapter leaves over used ahead): you pick the plans and how much grinding you accept per chapter, see what to do in each chapter before moving on (Plan at a glance on top sums it up chapter by chapter: each plan and the chapter in all, then each plan and all of them over the game), and save the result as a collection under My guides, followed with one switch. Your own plans go into it as they are, ticks and all; the collection keeps the grinding you chose and places their steps by it wherever it is shown. Deleting a collection keeps its plans. To change a collection later (with other grinding, or with a plan more or less), open its menu under My guides and choose Edit combined plan, or pick it at the top of Combine plans: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold, to an ability's coin and to a side weapon bought and levelled ahead of its step.",
-  "help.plans.combinedLink": "Combine plans",
+    "Following several weapons at once, or a guide beside a plan? Collections, under Tools, puts guides and plans together, followed with one switch. Each plan is made as if it had the story to itself: with Fit the plans to the story on, the plans are fitted together (or a single plan to the story, to have what a chapter leaves over used ahead), and you pick how much grinding you accept per chapter, see what to do in each chapter before moving on (Plan at a glance on top sums it up chapter by chapter: each plan and the chapter in all, then each plan and all of them over the game), and save the result as a collection under Guides. With it off, the plans are followed as they are written. Your own plans go into it as they are, ticks and all; the collection keeps the grinding you chose and places their steps by it wherever it is shown. Deleting a collection keeps its plans. To change a collection later (with other grinding, or with a plan more or less), open its menu under Guides and choose Edit collection, or pick it at the top of Collections: saving changes it where it is. While Use what a chapter leaves over is on there, ABS and gilda that no step can use in a chapter go to levels of the weapons you hold, to an ability's coin and to a side weapon bought and levelled ahead of its step.",
+  "help.plans.combinedLink": "Collections",
   "help.plans.link": "See the weapon plans",
   "help.own.title": "Make your own plan",
   "help.own.plannerLabel": "Generate plans",
   "help.own.editorLabel": "The editor",
   "help.own.planner":
-    "builds a weapon plan along the story, the way the built-in Balanced plans are made. Pick the weapon you want, the stats, durability and abilities it should end with, and where you are now, and press Generate plan. It spreads the work over the chapters, within what the story pays, and finishes by the chapter you pick; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Switched to Gilda max, it plans as the built-in Gilda max plans are made instead: the least ABS when money is no object, every item on sale and every build-up route tried, by default all in chapter 8; over chapters you pick, each one ends with a weapon strong enough for the next. Save as guide puts the result under My guides.",
+    "builds a weapon plan along the story, the way the built-in Balanced plans are made. Pick the weapon you want, the stats, durability and abilities it should end with, and where you are now, and press Generate plan. It spreads the work over the chapters, within what the story pays, and finishes by the chapter you pick; for a weapon you start on part-way through the game, set the chapter it starts in, and it counts only on what the story gives from then on. Switched to Gilda max, it plans as the built-in Gilda max plans are made instead: the least ABS when money is no object, every item on sale and every build-up route tried, by default all in chapter 8; over chapters you pick, each one ends with a weapon strong enough for the next. Save as guide puts the result under Guides.",
   "help.own.editor":
     "is where you write a guide or a weapon plan by hand, or change one of your own. A guide is notes placed on the story: each in a chapter, on a section or after it, with the things in the game it is about, and ticked off when it can be. A plan follows one weapon from its start, step by step, with its stats and costs worked out. New guide on the Guides page opens it, ready to write in. Import fills it with a copy of an existing guide or plan, or of the first in a file, in place of what is there. Download saves what is in the editor as a file you can edit in any text editor, and Import → From a file loads it back in.",
   "help.own.sharing":
-    "every guide, plan and collection, the built-in plans too, can be exported from its menu, and all of yours at once from the Library; the same page imports any of them, each added as your own. An export never holds your progress.",
+    "every guide, plan and collection, the built-in plans too, can be exported from its menu, and all of yours at once from Guides; the same page imports any of them, each added as your own. An export never holds your progress.",
   "help.own.sharingLabel": "Sharing",
   "help.own.link": "Generate a plan",
   "help.shopping.title": "Make a shopping list",
@@ -1276,7 +1286,7 @@ export const en = {
   "weapons.attackVaries": "Attack changes with the time of day.",
   "planner.step.levelOnly": "Level {weapon} to +{to}",
   "planner.step.cost": "This step costs {abs} ABS and {gilda} gilda",
-  "guides.title": "Library",
+  "guides.title": "Guides",
   "guides.intro":
     "Everything you can follow: your own guides, weapon plans and collections, the story, and the app's weapon plans. What you switch on shows on the Tracking page, in the order it has here; start a built-in plan to get your own copy of it.",
   "guides.custom": "Your guides and plans",
@@ -1303,7 +1313,7 @@ export const en = {
   "guides.deleteConfirm": "Delete this guide and its progress?",
   "guides.new": "New guide",
   "guides.combinePlans": "Make a collection",
-  "guides.search": "Search the library",
+  "guides.search": "Search guides",
   "guides.openPlanner": "Generate a plan",
   "guides.weaponBuilds": "Weapon builds",
   "guides.open": "Open",

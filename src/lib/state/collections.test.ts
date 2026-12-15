@@ -82,6 +82,35 @@ describe("saving a combined plan", () => {
     expect(ownViews(p)).toEqual(ownViews(p));
   });
 
+  test("holds the user's guides too, followed with it, and can keep its plans as written", async () => {
+    const guide = { id: "my-notes", title: "My notes", notes: [] };
+    const before = $profile.get();
+    use({
+      ...before,
+      guides: [guide],
+      followed: [...before.followed, { kind: "guide", id: guide.id, on: true }],
+    });
+    const id = await saveCollection({
+      name: "Notes and Island King",
+      guideIds: [guide.id, "not-mine"],
+      planIds: [mine],
+      combine: { mode: "as-is" },
+    });
+    const p = $profile.get();
+    expect(p.collections[0]).toMatchObject({
+      id,
+      guideIds: [guide.id],
+      planIds: [mine],
+      combine: { mode: "as-is" },
+    });
+    // Neither the guide nor the plan is followed on its own any more: the collection is.
+    expect(p.followed).toEqual([
+      { kind: "story", on: true },
+      { kind: "collection", id, on: true },
+    ]);
+    expect(activeIds(p)).toEqual(expect.arrayContaining([guide.id, mine]));
+  });
+
   test("editing it keeps its id, its place and its progress", async () => {
     const id = await save([mine, plan("love").id]);
     const again = await save([mine], 1, id);

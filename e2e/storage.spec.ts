@@ -139,7 +139,7 @@ test.describe("a profile saved by the first release", () => {
   }) => {
     // Stored under the key it had then: moved to the app's own before the app reads it.
     await seed(page, saved, "dcc:state");
-    await go(page, "/library");
+    await go(page, "/guides");
     // The plan is now the profile's own, still on the dashboard.
     const mine = page.getByRole("region", { name: "Your guides and plans" });
     await expect(mine.getByRole("link", { name: new RegExp(released.title) })).toBeVisible();
@@ -170,7 +170,7 @@ test.describe("a profile saved by the first release", () => {
     await mine.getByRole("link", { name: new RegExp(released.title) }).click();
     await expect(page.getByText(/^2 \/ \d+ stages$/)).toBeVisible();
     // Loading again copies nothing more.
-    await go(page, "/library");
+    await go(page, "/guides");
     expect((await activeProfile(page)).plans).toHaveLength(1);
   });
 });

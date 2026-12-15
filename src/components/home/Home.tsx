@@ -33,7 +33,7 @@ import {
 } from "@/lib/guide/view/dashboard";
 import type { Guide } from "@/lib/guide/types";
 import { guideProgress, isStepDone } from "@/lib/guide/view/progress";
-import { COMBINE_PATH } from "@/lib/guide/edit/paths";
+import { COLLECTIONS_PATH } from "@/lib/guide/edit/paths";
 import { isStoryPlan } from "@/lib/plans/combine/load";
 import { setHideSetup } from "@/lib/state/store";
 
@@ -109,13 +109,13 @@ function HomeInner() {
     {
       key: "weapons",
       done: own.some(isStoryPlan),
-      href: "/library#guides-builds",
+      href: "/guides#guides-builds",
       icon: SwordsIcon,
     },
     {
       key: "combine",
       done: profile.collections.length > 0,
-      href: COMBINE_PATH,
+      href: COLLECTIONS_PATH,
       icon: LayersIcon,
     },
     {
@@ -289,7 +289,7 @@ function HomeInner() {
         <section aria-labelledby="home-guides" className="flex flex-col gap-2">
           <div className="flex h-6 items-baseline justify-between gap-2">
             <Heading id="home-guides">{t("next.guides")}</Heading>
-            <a className="text-muted-foreground text-xs underline" href={withBase("/library")}>
+            <a className="text-muted-foreground text-xs underline" href={withBase("/guides")}>
               {t("home.manageGuides")}
             </a>
           </div>

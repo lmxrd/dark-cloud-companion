@@ -58,8 +58,8 @@ test.describe("navigation state in the URL", () => {
 
   test("combine plans' old address under the planner leads to it under Tools", async ({ page }) => {
     await page.goto(`${basePath}/tools/planner/combine?buffer=50`);
-    await expect(page).toHaveURL(new RegExp(`${basePath}/tools/combine/?\\?buffer=50$`));
-    await expect(page.getByRole("heading", { name: "Combine plans", level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${basePath}/tools/collections/?\\?buffer=50$`));
+    await expect(page.getByRole("heading", { name: "Collections", level: 1 })).toBeVisible();
   });
 
   test("a weapon page's plan link picks the target, then leaves the URL clean", async ({
