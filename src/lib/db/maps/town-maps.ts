@@ -6,10 +6,20 @@ import { lunaLab } from "./luna-lab";
 import { moonFlowerPalace } from "./moon-flower-palace";
 import { moonFlowerPalaceGeorama } from "./moon-flower-palace-georama";
 import { palmBrinks } from "./palm-brinks";
+import { sindain } from "./sindain";
+import { balanceValley } from "./balance-valley";
+import { veniccio } from "./veniccio";
+import { heimRada } from "./heim-rada";
+import { kazarovStonehenge } from "./kazarov-stonehenge";
 import { starlightTemple } from "./starlight-temple";
 
 export const TOWN_MAPS: Partial<Record<string, TownMap>> = {
   "palm-brinks": palmBrinks,
+  sindain,
+  "balance-valley": balanceValley,
+  veniccio,
+  "heim-rada": heimRada,
+  "kazarov-stonehenge": kazarovStonehenge,
   "jurak-mall": jurakMall,
   "starlight-temple": starlightTemple,
   "luna-lab": lunaLab,

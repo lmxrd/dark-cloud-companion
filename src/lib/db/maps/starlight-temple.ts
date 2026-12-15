@@ -39,8 +39,15 @@ export const starlightTemple: TownMap = {
     { text: "Time Gate", x: 500, y: 530 },
     { text: "Moon Crystal", x: 105, y: 384 },
   ],
-  // The Time Gate: where the world map arrives, and the way back to it.
-  doors: [{ id: "time-gate", at: [500, 477], name: "Time Gate", to: { map: "world" } }],
+  // The Time Gate: where the world map arrives, and the way back to the present.
+  doors: [
+    {
+      id: "time-gate",
+      at: [500, 477],
+      name: "Time Gate",
+      to: { map: "balance-valley", door: "time-gate" },
+    },
+  ],
   pins: [
     { kind: "pickup", id: 14, at: [500, 240] },
     { kind: "pickup", id: 15, at: [500, 282] },

@@ -18,13 +18,25 @@ describe("the app's maps", () => {
       }
   });
 
-  it("enter a town from the world at its train station, a future town at its Time Gate, which lead back", () => {
+  it("enter a town from the world at its train station, a future town at its Time Gate, leading back", () => {
     const world = atlasMap(WORLD)!.map;
     for (const town of core.towns) {
       const m = atlasMap(town.id);
       if (!m) continue;
       const door = town.era === "future" ? TIME_GATE : STATION;
-      expect(m.map.doors?.find((d) => d.id === door)?.to, town.id).toEqual({ map: WORLD });
+      // A station leads back to the world; a Time Gate to its present town's, where it has a map.
+      const back =
+        town.era === "future" && town.presentTownId && atlasMap(town.presentTownId)
+          ? { map: town.presentTownId, door: TIME_GATE }
+          : { map: WORLD };
+      expect(m.map.doors?.find((d) => d.id === door)?.to, town.id).toEqual(back);
+      // A present town's Time Gate leads to its future town's.
+      const future = core.towns.find((x) => x.presentTownId === town.id);
+      if (future && atlasMap(future.id))
+        expect(m.map.doors?.find((d) => d.id === TIME_GATE)?.to, town.id).toEqual({
+          map: future.id,
+          door: TIME_GATE,
+        });
       const entries = world.shapes.filter((s) => s.to?.map === town.id);
       expect(entries.length, town.id).toBeGreaterThan(0);
       for (const s of entries) expect(s.to, town.id).toEqual({ map: town.id, door });

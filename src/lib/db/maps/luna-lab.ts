@@ -28,8 +28,15 @@ export const lunaLab: TownMap = {
     { text: "Central Lab", x: 195, y: 210 },
     { text: "Time Gate", x: 160, y: 548, anchor: "end" },
   ],
-  // The Time Gate: where the world map arrives, and the way back to it.
-  doors: [{ id: "time-gate", at: [228, 492], name: "Time Gate", to: { map: "world" } }],
+  // The Time Gate: where the world map arrives, and the way back to the present.
+  doors: [
+    {
+      id: "time-gate",
+      at: [228, 492],
+      name: "Time Gate",
+      to: { map: "veniccio", door: "time-gate" },
+    },
+  ],
   pins: [
     { kind: "pickup", id: 30, at: [305, 278] },
     { kind: "pickup", id: 31, at: [254, 460] },

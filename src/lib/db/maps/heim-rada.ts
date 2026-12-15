@@ -1,0 +1,52 @@
+// Heim Rada: the miners' town under Mount Gundor, which the player rebuilds by Georama, most of it the
+// Georama area. The train station in the south, the hot springs and the geyser in the east, the Time
+// Gate to Gundorada Workshop in the west and the way north up Mount Gundor. Laid out our own way: only
+// what the player can't move is drawn.
+import { band, circle, named, poly, rect, type TownMap } from "./shapes";
+
+export const heimRada: TownMap = {
+  width: 820,
+  height: 540,
+  shapes: [
+    poly("ground", [
+      [80, 70],
+      [320, 30],
+      [520, 30],
+      [760, 90],
+      [790, 330],
+      [700, 490],
+      [380, 520],
+      [70, 470],
+      [40, 250],
+    ]),
+    named("Georama area", rect("ground", 220, 130, 340, 250, 24)),
+    // The railway and the station.
+    band("thing", 0, 510, 820, 510, 6),
+    named("Train station", rect("building", 340, 440, 110, 42, 4)),
+    band("ground", 395, 440, 395, 380, 22),
+    // The hot springs and the geyser.
+    named("Hot springs", circle("water", 670, 250, 56)),
+    circle("thing", 690, 390, 16),
+    band("ground", 560, 250, 614, 250, 18),
+    // The Time Gate, and the way up the mountain.
+    band("ground", 220, 260, 126, 260, 18),
+    circle("ground", 104, 260, 26),
+    circle("thing", 104, 260, 12),
+    band("ground", 390, 130, 400, 0, 26),
+  ],
+  labels: [
+    { text: "Geyser", x: 690, y: 426 },
+    { text: "Time Gate", x: 104, y: 304 },
+    { text: "To Mount Gundor", x: 420, y: 24, anchor: "start" },
+  ],
+  doors: [
+    { id: "station", at: [395, 420], name: "Train station", to: { map: "world" } },
+    {
+      id: "time-gate",
+      at: [104, 260],
+      name: "Time Gate",
+      to: { map: "gundorada-workshop", door: "time-gate" },
+    },
+  ],
+  pins: [{ kind: "fishing", id: "Hot springs", at: [680, 260] }],
+};
