@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { core } from "@/lib/db/data";
 import { ATLAS, WORLD, atlasMap, atlasRefs, atlasTrail } from "./atlas";
+import { STATION } from "./world";
 
 describe("the app's maps", () => {
   it("lead only to maps there are, arriving at doors they have", () => {
@@ -15,6 +16,19 @@ describe("the app's maps", () => {
             `${m.id} → ${ref.map}#${ref.door}`,
           ).toContain(ref.door);
       }
+  });
+
+  it("enter a town of the present from the world at its train station, which leads back", () => {
+    const world = atlasMap(WORLD)!.map;
+    for (const town of core.towns.filter((x) => x.era === "present")) {
+      const m = atlasMap(town.id);
+      if (!m) continue;
+      const station = m.map.doors?.find((d) => d.id === STATION);
+      expect(station?.to, town.id).toEqual({ map: WORLD });
+      const entries = world.shapes.filter((s) => s.to?.map === town.id);
+      expect(entries.length, town.id).toBeGreaterThan(0);
+      for (const s of entries) expect(s.to, town.id).toEqual({ map: town.id, door: STATION });
+    }
   });
 
   it("have doors of distinct ids, on their own levels", () => {

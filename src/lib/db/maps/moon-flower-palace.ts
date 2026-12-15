@@ -30,6 +30,16 @@ export const moonFlowerPalace: TownMap = {
     { text: "To the dungeon", x: 190, y: 31, level: "balcony" },
     { text: "Stairs down", x: 190, y: 203, level: "balcony" },
   ],
+  // Out of the entrance to the train station: where the world map arrives, and the way back to it.
+  doors: [
+    {
+      id: "station",
+      at: [190, 339],
+      level: "ground",
+      name: "To the train station",
+      to: { map: "world" },
+    },
+  ],
   pins: [
     { kind: "pickup", id: 90, at: [128, 300], level: "ground" },
     { kind: "pickup", id: 91, at: [252, 300], level: "ground" },

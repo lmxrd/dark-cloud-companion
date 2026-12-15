@@ -1,14 +1,13 @@
 // Palm Brinks: the station and the cafe in the west, the town's two squares (the bar and City Hall)
 // joined to the main street, which crosses the river by the bridge; the Zelmite Mines, the clinic and
 // the lake in the north-east, the church and Max's house in the south-east. Under the street, the
-// Underground Channel. Drawn after the player's own layout in the map editor; the station leads to
-// the world.
+// Underground Channel. Drawn after the player's own layout in the map editor; the world map arrives
+// at the train station, which leads back to it.
 import {
   arch,
   band,
   circle,
   ellipse,
-  leadsTo,
   named,
   onLevel,
   poly,
@@ -57,7 +56,7 @@ export const palmBrinks: TownMap = {
       rect("ground", 268, 280, 40, 28),
       rect("ground", 628, 404, 150, 104, 10),
       band("thing", 0, 190, 200, 190, 6),
-      named("Train station", leadsTo({ map: "world" }, rect("building", 12, 196, 84, 30, 4))),
+      named("Train station", rect("building", 12, 196, 84, 30, 4)),
       rect("building", 116, 200, 56, 32, 4),
       rect("building", 4, 292, 44, 42, 4),
       rect("building", 4, 426, 50, 60, 4),
@@ -158,6 +157,10 @@ export const palmBrinks: TownMap = {
     { text: "Morton's house", x: 608, y: 386, anchor: "start", level: "ground" },
     { text: "Max's house", x: 712, y: 448, level: "ground" },
     { text: "Underground Channel", x: 396, y: 236, level: "channel" },
+  ],
+  // The train station: where the world map arrives, and the way back to it.
+  doors: [
+    { id: "station", at: [54, 240], level: "ground", name: "Train station", to: { map: "world" } },
   ],
   pins: [
     { kind: "shop", id: "milanes-weapon-shop", at: [336, 348], level: "ground" },
