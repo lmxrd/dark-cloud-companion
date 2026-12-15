@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { acquisitionOptions, getWeapon } from "@/lib/planner/inputs/sources";
 import { acquireChapter } from "@/lib/planner/types";
+import { resultToGuide } from "@/lib/planner/to-guide/guide";
 import {
   longestChain,
   PlanOptionsError,
@@ -79,14 +80,16 @@ describe("planWeapon's options", () => {
     });
   });
 
-  test("a later start keeps the strongest start weapon within the allowance of the least ABS", async () => {
+  test("a later start takes a stronger start weapon only within the allowance of the least ABS", async () => {
     // Last Resort from chapter 6: Wild Cat has 59% of the Attack the chapter's first floor calls
-    // for as bought, Star Breaker (the cheapest start, about 4% less ABS) 35%.
+    // for as bought, Star Breaker (the cheapest start) 35%. With the Indestructible Coin no longer
+    // bought (it is sold only until Donny is recruited), Durable comes from a sphere and a plan from
+    // Wild Cat costs about 15% more ABS (2026-12-15: 39,285 against 34,201), beyond the allowance.
     expect(startStrength("wild-cat", 6)).toBeGreaterThan(startStrength("star-breaker", 6));
     const r = await planWeapon({ target: "last-resort", fromChapter: 6 });
     expect(r.errors).toEqual([]);
     expect(r.options.chooseStart).toBe(true);
-    expect(r.options.route[0]).toBe("wild-cat");
+    expect(r.options.route[0]).toBe("star-breaker");
   }, 300_000);
 
   test("a later start with no weapon chooses it: the longest chain from each weapon to be had", () => {
@@ -171,6 +174,39 @@ describe("planWeapon", () => {
         expect(abs(r)).toBeLessThanOrEqual(abs(one));
     }
   }, 120_000);
+
+  test("never buys Donny's coins by default, and with recruitLate only to chapter 4", async () => {
+    const DONNY = ["Dark Coin", "Indestructible Coin"];
+    const coins = (r: Awaited<ReturnType<typeof planWeapon>>) =>
+      r.steps.flatMap((s) =>
+        s.synths.flatMap((u) =>
+          u.kind === "item" && DONNY.includes(u.name) ? [{ name: u.name, chapter: s.chapter }] : [],
+        ),
+      );
+    const options = {
+      target: "smash-wrench",
+      toChapter: 4,
+      abilities: ["dark", "durable"] as const,
+    };
+    const plain = await planWeapon({ ...options, abilities: [...options.abilities] });
+    expect(plain.errors).toEqual([]);
+    expect(coins(plain)).toEqual([]);
+    const late = await planWeapon({
+      ...options,
+      abilities: [...options.abilities],
+      recruitLate: true,
+    });
+    expect(late.errors).toEqual([]);
+    expect(coins(late).length).toBeGreaterThan(0);
+    expect(coins(late).every((c) => c.chapter <= 4)).toBe(true);
+    // Its guide says to buy them before recruiting Donny.
+    const guide = resultToGuide(late, { title: "t", label: "Balanced", spBonus: 1 });
+    const noted = guide.steps.filter((st) => st.notes.includes("before recruiting Donny"));
+    expect(noted.length).toBeGreaterThan(0);
+    expect(noted[0].notes).toContain("Woody Tailor stops selling it then.");
+    const gildaMax = await planWeapon({ target: "smash-wrench", variant: "gilda-max" });
+    expect(coins(gildaMax)).toEqual([]);
+  }, 240_000);
 
   test("plans Gilda max over several chapters by the story's rules, gilda free", async () => {
     const r = await planWeapon({

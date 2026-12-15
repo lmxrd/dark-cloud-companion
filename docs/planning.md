@@ -190,6 +190,13 @@ no more ABS), so that a plan fitted on its own is the plan as made.
   ABS, but plans went both ways (Sigma Bazooka 13% cheaper, Love 18% dearer), and coins from
   chapter 3 were no better than either. Combine plans can then bring a coin forward where a chapter
   has gilda left (`coinsAhead`).
+- **Donny's coins** (`recruitLate`, `soldIn`): Woody Tailor's Dark and Indestructible Coins, the only
+  coins sold before chapter 8, are sold only until Donny is recruited (recruiting him takes one of
+  each), and no shop sells them after. By default a plan takes him to be recruited as soon as he can
+  be, in chapter 2, and never buys them: Dark and Durable come from spheres (Soul Breaker, Cubic
+  Hammer). `recruitLate` (the planner page's "Recruit Donny late", `--recruit-late`) recruits him
+  late, so a plan may buy them from chapter 2 to 4 (`LATE_RECRUIT_CHAPTER`, as the shop guides list
+  them), and a step that synths one says to buy it before recruiting him.
 - **A later start** (`fromChapter`, `start`): no work before it, the start weapon as held, and only
   what the story pays from that chapter on. With no start weapon and no route, the start weapon is
   chosen (`startChains`): the longest chain from each weapon that can be bought or invented by then

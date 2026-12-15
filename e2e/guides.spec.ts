@@ -14,7 +14,7 @@ import {
   testProfile,
 } from "./helpers";
 import type { CombinedPlan } from "../src/lib/plans/combine/combined";
-import { findPair, stepsIn } from "./combine";
+import { findPair, findSet, stepsIn } from "./combine";
 import { builtinPlan, firstKills } from "./plans";
 
 const islandKing = builtinPlan("island-king/balanced");
@@ -575,6 +575,8 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await targetSection.getByRole("button", { name: "Min", exact: true }).click();
     await targetSection.getByLabel(/^Flame ≤/).fill("30");
     await targetSection.getByLabel("Dark", { exact: true }).check();
+    // Donny recruited late, so that the plan may buy Woody Tailor's Dark Coin.
+    await page.getByRole("checkbox", { name: /Recruit Donny late/ }).check();
     await page.getByRole("button", { name: "Generate plan" }).click();
     await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
 
@@ -583,9 +585,10 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
       customStart: true,
       endStats: { fl: 30 },
       abilities: ["dark"],
+      recruitLate: true,
     });
     expect(stored.planner.start).toMatchObject({ level: 3, abilities: ["poison"] });
-    // Dark comes from the Dark Coin, sold from chapter 2.
+    // Dark comes from the Dark Coin, sold from chapter 2 until Donny is recruited.
     await expect(
       page.getByRole("list", { name: "Items to synth" }).getByText("Dark Coin"),
     ).toBeVisible();
@@ -727,18 +730,17 @@ test.describe("several weapon plans together", () => {
   test("a side weapon a chapter can't pay for in full is bought and levelled there", async ({
     page,
   }) => {
-    // Two plans on 30% where chapter 2 can't pay for another whole side weapon, but one is bought
-    // and levelled there; the switch for what a chapter leaves over keeps it with its step.
-    const {
-      pair: [a, b],
-    } = await findPair(
+    // Plans on 30% where a chapter can't pay for another whole side weapon, but one is bought and
+    // levelled there; the switch for what a chapter leaves over keeps it with its step.
+    const { set, fit } = await findSet(
       (fit) =>
-        stepsIn(fit(0.3), 2).some((s) => s.step.prepare) &&
+        fit(0.3).chapters.some((ch) => ch.steps.some((s) => s.step.prepare)) &&
         !fit(0.3, false).chapters.some((ch) => ch.steps.some((s) => s.step.prepare)),
     );
-    await go(page, `/tools/collections?plans=${a.id},${b.id}`);
-    const chapter2 = page.getByRole("region", { name: "Chapter 2", exact: true });
-    await expect(chapter2).toContainText(/\+\d+: buy and level, for/);
+    const made = fit(0.3).chapters.find((ch) => ch.steps.some((s) => s.step.prepare))!.chapter;
+    await go(page, `/tools/collections?plans=${set.map((g) => g.id).join(",")}`);
+    const chapter = page.getByRole("region", { name: `Chapter ${made}`, exact: true });
+    await expect(chapter).toContainText(/\+\d+: buy and level, for/);
     const ahead = page.getByRole("switch", { name: /Use what a chapter leaves over/ });
     await ahead.click();
     await expect(page).toHaveURL(/ahead=off/);

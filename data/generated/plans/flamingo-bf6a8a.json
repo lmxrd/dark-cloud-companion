@@ -6,7 +6,7 @@
     {
       "id": "flamingo-bf6a8a",
       "title": "Flamingo — Balanced",
-      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Turkey · done after End of chapter 5 (chapter 5) · 22,416 ABS · 18,380 gilda",
+      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Turkey · done after End of chapter 5 (chapter 5) · 28,064 ABS · 18,400 gilda",
       "target": "flamingo",
       "variant": "balanced",
       "start": {
@@ -36,7 +36,7 @@
       },
       "steps": [
         {
-          "id": "turkey+6",
+          "id": "turkey+7",
           "title": "Turkey",
           "chapterId": "4",
           "sectionId": "sea-of-atrocity",
@@ -44,7 +44,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "turkey",
-              "levelTo": 6,
+              "levelTo": 7,
               "synths": [
                 {
                   "kind": "sphere",
@@ -68,16 +68,6 @@
                       }
                     ]
                   }
-                },
-                {
-                  "kind": "item",
-                  "name": "Dark Coin",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Indestructible Coin",
-                  "count": 1
                 },
                 {
                   "kind": "sphere",
@@ -152,7 +142,7 @@
           }
         },
         {
-          "id": "flamingo+6",
+          "id": "flamingo+8",
           "title": "Flamingo",
           "chapterId": "4",
           "sectionId": "sea-of-atrocity",
@@ -160,8 +150,41 @@
             "kind": "build",
             "stage": {
               "weaponId": "flamingo",
-              "levelTo": 6,
+              "levelTo": 8,
               "synths": [
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 4,
+                      "gilda": 1320
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "cubic-hammer",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Gunpowder",
+                            "count": 13
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Bundle of Hay",
+                            "count": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
                 {
                   "kind": "sphere",
                   "recipe": {
@@ -184,11 +207,6 @@
                       }
                     ]
                   }
-                },
-                {
-                  "kind": "item",
-                  "name": "Sticky Clay",
-                  "count": 5
                 },
                 {
                   "kind": "sphere",
@@ -243,79 +261,13 @@
                         "synths": [
                           {
                             "kind": "item",
+                            "name": "Unknown Bone",
+                            "count": 12
+                          },
+                          {
+                            "kind": "item",
                             "name": "Sturdy Cloth",
                             "count": 14
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 2
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "Jurak Arms",
-                      "price": 250,
-                      "chapter": 2
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "long-sword",
-                        "levelTo": 7,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Bundle of Hay",
-                            "count": 10
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 10
-                          }
-                        ]
-                      },
-                      {
-                        "weaponId": "broad-sword",
-                        "levelTo": 4,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 14
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Glass Material",
-                            "count": 3
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 7
-                          }
-                        ]
-                      },
-                      {
-                        "weaponId": "kitchen-knife",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Glass Material",
-                            "count": 14
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 12
                           }
                         ]
                       }
@@ -324,15 +276,25 @@
                 },
                 {
                   "kind": "item",
+                  "name": "Unknown Bone",
+                  "count": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Sturdy Cloth",
+                  "count": 8
+                },
+                {
+                  "kind": "item",
                   "name": "Sticky Clay",
-                  "count": 3
+                  "count": 9
                 }
               ]
             }
           }
         },
         {
-          "id": "flamingo+9",
+          "id": "flamingo+13",
           "title": "Flamingo",
           "chapterId": "5",
           "sectionId": "end-of-chapter-5",
@@ -340,7 +302,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "flamingo",
-              "levelTo": 9,
+              "levelTo": 13,
               "synths": [
                 {
                   "kind": "sphere",
@@ -354,7 +316,18 @@
                       {
                         "weaponId": "rulers-sword",
                         "levelTo": 5,
-                        "synths": []
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Antidote Drink",
+                            "count": 15
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 1
+                          }
+                        ]
                       }
                     ]
                   }
@@ -371,6 +344,23 @@
                     "stages": [
                       {
                         "weaponId": "pocklekul",
+                        "levelTo": 5,
+                        "synths": []
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 5,
+                      "gilda": 1890
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "soul-breaker",
                         "levelTo": 5,
                         "synths": []
                       }

@@ -94,6 +94,11 @@ interface ShopItem {
   price: number;
   fromChapter: number;
   shops: string[];
+  /**
+   * The ally whose recruiting ends every sale of it, when each listing ends so (Woody Tailor's Dark
+   * and Indestructible Coins: recruiting Donny takes one of each, and the shop stops selling them).
+   */
+  untilRecruit?: string;
 }
 /** Cheapest gilda price per item name, the earliest chapter it is sold and where (shop names). */
 export const shopItems = new Map<string, ShopItem>();
@@ -102,11 +107,35 @@ for (const item of itemsFile.items) {
     (l) => l.price !== undefined && gildaShop(l.shopId),
   );
   if (!listings.length) continue;
+  const ends = new Set(listings.map((l) => l.untilRecruitNpcId));
+  const untilRecruit = ends.size === 1 ? [...ends][0] : undefined;
   shopItems.set(item.name, {
     price: Math.min(...listings.map((l) => l.price!)),
     fromChapter: Math.min(...listings.map(listingChapter)),
     shops: [...new Set(listings.map((l) => names.shops[l.shopId]))],
+    ...(untilRecruit ? { untilRecruit } : {}),
   });
+}
+
+/**
+ * The last chapter the planner buys an item sold only until an ally is recruited, when the plan
+ * recruits that ally late (`recruitLate`): Woody Tailor's Dark and Indestructible Coins, which the
+ * shop guides list as sold in chapters 2 to 4 (Donny is wanted in Veniccio from chapter 4).
+ */
+export const LATE_RECRUIT_CHAPTER = 4;
+
+/**
+ * Whether the planner may buy `s` in `chapter`: sold by then, and, for an item sold only until an
+ * ally is recruited, never unless the plan recruits that ally late, and then to
+ * `LATE_RECRUIT_CHAPTER` (by default an ally is taken to be recruited as soon as possible).
+ */
+export function soldIn(
+  s: Pick<SynthSource, "fromChapter" | "untilRecruit">,
+  chapter: number,
+  recruitLate = false,
+): boolean {
+  if (s.fromChapter === undefined || s.fromChapter > chapter) return false;
+  return !s.untilRecruit || (recruitLate && chapter <= LATE_RECRUIT_CHAPTER);
 }
 
 export interface SynthSource extends SynthItem {
@@ -114,6 +143,8 @@ export interface SynthSource extends SynthItem {
   price?: number;
   /** Earliest chapter it is sold; undefined when not sold. */
   fromChapter?: number;
+  /** Sold only until this ally is recruited (`soldIn`). */
+  untilRecruit?: string;
   /** Coins add this ability instead of stats (opposites cancel). */
   ability?: AbilityId;
   /** Clothing: it doesn't stack, so a weapon that takes many would need as many inventory slots. */
@@ -153,6 +184,7 @@ const coinSources: SynthSource[] = itemsFile.items
       gains: {},
       ability: i.abilityId as AbilityId,
       ...(shop ? { price: shop.price, fromChapter: shop.fromChapter } : {}),
+      ...(shop?.untilRecruit ? { untilRecruit: shop.untilRecruit } : {}),
     };
   });
 

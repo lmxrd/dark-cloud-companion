@@ -330,5 +330,5 @@ export interface PlannerData {
     inventions: (Pick<Invention, "weaponId" | "recipes" | "items"> & { weaponId: string })[];
   };
   core: { sections: Pick<Section, "id" | "chapterNumber" | "abs" | "gilda">[] };
-  names: Pick<Names, "items" | "enemies" | "shops" | "sections">;
+  names: Pick<Names, "items" | "enemies" | "shops" | "sections" | "npcs">;
 }
