@@ -182,10 +182,6 @@ export function setEntry<T>(
     [list]: next === null ? xs.filter((_, j) => j !== i) : xs.map((x, j) => (j === i ? next : x)),
   };
 }
-export const withLevel = <T extends { level?: string }>(x: T, level: string | undefined): T => {
-  const { level: _, ...rest } = x;
-  return (level ? { ...rest, level } : rest) as T;
-};
 /** Where an entry is, to bring it into view. */
 export function entryAt(map: MapDrawing, sel: Exclude<Sel, null>): Point {
   if (sel.list === "shapes") {

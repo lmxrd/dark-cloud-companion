@@ -9,7 +9,7 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import type { ExportOptions } from "@/lib/maps/export";
 import { commit, history, redo, undo } from "@/lib/maps/history";
-import { ALL_LEVELS } from "@/lib/maps/levels";
+import { addLevel, ALL_LEVELS, moveLevel } from "@/lib/maps/levels";
 import {
   SHAPE_KINDS,
   type MapDrawing,
@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect } from "@/components/ui/native-select";
 import { MapCanvas, PinLayer } from "./editor-canvas";
+import { LevelPicker } from "./editor-levels";
 import {
   entry,
   entryAt,
@@ -297,29 +298,6 @@ export function MapEditor(props: MapEditorProps) {
             ))}
           </NativeSelect>
         </label>
-        {levels.length > 1 && (
-          <div
-            role="radiogroup"
-            aria-label={t("mapEditor.level")}
-            className="flex rounded-lg border-2 p-0.5"
-          >
-            {[...levels, { id: ALL_LEVELS, name: t("mapEditor.allLevels") }].map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                role="radio"
-                aria-checked={view === l.id}
-                onClick={() => showLevel(l.id)}
-                className={cn(
-                  "rounded-md px-2 py-0.5 text-xs font-semibold",
-                  view === l.id ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-                )}
-              >
-                {l.name}
-              </button>
-            ))}
-          </div>
-        )}
         <label
           className="flex items-center gap-1.5 text-xs"
           title={t("mapEditor.gridAbout", { n: grid.size })}
@@ -397,6 +375,18 @@ export function MapEditor(props: MapEditorProps) {
               onEdit={setEditing}
             />
           )}
+          <LevelPicker
+            levels={levels}
+            view={view}
+            front={front}
+            onShow={showLevel}
+            onAdd={() => {
+              const added = addLevel(map, (n) => t("mapEditor.levelName", { n }));
+              change(added.map);
+              showLevel(added.id);
+            }}
+            onMove={(i, d) => change(moveLevel(map, i, d))}
+          />
           <PinLayer
             map={map}
             viewport={viewport}

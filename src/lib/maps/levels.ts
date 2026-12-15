@@ -56,3 +56,41 @@ export function inDrawingOrder<T extends { level?: string }>(
         a.index - b.index,
     );
 }
+
+// ─── changing levels ──────────────────────────────────────────────────────────────────────────────
+
+/** A thing on `level`, or on none. */
+export const withLevel = <T extends { level?: string }>(x: T, level: string | undefined): T => {
+  const { level: _, ...rest } = x;
+  return (level ? { ...rest, level } : rest) as T;
+};
+
+/** The map with every thing's level changed by `f`. */
+export const relevel = (m: MapDrawing, f: (level?: string) => string | undefined): MapDrawing => ({
+  ...m,
+  shapes: m.shapes.map((x) => withLevel(x, f(x.level))),
+  stamps: (m.stamps ?? []).map((x) => withLevel(x, f(x.level))),
+  labels: m.labels.map((x) => withLevel(x, f(x.level))),
+  pins: m.pins.map((x) => withLevel(x, f(x.level))),
+});
+
+/** The map with a new level on top, named by its number; a map's first level takes what is drawn. */
+export function addLevel(m: MapDrawing, name: (n: number) => string) {
+  const levels = m.levels ?? [];
+  let n = levels.length + 1;
+  while (levels.some((l) => l.id === `l${n}`)) n++;
+  const id = `l${n}`;
+  const map = {
+    ...(levels.length ? m : relevel(m, (lv) => lv ?? id)),
+    levels: [...levels, { id, name: name(n) }],
+  };
+  return { map, id };
+}
+
+/** The map with level `i` moved up (`d` 1) or down (-1) past the next one; levels are lowest first. */
+export function moveLevel(m: MapDrawing, i: number, d: 1 | -1): MapDrawing {
+  const levels = [...(m.levels ?? [])];
+  if (!levels[i] || !levels[i + d]) return m;
+  [levels[i], levels[i + d]] = [levels[i + d]!, levels[i]!];
+  return { ...m, levels };
+}

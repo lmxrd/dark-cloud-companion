@@ -11,7 +11,7 @@ import {
 } from "./edit";
 import { constName, fileName, mapSource } from "./export";
 import { commit, history, redo, undo } from "./history";
-import { ALL_LEVELS, inDrawingOrder, levelLook, viewFor } from "./levels";
+import { addLevel, ALL_LEVELS, inDrawingOrder, levelLook, moveLevel, viewFor } from "./levels";
 import * as shapeHelpers from "./shapes";
 import * as stampHelpers from "./stamps";
 import { STAMP_NAMES, STAMPS, stamp, stampBounds, stampTransform } from "./stamps";
@@ -272,5 +272,40 @@ describe("the undo history", () => {
   it("keeps a change to the same state out of the history", () => {
     const h = history({ n: 1 });
     expect(commit(h, h.present)).toBe(h);
+  });
+});
+
+describe("changing a map's levels", () => {
+  const drawn: MapDrawing = {
+    width: 100,
+    height: 100,
+    shapes: [{ type: "rect", kind: "floor", x: 0, y: 0, w: 10, h: 10, r: 0 }],
+    labels: [{ text: "Hall", x: 5, y: 5 }],
+    pins: [],
+  };
+
+  it("puts what is drawn on a map's first level, and leaves it where it is for the next", () => {
+    const first = addLevel(drawn, (n) => `Level ${n}`);
+    expect(first.id).toBe("l1");
+    expect(first.map.levels).toEqual([{ id: "l1", name: "Level 1" }]);
+    expect(first.map.shapes[0]!.level).toBe("l1");
+    expect(first.map.labels[0]!.level).toBe("l1");
+    const second = addLevel(first.map, (n) => `Level ${n}`);
+    expect(second.map.levels!.map((l) => l.id)).toEqual(["l1", "l2"]);
+    expect(second.map.shapes[0]!.level).toBe("l1");
+  });
+
+  it("gives a new level an id no other level has", () => {
+    const map = { ...drawn, levels: [{ id: "l2", name: "Upstairs" }] };
+    expect(addLevel(map, String).id).toBe("l3");
+  });
+
+  it("moves a level up or down past the next one, and not past the top or bottom", () => {
+    const map = { ...drawn, levels: ["a", "b", "c"].map((id) => ({ id, name: id })) };
+    const ids = (m: MapDrawing) => m.levels!.map((l) => l.id).join("");
+    expect(ids(moveLevel(map, 0, 1))).toBe("bac");
+    expect(ids(moveLevel(map, 2, -1))).toBe("acb");
+    expect(moveLevel(map, 2, 1)).toBe(map);
+    expect(moveLevel(map, 0, -1)).toBe(map);
   });
 });

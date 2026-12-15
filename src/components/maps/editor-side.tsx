@@ -21,6 +21,7 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { setField, shapeFields } from "@/lib/maps/edit";
 import { fileName, mapSource, type ExportOptions } from "@/lib/maps/export";
+import { addLevel, moveLevel, relevel, withLevel } from "@/lib/maps/levels";
 import { SHAPE_KINDS, type LabelAnchor, type MapDrawing, type ShapeKind } from "@/lib/maps/shapes";
 import { STAMP_NAMES, STAMPS, type StampName } from "@/lib/maps/stamps";
 import { Button } from "@/components/ui/button";
@@ -29,15 +30,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { MapShapes } from "./MapLayers";
 import { EMPTY_MAP, type MapEditorProps, type PinChoice } from "./MapEditor";
-import {
-  entry,
-  setEntry,
-  withLevel,
-  type Armed,
-  type Reference,
-  type Sel,
-  type Tool,
-} from "./editor-model";
+import { entry, setEntry, type Armed, type Reference, type Sel, type Tool } from "./editor-model";
 
 /** What is kept with the map between visits: what it is of and the module's name. */
 export type Draft = { place: string; name: string; withoutPins: boolean };
@@ -225,14 +218,6 @@ export function MapPanel(p: {
     p.setDraft(d);
     p.load(next);
   };
-  /** Every list with its entries' levels changed by `f`. */
-  const relevel = (m: MapDrawing, f: (level?: string) => string | undefined): MapDrawing => ({
-    ...m,
-    shapes: m.shapes.map((x) => withLevel(x, f(x.level))),
-    stamps: (m.stamps ?? []).map((x) => withLevel(x, f(x.level))),
-    labels: m.labels.map((x) => withLevel(x, f(x.level))),
-    pins: m.pins.map((x) => withLevel(x, f(x.level))),
-  });
   const setLevels = (next: typeof levels, m = map) => change({ ...m, levels: next });
   const add = (file: File) => {
     const src = URL.createObjectURL(file);
@@ -305,7 +290,8 @@ export function MapPanel(p: {
         title={t("mapEditor.levels", { n: levels.length })}
         about={t("mapEditor.levelsAbout")}
       >
-        {levels.map((l, i) => (
+        {/* The top level first, as the levels are on the canvas. */}
+        {[...levels.entries()].reverse().map(([i, l]) => (
           <div key={l.id} className="flex items-end gap-1">
             <div className="w-16">
               <Field label={t("mapEditor.levelId")}>
@@ -339,8 +325,8 @@ export function MapPanel(p: {
             </Field>
             {(
               [
-                [-1, "↑", t("mapEditor.levelUp"), i === 0],
-                [1, "↓", t("mapEditor.levelDown"), i === levels.length - 1],
+                [1, "↑", t("mapEditor.levelUp"), i === levels.length - 1],
+                [-1, "↓", t("mapEditor.levelDown"), i === 0],
               ] as const
             ).map(([d, mark, label, off]) => (
               <Button
@@ -349,11 +335,7 @@ export function MapPanel(p: {
                 variant="ghost"
                 disabled={off}
                 aria-label={label}
-                onClick={() => {
-                  const next = [...levels];
-                  [next[i], next[i + d]] = [next[i + d]!, next[i]!];
-                  setLevels(next);
-                }}
+                onClick={() => change(moveLevel(map, i, d))}
               >
                 {mark}
               </Button>
@@ -392,14 +374,10 @@ export function MapPanel(p: {
           variant="outline"
           className="self-start"
           onClick={() => {
-            let n = levels.length + 1;
-            while (levels.some((l) => l.id === `l${n}`)) n++;
-            const id = `l${n}`;
-            const next = [...levels, { id, name: t("mapEditor.levelName", { n }) }];
-            // A map's first level takes what is drawn already.
-            setLevels(next, levels.length === 0 ? relevel(map, (lv) => lv ?? id) : map);
-            if (!p.front || levels.length === 0) p.setFront(id);
-            if (levels.length === 0) p.setView(id);
+            const added = addLevel(map, (n) => t("mapEditor.levelName", { n }));
+            change(added.map);
+            if (!p.front || levels.length === 0) p.setFront(added.id);
+            if (levels.length === 0) p.setView(added.id);
           }}
         >
           {t("mapEditor.levelAdd")}
