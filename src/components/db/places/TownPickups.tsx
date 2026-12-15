@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { useChecks } from "@/lib/state/use-app-store";
 import { setChecked } from "@/lib/state/store";
-import type { TownPickup } from "@/lib/db/places";
+import type { PlacePin, TownPickup } from "@/lib/db/places";
 import type { TownMap } from "@/lib/db/maps/shapes";
 import { TownMapView } from "./TownMapView";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,10 +15,13 @@ import { Chip, Ref } from "../kit";
 export function TownPickups({
   pickups,
   map,
+  places,
   town,
 }: {
   pickups: TownPickup[];
   map?: Omit<TownMap, "pins">;
+  /** The map's other pins: people, photos, fishing spots, shops. */
+  places?: PlacePin[];
   town: string;
 }) {
   const t = useTranslations();
@@ -48,7 +51,8 @@ export function TownPickups({
       </h2>
       {map && (
         <TownMapView
-          map={{ ...map, pins: {} }}
+          map={map}
+          places={places}
           label={t("town.map", { town })}
           className="max-h-[75vh]"
           active={active}
@@ -62,6 +66,7 @@ export function TownPickups({
                     y: p.pin[1],
                     done: !!checks[p.tick],
                     missable: p.missable,
+                    name: p.item.name,
                   },
                 ]
               : [],

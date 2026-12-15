@@ -61,7 +61,7 @@ export function MapPopover({
         className="bg-background text-foreground m-1 w-[min(26rem,calc(100vw-1rem))] rounded-xl border-2 p-1.5 shadow-lg"
       >
         <TownMapView
-          map={{ ...map, pins: {} }}
+          map={map}
           className="max-h-[60vh]"
           label={label}
           pins={spots.map(([x, y]) => ({ x, y }))}

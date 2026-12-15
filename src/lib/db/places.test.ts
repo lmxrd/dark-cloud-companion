@@ -1,7 +1,7 @@
 import { TOWN_MAPS } from "./maps/town-maps";
 import { describe, expect, it } from "vitest";
 import { core, pickupsInTown } from "./data";
-import { georamaTown, placesByArea, townPickups } from "./places";
+import { georamaTown, placesByArea, townPickups, townPinThings } from "./places";
 
 const town = (id: string) => core.towns.find((t) => t.id === id)!;
 
@@ -68,18 +68,27 @@ describe("a town's page", () => {
 });
 
 describe("town maps", () => {
-  it("pin every pickup of their town, and nothing else", () => {
+  it("pin every pickup of their town once, and only things of their town", () => {
     for (const [town, map] of Object.entries(TOWN_MAPS)) {
       const ids = (pickupsInTown.get(town) ?? []).map((p) => p.id).sort((a, b) => a - b);
+      const pins = map!.pins;
       expect(
-        Object.keys(map!.pins)
-          .map(Number)
+        pins
+          .filter((p) => p.kind === "pickup")
+          .map((p) => Number(p.id))
           .sort((a, b) => a - b),
         town,
       ).toEqual(ids);
-      for (const [x, y] of Object.values(map!.pins)) {
+      const things = townPinThings(town);
+      for (const pin of pins) {
+        expect(
+          things.some((x) => x.kind === pin.kind && x.id === pin.id),
+          `${town}: ${pin.kind} ${pin.id}`,
+        ).toBe(true);
+        const [x, y] = pin.at;
         expect(x > 0 && x < map!.width && y > 0 && y < map!.height, town).toBe(true);
       }
+      expect(new Set(pins.map((p) => `${p.kind}:${p.id}`)).size, town).toBe(pins.length);
     }
   });
 });

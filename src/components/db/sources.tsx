@@ -7,7 +7,7 @@ import { chapterHref, dbHref, dbListHref, FLOOR_TYPES, sectionHref } from "@/lib
 import { Detail, Ref, Row } from "./kit";
 import { num } from "@/lib/app/format";
 import { TOWN_MAPS } from "@/lib/db/maps/town-maps";
-import type { TownMap } from "@/lib/db/maps/shapes";
+import { pickupSpot, type TownMap } from "@/lib/db/maps/shapes";
 import { MapPopover } from "./places/MapPopover";
 
 /** A link to a section: its floor page, or its chapter. */
@@ -77,7 +77,7 @@ function pickupLinks(pickups: Pickup[]) {
   for (const p of pickups) {
     const key = p.townId ?? p.sectionId ?? `ch${p.chapterNumber}`;
     const map = p.townId ? TOWN_MAPS[p.townId] : undefined;
-    const spot = map?.pins[p.id];
+    const spot = map && pickupSpot(map, p.id);
     const had = out.get(key);
     if (p.townId && map && spot) {
       if (had && "spots" in had) had.spots.push(spot);

@@ -10,6 +10,7 @@ import {
   byId,
   collectables,
   core,
+  fishInTown,
   georama,
   geostoneFloorsOf,
   names,
@@ -17,9 +18,11 @@ import {
   photosInTown,
   pickupsInTown,
   shops,
+  shopsInTown,
 } from "./data";
-import { dbHref, sectionHref } from "./routes";
-import type { TownMap } from "./maps/shapes";
+import { dbHref, dbListHref, sectionHref } from "./routes";
+import type { Point } from "@/lib/maps/shapes";
+import { pickupSpot, type PinKind, type TownMap } from "./maps/shapes";
 import { TOWN_MAPS } from "./maps/town-maps";
 
 /** A link to a page of the Compendium. */
@@ -153,7 +156,7 @@ export function townMap(townId: string): Omit<TownMap, "pins"> | undefined {
 
 export function townPickups(townId: string): TownPickup[] {
   const tasks = new Map(collectables.georamaTasks.map((x) => [x.id, x.name]));
-  const pins = TOWN_MAPS[townId]?.pins;
+  const map = TOWN_MAPS[townId];
   return (pickupsInTown.get(townId) ?? []).map((p) => ({
     tick: tick.pickup(p.id),
     item: { name: names.items[p.itemId], href: dbHref("item", p.itemId) },
@@ -162,8 +165,85 @@ export function townPickups(townId: string): TownPickup[] {
     ...(p.notes?.length ? { where: p.notes.join(" · ") } : {}),
     missable: !!p.missable,
     ...(p.afterGeoramaTaskId ? { after: tasks.get(p.afterGeoramaTaskId) } : {}),
-    ...(pins?.[p.id] ? { pin: pins[p.id] } : {}),
+    ...(map && pickupSpot(map, p.id) ? { pin: pickupSpot(map, p.id) } : {}),
   }));
+}
+
+// ─── the things a town's map can pin ──────────────────────────────────────────────────────────────
+
+/** A thing of a town that its map can pin: a pickup numbered as on the town's page. */
+export type PinThing = Link & {
+  kind: PinKind;
+  id: string | number;
+  n?: number;
+  missable?: boolean;
+};
+
+/** Everything in a town that its map can pin, by kind, in the order the town's page lists them. */
+export function townPinThings(townId: string): PinThing[] {
+  const pickups = (pickupsInTown.get(townId) ?? []).map((p, i): PinThing => ({
+    kind: "pickup",
+    id: p.id,
+    n: i + 1,
+    name:
+      (p.quantity > 1 ? `${p.quantity}× ` : "") +
+      names.items[p.itemId] +
+      (p.notes?.length ? ` (${p.notes.join(" · ")})` : ""),
+    href: dbHref("item", p.itemId),
+    ...(p.missable ? { missable: true } : {}),
+  }));
+  const recruited = new Set(
+    collectables.recruits.filter((r) => r.townId === townId).map((r) => r.npcId),
+  );
+  const people = [
+    ...new Set([...(peopleOfTown.get(townId) ?? []).map((n) => n.id), ...recruited]),
+  ].map((id): PinThing => ({
+    kind: "person",
+    id,
+    name: names.npcs[id] ?? id,
+    href: dbHref("npc", id),
+  }));
+  const photos = (photosInTown.get(townId) ?? []).map((p): PinThing => ({
+    kind: "photo",
+    id: p.id,
+    name: p.name,
+    href: dbHref("photo", p.id),
+  }));
+  const spots = new Map<string, string[]>();
+  for (const f of fishInTown.get(townId) ?? [])
+    for (const h of f.habitats)
+      if (h.townId === townId) {
+        const spot = h.spot ?? "";
+        spots.set(spot, [...(spots.get(spot) ?? []), f.name]);
+      }
+  const fishing = [...spots].map(([spot, fish]): PinThing => ({
+    kind: "fishing",
+    id: spot,
+    name: `${spot || names.towns[townId]}: ${fish.join(", ")}`,
+    href: dbListHref("fishing"),
+  }));
+  const shopsHere = (shopsInTown.get(townId) ?? []).map((s): PinThing => ({
+    kind: "shop",
+    id: s.id,
+    name: s.name,
+    href: dbHref("shop", s.id),
+  }));
+  return [...pickups, ...people, ...photos, ...fishing, ...shopsHere];
+}
+
+/** A pin of a town's map that is not a pickup's (those go with the pickups), named and linked. */
+export type PlacePin = Link & { kind: Exclude<PinKind, "pickup">; at: Point };
+
+/** The pins of a town's map but its pickups'. */
+export function townMapPins(townId: string): PlacePin[] {
+  const map = TOWN_MAPS[townId];
+  if (!map) return [];
+  const things = townPinThings(townId);
+  return map.pins.flatMap((pin) => {
+    if (pin.kind === "pickup") return [];
+    const thing = things.find((x) => x.kind === pin.kind && x.id === pin.id);
+    return thing ? [{ kind: pin.kind, at: pin.at, name: thing.name, href: thing.href }] : [];
+  });
 }
 
 // ─── a Georama town ───────────────────────────────────────────────────────────────────────────────

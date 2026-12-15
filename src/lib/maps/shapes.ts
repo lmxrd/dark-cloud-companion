@@ -1,0 +1,279 @@
+/**
+ * Maps drawn for the app: plain shapes (floors, walkways, buildings) and labels in a view box, themed
+ * by the page's colours, and pins on the spots of things. Nothing here names a game: a game's maps
+ * give their pins kinds of their own.
+ *
+ * A shape is kept as what it is and its measures (a rectangle's corner, size and rounding), so that
+ * the map editor can change it; its outline is worked out when it is drawn (`shapePath`). The helpers
+ * (`rect`, `circle`, …) make them, so that a map file reads as a list of shapes.
+ */
+
+/**
+ * What a shape is, which sets its colours: a floor to walk on, a walkway, a building, a landmark,
+ * water, or planting (trees, flower beds).
+ */
+export const SHAPE_KINDS = [
+  "floor",
+  "walkway",
+  "building",
+  "landmark",
+  "water",
+  "planting",
+] as const;
+export type ShapeKind = (typeof SHAPE_KINDS)[number];
+
+export type Point = [number, number];
+
+/** A rectangle with rounded corners. */
+export type RectShape = {
+  type: "rect";
+  kind: ShapeKind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  r: number;
+};
+/** A circle. */
+export type CircleShape = { type: "circle"; kind: ShapeKind; cx: number; cy: number; r: number };
+/** A regular polygon of `n` sides round a centre, flat on top. */
+export type PolygonShape = {
+  type: "polygon";
+  kind: ShapeKind;
+  cx: number;
+  cy: number;
+  r: number;
+  n: number;
+};
+/** An ellipse. */
+export type EllipseShape = {
+  type: "ellipse";
+  kind: ShapeKind;
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+};
+/** An ellipse with an ellipse cut out of its middle. */
+export type RingShape = {
+  type: "ring";
+  kind: ShapeKind;
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+  hx: number;
+  hy: number;
+};
+/** The top half of a ring `w` wide, its two ends carried on down `legs` far. */
+export type ArchShape = {
+  type: "arch";
+  kind: ShapeKind;
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+  w: number;
+  legs: number;
+};
+/** A straight band from one point to another, `w` wide. */
+export type BandShape = {
+  type: "band";
+  kind: ShapeKind;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  w: number;
+};
+/** A polygon of any points. */
+export type PolyShape = { type: "poly"; kind: ShapeKind; points: Point[] };
+
+export type MapShape =
+  | RectShape
+  | CircleShape
+  | PolygonShape
+  | EllipseShape
+  | RingShape
+  | ArchShape
+  | BandShape
+  | PolyShape;
+export type ShapeType = MapShape["type"];
+export const SHAPE_TYPES = [
+  "rect",
+  "circle",
+  "ellipse",
+  "polygon",
+  "ring",
+  "arch",
+  "band",
+  "poly",
+] as const satisfies readonly ShapeType[];
+
+export type LabelAnchor = "start" | "middle" | "end";
+export type MapLabel = { text: string; x: number; y: number; anchor?: LabelAnchor };
+
+/** A pin: the spot of a thing, by its kind and its id. */
+export type MapPin<K extends string = string> = { kind: K; id: string | number; at: Point };
+
+/** A map: its view box's size, its shapes in drawing order, its labels and its pins. */
+export type MapDrawing<K extends string = string> = {
+  width: number;
+  height: number;
+  shapes: MapShape[];
+  labels: MapLabel[];
+  pins: MapPin<K>[];
+};
+
+/** Defaults the helpers fill in, left out when a map is written as a file. */
+export const DEFAULT_RECT_RADIUS = 6;
+export const DEFAULT_POLYGON_SIDES = 8;
+
+// ─── the helpers ──────────────────────────────────────────────────────────────────────────────────
+
+export function rect(
+  kind: ShapeKind,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r = DEFAULT_RECT_RADIUS,
+): RectShape {
+  return { type: "rect", kind, x, y, w, h, r };
+}
+
+export function polygon(
+  kind: ShapeKind,
+  cx: number,
+  cy: number,
+  r: number,
+  n = DEFAULT_POLYGON_SIDES,
+): PolygonShape {
+  return { type: "polygon", kind, cx, cy, r, n };
+}
+
+export function circle(kind: ShapeKind, cx: number, cy: number, r: number): CircleShape {
+  return { type: "circle", kind, cx, cy, r };
+}
+
+export function ellipse(
+  kind: ShapeKind,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+): EllipseShape {
+  return { type: "ellipse", kind, cx, cy, rx, ry };
+}
+
+/** A ring, for a floor round a hall or a void. */
+export function ring(
+  kind: ShapeKind,
+  cx: number,
+  cy: number,
+  [rx, ry]: [number, number],
+  [hx, hy]: [number, number],
+): RingShape {
+  return { type: "ring", kind, cx, cy, rx, ry, hx, hy };
+}
+
+/** An arch: a floor that runs round a void and ends at both sides. */
+export function arch(
+  kind: ShapeKind,
+  cx: number,
+  cy: number,
+  [rx, ry]: [number, number],
+  w: number,
+  legs: number,
+): ArchShape {
+  return { type: "arch", kind, cx, cy, rx, ry, w, legs };
+}
+
+/** A band: a bridge or a corridor. */
+export function band(
+  kind: ShapeKind,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  w: number,
+): BandShape {
+  return { type: "band", kind, x1, y1, x2, y2, w };
+}
+
+/** A polygon through the points given, for an outline no other shape draws (a shore, a square). */
+export function poly(kind: ShapeKind, points: Point[]): PolyShape {
+  return { type: "poly", kind, points };
+}
+
+// ─── outlines ─────────────────────────────────────────────────────────────────────────────────────
+
+const f = (n: number) => Math.round(n * 10) / 10;
+
+const ellipsePath = (cx: number, cy: number, a: number, b: number) =>
+  `M${f(cx - a)} ${f(cy)}a${f(a)} ${f(b)} 0 1 0 ${f(2 * a)} 0a${f(a)} ${f(b)} 0 1 0 ${f(-2 * a)} 0z`;
+
+/** A band's four corners. */
+export function bandCorners(s: BandShape): Point[] {
+  const len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1) || 1;
+  const nx = (-(s.y2 - s.y1) / len) * (s.w / 2);
+  const ny = ((s.x2 - s.x1) / len) * (s.w / 2);
+  return [
+    [s.x1 + nx, s.y1 + ny],
+    [s.x2 + nx, s.y2 + ny],
+    [s.x2 - nx, s.y2 - ny],
+    [s.x1 - nx, s.y1 - ny],
+  ];
+}
+
+/** A regular polygon's corners. */
+export function polygonCorners(s: PolygonShape): Point[] {
+  return Array.from({ length: Math.max(3, s.n) }, (_, i) => {
+    const a = ((i + 0.5) / Math.max(3, s.n)) * 2 * Math.PI;
+    return [s.cx + s.r * Math.cos(a), s.cy + s.r * Math.sin(a)];
+  });
+}
+
+const through = (pts: Point[]) =>
+  pts.length ? `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}z` : "";
+
+/** A shape's outline as an SVG path (drawn with the even-odd rule: a ring's middle is open). */
+export function shapePath(s: MapShape): string {
+  switch (s.type) {
+    case "rect": {
+      const w = Math.abs(s.w);
+      const h = Math.abs(s.h);
+      const x = Math.min(s.x, s.x + s.w);
+      const y = Math.min(s.y, s.y + s.h);
+      const r = Math.max(0, Math.min(s.r, w / 2, h / 2));
+      return (
+        `M${f(x + r)} ${f(y)}h${f(w - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)}v${f(h - 2 * r)}` +
+        `a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(r)}h${f(-(w - 2 * r))}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(-r)}` +
+        `v${f(-(h - 2 * r))}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)}z`
+      );
+    }
+    case "circle":
+      return ellipsePath(s.cx, s.cy, Math.abs(s.r), Math.abs(s.r));
+    case "ellipse":
+      return ellipsePath(s.cx, s.cy, Math.abs(s.rx), Math.abs(s.ry));
+    case "ring":
+      return (
+        ellipsePath(s.cx, s.cy, Math.abs(s.rx), Math.abs(s.ry)) +
+        ellipsePath(s.cx, s.cy, Math.abs(s.hx), Math.abs(s.hy))
+      );
+    case "polygon":
+      return through(polygonCorners(s));
+    case "arch": {
+      const { cx, cy, rx, ry, legs } = s;
+      const [ix, iy] = [Math.max(0, rx - s.w), Math.max(0, ry - s.w)];
+      return (
+        `M${f(cx - rx)} ${f(cy + legs)}V${f(cy)}A${f(rx)} ${f(ry)} 0 0 1 ${f(cx + rx)} ${f(cy)}V${f(cy + legs)}` +
+        `H${f(cx + ix)}V${f(cy)}A${f(ix)} ${f(iy)} 0 0 0 ${f(cx - ix)} ${f(cy)}V${f(cy + legs)}z`
+      );
+    }
+    case "band":
+      return through(bandCorners(s));
+    case "poly":
+      return through(s.points);
+  }
+}

@@ -671,6 +671,7 @@ export const enDb = {
   "places.search": "Search towns, dungeons and floors",
   "town.pickups": "Pickups",
   "town.map": "Map of {town} with its pickups",
+  "town.mapOf": "Map of {town}",
   "town.whereIn": "Where in {town}",
   "town.layout": "Georama layout",
   "town.layoutAbout":

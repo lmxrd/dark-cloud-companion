@@ -1,37 +1,42 @@
 // A town's map, drawn in the page's colours, with a numbered pin for each pickup (ticked ones fade,
-// the one picked in the list stands out), or a mark on the spots of one thing.
+// the one picked in the list stands out), or a mark on the spots of one thing, and the town's other
+// things (people, photos, fishing spots, shops) as icons that name them and link to their pages.
 import { cn } from "cn";
-import type { ShapeKind, TownMap } from "@/lib/db/maps/shapes";
-
-const FILL: Record<ShapeKind, string> = {
-  floor: "fill-muted stroke-border",
-  walkway: "fill-muted/70 stroke-border/70",
-  building: "fill-card stroke-border",
-  landmark: "fill-accent/70 stroke-border",
-  water: "fill-chart-2/55 stroke-chart-2",
-  planting: "fill-emerald-600/55 stroke-emerald-600",
-};
+import { withBase } from "@/lib/app/base";
+import type { TownMap } from "@/lib/db/maps/shapes";
+import type { PlacePin } from "@/lib/db/places";
+import { MapLabels, MapShapes, mapUnit } from "@/components/maps/MapLayers";
+import { PickupMark, ThingMark } from "./pin-marks";
 
 /** A pin: numbered (with a warning when it can be missed), or with no number a mark on the spot. */
-export type MapPin = { n?: number; x: number; y: number; done?: boolean; missable?: boolean };
+export type MapPin = {
+  n?: number;
+  x: number;
+  y: number;
+  done?: boolean;
+  missable?: boolean;
+  /** Its name, shown when it is pointed at. */
+  name?: string;
+};
 
 export function TownMapView({
   map,
   pins,
+  places = [],
   active,
   onPin,
   label,
   className,
 }: {
-  map: TownMap;
+  map: Omit<TownMap, "pins">;
   pins: MapPin[];
+  places?: PlacePin[];
   active?: number;
   onPin?: (n: number) => void;
   label: string;
   className?: string;
 }) {
-  /** Pins and labels are drawn at one size on every map: in units of a map 820 wide. */
-  const u = map.width / 820;
+  const u = mapUnit(map.width);
   return (
     <svg
       viewBox={`0 0 ${map.width} ${map.height}`}
@@ -39,31 +44,20 @@ export function TownMapView({
       aria-label={label}
       className={cn("bg-card w-full rounded-lg border-2", className)}
     >
-      {map.shapes.map((s, i) => (
-        <path
-          key={i}
-          d={s.d}
-          fillRule="evenodd"
-          strokeWidth={1.5}
-          vectorEffect="non-scaling-stroke"
-          className={FILL[s.kind]}
-        />
-      ))}
-      {map.labels.map((l) => (
-        <text
-          key={l.text}
-          x={l.x}
-          y={l.y}
-          textAnchor={l.anchor ?? "middle"}
-          dominantBaseline="middle"
-          fontSize={15 * u}
-          strokeWidth={4 * u}
-          paintOrder="stroke"
-          strokeLinejoin="round"
-          className="fill-muted-foreground stroke-card font-semibold"
+      <MapShapes shapes={map.shapes} />
+      <MapLabels labels={map.labels} unit={u} />
+      {places.map((p, i) => (
+        <a
+          key={`${p.kind}-${i}`}
+          href={withBase(p.href)}
+          aria-label={p.name}
+          className="focus-visible:outline-none [&:focus-visible>g]:opacity-80"
         >
-          {l.text}
-        </text>
+          <title>{p.name}</title>
+          <g transform={`translate(${p.at[0]} ${p.at[1]}) scale(${u})`}>
+            <ThingMark kind={p.kind} />
+          </g>
+        </a>
       ))}
       {pins.map((p, i) =>
         p.n === undefined ? (
@@ -78,36 +72,8 @@ export function TownMapView({
             onClick={() => onPin?.(p.n!)}
             className={cn("cursor-pointer", p.done && p.n !== active && "opacity-40")}
           >
-            <circle
-              r={p.n === active ? 15 : 12}
-              strokeWidth={2}
-              className={cn(
-                "stroke-border",
-                p.n === active ? "fill-primary" : p.done ? "fill-secondary" : "fill-accent",
-              )}
-            />
-            <text
-              textAnchor="middle"
-              dominantBaseline="central"
-              className={cn(
-                "text-[12px] font-bold tabular-nums",
-                p.n === active ? "fill-primary-foreground" : "fill-accent-foreground",
-              )}
-            >
-              {p.n}
-            </text>
-            {p.missable && (
-              <g transform="translate(12 -12)">
-                <circle r={8.5} strokeWidth={1.5} className="fill-destructive stroke-background" />
-                <text
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  className="fill-background text-[12px] font-extrabold"
-                >
-                  !
-                </text>
-              </g>
-            )}
+            {p.name && <title>{p.name}</title>}
+            <PickupMark n={p.n} active={p.n === active} done={p.done} missable={p.missable} />
           </g>
         ),
       )}
