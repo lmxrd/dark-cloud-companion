@@ -29,7 +29,6 @@ import {
 import { type MapDrawing, type MapPin, type Point, type ShapeKind } from "@/lib/maps/shapes";
 import type { MapStamp, StampName } from "@/lib/maps/stamps";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { MapCanvas, PinLayer } from "./editor-canvas";
 import { LevelPicker } from "./editor-levels";
 import {
@@ -46,7 +45,6 @@ import {
 import {
   Modal,
   ModuleTab,
-  NumInput,
   SelectionTools,
   SettingsPanel,
   ThingsPanel,
@@ -276,16 +274,38 @@ export function MapEditor(props: MapEditorProps) {
   };
   /** What the panel takes of the canvas's right, so that the toolbar and a fitted map stay clear. */
   const panelRight = panelFolded ? 12 + 48 + 12 : 12 + 320 + 12;
-  // The toolbar wraps when the canvas is narrow; a fitted map goes under it.
+  // The toolbar sits beside the panel while it fits there on one line; when it doesn't, it spans
+  // the canvas's top, edge to edge, and the panel goes under it. A fitted map goes under it either way.
+  const canvasRef = useRef<HTMLElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [toolbarH, setToolbarH] = useState(56);
+  const [narrow, setNarrow] = useState(false);
   useEffect(() => {
     const el = toolbarRef.current;
-    if (!el) return;
-    const o = new ResizeObserver(() => setToolbarH(el.offsetHeight + 12));
+    const box = canvasRef.current;
+    if (!el || !box) return;
+    const measure = () => {
+      const kids = [...el.children] as HTMLElement[];
+      const style = getComputedStyle(el);
+      const gap = parseFloat(style.columnGap) || 0;
+      // Its width on one line: its parts, the gaps between them, its padding and border.
+      const line =
+        kids.reduce((w, k) => w + k.offsetWidth, 0) +
+        gap * Math.max(0, kids.length - 1) +
+        (el.offsetWidth - el.clientWidth) +
+        parseFloat(style.paddingLeft) +
+        parseFloat(style.paddingRight);
+      setNarrow(box.clientWidth - 12 - panelRight < line + 1);
+      setToolbarH(el.offsetHeight);
+    };
+    const o = new ResizeObserver(measure);
     o.observe(el);
+    o.observe(box);
+    for (const k of el.children) o.observe(k);
     return () => o.disconnect();
-  }, []);
+  }, [panelRight, sel, tool]);
+  /** Where the panel and a fitted map start: under the toolbar, or beside it. */
+  const belowBar = narrow ? toolbarH + 12 : 12;
 
   const tabs = TABS.map(([x]) => (
     <button
@@ -322,6 +342,7 @@ export function MapEditor(props: MapEditorProps) {
       )}
       <div className="flex h-[calc(100dvh-11rem)] min-h-[560px]">
         <section
+          ref={canvasRef}
           aria-label={t("mapEditor.canvas")}
           className="bg-background relative min-w-0 flex-1 overflow-hidden rounded-lg border-2"
         >
@@ -338,7 +359,12 @@ export function MapEditor(props: MapEditorProps) {
               colors={colors}
               reference={reference}
               fit={fit}
-              inset={{ top: toolbarH + 12, right: panelRight, bottom: 12, left: 12 }}
+              inset={{
+                top: toolbarH + (narrow ? 12 : 24),
+                right: panelRight,
+                bottom: 12,
+                left: 12,
+              }}
               focus={focus}
               onSelect={select}
               onChange={change}
@@ -404,13 +430,18 @@ export function MapEditor(props: MapEditorProps) {
           {/* The toolbar over the canvas: tools, the kind of new shapes, the grid, undo and fit. */}
           <div
             ref={toolbarRef}
-            style={{ right: panelRight }}
+            style={narrow ? undefined : { right: panelRight }}
             className={cn(
               CARD,
-              "top-3 left-3 flex w-fit flex-wrap items-center gap-x-3 gap-y-2 px-2 py-1.5",
+              "flex flex-wrap items-center gap-x-3 gap-y-2 px-2 py-1.5",
+              narrow
+                ? "inset-x-0 top-0 z-20 rounded-none border-x-0 border-t-0 shadow-none"
+                : "top-3 left-3 w-fit",
             )}
           >
             <ToolButtons tool={tool} onTool={pickTool} />
+            {/* The tools, then the kind of new shapes or what is picked. */}
+            <div aria-hidden className="bg-border/60 h-6 w-0.5 self-center" />
             {sel ? (
               <SelectionTools
                 map={map}
@@ -420,27 +451,8 @@ export function MapEditor(props: MapEditorProps) {
                 links={linkChoices}
               />
             ) : (
-              <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-muted-foreground">{t("mapEditor.newKind")}</span>
-                <KindButtons label={t("mapEditor.newKind")} value={kind} onChange={setKind} />
-              </div>
+              <KindButtons label={t("mapEditor.newKind")} value={kind} onChange={setKind} />
             )}
-            <label
-              className="flex items-center gap-1.5 text-xs"
-              title={t("mapEditor.gridAbout", { n: grid.size })}
-            >
-              <Checkbox
-                checked={grid.on}
-                onCheckedChange={(v) => setGrid((g) => ({ ...g, on: !!v }))}
-              />
-              {t("mapEditor.gridSize")}
-              <NumInput
-                min={1}
-                value={grid.size}
-                onChange={(n) => setGrid((g) => ({ ...g, size: n }))}
-                className="h-7 w-14"
-              />
-            </label>
             <div className="ml-auto flex gap-0.5">
               <Button
                 size="icon-sm"
@@ -487,7 +499,8 @@ export function MapEditor(props: MapEditorProps) {
           {panelFolded ? (
             <aside
               aria-label={t("mapEditor.panel")}
-              className={cn(CARD, "top-3 right-3 flex w-12 flex-col items-center gap-0.5 p-0.5")}
+              style={{ top: belowBar }}
+              className={cn(CARD, "right-3 flex w-12 flex-col items-center gap-0.5 p-0.5")}
             >
               <button
                 type="button"
@@ -521,7 +534,8 @@ export function MapEditor(props: MapEditorProps) {
           ) : (
             <aside
               aria-label={t("mapEditor.panel")}
-              className={cn(CARD, "top-3 right-3 bottom-3 flex w-80 flex-col overflow-hidden")}
+              style={{ top: belowBar }}
+              className={cn(CARD, "right-3 bottom-3 flex w-80 flex-col overflow-hidden")}
             >
               <div role="tablist" className="flex border-b-2">
                 {tabs}
@@ -556,6 +570,8 @@ export function MapEditor(props: MapEditorProps) {
                   <SettingsPanel
                     map={map}
                     change={change}
+                    grid={grid}
+                    setGrid={setGrid}
                     reference={reference}
                     setReference={setReference}
                   />

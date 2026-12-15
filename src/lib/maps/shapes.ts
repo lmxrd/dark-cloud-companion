@@ -49,6 +49,8 @@ export type RectShape = {
   level?: string;
   /** The thing it stands for (a thing's shape). */
   link?: ShapeLink;
+  /** A name written on its middle, as a label that goes with it. */
+  name?: string;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   x: number;
@@ -64,6 +66,8 @@ export type CircleShape = {
   level?: string;
   /** The thing it stands for (a thing's shape). */
   link?: ShapeLink;
+  /** A name written on its middle, as a label that goes with it. */
+  name?: string;
   cx: number;
   cy: number;
   r: number;
@@ -75,6 +79,8 @@ export type PolygonShape = {
   level?: string;
   /** The thing it stands for (a thing's shape). */
   link?: ShapeLink;
+  /** A name written on its middle, as a label that goes with it. */
+  name?: string;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -89,6 +95,8 @@ export type EllipseShape = {
   level?: string;
   /** The thing it stands for (a thing's shape). */
   link?: ShapeLink;
+  /** A name written on its middle, as a label that goes with it. */
+  name?: string;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -103,6 +111,8 @@ export type RingShape = {
   level?: string;
   /** The thing it stands for (a thing's shape). */
   link?: ShapeLink;
+  /** A name written on its middle, as a label that goes with it. */
+  name?: string;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -119,6 +129,8 @@ export type ArchShape = {
   level?: string;
   /** The thing it stands for (a thing's shape). */
   link?: ShapeLink;
+  /** A name written on its middle, as a label that goes with it. */
+  name?: string;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
   rotate?: number;
   cx: number;
@@ -135,6 +147,8 @@ export type BandShape = {
   level?: string;
   /** The thing it stands for (a thing's shape). */
   link?: ShapeLink;
+  /** A name written on its middle, as a label that goes with it. */
+  name?: string;
   x1: number;
   y1: number;
   x2: number;
@@ -148,6 +162,8 @@ export type PolyShape = {
   level?: string;
   /** The thing it stands for (a thing's shape). */
   link?: ShapeLink;
+  /** A name written on its middle, as a label that goes with it. */
+  name?: string;
   points: Point[];
 };
 
@@ -304,6 +320,27 @@ export const isTurnable = (s: MapShape): s is TurnableShape =>
 /** A shape turned `degrees` clockwise round its middle (a map file writes `turn(30, rect(…))`). */
 export function turn<S extends TurnableShape>(degrees: number, shape: S): S {
   return { ...shape, rotate: degrees };
+}
+
+/** A shape with a name written on it (a map file writes `named("Max's house", rect(…))`). */
+export function named<S extends MapShape>(name: string, shape: S): S {
+  return { ...shape, name };
+}
+
+/** The names on a map's shapes, as labels on their middles. */
+export function shapeNameLabels(shapes: MapShape[]): MapLabel[] {
+  return shapes.flatMap((s) => {
+    if (!s.name) return [];
+    const [x, y] = shapeCenter(s);
+    return [
+      {
+        text: s.name,
+        x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10,
+        ...(s.level ? { level: s.level } : {}),
+      },
+    ];
+  });
 }
 
 /** A shape that stands for a thing (a map file writes `linked({ kind: "person", id: "donny" }, rect(…))`). */

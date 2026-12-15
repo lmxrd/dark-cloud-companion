@@ -18,7 +18,7 @@ import type Konva from "konva";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import type { MapDrawing, MapLabel, MapPin, MapShape, Point } from "@/lib/maps/shapes";
-import { shapeCenter, shapePath, shapeTurn } from "@/lib/maps/shapes";
+import { shapeCenter, shapeNameLabels, shapePath, shapeTurn } from "@/lib/maps/shapes";
 import { STAMPS, type MapStamp } from "@/lib/maps/stamps";
 import {
   dragTurnedHandle,
@@ -339,6 +339,30 @@ export function MapCanvas(props: CanvasProps) {
                     />
                   ),
                 )}
+                {/* The names on shapes, which go with their shapes: picked and moved by them. */}
+                <Group listening={false}>
+                  {shapeNameLabels(map.shapes).map((l, i) =>
+                    l.level !== level ? null : (
+                      <LabelNode
+                        key={`n${i}`}
+                        hidden={false}
+                        onEdit={() => {}}
+                        x={l.x}
+                        y={l.y}
+                        text={l.text}
+                        anchor="middle"
+                        unit={unit}
+                        paint={colors.label}
+                        picked={false}
+                        pick={colors.pick}
+                        draggable={false}
+                        onPick={() => {}}
+                        onMove={() => {}}
+                        snap={(at) => at}
+                      />
+                    ),
+                  )}
+                </Group>
                 {map.labels.map((l, i) =>
                   l.level !== level ? null : (
                     <LabelNode

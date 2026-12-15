@@ -45,7 +45,8 @@ const nums = (...ns: number[]) => ns.map(num).join(", ");
 export function shapeSource(s: MapShape): string {
   const a = shapeTurn(s);
   const turned = a ? `turn(${num(a)}, ${plainSource(s)})` : plainSource(s);
-  return s.link ? `linked(${linkSource(s.link)}, ${turned})` : turned;
+  const link = s.link ? `linked(${linkSource(s.link)}, ${turned})` : turned;
+  return s.name ? `named(${str(s.name)}, ${link})` : link;
 }
 
 const linkSource = (l: { kind: string; id: string | number }) =>
@@ -133,6 +134,7 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
       ...(map.shapes.some((s) => s.level) ? ["onLevel"] : []),
       ...(map.shapes.some((s) => shapeTurn(s)) ? ["turn"] : []),
       ...(map.shapes.some((s) => s.link) ? ["linked"] : []),
+      ...(map.shapes.some((s) => s.name) ? ["named"] : []),
     ]),
   ].sort();
   const stamps = map.stamps ?? [];

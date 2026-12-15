@@ -22,6 +22,9 @@ const Link = z.optional(
   z.object({ kind: z.string().check(z.minLength(1), z.maxLength(50)), id: ThingId }),
 );
 
+/** A name written on a shape. */
+const Name = z.optional(z.string().check(z.minLength(1), z.maxLength(100)));
+
 /** Degrees a shape is turned round its middle. */
 const Turn = z.optional(N);
 
@@ -31,6 +34,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     kind: Kind,
     level: Level,
     link: Link,
+    name: Name,
     rotate: Turn,
     x: N,
     y: N,
@@ -38,12 +42,22 @@ export const MapShapeData = z.discriminatedUnion("type", [
     h: N,
     r: N,
   }),
-  z.object({ type: z.literal("circle"), kind: Kind, level: Level, link: Link, cx: N, cy: N, r: N }),
+  z.object({
+    type: z.literal("circle"),
+    kind: Kind,
+    level: Level,
+    link: Link,
+    name: Name,
+    cx: N,
+    cy: N,
+    r: N,
+  }),
   z.object({
     type: z.literal("polygon"),
     kind: Kind,
     level: Level,
     link: Link,
+    name: Name,
     rotate: Turn,
     cx: N,
     cy: N,
@@ -55,6 +69,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     kind: Kind,
     level: Level,
     link: Link,
+    name: Name,
     rotate: Turn,
     cx: N,
     cy: N,
@@ -66,6 +81,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     kind: Kind,
     level: Level,
     link: Link,
+    name: Name,
     rotate: Turn,
     cx: N,
     cy: N,
@@ -79,6 +95,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     kind: Kind,
     level: Level,
     link: Link,
+    name: Name,
     rotate: Turn,
     cx: N,
     cy: N,
@@ -92,6 +109,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     kind: Kind,
     level: Level,
     link: Link,
+    name: Name,
     x1: N,
     y1: N,
     x2: N,
@@ -103,6 +121,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     kind: Kind,
     level: Level,
     link: Link,
+    name: Name,
     points: z.array(Point).check(z.minLength(3), z.maxLength(500)),
   }),
 ]);

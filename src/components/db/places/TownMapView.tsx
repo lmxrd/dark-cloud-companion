@@ -8,6 +8,7 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import type { TownMap } from "@/lib/db/maps/shapes";
+import { shapeNameLabels } from "@/lib/maps/shapes";
 import type { Link, PlacePin } from "@/lib/db/places";
 import {
   ALL_LEVELS,
@@ -104,9 +105,11 @@ export function TownMapView({
   const stamps = levelled
     ? inDrawingOrder(map.stamps ?? [], view, front, map.levels ?? [])
     : (map.stamps ?? []).map((thing, index) => ({ thing, index, look: "solid" as const }));
+  // The labels, and the names written on shapes.
+  const allLabels = [...map.labels, ...shapeNameLabels(map.shapes)];
   const labels = levelled
-    ? inDrawingOrder(map.labels, view, front, map.levels ?? [])
-    : map.labels.map((thing, index) => ({ thing, index, look: "solid" as const }));
+    ? inDrawingOrder(allLabels, view, front, map.levels ?? [])
+    : allLabels.map((thing, index) => ({ thing, index, look: "solid" as const }));
   // Pins on a faded floor first, so that those in front are drawn over them.
   const order = (l?: string) => (look(l) === "faded" ? 0 : 1);
   const shownPins = pins

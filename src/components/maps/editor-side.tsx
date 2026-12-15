@@ -464,6 +464,8 @@ export function NewMapForm(p: {
 export function SettingsPanel(p: {
   map: MapDrawing;
   change: (m: MapDrawing) => void;
+  grid: { on: boolean; size: number };
+  setGrid: (f: (g: { on: boolean; size: number }) => { on: boolean; size: number }) => void;
   reference: Reference | null;
   setReference: (r: Reference | null) => void;
 }) {
@@ -500,6 +502,20 @@ export function SettingsPanel(p: {
             onChange={(n) => n > 0 && change({ ...map, height: n })}
           />
         </div>
+      </Section>
+      <Section title={t("mapEditor.grid")} about={t("mapEditor.gridAbout", { n: p.grid.size })}>
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={p.grid.on}
+            onCheckedChange={(v) => p.setGrid((g) => ({ ...g, on: !!v }))}
+          />
+          {t("mapEditor.gridShow")}
+        </label>
+        <NumField
+          label={t("mapEditor.gridSize")}
+          value={p.grid.size}
+          onChange={(n) => n >= 1 && p.setGrid((g) => ({ ...g, size: n }))}
+        />
       </Section>
       <Section title={t("mapEditor.reference")} about={t("mapEditor.referenceAbout")}>
         <Input
@@ -765,11 +781,29 @@ export function SelectionTools(p: {
   if (sel.list === "shapes") {
     const spec = map.shapes[sel.i]!;
     what = (
-      <KindButtons
-        label={t("mapEditor.kind")}
-        value={spec.kind}
-        onChange={(k) => set({ ...spec, kind: k })}
-      />
+      <>
+        <KindButtons
+          label={t("mapEditor.kind")}
+          value={spec.kind}
+          onChange={(k) => set({ ...spec, kind: k })}
+        />
+        {/* Its name, written on it: one undo for what is typed at a time. */}
+        <Input
+          aria-label={t("mapEditor.shapeName")}
+          title={t("mapEditor.shapeName")}
+          placeholder={t("mapEditor.shapeName")}
+          value={spec.name ?? ""}
+          onChange={(ev) => {
+            const name = ev.currentTarget.value;
+            const { name: _, ...rest } = spec;
+            change(
+              setEntry(map, sel.list, sel.i, name ? { ...rest, name } : rest),
+              `name:${sel.i}`,
+            );
+          }}
+          className="h-7 w-36"
+        />
+      </>
     );
     // A thing's shape may stand for one of the place's things.
     if (spec.kind === "thing") {

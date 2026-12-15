@@ -402,13 +402,18 @@ describe("turned shapes", () => {
         turn(30, rect("ground", 10, 20, 100, 50)),
         turn(45, ellipse("water", 80, 40, 30, 20)),
         shapeHelpers.linked({ kind: "person", id: "donny" }, rect("thing", 0, 0, 5, 5)),
+        shapeHelpers.named("Max's house", rect("building", 10, 10, 20, 10)),
       ],
       labels: [],
       pins: [],
     };
     const source = mapSource(turned, { name: "test", from: "./shapes", type: "Drawing" });
     expect(source).toContain('turn(30, rect("ground", 10, 20, 100, 50)),');
-    expect(source).toContain("import { ellipse, linked, rect, turn, type Drawing }");
+    expect(source).toContain("import { ellipse, linked, named, rect, turn, type Drawing }");
+    expect(source).toContain(`named("Max's house", rect("building", 10, 10, 20, 10)),`);
+    expect(shapeHelpers.shapeNameLabels(turned.shapes)).toEqual([
+      { text: "Max's house", x: 20, y: 15 },
+    ]);
     expect(source).toContain('linked({ kind: "person", id: "donny" }, rect("thing", 0, 0, 5, 5)),');
     expect(run(source)).toEqual(turned);
     expect(MapData.safeParse(turned).success).toBe(true);
