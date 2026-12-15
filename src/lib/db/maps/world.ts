@@ -1,29 +1,39 @@
-// The world: the story's way from town to town, drawn as a route rather than as the land. The towns of
-// the present lie along the train line in the order the story reaches them, each future town over the
-// present town whose Time Gate leads to it. A town with a map of its own leads to it; every town links
-// to its page.
+// The world: each place where it lies on the game's world map, as the places stand to each other (not
+// the land's outline, which is drawn our own simple way). Palm Brinks in the south-east, Sindain in the
+// middle, Veniccio west of it and Balance Valley south of Veniccio, Heim Rada in the north, Kazarov
+// east of it, the Moon Flower Palace east of Kazarov. A road joins the places in the order the story
+// reaches them; each future town lies beside the present town whose Time Gate leads to it. A town with
+// a map of its own leads to it; every town links to its page.
 import {
   band,
   circle,
   leadsTo,
   linked,
+  poly,
   polygon,
   rect,
+  type MapLabel,
   type MapShape,
   type TownMap,
 } from "./shapes";
+import type { Point } from "@/lib/maps/shapes";
 
-const town = (id: string) => ({ kind: "town", id });
-
-/** The towns of the present along the line, and the future town over each, if it has one. */
-const PRESENT: [id: string, x: number, future?: string][] = [
-  ["palm-brinks", 80],
-  ["sindain", 190, "jurak-mall"],
-  ["balance-valley", 300, "starlight-temple"],
-  ["veniccio", 410, "luna-lab"],
-  ["heim-rada", 520, "gundorada-workshop"],
-  ["kazarov-stonehenge", 630],
-  ["moon-flower-palace", 740],
+/** The places of the present, in the order the story reaches them, where they lie. */
+const PRESENT: [id: string, name: string, at: Point][] = [
+  ["palm-brinks", "Palm Brinks", [560, 420]],
+  ["sindain", "Sindain", [400, 295]],
+  ["balance-valley", "Balance Valley", [250, 385]],
+  ["veniccio", "Veniccio", [215, 265]],
+  ["heim-rada", "Heim Rada", [330, 115]],
+  ["kazarov-stonehenge", "Kazarov Stonehenge", [465, 150]],
+  ["moon-flower-palace", "Moon Flower Palace", [590, 215]],
+];
+/** Each future town, beside the present town whose Time Gate leads to it. */
+const FUTURE: [id: string, name: string, at: Point, from: string][] = [
+  ["jurak-mall", "Jurak Mall", [400, 385], "sindain"],
+  ["starlight-temple", "Starlight Temple", [175, 450], "balance-valley"],
+  ["luna-lab", "Luna Lab", [120, 205], "veniccio"],
+  ["gundorada-workshop", "Gundorada Workshop", [205, 80], "heim-rada"],
 ];
 /** The towns with a map of their own in the app's maps. */
 const MAPPED = new Set([
@@ -33,41 +43,51 @@ const MAPPED = new Set([
   "gundorada-workshop",
   "moon-flower-palace",
 ]);
+const R = 18;
+
 const leading = (id: string, s: MapShape) =>
-  linked(town(id), MAPPED.has(id) ? leadsTo({ map: id }, s) : s);
+  linked({ kind: "town", id }, MAPPED.has(id) ? leadsTo({ map: id }, s) : s);
+const at = (id: string) => PRESENT.find(([x]) => x === id)![2];
+/** A way between two places, from the edge of one to the edge of the other. */
+function way([x1, y1]: Point, [x2, y2]: Point, w: number): MapShape {
+  const d = Math.hypot(x2 - x1, y2 - y1);
+  const [ux, uy] = [(x2 - x1) / d, (y2 - y1) / d];
+  const r = (n: number) => Math.round(n);
+  return band("building", r(x1 + ux * R), r(y1 + uy * R), r(x2 - ux * R), r(y2 - uy * R), w);
+}
 
 export const world: TownMap = {
   width: 820,
-  height: 500,
+  height: 540,
   shapes: [
-    // The future and the present.
-    rect("ground", 130, 30, 450, 180, 24),
-    rect("ground", 20, 250, 780, 200, 24),
-    // The Time Gates, and the train line from town to town.
-    ...PRESENT.flatMap(([, x, f]) => (f ? [band("building", x, 146, x, 316, 6)] : [])),
-    ...PRESENT.slice(1).map(([, x], i) =>
-      band("building", PRESENT[i]![1] + 24, 340, x - 24, 340, 10),
-    ),
-    ...PRESENT.flatMap(([id, x, f]) => [
-      leading(id, circle("thing", x, 340, 24)),
-      ...(f ? [leading(f, polygon("thing", x, 122, 28, 6))] : []),
+    // The sea, and the land the places lie on.
+    rect("water", 0, 0, 820, 540, 0),
+    poly("ground", [
+      [90, 50],
+      [300, 30],
+      [520, 60],
+      [690, 130],
+      [720, 270],
+      [680, 480],
+      [480, 515],
+      [150, 510],
+      [60, 410],
+      [50, 190],
     ]),
+    // The road in the story's order, and the Time Gates to the future.
+    ...PRESENT.slice(1).map(([, , p], i) => way(PRESENT[i]![2], p, 8)),
+    ...FUTURE.map(([, , p, from]) => way(at(from), p, 4)),
+    ...PRESENT.map(([id, , p]) => leading(id, circle("thing", p[0], p[1], R))),
+    ...FUTURE.map(([id, , p]) => leading(id, polygon("thing", p[0], p[1], R + 2, 6))),
   ],
   labels: [
-    { text: "The future", x: 146, y: 54, anchor: "start" },
-    { text: "The present", x: 36, y: 274, anchor: "start" },
-    { text: "Palm Brinks", x: 80, y: 392 },
-    { text: "Sindain", x: 190, y: 392 },
-    { text: "Balance Valley", x: 300, y: 392 },
-    { text: "Veniccio", x: 410, y: 392 },
-    { text: "Heim Rada", x: 520, y: 392 },
-    { text: "Kazarov Stonehenge", x: 630, y: 420 },
-    { text: "Moon Flower Palace", x: 740, y: 392 },
-    { text: "Jurak Mall", x: 190, y: 182 },
-    { text: "Starlight Temple", x: 300, y: 80 },
-    { text: "Luna Lab", x: 410, y: 182 },
-    { text: "Gundorada Workshop", x: 520, y: 80 },
-    { text: "Time Gates", x: 530, y: 236, anchor: "start" },
+    // Kazarov's name above it, clear of its roads.
+    ...PRESENT.map(([id, name, [x, y]]): MapLabel => ({
+      text: name,
+      x,
+      y: id === "kazarov-stonehenge" ? y - 28 : y + 36,
+    })),
+    ...FUTURE.map(([, name, [x, y]]): MapLabel => ({ text: name, x, y: y + 38 })),
   ],
   pins: [],
 };

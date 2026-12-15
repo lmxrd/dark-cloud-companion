@@ -594,7 +594,7 @@ export const enDb = {
   "db.intro.georama": "The parts towns are built from, their materials and where to unlock them.",
   "db.intro.places": "Towns, their dungeons and every floor.",
   "db.intro.map":
-    "The story's way from town to town. A town with a map of its own leads to it; every town links to its page.",
+    "Every place where it lies in the world, joined in the order the story reaches them, each future town beside the town whose Time Gate leads to it. A town with a map of its own leads to it; every town links to its page.",
   "map.world": "The world",
   "map.worldMap": "Map of the world",
   "map.townAbout": "Its pickups are numbered as on its page, where they can be ticked.",
