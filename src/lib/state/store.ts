@@ -1,10 +1,18 @@
 import { atom, computed } from "nanostores";
-import { mergeGuides, type ContentFile, type MergeSummary } from "./content/file";
+import { mergeContent, renameIds, type ContentFile, type MergeSummary } from "./content/file";
 import { adoptPlans, foreignGuideIds } from "../guide/compat/adopt";
-import { startedCopy } from "../guide/edit/ops";
-import { movedCollection, movedGuide } from "../guide/view/order";
-import type { Guide } from "../guide/types";
+import { freeTitle, newGuideId } from "../guide/edit/ops";
+import { MAIN_GUIDE_ID, type Guide as View } from "../guide/types";
+import type { Collection, Followed, Plan } from "../content/schemas";
+import { isWorkStep, viewToPlan } from "../content/plan-view";
+import { viewToGuide } from "../content/guide-view";
+import { followedOf, ownRows, ownViews } from "../content/own";
 import { addGoal, type GoalInput } from "../shopping/goals";
+import { loadState } from "./load";
+import { APP_ID } from "../app/names";
+import { readProfileFile } from "./profile-file";
+import { migrateState } from "./migrate/to-v4";
+import type { AppStateV3, GuideV3, ProfileV3 } from "./migrate/v3";
 import {
   STATE_VERSION,
   STORAGE_KEY,
@@ -14,13 +22,15 @@ import {
   importProfilesAsCopies,
   isUntouched,
   initialState,
-  parseProfileExport,
-  loadState,
-  type AppState,
+  AppState,
   type ExportFile,
   type PlannerInputs,
   type RidepodBuildInputs,
   type BadgeProgress,
+  type FishCatch,
+  type FishingProgress,
+  type RodKind,
+  type RodStats,
   type Profile,
   type Shopping,
   type ViewSettings,
@@ -89,26 +99,37 @@ function backUp(raw: string): string | null {
 
 /**
  * Profiles saved by the first release followed built-in plans in place; each gets its own copy of
- * the plans it was using (see guide/compat/adopt.ts). The plans are only loaded when a profile refers to a
- * guide that isn't its own; a state that needs nothing comes back as it is.
+ * the plans it was using (see guide/compat/adopt.ts) before it is migrated. The plans are only
+ * loaded when a profile refers to a guide that isn't its own.
  */
-async function adopted(s: AppState): Promise<AppState> {
-  if (!Object.values(s.profiles).some((p) => foreignGuideIds(p).size)) return s;
-  const [{ cataloguePlan }, { releasedPlan }] = await Promise.all([
+async function adoptedV3(profiles: ProfileV3[]): Promise<ProfileV3[]> {
+  if (!profiles.some((p) => foreignGuideIds(p).size)) return profiles;
+  const [{ builtinPlanById }, { releasedPlan }, { planView }] = await Promise.all([
     import("../plans/builtin"),
     import("../guide/compat/released"),
+    import("../content/plan-view"),
   ]);
   // The released content where there is one: that is what the profile's ticks belong to.
-  const source = (id: string) => releasedPlan(id) ?? cataloguePlan(id);
-  let changed = false;
-  const profiles = Object.fromEntries(
-    Object.entries(s.profiles).map(([id, p]) => {
-      const next = adoptPlans(p, source);
-      changed ||= next !== p;
-      return [id, next];
+  const source = (id: string) => {
+    const released = releasedPlan(id);
+    if (released) return released;
+    const plan = builtinPlanById.get(id);
+    return plan ? { guide: planView(plan, "builtin") as GuideV3, version: "" } : undefined;
+  };
+  return profiles.map((p) => adoptPlans(p, source));
+}
+
+/** A version 3 state migrated, its first-release plans adopted first. */
+async function migratedV3(s: AppStateV3): Promise<AppState> {
+  const ids = Object.keys(s.profiles);
+  const adopted = await adoptedV3(ids.map((id) => s.profiles[id]));
+  // (Checked as version 4 reads it back; the caller goes on without the copies otherwise.)
+  return AppState.parse(
+    migrateState({
+      ...s,
+      profiles: Object.fromEntries(ids.map((id, i) => [id, adopted[i]])),
     }),
   );
-  return changed ? { ...s, profiles } : s;
 }
 
 if (typeof window !== "undefined") {
@@ -134,18 +155,29 @@ if (typeof window !== "undefined") {
     $ready.set(true);
     $state.listen(persist);
   };
-  // Nearly always there is nothing to adopt and the app is ready at once. Otherwise it waits for
-  // the copies (the islands show nothing stored until then); if the plans can't be loaded, it goes
-  // on with the state as stored and tries again on the next load.
-  if (Object.values(loaded.state.profiles).some((p) => foreignGuideIds(p).size))
-    adopted(loaded.state).then(
-      (s) => {
-        begin(s);
-        if (s !== loaded.state) persist(s);
-      },
-      () => begin(loaded.state),
-    );
-  else begin(loaded.state);
+  const from3 = loaded.from3;
+  if (from3 && raw) {
+    // Data saved by version 3: a copy is kept as it was (made above already when only part of it
+    // could be read), and the migrated state saved over it.
+    if (!loaded.problem && !backUp(raw)) writable = false;
+    // Nearly always there is nothing to adopt and the app is ready at once. Otherwise it waits for
+    // the copies; if the plans can't be loaded, it goes on without them.
+    if (Object.values(from3.profiles).some((p) => foreignGuideIds(p).size))
+      migratedV3(from3).then(
+        (s) => {
+          begin(s);
+          persist(s);
+        },
+        () => {
+          begin(loaded.state);
+          persist(loaded.state);
+        },
+      );
+    else {
+      begin(loaded.state);
+      persist(loaded.state);
+    }
+  } else begin(loaded.state);
   // Keep tabs in sync, but only with data this version can read: a cleared key, a newer format or
   // garbage from another tab must not replace (and then overwrite) this tab's state.
   window.addEventListener("storage", (e) => {
@@ -157,23 +189,14 @@ if (typeof window !== "undefined") {
       return;
     }
     if (next.problem) return;
-    const receive = (s: AppState) => {
-      receiving = true;
-      try {
-        $state.set(s);
-      } finally {
-        receiving = false;
-      }
-    };
-    // (A tab still running the first release may write plans followed in place: the copies made
-    // for them here are new, and saved.)
-    adopted(next.state).then(
-      (s) => {
-        receive(s);
-        if (s !== next.state) persist(s);
-      },
-      () => receive(next.state),
-    );
+    receiving = true;
+    try {
+      $state.set(next.state);
+    } finally {
+      receiving = false;
+    }
+    // (A tab still running version 3 wrote its own shape: the migrated state is saved back.)
+    if (next.from3) persist(next.state);
   });
 }
 
@@ -274,6 +297,32 @@ export function setBadgeProgress(
   });
 }
 
+const noFishing = (): FishingProgress => ({ rods: {}, catches: [] });
+
+/** Saves a fishing rod's stats. */
+export function setRodStats(rod: RodKind, stats: RodStats) {
+  updateProfile((p) => {
+    const f = p.fishing ?? noFishing();
+    return { ...p, fishing: { ...f, rods: { ...f.rods, [rod]: stats } } };
+  });
+}
+
+/** Adds a catch to the log, newest last. */
+export function addCatch(c: FishCatch) {
+  updateProfile((p) => {
+    const f = p.fishing ?? noFishing();
+    return { ...p, fishing: { ...f, catches: [...f.catches, c] } };
+  });
+}
+
+/** Removes a catch from the log. */
+export function removeCatch(id: string) {
+  updateProfile((p) => {
+    const f = p.fishing ?? noFishing();
+    return { ...p, fishing: { ...f, catches: f.catches.filter((c) => c.id !== id) } };
+  });
+}
+
 /** Forgets the planner's remembered inputs (a way out if they ever cause trouble). */
 export function clearPlannerInputs() {
   updateProfile((p) => {
@@ -317,7 +366,8 @@ export async function completeShoppingGoal(goalId: string): Promise<() => void> 
   const before = s0.profiles[s0.activeProfile];
   let added: string[] = [];
   updateProfile((p) => {
-    const { shopping, ticks } = completeGoal(p.shopping, goalId, (id) => findGuide(id, p.guides));
+    const own = ownViews(p);
+    const { shopping, ticks } = completeGoal(p.shopping, goalId, (id) => findGuide(id, own));
     added = ticks.filter((id) => !p.checks[id]);
     const checks = { ...p.checks };
     for (const id of added) checks[id] = true;
@@ -332,113 +382,274 @@ export async function completeShoppingGoal(goalId: string): Promise<() => void> 
     });
 }
 
+/** Switches one guide, plan or collection on or off (`MAIN_GUIDE_ID`: the story). */
 export function toggleGuide(id: string, on: boolean) {
   toggleGuides([id], on);
 }
 
 /**
- * Starts a built-in plan: copies it into the profile's own guides and switches the copy on. The
+ * Starts a built-in plan: copies it into the profile's own plans and switches the copy on. The
  * copy is what is followed and ticked; it keeps the plan's content as it is now. Returns the
  * copy's id.
  */
 export async function startPlan(planId: string): Promise<string | undefined> {
-  // (The built-in guides are large: loaded on demand.)
-  const { cataloguePlan } = await import("../plans/builtin");
-  const plan = cataloguePlan(planId);
+  // (The built-in plans are large: loaded on demand.)
+  const { builtinPlanById } = await import("../plans/builtin");
+  const plan = builtinPlanById.get(planId);
   if (!plan) return undefined;
-  const s = $state.get();
-  const copy = startedCopy(plan.guide, plan.version, s.profiles[s.activeProfile].guides);
-  saveGuide(copy, { activate: true });
-  return copy.id;
+  let id: string | undefined;
+  updateProfile((p) => {
+    const copy = ownCopy(plan, p);
+    id = copy.id;
+    return {
+      ...p,
+      plans: [...p.plans, copy],
+      followed: [...p.followed, { kind: "plan", id: copy.id, on: true }],
+    };
+  });
+  return id;
+}
+
+/** A copy of a plan (built-in, or one of the profile's own) under a new id and a free title. */
+function ownCopy(plan: Plan, p: Profile): Plan {
+  const now = Date.now();
+  return {
+    ...structuredClone(plan),
+    id: newGuideId(),
+    title: freeTitle(
+      plan.title,
+      [...p.plans, ...p.guides].map((x) => x.title),
+    ),
+    createdAt: now,
+    updatedAt: now,
+  };
 }
 
 /**
- * Saves the plans of a combined plan (see `combinedCopies`) as guides of the user's own. A plan
- * made from one of the user's own guides takes over its step ticks and its place on the dashboard
- * (the guide it was made from is switched off), so progress isn't lost and nothing shows twice.
- * Plans made from built-in ones are not switched on: that is done under My guides, like any guide.
- * `replace` names a collection the new one takes the place of (fitting its plans again): its
- * guides are removed and the new ones are listed where they were.
+ * Saves a combined plan as a collection: the plans picked (ids of the profile's own plans or of
+ * built-in ones) followed together under the settings they were fitted with. The profile's own
+ * plans are taken in as they are, with their ticks (a plan picked twice is copied the second
+ * time); a built-in one is copied in, as when it is started. `replace` names the collection being
+ * edited, which keeps its id and its place. Returns the collection's id.
  */
-export function saveCollection(
-  copies: { guide: Guide; source: Guide }[],
-  opts: { replace?: string } = {},
-) {
+export async function saveCollection(input: {
+  name: string;
+  /** The profile's own guides it holds. */
+  guideIds?: string[];
+  planIds: string[];
+  combine: Collection["combine"];
+  replace?: string;
+}): Promise<string> {
+  const { builtinPlanById } = await import("../plans/builtin");
+  let id = input.replace ?? newGuideId();
   updateProfile((p) => {
-    const checks = { ...p.checks };
-    let active = [...p.activeGuides];
-    for (const { guide, source } of copies) {
-      const prefix = `g:${source.id}:`;
-      for (const k of Object.keys(p.checks))
-        if (k.startsWith(prefix)) checks[`g:${guide.id}:${k.slice(prefix.length)}`] = true;
-      // The same plan combined twice: only the first copy takes its place.
-      if (active.includes(source.id))
-        active = active.map((id) => (id === source.id ? guide.id : id));
-    }
-    const gone = opts.replace
-      ? p.guides.filter((g) => g.collection?.id === opts.replace).map((g) => g.id)
-      : [];
-    for (const k of Object.keys(checks))
-      if (gone.some((id) => k.startsWith(`g:${id}:`))) delete checks[k];
-    // The new collection is listed where the one it replaces was (at the end otherwise).
-    const at = p.guides.findIndex((g) => gone.includes(g.id));
-    const kept = p.guides.filter((g) => !gone.includes(g.id));
-    const before = at < 0 ? kept.length : at;
-    // A shopping goal on a plan of the collection replaced follows the plan to its new copy.
-    const copyOf = new Map(copies.map((c) => [c.source.id, c.guide.id]));
-    const goals = p.shopping.goals.flatMap((g) => {
-      if (g.kind !== "build" || !gone.includes(g.guideId)) return [g];
-      const copy = copyOf.get(g.guideId);
-      return copy ? [{ ...g, guideId: copy }] : [];
+    const own = new Map(p.plans.map((x) => [x.id, x]));
+    const added: Plan[] = [];
+    const used = new Set<string>();
+    const planIds = input.planIds.flatMap((pid) => {
+      const mine = own.get(pid);
+      if (mine && !used.has(pid)) {
+        used.add(pid);
+        return [pid];
+      }
+      const source = mine ?? builtinPlanById.get(pid);
+      if (!source) return [];
+      const copy = ownCopy(source, { ...p, plans: [...p.plans, ...added] });
+      added.push(copy);
+      return [copy.id];
     });
+    const old = input.replace ? p.collections.find((c) => c.id === input.replace) : undefined;
+    if (!old) id = newGuideId();
+    const collection: Collection = {
+      id,
+      name: input.name,
+      guideIds: (input.guideIds ?? old?.guideIds ?? []).filter((g) =>
+        p.guides.some((x) => x.id === g),
+      ),
+      planIds,
+      combine: input.combine,
+    };
+    // The plans now in the collection are followed with it, not on their own: a new collection
+    // is switched on when one of them was.
+    const taken = (f: Followed) =>
+      (f.kind === "plan" && planIds.includes(f.id)) ||
+      (f.kind === "guide" && collection.guideIds.includes(f.id));
+    const wasOn = p.followed.some((f) => taken(f) && f.on);
+    const followed = p.followed.filter((f) => !taken(f));
     return {
       ...p,
-      guides: [...kept.slice(0, before), ...copies.map((c) => c.guide), ...kept.slice(before)],
-      activeGuides: active.filter((id) => !gone.includes(id)),
-      checks,
-      shopping: { ...p.shopping, goals },
+      plans: [...p.plans, ...added],
+      collections: old
+        ? p.collections.map((c) => (c.id === id ? collection : c))
+        : [...p.collections, collection],
+      followed: old ? followed : [...followed, { kind: "collection", id, on: wasOn }],
+    };
+  });
+  return id;
+}
+
+/**
+ * Moves a row of the followed list (a guide, a plan, a collection, or the story as `MAIN_GUIDE_ID`)
+ * a place up (-1) or down (1); a plan or guide of a collection moves among the collection's own.
+ */
+export function moveGuide(id: string, by: -1 | 1) {
+  updateProfile((p) => {
+    const holder = p.collections.find((c) => c.planIds.includes(id) || c.guideIds.includes(id));
+    if (holder && !p.followed.some((f) => f.kind !== "story" && f.id === id)) {
+      const swap = (ids: string[]) => {
+        const i = ids.indexOf(id);
+        const j = i + by;
+        if (i < 0 || j < 0 || j >= ids.length) return ids;
+        const next = [...ids];
+        [next[i], next[j]] = [next[j], next[i]];
+        return next;
+      };
+      return {
+        ...p,
+        collections: p.collections.map((c) =>
+          c.id === holder.id ? { ...c, planIds: swap(c.planIds), guideIds: swap(c.guideIds) } : c,
+        ),
+      };
+    }
+    return {
+      ...p,
+      followed: movedRow(
+        p,
+        (f) => (id === MAIN_GUIDE_ID ? f.kind === "story" : f.kind !== "story" && f.id === id),
+        by,
+      ),
     };
   });
 }
 
-/**
- * Moves a guide (one of the user's own, or the main walkthrough) a place up (-1) or down (1)
- * under My guides, which is also the order of the switched-on guides on the dashboard. A plan of
- * a collection moves among its plans.
- */
-export function moveGuide(id: string, by: -1 | 1) {
-  updateProfile((p) => ({ ...p, ...movedGuide(p, id, by) }));
-}
-
-/** Moves a whole collection a place up or down under My guides. */
+/** Moves a whole collection a place up or down. */
 export function moveCollection(collectionId: string, by: -1 | 1) {
-  updateProfile((p) => ({ ...p, ...movedCollection(p, collectionId, by) }));
-}
-
-/** Switches several guides on or off together (a collection). */
-export function toggleGuides(ids: string[], on: boolean) {
   updateProfile((p) => ({
     ...p,
-    activeGuides: on
-      ? [...new Set([...p.activeGuides, ...ids])]
-      : p.activeGuides.filter((g) => !ids.includes(g)),
+    followed: movedRow(p, (f) => f.kind === "collection" && f.id === collectionId, by),
   }));
 }
 
-/** Creates or replaces one of the user's own guides. */
-export function saveGuide(g: Guide, opts: { activate?: boolean } = {}) {
+/** The followed list as shown (every row there, see `ownRows`) with one row moved. */
+function movedRow(p: Profile, which: (f: Followed) => boolean, by: -1 | 1): Followed[] {
+  const rows: Followed[] = ownRows(p).map((r) =>
+    r.kind === "story"
+      ? { kind: "story", on: r.on }
+      : r.kind === "collection"
+        ? { kind: "collection", id: r.collection.id, on: r.on }
+        : { kind: r.kind, id: r.view.id, on: r.on },
+  );
+  const i = rows.findIndex(which);
+  const j = i + by;
+  if (i < 0 || j < 0 || j >= rows.length) return rows;
+  [rows[i], rows[j]] = [rows[j], rows[i]];
+  return rows;
+}
+
+/**
+ * Switches guides, plans or collections on or off (by id; `MAIN_GUIDE_ID` is the story). A guide or
+ * plan of a collection switches its collection.
+ */
+export function toggleGuides(ids: string[], on: boolean) {
   updateProfile((p) => {
-    const next: Guide = {
-      ...g,
-      kind: "custom",
-      updatedAt: Date.now(),
-      createdAt: g.createdAt ?? Date.now(),
-    };
+    let followed = p.followed;
+    for (const id of ids) {
+      const row =
+        followedOf({ ...p, followed }, id) ??
+        (p.collections.some((c) => c.id === id)
+          ? followed.find((f) => f.kind === "collection" && f.id === id)
+          : undefined);
+      if (row) {
+        followed = followed.map((f) => (f === row ? { ...f, on } : f));
+        continue;
+      }
+      // Not followed yet: added at the end.
+      const kind = p.collections.some((c) => c.id === id)
+        ? "collection"
+        : p.plans.some((x) => x.id === id)
+          ? "plan"
+          : p.guides.some((g) => g.id === id)
+            ? "guide"
+            : undefined;
+      if (kind) followed = [...followed, { kind, id, on }];
+    }
+    return { ...p, followed };
+  });
+}
+
+/** Switches a collection on or off. */
+export function toggleCollection(collectionId: string, on: boolean) {
+  toggleGuides([collectionId], on);
+}
+
+/**
+ * Creates or replaces one of the user's own guides or plans from the shown guide the editor or the
+ * planner hands over: weapon work makes it a plan, notes alone a guide. The ticks of a guide's
+ * checklist lines move with them to their notes.
+ */
+export function saveGuide(g: View, opts: { activate?: boolean } = {}) {
+  updateProfile((p) => {
+    const now = Date.now();
+    const stamped = { ...g, updatedAt: now, createdAt: g.createdAt ?? now };
+    const plan = g.steps.some(isWorkStep) ? viewToPlan(stamped) : undefined;
+    const kind = plan ? ("plan" as const) : ("guide" as const);
+    const mine = (f: Followed) => f.kind !== "story" && f.id === g.id;
+    // A plan saved as a guide (its weapon build removed), or a guide given one, changes kind: the
+    // old one goes, with its own ticks, and its row and collections hold the new one.
+    const other = plan ? p.guides.some((x) => x.id === g.id) : p.plans.some((x) => x.id === g.id);
+    const otherTick = plan ? `n:${g.id}:` : `p:${g.id}:`;
+    const followed: Followed[] =
+      opts.activate || !p.followed.some(mine)
+        ? [...p.followed.filter((f) => !mine(f)), { kind, id: g.id, on: !!opts.activate }]
+        : p.followed.map((f): Followed => (mine(f) ? ({ ...f, kind } as Followed) : f));
+    const held = p.collections.some((c) => c.planIds.includes(g.id) || c.guideIds.includes(g.id));
+    const rows = held
+      ? p.followed.map((f): Followed => (mine(f) ? ({ ...f, kind } as Followed) : f))
+      : followed;
+    const collections = other
+      ? p.collections.map((c) => {
+          const list = plan ? c.guideIds : c.planIds;
+          if (!list.includes(g.id)) return c;
+          const without = list.filter((id) => id !== g.id);
+          return plan
+            ? { ...c, guideIds: without, planIds: [...c.planIds, g.id] }
+            : { ...c, planIds: without, guideIds: [...c.guideIds, g.id] };
+        })
+      : p.collections;
+    const checks = other
+      ? (Object.fromEntries(
+          Object.entries(p.checks).filter(([k]) => !k.startsWith(otherTick)),
+        ) as typeof p.checks)
+      : { ...p.checks };
+    const shopping =
+      other && !plan
+        ? {
+            ...p.shopping,
+            goals: p.shopping.goals.filter((x) => x.kind !== "build" || x.planId !== g.id),
+          }
+        : p.shopping;
+    const base = { ...p, collections, checks, shopping, followed: rows };
+    if (plan) {
+      const exists = p.plans.some((x) => x.id === plan.id);
+      return {
+        ...base,
+        guides: p.guides.filter((x) => x.id !== g.id),
+        plans: exists ? p.plans.map((x) => (x.id === plan.id ? plan : x)) : [...p.plans, plan],
+      };
+    }
+    const saved = viewToGuide(stamped);
+    for (const [from, to] of saved.ticks)
+      if (from !== to && checks[from]) {
+        checks[to] = true;
+        delete checks[from];
+      }
     const exists = p.guides.some((x) => x.id === g.id);
     return {
-      ...p,
-      guides: exists ? p.guides.map((x) => (x.id === g.id ? next : x)) : [...p.guides, next],
-      activeGuides: opts.activate ? [...new Set([...p.activeGuides, g.id])] : p.activeGuides,
+      ...base,
+      plans: p.plans.filter((x) => x.id !== g.id),
+      guides: exists
+        ? p.guides.map((x) => (x.id === g.id ? saved.guide : x))
+        : [...p.guides, saved.guide],
     };
   });
 }
@@ -447,41 +658,84 @@ export function deleteGuide(id: string) {
   deleteGuides([id]);
 }
 
-/** Deletes several of the user's guides (a collection) with their progress and their shopping goals. */
+/**
+ * Deletes guides and plans of the user's own with their progress and their shopping goals; they
+ * leave every collection that held them.
+ */
 export function deleteGuides(ids: string[]) {
   updateProfile((p) => ({
     ...p,
     guides: p.guides.filter((g) => !ids.includes(g.id)),
-    activeGuides: p.activeGuides.filter((g) => !ids.includes(g)),
-    // Drop the guides' own ticks so stale progress doesn't linger (shared data-item ticks stay).
+    plans: p.plans.filter((g) => !ids.includes(g.id)),
+    collections: p.collections.map((c) => ({
+      ...c,
+      guideIds: c.guideIds.filter((id) => !ids.includes(id)),
+      planIds: c.planIds.filter((id) => !ids.includes(id)),
+    })),
+    followed: p.followed.filter((f) => f.kind === "story" || !ids.includes(f.id)),
+    // Drop their own ticks so stale progress doesn't linger (shared data-item ticks stay).
     checks: Object.fromEntries(
-      Object.entries(p.checks).filter(([k]) => !ids.some((id) => k.startsWith(`g:${id}:`))),
+      Object.entries(p.checks).filter(
+        ([k]) => !ids.some((id) => k.startsWith(`n:${id}:`) || k.startsWith(`p:${id}:`)),
+      ),
     ) as typeof p.checks,
-    // A goal on a guide that is gone could never be resolved again.
+    // A goal on a plan that is gone could never be resolved again.
     shopping: {
       ...p.shopping,
-      goals: p.shopping.goals.filter((g) => g.kind !== "build" || !ids.includes(g.guideId)),
+      goals: p.shopping.goals.filter((g) => g.kind !== "build" || !ids.includes(g.planId)),
     },
   }));
 }
 
-const importedId = (old: string) =>
-  `${old}-i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+/**
+ * Deletes a collection. Its guides and plans stay, followed on their own where it was (switched
+ * as it was), unless `withMembers`, which deletes them too.
+ */
+export function deleteCollection(collectionId: string, opts: { withMembers?: boolean } = {}) {
+  const s = $state.get();
+  const c = s.profiles[s.activeProfile].collections.find((x) => x.id === collectionId);
+  if (!c) return;
+  updateProfile((p) => {
+    const row = p.followed.find((f) => f.kind === "collection" && f.id === collectionId);
+    const others = p.collections.filter((x) => x.id !== collectionId);
+    const stillHeld = new Set(others.flatMap((x) => [...x.planIds, ...x.guideIds]));
+    const members: Followed[] = opts.withMembers
+      ? []
+      : [
+          ...c.planIds
+            .filter((id) => !stillHeld.has(id))
+            .map((id) => ({ kind: "plan" as const, id, on: !!row?.on })),
+          ...c.guideIds
+            .filter((id) => !stillHeld.has(id))
+            .map((id) => ({ kind: "guide" as const, id, on: !!row?.on })),
+        ];
+    const at = row ? p.followed.indexOf(row) : p.followed.length;
+    return {
+      ...p,
+      collections: others,
+      followed: [...p.followed.slice(0, at), ...members, ...p.followed.slice(at + 1)],
+    };
+  });
+  if (opts.withMembers) deleteGuides([...c.planIds, ...c.guideIds]);
+}
 
-/** Built-in guide ids (loaded on demand: the built-in guides are large). */
+const importedId = (old: string) =>
+  `${old.slice(0, 180)}-i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+/** Built-in plan ids (loaded on demand: the built-in plans are large). */
 async function builtinIds(): Promise<(id: string) => boolean> {
   const { builtinGuideById } = await import("../plans/builtin");
   return (id) => builtinGuideById.has(id);
 }
 
-/** Merges validated imported guides into the active profile; returns what happened. */
+/** Merges a checked content file into the active profile; returns what happened. */
 export async function applyContent(file: ContentFile): Promise<MergeSummary> {
   const reserved = await builtinIds();
   let summary: MergeSummary = { added: 0, copied: 0, skipped: 0 };
   updateProfile((p) => {
-    const merged = mergeGuides(p.guides, file.guides as Guide[], importedId, reserved);
+    const merged = mergeContent(p, file, importedId, reserved);
     summary = merged.summary;
-    return { ...p, guides: merged.guides };
+    return merged.profile;
   });
   return summary;
 }
@@ -534,7 +788,7 @@ export function applyArrival(
 export function buildExport(ids?: string[]): ExportFile {
   const s = $state.get();
   const profiles = (ids ?? Object.keys(s.profiles)).map((id) => s.profiles[id]).filter(Boolean);
-  return { app: "dark-chronicle-companion", version: STATE_VERSION, profiles };
+  return { app: APP_ID, kind: "profile", version: STATE_VERSION, profiles };
 }
 
 /** A checked profile export, and which existing profiles it would replace. */
@@ -545,8 +799,8 @@ export interface ProfileImport {
 }
 
 /**
- * Reads and validates a profile export without changing anything. Returns an error message, or the
- * import to confirm.
+ * Reads and validates a profile export without changing anything (an export of version 3 is
+ * migrated first). Returns an error message, or the import to confirm.
  */
 export async function readProfileImport(json: string): Promise<string | ProfileImport> {
   let data: unknown;
@@ -555,23 +809,14 @@ export async function readProfileImport(json: string): Promise<string | ProfileI
   } catch {
     return "Not valid JSON";
   }
-  let parsed = parseProfileExport(data);
+  let parsed = await readProfileFile(data, adoptedV3);
   if (!parsed) return "Not a Georama Workshop export";
-  // A guide with a built-in guide's id gets a fresh one, its ticks and switch moved along.
+  // A guide or plan with a built-in plan's id gets a fresh one, its ticks and its row moved along.
   const reserved = await builtinIds();
   parsed = { ...parsed, profiles: parsed.profiles.map((p) => renameReserved(p, reserved)) };
-  // An export from the first release: plans followed in place become the profile's own copies.
-  const withCopies = await adopted({
-    version: STATE_VERSION,
-    activeProfile: parsed.profiles[0].id,
-    profiles: Object.fromEntries(parsed.profiles.map((p, i) => [String(i), p])),
-  });
-  parsed = { ...parsed, profiles: parsed.profiles.map((_, i) => withCopies.profiles[String(i)]) };
-  // Guides reference weapons, items and chapters: make sure they all exist before accepting.
-  const { validateGuide } = await import("./content/validate");
-  const errors = parsed.profiles.flatMap((p) =>
-    p.guides.flatMap((g) => validateGuide(g).map((e) => `${p.name} / ${g.title}: ${e}`)),
-  );
+  // Plans and guides reference weapons, items and chapters: make sure they all exist first.
+  const { validateContent } = await import("./content/validate");
+  const errors = parsed.profiles.flatMap((p) => validateContent(p).map((e) => `${p.name} / ${e}`));
   if (errors.length) return errors.slice(0, 5).join("\n");
   const current = $state.get().profiles;
   return {
@@ -582,21 +827,9 @@ export async function readProfileImport(json: string): Promise<string | ProfileI
 
 function renameReserved(p: Profile, reserved: (id: string) => boolean): Profile {
   const renamed = new Map(
-    p.guides.filter((g) => reserved(g.id)).map((g) => [g.id, importedId(g.id)]),
+    [...p.guides, ...p.plans].filter((g) => reserved(g.id)).map((g) => [g.id, importedId(g.id)]),
   );
-  if (!renamed.size) return p;
-  const tick = (k: string) => {
-    const m = k.match(/^g:([^:]+):(.*)$/);
-    return m && renamed.has(m[1]) ? `g:${renamed.get(m[1])}:${m[2]}` : k;
-  };
-  return {
-    ...p,
-    guides: p.guides.map((g) => (renamed.has(g.id) ? { ...g, id: renamed.get(g.id)! } : g)),
-    activeGuides: p.activeGuides.flatMap((id) => (renamed.has(id) ? [id, renamed.get(id)!] : [id])),
-    checks: Object.fromEntries(
-      Object.keys(p.checks).map((k) => [tick(k), true]),
-    ) as Profile["checks"],
-  };
+  return renameIds(p, renamed);
 }
 
 /** Applies a read import: replace same-id profiles, or add everything as copies. */

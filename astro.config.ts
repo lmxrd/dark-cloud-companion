@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import gamedata from "./integrations/gamedata";
 import plans from "./integrations/plans";
 import pwa from "./integrations/pwa";
+import redirects from "./integrations/redirects";
 import { FRONT_PAGE } from "./src/lib/app/games";
 import { GAME_PATH, isIndexed } from "./src/lib/app/site";
 
@@ -26,13 +27,15 @@ const fromRoot = (page: string) =>
 export default defineConfig({
   site: url?.href,
   base,
-  // sitemap() comes after pwa(): the files it writes are for crawlers and stay out of the offline
-  // cache. It lists the pages search engines may show (`NOINDEX` in src/lib/app/site.ts).
+  // sitemap() and redirects() come after pwa(): the files they write are for crawlers and the host,
+  // and stay out of the offline cache. The sitemap lists the pages search engines may show
+  // (`NOINDEX` in src/lib/app/site.ts).
   integrations: [
     react(),
     gamedata(),
     plans(),
     pwa({ home: GAME_PATH }),
+    redirects({ game: GAME_PATH }),
     sitemap({
       // The root is listed only when it is a page of its own, not while it leads to the one game.
       filter: (page) => isIndexed(fromRoot(page)) && (FRONT_PAGE || fromRoot(page) !== "/"),

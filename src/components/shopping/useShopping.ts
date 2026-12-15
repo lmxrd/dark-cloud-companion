@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useOwnViews } from "@/lib/state/use-own";
 import { useActiveGuides } from "@/components/tracking/useActiveGuides";
 import { chapterById } from "@/lib/gamedata/checklist/data";
 import { findGuide } from "@/lib/plans/builtin";
@@ -11,7 +12,8 @@ export function useShopping() {
   const chapterId = profile.dashboard.currentChapter ?? firstIncompleteChapter(guides, checks);
   const ch = chapterById.get(chapterId);
   const chapter = ch && ch.phase === "main" ? ch.number : 8;
-  const lookup = useMemo(() => (id: string) => findGuide(id, profile.guides), [profile.guides]);
+  const own = useOwnViews();
+  const lookup = useMemo(() => (id: string) => findGuide(id, own), [own]);
   const list = useMemo(
     () => shoppingList(profile.shopping, { chapter, findGuide: lookup }),
     [profile.shopping, chapter, lookup],

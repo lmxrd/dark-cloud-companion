@@ -7,9 +7,9 @@ const making = (page: Page) => page.getByRole("list", { name: "Making" });
 /** Pins the dashboard (and so the shopping list) to a chapter, as the chapter view's pin does. */
 async function atChapter(page: Page, chapter: string) {
   await page.evaluate((ch) => {
-    const state = JSON.parse(localStorage.getItem("dcc:state")!);
+    const state = JSON.parse(localStorage.getItem("gw:state")!);
     state.profiles[state.activeProfile].dashboard.currentChapter = ch;
-    localStorage.setItem("dcc:state", JSON.stringify(state));
+    localStorage.setItem("gw:state", JSON.stringify(state));
   }, chapter);
 }
 
@@ -109,11 +109,11 @@ test.describe("shopping list", () => {
   });
 
   test("items, Georama lists and guide build steps add to the list", async ({ page }) => {
-    await go(page, "/db/items");
+    await go(page, "/compendium/items");
     await page.getByRole("button", { name: "Add Gunpowder to shopping list" }).click();
 
     // A Ridepod part is added as its invention.
-    await go(page, "/db/ridepod");
+    await go(page, "/compendium/ridepod");
     await page.getByRole("button", { name: "Add Cannonball Arm II to shopping list" }).click();
 
     // A Georama goal that asks for a number of one part (Sindain: 15 River Parts placed).
@@ -123,7 +123,7 @@ test.describe("shopping list", () => {
 
     const plan = builtinPlan("island-king/balanced");
     // A built-in plan is started first: the shopping goal follows the user's copy.
-    await go(page, `/guides/${plan.id}`);
+    await go(page, `/guides/p/${plan.id}`);
     await page.getByRole("button", { name: "Start this plan" }).click();
     await page.getByRole("button", { name: "Add remaining steps to list" }).click();
 

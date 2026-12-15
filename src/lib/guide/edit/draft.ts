@@ -6,7 +6,7 @@ export const $draft = atom<{ guide: Guide; persisted: boolean } | null>(null);
 
 export { EDITOR_PATH } from "./paths";
 
-const HANDOVER_KEY = "dcc:editor-draft";
+const HANDOVER_KEY = "gw:editor-draft";
 
 /**
  * A guide handed to the editor on its own page (a generated plan, "Open in editor"): kept for the

@@ -1,9 +1,10 @@
 // Profiles saved before plans were copied when started (the first release) followed built-in plans
 // in place. `adoptPlans` gives such a profile its own copy of each built-in plan it was using and
 // points its ticks, dashboard switch and shopping goals at the copy.
-import type { Profile } from "../../state/profiles";
-import { newGuideId, startedCopy } from "../edit/ops";
-import { MAIN_GUIDE_ID, type Guide } from "../types";
+// Only version 3 data has such profiles: this runs before it is migrated (`state/migrate/to-v4.ts`).
+import type { GuideV3 as Guide, ProfileV3 as Profile } from "../../state/migrate/v3";
+import { freeTitle, newGuideId } from "../edit/ops";
+import { MAIN_GUIDE_ID } from "../types";
 
 const TICK = /^g:([^:]+):/;
 
@@ -43,10 +44,16 @@ export function adoptPlans(
   for (const id of foreignGuideIds(p)) {
     const plan = source(id);
     if (plan)
-      copies.set(
-        id,
-        startedCopy(plan.guide, plan.version, [...p.guides, ...copies.values()], newId()),
-      );
+      copies.set(id, {
+        ...structuredClone(plan.guide),
+        id: newId(),
+        title: freeTitle(
+          plan.guide.title,
+          [...p.guides, ...copies.values()].map((g) => g.title),
+        ),
+        kind: "custom",
+        from: { id, version: plan.version },
+      });
   }
   if (!copies.size) return p;
   const moved = (id: string) => copies.get(id)?.id ?? id;

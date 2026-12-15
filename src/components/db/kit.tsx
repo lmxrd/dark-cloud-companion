@@ -1,4 +1,4 @@
-// Building blocks shared by the database pages (/db): the lists (a sticky search, segmented tabs,
+// Building blocks shared by the database pages (/compendium): the lists (a sticky search, segmented tabs,
 // filter chips, a sort with its direction, card lists) and the pages of single things (a header card
 // with facts, then boxed sections of linked rows). Detail pages render on the server only, so
 // nothing here may depend on browser state.
@@ -95,7 +95,7 @@ export function Segments<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="bg-muted/60 flex w-full overflow-x-auto rounded-lg border-2 p-0.5 [scrollbar-width:none] sm:w-fit"
+      className="bg-muted/60 flex w-full max-w-full overflow-x-auto rounded-lg border-2 p-0.5 [scrollbar-width:none] sm:w-fit"
     >
       {options.map((o) => (
         <button

@@ -12,7 +12,14 @@ test("the moving page loads a progress file saved at the old address", async ({ 
     .click();
   await expect.poll(async () => Object.keys((await activeProfile(page)).checks)).toHaveLength(1);
   const saved = await activeProfile(page);
-  const file = { app: "dark-chronicle-companion", version: 3, profiles: [saved] };
+  // The copy at the old address saves version 3 files: no plans or collections, the switches as
+  // a list of ids.
+  const { plans: _p, collections: _c, followed: _f, ...old } = saved;
+  const file = {
+    app: "dark-chronicle-companion",
+    version: 3,
+    profiles: [{ ...old, guides: [], activeGuides: ["main"] }],
+  };
 
   // A browser that has never been to the new address.
   await page.evaluate(() => localStorage.clear());

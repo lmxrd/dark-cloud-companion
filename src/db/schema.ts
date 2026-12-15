@@ -1160,6 +1160,10 @@ export const items = sqliteTable(
     description: text(),
     /** How many can be carried; NULL for the usual 20. */
     maxStack: integer(),
+    /** For an item that keeps photos (the Photo Album): how many it holds. */
+    photoCapacity: integer(),
+    /** What a shop pays for it, in gilda; NULL while not known. */
+    sellPrice: integer(),
     /** For clothing: who wears it. */
     equipCharacter: text({ enum: CHARACTERS }),
     /** For clothing: where it is worn. */
@@ -1206,6 +1210,8 @@ export const items = sqliteTable(
     oneOf("items_synth_category", t.synthCategory, SYNTH_CATEGORIES),
     inRange("items_synth_point_cost", t.synthPointCost, 0),
     inRange("items_max_stack", t.maxStack, 1),
+    inRange("items_photo_capacity", t.photoCapacity, 1),
+    inRange("items_sell_price", t.sellPrice, 0),
     oneOf("items_powerup_character", t.powerupCharacter, POWERUP_CHARACTERS),
     oneOf("items_powerup_stat", t.powerupStat, POWERUP_STATS),
     together("items_powerup", t.powerupCharacter, t.powerupStat, t.powerupAmount),
@@ -1380,7 +1386,10 @@ export const shopStock = sqliteTable(
     ridepodPartId: text().references(() => ridepodParts.id),
     /** What is sold, when it is a Ridepod core. */
     ridepodCoreId: text().references(() => ridepodCores.id),
-    /** Price in the shop's currency; NULL when it varies (repair powders). */
+    /**
+     * Price in the shop's currency; NULL when it is set by the chapter rather than the shop (the
+     * repair powders: `itemChapterPrices`).
+     */
     price: integer(),
     /** How many can be bought in total ("only sells one"); NULL for no limit. */
     purchaseLimit: integer(),
@@ -1402,6 +1411,31 @@ export const shopStock = sqliteTable(
     uniqueIndex("shop_stock_shop_ridepod_core")
       .on(t.shopId, t.ridepodCoreId)
       .where(sql`${t.ridepodCoreId} IS NOT NULL`),
+  ],
+);
+
+/**
+ * Prices set by the chapter rather than by the shop: the repair powders cost the same in every shop
+ * that sells them, and more as the story goes on. A chapter with no row is one whose price isn't
+ * known.
+ */
+export const itemChapterPrices = sqliteTable(
+  "item_chapter_prices",
+  {
+    /** The item. */
+    itemId: text()
+      .notNull()
+      .references(() => items.id),
+    /** The chapter. */
+    chapterNumber: integer()
+      .notNull()
+      .references(() => chapters.number),
+    /** Its price in that chapter, in gilda. */
+    price: integer().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.itemId, t.chapterNumber] }),
+    inRange("item_chapter_prices_price", t.price, 0),
   ],
 );
 
@@ -1450,6 +1484,12 @@ export const weapons = sqliteTable(
     synthPointsPerLevel: integer().notNull(),
     /** Synthesis points it starts with. */
     baseSynthPoints: integer().notNull(),
+    /**
+     * Starting stat: Durability, kept apart from the other starting stats: the planner takes every
+     * weapon to start at 0. NULL where it isn't known, which is most weapons that are found or built
+     * up rather than bought or given.
+     */
+    startingDurability: integer(),
     /** Maximum durability. */
     maxDurability: integer().notNull(),
     /** Starting stat: Attack. */
@@ -1488,6 +1528,8 @@ export const weapons = sqliteTable(
     maxBeast: integer().notNull(),
     /** Stat cap: Scale. */
     maxScale: integer().notNull(),
+    /** What a shop pays for it, in gilda; NULL while not known. */
+    sellPrice: integer(),
   },
   (t) => [
     slugCheck("weapons_id", t.id),
@@ -1496,6 +1538,11 @@ export const weapons = sqliteTable(
     inRange("weapons_base_abs", t.baseAbs, 0),
     inRange("weapons_synth_points_per_level", t.synthPointsPerLevel, 1),
     inRange("weapons_max_durability", t.maxDurability, 1),
+    check(
+      "weapons_starting_durability",
+      sql`${t.startingDurability} BETWEEN 0 AND ${t.maxDurability}`,
+    ),
+    inRange("weapons_sell_price", t.sellPrice, 0),
     check(
       "weapons_sub_type_matches_type",
       sql`${t.subType} IS NULL OR ${sql.join(
@@ -1980,8 +2027,17 @@ export const fish = sqliteTable(
     itemId: text()
       .unique()
       .references(() => items.id),
+    /**
+     * FP a catch earns per centimeter of its length, as measured (FP comes out close to length times
+     * this, give or take a few points; sources in .local/import-notes.md); NULL while not measured.
+     */
+    fpPerCentimeter: real(),
   },
-  (t) => [slugCheck("fish_id", t.id), oneOf("fish_reject_in", t.rejectIn, WATER_TYPES)],
+  (t) => [
+    slugCheck("fish_id", t.id),
+    oneOf("fish_reject_in", t.rejectIn, WATER_TYPES),
+    check("fish_fp_per_centimeter", sql`${t.fpPerCentimeter} > 0`),
+  ],
 );
 
 /** Where and when each fish can be caught: a floor, a whole dungeon or a town, and the hours. */
@@ -2163,6 +2219,10 @@ export const fishingContests = sqliteTable(
     intervalDays: integer(),
     /** How long it runs, in in-game hours. */
     durationHours: integer(),
+    /** For a weigh-in: how many fish can be weighed at most. */
+    maxFishWeighed: integer(),
+    /** For a weigh-in: how many of the fish weighed count, the heaviest. */
+    fishCounted: integer(),
     ...availability(),
   },
   (t) => [
@@ -2170,6 +2230,8 @@ export const fishingContests = sqliteTable(
     oneOf("fishing_contests_type", t.type, FISHING_CONTEST_TYPES),
     inRange("fishing_contests_interval_days", t.intervalDays, 1),
     inRange("fishing_contests_duration_hours", t.durationHours, 1),
+    together("fishing_contests_weigh_in", t.maxFishWeighed, t.fishCounted),
+    check("fishing_contests_fish_counted", sql`${t.fishCounted} BETWEEN 1 AND ${t.maxFishWeighed}`),
   ],
 );
 

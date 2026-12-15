@@ -68,7 +68,7 @@ type FindGuide = (id: string) => Guide | undefined;
 
 /** The build steps a build goal still points at (deleted steps drop out). */
 export function goalSteps(goal: Extract<ShoppingGoal, { kind: "build" }>, findGuide: FindGuide) {
-  const guide = findGuide(goal.guideId);
+  const guide = findGuide(goal.planId);
   if (!guide) return { guide: undefined, steps: [] };
   const wanted = new Set(goal.stepIds);
   return { guide, steps: guide.steps.filter((s) => wanted.has(s.id) && (s.build || s.prepare)) };
@@ -274,7 +274,10 @@ export function completeGoal(
     goal.kind === "invention"
       ? inventionTickIds(goal.name)
       : goal.kind === "build"
-        ? goalSteps(goal, findGuide).steps.map((st) => stepTickId(goal.guideId, st.id))
+        ? (() => {
+            const { guide, steps } = goalSteps(goal, findGuide);
+            return guide ? steps.map((st) => stepTickId(guide, st.id)) : [];
+          })()
         : [];
   return { shopping: { ...s, have, goals: s.goals.filter((g) => g.id !== goalId) }, ticks };
 }

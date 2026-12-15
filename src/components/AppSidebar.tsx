@@ -1,4 +1,5 @@
 import { useAppState, useProfile, useReady } from "@/lib/state/use-app-store";
+import { useOwnViews } from "@/lib/state/use-own";
 import { withBase, withRoot } from "@/lib/app/base";
 import { useEffect, useState } from "react";
 import { ChevronsUpDownIcon } from "lucide-react";
@@ -233,6 +234,7 @@ function useShoppingLeft(): number {
   const ready = useReady();
   const profile = useProfile();
   const [left, setLeft] = useState(0);
+  const own = useOwnViews();
   useEffect(() => {
     if (!ready) return;
     if (!profile.shopping.goals.length) return setLeft(0);
@@ -241,7 +243,7 @@ function useShoppingLeft(): number {
       ([{ shoppingList }, { findGuide }]) => {
         const list = shoppingList(profile.shopping, {
           chapter: 8,
-          findGuide: (id) => findGuide(id, profile.guides),
+          findGuide: (id) => findGuide(id, own),
         });
         if (live) setLeft(list.left);
       },
@@ -249,7 +251,7 @@ function useShoppingLeft(): number {
     return () => {
       live = false;
     };
-  }, [ready, profile.shopping, profile.guides]);
+  }, [ready, profile.shopping, own]);
   return left;
 }
 

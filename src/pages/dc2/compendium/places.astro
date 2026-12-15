@@ -1,0 +1,14 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { PlacesList } from "@/components/db/places/PlacesList";
+import { useTranslations } from "@/i18n";
+import { placesByArea } from "@/lib/db/places";
+
+const t = useTranslations();
+---
+
+<Layout title={t("seo.title.places")} description={t("seo.places")}>
+  <PageHeader title={t("nav.places")} description={t("db.intro.places")} />
+  <PlacesList client:load areas={placesByArea()} />
+</Layout>

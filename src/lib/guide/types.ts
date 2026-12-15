@@ -1,5 +1,7 @@
-// Unified guide model (D15). A guide is an ordered list of steps; a step may be pinned to a chapter/section,
-// carries a checklist of entries, and may be one stage of a weapon build.
+// The model guides and plans are shown and edited in: an ordered list of steps, each pinned to a
+// chapter/section, with a checklist of entries, and maybe one stage of a weapon build. Never stored:
+// the story's walkthrough is built in it from the game data, and the guides and plans the player
+// keeps (content/schemas.ts) are seen in it (content/view.ts) and saved back from it.
 import * as z from "zod/mini";
 import { AbilityId, Stat, Stats } from "@/lib/weapons/schemas";
 import { Acquire, Recipe, Stage } from "@/lib/planner/types";
@@ -46,11 +48,23 @@ export const Substep = z.object({
 });
 export type Substep = z.infer<typeof Substep>;
 
+/**
+ * A block of a note after its text: more text, or a code block, shown in a fixed-width font as
+ * written (a map drawn in characters, a table lined up in columns). Neither is read as markup.
+ */
+export const NoteBlock = z.strictObject({
+  kind: z.enum(["text", "code"]),
+  text: z.string().check(z.maxLength(20000)),
+});
+export type NoteBlock = z.infer<typeof NoteBlock>;
+
 export const Step = z.object({
   id: z.string().check(z.minLength(1)),
   title: z.string().check(z.maxLength(200)),
   /** Free text shown as written (never interpreted as markup). */
   notes: z.string().check(z.maxLength(20000)),
+  /** A guide's note's blocks after its text (`NoteBlock`). */
+  blocks: z.optional(z.array(NoteBlock).check(z.maxLength(50))),
   /** Optional placement: a chapter ("1"…"8") and a section of that chapter. */
   chapterId: z.optional(z.string()),
   sectionId: z.optional(z.string()),
@@ -61,6 +75,15 @@ export const Step = z.object({
   sinceChapterId: z.optional(z.string()),
   /** And the section of that chapter where its plan had it, if it had one. */
   sinceSectionId: z.optional(z.string()),
+  /** A guide's note on the section's own card rather than after it. */
+  onSection: z.optional(z.literal(true)),
+  /** A guide's note just before the section rather than after it. */
+  beforeSection: z.optional(z.literal(true)),
+  /**
+   * Whether the step has a tick of its own (a guide's note: whether it is tickable). Absent: a
+   * build step, or one with nothing else to tick (`hasOwnTick`).
+   */
+  ownTick: z.optional(z.boolean()),
   entries: z.array(Entry).check(z.maxLength(300)),
   /** Sub-steps, after the step's own checklist (optional; guides from before them have none). */
   substeps: z.optional(z.array(Substep).check(z.maxLength(100))),
@@ -145,36 +168,17 @@ export const Guide = z.object({
   /** Built-in guides are generated and read-only; custom guides are the user's. */
   kind: z.enum(["builtin", "custom"]),
   /**
-   * A started built-in plan (the user's copy of it): the plan it was copied from and that plan's
-   * version at the time. The copy never changes with the app; a different version of the plan
-   * today means a newer one is available.
+   * The ticks of its steps are `<tick>:<step>[:<entry>]`: `n:<guide>` for a guide's notes,
+   * `p:<plan>` for a plan's steps (absent: `g:<id>`, the story's walkthrough and drafts).
    */
-  from: z.optional(
-    z.object({
-      id: z.string().check(z.minLength(1)),
-      version: z.string().check(z.minLength(1)),
-    }),
-  ),
-  /**
-   * The collection the guide belongs to: guides made together to be followed together (the plans
-   * of a combined plan). My guides lists a collection as one group with one switch.
-   */
+  tick: z.optional(z.string()),
+  /** What it shows: the story, a guide's notes or a plan (absent: a draft not yet saved). */
+  source: z.optional(z.enum(["story", "guide", "plan"])),
+  /** The collection it is followed in (shown as one group with one switch). */
   collection: z.optional(
     z.object({
       id: z.string().check(z.minLength(1)),
       name: z.string().check(z.minLength(1), z.maxLength(TITLE_MAX)),
-      /**
-       * How the plans were fitted together (see `combinePlans`): what the Combine tab starts from
-       * when the combined plan is edited. Absent on collections saved before it was kept.
-       */
-      fit: z.optional(
-        z.object({
-          /** Grinding accepted per chapter, as a share of what the story pays (0.3 = 30%). */
-          buffer: z.number().check(z.minimum(0), z.maximum(10)),
-          /** What a chapter leaves over is used ahead (`levelAhead`, `makeAhead` and `coinsAhead` together). */
-          ahead: z._default(z.boolean(), true),
-        }),
-      ),
     }),
   ),
   /** Context for build steps (absent for guides without any). */
@@ -188,4 +192,12 @@ export type Guide = z.infer<typeof Guide>;
 /** The built-in main walkthrough's id. */
 export const MAIN_GUIDE_ID = "main";
 
-export { newId, stepTickId, substepTickId, textTickId, titleWith } from "./ids";
+export {
+  newId,
+  stepTickId,
+  substepTickId,
+  textTickId,
+  tickBase,
+  titleWith,
+  type TickOwner,
+} from "./ids";

@@ -1,14 +1,17 @@
-// Profile/state schema (state version 3) and reading it back from storage and export files. Only
-// the current version is read: data from anything else counts as unreadable (see `loadState`).
+// Profile/state schema (state version 4) and reading it back from storage and export files. Data
+// saved by version 3 is migrated when read (`migrate/to-v4.ts`, the only place that knows it); data
+// from anything else counts as unreadable (see `loadState`).
 import * as z from "zod/mini";
-import { BuildStartShape, Guide, MAIN_GUIDE_ID, orDuBeside } from "../guide/types";
+import { BuildStartShape, orDuBeside } from "../guide/types";
+import { AppId, Collection, Followed, Guide, Plan } from "../content/schemas";
+import { KEY_PREFIX } from "@/lib/app/names";
 import { AbilityId, Stat, Stats } from "@/lib/weapons/schemas";
 import { ItemSet } from "@/lib/planner/inputs/item-sets";
 import { Variant } from "@/lib/planner/variants";
 import { renamedTicks } from "@/lib/gamedata/checklist/ticks";
 
-export const STORAGE_KEY = "dcc:state";
-export const STATE_VERSION = 3;
+export const STORAGE_KEY = `${KEY_PREFIX}state`;
+export const STATE_VERSION = 4;
 
 export const DashboardView = z.enum(["chapter", "overview", "byGuide"]);
 export type DashboardView = z.infer<typeof DashboardView>;
@@ -95,6 +98,44 @@ const BadgeProgress = z.object({
 });
 export type BadgeProgress = z.infer<typeof BadgeProgress>;
 
+/** A fishing rod's stats, by the game data's stat id (flight, strength, resilience, grip, luck). */
+const RodStats = z.record(z.string(), z.int().check(z.minimum(0), z.maximum(99)));
+export type RodStats = z.infer<typeof RodStats>;
+export const ROD_KINDS = ["bait", "lure"] as const;
+export type RodKind = (typeof ROD_KINDS)[number];
+
+/** One fish caught, as the catch screen shows it, with the rod it was caught on. */
+const FishCatch = z.object({
+  id: z.string(),
+  /** When it was logged (ms since the epoch). */
+  at: z.number(),
+  fishId: z.string(),
+  centimeters: z.number().check(z.positive()),
+  fp: z.int().check(z.minimum(0)),
+  rod: z.enum(ROD_KINDS),
+  /** The bait or lure on the hook. */
+  tackleId: z.optional(z.string()),
+  /** The spot's key (`spotKey` in lib/minigames/fishing.ts). */
+  spot: z.optional(z.string()),
+  /** The rod's stats when it was caught. */
+  stats: RodStats,
+  notes: z.optional(z.string()),
+});
+export type FishCatch = z.infer<typeof FishCatch>;
+
+/** The player's rods and their catch log. A catch that doesn't parse is dropped, the rest kept. */
+const FishingProgress = z.object({
+  rods: z.catch(z.object({ bait: z.optional(RodStats), lure: z.optional(RodStats) }), {}),
+  catches: z.catch(
+    z.pipe(
+      z.array(z.catch(z.optional(FishCatch), undefined)),
+      z.transform((c) => c.filter((x): x is FishCatch => x !== undefined)),
+    ),
+    [],
+  ),
+});
+export type FishingProgress = z.infer<typeof FishingProgress>;
+
 /** One thing the player wants to make; the shopping list is derived from these (see `src/lib/shopping/list.ts`). */
 const ShoppingGoal = z.discriminatedUnion("kind", [
   z.object({
@@ -106,8 +147,8 @@ const ShoppingGoal = z.discriminatedUnion("kind", [
   z.object({
     id: z.string(),
     kind: z.literal("build"),
-    /** Build goals follow their guide: steps are resolved from the guide every time. */
-    guideId: z.string(),
+    /** Build goals follow their plan: steps are resolved from the plan every time. */
+    planId: z.string(),
     stepIds: z.array(z.string()).check(z.minLength(1)),
   }),
 ]);
@@ -130,23 +171,23 @@ export const Profile = z.object({
   name: z.string().check(z.minLength(1)),
   createdAt: z.number(),
   /**
-   * Ticks: data item ids, medal ids, and `g:<guide>:<step>[:<entry>]` for steps and text entries.
-   * Ids renamed in the game data since they were stored are moved to their new ids when read.
+   * Ticks: data item and medal ids (shared by everything that shows the thing), `n:<guide>:<note>`
+   * for a guide's notes and `p:<plan>:<step>[:<note>|:synth-…]` for a plan's steps. Ids renamed in
+   * the game data since they were stored are moved to their new ids when read.
    */
   checks: z.pipe(z.record(z.string(), z.literal(true)), z.transform(renamedTicks)),
   view: ViewSettings,
-  /** Guides switched on (built-in ids and the ids of the user's own guides). */
-  activeGuides: z.array(z.string()),
-  /**
-   * The user's own guides, including hand-made, pinned and imported ones, in the order they are
-   * listed and shown on the dashboard in (see guide/view/order.ts).
-   */
+  /** The player's own guides (notes on the story). */
   guides: z.array(Guide),
+  /** The player's own plans: made, started from a built-in one or imported. */
+  plans: z.array(Plan),
+  /** Guides and plans followed together. */
+  collections: z.array(Collection),
   /**
-   * The guides listed before the main walkthrough, by id (left out: the walkthrough is first).
-   * Only a place in a list: a value that doesn't parse is dropped.
+   * What the player follows, in the order it is listed and shown in, each switched on or off: the
+   * story, guides and plans of their own that are in no collection, and collections.
    */
-  walkthroughAfter: z.catch(z.optional(z.array(z.string())), undefined),
+  followed: z.array(Followed),
   /** Remembered planner inputs are only a convenience: inputs that don't parse are dropped. */
   planner: z.catch(z.optional(PlannerInputs), undefined),
   /**
@@ -173,6 +214,8 @@ export const Profile = z.object({
     ),
     undefined,
   ),
+  /** The fishing page's rods and catch log (added later: missing reads as none). */
+  fishing: z.catch(z.optional(FishingProgress), undefined),
   dashboard: z.object({
     view: DashboardView,
     /** Chapter shown by the Tracking page ("1"…"8"); null follows progress. */
@@ -215,8 +258,10 @@ export function createProfile(name: string, now = Date.now()): Profile {
       hideMedalOnly: false,
       showFacts: true,
     },
-    activeGuides: [MAIN_GUIDE_ID],
     guides: [],
+    plans: [],
+    collections: [],
+    followed: [{ kind: "story", on: true }],
     dashboard: { view: "chapter", currentChapter: null, hideSetup: false },
     shopping: emptyShopping(),
   };
@@ -241,75 +286,6 @@ export function isUntouched(p: Profile): boolean {
   return bare(p) === bare(createProfile(p.name));
 }
 
-/**
- * Why stored data could not be used as is: none of it could be read (`corrupt`), only some of the
- * profiles could (`partial`), or it is from a newer version of the app (`newer`).
- */
-type LoadProblem = "corrupt" | "partial" | "newer";
-
-interface LoadResult {
-  state: AppState;
-  /** Set when the stored data was not used; the caller must not lose it. */
-  problem?: LoadProblem;
-}
-
-/** The active profile must exist; fall back to the first profile instead of discarding everything. */
-function withActiveProfile(s: AppState): AppState | null {
-  if (s.profiles[s.activeProfile]) return s;
-  const first = Object.keys(s.profiles)[0];
-  return first ? { ...s, activeProfile: first } : null;
-}
-
-/**
- * Reads stored state. Unreadable data and data from a newer version of the app come back as a fresh
- * state plus a `problem`, so the caller can keep the original (back it up, or not write over it).
- */
-export function loadState(raw: string | null): LoadResult {
-  const fresh = () => initialState();
-  if (!raw) return { state: fresh() };
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return { state: fresh(), problem: "corrupt" };
-  }
-  const version =
-    data && typeof data === "object" && "version" in data
-      ? (data as { version: unknown }).version
-      : undefined;
-  if (typeof version === "number" && version > STATE_VERSION)
-    return { state: fresh(), problem: "newer" };
-  const parsed = AppState.safeParse(data);
-  if (parsed.success) {
-    const s = withActiveProfile(parsed.data);
-    return s ? { state: s } : { state: fresh() };
-  }
-  // One profile that doesn't parse must not cost the others: keep every one that does.
-  const salvaged = salvageProfiles(data);
-  return salvaged
-    ? { state: salvaged, problem: "partial" }
-    : { state: fresh(), problem: "corrupt" };
-}
-
-/** The current-version profiles of `data` that parse on their own, or null when there are none. */
-function salvageProfiles(data: unknown): AppState | null {
-  const d = data as { version?: unknown; activeProfile?: unknown; profiles?: unknown };
-  if (d?.version !== STATE_VERSION || !d.profiles || typeof d.profiles !== "object") return null;
-  const profiles: Record<string, Profile> = {};
-  for (const [id, p] of Object.entries(d.profiles)) {
-    const parsed = Profile.safeParse(p);
-    if (parsed.success) profiles[id] = parsed.data;
-  }
-  return withActiveProfile({
-    version: STATE_VERSION,
-    activeProfile: typeof d.activeProfile === "string" ? d.activeProfile : "",
-    profiles,
-  });
-}
-
-/** Stored state, or a fresh one when it can't be used (see `loadState` for the reason). */
-export const parseState = (raw: string | null): AppState => loadState(raw).state;
-
 export type ViewSettings = z.infer<typeof ViewSettings>;
 
 export const initialState = (): AppState => {
@@ -317,19 +293,17 @@ export const initialState = (): AppState => {
   return { version: STATE_VERSION, activeProfile: p.id, profiles: { [p.id]: p } };
 };
 
-/** Export file wrapper (profiles including their progress). */
-const ExportFile = z.object({
-  app: z.literal("dark-chronicle-companion"),
+/**
+ * The profile file: profiles with their progress. Each profile holds a content file's guides, plans
+ * and collections, and the rest of its state on top.
+ */
+export const ExportFile = z.object({
+  app: AppId,
+  kind: z.optional(z.literal("profile")),
   version: z.literal(STATE_VERSION),
   profiles: z.array(Profile).check(z.minLength(1)),
 });
 export type ExportFile = z.infer<typeof ExportFile>;
-
-/** Reads a profile export, or null when it isn't one of the current version. */
-export function parseProfileExport(data: unknown): ExportFile | null {
-  const parsed = ExportFile.safeParse(data);
-  return parsed.success ? parsed.data : null;
-}
 
 /** Merge imported profiles into state. Same-id profiles are replaced; others added. */
 export function importProfiles(state: AppState, file: ExportFile): AppState {

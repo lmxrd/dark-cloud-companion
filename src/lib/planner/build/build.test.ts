@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STAT_KEYS } from "@/lib/weapons/schemas";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import { storyTotals } from "@/lib/planner/story/story";
-import { buildPlan, sphereCap, startState } from "./build";
+import { buildPlan, levelTargets, sphereCap, startState } from "./build";
 
 const ROUTE = [
   "long-sword",
@@ -110,6 +110,25 @@ describe("start weapon as held", () => {
     expect(held.abilities).toEqual(["poison"]);
     expect(startState({ chapter: 5, weaponId: "sax", level: 5, sp: 3 }, 1).sp).toBe(3);
     expect(() => startState({ chapter: 5, weaponId: "sax", stats: { at: 999 } }, 1)).toThrow();
+  });
+
+  it("spreads only the levels a plan adds to it, never the held weapon's done ones", () => {
+    const route = ["sax", "brave-ark"];
+    // A plan that took Sax from +5 (held) to +6 and Brave Ark to +3: four levels' SP to spread.
+    const plan = {
+      steps: [
+        { weaponId: "sax", levelTo: 6 },
+        { weaponId: "brave-ark", levelTo: 3 },
+      ],
+    } as unknown as Parameters<typeof levelTargets>[0];
+    const sp = (id: string) => getWeapon(id).spPerLevel + 1;
+    const out = levelTargets(plan, route, 1, 6, { weaponId: "sax", level: 5 });
+    expect(out[0]).toBeGreaterThanOrEqual(5);
+    const spread = (out[0] - 5) * sp("sax") + out[1] * sp("brave-ark");
+    const added = 1 * sp("sax") + 3 * sp("brave-ark");
+    // As much SP as the plan's levels gave, to within the last level taken.
+    expect(spread).toBeGreaterThanOrEqual(added);
+    expect(spread - added).toBeLessThan(Math.max(sp("sax"), sp("brave-ark")));
   });
 
   it("builds a valid plan from a weapon held stronger", async () => {

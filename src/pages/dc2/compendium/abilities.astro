@@ -1,0 +1,18 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { AbilitiesPage } from "@/components/db/ListPages";
+import { WeaponViews } from "@/components/weapons/views";
+import { useTranslations } from "@/i18n";
+import { abilityRows } from "@/lib/db/lists";
+
+const t = useTranslations();
+---
+
+<Layout title={t("seo.title.abilities")} description={t("seo.abilities")}>
+  <PageHeader title={t("nav.abilities")} description={t("db.intro.abilities")} />
+  <div class="mb-5">
+    <WeaponViews client:load value="abilities" />
+  </div>
+  <AbilitiesPage rows={abilityRows()} />
+</Layout>

@@ -33,7 +33,7 @@ export function StorageBanner() {
               size="sm"
               onClick={() => {
                 const text = readBackup(problem.backupKey);
-                if (text) downloadText("dcc-unreadable-backup.json", text);
+                if (text) downloadText("georama-workshop-unreadable-backup.json", text);
               }}
             >
               {t("storage.downloadBackup")}

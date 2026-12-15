@@ -45,7 +45,7 @@ test("a new version waits for the user, then the tab moves to it", async ({ page
     ]);
     await expect
       .poll(() => page.evaluate(() => caches.keys()), { timeout: 15_000 })
-      .toEqual(["dcc-e2e-next"]);
+      .toEqual(["gw-e2e-next"]);
     await expect(prompt).toHaveCount(0);
   } finally {
     writeFileSync(SW_FILE, original);
@@ -79,7 +79,7 @@ test("Update and reload in Settings moves to a new version at once", async ({ pa
     // Only the new version's caches are left (Settings also opens its cache of database pages).
     await expect
       .poll(() => page.evaluate(() => caches.keys()), { timeout: 15_000 })
-      .toEqual(expect.arrayContaining(["dcc-e2e-next"]));
+      .toEqual(expect.arrayContaining(["gw-e2e-next"]));
     expect(
       (await page.evaluate(() => caches.keys())).filter((k) => !k.endsWith("-e2e-next")),
     ).toEqual([]);

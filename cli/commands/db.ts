@@ -4,8 +4,8 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { defineCommand } from "@stdx/cli";
-import { DB_PATH, exportGameData, OUT_DIR } from "../../scripts/db/export.ts";
-import { checkDatabase } from "../../scripts/db/rules.ts";
+import { DB_PATH, exportGameData, OUT_DIR } from "../db/export.ts";
+import { checkDatabase } from "../db/rules.ts";
 import { ticks } from "./ticks.ts";
 
 const check = defineCommand({

@@ -1,4 +1,5 @@
 // Towns, dungeons and floors.
+import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
 import type { Dungeon, Section, Town } from "@/lib/gamedata/types";
 import {
@@ -39,8 +40,20 @@ import { num } from "@/lib/app/format";
 
 const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-/** A town: dungeons, shops, people, fishing spots, pickups and its Georama. */
-export function TownPage({ town: tw }: { town: Town }) {
+/**
+ * A town: dungeons, shops, people, fishing spots, pickups and its Georama. `children`, after the
+ * header, are the islands that tick its Georama (`tracked` has `"georama"`) and its pickups
+ * (`"pickups"`); the sections they replace are left out.
+ */
+export function TownPage({
+  town: tw,
+  tracked,
+  children,
+}: {
+  town: Town;
+  tracked?: ("georama" | "pickups")[];
+  children?: ReactNode;
+}) {
   const t = useTranslations();
   const shops = shopsInTown.get(tw.id) ?? [];
   const people = peopleOfTown.get(tw.id) ?? [];
@@ -84,6 +97,7 @@ export function TownPage({ town: tw }: { town: Town }) {
           </Detail>
         )}
       </Hero>
+      {children}
       <DetailSection
         title={t("db.dungeons")}
         rows={dungeons.map((d) => (
@@ -121,7 +135,7 @@ export function TownPage({ town: tw }: { town: Town }) {
       )}
       <DetailSection
         title={t("db.georamaTasks")}
-        rows={tasks.map((x) => (
+        rows={(tracked?.includes("georama") ? [] : tasks).map((x) => (
           <Row key={x.id} title={x.name} aside={`${x.percent}%`}>
             <Detail>{x.goals.map((g) => g.name).join(" · ")}</Detail>
           </Row>
@@ -130,7 +144,7 @@ export function TownPage({ town: tw }: { town: Town }) {
       />
       <DetailSection
         title={t("db.georamaRewards")}
-        rows={rewards.map((r) => (
+        rows={(tracked?.includes("georama") ? [] : rewards).map((r) => (
           <Row
             key={r.id}
             title={
@@ -179,7 +193,7 @@ export function TownPage({ town: tw }: { town: Town }) {
       />
       <DetailSection
         title={t("db.pickupsHere")}
-        rows={pickups.map((p) => (
+        rows={(tracked?.includes("pickups") ? [] : pickups).map((p) => (
           <Row
             key={p.id}
             title={<Ref href={dbHref("item", p.itemId)}>{names.items[p.itemId]}</Ref>}

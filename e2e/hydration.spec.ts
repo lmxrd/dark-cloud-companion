@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { go, testProfile } from "./helpers";
-import { builtinPlan } from "./plans";
+import { storedPlan } from "./plans";
 
-const weaponGuide = builtinPlan("grade-zero/balanced").id;
+const plan = storedPlan("grade-zero/balanced");
+const weaponGuide = plan.id;
 
 /** A profile with progress, so islands render something different from the server's defaults. */
 const profile = (id: string, name: string) =>
@@ -14,41 +15,46 @@ const profile = (id: string, name: string) =>
       "weapon:turkey": true,
     },
     view: { hideDone: true, hidePostgame: false, showFacts: false },
-    activeGuides: ["main", weaponGuide],
+    // A copy of the plan, followed.
+    plans: [{ ...plan, id: "mine" }],
+    followed: [
+      { kind: "story", on: true },
+      { kind: "plan", id: "mine", on: true },
+    ],
     dashboard: { view: "chapter", currentChapter: "2" },
   });
 
 const pages = [
   "/",
-  `/guides/${weaponGuide}`,
-  `/guides/${weaponGuide}?view=map`,
+  `/guides/p/${weaponGuide}`,
+  `/guides/p/${weaponGuide}?view=map`,
   "/chapters",
   "/chapters/3",
   "/chapters/3?cat=medal&q=a",
   "/guides?q=zero",
-  "/db/weapons?type=sword&finals=1&sort=abs&q=a",
-  "/db/items?kind=found&gives=at&q=a",
-  "/db/monsters#flora",
+  "/compendium/weapons?type=sword&finals=1&sort=abs&q=a",
+  "/compendium/items?kind=found&gives=at&q=a",
+  "/compendium/monsters#flora",
   "/guides",
-  "/db",
-  "/db/weapons",
-  "/db/items",
-  "/db/ridepod",
-  "/db/monsters",
-  "/db/spheda",
-  "/db/bestiary?dungeon=underground-channel&sort=hp&dir=desc",
-  "/db/inventions?tab=photos&chapter=2",
-  "/db/people",
-  "/db/places?era=future",
-  "/db/weapons/chronicle-sword",
-  "/db/photos/clock",
+  "/compendium",
+  "/compendium/weapons",
+  "/compendium/items",
+  "/compendium/ridepod",
+  "/compendium/monsters",
+  "/compendium/spheda",
+  "/compendium/bestiary?dungeon=underground-channel&sort=hp&dir=desc",
+  "/compendium/inventions?tab=photos&chapter=2",
+  "/compendium/people",
+  "/compendium/places?era=future",
+  "/compendium/weapons/chronicle-sword",
+  "/compendium/photos/clock",
   "/settings",
 ];
 
 test.describe("saved progress", () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript((s) => localStorage.setItem("dcc:state", JSON.stringify(s)), {
-      version: 3,
+    await page.addInitScript((s) => localStorage.setItem("gw:state", JSON.stringify(s)), {
+      version: 4,
       activeProfile: "p1",
       profiles: { p1: profile("p1", "Alpha"), p2: profile("p2", "Beta") },
     });
@@ -72,7 +78,7 @@ test.describe("saved progress", () => {
     await expect(
       page.getByRole("heading", { name: "Resurrection of the Great Elder", level: 2 }),
     ).toBeVisible();
-    await go(page, "/db/spheda");
+    await go(page, "/compendium/spheda");
     await expect(page.getByRole("checkbox", { name: "I own Turkey" })).toBeChecked();
     await go(page, "/settings");
     await expect(

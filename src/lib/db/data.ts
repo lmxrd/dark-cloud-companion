@@ -1,5 +1,5 @@
 /**
- * The whole game database with lookups both ways, for the pages of single things (`/db/<kind>/<id>`).
+ * The whole game database with lookups both ways, for the pages of single things (`/compendium/<kind>/<id>`).
  * Those pages render at build time only, so this module may load every data file, the bestiary and
  * all floor detail included; islands must not import it.
  */

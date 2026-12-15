@@ -1,6 +1,6 @@
 /**
  * The app's entry point to the game data exported from `drizzle/game.db` (see
- * `scripts/db/export.ts`): names, chapters/sections and collectables, which nearly every page
+ * `cli/db/export.ts`): names, chapters/sections and collectables, which nearly every page
  * needs. The other files have their own modules next to this one (`./weapons`, `./items`, …), so
  * Vite bundles each only into the islands that import it; floor detail and the bestiary load on
  * demand.

@@ -4,8 +4,8 @@ import { canonicalUrl, isIndexed, SITE_ORIGIN } from "./site";
 describe("canonical addresses", () => {
   it("names the site's own address with a trailing slash", () => {
     expect(canonicalUrl("/")).toBe(`${SITE_ORIGIN}/`);
-    expect(canonicalUrl("/db/weapons")).toBe(`${SITE_ORIGIN}/db/weapons/`);
-    expect(canonicalUrl("/db/weapons/")).toBe(`${SITE_ORIGIN}/db/weapons/`);
+    expect(canonicalUrl("/compendium/weapons")).toBe(`${SITE_ORIGIN}/compendium/weapons/`);
+    expect(canonicalUrl("/compendium/weapons/")).toBe(`${SITE_ORIGIN}/compendium/weapons/`);
   });
 
   it("keeps personal pages out of search engines", () => {

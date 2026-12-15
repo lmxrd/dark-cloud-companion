@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { go, reload, targetPicker } from "./helpers";
+import { activeProfile, basePath, go, reload, startPlan, targetPicker } from "./helpers";
+import { builtinPlan } from "./plans";
 
 test("the app works offline after the first visit", async ({ page, context }) => {
   await go(page, "/");
@@ -15,8 +16,12 @@ test("the app works offline after the first visit", async ({ page, context }) =>
       await new Promise((r) => setTimeout(r, 200));
     }
   });
-  // Database pages are cached when first opened (once the service worker is in charge).
-  await go(page, "/db/weapons/poison-wrench");
+  // Compendium pages are cached when first opened (once the service worker is in charge).
+  await go(page, "/compendium/weapons/poison-wrench");
+  // A plan of the player's own, to open by its address offline.
+  const plan = builtinPlan("island-king/balanced");
+  await startPlan(page, plan.id);
+  const copy = (await activeProfile(page)).plans[0].id;
   await go(page, "/");
   await context.setOffline(true);
   await reload(page);
@@ -25,17 +30,22 @@ test("the app works offline after the first visit", async ({ page, context }) =>
   ).toBeVisible();
   await go(page, "/guides");
   await expect(page.getByRole("heading", { name: "Guides", exact: true })).toBeVisible();
-  await go(page, "/db/weapons/poison-wrench");
+  await go(page, "/compendium/weapons/poison-wrench");
   await expect(page.getByRole("heading", { name: "Poison Wrench" })).toBeVisible();
-  await go(page, "/db/items");
+  await go(page, "/compendium/items");
   await expect(page.getByRole("heading", { name: "Items", level: 1 })).toBeVisible();
   // A client-only page with a query string is served from the same cached file.
-  await go(page, "/guides/view?id=main");
-  await expect(page.getByRole("heading", { name: "Main walkthrough" })).toBeVisible();
+  // (A built-in plan opened by its id is shown there offline, not sent on to its own page.)
+  await go(page, `/guides/view?id=${plan.id}`);
+  await expect(page.getByRole("heading", { name: plan.title })).toBeVisible();
+  // The plan of the player's own, at its own address: the page that shows it is served.
+  await page.goto(`${basePath}/guides/p/${copy}`);
+  await expect(page.getByRole("heading", { name: plan.title, level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/guides/p/${copy}/?$`));
 });
 
 test("the planner still runs offline (HiGHS bundled)", async ({ page, context }) => {
-  await go(page, "/tools/planner");
+  await go(page, "/guides/generate");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     for (let i = 0; i < 100; i++) {
@@ -63,6 +73,6 @@ test("Settings saves every database page for offline use", async ({ page, contex
     timeout: 100_000,
   });
   await context.setOffline(true);
-  await go(page, "/db/floors/frightening-forest");
+  await go(page, "/compendium/floors/frightening-forest");
   await expect(page.getByRole("heading", { name: "Frightening Forest", level: 1 })).toBeVisible();
 });

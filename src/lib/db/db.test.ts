@@ -4,22 +4,22 @@ import { core, names } from "@/lib/gamedata";
 import { monsters } from "@/lib/gamedata/monsters";
 import { dbHref, monsterFormHref, productHref, sectionHref } from "./routes";
 import { byId, floorDetail, floors, killRequiredBy, sphedaPrizesOf } from "./data";
-import { enemyRows, firstChapter, itemRows, personRows, placeRows } from "./lists";
+import { enemyRows, firstChapter, itemRows, personRows } from "./lists";
 
 const t = useTranslations();
 
 describe("database paths", () => {
-  it("gives every kind a page under /db and forms one under their class", () => {
-    expect(dbHref("item", "treasure-chest-key")).toBe("/db/items/treasure-chest-key");
-    expect(dbHref("floor", "frightening-forest")).toBe("/db/floors/frightening-forest");
-    expect(monsterFormHref("aquatic", "geron")).toBe("/db/monsters/aquatic/geron");
-    expect(productHref({ weaponId: "island-king" })).toBe("/db/weapons/island-king");
+  it("gives every kind a page under /compendium and forms one under their class", () => {
+    expect(dbHref("item", "treasure-chest-key")).toBe("/compendium/items/treasure-chest-key");
+    expect(dbHref("floor", "frightening-forest")).toBe("/compendium/floors/frightening-forest");
+    expect(monsterFormHref("aquatic", "geron")).toBe("/compendium/monsters/aquatic/geron");
+    expect(productHref({ weaponId: "island-king" })).toBe("/compendium/weapons/island-king");
   });
 
   it("sends floors and boss fights to their page, story beats to their chapter", () => {
     const floor = core.sections.find((s) => s.type === "dungeon")!;
     const story = core.sections.find((s) => s.type === "story")!;
-    expect(sectionHref(floor)).toBe(`/db/floors/${floor.id}`);
+    expect(sectionHref(floor)).toBe(`/compendium/floors/${floor.id}`);
     expect(sectionHref(story)).toBe(`/chapters/${story.chapterNumber}`);
   });
 
@@ -64,10 +64,8 @@ describe("list rows", () => {
     expect(arthur.chapter).toBe(6);
   });
 
-  it("gives people their recruit chapter and towns their dungeons", () => {
+  it("gives people their recruit chapter", () => {
     expect(personRows().find((p) => p.id === "rufio")!.chapter).toBe(2);
-    const palm = placeRows().find((p) => p.id === "palm-brinks")!;
-    expect(palm.dungeons.map((d) => d.id)).toContain("underground-channel");
   });
 });
 

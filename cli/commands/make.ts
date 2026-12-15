@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 // `cli plans make`: the planner (`planWeapon`, src/lib/planner/plan-weapon.ts), its options as flags. It
 // reports what the route needs (the backward pass) and the plan, measured as a guide; `--builtin`
-// plans as a built-in plan does (plans.config.ts: Balanced, or Gilda max with `--variant`) and
+// plans as a built-in plan does (builtin-config.ts: Balanced, or Gilda max with `--variant`) and
 // compares it with the one in the tree.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -11,8 +11,8 @@ import { defineCommand, UsageError } from "@stdx/cli";
 import { names } from "@/lib/gamedata";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import { AbilityId, STAT_KEYS, type StatKey, type Stats } from "@/lib/weapons/schemas";
-import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
-import { plansConfig } from "../../scripts/planner/plans.config.ts";
+import { expandPlans, parsePlansConfig } from "../../src/lib/plans/config.ts";
+import { plansConfig } from "../../src/lib/plans/builtin-config.ts";
 import { sphereDates } from "@/lib/planner/build/dates";
 import {
   ITEM_SETS,
@@ -34,14 +34,10 @@ import {
 } from "../planner/report.ts";
 import { resultToGuide } from "@/lib/planner/to-guide/guide";
 import { Guide } from "@/lib/guide/types";
-import { measurePlan } from "../../scripts/planner/plan-measure.ts";
+import { viewToPlan } from "@/lib/content/plan-view";
+import { measurePlan } from "../../src/lib/plans/measure.ts";
 import { PLANS_DIR } from "../../integrations/plans.ts";
-import {
-  planKey,
-  planPath,
-  readAllPlanFiles,
-  type PlanFile,
-} from "../../scripts/planner/plan-files.ts";
+import { planKey, planFileText, planPath, readAllPlanFiles } from "../planner/plan-files.ts";
 
 const count = (flag: string, value: string) => {
   const n = Number(value);
@@ -133,6 +129,13 @@ function progressBar(): {
   };
 }
 
+/** The guide the planner made, saved as a plan file's plan. */
+function toPlan(guide: Guide, variant?: string) {
+  const plan = viewToPlan(guide, variant ? { variant } : {});
+  if (!plan) throw new Error("the planner's guide has no weapon work");
+  return plan;
+}
+
 export const make = defineCommand({
   name: "make",
   description:
@@ -163,7 +166,14 @@ export const make = defineCommand({
       description: "The chapter the target is finished by the end of (default 7)",
     },
     "from-weapon": { type: "string", description: "The weapon held at the start, by id" },
-    "from-level": { type: "string", description: "Its level (default +0; its SP taken as spent)" },
+    "from-level": {
+      type: "string",
+      description: "Its level (default +0; its SP taken as spent unless --from-sp is given)",
+    },
+    "from-sp": {
+      type: "string",
+      description: "SP it holds, not yet spent (default 0 with a level)",
+    },
     "from-stats": {
       type: "string",
       description: "Its stats other than the base, e.g. at=40,fl=12",
@@ -242,6 +252,7 @@ export const make = defineCommand({
       ...(flags["from-level"] !== undefined
         ? { level: count("from-level", flags["from-level"]) }
         : {}),
+      ...(flags["from-sp"] !== undefined ? { sp: count("from-sp", flags["from-sp"]) } : {}),
       ...(fromStats ? { stats: fromStats } : {}),
       ...(fromAbilities ? { abilities: fromAbilities } : {}),
     };
@@ -356,11 +367,7 @@ export const make = defineCommand({
       const m = measured.at(-1)!.measure;
       if (m.errors) throw new Error(`the guide has ${m.errors} simulator errors; nothing written`);
       const path = join(flags["plans-dir"], basename(planPath(guide.id)));
-      writeFileSync(
-        path,
-        JSON.stringify({ name: guide.title, variant: kind, guide } satisfies PlanFile, null, 2) +
-          "\n",
-      );
+      writeFileSync(path, planFileText(toPlan(guide, kind)));
       stdout(`Wrote the plan to ${path}, in place of the target's ${kindName} plan.`);
       return;
     }
@@ -369,12 +376,8 @@ export const make = defineCommand({
     const planName = `${target}-cli${name.slice(target.length)}`;
     const id = `${planName}-${createHash("sha256").update(planName).digest("hex").slice(0, 6)}`;
     const standaloneTitle = `${guide.title} (CLI planner${later ? `, from chapter ${resolved.fromChapter}` : ""})`;
-    const file: PlanFile = {
-      name: standaloneTitle,
-      guide: { ...guide, id, title: standaloneTitle },
-    };
     const standalone = join(flags["plans-dir"], `${id}.json`);
-    writeFileSync(standalone, JSON.stringify(file, null, 2) + "\n");
+    writeFileSync(standalone, planFileText(toPlan({ ...guide, id, title: standaloneTitle })));
     stdout(`As a standalone plan: ${standalone}`);
   },
 });

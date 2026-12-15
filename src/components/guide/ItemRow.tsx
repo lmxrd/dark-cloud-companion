@@ -11,6 +11,8 @@ import { dbHref } from "@/lib/db/routes";
 import { collectables, names } from "@/lib/gamedata";
 import { setChecked } from "@/lib/state/store";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
+import { MapPopover } from "@/components/db/places/MapPopover";
+import { pickupOnMap } from "@/lib/db/maps/town-maps";
 
 const recruitOf = new Map(collectables.recruits.map((r) => [r.npcId, r]));
 
@@ -113,6 +115,9 @@ export function ItemRow({
         </span>
       </div>
     );
+  const onMap = item.id.startsWith("pickup:")
+    ? pickupOnMap(item.townId, Number(item.id.slice("pickup:".length)))
+    : undefined;
   return (
     <CheckRow
       dense
@@ -124,6 +129,13 @@ export function ItemRow({
         <>
           {!hideCategory && <Badge variant="outline">{t(`cat.${item.category}` as const)}</Badge>}
           {item.missable && <Badge variant="destructive">{t("missable.badge")}</Badge>}
+          {onMap && (
+            <MapPopover
+              map={onMap.map}
+              spots={[onMap.spot]}
+              label={t("town.whereIn", { town: names.towns[item.townId!] ?? "" })}
+            />
+          )}
           {item.ghost && <Badge variant="outline">{t("ghost.badge")}</Badge>}
           {item.postgame && <Badge variant="secondary">{t("postgame.badge")}</Badge>}
           {ready && <Badge>{t("ready.badge")}</Badge>}

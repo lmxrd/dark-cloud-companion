@@ -2,16 +2,14 @@ import { ChevronRightIcon } from "lucide-react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
-import { COMBINE_PATH, COMPARE_PATH, EDITOR_PATH } from "@/lib/guide/edit/paths";
+import { COLLECTIONS_PATH, COMPARE_PATH } from "@/lib/guide/edit/paths";
 
 /** The tools as tiles: large on the Tools page, smaller (`compact`) on the home page. */
 export function ToolsHub({ compact = false }: { compact?: boolean }) {
   const t = useTranslations();
   const tiles = [
-    { href: "/tools/planner", title: t("nav.planner"), meta: t("tools.planner") },
     { href: COMPARE_PATH, title: t("nav.compare"), meta: t("tools.compare") },
-    { href: COMBINE_PATH, title: t("nav.combine"), meta: t("tools.combine") },
-    { href: EDITOR_PATH, title: t("nav.editor"), meta: t("tools.editor") },
+    { href: COLLECTIONS_PATH, title: t("nav.collections"), meta: t("tools.combine") },
     { href: "/tools/shopping", title: t("nav.shopping"), meta: t("tools.shopping") },
     { href: "/tools/spheres", title: t("nav.spheres"), meta: t("tools.spheres") },
   ];

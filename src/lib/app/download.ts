@@ -1,6 +1,6 @@
-/** Saves text as a JSON file through the browser's download. */
-export function downloadText(filename: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+/** Saves text as a file through the browser's download (JSON unless another type is given). */
+export function downloadText(filename: string, text: string, type = "application/json") {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;

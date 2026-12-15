@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useOwnViews } from "@/lib/state/use-own";
 import {
   BookOpenIcon,
   CheckIcon,
@@ -32,7 +33,7 @@ import {
 } from "@/lib/guide/view/dashboard";
 import type { Guide } from "@/lib/guide/types";
 import { guideProgress, isStepDone } from "@/lib/guide/view/progress";
-import { COMBINE_PATH } from "@/lib/guide/edit/paths";
+import { COLLECTIONS_PATH } from "@/lib/guide/edit/paths";
 import { isStoryPlan } from "@/lib/plans/combine/load";
 import { setHideSetup } from "@/lib/state/store";
 
@@ -101,19 +102,20 @@ function HomeInner() {
   const next = main?.steps.find((s) => !isStepDone(main, s, checks));
   const tracking = withBase(chapterPath(currentId));
 
+  const own = useOwnViews();
   const [installed, setInstalled] = useState(false);
   useEffect(() => setInstalled(isInstalled()), []);
   const setup = [
     {
       key: "weapons",
-      done: profile.guides.some(isStoryPlan),
+      done: own.some(isStoryPlan),
       href: "/guides#guides-builds",
       icon: SwordsIcon,
     },
     {
       key: "combine",
-      done: profile.guides.some((g) => g.collection),
-      href: COMBINE_PATH,
+      done: profile.collections.length > 0,
+      href: COLLECTIONS_PATH,
       icon: LayersIcon,
     },
     {
@@ -312,7 +314,7 @@ function HomeInner() {
                       />
                     </a>
                     <a
-                      href={withBase(guidePath(g.id))}
+                      href={withBase(guidePath(g))}
                       aria-label={t("next.openGuide", { title: g.title })}
                       title={t("next.openGuide", { title: g.title })}
                       className="text-muted-foreground hover:bg-muted/40 hover:text-foreground grid w-9 shrink-0 place-items-center border-l"

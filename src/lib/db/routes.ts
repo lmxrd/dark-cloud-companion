@@ -1,10 +1,10 @@
 /**
- * Where everything in the game database lives in the app: the list pages under `/db/` and a page per
- * thing (`/db/<kind>/<id>`). Kept free of game-data imports so any island can link without pulling a
+ * Where everything in the game database lives in the app: the list pages under `/compendium/` and a page per
+ * thing (`/compendium/<kind>/<id>`). Kept free of game-data imports so any island can link without pulling a
  * data file into its bundle; the one exception (a monster form's class) is passed in.
  */
 
-/** The list pages, by path segment under `/db/`, in the order the home and the menu show them. */
+/** The list pages, by path segment under `/compendium/`, in the order the home and the menu show them. */
 export const DB_LISTS = [
   "weapons",
   "items",
@@ -22,6 +22,12 @@ export const DB_LISTS = [
   "trophies",
 ] as const;
 export type DbList = (typeof DB_LISTS)[number];
+
+/** List pages that belong under another: shown there in the menu and the breadcrumbs (abilities are the weapons'). */
+export const DB_PARENT: Partial<Record<DbList, DbList>> = { abilities: "weapons" };
+
+/** The list pages the menu shows: those with no parent. */
+export const NAV_LISTS = DB_LISTS.filter((l) => !DB_PARENT[l]);
 
 /** Each kind of thing with a page: its path segment, and the list page it belongs to. */
 export const DB_KINDS = {
@@ -45,13 +51,13 @@ export const DB_KINDS = {
 export type DbKind = keyof typeof DB_KINDS;
 
 /** The list page of a kind or list name. */
-export const dbListHref = (list: DbList) => `/db/${list}`;
+export const dbListHref = (list: DbList) => `/compendium/${list}`;
 
 /** A thing's page. */
 export const dbHref = (kind: DbKind, id: string | number) =>
-  `/db/${DB_KINDS[kind].segment}/${encodeURIComponent(String(id))}`;
+  `/compendium/${DB_KINDS[kind].segment}/${encodeURIComponent(String(id))}`;
 
-/** A monster form's page sits under its class: `/db/monsters/<class>/<form>`. */
+/** A monster form's page sits under its class: `/compendium/monsters/<class>/<form>`. */
 export const monsterFormHref = (classId: string, formId: string) =>
   `${dbHref("monsterClass", classId)}/${encodeURIComponent(formId)}`;
 

@@ -7,6 +7,7 @@ import { FRONT_PAGE } from "@/lib/app/games";
 import { OLD_HOST } from "@/lib/app/moved";
 import { canonicalUrl, isIndexed, SITE_ORIGIN } from "@/lib/app/site";
 import { pageTitle } from "@/lib/app/page-title";
+import { moveOldKeys } from "@/lib/app/names";
 
 interface Props {
   /** The page's own title ("Island King"): the game and the app's name are added. The home has none. */
@@ -24,7 +25,7 @@ interface Props {
 const t = useTranslations();
 const { title, front = false, page, parents } = Astro.props;
 const description = Astro.props.description ?? t(front ? "seo.site" : "seo.home");
-// The page as the app names it ("/db/weapons"), and from the site's root ("/dc2/db/weapons").
+// The page as the app names it ("/compendium/weapons"), and from the site's root ("/dc2/compendium/weapons").
 const pathname = stripBase(Astro.url.pathname);
 const fromRoot = stripRoot(Astro.url.pathname);
 // The front page and the game's home have no title of their own.
@@ -73,6 +74,10 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href={`${SITE_ORIGIN}/sitemap-index.xml`} />
     {siteHome && <script is:inline type="application/ld+json" set:html={JSON.stringify(site)} />}
+    <script
+      is:inline
+      set:html={`for (const s of ["localStorage", "sessionStorage"]) try { (${moveOldKeys})(window[s]); } catch {}`}
+    />
     <script is:inline>
       try {
         const t = localStorage.getItem("theme");
@@ -83,7 +88,7 @@ const analytics = host === new URL(SITE_ORIGIN).hostname || host === OLD_HOST;
       const pending = [];
       if (location.search || location.hash) pending.push("url");
       try {
-        if (localStorage.getItem("dcc:state")) pending.push("state");
+        if (localStorage.getItem("gw:state")) pending.push("state");
       } catch {}
       document.documentElement.dataset.pending = pending.join(" ");
     </script>

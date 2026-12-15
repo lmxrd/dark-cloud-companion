@@ -6,6 +6,9 @@ import { knownItemIds, knownSectionIds } from "@/lib/guide/refs";
 import type { Entry, Guide } from "@/lib/guide/types";
 import { synthSourceByName, weaponById } from "@/lib/planner/inputs/sources";
 import type { Recipe, Stage } from "@/lib/planner/types";
+import type { Collection, Guide as Guide4, Plan } from "@/lib/content/schemas";
+import { guideView } from "@/lib/content/guide-view";
+import { planView } from "@/lib/content/plan-view";
 
 function checkStage(stage: Stage, path: string, errors: string[], depth = 0) {
   if (depth > 3) {
@@ -71,4 +74,30 @@ export function validateGuide(g: Guide): string[] {
       errors.push(`${at}: unknown weapon "${s.buildUp.weaponId}"`);
   });
   return errors;
+}
+
+/**
+ * Deep validation of guides and plans as stored (a content file, or a profile's), each checked as
+ * the app shows it; collections may only hold guides and plans that are there.
+ */
+export function validateContent(c: {
+  guides?: Guide4[];
+  plans?: Plan[];
+  collections?: Collection[];
+}): string[] {
+  const guides = c.guides ?? [];
+  const plans = c.plans ?? [];
+  const ids = new Set([...guides, ...plans].map((x) => x.id));
+  return [
+    ...guides.flatMap((g) => validateGuide(guideView(g)).map((e) => `Guide "${g.title}": ${e}`)),
+    ...plans.flatMap((p) => [
+      ...(weaponById.has(p.target) ? [] : [`Plan "${p.title}": unknown weapon "${p.target}"`]),
+      ...validateGuide(planView(p)).map((e) => `Plan "${p.title}": ${e}`),
+    ]),
+    ...(c.collections ?? []).flatMap((x) =>
+      [...x.guideIds, ...x.planIds]
+        .filter((id) => !ids.has(id))
+        .map((id) => `Collection "${x.name}": holds "${id}", which is not there`),
+    ),
+  ];
 }

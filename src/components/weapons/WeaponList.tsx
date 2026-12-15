@@ -1,4 +1,4 @@
-import { useProfile } from "@/lib/state/use-app-store";
+import { useActiveIds, useOwnViews } from "@/lib/state/use-own";
 import { cn } from "cn";
 import { useEffect, useMemo } from "react";
 import { BookOpenIcon, StarIcon } from "lucide-react";
@@ -13,6 +13,7 @@ import { weaponData } from "@/lib/planner/inputs/sources";
 import { dbHref } from "@/lib/db/routes";
 import { byTier } from "@/lib/weapons/info";
 import { BuildUpMap } from "./BuildUpMap";
+import { openView, WeaponViews, type WeaponView } from "./views";
 import {
   directed,
   FilterChips,
@@ -47,7 +48,8 @@ const sorter = (sort: Sort, level: "base" | "max") => (a: Weapon, b: Weapon) => 
 /** Weapons that a switched-on guide builds or builds into. */
 function useGuideWeapons(): Set<string> {
   // (On the server and while hydrating this is a new profile's, which builds nothing.)
-  const { guides, activeGuides } = useProfile();
+  const guides = useOwnViews();
+  const activeGuides = useActiveIds();
   return useMemo(() => {
     const ids = new Set<string>();
     for (const g of allGuides(guides))
@@ -64,22 +66,12 @@ function useGuideWeapons(): Set<string> {
  * All weapons by owner and type, in build-up order by default. A table view compares the stats of
  * each type side by side; its column headers sort.
  */
-type View = "list" | "table" | "map";
-const LIST_PATH = "/db/weapons";
-const CHART_PATH = "/db/weapons/build-up-chart";
-
-/** Goes to the page that shows a view: the build-up chart for the map, the list page for the others. */
-function openView(view: View) {
-  const query = new URLSearchParams(location.search);
-  if (view === "list" || view === "map") query.delete("view");
-  else query.set("view", view);
-  const rest = query.size ? `?${query}` : "";
-  location.assign(withBase(view === "map" ? CHART_PATH : LIST_PATH) + rest);
-}
+type View = Exclude<WeaponView, "abilities">;
+const CHART_PATH = "/compendium/weapons/build-up-chart";
 
 /**
- * The weapon list (`/db/weapons`: list and table views, `?view=`) and the build-up chart
- * (`/db/weapons/build-up-chart`, `chart`): the same island, and its view switch moves between the two.
+ * The weapon list (`/compendium/weapons`: list and table views, `?view=`) and the build-up chart
+ * (`/compendium/weapons/build-up-chart`, `chart`): the same island, and its view switch moves between the two.
  */
 export function WeaponList({ chart = false }: { chart?: boolean }) {
   const t = useTranslations();
@@ -92,7 +84,7 @@ export function WeaponList({ chart = false }: { chart?: boolean }) {
   const [dir, setDir] = useQueryChoice<SortDir>("dir", ["asc", "desc"], "asc");
   const [listView] = useQueryChoice<View>("view", ["list", "table", "map"], "list");
   const view: View = chart ? "map" : listView;
-  const setView = (v: View) => {
+  const setView = (v: WeaponView) => {
     if (v !== view) openView(v);
   };
   // The list's old map view (`?view=map`) is the chart's page now.
@@ -144,16 +136,7 @@ export function WeaponList({ chart = false }: { chart?: boolean }) {
     <Gate on={["url"]} className="flex flex-col gap-5">
       <StickyBar label={t("weapons.search")} value={q} onChange={setQ}>
         <div className="flex flex-wrap items-center gap-2">
-          <Segments
-            label={t("db.compare")}
-            value={view}
-            onChange={setView}
-            options={[
-              { value: "list", label: t("db.view.list") },
-              { value: "table", label: t("db.view.table") },
-              { value: "map", label: t("db.view.map") },
-            ]}
-          />
+          <WeaponViews value={view} onChange={setView} />
           {view === "table" && (
             <Segments
               label={t("weapons.statsTitle")}

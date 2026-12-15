@@ -1,11 +1,12 @@
-import { EDITOR_PATH } from "@/lib/guide/edit/draft";
+import { editHref } from "@/lib/guide/edit/paths";
+import { useActiveIds, useOwnViews } from "@/lib/state/use-own";
 import { stepNeedsItems } from "@/lib/guide/build-items";
 import { PageHeader } from "@/components/PageHeader";
 import { useChecks, useProfile } from "@/lib/state/use-app-store";
 import { cn } from "cn";
-import { guidePath, hasGuidePage, withBase } from "@/lib/app/base";
+import { guideAt, guidePath, hasGuidePage, stripBase, withBase } from "@/lib/app/base";
 import { Gate } from "@/components/Gate";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { queryParam, useQueryChoice, useQueryText } from "@/lib/app/url";
 import { pageTitle } from "@/lib/app/page-title";
 import { $pageName } from "@/lib/app/page-name";
@@ -19,11 +20,10 @@ import {
 import { Segments } from "@/components/db/kit";
 import { MoreHorizontalIcon, PlayIcon, StarIcon, TriangleAlertIcon } from "lucide-react";
 import { problems } from "@/lib/guide/derive";
-import { downloadGuides, fileSafe } from "@/components/ContentTransfer";
+import { exportGuide } from "@/components/ContentTransfer";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
 import { PlanSummary } from "@/components/guide/PlanSummary";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,16 +31,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
-import { ChapterNotes } from "@/components/chapter/ChapterNotes";
-import { chapterById, chapterLabel } from "@/lib/gamedata/checklist/data";
-import { MAIN_GUIDE_ID } from "@/lib/guide/types";
-import { findGuide, isCataloguePlan, newerPlan } from "@/lib/plans/builtin";
-import { duplicateGuide, groupByChapter } from "@/lib/guide/edit/ops";
+import { chapterById } from "@/lib/gamedata/checklist/data";
+import { findGuide, isCataloguePlan } from "@/lib/plans/builtin";
+import { duplicateGuide } from "@/lib/guide/edit/ops";
 import { isStepDone, stepsProgress } from "@/lib/guide/view/progress";
-import { shownSteps } from "@/lib/guide/view/shown";
+import { GuideRail, stepAnchor } from "@/components/guides/GuideRail";
 import { derivedFor } from "@/lib/guide/view/use-derived";
 import { stepTickId, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/inputs/sources";
@@ -60,17 +57,24 @@ const useHydrated = () =>
 
 const pctOf = (p: { done: number; total: number }) =>
   p.total ? Math.round((p.done / p.total) * 100) : 0;
-const stepAnchor = (id: string) => `step-${id}`;
-const viewHref = (id: string) => withBase(guidePath(id));
+
+/** A plan started from a built-in one: a plan of the player's own. */
+const viewHref = (id: string) => withBase(guidePath({ id, source: "plan" }));
+const noSlash = (path: string) => path.replace(/\/+$/, "");
+/** The page's query without the old `?id=`, to keep when the address changes. */
+const restOfQuery = () => {
+  const query = new URLSearchParams(location.search);
+  query.delete("id");
+  return query.size ? `?${query}` : "";
+};
 
 /**
- * The guide's actions: edit / duplicate / export / delete for own guides, duplicate for the
- * walkthrough. (A built-in plan has none: it is started instead.)
+ * The guide's actions: edit / duplicate / export / delete for own guides and plans, duplicate and
+ * export for a built-in plan, duplicate for the walkthrough.
  */
 function GuideMenu({ guide }: { guide: Guide }) {
   const t = useTranslations();
   const mine = guide.kind === "custom";
-  const q = encodeURIComponent(guide.id);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -81,7 +85,7 @@ function GuideMenu({ guide }: { guide: Guide }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         {mine && (
-          <DropdownMenuItem render={<a href={withBase(`${EDITOR_PATH}?edit=${q}`)} />}>
+          <DropdownMenuItem render={<a href={withBase(editHref(guide))} />}>
             {t("guides.edit")}
           </DropdownMenuItem>
         )}
@@ -89,15 +93,13 @@ function GuideMenu({ guide }: { guide: Guide }) {
           onClick={() => {
             const copy = duplicateGuide(guide);
             saveGuide(copy);
-            location.href = withBase(`${EDITOR_PATH}?edit=${encodeURIComponent(copy.id)}`);
+            location.href = withBase(editHref(copy));
           }}
         >
           {t("guides.duplicate")}
         </DropdownMenuItem>
-        {mine && (
-          <DropdownMenuItem
-            onClick={() => downloadGuides(`dcc-guide-${fileSafe(guide.title)}.json`, [guide])}
-          >
+        {guide.source !== "story" && (
+          <DropdownMenuItem onClick={() => void exportGuide(guide)}>
             {t("transfer.export")}
           </DropdownMenuItem>
         )}
@@ -123,8 +125,10 @@ function GuideMenu({ guide }: { guide: Guide }) {
 
 /**
  * One guide, all its steps: a build-up timeline for weapon builds, chapter groups otherwise. A built-in
- * plan's own page (`/guides/<id>`) gives its `id` and renders on the server too; the page for any other
- * guide (`/guides/view?id=`) is client-only and sends a built-in plan on to its own page.
+ * plan's own page (`/guides/p/<id>`) gives its `id` and renders on the server too. The player's own
+ * are shown by the browser (`/guides/view`, served at `/guides/p/<id>` and `/guides/g/<id>`, `SHELLS`),
+ * which reads the id from the address; it sends a built-in plan on to its own page while online, and
+ * the old `/guides/view?id=<id>` on to the guide's address.
  */
 export function GuideViewPage({
   id: pageId,
@@ -141,23 +145,38 @@ export function GuideViewPage({
   const profile = useProfile();
   const checks = useChecks();
   const hydrated = useHydrated();
-  // Client-only on /guides/view: the URL is there from the first render.
-  const [id] = useState(() => pageId ?? queryParam("id") ?? "");
+  // Client-only when shown by the browser: the URL is there from the first render.
+  const [id] = useState(
+    () => pageId ?? guideAt(stripBase(location.pathname))?.id ?? queryParam("id") ?? "",
+  );
   // Offline, the plan's own page may not be saved: this page (always saved) shows it instead.
-  const moving = !pageId && hasGuidePage(id) && navigator.onLine;
+  const builtinPage = hasGuidePage(id) ? withBase(guidePath({ id })) : undefined;
+  const moving =
+    !pageId &&
+    !!builtinPage &&
+    navigator.onLine &&
+    noSlash(location.pathname) !== noSlash(builtinPage);
   useEffect(() => {
-    if (!moving) return;
-    const query = new URLSearchParams(location.search);
-    query.delete("id");
-    const rest = query.size ? `?${query}` : "";
-    location.replace(withBase(guidePath(id)) + rest + location.hash);
-  }, [moving, id]);
+    if (moving) location.replace(builtinPage + restOfQuery() + location.hash);
+  }, [moving, builtinPage]);
+  const own = useOwnViews();
+  const activeIds = useActiveIds();
   const [needle, setNeedle] = useQueryText("q");
   const [view, setView] = useQueryChoice<PlanView>("view", PLAN_VIEWS, "steps");
-  // Chapter groups the user opened or closed; the rest follow the default.
-  const [opened, setOpened] = useState<Record<string, boolean>>({});
-  const guide = id ? findGuide(id, profile.guides) : undefined;
-  const groups = useMemo(() => (guide ? [...groupByChapter(guide.steps)] : []), [guide]);
+  // The guide with the story's moments, as Tracking will show it once followed.
+  const [story, setStory] = useQueryChoice("story", ["off", "on"], "off");
+  // A step to open and scroll to ("Continue").
+  const [reveal, setReveal] = useState<{ chapterId?: string; stepId: string; n: number }>();
+  const guide = id ? findGuide(id, own) : undefined;
+  // Opened by an old address (`?id=`) or as the wrong kind, the address becomes the guide's own.
+  const address = !pageId && !moving && guide ? withBase(guidePath(guide)) : undefined;
+  useEffect(() => {
+    if (!address || noSlash(location.pathname) === noSlash(address)) return;
+    if (guide?.source === "story") location.replace(`${address}/`);
+    else history.replaceState(history.state, "", address + restOfQuery() + location.hash);
+    // Only the address matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address]);
   // Opened by its id the page was rendered as "Guide": the tab and the breadcrumb take its name.
   const named = !pageId && guide ? guide.title : undefined;
   useEffect(() => {
@@ -170,11 +189,10 @@ export function GuideViewPage({
 
   // A built-in plan is a catalogue entry: read here, followed and ticked in the copy Start makes.
   const catalogue = isCataloguePlan(guide);
-  const newer = newerPlan(guide);
   const derived = derivedFor(guide);
   const p = stepsProgress(guide, guide.steps, checks);
   const pct = pctOf(p);
-  const active = profile.activeGuides.includes(guide.id);
+  const active = activeIds.includes(guide.id);
   const filters: StepFilters = {
     hideDone: profile.view.hideDone,
     hidePostgame: profile.view.hidePostgame,
@@ -187,23 +205,19 @@ export function GuideViewPage({
     guide.steps.length > 0 && guide.steps.every((s) => s.build || s.buildUp || s.prepare);
   const nextIndex = catalogue ? -1 : guide.steps.findIndex((s) => !isStepDone(guide, s, checks));
   const next = nextIndex >= 0 ? guide.steps[nextIndex] : undefined;
-  const groupKey = (chapterId: string | undefined) => chapterId ?? "anytime";
-
   const resume = () => {
     if (!next) return;
-    setOpened((o) => ({ ...o, [groupKey(next.chapterId)]: true }));
-    // Wait for the chapter group to open before scrolling.
-    requestAnimationFrame(() =>
-      document
-        .getElementById(stepAnchor(next.id))
-        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
+    if (!isBuild) {
+      setReveal((r) => ({ chapterId: next.chapterId, stepId: next.id, n: (r?.n ?? 0) + 1 }));
+      return;
+    }
+    document
+      .getElementById(stepAnchor(next.id))
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   // From a map: back to the steps, at this one.
   const openStep = (stepId: string) => {
     setView("steps");
-    const step = guide.steps.find((s) => s.id === stepId);
-    if (step) setOpened((o) => ({ ...o, [groupKey(step.chapterId)]: true }));
     requestAnimationFrame(() =>
       requestAnimationFrame(() =>
         document
@@ -229,7 +243,7 @@ export function GuideViewPage({
   // Build steps with items that aren't ticked yet: "add remaining steps" to the shopping list.
   const remaining = (catalogue ? [] : guide.steps)
     .filter((s) => stepNeedsItems(s))
-    .filter((s) => !checks[stepTickId(guide.id, s.id)])
+    .filter((s) => !checks[stepTickId(guide, s.id)])
     .map((s) => s.id);
   const target = guide.steps.at(-1)?.build?.weaponId;
   const finalWeapon = isBuild
@@ -242,7 +256,7 @@ export function GuideViewPage({
         className="mb-0"
         title={heading ?? guide.title}
         description={guide.description}
-        actions={catalogue ? undefined : <GuideMenu guide={guide} />}
+        actions={<GuideMenu guide={guide} />}
       />
       {intro && <p className="max-w-prose">{intro}</p>}
 
@@ -265,15 +279,6 @@ export function GuideViewPage({
             </a>
           </p>
         </div>
-      )}
-
-      {newer && (
-        <p className="bg-muted/60 rounded-lg border-2 px-3 py-2 text-sm">
-          {t("guides.newer")}{" "}
-          <a href={viewHref(newer.id)} className="font-semibold underline">
-            {t("guides.newerOpen")}
-          </a>
-        </p>
       )}
 
       {/* Stays in view while scrolling through long guides. */}
@@ -330,7 +335,7 @@ export function GuideViewPage({
           <AddToListButton
             size="sm"
             label={t("shopping.addRemaining")}
-            goal={{ kind: "build", guideId: guide.id, stepIds: remaining }}
+            goal={{ kind: "build", planId: guide.id, stepIds: remaining }}
           />
         </div>
       )}
@@ -423,68 +428,16 @@ export function GuideViewPage({
           )}
         </ol>
       ) : (
-        <>
-          <Input
-            type="search"
-            className="max-w-xs"
-            placeholder={t("chapter.search")}
-            aria-label={t("chapter.search")}
-            value={needle}
-            onChange={(e) => setNeedle(e.target.value)}
-          />
-          {groups.map(([chapterId, placed]) => {
-            const chapter = chapterId ? chapterById.get(chapterId) : undefined;
-            const gp = stepsProgress(
-              guide,
-              placed.map((x) => x.step),
-              checks,
-            );
-            const finished = gp.total > 0 && gp.done === gp.total;
-            const title = chapter ? chapterLabel(chapter) : t("dash.anytime");
-            const key = groupKey(chapterId);
-            return (
-              <Collapsible
-                key={key}
-                open={opened[key] ?? (groups.length <= 2 || !!needle)}
-                onOpenChange={(v) => setOpened((o) => ({ ...o, [key]: v }))}
-              >
-                <CollapsibleTrigger
-                  className={cn(
-                    "bg-card flex w-full flex-col gap-1.5 rounded-md border-2 px-3 py-2.5 text-left",
-                    finished && "opacity-60",
-                  )}
-                >
-                  <span className="flex w-full items-center justify-between gap-2">
-                    <span className="font-semibold">{title}</span>
-                    <span className="text-muted-foreground text-sm tabular-nums">
-                      {t("step.progress", { done: gp.done, total: gp.total })}
-                    </span>
-                  </span>
-                  <span aria-hidden className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
-                    <span className="bg-primary block h-full" style={{ width: `${pctOf(gp)}%` }} />
-                  </span>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="flex flex-col gap-2 pt-2">
-                  {guide.id === MAIN_GUIDE_ID && chapterId && !needle && (
-                    <ChapterNotes chapterId={chapterId} />
-                  )}
-                  {shownSteps(guide, placed, checks, filters).map(({ step, index }) => (
-                    <div key={step.id} id={stepAnchor(step.id)} className="scroll-mt-20">
-                      <StepCard
-                        guide={guide}
-                        step={step}
-                        index={index}
-                        derived={derived.steps.get(step.id)}
-                        filters={filters}
-                        showWhere={false}
-                      />
-                    </div>
-                  ))}
-                </CollapsibleContent>
-              </Collapsible>
-            );
-          })}
-        </>
+        <GuideRail
+          guide={guide}
+          filters={filters}
+          needle={needle}
+          onNeedle={setNeedle}
+          story={story === "on"}
+          onStory={(on) => setStory(on ? "on" : "off")}
+          current={next?.chapterId}
+          reveal={reveal}
+        />
       )}
     </Gate>
   );

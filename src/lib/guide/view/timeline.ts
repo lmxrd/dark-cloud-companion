@@ -1,7 +1,8 @@
 // A chapter as one line of moments: the steps every switched-on guide has in it, in the order the
-// story brings them. The main walkthrough's cards keep their order; a step of another guide (a
-// weapon plan's work, a step of the player's own guide) comes after the moment it is placed at:
-// after a floor's card and what comes once it is cleared, before the next floor.
+// story brings them. The story's cards keep their order; a step of another guide (a weapon plan's
+// work, a note of the player's own guide) comes after the moment it is placed at: after a floor's
+// card and what comes once it is cleared, before the next floor; a note placed on a section right
+// under that section's card.
 import { sectionById, sectionsOf, type Section } from "@/lib/gamedata/checklist/data";
 import { resolveEntry } from "../refs";
 import { MAIN_GUIDE_ID, type Guide, type Step } from "../types";
@@ -43,7 +44,9 @@ function kindOf(guide: Guide, step: Step, section: Section | undefined): LineKin
   if (step.build) return "work";
   if (step.buildUp) return "buildUp";
   if (step.prepare) return "prepare";
-  if (section && step.entries.some((e) => e.kind === "section"))
+  // A floor's card, or a note placed on the floor (not after it).
+  const onFloor = step.entries.some((e) => e.kind === "section") || step.onSection;
+  if (section && section.kind !== "story" && onFloor)
     return section.kind === "boss" ? "boss" : "floor";
   return guide.id === MAIN_GUIDE_ID ? "between" : "step";
 }
@@ -90,12 +93,25 @@ export function chapterTimeline(
       const kind = kindOf(guide, step, section);
       const progress = stepProgress(guide, step, checks);
       const at = section ? order.get(section.id) : undefined;
-      // Carried steps first, in their chapters' order; then by the moment the step is at: a
-      // floor's card, then what comes once it is cleared, then other guides' steps placed there.
+      // Carried steps first, in their chapters' order; then by the moment the step is at: a note
+      // placed before it, a floor's card, a note placed on it, then what comes once it is
+      // cleared, then other guides' steps placed after it.
       const rank =
         from !== undefined
           ? [0, from, 0]
-          : [1, at ?? -1, kind === "floor" || kind === "boss" ? 0 : main ? 1 : 2];
+          : [
+              1,
+              at ?? -1,
+              step.beforeSection
+                ? -1
+                : kind === "floor" || kind === "boss"
+                  ? 0
+                  : step.onSection
+                    ? 0.5
+                    : main
+                      ? 1
+                      : 2,
+            ];
       lines.push({
         line: {
           key: `${guide.id}:${step.id}`,

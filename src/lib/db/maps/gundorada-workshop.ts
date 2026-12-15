@@ -1,0 +1,56 @@
+// Gundorada Workshop: three floors round a shaft, side by side from the 1st to the 3rd. The 1st floor
+// goes all the way round, with the Time Gate at its foot and G-Weapons and G-Tools at its head; the
+// 2nd and 3rd floors are arches, G-Parts on the 2nd and the Operations Room on the 3rd.
+import { arch, circle, rect, ring, type TownMap } from "./shapes";
+
+export const gundoradaWorkshop: TownMap = {
+  width: 1200,
+  height: 445,
+  shapes: [
+    ring("floor", 192, 215, [185, 192], [122, 132]),
+    rect("building", 72, 22, 62, 34, 4),
+    rect("building", 250, 22, 62, 34, 4),
+    circle("landmark", 192, 402, 11),
+    arch("floor", 595, 257, [188, 150], 58, 150),
+    rect("building", 660, 111, 62, 34, 4),
+    arch("floor", 1000, 257, [188, 150], 58, 150),
+    rect("building", 969, 104, 62, 34, 4),
+  ],
+  labels: [
+    { text: "1st floor", x: 192, y: 215 },
+    { text: "G-Weapons", x: 103, y: 10 },
+    { text: "G-Tools", x: 281, y: 10 },
+    { text: "Time Gate", x: 192, y: 430 },
+    { text: "2nd floor", x: 595, y: 287 },
+    { text: "G-Parts", x: 691, y: 97 },
+    { text: "3rd floor", x: 1000, y: 292 },
+    { text: "Operations Room", x: 1000, y: 90 },
+  ],
+  pins: {
+    47: [325, 345],
+    48: [362, 220],
+    49: [348, 172],
+    50: [318, 85],
+    51: [740, 387],
+    52: [78, 70],
+    53: [748, 179],
+    54: [30, 318],
+    55: [722, 163],
+    56: [432, 272],
+    57: [1015, 154],
+    58: [1160, 280],
+    59: [432, 383],
+    60: [840, 259],
+    61: [560, 135],
+    62: [945, 162],
+    81: [262, 64],
+    82: [432, 237],
+    83: [26, 240],
+    84: [505, 175],
+    85: [72, 160],
+    86: [700, 159],
+    87: [112, 64],
+    88: [290, 72],
+    89: [676, 151],
+  },
+};

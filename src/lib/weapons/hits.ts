@@ -1,5 +1,5 @@
 // The game's damage formula on plain data, with no game data of its own: `damage.ts` applies it to
-// the bestiary, and the game-data export (`scripts/db/export.ts`) works out the Attack each
+// the bestiary, and the game-data export (`cli/db/export.ts`) works out the Attack each
 // chapter's first floor calls for (`attackGoals`), so that the planner, which runs in the browser,
 // needs a small table rather than the bestiary. Imports are types only: the export runs this file
 // in Node as it is.

@@ -6,7 +6,7 @@ import { names } from "@/lib/gamedata";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import type { Recipe, SynthUse } from "@/lib/planner/types";
 import { num } from "@/lib/app/format";
-import { planKey, readAllPlanFiles, readPlanFile } from "../../scripts/planner/plan-files.ts";
+import { planKey, readAllPlanFiles, readPlanFile } from "./plan-files.ts";
 
 type Sphere = Extract<SynthUse, { kind: "sphere" }>;
 const isSphere = (s: SynthUse): s is Sphere => s.kind === "sphere";

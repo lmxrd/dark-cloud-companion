@@ -1,13 +1,26 @@
 const VERSION = "__VERSION__";
-const CACHE = `dcc-${VERSION}`;
+const CACHE = `gw-${VERSION}`;
 /** Pages of single database things and built-in plans, cached when opened or on request ("Save all for offline"). */
-const PAGES_CACHE = `dcc-pages-${VERSION}`;
+const PAGES_CACHE = `gw-pages-${VERSION}`;
 const URLS = __URLS__;
 const PAGES = __PAGES__;
 /** Their total size in bytes, for the Settings page. */
 const PAGES_BYTES = __PAGES_BYTES__;
 /** The page shown when a page that is not saved is opened offline: the game's dashboard. */
 const HOME = "__HOME__";
+
+/**
+ * The page that shows a guide or plan of the player's own (`/guides/p/<id>`, `/guides/g/<id>`,
+ * `/edit` after either), which reads the id from the address: `shellFor` and `SHELLS` in
+ * src/lib/app/moved-paths.ts.
+ */
+const SHELLS = __SHELLS__;
+const shellFor = __SHELL_FOR__;
+const shellAt = (pathname) => {
+  if (!pathname.startsWith(HOME)) return null;
+  const shell = shellFor(pathname.slice(HOME.length - 1), SHELLS);
+  return shell && `${HOME.slice(0, -1)}${shell.to}/`;
+};
 
 const strip = (path) => (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path);
 const PAGE_SET = new Set(PAGES.map(strip));
@@ -85,7 +98,10 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       // Pages saved by an older version are fetched again for this one (their old copies point at
       // files this version deleted), in the background.
-      const oldPages = keys.filter((k) => k.startsWith("dcc-pages-") && k !== PAGES_CACHE);
+      // (Caches named dcc- are from before the app was renamed Georama Workshop.)
+      const oldPages = keys.filter(
+        (k) => (k.startsWith("gw-pages-") || k.startsWith("dcc-pages-")) && k !== PAGES_CACHE,
+      );
       const refetch = new Set();
       for (const k of oldPages)
         for (const r of await (await caches.open(k)).keys()) {
@@ -94,7 +110,10 @@ self.addEventListener("activate", (event) => {
         }
       await Promise.all(
         keys
-          .filter((k) => k.startsWith("dcc-") && k !== CACHE && k !== PAGES_CACHE)
+          .filter(
+            (k) =>
+              (k.startsWith("gw-") || k.startsWith("dcc-")) && k !== CACHE && k !== PAGES_CACHE,
+          )
           .map((k) => caches.delete(k)),
       );
       await self.clients.claim();
@@ -111,7 +130,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      // ignoreSearch: pages like /guides/view?id=… share one prerendered file. ignoreVary: some servers send
+      // ignoreSearch: pages like /tools/compare?plans=… share one prerendered file. ignoreVary: some servers send
       // `Vary: Origin`, which would stop module scripts and fonts (CORS-mode requests) from matching precached copies.
       const opts = { ignoreSearch: true, ignoreVary: true };
       // Pages are cached with a trailing slash (integrations/pwa.ts); an address may come without: try both.
@@ -126,6 +145,12 @@ self.addEventListener("fetch", (event) => {
         const saved =
           (await pages.match(req, opts)) ?? (other ? await pages.match(other, opts) : undefined);
         if (saved) return saved;
+      }
+      // A guide or plan of the player's own is in the browser: the page that shows it, at once.
+      const shell = req.mode === "navigate" && !page ? shellAt(url.pathname) : null;
+      if (shell) {
+        const shown = await cache.match(shell, opts);
+        if (shown) return shown;
       }
       try {
         const res = await fetch(req);

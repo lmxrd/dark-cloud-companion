@@ -1,18 +1,18 @@
 // Checks the committed plan files (the planner's in data/generated/plans/, the hand-written ones in
 // data/manual/plans/, assembled into src/data/plans.json) for their form only: each passes the
-// schema (`PlanFile`, checked as they are read), guide ids are <target>-<6 hex digits>, and every configured plan has exactly one file.
+// schema (a content file holding one plan, checked as they are read), plan ids are <target>-<6 hex digits>, and every configured plan has exactly one file.
 // Whether a plan builds what it says is checked when it is made (the planner writes only a plan
 // the simulator agrees with); a hand-written plan the simulator disagrees with is still shown, with
 // a warning.
 import plansJson from "@/data/plans.json";
 import * as z from "zod/mini";
 import { describe, expect, test } from "vitest";
-import { plansConfig } from "../../../scripts/planner/plans.config";
-import { expandPlans, parsePlansConfig } from "../../../scripts/planner/plans-config";
-import { planKey, readAllPlanFiles } from "../../../scripts/planner/plan-files";
-import { Guide } from "../guide/types";
+import { plansConfig } from "./builtin-config";
+import { expandPlans, parsePlansConfig } from "./config";
+import { planKey, readAllPlanFiles } from "../../../cli/planner/plan-files";
+import { Plan } from "../content/schemas";
 
-const assembled = z.object({ guides: z.array(Guide) }).parse(plansJson);
+const assembled = z.object({ plans: z.array(Plan) }).parse(plansJson);
 const specs = expandPlans(parsePlansConfig(plansConfig));
 // Every plan file in both folders, found by reading them: a file added there is tested too.
 const files = readAllPlanFiles();
@@ -20,13 +20,13 @@ const files = readAllPlanFiles();
 describe("predefined plans (src/data/plans.json)", () => {
   test("there are plan files, each id once, all assembled", () => {
     expect(files.length).toBeGreaterThan(0);
-    const ids = files.map((f) => f.guide.id);
+    const ids = files.map((f) => f.plan.id);
     expect(new Set(ids).size, "unique ids").toBe(ids.length);
-    expect(assembled.guides.map((g) => g.id).sort()).toEqual([...ids].sort());
+    expect(assembled.plans.map((g) => g.id).sort()).toEqual([...ids].sort());
   });
 
-  test("are in today's shape: the schema reads each as it is (its version is its hash)", () => {
-    expect(assembled.guides).toEqual(plansJson.guides);
+  test("are in today's shape: the schema reads each as it is", () => {
+    expect(assembled.plans).toEqual(plansJson.plans);
   });
 
   test("every configured plan has exactly one file", () => {
@@ -38,9 +38,9 @@ describe("predefined plans (src/data/plans.json)", () => {
   });
 });
 
-describe.each(files.map((f) => [f.guide.id, f] as const))("plan file %s", (_, f) => {
+describe.each(files.map((f) => [f.plan.id, f] as const))("plan file %s", (_, f) => {
   test("has a hash id, as a built-in guide", () => {
-    expect(f.guide.id).toMatch(/-[0-9a-f]{6}$/);
+    expect(f.plan.id).toMatch(/-[0-9a-f]{6}$/);
     expect(f.guide.kind).toBe("builtin");
   });
 });

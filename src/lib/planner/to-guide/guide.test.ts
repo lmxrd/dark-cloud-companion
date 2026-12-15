@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { measurePlan } from "../../../../scripts/planner/plan-measure";
+import { measurePlan } from "@/lib/plans/measure";
 import { buildPlan } from "../build/build";
 import { Guide } from "@/lib/guide/types";
 import { resultToGuide } from "./guide";

@@ -168,9 +168,13 @@ no more ABS), so that a plan fitted on its own is the plan as made.
 
 - **Levelling the weapons on the way** (`lookahead`): a first plan levels each weapon to +4 before
   its build-up; its levels are then moved onto the route's cheapest levels, as JungleJim banks SP on
-  the early weapons.
+  the early weapons. That is done twice, the second time from the first lookahead plan's own
+  levels, and the better plan kept (`LOOKAHEAD_PASSES`): the first plan's levels can be a poor
+  guide (measured 2026-12-13: Supernova from Bell Trigger +3 held with no SP in chapter 4, 81,221
+  → 73,073 ABS; no Balanced or Gilda max plan dearer, Legend 4% cheaper). A held start weapon's
+  levels are its own: only the levels a plan adds to it are moved.
 - **Caps**: weapons on the way kept to +6 (`maxLevel`, `--max-level`, a group's `maxLevel` in
-  `plans.config.ts`; `MAX_WAY_LEVEL`), a soft cap (`BEYOND_CAP`): when the levels are spread over
+  `builtin-config.ts`; `MAX_WAY_LEVEL`), a soft cap (`BEYOND_CAP`): when the levels are spread over
   the route a level past it is priced at twice its SP's ABS, so SP is banked there only where that
   is still cheaper, and in the last chapter a weapon short of what it needs levels past it rather
   than the plan not finishing (measured 2026-12-11: 1% less ABS over the Balanced plans, 27% of
@@ -279,7 +283,7 @@ lets a player tick any.
 
 ## Built-in plans
 
-A Balanced and a Gilda max plan for every final weapon (`scripts/planner/plans.config.ts`: the
+A Balanced and a Gilda max plan for every final weapon (`src/lib/plans/builtin-config.ts`: the
 Balanced plans' routes, mostly the weapon guide's, and the abilities every plan's weapon ends with).
 Each is a committed file in `data/generated/plans/`, independent of the code once made: builds and
 tests never make plans again, they only assemble the files into `src/data/plans.json`.
@@ -295,7 +299,7 @@ tree (same guide id) when the simulator agrees with it. Any other run writes a s
 beside them, to look at in the app, not for committing. The reports (what the route needs, the plan,
 the plan compared with the committed one and JungleJim's) go to `.local/planner/`.
 
-Flamingo's Balanced plan (`plans.config.ts`: Turkey → Flamingo, finished by chapter 5) follows the
+Flamingo's Balanced plan (`builtin-config.ts`: Turkey → Flamingo, finished by chapter 5) follows the
 same rules as every other: a club fights like any weapon with the stats for it. Until 2026-12-11
 it was the way up (`wayUp`), built in one pass with all the story had paid, the abilities on
 Flamingo only, no floor and no durability goal: 15,864 ABS. By the Balanced rules it costs 22,416
@@ -308,10 +312,10 @@ The Earliest plans were retired in December 2026 (`src/lib/guide/compat/retired.
 
 ### Judging a plan run
 
-A plan that replaces a released one tells everyone following a copy that a newer version exists, so
-replace one only for a clear gain. `pnpm cli plans compare` compares the changed plan files with the last
+A plan that replaces a released one is what everyone who starts it from then on follows (copies already
+started keep the plan as it was), so replace one only for a clear gain. `pnpm cli plans compare` compares the changed plan files with the last
 commit by ABS, gilda, earning effort, grinding, strength at the end of each chapter and when the
-abilities arrive (`scripts/planner/plan-measure.ts`); `pnpm cli plans baseline` sets every plan against
+abilities arrive (`src/lib/plans/measure.ts`); `pnpm cli plans baseline` sets every plan against
 JungleJim's recipe for its weapon. Review the guides in the app (or with
 `pnpm cli plans tree <target>/<variant>`) before committing them.
 
@@ -376,7 +380,7 @@ minutes a plan, the new planner 10–30 s, so that it also runs in the browser.
 
 ## The planner page
 
-`/tools/planner` runs `planWeapon` in a worker (`worker.ts`, `client.ts`: `runPlanner`): a target,
+Generate a plan (`/guides/generate`, in Guides' New menu) runs `planWeapon` in a worker (`worker.ts`, `client.ts`: `runPlanner`): a target,
 where the player is now (start weapon, level, stats, abilities and chapter), the end stats
 (durability one of them) and abilities, Balanced or Gilda max, and the item sets. The result is the player's own
-guide, saved under My guides.
+guide, saved under Guides.

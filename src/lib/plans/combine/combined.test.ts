@@ -1,17 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { storyTotals } from "@/lib/planner/story/story";
-import { newerPlan, planVariant, planVersion, weaponGuides } from "../builtin";
+import { planVariant, weaponGuides } from "../builtin";
 import {
-  combinedCopies,
+  placedPlans,
   combinedPlans,
   combinePlans,
-  editCombinedHref,
+  editCollectionHref,
   type CombinedPlan,
 } from "./combined";
 import { deriveBuild } from "../../guide/derive";
 import { isStoryPlan, plansLoad } from "./load";
 import { mainWalkthrough } from "../../guide/main";
-import { startedCopy } from "../../guide/edit/ops";
 import { Guide } from "../../guide/types";
 import { getWeapon, isCoin } from "@/lib/planner/inputs/sources";
 import { absForNextLevel } from "@/lib/weapons/mechanics";
@@ -132,8 +131,7 @@ describe("a combined plan", () => {
       ch.steps.map((s) => ({ ...s, chapter: ch.chapter })),
     );
     expect(placed.some((s) => s.from < s.chapter)).toBe(true);
-    let n = 0;
-    const copies = combinedCopies(loose, { name: "Five", taken: [], newId: () => `id-${n++}` });
+    const copies = placedPlans(loose);
     for (const s of placed) {
       const copy = copies.find((x) => x.source === s.guide)!.guide;
       const saved = copy.steps.find((x) => x.id === s.step.id)!;
@@ -519,8 +517,7 @@ describe("levelling ahead", () => {
   });
 
   test("saved and fitted again, the plans are where they were", () => {
-    let n = 0;
-    const copies = combinedCopies(ahead, { name: "Two", taken: [], newId: () => `id-${n++}` });
+    const copies = placedPlans(ahead);
     for (const { guide, source } of copies) {
       expect(Guide.safeParse(guide).success, guide.title).toBe(true);
       expect(isStoryPlan(guide)).toBe(true);
@@ -697,8 +694,7 @@ describe("side weapons made ahead", () => {
   test("saved and fitted again, the plans are where they were; one already made stays made", () => {
     const opts = { buffer: 0.3, makeAhead: true };
     const c = combinePlans(sets.two, opts);
-    let n = 0;
-    const copies = combinedCopies(c, { name: "Two", taken: [], newId: () => `id-${n++}` });
+    const copies = placedPlans(c);
     for (const { guide } of copies) expect(Guide.safeParse(guide).success).toBe(true);
     const where = (x: CombinedPlan, g: Guide) =>
       x.chapters.flatMap((ch) =>
@@ -751,8 +747,7 @@ describe("a saved combined plan fitted again", () => {
       for (let j = i + 1; j < all.length; j++)
         for (const fit of fits) {
           const c = combinePlans([all[i], all[j]], fit);
-          let n = 0;
-          const copies = combinedCopies(c, { name: "Two", taken: [], newId: () => `id-${n++}` });
+          const copies = placedPlans(c);
           const again = combinePlans(
             copies.map((x) => x.guide),
             fit,
@@ -766,33 +761,14 @@ describe("a saved combined plan fitted again", () => {
   }, 60_000);
 });
 
-describe("saving a combined plan", () => {
+describe("a collection that fits its plans", () => {
   const combined = combinePlans(five, { buffer: 0.3 });
-  const ids = ["c", "a", "b", "d", "e", "f"];
-  const copies = combinedCopies(combined, {
-    name: "Combined: five weapons",
-    taken: [five[0].title],
-    versionOf: (g) => planVersion(g.id),
-    newId: () => ids.shift()!,
-  });
+  const copies = placedPlans(combined);
 
-  test("makes one plan of the user's own per weapon, all in one collection", () => {
+  test("places every step, split ones too, in the chapter the combined plan gave it", () => {
     expect(copies.map((c) => c.source)).toEqual(five);
     for (const { guide, source } of copies) {
-      expect(guide.kind).toBe("custom");
-      expect(guide.collection).toEqual({ id: "c", name: "Combined: five weapons" });
-      // A built-in plan's copy remembers the plan it came from, as a started plan does.
-      expect(guide.from).toEqual({ id: source.id, version: planVersion(source.id) });
-      expect(newerPlan(guide)).toBeUndefined();
       expect(Guide.safeParse(guide).success, guide.title).toBe(true);
-    }
-    expect(new Set(copies.map((c) => c.guide.id)).size).toBe(5);
-    // A title already among the user's guides gets a number.
-    expect(copies[0].guide.title).toBe(`${five[0].title} (2)`);
-  });
-
-  test("puts every step, split ones too, in the chapter the combined plan gave it", () => {
-    for (const { guide, source } of copies) {
       const plan = combined.plans.find((p) => p.source === source)!.guide;
       expect(guide.steps.map((s) => s.id)).toEqual(plan.steps.map((s) => s.id));
       guide.steps.forEach((step, i) => {
@@ -815,7 +791,7 @@ describe("saving a combined plan", () => {
     }
   });
 
-  test("together the saved plans stay within the story and the buffer until the last chapter", () => {
+  test("together the placed plans stay within the story and the buffer until the last chapter", () => {
     const load = plansLoad(copies.map((c) => c.guide));
     // (Chapter 7 is the plans' last: it takes what is left, with the grinding.)
     for (const row of load.filter((r) => r.chapter < 7)) {
@@ -824,47 +800,24 @@ describe("saving a combined plan", () => {
     }
   });
 
-  test("an edited combined plan stays the collection it was, and remembers how it was fitted", () => {
-    const fit = { buffer: 0.5, ahead: false };
-    const first = combinedCopies(combinePlans(five.slice(0, 2), { buffer: 0.5 }), {
+  test("the link to edit it holds its guides, plans, id and what differs from the page's start", () => {
+    const c = {
+      id: "c",
       name: "Two",
-      taken: [],
-      fit,
-    });
-    const guides = first.map((c) => c.guide);
-    for (const g of guides) {
-      expect(g.collection).toEqual({ id: guides[0].collection!.id, name: "Two", fit });
-      expect(Guide.safeParse(g).success).toBe(true);
-    }
-    // The link to edit it: its plans, the collection to save over, and what differs from the start.
-    expect(editCombinedHref(guides)).toBe(
-      `/tools/combine?plans=${guides.map((g) => g.id).join(",")}&replace=${guides[0].collection!.id}&buffer=50&ahead=off`,
+      guideIds: [],
+      planIds: ["a", "b"],
+      combine: { mode: "fit" as const, grinding: 0.5, useLeftover: false },
+    };
+    expect(editCollectionHref(c)).toBe(
+      "/tools/collections?plans=a,b&replace=c&buffer=50&ahead=off",
     );
-    // One saved before the fit was kept opens with the tab's own start.
-    const older = guides.map((g) => ({ ...g, collection: { id: "c", name: "Two" } }));
-    expect(editCombinedHref(older)).toBe(
-      `/tools/combine?plans=${guides.map((g) => g.id).join(",")}&replace=c`,
+    expect(
+      editCollectionHref({ ...c, combine: { mode: "fit", grinding: 0.3, useLeftover: true } }),
+    ).toBe("/tools/collections?plans=a,b&replace=c");
+    // A collection that keeps its plans as written, with a guide.
+    expect(editCollectionHref({ ...c, guideIds: ["g"], combine: { mode: "as-is" } })).toBe(
+      "/tools/collections?guides=g&plans=a,b&replace=c&fit=off",
     );
-    const again = combinedCopies(combinePlans(guides, { buffer: 0.3 }), {
-      name: "Two, with less grinding",
-      taken: [],
-      collectionId: guides[0].collection!.id,
-    });
-    for (const { guide } of again)
-      expect(guide.collection).toEqual({
-        id: guides[0].collection!.id,
-        name: "Two, with less grinding",
-      });
-  });
-
-  test("a plan of the user's own keeps its origin, and plans without a version get none", () => {
-    const mine = startedCopy(five[1], "an-older-version", []);
-    const own = combinedCopies(combinePlans([mine, five[0]], { buffer: 0 }), {
-      name: "Two",
-      taken: [],
-    });
-    expect(own.find((c) => c.source === mine)!.guide.from).toEqual(mine.from);
-    expect(own.find((c) => c.source === five[0])!.guide.from).toBeUndefined();
   });
 });
 

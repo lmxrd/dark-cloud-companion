@@ -1,4 +1,5 @@
 import { stepItems, stepNeedsItems } from "@/lib/guide/build-items";
+import { useOwnViews } from "@/lib/state/use-own";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MinusIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -154,7 +155,7 @@ function buildCatalog(t: Translate, own: Guide[]): CatalogEntry[] {
       key: `b:${g.id}`,
       name: g.title,
       meta: t("shopping.allSteps", { n: steps.length }),
-      goal: { kind: "build", guideId: g.id, stepIds: steps.map((s) => s.id) },
+      goal: { kind: "build", planId: g.id, stepIds: steps.map((s) => s.id) },
     });
     for (const s of steps) {
       const items = s.build
@@ -165,7 +166,7 @@ function buildCatalog(t: Translate, own: Guide[]): CatalogEntry[] {
         key: `b:${g.id}:${s.id}`,
         name: s.title || g.title,
         meta: `${t("shopping.step", { guide: g.title, n: g.steps.indexOf(s) + 1 })} · ${recipeText(items)}`,
-        goal: { kind: "build", guideId: g.id, stepIds: [s.id] },
+        goal: { kind: "build", planId: g.id, stepIds: [s.id] },
       });
     }
   }
@@ -282,7 +283,7 @@ function AddPanel({
 
 function goalLabel(goal: ShoppingGoal, findGuide: (id: string) => Guide | undefined) {
   if (goal.kind !== "build") return goal.qty > 1 ? `${goal.name} ×${goal.qty}` : goal.name;
-  return findGuide(goal.guideId)?.title ?? goal.guideId;
+  return findGuide(goal.planId)?.title ?? goal.planId;
 }
 
 function GoalCard({
@@ -309,7 +310,7 @@ function GoalCard({
   let recipe = "";
   if (goal.kind === "build") {
     const { guide, steps } = goalSteps(goal, findGuide);
-    title = guide?.title ?? goal.guideId;
+    title = guide?.title ?? goal.planId;
     sub = steps.length === 1 ? steps[0].title : t("shopping.stepsCount", { n: steps.length });
     const items = new Map<string, number>();
     for (const s of steps) stepItems(s, items);
@@ -516,7 +517,8 @@ function Group({
 
 export function ShoppingPage() {
   const t = useTranslations();
-  const { profile, shopping, list, chapter, findGuide } = useShopping();
+  const { shopping, list, chapter, findGuide } = useShopping();
+  const own = useOwnViews();
   const [tab, setTab] = useState<"buy" | "goals">("buy");
   const [undo, setUndo] = useState<{ msg: string; run: () => void } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -637,7 +639,7 @@ export function ShoppingPage() {
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className={cn("flex min-w-0 flex-col gap-4", tab !== "goals" && "max-lg:hidden")}>
-          <AddPanel own={profile.guides} searchRef={searchRef} />
+          <AddPanel own={own} searchRef={searchRef} />
           <Card size="sm">
             <CardHeader>
               <CardTitle className="flex flex-wrap items-center justify-between gap-2">

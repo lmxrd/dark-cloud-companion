@@ -1,5 +1,5 @@
 // Minimal offline support: after the build, write a service worker that precaches every output file
-// except the pages of single database things (`/db/<kind>/<id>`, about 1,500 of them) and of the
+// except the pages of single database things (`/compendium/<kind>/<id>`, about 1,500 of them) and of the
 // built-in plans (`/guides/<id>`, large: every step rendered): those are cached when first opened, or
 // all at once from Settings ("Save all for offline").
 import type { AstroIntegration } from "astro";
@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SHELLS, shellFor } from "../src/lib/app/moved-paths.ts";
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -32,10 +33,10 @@ function dropUnusedWasm(dir: string) {
 
 /** Files the app never fetches: og.png is for link previews and robots.txt for crawlers. */
 const NOT_CACHED = ["sw.js", "og.png", "robots.txt"];
-/** Pages of single database things and of built-in plans, of any game (`dc2/db/<kind>/<id>`, `dc2/guides/<id>`). */
+/** Pages of single database things and of built-in plans, of any game (`dc2/compendium/<kind>/<id>`, `dc2/guides/<id>`). */
 const isLazyPage = (file: string) =>
-  /^[^/]+\/db\/[^/]+\/.+\/index\.html$/.test(file) ||
-  /^[^/]+\/guides\/(?!view\/)[^/]+\/index\.html$/.test(file);
+  /^[^/]+\/compendium\/[^/]+\/.+\/index\.html$/.test(file) ||
+  /^[^/]+\/guides\/p\/[^/]+\/index\.html$/.test(file);
 
 /**
  * @param options.home The path of the page shown when a page is opened offline that is not saved ("/dc2").
@@ -44,7 +45,7 @@ export default function pwa({ home }: { home: string }): AstroIntegration {
   /** The deployment base path ("" when served from the root). */
   let base = "";
   return {
-    name: "dcc-pwa",
+    name: "gw-pwa",
     hooks: {
       "astro:config:setup": ({ config }) => {
         base = config.base.replace(/\/+$/, "");
@@ -67,7 +68,10 @@ export default function pwa({ home }: { home: string }): AstroIntegration {
           .replace("__URLS__", JSON.stringify(all.filter((f) => !isLazyPage(f)).map(url)))
           .replace("__PAGES__", JSON.stringify(pages.map(url)))
           .replace("__PAGES_BYTES__", String(pagesBytes))
-          .replace("__HOME__", `${base}${home}/`);
+          .replace("__HOME__", `${base}${home}/`)
+          // As functions: a string's `$` patterns would be read as replacement patterns.
+          .replace("__SHELLS__", () => JSON.stringify(SHELLS))
+          .replace("__SHELL_FOR__", () => shellFor.toString());
         writeFileSync(join(root, "sw.js"), sw);
       },
     },

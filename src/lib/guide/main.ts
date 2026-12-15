@@ -157,7 +157,7 @@ function buildMainWalkthrough(): Guide {
       entries: inCardOrder(step.entries),
     };
   });
-  return { id: MAIN_GUIDE_ID, title: "Main walkthrough", kind: "builtin", steps };
+  return { id: MAIN_GUIDE_ID, title: "The story", kind: "builtin", source: "story", steps };
 }
 
 export const mainWalkthrough = buildMainWalkthrough();

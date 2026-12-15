@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test";
 
-/** Where the game's pages are: the paths the tests name ("/db/weapons") are below it. */
+/** Where the game's pages are: the paths the tests name ("/compendium/weapons") are below it. */
 export const basePath = "/dc2";
 
 /** The app's persisted state (localStorage), parsed. */
 export const readState = (page: Page) =>
   page.evaluate(() => {
-    const raw = localStorage.getItem("dcc:state");
+    const raw = localStorage.getItem("gw:state");
     return raw ? JSON.parse(raw) : null;
   });
 
@@ -24,12 +24,31 @@ export const testProfile = (
   createdAt: 1,
   checks: {},
   view: { hideDone: false, hidePostgame: false, showFacts: true },
-  activeGuides: ["main"],
   guides: [],
+  plans: [],
+  collections: [],
+  followed: [{ kind: "story", on: true }],
   dashboard: { view: "chapter", currentChapter: null },
   shopping: { goals: [], have: {}, invent: [], group: "stops" },
   ...more,
 });
+
+/**
+ * A profile as version 3 stored it (before guides, plans and collections were stored apart), for
+ * the tests of reading old data; `more` replaces or adds fields.
+ */
+export const testProfileV3 = (
+  id = "p1",
+  name = "Playthrough 1",
+  more: Record<string, unknown> = {},
+) => {
+  const { plans: _p, collections: _c, followed: _f, ...rest } = testProfile(id, name);
+  return { ...rest, activeGuides: ["main"], ...more };
+};
+
+/** The ids of what a profile follows and has switched on, in order ("main" for the story). */
+export const followedOn = (p: { followed: { kind: string; id?: string; on: boolean }[] }) =>
+  p.followed.filter((f) => f.on).map((f) => (f.kind === "story" ? "main" : f.id!));
 
 export const activeProfile = async (page: Page) => {
   const s = await readState(page);
@@ -58,7 +77,7 @@ export async function goRoot(page: Page, url: string) {
  * machine a click or a choice made in between is undone by that second render, so this also waits
  * until the page has nothing left to do.
  */
-async function hydrated(page: Page) {
+export async function hydrated(page: Page) {
   await page.waitForFunction(
     () => ![...document.querySelectorAll("astro-island")].some((i) => i.hasAttribute("ssr")),
   );
@@ -93,8 +112,17 @@ export const typeTabs = (page: Page) => page.getByRole("tablist", { name: "Weapo
  * the next navigation doesn't race it.
  */
 export async function startPlan(page: Page, id: string) {
-  await go(page, `/guides/${id}`);
+  await go(page, `/guides/p/${id}`);
   await page.getByRole("button", { name: "Start this plan" }).click();
-  await page.waitForURL(/\/guides\/view\/?\?id=/);
+  // The copy's page, /guides/p/<copy id>: shown by /guides/view, which the 404 page sends the browser
+  // to here (Netlify serves it at the address), and which puts the address back.
+  await page.waitForFunction(
+    (id) =>
+      /\/guides\/p\/[^/]+\/?$/.test(location.pathname) &&
+      !location.pathname.includes(id) &&
+      !document.title.startsWith("Page not found") &&
+      !!document.querySelector("main h1"),
+    id,
+  );
   await hydrated(page);
 }

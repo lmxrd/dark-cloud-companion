@@ -5,7 +5,7 @@ import Shot from "@/components/help/Shot.astro";
 import { InstallButton } from "@/components/help/InstallButton";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
-import { COMBINE_PATH } from "@/lib/guide/edit/paths";
+import { COLLECTIONS_PATH } from "@/lib/guide/edit/paths";
 import buildsDark from "@/assets/help/builds-dark.png";
 import buildsLight from "@/assets/help/builds-light.png";
 import trackingDark from "@/assets/help/tracking-dark.png";
@@ -115,7 +115,7 @@ const more = "font-semibold underline";
       <p>{t("help.plans.p3")}</p>
       <p>
         <a href={withBase("/guides")} class={more}>{t("help.plans.link")} →</a>
-        <a href={withBase(COMBINE_PATH)} class={`${more} ml-4`}>
+        <a href={withBase(COLLECTIONS_PATH)} class={`${more} ml-4`}>
           {t("help.plans.combinedLink")} →
         </a>
       </p>
@@ -128,7 +128,7 @@ const more = "font-semibold underline";
         <li><strong>{t("help.own.editorLabel")}</strong> {t("help.own.editor")}</li>
         <li><strong>{t("help.own.sharingLabel")}</strong> {t("help.own.sharing")}</li>
       </ul>
-      <p><a href={withBase("/tools/planner")} class={more}>{t("help.own.link")} →</a></p>
+      <p><a href={withBase("/guides/generate")} class={more}>{t("help.own.link")} →</a></p>
     </section>
 
     <section aria-labelledby="shopping" class={section}>
@@ -148,7 +148,7 @@ const more = "font-semibold underline";
         <li><strong>{t("help.lookup.trackersLabel")}</strong>: {t("help.lookup.trackers")}</li>
         <li><strong>{t("help.lookup.spheresLabel")}</strong> {t("help.lookup.spheres")}</li>
       </ul>
-      <p><a href={withBase("/db")} class={more}>{t("help.lookup.link")} →</a></p>
+      <p><a href={withBase("/compendium")} class={more}>{t("help.lookup.link")} →</a></p>
     </section>
 
     <section aria-labelledby="data" class={section}>

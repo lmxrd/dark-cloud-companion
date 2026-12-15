@@ -1,5 +1,5 @@
 /**
- * Shapes of the game-data files that `scripts/db/export.ts` writes from `drizzle/game.db` into
+ * Shapes of the game-data files that `cli/db/export.ts` writes from `drizzle/game.db` into
  * `src/gamedata/` (generated, not committed). Row types come straight from the database schema, so
  * a schema change shows up here as a type error. Empty values are left out of the files, which is
  * why every nullable column is an optional field.

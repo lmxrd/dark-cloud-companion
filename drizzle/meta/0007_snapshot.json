@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "edc13571-49b9-499f-9444-27f50e61ad91",
+  "id": "88e3407b-715f-4807-8235-edae23af0c7a",
   "prevId": "eb717431-67bf-45f0-9aa0-54c18b33466e",
   "tables": {
     "abilities": {
@@ -603,6 +603,13 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "fp_per_centimeter": {
+          "name": "fp_per_centimeter",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -638,6 +645,10 @@
         "fish_reject_in": {
           "name": "fish_reject_in",
           "value": "\"fish\".\"reject_in\" IN ('fresh', 'ocean')"
+        },
+        "fish_fp_per_centimeter": {
+          "name": "fish_fp_per_centimeter",
+          "value": "\"fish\".\"fp_per_centimeter\" > 0"
         }
       }
     },
@@ -1110,6 +1121,20 @@
           "notNull": false,
           "autoincrement": false
         },
+        "max_fish_weighed": {
+          "name": "max_fish_weighed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "fish_counted": {
+          "name": "fish_counted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "from_chapter_number": {
           "name": "from_chapter_number",
           "type": "integer",
@@ -1259,6 +1284,14 @@
         "fishing_contests_duration_hours": {
           "name": "fishing_contests_duration_hours",
           "value": "\"fishing_contests\".\"duration_hours\" >= 1"
+        },
+        "fishing_contests_weigh_in": {
+          "name": "fishing_contests_weigh_in",
+          "value": "(\"fishing_contests\".\"max_fish_weighed\" IS NULL) + (\"fishing_contests\".\"fish_counted\" IS NULL) IN (0, 2)"
+        },
+        "fishing_contests_fish_counted": {
+          "name": "fishing_contests_fish_counted",
+          "value": "\"fishing_contests\".\"fish_counted\" BETWEEN 1 AND \"fishing_contests\".\"max_fish_weighed\""
         }
       }
     },
@@ -2427,6 +2460,66 @@
         }
       }
     },
+    "item_chapter_prices": {
+      "name": "item_chapter_prices",
+      "columns": {
+        "item_id": {
+          "name": "item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "chapter_number": {
+          "name": "chapter_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "price": {
+          "name": "price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "item_chapter_prices_item_id_items_id_fk": {
+          "name": "item_chapter_prices_item_id_items_id_fk",
+          "tableFrom": "item_chapter_prices",
+          "tableTo": "items",
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "item_chapter_prices_chapter_number_chapters_number_fk": {
+          "name": "item_chapter_prices_chapter_number_chapters_number_fk",
+          "tableFrom": "item_chapter_prices",
+          "tableTo": "chapters",
+          "columnsFrom": ["chapter_number"],
+          "columnsTo": ["number"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "item_chapter_prices_item_id_chapter_number_pk": {
+          "columns": ["item_id", "chapter_number"],
+          "name": "item_chapter_prices_item_id_chapter_number_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "item_chapter_prices_price": {
+          "name": "item_chapter_prices_price",
+          "value": "\"item_chapter_prices\".\"price\" >= 0"
+        }
+      }
+    },
     "item_effects": {
       "name": "item_effects",
       "columns": {
@@ -2580,6 +2673,20 @@
         },
         "max_stack": {
           "name": "max_stack",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "photo_capacity": {
+          "name": "photo_capacity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sell_price": {
+          "name": "sell_price",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
@@ -2764,6 +2871,14 @@
         "items_max_stack": {
           "name": "items_max_stack",
           "value": "\"items\".\"max_stack\" >= 1"
+        },
+        "items_photo_capacity": {
+          "name": "items_photo_capacity",
+          "value": "\"items\".\"photo_capacity\" >= 1"
+        },
+        "items_sell_price": {
+          "name": "items_sell_price",
+          "value": "\"items\".\"sell_price\" >= 0"
         },
         "items_powerup_character": {
           "name": "items_powerup_character",
@@ -6584,6 +6699,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "starting_durability": {
+          "name": "starting_durability",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "max_durability": {
           "name": "max_durability",
           "type": "integer",
@@ -6716,6 +6838,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "sell_price": {
+          "name": "sell_price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -6752,6 +6881,14 @@
         "weapons_max_durability": {
           "name": "weapons_max_durability",
           "value": "\"weapons\".\"max_durability\" >= 1"
+        },
+        "weapons_starting_durability": {
+          "name": "weapons_starting_durability",
+          "value": "\"weapons\".\"starting_durability\" BETWEEN 0 AND \"weapons\".\"max_durability\""
+        },
+        "weapons_sell_price": {
+          "name": "weapons_sell_price",
+          "value": "\"weapons\".\"sell_price\" >= 0"
         },
         "weapons_sub_type_matches_type": {
           "name": "weapons_sub_type_matches_type",

@@ -1,16 +1,14 @@
-import { guidePath } from "@/lib/app/base";
 import {
   BookOpenIcon,
-  DatabaseIcon,
   HouseIcon,
+  BookMarkedIcon,
   ListChecksIcon,
   WrenchIcon,
   type LucideIcon,
 } from "lucide-react";
 import type { Translate } from "@/i18n";
-import { MAIN_GUIDE_ID } from "@/lib/guide/types";
 import { TRACKING_PATH } from "@/components/tracking/route";
-import { DB_KINDS, DB_LISTS, type DbList } from "@/lib/db/routes";
+import { DB_KINDS, DB_LISTS, DB_PARENT, NAV_LISTS, type DbList } from "@/lib/db/routes";
 
 type NavChild = {
   title: string;
@@ -28,22 +26,19 @@ export type NavItem = {
 };
 
 /** The Tools pages, under /tools/. */
-const TOOL_PAGES = ["planner", "compare", "combine", "editor", "shopping", "spheres"] as const;
+const TOOL_PAGES = ["compare", "collections", "shopping", "spheres"] as const;
+/** Pages under /guides/ for making a guide or plan (Guides' New menu), named in the breadcrumb;
+ * /guides/edit, the editor of one the player has, is named Edit. */
+const GUIDE_PAGES = ["generate", "create-plan", "create-guide"] as const;
 
 /** The main sections: the sidebar on wide screens, the bottom tab bar on phones. */
 export function mainNav(t: Translate): NavItem[] {
   return [
     { title: t("nav.home"), href: "/", icon: HouseIcon },
     { title: t("nav.tracking"), href: TRACKING_PATH, icon: ListChecksIcon },
-    {
-      title: t("nav.guides"),
-      href: "/guides",
-      icon: BookOpenIcon,
-      children: [
-        { title: t("nav.main"), href: guidePath(MAIN_GUIDE_ID) },
-        { title: t("guides.custom"), href: "/guides", exact: true },
-      ],
-    },
+    // Everything there is to follow: the player's guides, plans and collections, the story, and the
+    // built-in plans.
+    { title: t("nav.guides"), href: "/guides", icon: BookMarkedIcon },
     {
       title: t("nav.tools"),
       href: "/tools",
@@ -55,11 +50,11 @@ export function mainNav(t: Translate): NavItem[] {
     },
     {
       title: t("nav.db"),
-      href: "/db",
-      icon: DatabaseIcon,
-      children: DB_LISTS.map((page) => ({
+      href: "/compendium",
+      icon: BookOpenIcon,
+      children: NAV_LISTS.map((page) => ({
         title: t(`nav.${page}` as const),
-        href: `/db/${page}`,
+        href: `/compendium/${page}`,
       })),
     },
   ];
@@ -72,7 +67,7 @@ export const isActive = (href: string, pathname: string) => {
 
 /**
  * The sub-item to mark for the current page: the most specific path match, and for sub-items with a
- * query (`/guides/view?id=main`) only when the page's query matches too. `search` is only known in
+ * query (`/tools/compare?plans=…`) only when the page's query matches too. `search` is only known in
  * the browser; pass "" on the server.
  */
 export function activeChild(item: NavItem, pathname: string, search: string): string | undefined {
@@ -98,20 +93,20 @@ export const isSectionActive = (item: NavItem, pathname: string) =>
 
 export type Crumb = { label: string; href?: string };
 
-/** The database list a /db path belongs to (`/db/towns/x` → `places`). */
+/** The database list a /compendium path belongs to (`/compendium/towns/x` → `places`). */
 function dbListOf(pathname: string): DbList | undefined {
   const [head, seg] = pathname.replace(/^\/|\/$/g, "").split("/");
-  if (head !== "db" || !seg) return undefined;
+  if (head !== "compendium" || !seg) return undefined;
   if ((DB_LISTS as readonly string[]).includes(seg)) return seg as DbList;
   return Object.values(DB_KINDS).find((k) => k.segment === seg)?.list;
 }
 
-/** A /db page's path as its list's (`/db/towns/x` → `/db/places/x`), for marking the menu. */
+/** A /compendium page's path as its list's (`/compendium/towns/x` → `/compendium/places/x`), for marking the menu. */
 const dbNavPath = (pathname: string) => {
   const list = dbListOf(pathname);
   if (!list) return pathname;
   const parts = pathname.replace(/^\/|\/$/g, "").split("/");
-  return "/" + ["db", list, ...parts.slice(2)].join("/");
+  return "/" + ["compendium", DB_PARENT[list] ?? list, ...parts.slice(2)].join("/");
 };
 
 /**
@@ -125,16 +120,21 @@ export function crumbsFor(
   parents: Crumb[] = [],
 ): Crumb[] {
   const [head, sub, ...rest] = pathname.replace(/^\/|\/$/g, "").split("/");
-  if (head === "db") {
-    const home = { label: t("nav.db"), href: "/db" };
+  if (head === "compendium") {
+    const home = { label: t("nav.db"), href: "/compendium" };
     const list = dbListOf(pathname);
     if (!sub || !list) return [{ label: t("nav.db") }];
+    // A list under another (abilities under weapons) has its parent's crumb before its own.
+    const parent = DB_PARENT[list];
+    const top = parent
+      ? [home, { label: t(`nav.${parent}` as const), href: `/compendium/${parent}` }]
+      : [home];
     const listLabel = t(`nav.${list}` as const);
     return sub === list && !rest.length
-      ? [home, { label: listLabel }]
+      ? [...top, { label: listLabel }]
       : [
-          home,
-          { label: listLabel, href: `/db/${list}` },
+          ...top,
+          { label: listLabel, href: `/compendium/${list}` },
           ...parents,
           { label: page ?? rest.at(-1) ?? sub },
         ];
@@ -160,8 +160,19 @@ export function crumbsFor(
           { label: t(`nav.${sub as (typeof TOOL_PAGES)[number]}` as const) },
         ]
       : [{ label, href: "/tools" }];
-  // A guide's page: /guides/view?id= for any guide, /guides/<id> for a built-in plan.
+  // A guide's or plan's page (/guides/g/<id>, /guides/p/<id>), its editor (/edit after either, or
+  // /guides/edit), and the pages for making one.
   if (head === "guides" && sub)
-    return [{ label, href: "/guides" }, { label: page ?? t("nav.guide") }];
+    return [
+      { label, href: "/guides" },
+      {
+        label:
+          sub === "edit" || rest.at(-1) === "edit"
+            ? t("nav.editor")
+            : (GUIDE_PAGES as readonly string[]).includes(sub)
+              ? t(`nav.${sub as (typeof GUIDE_PAGES)[number]}` as const)
+              : (page ?? t("nav.guide")),
+      },
+    ];
   return [{ label }];
 }

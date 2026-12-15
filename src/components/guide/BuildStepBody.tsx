@@ -14,7 +14,7 @@ import {
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { addShoppingGoal, setSynthChecked } from "@/lib/state/store";
 import { synthLines, synthTicks } from "@/lib/guide/synths";
-import { stepTickId } from "@/lib/guide/types";
+import { stepTickId, type TickOwner } from "@/lib/guide/types";
 import { useChecks } from "@/lib/state/use-app-store";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AddToListButton } from "@/components/shopping/AddToListButton";
@@ -223,12 +223,12 @@ export function BuildStepBody({
   step,
   derived,
   spBonus = 1,
-  guideId,
+  tickOwner,
 }: {
   step: Step;
   derived?: DerivedStep;
   /** The guide the step is followed in: its synths can then be ticked one by one. */
-  guideId?: string;
+  tickOwner?: TickOwner;
   /** The guide's support-ally setting (for the SP of the spheres' side weapons). */
   spBonus?: number;
 }) {
@@ -247,7 +247,7 @@ export function BuildStepBody({
   const spheres = lines.filter((g) => g.kind === "sphere");
   const weapon = getWeapon(stage.weaponId);
   const next = derived?.nextWeaponId ? getWeapon(derived.nextWeaponId) : undefined;
-  const ticks = guideId ? synthTicks(guideId, step.id, stage) : [];
+  const ticks = tickOwner ? synthTicks(tickOwner, step.id, stage) : [];
   // What each line of spheres costs to make (side weapons made ahead were paid for then), and what
   // the levelling costs: the step's ABS less its spheres'.
   const sphereCost = (g: (typeof spheres)[number]) => {
@@ -290,7 +290,7 @@ export function BuildStepBody({
   const tick = (id: string | undefined, label: string, body: ReactNode) =>
     id ? (
       <SynthTick
-        stepTick={stepTickId(guideId!, step.id)}
+        stepTick={stepTickId(tickOwner!, step.id)}
         synthTick={id}
         synths={ticks}
         label={label}

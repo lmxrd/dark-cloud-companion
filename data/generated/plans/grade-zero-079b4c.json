@@ -1,266 +1,283 @@
 {
-  "name": "Grade Zero — Gilda max",
-  "variant": "gilda-max",
-  "guide": {
-    "id": "grade-zero-079b4c",
-    "title": "Grade Zero — Gilda max",
-    "description": "Gilda max · maxed stats · from Poison Wrench · done after Mr. Big Shot Shadow (chapter 8) · 9,392 ABS · 1,120,700 gilda",
-    "kind": "builtin",
-    "build": {
-      "weaponId": "poison-wrench",
-      "level": 0,
-      "abs": 0,
-      "stats": {
-        "at": 88,
-        "du": 0,
-        "fl": 0,
-        "ch": 0,
-        "li": 80,
-        "cy": 0,
-        "sm": 0,
-        "ex": 0,
-        "be": 75,
-        "sc": 50
+  "app": "georama-workshop",
+  "kind": "content",
+  "version": 4,
+  "plans": [
+    {
+      "id": "grade-zero-079b4c",
+      "title": "Grade Zero — Gilda max",
+      "description": "Gilda max · maxed stats · from Poison Wrench · done after Mr. Big Shot Shadow (chapter 8) · 9,392 ABS · 1,120,700 gilda",
+      "target": "grade-zero",
+      "variant": "gilda-max",
+      "start": {
+        "weaponId": "poison-wrench",
+        "level": 0,
+        "abs": 0,
+        "stats": {
+          "at": 88,
+          "du": 0,
+          "fl": 0,
+          "ch": 0,
+          "li": 80,
+          "cy": 0,
+          "sm": 0,
+          "ex": 0,
+          "be": 75,
+          "sc": 50
+        },
+        "sp": 2,
+        "abilities": [
+          "poison"
+        ],
+        "spBonus": 1,
+        "acquire": {
+          "kind": "invent",
+          "chapter": 5,
+          "gilda": 700
+        }
       },
-      "sp": 2,
-      "abilities": [
-        "poison"
+      "steps": [
+        {
+          "id": "poison-wrench+4",
+          "title": "Poison Wrench",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "poison-wrench",
+              "levelTo": 4,
+              "synths": [
+                {
+                  "kind": "item",
+                  "name": "Experience Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Julia's Ringware",
+                      "price": 860,
+                      "chapter": 5
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "pocklekul",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Turquoise",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Diamond",
+                            "count": 11
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Topaz",
+                            "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Amethyst",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Opal",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Ruby",
+                            "count": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "item",
+                  "name": "Absorption Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Dark Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 4,
+                      "gilda": 1320
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "cubic-hammer",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Topaz",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Diamond",
+                            "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Ruby",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 4
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Garnet",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Aquamarine",
+                            "count": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "item",
+                  "name": "Bandit Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Time Coin",
+                  "count": 1
+                }
+              ]
+            }
+          },
+          "notes": [
+            {
+              "id": "notes",
+              "text": "Farm about 648,924 gilda more than the story pays by this point."
+            }
+          ]
+        },
+        {
+          "id": "to-sigma-breaker",
+          "title": "Poison Wrench → Sigma Breaker",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "buildUp",
+            "weaponId": "sigma-breaker"
+          }
+        },
+        {
+          "id": "sigma-breaker+4",
+          "title": "Sigma Breaker",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "sigma-breaker",
+              "levelTo": 4,
+              "synths": []
+            }
+          }
+        },
+        {
+          "id": "to-grade-zero",
+          "title": "Sigma Breaker → Grade Zero",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "buildUp",
+            "weaponId": "grade-zero"
+          }
+        },
+        {
+          "id": "grade-zero+4",
+          "title": "Grade Zero",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "grade-zero",
+              "levelTo": 4,
+              "synths": [
+                {
+                  "kind": "item",
+                  "name": "Amethyst",
+                  "count": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Garnet",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Peridot",
+                  "count": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Topaz",
+                  "count": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Diamond",
+                  "count": 9
+                },
+                {
+                  "kind": "item",
+                  "name": "Sticky Clay",
+                  "count": 41
+                }
+              ]
+            }
+          },
+          "notes": [
+            {
+              "id": "notes",
+              "text": "Farm about 400,820 gilda more than the story pays by this point."
+            }
+          ]
+        }
       ],
-      "spBonus": 1,
-      "acquire": {
-        "kind": "invent",
-        "chapter": 5,
-        "gilda": 700
-      }
-    },
-    "steps": [
-      {
-        "id": "poison-wrench+4",
-        "title": "Poison Wrench",
-        "notes": "Farm about 648,924 gilda more than the story pays by this point.",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "build": {
-          "weaponId": "poison-wrench",
-          "levelTo": 4,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Experience Coin",
-              "count": 1
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
-                },
-                "stages": [
-                  {
-                    "weaponId": "pocklekul",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Turquoise",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Diamond",
-                        "count": 11
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Topaz",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Amethyst",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Opal",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Emerald",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Ruby",
-                        "count": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "item",
-              "name": "Absorption Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Dark Coin",
-              "count": 1
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 4,
-                  "gilda": 1320
-                },
-                "stages": [
-                  {
-                    "weaponId": "cubic-hammer",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Sapphire",
-                        "count": 5
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Topaz",
-                        "count": 1
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Diamond",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Ruby",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Emerald",
-                        "count": 4
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Garnet",
-                        "count": 2
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Aquamarine",
-                        "count": 1
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "item",
-              "name": "Bandit Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Time Coin",
-              "count": 1
-            }
-          ]
-        }
-      },
-      {
-        "id": "to-sigma-breaker",
-        "title": "Poison Wrench → Sigma Breaker",
-        "notes": "",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "sigma-breaker"
-        }
-      },
-      {
-        "id": "sigma-breaker+4",
-        "title": "Sigma Breaker",
-        "notes": "",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "build": {
-          "weaponId": "sigma-breaker",
-          "levelTo": 4,
-          "synths": []
-        }
-      },
-      {
-        "id": "to-grade-zero",
-        "title": "Sigma Breaker → Grade Zero",
-        "notes": "",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "grade-zero"
-        }
-      },
-      {
-        "id": "grade-zero+4",
-        "title": "Grade Zero",
-        "notes": "Farm about 400,820 gilda more than the story pays by this point.",
-        "chapterId": "8",
-        "sectionId": "mr-big-shot-shadow",
-        "entries": [],
-        "build": {
-          "weaponId": "grade-zero",
-          "levelTo": 4,
-          "synths": [
-            {
-              "kind": "item",
-              "name": "Amethyst",
-              "count": 7
-            },
-            {
-              "kind": "item",
-              "name": "Garnet",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Peridot",
-              "count": 3
-            },
-            {
-              "kind": "item",
-              "name": "Topaz",
-              "count": 2
-            },
-            {
-              "kind": "item",
-              "name": "Diamond",
-              "count": 9
-            },
-            {
-              "kind": "item",
-              "name": "Sticky Clay",
-              "count": 41
-            }
-          ]
-        }
-      }
-    ],
-    "createdAt": 0,
-    "updatedAt": 0
-  }
+      "createdAt": 0,
+      "updatedAt": 0
+    }
+  ]
 }

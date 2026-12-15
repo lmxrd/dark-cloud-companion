@@ -43,8 +43,8 @@ export const isIos = () =>
   /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-const DISMISSED = "dcc:install-dismissed";
-const VIEWS = "dcc:views";
+const DISMISSED = "gw:install-dismissed";
+const VIEWS = "gw:views";
 
 /** "Not now" on the install prompt is remembered for good: the Help page still explains how. */
 export const installDismissed = () => {

@@ -1,13 +1,11 @@
 import { useProfile } from "@/lib/state/use-app-store";
 import { useRef, useState } from "react";
-import { buildContentExport } from "@/lib/state/content/file";
 import { downloadJson } from "@/lib/app/download";
 import { useTranslations } from "@/i18n";
 import type { Guide } from "@/lib/guide/types";
-import { applyContent } from "@/lib/state/store";
-
-export const downloadGuides = (filename: string, guides: Guide[]) =>
-  downloadJson(filename, buildContentExport(guides));
+import type { ContentFile } from "@/lib/content/schemas";
+import { allContent, collectionContent, viewContent } from "@/lib/state/content/export";
+import { $profile, applyContent } from "@/lib/state/store";
 
 export const fileSafe = (s: string) =>
   s
@@ -15,13 +13,32 @@ export const fileSafe = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || "export";
 
+const download = (name: string, file: ContentFile) =>
+  downloadJson(`georama-${fileSafe(name)}.json`, file);
+
+/** Downloads a guide or plan as a content file (a built-in plan as the app has it). */
+export async function exportGuide(g: Guide) {
+  const { builtinPlanById } = await import("@/lib/plans/builtin");
+  download(
+    g.title,
+    viewContent($profile.get(), g, (id) => builtinPlanById.get(id)),
+  );
+}
+
+/** Downloads a collection with its guides and plans as a content file. */
+export function exportCollection(collectionId: string, name: string) {
+  const file = collectionContent($profile.get(), collectionId);
+  if (file) download(name, file);
+}
+
 /**
- * Export-all and import for the user's own guides (content only, no progress). The caller places the
- * actions (a menu) and renders `input` and `message` somewhere on the page.
+ * Export-all and import for the user's own guides, plans and collections (content only, no
+ * progress). The caller places the actions (a menu) and renders `input` and `message` somewhere on
+ * the page.
  */
 export function useContentTransfer() {
   const t = useTranslations();
-  const { guides } = useProfile();
+  const profile = useProfile();
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -36,8 +53,8 @@ export function useContentTransfer() {
   };
 
   return {
-    canExport: guides.length > 0,
-    exportAll: () => downloadGuides("dcc-guides.json", guides),
+    canExport: profile.guides.length + profile.plans.length > 0,
+    exportAll: () => downloadJson("georama-content.json", allContent(profile)),
     openImport: () => fileRef.current?.click(),
     input: (
       <input

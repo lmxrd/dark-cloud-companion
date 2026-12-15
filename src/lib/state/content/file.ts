@@ -1,24 +1,34 @@
-import * as z from "zod/mini";
-import { Guide, titleWith } from "@/lib/guide/types";
+// The content file: guides, plans and collections to share (no progress), the only file the app
+// imports and exports besides the profile file, which holds the same lists in each profile. A file
+// of version 3 (guides of the old kind) is migrated when read.
+import { titleWith } from "@/lib/guide/types";
+import {
+  ContentFile,
+  contentFile,
+  type Collection,
+  type Guide,
+  type Plan,
+} from "@/lib/content/schemas";
+import type { Profile } from "../profiles";
+import { ContentFileV3 } from "../migrate/v3";
+import { migrateGuide } from "../migrate/to-v4";
 
-const CONTENT_VERSION = 3;
+export { ContentFile, contentFile };
 
-/** Shareable guides only (no progress). Distinct from a profile export, which also carries ticks. */
-export const ContentFile = z.object({
-  app: z.literal("dark-chronicle-companion"),
-  kind: z.literal("content"),
-  version: z.literal(CONTENT_VERSION),
-  guides: z.array(z.extend(Guide, { kind: z.literal("custom") })).check(z.maxLength(200)),
-});
-export type ContentFile = z.infer<typeof ContentFile>;
-
-export function buildContentExport(guides: Guide[]): ContentFile {
-  return {
-    app: "dark-chronicle-companion",
-    kind: "content",
-    version: CONTENT_VERSION,
-    guides: guides.filter((g) => g.kind === "custom") as ContentFile["guides"],
-  };
+/** A content file read: version 4 as it is, version 3 migrated. Null when it is neither. */
+export function readContentFile(data: unknown): ContentFile | null {
+  const now = ContentFile.safeParse(data);
+  if (now.success) return now.data;
+  const old = ContentFileV3.safeParse(data);
+  if (!old.success) return null;
+  const guides: Guide[] = [];
+  const plans: Plan[] = [];
+  for (const g of old.data.guides) {
+    const m = migrateGuide(g);
+    if (m.plan) plans.push(m.plan);
+    if (m.guide) guides.push(m.guide);
+  }
+  return contentFile({ guides, plans });
 }
 
 export interface MergeSummary {
@@ -27,37 +37,151 @@ export interface MergeSummary {
   skipped: number;
 }
 
-const sameContent = (a: Guide, b: Guide) => {
-  const strip = (g: Guide) =>
-    JSON.stringify(g, (k, v) => (k === "createdAt" || k === "updatedAt" ? undefined : v));
+const sameContent = (a: unknown, b: unknown) => {
+  const strip = (x: unknown) =>
+    JSON.stringify(x, (k, v) => (k === "createdAt" || k === "updatedAt" ? undefined : v));
   return strip(a) === strip(b);
 };
 
 /**
- * Same id + same content is skipped; same id + different content is kept as a copy with a fresh id.
- * A guide whose id is `reserved` (a built-in guide's) gets a fresh id first: it would be hidden
- * behind the built-in one, and deleting it would clear the built-in guide's ticks.
+ * Merges a content file into a profile. Same id and same content (of the same kind) is skipped;
+ * an id taken by something else of the profile's (a guide, a plan or a collection) is kept as a
+ * copy under a fresh id, and its collections point at the copy. An id that is `reserved` (a
+ * built-in plan's) is given a fresh one first. What is added is followed, switched
+ * off: a collection's guides and plans with it, the others each on their own.
  */
-export function mergeGuides(
-  existing: Guide[],
-  incoming: Guide[],
+export function mergeContent(
+  p: Profile,
+  file: ContentFile,
   makeId: (old: string) => string,
   reserved: (id: string) => boolean = () => false,
-) {
-  const list = [...existing];
+): { profile: Profile; summary: MergeSummary } {
   const summary: MergeSummary = { added: 0, copied: 0, skipped: 0 };
-  for (const original of incoming) {
-    const g = reserved(original.id) ? { ...original, id: makeId(original.id) } : original;
-    const clash = list.find((x) => x.id === g.id);
-    if (!clash) {
-      list.push(g);
-      summary.added++;
-    } else if (sameContent(clash, g)) {
-      summary.skipped++;
-    } else {
-      list.push({ ...g, id: makeId(g.id), title: titleWith(g.title, " (imported)") });
-      summary.copied++;
+  const added = new Set<string>();
+  // Every id the profile uses, whatever it names, and those given out here.
+  const taken = new Set([
+    ...p.guides.map((x) => x.id),
+    ...p.plans.map((x) => x.id),
+    ...p.collections.map((x) => x.id),
+  ]);
+  const fresh = (old: string) => {
+    let id = makeId(old);
+    while (taken.has(id)) id = makeId(old);
+    taken.add(id);
+    return id;
+  };
+  const merge = <T extends Guide | Plan>(
+    list: T[],
+    incoming: T[],
+    renamed: Map<string, string>,
+  ): T[] => {
+    const out = [...list];
+    for (const original of incoming) {
+      if (reserved(original.id)) {
+        const id = fresh(original.id);
+        renamed.set(original.id, id);
+        out.push({ ...original, id });
+        added.add(id);
+        summary.added++;
+        continue;
+      }
+      const x = original;
+      const same = list.find((y) => y.id === x.id);
+      if (same && sameContent(same, x)) {
+        summary.skipped++;
+      } else if (!taken.has(x.id)) {
+        taken.add(x.id);
+        out.push(x);
+        added.add(x.id);
+        summary.added++;
+      } else {
+        const id = fresh(x.id);
+        renamed.set(original.id, id);
+        out.push({ ...x, id, title: titleWith(x.title, " (imported)") });
+        added.add(id);
+        summary.copied++;
+      }
     }
+    return out;
+  };
+  const guideIds = new Map<string, string>();
+  const planIds = new Map<string, string>();
+  const guides = merge(p.guides, file.guides ?? [], guideIds);
+  const plans = merge(p.plans, file.plans ?? [], planIds);
+  const collections = [...p.collections];
+  const addedCollections: string[] = [];
+  for (const c of file.collections ?? []) {
+    const moved: Collection = {
+      ...c,
+      guideIds: c.guideIds
+        .map((id) => guideIds.get(id) ?? id)
+        .filter((id) => guides.some((g) => g.id === id)),
+      planIds: c.planIds
+        .map((id) => planIds.get(id) ?? id)
+        .filter((id) => plans.some((x) => x.id === id)),
+    };
+    const same = p.collections.find((x) => x.id === c.id);
+    if (same && sameContent(same, moved)) {
+      summary.skipped++;
+      continue;
+    }
+    const clash = taken.has(c.id);
+    const id = clash ? fresh(c.id) : c.id;
+    taken.add(id);
+    collections.push({
+      ...moved,
+      id,
+      ...(clash ? { name: titleWith(c.name, " (imported)") } : {}),
+    });
+    addedCollections.push(id);
+    if (clash) summary.copied++;
+    else summary.added++;
   }
-  return { guides: list, summary };
+  const held = new Set(
+    collections
+      .filter((c) => addedCollections.includes(c.id))
+      .flatMap((c) => [...c.guideIds, ...c.planIds]),
+  );
+  const followed = [
+    ...p.followed,
+    ...addedCollections.map((id) => ({ kind: "collection" as const, id, on: false })),
+    ...plans
+      .filter((x) => added.has(x.id) && !held.has(x.id))
+      .map((x) => ({ kind: "plan" as const, id: x.id, on: false })),
+    ...guides
+      .filter((x) => added.has(x.id) && !held.has(x.id))
+      .map((x) => ({ kind: "guide" as const, id: x.id, on: false })),
+  ];
+  return { profile: { ...p, guides, plans, collections, followed }, summary };
+}
+
+/**
+ * The profile with guides and plans renamed (old id → new), their ticks, rows, collections and
+ * shopping goals along with them. The same profile when there is nothing to rename.
+ */
+export function renameIds(p: Profile, renamed: Map<string, string>): Profile {
+  if (!renamed.size) return p;
+  const to = (id: string) => renamed.get(id) ?? id;
+  const tick = (k: string) => {
+    const m = /^([np]):([^:]+):(.*)$/.exec(k);
+    return m && renamed.has(m[2]) ? `${m[1]}:${renamed.get(m[2])}:${m[3]}` : k;
+  };
+  return {
+    ...p,
+    guides: p.guides.map((g) => ({ ...g, id: to(g.id) })),
+    plans: p.plans.map((g) => ({ ...g, id: to(g.id) })),
+    collections: p.collections.map((c) => ({
+      ...c,
+      guideIds: c.guideIds.map(to),
+      planIds: c.planIds.map(to),
+    })),
+    followed: p.followed.map((f) => (f.kind === "story" ? f : { ...f, id: to(f.id) })),
+    checks: Object.fromEntries(
+      Object.keys(p.checks).map((k) => [tick(k), true]),
+    ) as Profile["checks"],
+    shopping: {
+      ...p.shopping,
+      goals: p.shopping.goals.map((g) => (g.kind === "build" ? { ...g, planId: to(g.planId) } : g)),
+    },
+  };
 }

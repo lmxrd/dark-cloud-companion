@@ -180,7 +180,7 @@ function GuidesPanel({
             </button>
             {/* The button shows the guide on its own here; this opens its page. */}
             <a
-              href={withBase(guidePath(g.id))}
+              href={withBase(guidePath(g))}
               aria-label={t("next.openGuide", { title: g.title })}
               title={t("next.openGuide", { title: g.title })}
               className="text-muted-foreground hover:bg-muted/50 hover:text-foreground grid size-8 shrink-0 place-items-center rounded-md [&_svg]:size-4"

@@ -1,11 +1,18 @@
 ---
-// The guide editor was under Guides; it is under Tools now (/tools/editor). Links to this address
-// (?new, ?edit=<id>, ?draft) still lead there, query and all.
-import Redirect from "@/components/Redirect.astro";
+// The editor of the player's own guides and plans: ?id=<id> opens one (a built-in plan as a copy);
+// ?new asks what to write. Its old addresses, /tools/editor and /tools/planner/editor, and the old
+// ?edit=<id> still lead here. A new one is written on Write a plan or Write a guide.
+import Layout from "@/layouts/Layout.astro";
+import PageAbout from "@/components/seo/PageAbout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { GuideEditorPage } from "@/components/guides/GuideEditorPage";
 import { useTranslations } from "@/i18n";
-import { EDITOR_PATH } from "@/lib/guide/edit/paths";
 
 const t = useTranslations();
 ---
 
-<Redirect to={EDITOR_PATH} title={t("nav.editor")} />
+<Layout title={t("seo.title.editor")} description={t("seo.editor")}>
+  <PageHeader title={t("nav.editor")} description={t("editor.intro")} />
+  <GuideEditorPage client:only="react" />
+  <PageAbout heading={t("about.editor.heading")} paragraphs={[t("about.editor.p1")]} links={[{ label: t("about.links.guides"), href: "/guides" }, { label: t("about.links.planner"), href: "/guides/generate" }]} />
+</Layout>

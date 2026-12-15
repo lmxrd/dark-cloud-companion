@@ -8,50 +8,66 @@ describe("crumbsFor", () => {
   it("names the home and Tracking pages", () => {
     expect(crumbsFor(t, "/")).toEqual([{ label: "Home" }]);
     expect(crumbsFor(t, "/chapters/3/")).toEqual([{ label: "Tracking" }]);
-    expect(crumbsFor(t, "/tools/combine/")).toEqual([
+    expect(crumbsFor(t, "/tools/collections/")).toEqual([
       { label: "Tools", href: "/tools" },
-      { label: "Combine plans" },
+      { label: "Collections" },
     ]);
   });
 
-  it("puts the database before its lists", () => {
-    expect(crumbsFor(t, "/db/items")).toEqual([
-      { label: "Database", href: "/db" },
+  it("puts the Compendium before its lists", () => {
+    expect(crumbsFor(t, "/compendium/items")).toEqual([
+      { label: "Compendium", href: "/compendium" },
       { label: "Items" },
     ]);
   });
 
+  it("puts the abilities under the weapons", () => {
+    expect(crumbsFor(t, "/compendium/abilities/")).toEqual([
+      { label: "Compendium", href: "/compendium" },
+      { label: "Weapons", href: "/compendium/weapons" },
+      { label: "Abilities" },
+    ]);
+    expect(crumbsFor(t, "/compendium/abilities/poison", "Poison")).toEqual([
+      { label: "Compendium", href: "/compendium" },
+      { label: "Weapons", href: "/compendium/weapons" },
+      { label: "Abilities", href: "/compendium/abilities" },
+      { label: "Poison" },
+    ]);
+  });
+
   it("shows the full path to a weapon", () => {
-    expect(crumbsFor(t, "/db/weapons/poison-wrench/", "Poison Wrench")).toEqual([
-      { label: "Database", href: "/db" },
-      { label: "Weapons", href: "/db/weapons" },
+    expect(crumbsFor(t, "/compendium/weapons/poison-wrench/", "Poison Wrench")).toEqual([
+      { label: "Compendium", href: "/compendium" },
+      { label: "Weapons", href: "/compendium/weapons" },
       { label: "Poison Wrench" },
     ]);
   });
 
   it("puts a page under its list, with any parents between", () => {
-    expect(crumbsFor(t, "/db/floors/to-the-outside-world", "To the Outside World")).toEqual([
-      { label: "Database", href: "/db" },
-      { label: "Places", href: "/db/places" },
-      { label: "To the Outside World" },
-    ]);
-    const cls = { label: "Aquatic", href: "/db/monsters/aquatic" };
-    expect(crumbsFor(t, "/db/monsters/aquatic/geron", "Geron", [cls])).toEqual([
-      { label: "Database", href: "/db" },
-      { label: "Monsters", href: "/db/monsters" },
+    expect(crumbsFor(t, "/compendium/floors/to-the-outside-world", "To the Outside World")).toEqual(
+      [
+        { label: "Compendium", href: "/compendium" },
+        { label: "Places", href: "/compendium/places" },
+        { label: "To the Outside World" },
+      ],
+    );
+    const cls = { label: "Aquatic", href: "/compendium/monsters/aquatic" };
+    expect(crumbsFor(t, "/compendium/monsters/aquatic/geron", "Geron", [cls])).toEqual([
+      { label: "Compendium", href: "/compendium" },
+      { label: "Monsters", href: "/compendium/monsters" },
       cls,
       { label: "Geron" },
     ]);
   });
 
-  it("links a guide back to the guide list", () => {
+  it("links a guide back to Guides", () => {
     expect(crumbsFor(t, "/guides/view")).toEqual([
       { label: "Guides", href: "/guides" },
       { label: "Guide" },
     ]);
   });
 
-  it("links a built-in plan's page back to the guide list", () => {
+  it("links a built-in plan's page back to Guides", () => {
     expect(
       crumbsFor(t, "/guides/island-king-42c60d/", "Island King build guide (Balanced)"),
     ).toEqual([
@@ -61,10 +77,29 @@ describe("crumbsFor", () => {
   });
 
   it("gives top-level pages a single crumb", () => {
-    expect(crumbsFor(t, "/db")).toEqual([{ label: "Database" }]);
-    expect(crumbsFor(t, "/tools/planner")).toEqual([
-      { label: "Tools", href: "/tools" },
-      { label: "Planner" },
+    expect(crumbsFor(t, "/compendium")).toEqual([{ label: "Compendium" }]);
+    expect(crumbsFor(t, "/guides")).toEqual([{ label: "Guides" }]);
+    // Making a guide or plan is under Guides.
+    expect(crumbsFor(t, "/guides/generate")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "Generate a plan" },
+    ]);
+    expect(crumbsFor(t, "/guides/create-plan/")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "Write a plan" },
+    ]);
+    // The editor of the player's own is under Guides.
+    expect(crumbsFor(t, "/guides/edit")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "Edit" },
+    ]);
+    expect(crumbsFor(t, "/guides/p/plan-1/edit/")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "Edit" },
+    ]);
+    expect(crumbsFor(t, "/guides/g/notes", "My notes")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "My notes" },
     ]);
   });
 });
@@ -72,43 +107,51 @@ describe("crumbsFor", () => {
 describe("mainNav", () => {
   const [home, tracking, guides, tools, reference] = mainNav(t);
 
-  it("has the five main sections; planner, shopping list and calculator are tools", () => {
+  it("has the five main sections; making a guide or plan is under Guides", () => {
     expect([home, tracking, guides, tools, reference].map((i) => i.title)).toEqual([
       "Home",
       "Tracking",
       "Guides",
       "Tools",
-      "Database",
+      "Compendium",
     ]);
     expect(tools.children!.map((c) => c.href)).toEqual([
-      "/tools/planner",
       "/tools/compare",
-      "/tools/combine",
-      "/tools/editor",
+      "/tools/collections",
       "/tools/shopping",
       "/tools/spheres",
     ]);
-    for (const path of ["/tools", "/tools/planner", "/tools/spheres"])
+    for (const path of ["/tools", "/tools/spheres"])
       expect(isSectionActive(tools, path)).toBe(true);
-    // The guide editor, combining and comparing plans are under Tools.
-    for (const path of ["/tools/editor", "/tools/combine", "/tools/compare"]) {
+    for (const path of ["/tools/compare", "/tools/collections"]) {
       expect(isSectionActive(tools, path)).toBe(true);
       expect(isSectionActive(guides, path)).toBe(false);
     }
+    // Guides is one page, with a guide's and a built-in plan's pages under it.
+    expect(guides.children).toBeUndefined();
+    for (const path of [
+      "/guides",
+      "/guides/view",
+      "/guides/island-king-42c60d",
+      "/guides/generate",
+      "/guides/create-guide",
+      "/guides/edit",
+    ])
+      expect(isSectionActive(guides, path)).toBe(true);
   });
 
-  it("marks the database active on its home and every page under it", () => {
+  it("marks the Compendium active on its home and every page under it", () => {
     for (const path of [
-      "/db",
-      "/db/weapons",
-      "/db/weapons/poison-wrench",
-      "/db/spheda",
-      "/db/floors/to-the-outside-world",
-      "/db/monsters/aquatic/geron",
+      "/compendium",
+      "/compendium/weapons",
+      "/compendium/weapons/poison-wrench",
+      "/compendium/spheda",
+      "/compendium/floors/to-the-outside-world",
+      "/compendium/monsters/aquatic/geron",
     ])
       expect(isSectionActive(reference, path)).toBe(true);
     expect(isSectionActive(reference, "/")).toBe(false);
-    expect(isSectionActive(home, "/db/weapons")).toBe(false);
+    expect(isSectionActive(home, "/compendium/weapons")).toBe(false);
   });
 
   it("marks Tracking on its chapters, and Home only on the home page", () => {
@@ -121,19 +164,16 @@ describe("mainNav", () => {
 });
 
 describe("activeChild", () => {
-  const [, , guides, , reference] = mainNav(t);
+  const [, , , , reference] = mainNav(t);
 
   test("marks only the most specific sub-item", () => {
-    expect(activeChild(guides, "/guides", "")).toBe("/guides");
-    expect(activeChild(reference, "/db/weapons/poison-wrench", "")).toBe("/db/weapons");
-    expect(activeChild(reference, "/db/towns/palm-brinks", "")).toBe("/db/places");
-    expect(activeChild(reference, "/db/photos/clock", "")).toBe("/db/inventions");
-  });
-
-  test("a sub-item with a query needs a matching query", () => {
-    expect(activeChild(guides, "/guides/view", "?id=main")).toBe("/guides/view?id=main");
-    // Another guide: neither "Main walkthrough" nor "My guides" (the section stays active).
-    expect(activeChild(guides, "/guides/view", "?id=grade-zero-max-abs")).toBeUndefined();
-    expect(isSectionActive(guides, "/guides/view")).toBe(true);
+    expect(activeChild(reference, "/compendium/weapons/poison-wrench", "")).toBe(
+      "/compendium/weapons",
+    );
+    expect(activeChild(reference, "/compendium/towns/palm-brinks", "")).toBe("/compendium/places");
+    expect(activeChild(reference, "/compendium/photos/clock", "")).toBe("/compendium/inventions");
+    expect(activeChild(reference, "/compendium/abilities", "")).toBe("/compendium/weapons");
+    expect(activeChild(reference, "/compendium/abilities/poison", "")).toBe("/compendium/weapons");
+    expect(reference.children?.some((c) => c.href === "/compendium/abilities")).toBe(false);
   });
 });

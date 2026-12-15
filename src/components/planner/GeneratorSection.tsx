@@ -15,7 +15,8 @@ import {
   type WeaponType,
 } from "@/lib/weapons/schemas";
 import { startToState } from "@/lib/guide/derive";
-import { EDITOR_PATH, handOverDraft } from "@/lib/guide/edit/draft";
+import { handOverDraft } from "@/lib/guide/edit/draft";
+import { CREATE_PLAN_PATH } from "@/lib/guide/edit/paths";
 import { stateToBuildStart } from "@/lib/planner/to-guide/from-stages";
 import { WORKER_FAILED, cancelPlanner, runPlanner } from "@/lib/planner/worker/client";
 import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/inputs/graph";
@@ -549,7 +550,7 @@ export function GeneratorSection() {
               variant="outline"
               onClick={() => {
                 handOverDraft(draft);
-                location.href = withBase(`${EDITOR_PATH}?draft`);
+                location.href = withBase(`${CREATE_PLAN_PATH}?draft`);
               }}
             >
               {t("planner.openInEditor")}
@@ -566,7 +567,7 @@ export function GeneratorSection() {
                   }
                   addShoppingGoal({
                     kind: "build",
-                    guideId: draft.id,
+                    planId: draft.id,
                     stepIds: draft.steps.filter((s) => stepNeedsItems(s)).map((s) => s.id),
                   });
                 }}

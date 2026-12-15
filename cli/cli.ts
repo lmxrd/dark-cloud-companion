@@ -3,7 +3,7 @@
 import { defineCommand, runCommand } from "@stdx/cli";
 import * as z from "zod/mini";
 import { en } from "zod/locales";
-import { setupScriptLogging } from "../scripts/log.ts";
+import { setupScriptLogging } from "./log.ts";
 import { db } from "./commands/db.ts";
 import { plans } from "./commands/plans.ts";
 import { site } from "./commands/site.ts";

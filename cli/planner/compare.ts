@@ -1,24 +1,15 @@
 // Compares plan files with the ones they would replace, by what they are like to follow
-// (plan-measure.ts), for reviewing a plan run before anything is committed (`cli plans compare`).
+// (`src/lib/plans/measure.ts`), for reviewing a plan run before anything is committed (`cli plans compare`).
 // Numbers a new plan should not be judged without: a plan can cost less while being weaker to play
 // in the middle of the game.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { PLANS_DIR, ROOT } from "../../integrations/plans.ts";
-import {
-  parsePlanFile,
-  planKey,
-  readPlanFile,
-  type PlanFile,
-} from "../../scripts/planner/plan-files.ts";
-import {
-  measurePlan,
-  STRENGTH_CHAPTERS,
-  type PlanMeasure,
-} from "../../scripts/planner/plan-measure.ts";
-import { plansConfig } from "../../scripts/planner/plans.config.ts";
-import { expandPlans, parsePlansConfig } from "../../scripts/planner/plans-config.ts";
+import { parsePlanFile, planKey, readPlanFile, type PlanFile } from "./plan-files.ts";
+import { measurePlan, STRENGTH_CHAPTERS, type PlanMeasure } from "../../src/lib/plans/measure.ts";
+import { plansConfig } from "../../src/lib/plans/builtin-config.ts";
+import { expandPlans, parsePlansConfig } from "../../src/lib/plans/config.ts";
 import { num } from "@/lib/app/format";
 
 export interface CompareOptions {

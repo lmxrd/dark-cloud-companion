@@ -37,7 +37,7 @@ export function visibleEntries(
   return entries.filter((e) => {
     if (f.category && e.kind === "text") return false;
     if (e.kind === "text") {
-      if (f.hideDone && checks[textTickId(guide.id, step.id, e.id)]) return false;
+      if (f.hideDone && checks[textTickId(guide, step.id, e.id)]) return false;
       return !f.needle || e.text.toLowerCase().includes(f.needle);
     }
     const r = resolveEntry(e);
@@ -78,7 +78,7 @@ export function visibleSubsteps(
       return entries.length ? [{ sub, entries }] : [];
     }
     if (f.category) return [];
-    if (f.hideDone && checks[substepTickId(guide.id, step.id, sub.id)]) return [];
+    if (f.hideDone && checks[substepTickId(guide, step.id, sub.id)]) return [];
     const text = `${sub.title}\n${sub.notes}`.toLowerCase();
     return !f.needle || text.includes(f.needle) ? [{ sub, entries: [] }] : [];
   });
@@ -104,14 +104,14 @@ export function cardShown(
     f.category !== "medal" &&
     visible.length > 0 &&
     visible.every((e) => e.kind === "section") &&
-    !(step.build || step.buildUp || step.prepare || step.notes)
+    !(step.build || step.buildUp || step.prepare || step.notes || step.blocks?.length)
   )
     return false;
   if (visible.length > 0) return true;
   if (f.category) return false;
   return (
     (step.entries.length === 0 && !step.substeps?.length) ||
-    !!(step.build || step.buildUp || step.prepare || step.notes)
+    !!(step.build || step.buildUp || step.prepare || step.notes || step.blocks?.length)
   );
 }
 
@@ -125,7 +125,14 @@ export function onlyMedalsLeft(
   checks: Record<string, true>,
   f: StepFilters,
 ): boolean {
-  if (f.category === "medal" || step.build || step.buildUp || step.prepare || step.notes)
+  if (
+    f.category === "medal" ||
+    step.build ||
+    step.buildUp ||
+    step.prepare ||
+    step.notes ||
+    step.blocks?.length
+  )
     return false;
   const left = { ...f, hideDone: true };
   const visible = visibleEntries(guide, step, checks, left);

@@ -1,401 +1,407 @@
 {
-  "name": "Flamingo — Balanced",
-  "variant": "balanced",
-  "guide": {
-    "id": "flamingo-bf6a8a",
-    "title": "Flamingo — Balanced",
-    "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Turkey · done after End of chapter 5 (chapter 5) · 22,416 ABS · 18,380 gilda",
-    "kind": "builtin",
-    "build": {
-      "weaponId": "turkey",
-      "level": 0,
-      "abs": 0,
-      "stats": {
-        "at": 25,
-        "du": 0,
-        "fl": 10,
-        "ch": 0,
-        "li": 0,
-        "cy": 10,
-        "sm": 0,
-        "ex": 0,
-        "be": 0,
-        "sc": 0
+  "app": "georama-workshop",
+  "kind": "content",
+  "version": 4,
+  "plans": [
+    {
+      "id": "flamingo-bf6a8a",
+      "title": "Flamingo — Balanced",
+      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Turkey · done after End of chapter 5 (chapter 5) · 22,416 ABS · 18,380 gilda",
+      "target": "flamingo",
+      "variant": "balanced",
+      "start": {
+        "weaponId": "turkey",
+        "level": 0,
+        "abs": 0,
+        "stats": {
+          "at": 25,
+          "du": 0,
+          "fl": 10,
+          "ch": 0,
+          "li": 0,
+          "cy": 10,
+          "sm": 0,
+          "ex": 0,
+          "be": 0,
+          "sc": 0
+        },
+        "sp": 1,
+        "abilities": [],
+        "spBonus": 1,
+        "acquire": {
+          "kind": "invent",
+          "chapter": 4,
+          "gilda": 90
+        }
       },
-      "sp": 1,
-      "abilities": [],
-      "spBonus": 1,
-      "acquire": {
-        "kind": "invent",
-        "chapter": 4,
-        "gilda": 90
-      }
-    },
-    "steps": [
-      {
-        "id": "turkey+6",
-        "title": "Turkey",
-        "notes": "",
-        "chapterId": "4",
-        "sectionId": "sea-of-atrocity",
-        "entries": [],
-        "build": {
-          "weaponId": "turkey",
-          "levelTo": 6,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 4,
-                  "gilda": 840
-                },
-                "stages": [
-                  {
-                    "weaponId": "dark-viper",
-                    "levelTo": 5,
-                    "synths": [
+      "steps": [
+        {
+          "id": "turkey+6",
+          "title": "Turkey",
+          "chapterId": "4",
+          "sectionId": "sea-of-atrocity",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "turkey",
+              "levelTo": 6,
+              "synths": [
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 4,
+                      "gilda": 840
+                    },
+                    "stages": [
                       {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 27
+                        "weaponId": "dark-viper",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 27
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
-            },
-            {
-              "kind": "item",
-              "name": "Dark Coin",
-              "count": 1
-            },
-            {
-              "kind": "item",
-              "name": "Indestructible Coin",
-              "count": 1
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 500,
-                  "chapter": 2
                 },
-                "stages": [
-                  {
-                    "weaponId": "bone-rapier",
-                    "levelTo": 5,
-                    "synths": [
+                {
+                  "kind": "item",
+                  "name": "Dark Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Indestructible Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Jurak Arms",
+                      "price": 500,
+                      "chapter": 2
+                    },
+                    "stages": [
                       {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 10
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Gunpowder",
-                        "count": 6
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 5
+                        "weaponId": "bone-rapier",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Gunpowder",
+                            "count": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Glass Material",
+                            "count": 5
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 500,
-                  "chapter": 3
                 },
-                "stages": [
-                  {
-                    "weaponId": "kuberas-hand",
-                    "levelTo": 5,
-                    "synths": [
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Milane's Weapon Shop",
+                      "price": 500,
+                      "chapter": 3
+                    },
+                    "stages": [
                       {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 21
+                        "weaponId": "kuberas-hand",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Glass Material",
+                            "count": 21
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
+                }
+              ]
             }
-          ]
-        }
-      },
-      {
-        "id": "to-flamingo",
-        "title": "Turkey → Flamingo",
-        "notes": "",
-        "chapterId": "4",
-        "sectionId": "sea-of-atrocity",
-        "entries": [],
-        "buildUp": {
-          "weaponId": "flamingo"
-        }
-      },
-      {
-        "id": "flamingo+6",
-        "title": "Flamingo",
-        "notes": "",
-        "chapterId": "4",
-        "sectionId": "sea-of-atrocity",
-        "entries": [],
-        "build": {
-          "weaponId": "flamingo",
-          "levelTo": 6,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 4,
-                  "gilda": 2550
-                },
-                "stages": [
-                  {
-                    "weaponId": "wild-cat",
-                    "levelTo": 5,
-                    "synths": [
+          }
+        },
+        {
+          "id": "to-flamingo",
+          "title": "Turkey → Flamingo",
+          "chapterId": "4",
+          "sectionId": "sea-of-atrocity",
+          "work": {
+            "kind": "buildUp",
+            "weaponId": "flamingo"
+          }
+        },
+        {
+          "id": "flamingo+6",
+          "title": "Flamingo",
+          "chapterId": "4",
+          "sectionId": "sea-of-atrocity",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "flamingo",
+              "levelTo": 6,
+              "synths": [
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 4,
+                      "gilda": 2550
+                    },
+                    "stages": [
                       {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 27
+                        "weaponId": "wild-cat",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Unknown Bone",
+                            "count": 27
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
-            },
-            {
-              "kind": "item",
-              "name": "Sticky Clay",
-              "count": 5
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Milane's Weapon Shop",
-                  "price": 250,
-                  "chapter": 1
                 },
-                "stages": [
-                  {
-                    "weaponId": "baselard",
-                    "levelTo": 6,
-                    "synths": [
+                {
+                  "kind": "item",
+                  "name": "Sticky Clay",
+                  "count": 5
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Milane's Weapon Shop",
+                      "price": 250,
+                      "chapter": 1
+                    },
+                    "stages": [
                       {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 5
+                        "weaponId": "baselard",
+                        "levelTo": 6,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Bundle of Hay",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Unknown Bone",
+                            "count": 5
+                          }
+                        ]
                       },
                       {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 5
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "broad-sword",
-                    "levelTo": 2,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 5
+                        "weaponId": "broad-sword",
+                        "levelTo": 2,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Antidote Drink",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Bundle of Hay",
+                            "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sturdy Cloth",
+                            "count": 14
+                          }
+                        ]
                       },
                       {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 14
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "sax",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Sturdy Cloth",
-                        "count": 14
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 2
+                        "weaponId": "sax",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Sturdy Cloth",
+                            "count": 14
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Unknown Bone",
+                            "count": 2
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 250,
-                  "chapter": 2
                 },
-                "stages": [
-                  {
-                    "weaponId": "long-sword",
-                    "levelTo": 7,
-                    "synths": [
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Jurak Arms",
+                      "price": 250,
+                      "chapter": 2
+                    },
+                    "stages": [
                       {
-                        "kind": "item",
-                        "name": "Bundle of Hay",
-                        "count": 10
+                        "weaponId": "long-sword",
+                        "levelTo": 7,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Bundle of Hay",
+                            "count": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Unknown Bone",
+                            "count": 10
+                          }
+                        ]
                       },
                       {
-                        "kind": "item",
-                        "name": "Unknown Bone",
-                        "count": 10
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "broad-sword",
-                    "levelTo": 4,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Antidote Drink",
-                        "count": 14
+                        "weaponId": "broad-sword",
+                        "levelTo": 4,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Antidote Drink",
+                            "count": 14
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Glass Material",
+                            "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 7
+                          }
+                        ]
                       },
                       {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 3
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 7
-                      }
-                    ]
-                  },
-                  {
-                    "weaponId": "kitchen-knife",
-                    "levelTo": 5,
-                    "synths": [
-                      {
-                        "kind": "item",
-                        "name": "Glass Material",
-                        "count": 14
-                      },
-                      {
-                        "kind": "item",
-                        "name": "Scrap of Metal",
-                        "count": 12
+                        "weaponId": "kitchen-knife",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Glass Material",
+                            "count": 14
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 12
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
-            },
-            {
-              "kind": "item",
-              "name": "Sticky Clay",
-              "count": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Sticky Clay",
+                  "count": 3
+                }
+              ]
             }
-          ]
-        }
-      },
-      {
-        "id": "flamingo+9",
-        "title": "Flamingo",
-        "notes": "",
-        "chapterId": "5",
-        "sectionId": "end-of-chapter-5",
-        "entries": [],
-        "build": {
-          "weaponId": "flamingo",
-          "levelTo": 9,
-          "synths": [
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "invent",
-                  "chapter": 5,
-                  "gilda": 4400
-                },
-                "stages": [
-                  {
-                    "weaponId": "rulers-sword",
-                    "levelTo": 5,
-                    "synths": []
+          }
+        },
+        {
+          "id": "flamingo+9",
+          "title": "Flamingo",
+          "chapterId": "5",
+          "sectionId": "end-of-chapter-5",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "flamingo",
+              "levelTo": 9,
+              "synths": [
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 5,
+                      "gilda": 4400
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "rulers-sword",
+                        "levelTo": 5,
+                        "synths": []
+                      }
+                    ]
                   }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Julia's Ringware",
-                  "price": 860,
-                  "chapter": 5
                 },
-                "stages": [
-                  {
-                    "weaponId": "pocklekul",
-                    "levelTo": 5,
-                    "synths": []
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Julia's Ringware",
+                      "price": 860,
+                      "chapter": 5
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "pocklekul",
+                        "levelTo": 5,
+                        "synths": []
+                      }
+                    ]
                   }
-                ]
-              }
-            },
-            {
-              "kind": "sphere",
-              "recipe": {
-                "acquire": {
-                  "kind": "shop",
-                  "shop": "Jurak Arms",
-                  "price": 880,
-                  "chapter": 5
                 },
-                "stages": [
-                  {
-                    "weaponId": "antique-sword",
-                    "levelTo": 5,
-                    "synths": []
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Jurak Arms",
+                      "price": 880,
+                      "chapter": 5
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "antique-sword",
+                        "levelTo": 5,
+                        "synths": []
+                      }
+                    ]
                   }
-                ]
-              }
+                }
+              ]
             }
-          ]
+          }
         }
-      }
-    ],
-    "createdAt": 0,
-    "updatedAt": 0
-  }
+      ],
+      "createdAt": 0,
+      "updatedAt": 0
+    }
+  ]
 }

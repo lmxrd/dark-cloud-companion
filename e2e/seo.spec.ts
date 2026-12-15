@@ -29,13 +29,13 @@ test("a page names itself, the game and the app, at the site's own address", asy
   request,
 }) => {
   const pages = [
-    [`${basePath}/db/weapons/`, "Weapon list and build-up chart"],
-    [`${basePath}/db/weapons/island-king/`, "Island King: build-ups and stats"],
-    [`${basePath}/db/weapons/build-up-chart/`, "Weapon build-up chart"],
+    [`${basePath}/compendium/weapons/`, "Weapon list and build-up chart"],
+    [`${basePath}/compendium/weapons/island-king/`, "Island King: build-ups and stats"],
+    [`${basePath}/compendium/weapons/build-up-chart/`, "Weapon build-up chart"],
     [`${basePath}/chapters/3/`, "Chapter 3 walkthrough: The Sage of the Stars"],
-    [`${basePath}/tools/planner/`, "Weapon build-up planner"],
+    [`${basePath}/guides/generate/`, "Weapon build-up planner"],
     [
-      `${basePath}/guides/${builtinPlan("island-king/balanced").id}/`,
+      `${basePath}/guides/p/${builtinPlan("island-king/balanced").id}/`,
       "Island King build guide (Balanced)",
     ],
   ];
@@ -93,11 +93,11 @@ test("every kind of page in the sitemap has a title and a description of its own
 }) => {
   const sitemap = await (await request.get("/sitemap-0.xml")).text();
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  // Every page but those of single database things: of them, the first of each kind.
+  // Every page but those of single Compendium things: of them, the first of each kind.
   const kinds = new Set<string>();
   const sample = paths.filter((path) => {
     const parts = path.split("/").filter(Boolean);
-    if (parts[1] !== "db" || parts.length < 4) return true;
+    if (parts[1] !== "compendium" || parts.length < 4) return true;
     const kind = parts.slice(0, -1).join("/");
     return !kinds.has(kind) && kinds.add(kind);
   });

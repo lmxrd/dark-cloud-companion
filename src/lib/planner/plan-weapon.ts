@@ -62,8 +62,10 @@ export const PlanWeaponOptions = z.object({
     z.object({
       /** Default: the route's first weapon (with a route, it must be that one). */
       weapon: z.optional(z.string()),
-      /** Its level (+0 by default); its SP is taken as spent: none held. */
+      /** Its level (+0 by default); its SP is taken as spent unless `sp` says what is held. */
       level: z.optional(between(0, 99)),
+      /** SP held, not yet spent (default: none with a level, else its own). */
+      sp: z.optional(between(0, 9999)),
       /** Stats that differ from its base. */
       stats: z.optional(StatsGiven),
       /** Every ability it holds (default: its own). */
@@ -121,6 +123,7 @@ const MUST_BE: Record<string, string> = {
   start: "a start weapon",
   "start.weapon": "a weapon id",
   "start.level": "a level from 0 to 99",
+  "start.sp": "SP from 0 to 9999",
   "start.stats": "whole numbers from 0",
   "start.abilities": `abilities (${AbilityId.options.join(", ")})`,
   fromChapter: "a chapter from 2 to 8",
@@ -345,6 +348,7 @@ export function resolveOptions(given: PlanWeaponOptions): ResolvedOptions {
   const held =
     (fromChapter !== 2 && !gildaMax && !choose) ||
     s.level !== undefined ||
+    s.sp !== undefined ||
     s.stats !== undefined ||
     s.abilities !== undefined;
   const start: Start | undefined = held
@@ -352,6 +356,7 @@ export function resolveOptions(given: PlanWeaponOptions): ResolvedOptions {
         chapter: fromChapter,
         weaponId: route[0],
         ...(s.level !== undefined ? { level: s.level, sp: 0 } : {}),
+        ...(s.sp !== undefined ? { sp: s.sp } : {}),
         ...(s.stats ? { stats: s.stats } : {}),
         ...(s.abilities ? { abilities: s.abilities } : {}),
       }

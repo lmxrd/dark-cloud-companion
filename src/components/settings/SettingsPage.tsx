@@ -1,4 +1,5 @@
 import { useAppState, useReady } from "@/lib/state/use-app-store";
+import { activeIds, ownViews } from "@/lib/content/own";
 import { cn } from "cn";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon, MoreHorizontalIcon, PlusIcon } from "lucide-react";
@@ -16,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { chapterById } from "@/lib/gamedata/checklist/data";
-import { allGuides } from "@/lib/plans/builtin";
+import { findGuide } from "@/lib/plans/builtin";
 import { firstIncompleteChapter, unionProgress } from "@/lib/guide/view/dashboard";
 import { initialsOf, type Profile } from "@/lib/state/profiles";
 import {
@@ -34,7 +35,11 @@ import { downloadJson } from "@/lib/app/download";
 
 /** Current chapter and overall progress of a profile's switched-on guides. */
 function summaryOf(p: Profile) {
-  const guides = allGuides(p.guides).filter((g) => p.activeGuides.includes(g.id));
+  const own = ownViews(p);
+  const guides = activeIds(p).flatMap((id) => {
+    const g = findGuide(id, own);
+    return g ? [g] : [];
+  });
   const progress = unionProgress(guides, (g) => g.steps, p.checks);
   const chapter = chapterById.get(
     p.dashboard.currentChapter ?? firstIncompleteChapter(guides, p.checks),
@@ -122,7 +127,9 @@ function ProfileCard({
               {t("profiles.rename")}
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => downloadJson(`dcc-${profile.name}.json`, buildExport([profile.id]))}
+              onClick={() =>
+                downloadJson(`georama-workshop-${profile.name}.json`, buildExport([profile.id]))
+              }
             >
               {t("profiles.exportOne")}
             </DropdownMenuItem>
@@ -306,7 +313,7 @@ export function SettingsPage() {
           <button
             type="button"
             className={rowClass}
-            onClick={() => downloadJson("dcc-all-profiles.json", buildExport())}
+            onClick={() => downloadJson("georama-workshop-all-profiles.json", buildExport())}
           >
             {t("settings.exportAll")}
             <ChevronRightIcon className="text-muted-foreground size-4" aria-hidden />
