@@ -6,7 +6,7 @@ describe("movedTo", () => {
     ["/db", "/compendium"],
     ["/db/", "/compendium"],
     ["/db/weapons/island-king", "/compendium/weapons/island-king"],
-    ["/tools/planner/", "/tools/generate"],
+    ["/tools/planner/", "/guides/generate"],
     ["/tools/combine", "/tools/collections"],
   ])("%s → %s", (from, to) => expect(movedTo(from, MOVED)).toBe(to));
 
@@ -25,7 +25,7 @@ it("writes a Netlify rule per move, the page before the pages under it", () => {
   expect(netlifyRedirects("/dc2").split("\n").filter(Boolean)).toEqual([
     "/dc2/db  /dc2/compendium  301",
     "/dc2/db/*  /dc2/compendium/:splat  301",
-    "/dc2/tools/planner  /dc2/tools/generate  301",
+    "/dc2/tools/planner  /dc2/guides/generate  301",
     "/dc2/tools/combine  /dc2/tools/collections  301",
   ]);
 });

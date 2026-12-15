@@ -1,4 +1,9 @@
-import { COLLECTIONS_PATH, CREATE_GUIDE_PATH, CREATE_PLAN_PATH } from "@/lib/guide/edit/paths";
+import {
+  COLLECTIONS_PATH,
+  CREATE_GUIDE_PATH,
+  CREATE_PLAN_PATH,
+  GENERATE_PATH,
+} from "@/lib/guide/edit/paths";
 import { COMPARE_PATH } from "@/lib/guide/edit/paths";
 import { useChecks } from "@/lib/state/use-app-store";
 import { useActiveIds, useOwnRows } from "@/lib/state/use-own";
@@ -10,12 +15,16 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   BookOpenIcon,
+  ChevronDownIcon,
   ColumnsIcon,
   LayersIcon,
   MoreHorizontalIcon,
+  NotebookPenIcon,
+  PencilRulerIcon,
   PlusIcon,
   SearchIcon,
   ShareIcon,
+  SparklesIcon,
 } from "lucide-react";
 import { guidePath, withBase } from "@/lib/app/base";
 import { editCollectionHref } from "@/lib/plans/combine/combined";
@@ -376,18 +385,40 @@ export function GuidesPage() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<a href={withBase(COLLECTIONS_PATH)} />}
-            >
-              <LayersIcon />
-              {t("guides.combinePlans")}
-            </Button>
-            <Button nativeButton={false} render={<a href={withBase(CREATE_GUIDE_PATH)} />}>
-              <PlusIcon />
-              {t("guides.new")}
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button />}>
+                <PlusIcon />
+                {t("guides.new")}
+                <ChevronDownIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-72 max-w-[calc(100vw-2rem)]">
+                {(
+                  [
+                    [GENERATE_PATH, SparklesIcon, "guides.newGenerate", "guides.newGenerateHint"],
+                    [CREATE_PLAN_PATH, PencilRulerIcon, "guides.newPlan", "guides.newPlanHint"],
+                    [CREATE_GUIDE_PATH, NotebookPenIcon, "guides.newGuide", "guides.newGuideHint"],
+                    [
+                      COLLECTIONS_PATH,
+                      LayersIcon,
+                      "guides.combinePlans",
+                      "guides.newCollectionHint",
+                    ],
+                  ] as const
+                ).map(([href, Icon, name, hint]) => (
+                  <DropdownMenuItem
+                    key={href}
+                    render={<a href={withBase(href)} />}
+                    className="items-start"
+                  >
+                    <Icon className="mt-0.5" />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="font-semibold">{t(name)}</span>
+                      <span className="text-muted-foreground text-xs">{t(hint)}</span>
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>
         }
       />
@@ -466,7 +497,7 @@ export function GuidesPage() {
               {(
                 [
                   ["guides.way.start", "guides.way.startAction", "#guides-builds"],
-                  ["guides.way.plan", "guides.openPlanner", withBase("/tools/generate")],
+                  ["guides.way.plan", "guides.openPlanner", withBase("/guides/generate")],
                   ["guides.way.combine", "guides.way.combineAction", withBase(COLLECTIONS_PATH)],
                   [
                     "guides.way.writePlan",

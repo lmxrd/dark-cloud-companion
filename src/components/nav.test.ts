@@ -65,9 +65,14 @@ describe("crumbsFor", () => {
   it("gives top-level pages a single crumb", () => {
     expect(crumbsFor(t, "/compendium")).toEqual([{ label: "Compendium" }]);
     expect(crumbsFor(t, "/guides")).toEqual([{ label: "Guides" }]);
-    expect(crumbsFor(t, "/tools/generate")).toEqual([
-      { label: "Tools", href: "/tools" },
-      { label: "Generate plans" },
+    // Making a guide or plan is under Guides.
+    expect(crumbsFor(t, "/guides/generate")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "Generate a plan" },
+    ]);
+    expect(crumbsFor(t, "/guides/create-plan/")).toEqual([
+      { label: "Guides", href: "/guides" },
+      { label: "Write a plan" },
     ]);
     // The editor of the player's own is under Tools, though not in its menu.
     expect(crumbsFor(t, "/tools/editor")).toEqual([
@@ -80,7 +85,7 @@ describe("crumbsFor", () => {
 describe("mainNav", () => {
   const [home, tracking, guides, tools, reference] = mainNav(t);
 
-  it("has the five main sections; generating, combining and comparing plans are tools", () => {
+  it("has the five main sections; making a guide or plan is under Guides", () => {
     expect([home, tracking, guides, tools, reference].map((i) => i.title)).toEqual([
       "Home",
       "Tracking",
@@ -89,23 +94,26 @@ describe("mainNav", () => {
       "Compendium",
     ]);
     expect(tools.children!.map((c) => c.href)).toEqual([
-      "/tools/generate",
-      "/tools/create-plan",
-      "/tools/create-guide",
       "/tools/compare",
       "/tools/collections",
       "/tools/shopping",
       "/tools/spheres",
     ]);
-    for (const path of ["/tools", "/tools/generate", "/tools/spheres"])
+    for (const path of ["/tools", "/tools/editor", "/tools/spheres"])
       expect(isSectionActive(tools, path)).toBe(true);
-    for (const path of ["/tools/editor", "/tools/create-guide", "/tools/collections"]) {
+    for (const path of ["/tools/compare", "/tools/collections"]) {
       expect(isSectionActive(tools, path)).toBe(true);
       expect(isSectionActive(guides, path)).toBe(false);
     }
     // Guides is one page, with a guide's and a built-in plan's pages under it.
     expect(guides.children).toBeUndefined();
-    for (const path of ["/guides", "/guides/view", "/guides/island-king-42c60d"])
+    for (const path of [
+      "/guides",
+      "/guides/view",
+      "/guides/island-king-42c60d",
+      "/guides/generate",
+      "/guides/create-guide",
+    ])
       expect(isSectionActive(guides, path)).toBe(true);
   });
 

@@ -65,9 +65,9 @@ test.describe("navigation state in the URL", () => {
   test("a weapon page's plan link picks the target, then leaves the URL clean", async ({
     page,
   }) => {
-    await go(page, "/tools/generate?target=chronicle-2");
+    await go(page, "/guides/generate?target=chronicle-2");
     await expect(page.getByLabel("Choose the end weapon")).toHaveValue("chronicle-2");
-    await expect(page).toHaveURL(/\/tools\/generate$/);
+    await expect(page).toHaveURL(/\/guides\/generate$/);
   });
 
   test("a tracker jump is kept in the hash", async ({ page }) => {

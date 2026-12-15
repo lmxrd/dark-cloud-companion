@@ -21,7 +21,7 @@ const islandKing = builtinPlan("island-king/balanced");
 
 test.describe("guides, planner and editor", () => {
   test("generate a weapon build, save it as a guide and see it in My guides", async ({ page }) => {
-    await go(page, "/tools/generate");
+    await go(page, "/guides/generate");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
     await page.getByRole("button", { name: "Min", exact: true }).click();
     await page.getByRole("button", { name: "Generate plan" }).click();
@@ -38,7 +38,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("a Gilda max plan is in chapter 8, on the route that costs least", async ({ page }) => {
-    await go(page, "/tools/generate");
+    await go(page, "/guides/generate");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
     await page.getByRole("button", { name: "Min", exact: true }).click();
     await page.getByRole("button", { name: "Gilda max", exact: true }).click();
@@ -62,7 +62,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("the planner remembers its inputs", async ({ page }) => {
-    await go(page, "/tools/generate");
+    await go(page, "/guides/generate");
     await targetPicker(page).selectOption({ label: "LEGEND" });
     await page.getByLabel("Finish by").selectOption("8");
     await reload(page);
@@ -71,7 +71,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("a story plan can start in a later chapter, no later than it finishes", async ({ page }) => {
-    await go(page, "/tools/generate");
+    await go(page, "/guides/generate");
     const startIn = page.getByLabel("Start in");
     const finishBy = page.getByLabel("Finish by");
     // Grade Zero can't be reached before chapter 7: the earlier chapters can't be picked.
@@ -97,7 +97,7 @@ test.describe("guides, planner and editor", () => {
   test("create a guide by hand: text step, checklist items and a referenced collectable", async ({
     page,
   }) => {
-    await go(page, "/tools/create-guide");
+    await go(page, "/guides/create-guide");
     await page.getByLabel("Guide title").fill("My e2e guide");
     await page.getByLabel("Step title").fill("Photos in town");
     await page.getByLabel("Notes").fill("Take a photo of the clock");
@@ -129,7 +129,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("a guide's notes: written in the editor, ticked on the dashboard", async ({ page }) => {
-    await go(page, "/tools/create-guide");
+    await go(page, "/guides/create-guide");
     await page.getByLabel("Guide title").fill("With sub-steps");
     await page.getByLabel("Step title", { exact: true }).fill("Talk to Cedric");
     await page.getByRole("button", { name: "Add a note" }).click();
@@ -163,13 +163,13 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("a generated build opens in the guide editor, unsaved", async ({ page }) => {
-    await go(page, "/tools/generate");
+    await go(page, "/guides/generate");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
     await page.getByRole("button", { name: "Min", exact: true }).click();
     await page.getByRole("button", { name: "Generate plan" }).click();
     await expect(page.getByText(/Build-up route:/)).toBeVisible({ timeout: 60_000 });
     await page.getByRole("button", { name: "Open in editor" }).click();
-    await expect(page).toHaveURL(/\/tools\/create-plan\/?\?draft$/);
+    await expect(page).toHaveURL(/\/guides\/create-plan\/?\?draft$/);
     await expect(page.getByLabel("Plan title")).toHaveValue(/Smash Wrench/);
     await expect(page.getByText("Unsaved changes")).toBeVisible();
     const titles = (await activeProfile(page)).guides.map((g: { title: string }) => g.title);
@@ -214,7 +214,7 @@ test.describe("guides, planner and editor", () => {
   test("the editor opens ready to write in and imports a copy of an existing guide", async ({
     page,
   }) => {
-    await go(page, "/tools/create-guide");
+    await go(page, "/guides/create-guide");
     await expect(page.getByLabel("Guide title")).toHaveValue("");
     await expect(page.getByRole("button", { name: "Save guide" })).toBeDisabled();
     await page.getByLabel("Guide title").fill("Mine");
@@ -238,13 +238,28 @@ test.describe("guides, planner and editor", () => {
     await expect(page.getByText("Unsaved changes")).toBeVisible();
   });
 
-  test("Create plan and Create guide open on their own kind, with no choice", async ({ page }) => {
-    await go(page, "/tools/create-plan");
-    await expect(page.getByRole("heading", { name: "Create plan", level: 1 })).toBeVisible();
+  test("Guides' New menu leads to each way to make one", async ({ page }) => {
+    await go(page, "/guides");
+    await page.getByRole("button", { name: "New", exact: true }).click();
+    await expect(page.getByRole("menuitem")).toHaveText([
+      /^Generate a plan/,
+      /^Write a plan/,
+      /^Write a guide/,
+      /^Make a collection/,
+    ]);
+    await page.getByRole("menuitem", { name: /^Write a plan/ }).click();
+    await expect(page).toHaveURL(/\/guides\/create-plan\/?$/);
+  });
+
+  test("Write a plan and Write a guide open on their own kind, with no choice", async ({
+    page,
+  }) => {
+    await go(page, "/guides/create-plan");
+    await expect(page.getByRole("heading", { name: "Write a plan", level: 1 })).toBeVisible();
     await expect(page.getByRole("button", { name: "Save plan" })).toBeVisible();
     await expect(page.getByRole("region", { name: "What you are writing" })).toHaveCount(0);
-    await go(page, "/tools/create-guide");
-    await expect(page.getByRole("heading", { name: "Create guide", level: 1 })).toBeVisible();
+    await go(page, "/guides/create-guide");
+    await expect(page.getByRole("heading", { name: "Write a guide", level: 1 })).toBeVisible();
     await expect(page.getByRole("button", { name: "Save guide" })).toBeVisible();
     await expect(page.getByRole("region", { name: "What you are writing" })).toHaveCount(0);
   });
@@ -266,7 +281,7 @@ test.describe("guides, planner and editor", () => {
   });
 
   test("the editor downloads a guide and loads an edited file back in", async ({ page }) => {
-    await go(page, "/tools/create-guide");
+    await go(page, "/guides/create-guide");
     await page.getByLabel("Guide title").fill("Hand edited");
     await page.getByLabel("Step title").fill("First step");
     const [download] = await Promise.all([
@@ -402,7 +417,7 @@ test.describe("guides, planner and editor", () => {
   test("export and import round-trips; importing the same file again changes nothing", async ({
     page,
   }) => {
-    await go(page, "/tools/create-guide");
+    await go(page, "/guides/create-guide");
     await page.getByLabel("Guide title").fill("Round trip");
     await page.getByRole("button", { name: "Save guide" }).click();
     await go(page, "/guides");
@@ -469,14 +484,14 @@ test("remembered planner inputs that point at unknown weapons are ignored instea
     },
   };
   await page.addInitScript((s) => localStorage.setItem("gw:state", JSON.stringify(s)), state);
-  await go(page, "/tools/generate");
+  await go(page, "/guides/generate");
   await expect(targetPicker(page)).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
 test.describe("custom start and end weapons, one tab per weapon type", () => {
   test("the target weapon is picked from weapon-type tabs", async ({ page }) => {
-    await go(page, "/tools/generate");
+    await go(page, "/guides/generate");
     // Wrenches (the first tab) are active by default, with the type's final weapon selected.
     await expect(typeTabs(page).getByRole("tab").first()).toHaveAttribute("aria-selected", "true");
     await expect(targetPicker(page)).toHaveValue("grade-zero");
@@ -509,7 +524,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   test("custom start weapon (specs + abilities) and custom end weapon (required specs)", async ({
     page,
   }) => {
-    await go(page, "/tools/generate");
+    await go(page, "/guides/generate");
     await targetPicker(page).selectOption({ label: "Smash Wrench" });
     const startSection = page.getByRole("region", { name: "Start weapon" });
     const targetSection = page.getByRole("region", { name: "Target weapon" });
@@ -557,7 +572,7 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
   });
 
   test("opposing abilities are one three-way switch per pair", async ({ page }) => {
-    await go(page, "/tools/generate");
+    await go(page, "/guides/generate");
     const target = page.getByRole("region", { name: "Target weapon" });
     const pair = target.getByRole("radiogroup", { name: "Critical / Dark" });
     await expect(pair.getByLabel("Neither Critical nor Dark")).toBeChecked();

@@ -38,7 +38,7 @@ test("the app works offline after the first visit", async ({ page, context }) =>
 });
 
 test("the planner still runs offline (HiGHS bundled)", async ({ page, context }) => {
-  await go(page, "/tools/generate");
+  await go(page, "/guides/generate");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     for (let i = 0; i < 100; i++) {

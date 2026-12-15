@@ -33,7 +33,7 @@ test("a page names itself, the game and the app, at the site's own address", asy
     [`${basePath}/compendium/weapons/island-king/`, "Island King: build-ups and stats"],
     [`${basePath}/compendium/weapons/build-up-chart/`, "Weapon build-up chart"],
     [`${basePath}/chapters/3/`, "Chapter 3 walkthrough: The Sage of the Stars"],
-    [`${basePath}/tools/generate/`, "Weapon build-up planner"],
+    [`${basePath}/guides/generate/`, "Weapon build-up planner"],
     [
       `${basePath}/guides/${builtinPlan("island-king/balanced").id}/`,
       "Island King build guide (Balanced)",

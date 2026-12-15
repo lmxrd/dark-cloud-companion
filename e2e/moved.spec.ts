@@ -8,7 +8,7 @@ test.describe("old addresses lead to the pages that took their place", () => {
     ["/db/", /\/compendium\/?$/],
     ["/db/weapons/poison-wrench/", /\/compendium\/weapons\/poison-wrench\/?$/],
     ["/db/weapons?type=sword#list", /\/compendium\/weapons\/?\?type=sword#list$/],
-    ["/tools/planner/?target=chronicle-2", /\/tools\/generate\/?\?target=chronicle-2$/],
+    ["/tools/planner/?target=chronicle-2", /\/guides\/generate\/?\?target=chronicle-2$/],
     ["/tools/combine/?plans=a,b", /\/tools\/collections\/?\?plans=a,b$/],
     ["/guides/view/?id=main", /\/chapters\/?$/],
   ] as const)

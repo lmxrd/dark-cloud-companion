@@ -380,7 +380,7 @@ minutes a plan, the new planner 10–30 s, so that it also runs in the browser.
 
 ## The planner page
 
-Generate plans (`/tools/generate`) runs `planWeapon` in a worker (`worker.ts`, `client.ts`: `runPlanner`): a target,
+Generate a plan (`/guides/generate`, in Guides' New menu) runs `planWeapon` in a worker (`worker.ts`, `client.ts`: `runPlanner`): a target,
 where the player is now (start weapon, level, stats, abilities and chapter), the end stats
 (durability one of them) and abilities, Balanced or Gilda max, and the item sets. The result is the player's own
 guide, saved under Guides.

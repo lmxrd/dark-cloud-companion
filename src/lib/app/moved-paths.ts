@@ -13,7 +13,7 @@ export const MOVED: readonly Move[] = [
   // The Database is the Compendium.
   { from: "/db", to: "/compendium", exact: true, below: true },
   // The Planner is Generate plans, and Combine plans is Collections.
-  { from: "/tools/planner", to: "/tools/generate", exact: true },
+  { from: "/tools/planner", to: "/guides/generate", exact: true },
   { from: "/tools/combine", to: "/tools/collections", exact: true },
 ];
 

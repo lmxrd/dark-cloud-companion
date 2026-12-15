@@ -20,7 +20,7 @@ export default {
         "/dc2/compendium/weapons/chronicle-2/",
         "/dc2/compendium/weapons/build-up-chart/",
         "/dc2/compendium/items/holy-water/",
-        "/dc2/tools/generate/",
+        "/dc2/guides/generate/",
       ],
       // The median of three runs evens out the noise.
       numberOfRuns: 3,

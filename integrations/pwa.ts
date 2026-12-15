@@ -35,7 +35,9 @@ const NOT_CACHED = ["sw.js", "og.png", "robots.txt"];
 /** Pages of single database things and of built-in plans, of any game (`dc2/compendium/<kind>/<id>`, `dc2/guides/<id>`). */
 const isLazyPage = (file: string) =>
   /^[^/]+\/compendium\/[^/]+\/.+\/index\.html$/.test(file) ||
-  /^[^/]+\/guides\/(?!view\/)[^/]+\/index\.html$/.test(file);
+  /^[^/]+\/guides\/(?!(?:view|generate|create-plan|create-guide|edit|combine)\/)[^/]+\/index\.html$/.test(
+    file,
+  );
 
 /**
  * @param options.home The path of the page shown when a page is opened offline that is not saved ("/dc2").

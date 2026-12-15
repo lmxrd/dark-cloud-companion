@@ -5,7 +5,7 @@ import { builtinPlan } from "./plans";
 const pages = [
   "/",
   "/guides",
-  "/tools/generate",
+  "/guides/generate",
   "/compendium",
   "/tools/shopping",
   "/compendium/weapons",
@@ -92,7 +92,7 @@ test.describe("phone layout", () => {
   test("the planner shows every part on one page with Generate always in reach", async ({
     page,
   }) => {
-    await go(page, "/tools/generate");
+    await go(page, "/guides/generate");
     const generate = page.getByRole("button", { name: "Generate plan" });
     await expect(page.getByRole("region", { name: "Target weapon" })).toBeVisible();
     await expect(generate).toBeInViewport();
