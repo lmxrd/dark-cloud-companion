@@ -581,6 +581,7 @@ export const en = {
   "editor.description": "Description (optional)",
   "editor.author": "Author (optional)",
   "guides.searchGuide": "Search this guide",
+  "guides.withStory": "With the story",
   "guides.expandAll": "Expand all",
   "guides.collapseAll": "Collapse all",
   "editor.substep": "Sub-step {n}",

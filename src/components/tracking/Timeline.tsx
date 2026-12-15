@@ -230,7 +230,7 @@ export function Timeline({
   /** One guide's lines on its own page: they don't name the guide. */
   single?: boolean;
   /** Each line's anchor, to scroll to it. */
-  anchor?: (line: TimelineLine) => string;
+  anchor?: (line: TimelineLine) => string | undefined;
   /** Every line open (or closed) to start with, instead of the first unfinished one. */
   openAll?: boolean;
 }) {
