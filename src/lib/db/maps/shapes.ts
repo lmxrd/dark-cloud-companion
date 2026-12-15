@@ -4,8 +4,11 @@
  * They are drawn after the layout of the town, not traced from any picture.
  */
 
-/** What a shape is, which sets its colours: a floor to walk on, a walkway, a building, a landmark. */
-export type ShapeKind = "floor" | "walkway" | "building" | "landmark";
+/**
+ * What a shape is, which sets its colours: a floor to walk on, a walkway, a building, a landmark,
+ * water, or planting (trees, flower beds).
+ */
+export type ShapeKind = "floor" | "walkway" | "building" | "landmark" | "water" | "planting";
 export type MapShape = { kind: ShapeKind; d: string };
 export type MapLabel = { text: string; x: number; y: number; anchor?: "start" | "middle" | "end" };
 

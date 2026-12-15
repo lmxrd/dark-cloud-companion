@@ -8,6 +8,8 @@ const FILL: Record<ShapeKind, string> = {
   walkway: "fill-muted/70 stroke-border/70",
   building: "fill-card stroke-border",
   landmark: "fill-accent/70 stroke-border",
+  water: "fill-chart-2/55 stroke-chart-2",
+  planting: "fill-emerald-600/55 stroke-emerald-600",
 };
 
 /** A pin: numbered (with a warning when it can be missed), or with no number a mark on the spot. */
@@ -55,7 +57,10 @@ export function TownMapView({
           textAnchor={l.anchor ?? "middle"}
           dominantBaseline="middle"
           fontSize={15 * u}
-          className="fill-muted-foreground font-semibold"
+          strokeWidth={4 * u}
+          paintOrder="stroke"
+          strokeLinejoin="round"
+          className="fill-muted-foreground stroke-card font-semibold"
         >
           {l.text}
         </text>

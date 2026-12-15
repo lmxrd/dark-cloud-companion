@@ -1,0 +1,65 @@
+// Moon Flower Palace's Georama: its tasks show a picture of where the parts go rather than a list,
+// and the town is done when it looks like them. North is the palace door. The Road to Golbad runs
+// from it to the exit, lined with Moon Columns; the Fountain sits in the middle where a road crosses
+// it; a Petal Stream runs down each side, Starlight Stairs where the road crosses them; the Palace
+// Stairs sit on the east stream between the Silver Benches; Flower Beds by the streams, Camellia Trees
+// by the Hall of Sorrow (south-west), the Stardust Pond south-east.
+import { band, circle, rect, type MapShape, type TownMap } from "./shapes";
+
+const columns: MapShape[] = [52, 100, 148, 196, 324, 372, 420, 468].flatMap((y) => [
+  circle("building", 274, y, 8),
+  circle("building", 366, y, 8),
+]);
+
+export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
+  width: 640,
+  height: 600,
+  shapes: [
+    // The cross road and the Road to Golbad.
+    rect("walkway", 20, 246, 600, 32, 4),
+    rect("walkway", 290, 30, 60, 520, 4),
+    ...columns,
+    rect("floor", 262, 212, 116, 100, 6),
+    circle("water", 320, 262, 32),
+    // The Petal Streams and the stairs on them.
+    band("water", 130, 34, 130, 410, 16),
+    band("water", 510, 34, 510, 410, 16),
+    rect("landmark", 98, 244, 64, 36, 4),
+    rect("landmark", 478, 244, 64, 36, 4),
+    rect("landmark", 482, 70, 56, 52, 6),
+    rect("building", 448, 80, 20, 34, 4),
+    rect("building", 552, 80, 20, 34, 4),
+    // Flower Beds and Camellia Trees.
+    ...[
+      [58, 80],
+      [168, 80],
+      [58, 150],
+      [168, 150],
+      [428, 316],
+      [552, 316],
+    ].map(([x, y]) => rect("planting", x, y, 34, 34, 4)),
+    circle("planting", 76, 372, 20),
+    circle("planting", 186, 372, 20),
+    // The Hall of Sorrow and the Stardust Pond.
+    rect("building", 22, 420, 238, 120, 8),
+    circle("water", 512, 472, 66),
+    rect("landmark", 296, 14, 48, 16, 3),
+    rect("landmark", 296, 548, 48, 16, 3),
+  ],
+  labels: [
+    { text: "Palace door", x: 360, y: 14, anchor: "start" },
+    { text: "Exit", x: 356, y: 557, anchor: "start" },
+    { text: "Fountain", x: 320, y: 330 },
+    { text: "Road to Golbad and Moon Columns", x: 284, y: 586, anchor: "end" },
+    { text: "Petal Stream", x: 140, y: 48, anchor: "start" },
+    { text: "Starlight Stairs", x: 130, y: 298 },
+    { text: "Starlight Stairs", x: 510, y: 228 },
+    { text: "Palace Stairs", x: 510, y: 140 },
+    { text: "Silver Benches", x: 510, y: 162 },
+    { text: "Flower Beds", x: 130, y: 206 },
+    { text: "Flower Beds", x: 510, y: 372 },
+    { text: "Camellia Trees", x: 130, y: 404 },
+    { text: "Hall of Sorrow", x: 141, y: 480 },
+    { text: "Stardust Pond", x: 512, y: 472 },
+  ],
+};

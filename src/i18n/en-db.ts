@@ -672,6 +672,10 @@ export const enDb = {
   "town.pickups": "Pickups",
   "town.map": "Map of {town} with its pickups",
   "town.whereIn": "Where in {town}",
+  "town.layout": "Georama layout",
+  "town.layoutAbout":
+    "Its tasks show a picture of where each part goes rather than a list. Built like this, every task is done.",
+  "town.layoutMap": "Georama layout of {town}",
   "town.hideTicked": "Hide ticked",
   "town.missable": "Missable",
   "town.once": "Once “{task}” is done",
