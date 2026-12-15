@@ -775,6 +775,14 @@ export function GuideEditor({ initial, persisted, onSave, kind: fixedKind }: Pro
             onChange={(e) => update({ description: e.target.value || undefined })}
           />
         </Label>
+        <Label className="flex flex-col items-start gap-1">
+          {t("editor.author")}
+          <Input
+            value={draft.author ?? ""}
+            maxLength={200}
+            onChange={(e) => update({ author: e.target.value || undefined })}
+          />
+        </Label>
       </div>
 
       {!fixedKind && (

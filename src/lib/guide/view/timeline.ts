@@ -44,7 +44,9 @@ function kindOf(guide: Guide, step: Step, section: Section | undefined): LineKin
   if (step.build) return "work";
   if (step.buildUp) return "buildUp";
   if (step.prepare) return "prepare";
-  if (section && step.entries.some((e) => e.kind === "section"))
+  // A floor's card, or a note placed on the floor (not after it).
+  const onFloor = step.entries.some((e) => e.kind === "section") || step.onSection;
+  if (section && section.kind !== "story" && onFloor)
     return section.kind === "boss" ? "boss" : "floor";
   return guide.id === MAIN_GUIDE_ID ? "between" : "step";
 }

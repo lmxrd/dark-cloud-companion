@@ -18,7 +18,15 @@ import {
   type PlanView,
 } from "@/components/guide/PlanMaps";
 import { Segments } from "@/components/db/kit";
-import { MoreHorizontalIcon, PlayIcon, StarIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronsDownUpIcon,
+  ChevronsUpDownIcon,
+  MoreHorizontalIcon,
+  PlayIcon,
+  StarIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { problems } from "@/lib/guide/derive";
 import { exportGuide } from "@/components/ContentTransfer";
 import { StepCard, type StepFilters } from "@/components/guide/StepCard";
@@ -41,7 +49,8 @@ import { MAIN_GUIDE_ID } from "@/lib/guide/types";
 import { findGuide, isCataloguePlan } from "@/lib/plans/builtin";
 import { duplicateGuide, groupByChapter } from "@/lib/guide/edit/ops";
 import { isStepDone, stepsProgress } from "@/lib/guide/view/progress";
-import { shownSteps } from "@/lib/guide/view/shown";
+import { anytimeTimeline, chapterTimeline } from "@/lib/guide/view/timeline";
+import { Timeline } from "@/components/tracking/Timeline";
 import { derivedFor } from "@/lib/guide/view/use-derived";
 import { stepTickId, type Guide } from "@/lib/guide/types";
 import { getWeapon } from "@/lib/planner/inputs/sources";
@@ -62,6 +71,8 @@ const useHydrated = () =>
 const pctOf = (p: { done: number; total: number }) =>
   p.total ? Math.round((p.done / p.total) * 100) : 0;
 const stepAnchor = (id: string) => `step-${id}`;
+const NONE: never[] = [];
+const NO_COLORS = new Map<string, string>();
 /** A plan started from a built-in one: a plan of the player's own. */
 const viewHref = (id: string) => withBase(guidePath({ id, source: "plan" }));
 const noSlash = (path: string) => path.replace(/\/+$/, "");
@@ -169,6 +180,10 @@ export function GuideViewPage({
   const [view, setView] = useQueryChoice<PlanView>("view", PLAN_VIEWS, "steps");
   // Chapter groups the user opened or closed; the rest follow the default.
   const [opened, setOpened] = useState<Record<string, boolean>>({});
+  // "Expand all" / "Collapse all": every chapter and line, until the next one (a new round
+  // starts the timelines afresh, so lines opened by hand follow it too).
+  const [expanded, setExpanded] = useState<boolean | undefined>(undefined);
+  const [expandRound, setExpandRound] = useState(0);
   const guide = id ? findGuide(id, own) : undefined;
   // Opened by an old address (`?id=`) or as the wrong kind, the address becomes the guide's own.
   const address = !pageId && !moving && guide ? withBase(guidePath(guide)) : undefined;
@@ -209,6 +224,20 @@ export function GuideViewPage({
   const nextIndex = catalogue ? -1 : guide.steps.findIndex((s) => !isStepDone(guide, s, checks));
   const next = nextIndex >= 0 ? guide.steps[nextIndex] : undefined;
   const groupKey = (chapterId: string | undefined) => chapterId ?? "anytime";
+  const isGroupOpen = (key: string) =>
+    opened[key] ??
+    expanded ??
+    (groups.length <= 2 || !!needle || key === groupKey(next?.chapterId));
+  const allOpen =
+    groups.length > 0 &&
+    groups.every(([c]) => isGroupOpen(groupKey(c))) &&
+    expanded !== false &&
+    expanded !== undefined;
+  const expandAll = (open: boolean) => {
+    setOpened({});
+    setExpanded(open);
+    setExpandRound((n) => n + 1);
+  };
 
   const resume = () => {
     if (!next) return;
@@ -436,66 +465,107 @@ export function GuideViewPage({
         </ol>
       ) : (
         <>
-          <Input
-            type="search"
-            className="max-w-xs"
-            placeholder={t("chapter.search")}
-            aria-label={t("chapter.search")}
-            value={needle}
-            onChange={(e) => setNeedle(e.target.value)}
-          />
-          {groups.map(([chapterId, placed]) => {
-            const chapter = chapterId ? chapterById.get(chapterId) : undefined;
-            const gp = stepsProgress(
-              guide,
-              placed.map((x) => x.step),
-              checks,
-            );
-            const finished = gp.total > 0 && gp.done === gp.total;
-            const title = chapter ? chapterLabel(chapter) : t("dash.anytime");
-            const key = groupKey(chapterId);
-            return (
-              <Collapsible
-                key={key}
-                open={opened[key] ?? (groups.length <= 2 || !!needle)}
-                onOpenChange={(v) => setOpened((o) => ({ ...o, [key]: v }))}
-              >
-                <CollapsibleTrigger
-                  className={cn(
-                    "bg-card flex w-full flex-col gap-1.5 rounded-md border-2 px-3 py-2.5 text-left",
-                    finished && "opacity-60",
-                  )}
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="search"
+              className="max-w-xs"
+              placeholder={t("guides.searchGuide")}
+              aria-label={t("guides.searchGuide")}
+              value={needle}
+              onChange={(e) => setNeedle(e.target.value)}
+            />
+            <Button variant="outline" size="sm" onClick={() => expandAll(!allOpen)}>
+              {allOpen ? <ChevronsDownUpIcon /> : <ChevronsUpDownIcon />}
+              {allOpen ? t("guides.collapseAll") : t("guides.expandAll")}
+            </Button>
+          </div>
+          {/* One rail through the whole guide: each chapter a heading on it, its lines under it. */}
+          <div className="relative flex flex-col gap-1 before:absolute before:top-4 before:bottom-4 before:left-[15px] before:border-l-2 before:border-dashed">
+            {groups.map(([chapterId, placed]) => {
+              const chapter = chapterId ? chapterById.get(chapterId) : undefined;
+              const gp = stepsProgress(
+                guide,
+                placed.map((x) => x.step),
+                checks,
+              );
+              const finished = gp.total > 0 && gp.done === gp.total;
+              const title = chapter
+                ? chapter.phase === "main"
+                  ? chapter.title
+                  : chapterLabel(chapter)
+                : t("dash.anytime");
+              const key = groupKey(chapterId);
+              const lines = chapterId
+                ? // Its steps of earlier chapters are under those chapters here.
+                  chapterTimeline([guide], chapterId, checks, filters).filter(
+                    (l) => l.carriedFrom === undefined,
+                  )
+                : anytimeTimeline([guide], checks, filters);
+              if (needle && lines.length === 0) return null;
+              return (
+                <Collapsible
+                  key={key}
+                  open={isGroupOpen(key)}
+                  onOpenChange={(v) => setOpened((o) => ({ ...o, [key]: v }))}
                 >
-                  <span className="flex w-full items-center justify-between gap-2">
-                    <span className="font-semibold">{title}</span>
-                    <span className="text-muted-foreground text-sm tabular-nums">
-                      {t("step.progress", { done: gp.done, total: gp.total })}
+                  <CollapsibleTrigger className="group/chapter flex w-full items-center gap-3 py-2 text-left">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "font-heading relative z-10 grid size-8 shrink-0 place-items-center rounded-full border-2 text-sm font-extrabold tabular-nums",
+                        finished
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-card shadow-sticker-sm",
+                      )}
+                    >
+                      {chapter?.phase === "main" ? chapter.number : chapter ? "★" : "∞"}
                     </span>
-                  </span>
-                  <span aria-hidden className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
-                    <span className="bg-primary block h-full" style={{ width: `${pctOf(gp)}%` }} />
-                  </span>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="flex flex-col gap-2 pt-2">
-                  {guide.id === MAIN_GUIDE_ID && chapterId && !needle && (
-                    <ChapterNotes chapterId={chapterId} />
-                  )}
-                  {shownSteps(guide, placed, checks, filters).map(({ step, index }) => (
-                    <div key={step.id} id={stepAnchor(step.id)} className="scroll-mt-20">
-                      <StepCard
-                        guide={guide}
-                        step={step}
-                        index={index}
-                        derived={derived.steps.get(step.id)}
-                        filters={filters}
-                        showWhere={false}
-                      />
-                    </div>
-                  ))}
-                </CollapsibleContent>
-              </Collapsible>
-            );
-          })}
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className="font-heading truncate text-lg font-extrabold tracking-tight">
+                          {title}
+                        </span>
+                        <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs tabular-nums">
+                          {gp.total > 0
+                            ? t("step.progress", { done: gp.done, total: gp.total })
+                            : lines.length}
+                          <ChevronDownIcon className="size-4 transition-transform group-data-[panel-open]/chapter:rotate-180" />
+                        </span>
+                      </span>
+                      {gp.total > 0 && (
+                        <span
+                          aria-hidden
+                          className="bg-muted h-1 w-full overflow-hidden rounded-full"
+                        >
+                          <span
+                            className="bg-primary block h-full"
+                            style={{ width: `${pctOf(gp)}%` }}
+                          />
+                        </span>
+                      )}
+                    </span>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="flex flex-col gap-2 pb-3">
+                    {guide.id === MAIN_GUIDE_ID && chapterId && !needle && (
+                      <div className="pl-11">
+                        <ChapterNotes chapterId={chapterId} />
+                      </div>
+                    )}
+                    <Timeline
+                      key={`${key}-${expandRound}`}
+                      lines={lines}
+                      missable={NONE}
+                      filters={filters}
+                      colors={NO_COLORS}
+                      single
+                      openAll={expanded}
+                      anchor={(line) => stepAnchor(line.step.id)}
+                    />
+                  </CollapsibleContent>
+                </Collapsible>
+              );
+            })}
+          </div>
         </>
       )}
     </Gate>

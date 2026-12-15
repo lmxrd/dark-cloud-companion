@@ -85,6 +85,7 @@ function Marker({
  * the end of the line, outside the button that opens it (a tick, a count).
  */
 function Row({
+  id,
   marker,
   title,
   description,
@@ -95,6 +96,8 @@ function Row({
   danger,
   children,
 }: {
+  /** An anchor to scroll to. */
+  id?: string;
   marker: ReactNode;
   title: ReactNode;
   description?: ReactNode;
@@ -106,7 +109,7 @@ function Row({
   children: ReactNode;
 }) {
   return (
-    <li className="relative flex gap-3">
+    <li id={id} className="relative flex scroll-mt-20 gap-3">
       {marker}
       <TraceCollapsible open={open} onOpenChange={onOpenChange} className="min-w-0 flex-1">
         <div className="flex min-h-8 items-center gap-2">
@@ -151,7 +154,7 @@ function Row({
  * What a line says after its title: what kind of moment it is, or whose step it is (the guide's
  * dot, and its name where there is room).
  */
-function useDescription(colors: Map<string, string>) {
+function useDescription(colors: Map<string, string>, single: boolean) {
   const t = useTranslations();
   return (line: TimelineLine): ReactNode => {
     const { guide, step, kind } = line;
@@ -166,9 +169,12 @@ function useDescription(colors: Map<string, string>) {
         </span>
       );
     const parts: string[] = [];
-    if (kind === "floor" || kind === "boss")
+    if (kind === "floor" || kind === "boss") {
       parts.push(t(`section.kind.${kind === "floor" ? "dungeon" : "boss"}` as const));
-    else if (kind === "between") {
+      // A note on a floor says which; the floor's own card names it in its title.
+      if (line.section?.floor && guide.id !== MAIN_GUIDE_ID)
+        parts.push(t("section.floorN", { n: line.section.floor }));
+    } else if (kind === "between") {
       const groups = new Set(
         step.entries.flatMap((e) => {
           if (e.kind !== "item") return [];
@@ -177,7 +183,7 @@ function useDescription(colors: Map<string, string>) {
         }),
       );
       parts.push([...groups].map((g) => t(`step.group.${g}` as const)).join(", "));
-    } else if (guide.id !== MAIN_GUIDE_ID) parts.push(guide.title);
+    } else if (guide.id !== MAIN_GUIDE_ID && !single) parts.push(guide.title);
     return parts.filter(Boolean).join(" · ");
   };
 }
@@ -208,6 +214,9 @@ export function Timeline({
   filters,
   colors,
   after,
+  single = false,
+  anchor,
+  openAll,
 }: {
   lines: TimelineLine[];
   /** Steps without a chapter, folded into one line at the end. */
@@ -218,17 +227,23 @@ export function Timeline({
   colors: Map<string, string>;
   /** The last line, the chapter's end (`ChapterEnd`). */
   after?: ReactNode;
+  /** One guide's lines on its own page: they don't name the guide. */
+  single?: boolean;
+  /** Each line's anchor, to scroll to it. */
+  anchor?: (line: TimelineLine) => string;
+  /** Every line open (or closed) to start with, instead of the first unfinished one. */
+  openAll?: boolean;
 }) {
   const t = useTranslations();
   const checks = useChecks();
-  const describe = useDescription(colors);
+  const describe = useDescription(colors, single);
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   // Steps carried from earlier chapters go together in one line at the top, folded.
   const earlier = all.filter((l) => l.carriedFrom !== undefined);
   const lines = all.filter((l) => l.carriedFrom === undefined);
   const firstOpen = lines.find((l) => !l.done)?.key;
   const showAll = !!filters.needle || !!filters.category;
-  const isOpen = (key: string, start: boolean) => opened[key] ?? start;
+  const isOpen = (key: string, start: boolean) => opened[key] ?? openAll ?? start;
   const toggle = (key: string) => (v: boolean) => setOpened((o) => ({ ...o, [key]: v }));
   const [openFolds, setOpenFolds] = useState<Set<string>>(() => new Set());
   // Whether each line was done when last shown, and the lines ticked done while shown.
@@ -250,6 +265,7 @@ export function Timeline({
     return (
       <Row
         key={key}
+        id={anchor?.(line)}
         marker={<Marker tone={tone}>{line.done ? <CheckIcon /> : <Icon />}</Marker>}
         title={step.title || `${line.index + 1}`}
         description={describe(line)}
