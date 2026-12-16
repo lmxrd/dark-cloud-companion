@@ -2,7 +2,7 @@
 // from it and leading on through its Time Gate to its future town's. Only what the player can't move
 // is drawn: the rest is the player's to build.
 import { ENTRANCE, GEORAMA, TIME_GATE } from "./ids";
-import { ellipse, named, path, rect, type MapDoor, type TownMap } from "./shapes";
+import { colored, ellipse, named, path, rect, type MapDoor, type TownMap } from "./shapes";
 
 const doors = (
   town: string,
@@ -184,10 +184,45 @@ const balanceValley: TownMap = {
   pins: [],
 };
 
+/**
+ * Veniccio's: the Georama is built out in the ocean, west of the beach. A broad pier joins them, with
+ * the Time Gate at its south end by the beach; the way back to the town is along the beach.
+ */
+const veniccio: TownMap = {
+  width: 820,
+  height: 540,
+  shapes: [
+    rect("water", 0, 0, 820, 540, 0),
+    colored("teal", rect("water", 110, 90, 600, 370, 32)),
+    colored(
+      "yellow",
+      path("ground", [
+        [758, 0],
+        [763, 212],
+        [772, 540],
+        [820, 540],
+        [820, 0],
+      ]),
+    ),
+    named("Pier", rect("ground", 706, 212, 60, 136)),
+    ellipse("ground", 744, 326, 16, 16),
+    ellipse("thing", 744, 326, 7, 7),
+  ],
+  labels: [
+    { text: "Beach", x: 792, y: 40 },
+    { text: "Time Gate", x: 722, y: 330, anchor: "end" },
+  ],
+  doors: [
+    { id: ENTRANCE, at: [794, 280], name: "Way out", to: { map: "veniccio", door: GEORAMA } },
+    { id: TIME_GATE, at: [744, 326], name: "Time Gate", to: { map: "luna-lab", door: TIME_GATE } },
+  ],
+  pins: [],
+};
+
 /** The Georama areas by town id. */
 export const GEORAMA_AREAS: Partial<Record<string, TownMap>> = {
   sindain,
   "balance-valley": balanceValley,
-  veniccio: plainArea("veniccio", "luna-lab"),
+  veniccio,
   "heim-rada": plainArea("heim-rada", "gundorada-workshop"),
 };
