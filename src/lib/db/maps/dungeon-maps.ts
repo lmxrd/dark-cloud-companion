@@ -3,6 +3,7 @@
 // row for each chapter the dungeon is played in (and more when one is full), each starting under
 // where the one above ended, a boss fight a square.
 import type { Section } from "@/lib/gamedata/types";
+import type { Point } from "@/lib/maps/shapes";
 import { ENTRANCE } from "./ids";
 import {
   ellipse,
@@ -51,16 +52,8 @@ export function dungeonMap(dungeon: string, area: string, floors: Section[]): To
       return { f, x: X0 + col * DX, y: Y0 + r * DY };
     }),
   );
-  const ways: MapShape[] = spots.slice(1).map((s, i) =>
-    path(
-      "ground",
-      [
-        [spots[i]!.x, spots[i]!.y],
-        [s.x, s.y],
-      ],
-      10,
-    ),
-  );
+  // One way from the entrance through every floor in turn.
+  const way = path("ground", [[96, Y0], ...spots.map(({ x, y }): Point => [x, y])], 10);
   const stops: MapShape[] = spots.map(({ f, x, y }, i) =>
     named(
       String(i + 1),
@@ -88,19 +81,7 @@ export function dungeonMap(dungeon: string, area: string, floors: Section[]): To
   return {
     width: X0 + (PER_ROW - 1) * DX + 70,
     height: Y0 + (rows.length - 1) * DY + 60,
-    shapes: [
-      path(
-        "ground",
-        [
-          [96, Y0],
-          [X0, Y0],
-        ],
-        14,
-      ),
-      named("Entrance", rect("building", 16, Y0 - 26, 80, 52, 6)),
-      ...ways,
-      ...stops,
-    ],
+    shapes: [named("Entrance", rect("building", 16, Y0 - 26, 80, 52, 6)), way, ...stops],
     labels,
     doors: [{ id: ENTRANCE, at: [120, Y0], name: "Way out", to: { map: area, door: dungeon } }],
     pins: [],

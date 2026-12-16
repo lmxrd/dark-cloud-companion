@@ -64,33 +64,18 @@ const sindain: TownMap = {
       ],
       26,
     ),
-    // The river.
+    // The river, one line: in at the east edge, round the Withered Jurak's west side, out east again.
     path(
       "water",
       [
-        [710, 180],
-        [540, 180],
-      ],
-      18,
-    ),
-    path(
-      "water",
-      [
-        [540, 180],
-        [540, 340],
-      ],
-      18,
-    ),
-    path(
-      "water",
-      [
-        [540, 340],
+        [710, 182],
+        [552, 186, -14, 14],
+        [538, 262, 0, 30],
+        [556, 336, 16, 14],
         [710, 372],
       ],
       18,
     ),
-    ellipse("water", 540, 180, 9, 9),
-    ellipse("water", 540, 340, 9, 9),
     named("Withered Jurak", ellipse("thing", 630, 262, 48, 48)),
     ellipse("ground", 620, 128, 24, 24),
     ellipse("thing", 620, 128, 11, 11),
