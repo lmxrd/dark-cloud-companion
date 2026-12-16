@@ -152,17 +152,17 @@ const balanceValley: TownMap = {
       6,
     ),
     rect("building", 147, 488, 55, 52, 4),
-    ellipse("ground", 410, 46, 24, 24),
-    ellipse("thing", 410, 46, 11, 11),
+    ellipse("ground", 102, 447, 16, 16),
+    ellipse("thing", 102, 447, 7, 7),
   ],
   labels: [
-    { text: "Time Gate", x: 374, y: 50, anchor: "end" },
+    { text: "Time Gate", x: 126, y: 451, anchor: "start" },
     { text: "Lin's house", x: 212, y: 518, anchor: "start" },
-    { text: "To the train", x: 54, y: 459, anchor: "start" },
+    { text: "To the train", x: 8, y: 410, anchor: "start" },
     { text: "To the dungeon", x: 790, y: 448, anchor: "end" },
   ],
   doors: [
-    ...doors("balance-valley", "starlight-temple", [410, 501], [410, 46]),
+    ...doors("balance-valley", "starlight-temple", [410, 501], [102, 447]),
     {
       id: "train",
       at: [28, 455],
