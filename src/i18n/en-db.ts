@@ -692,7 +692,6 @@ export const enDb = {
   "town.map": "Map of {town} with its pickups",
   "town.mapOf": "Map of {town}",
   "town.onMap": "See it on the Map",
-  "town.floor": "Floor",
   "town.allFloors": "All floors",
   "town.whereIn": "Where in {town}",
   "town.layout": "Georama layout",

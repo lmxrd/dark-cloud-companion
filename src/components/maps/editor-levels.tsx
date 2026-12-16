@@ -1,5 +1,6 @@
 // The map's levels on the canvas: a card at its bottom left with the top level highest, where a level
-// is shown, added and moved up or down; folded, a slim column of the levels' numbers.
+// is shown, added and moved up or down; folded, a slim column of the levels' numbers. Without the
+// editing callbacks it only shows a level (a map's page), and doesn't fold.
 import { useState } from "react";
 import {
   ArrowDownIcon,
@@ -48,17 +49,19 @@ export function LevelPicker({
   mark: (id: string) => string;
   onShow: (id: string) => void;
   /** A level added above the top one or below the lowest (the first one is the ground). */
-  onAdd: (where: "above" | "below") => void;
+  onAdd?: (where: "above" | "below") => void;
   /** Level `i` moved up (1) or down (-1). */
-  onMove: (i: number, d: 1 | -1) => void;
-  onRename: (i: number, name: string) => void;
+  onMove?: (i: number, d: 1 | -1) => void;
+  onRename?: (i: number, name: string) => void;
   /** Level `i` removed; only one with nothing on it. */
-  onRemove: (i: number) => void;
+  onRemove?: (i: number) => void;
   /** How many things are on a level. */
-  inUse: (id: string) => number;
+  inUse?: (id: string) => number;
 }) {
   const t = useTranslations();
-  const [folded, setFolded] = useState(() => localStorage.getItem(FOLDED_KEY) === "1");
+  /** Whether the levels can be changed here (the editor), or only shown (a map's page). */
+  const editable = !!(onAdd && onMove && onRename && onRemove && inUse);
+  const [folded, setFolded] = useState(() => editable && localStorage.getItem(FOLDED_KEY) === "1");
   const fold = (f: boolean) => {
     setFolded(f);
     localStorage.setItem(FOLDED_KEY, f ? "1" : "0");
@@ -72,12 +75,12 @@ export function LevelPicker({
     if (editing === null) return;
     setEditing(null);
     const name = input.value.trim();
-    if (name && name !== levels[i]?.name) onRename(i, name);
+    if (name && name !== levels[i]?.name) onRename?.(i, name);
   };
   const addButton = (where: "above" | "below") => (
     <button
       type="button"
-      onClick={() => onAdd(where)}
+      onClick={() => onAdd?.(where)}
       className={cn(ROW, "text-muted-foreground hover:bg-muted hover:text-foreground")}
     >
       <PlusIcon className="size-4" />
@@ -153,17 +156,21 @@ export function LevelPicker({
         <span className="text-muted-foreground text-xs font-semibold">
           {t("mapEditor.levelsTitle")}
         </span>
-        <button
-          type="button"
-          aria-label={t("mapEditor.levelsFold")}
-          title={t("mapEditor.levelsFold")}
-          onClick={() => fold(true)}
-          className="text-muted-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg"
-        >
-          <ChevronLeftIcon className="size-4" />
-        </button>
+        {editable ? (
+          <button
+            type="button"
+            aria-label={t("mapEditor.levelsFold")}
+            title={t("mapEditor.levelsFold")}
+            onClick={() => fold(true)}
+            className="text-muted-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg"
+          >
+            <ChevronLeftIcon className="size-4" />
+          </button>
+        ) : (
+          <span className="h-7" />
+        )}
       </div>
-      {levels.length > 0 && addButton("above")}
+      {editable && levels.length > 0 && addButton("above")}
       {top.map(([i, l]) =>
         editing === l.id ? (
           <form
@@ -191,12 +198,12 @@ export function LevelPicker({
             />
             <button
               type="button"
-              disabled={l.id === ground || inUse(l.id) > 0}
+              disabled={l.id === ground || (inUse?.(l.id) ?? 0) > 0}
               aria-label={`${t("mapEditor.levelRemove")}: ${l.name}`}
               title={
                 l.id === ground
                   ? t("mapEditor.levelIsGround")
-                  : inUse(l.id)
+                  : inUse?.(l.id)
                     ? t("mapEditor.levelInUse", { n: inUse(l.id) })
                     : t("mapEditor.levelRemove")
               }
@@ -204,7 +211,7 @@ export function LevelPicker({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 setEditing(null);
-                onRemove(i);
+                onRemove?.(i);
               }}
               className="hover:bg-muted flex size-8 shrink-0 items-center justify-center rounded-md disabled:opacity-30"
             >
@@ -225,7 +232,7 @@ export function LevelPicker({
               aria-pressed={view === l.id}
               title={state(l.id) === "front" ? `${l.name} · ${t("mapEditor.levelFront")}` : l.name}
               onClick={() => onShow(l.id)}
-              onDoubleClick={() => setEditing(l.id)}
+              onDoubleClick={editable ? () => setEditing(l.id) : undefined}
               className={cn(ROW, "min-w-0 flex-1")}
             >
               <span className="w-5 shrink-0 text-xs font-bold tabular-nums opacity-70">
@@ -234,18 +241,19 @@ export function LevelPicker({
               <span className="truncate">{l.name}</span>
             </button>
             {/* The level's buttons take room only while the pointer or focus is on it. */}
-            {(
-              [
-                ["edit", PencilIcon, t("mapEditor.levelRename"), false, () => setEditing(l.id)],
-                [
-                  "up",
-                  ArrowUpIcon,
-                  t("mapEditor.levelUp"),
-                  i === levels.length - 1,
-                  () => onMove(i, 1),
-                ],
-                ["down", ArrowDownIcon, t("mapEditor.levelDown"), i === 0, () => onMove(i, -1)],
-              ] as const
+            {(editable
+              ? ([
+                  ["edit", PencilIcon, t("mapEditor.levelRename"), false, () => setEditing(l.id)],
+                  [
+                    "up",
+                    ArrowUpIcon,
+                    t("mapEditor.levelUp"),
+                    i === levels.length - 1,
+                    () => onMove?.(i, 1),
+                  ],
+                  ["down", ArrowDownIcon, t("mapEditor.levelDown"), i === 0, () => onMove?.(i, -1)],
+                ] as const)
+              : []
             ).map(([key, Icon, label, off, act]) => (
               <button
                 key={key}
@@ -262,7 +270,7 @@ export function LevelPicker({
           </div>
         ),
       )}
-      {addButton(levels.length ? "below" : "above")}
+      {editable && addButton(levels.length ? "below" : "above")}
       {levels.length > 1 && (
         <>
           <div className="bg-border/40 mx-1 my-0.5 h-0.5" />

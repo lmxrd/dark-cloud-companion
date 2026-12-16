@@ -1,8 +1,9 @@
 // A town's map, drawn in the page's colours, with a numbered pin for each pickup (ticked ones fade,
 // the one picked in the list stands out), or a mark on the spots of one thing, and the town's other
 // things (people, photos, fishing spots, shops) as icons that name them and link to their pages.
-// A map of several floors shows one at a time, chosen above it, or all of them in their real places,
-// the front one solid and the others faded.
+// A map of several floors shows one at a time, chosen on the card at its bottom left (the editor's,
+// the top floor highest), or all of them in their real places, the front one solid and the others
+// faded.
 import { useState } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
@@ -16,6 +17,8 @@ import {
   hasLevels,
   inDrawingOrder,
   levelLook,
+  levelMark,
+  levelNumber,
   type LevelView,
 } from "@/lib/maps/levels";
 import {
@@ -26,7 +29,7 @@ import {
   MapShapes,
   mapUnit,
 } from "@/components/maps/MapLayers";
-import { Segments } from "../kit";
+import { LevelPicker } from "@/components/maps/editor-levels";
 import { PickupMark, ThingMark } from "./pin-marks";
 
 /** A pin: numbered (with a warning when it can be missed), or with no number a mark on the spot. */
@@ -92,7 +95,7 @@ export function TownMapView({
   /** The floor shown, when the page keeps it; else the map keeps its own. */
   floors?: FloorState;
   initialFloor?: LevelView;
-  /** Whether the floors can be chosen above the map (not where it is never hydrated). */
+  /** Whether the floors can be chosen on the map (not where it is never hydrated). */
   selector?: boolean;
   /** What the linked shapes stand for, by `kind:id`: named and linked to their pages. */
   shapeLinks?: Record<string, Link>;
@@ -246,21 +249,21 @@ export function TownMapView({
   );
   if (!levelled) return svg;
   const levelName = map.levels!.find((l) => l.id === view)?.name ?? t("town.allFloors");
-  return (
+  return selector ? (
+    <div className="relative">
+      {svg}
+      <LevelPicker
+        levels={map.levels!}
+        view={view}
+        front={front ?? ""}
+        ground={groundLevel(map)}
+        mark={(id) => levelMark(levelNumber(map, id))}
+        onShow={show}
+      />
+    </div>
+  ) : (
     <div className="flex flex-col gap-1.5">
-      {selector ? (
-        <Segments
-          label={t("town.floor")}
-          value={view}
-          onChange={show}
-          options={[
-            ...map.levels!.map((l) => ({ value: l.id, label: l.name })),
-            { value: ALL_LEVELS, label: t("town.allFloors") },
-          ]}
-        />
-      ) : (
-        <p className="text-muted-foreground px-1 text-xs font-semibold">{levelName}</p>
-      )}
+      <p className="text-muted-foreground px-1 text-xs font-semibold">{levelName}</p>
       {svg}
     </div>
   );
