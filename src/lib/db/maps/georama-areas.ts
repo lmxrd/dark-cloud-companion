@@ -2,7 +2,7 @@
 // from it and leading on through its Time Gate to its future town's. Only what the player can't move
 // is drawn: the rest is the player's to build.
 import { ENTRANCE, GEORAMA, TIME_GATE } from "./ids";
-import { band, circle, ellipse, named, rect, type MapDoor, type TownMap } from "./shapes";
+import { band, circle, named, rect, type MapDoor, type TownMap } from "./shapes";
 
 const doors = (
   town: string,
@@ -32,22 +32,30 @@ function plainArea(town: string, future: string): TownMap {
   };
 }
 
-/** Sindain's: round, with water in it and the Withered Jurak on its east side, the Time Gate on its north-east edge. */
+/**
+ * Sindain's: round, entered on its west side. A river comes in at its north-east edge, runs west, turns
+ * south past the Withered Jurak's west side and leaves by the south-east; the Time Gate stands inside
+ * it, in the north-east.
+ */
 const sindain: TownMap = {
   width: 820,
   height: 540,
   shapes: [
     circle("ground", 430, 280, 230),
-    band("ground", 200, 520, 274, 444, 24),
-    ellipse("water", 520, 360, 80, 34),
-    named("Withered Jurak", circle("thing", 580, 260, 52)),
-    band("ground", 590, 116, 624, 84, 18),
-    circle("ground", 636, 72, 24),
-    circle("thing", 636, 72, 11),
+    band("ground", 150, 294, 206, 294, 24),
+    // The river.
+    band("water", 648, 206, 528, 204, 18),
+    band("water", 528, 204, 517, 325, 18),
+    band("water", 517, 325, 700, 356, 18),
+    circle("water", 528, 204, 9),
+    circle("water", 517, 325, 9),
+    named("Withered Jurak", circle("thing", 594, 266, 44)),
+    circle("ground", 577, 150, 24),
+    circle("thing", 577, 150, 11),
   ],
-  labels: [{ text: "Time Gate", x: 668, y: 76, anchor: "start" }],
-  doors: doors("sindain", "jurak-mall", [252, 466], [636, 72]),
-  pins: [{ kind: "fishing", id: "Withered Jurak pond", at: [500, 362] }],
+  labels: [{ text: "Time Gate", x: 609, y: 154, anchor: "start" }],
+  doors: doors("sindain", "jurak-mall", [176, 294], [577, 150]),
+  pins: [{ kind: "fishing", id: "Withered Jurak pond", at: [519, 300] }],
 };
 
 /** The Georama areas by town id. */
