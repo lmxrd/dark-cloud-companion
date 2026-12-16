@@ -1,15 +1,20 @@
 import { describe, expect, test } from "vitest";
+import { fishing } from "@/lib/gamedata/fishing";
 import {
   baitMatches,
   baitsForStat,
   bestPerSpot,
   biters,
+  biteTimes,
   breedingOutcomes,
+  fishOf,
   fishingGoals,
   goalsForFish,
   pairsFor,
+  spotKey,
   spotOf,
   spots,
+  youngStat,
 } from "./fishing";
 
 describe("spots", () => {
@@ -33,11 +38,16 @@ describe("spots", () => {
 });
 
 describe("bait matcher", () => {
-  test("Nonky: the Firbits' spots with a bait nothing else there takes come first", () => {
-    const [best] = baitMatches("nonky");
-    expect(best.spot.key).toBe("fish-monster-swamp:Firbits' fishing spots");
-    expect(best.biters).toEqual(["nonky"]);
-    expect(best.tackle.sort()).toEqual(["battan", "minon", "prickly"]);
+  test("the match with the fewest other fish comes first", () => {
+    const all = baitMatches("nonky");
+    expect(all[0].biters[0]).toBe("nonky");
+    expect(all[0].biters.length).toBe(Math.min(...all.map((m) => m.biters.length)));
+    // At the Firbits' spots, Battan brings Nonky and Priscleen only (the game's bait table).
+    const firbits = all.find(
+      (m) =>
+        m.spot.key === "fish-monster-swamp:Firbits' fishing spots" && m.tackle.includes("battan"),
+    )!;
+    expect(firbits.biters).toEqual(["nonky", "priscleen"]);
   });
 
   test("the wanted fish is first among the biters, and later chapters can be left out", () => {
@@ -51,7 +61,7 @@ describe("bait matcher", () => {
   test("one match per spot", () => {
     const keys = bestPerSpot("nonky").map((m) => m.spot.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys).toHaveLength(3);
+    expect(keys).toHaveLength(new Set(fishOf("nonky")!.habitats.map(spotKey)).size);
   });
 });
 
@@ -87,4 +97,37 @@ describe("goals", () => {
     expect(goalsForFish("baron-garayan").map((g) => g.kind)).toContain("trophy");
     expect(fishingGoals.filter((g) => g.kind === "first-win").length).toBeGreaterThan(0);
   });
+});
+
+test("bite times: the hours a fish bites when not every hour, and its best hours", () => {
+  // Baron Garayan: never at night, best in the day.
+  expect(biteTimes(fishOf("baron-garayan")!)).toEqual({
+    hours: [{ from: 6, to: 21 }],
+    best: [{ from: 9, to: 17 }],
+  });
+  // Mardan Garayan: never in the day, best in the evening; its hours run overnight.
+  expect(biteTimes(fishOf("mardan-garayan")!)).toEqual({
+    hours: [{ from: 17, to: 9 }],
+    best: [{ from: 17, to: 21 }],
+  });
+  // Hama Hama: day and night, apart.
+  expect(biteTimes(fishOf("hama-hama")!).hours).toEqual([
+    { from: 9, to: 17 },
+    { from: 21, to: 6 },
+  ]);
+  // Gummy bites alike at any time.
+  expect(biteTimes(fishOf("gummy")!)).toEqual({});
+});
+
+test("a young fish's stat: the higher parent's plus a seventh of the lower's, at most 100", () => {
+  expect(youngStat(58, 39)).toBe(63);
+  expect(youngStat(89, 43)).toBe(95);
+  expect(youngStat(99, 99)).toBe(100);
+});
+
+test("the game's breeding table: one young species for each pair, same species breed true", () => {
+  expect(breedingOutcomes("bobo", "den")).toEqual(["hama-hama"]);
+  for (const f of fishing.fish) expect(breedingOutcomes(f.id, f.id)).toEqual([f.id]);
+  const n = fishing.fish.length;
+  expect(fishing.breeding).toHaveLength((n * (n + 1)) / 2);
 });

@@ -262,10 +262,8 @@ export const en = {
   "fishing.rods.bought": "Bought +1 {stat}",
   "fishing.rods.allDone": "Every stage is done: spend what's left as you like.",
   "fishing.rods.note":
-    "Enter your rods' stats as the game shows them; they're saved with your profile. The stages are this app's suggestion: Resilience first, then Luck ahead of Resilience ahead of Strength (the Lure Rod's Luck and Strength level), a little Grip to try, Flight left alone.",
+    "Enter your rods' stats as the game shows them; they're saved with your profile. The stages are this app's suggestion: Resilience and Strength so fish stay on the line, then Flight for longer casts and bigger fish (FP grows with length), Grip, which makes Flight, Strength and Resilience count in full, and Luck last.",
   "fishing.rods.stats": "What the stats do",
-  "fishing.rods.grip":
-    "Players disagree on whether Grip does more than that; a few points are cheap to try.",
   "fishing.log.intro":
     "Log each catch as the catch screen shows it. Your rod's stats are saved with each one, so the log can later show how FP depends on length, species and rod.",
   "fishing.log.fish": "Fish",
@@ -309,15 +307,26 @@ export const en = {
   "fishing.stat.strength": "Strength",
   "fishing.stat.gender": "gender",
   "fishing.feedNote": "The arrows are what feeding the bait to an aquarium fish does to it.",
-  "fishing.breedingIntro":
-    "Two fish in the Breeding Tank can produce these (a pair can give several).",
+  "fishing.breedingIntro": "What two fish in the Breeding Tank produce.",
   "fishing.rod": "Fishing rods",
   "fishing.rodStart": "starts at {bait} (Bait Rod), {lure} (Lure Rod)",
   "fishing.rodMax": "up to {n}",
   "fishing.fpPerPoint": "{n} FP per point",
-  "fishing.fpPerCm": "~{n} FP/cm",
+  "fishing.fpPerCm": "{n} FP/cm",
   "fishing.fpPerCmTip":
-    "FP a catch earns per centimeter of its length, as measured; give or take a few FP",
+    "FP a catch earns per centimeter of its length on the Bait Rod; the Lure Rod earns twice that",
+  "fishing.bites": "Bites {hours}",
+  "fishing.bitesBest": "best {hours}",
+  "fishing.race.edges": "In races: {list}",
+  "fishing.race.even": "In races: every stat counts as it is",
+  "fishing.race.edge": "{stat} ×{n}",
+  "fishing.breed.stats":
+    "Each of the young's stats is the higher parent's plus a seventh of the lower's, at most 100 (400 in all); its length is the parents' average.",
+  "fishing.rods.effects.grip": "{n}% of Flight, Strength and Resilience count",
+  "fishing.rods.effects.size": "fish ×{n} as long on a full cast",
+  "fishing.rods.effects.pull": "{n}% of a fish's pull reaches the line",
+  "fishing.rods.effects.empty": "{n}% of a new rod's empty casts",
+  "fishing.rods.effects.bait": "{n}% of bait lost when a fish gets away",
   "fishing.every": "every {n} days, for {hours} hours",
   "fishing.contest.catch": "Weigh-in",
   "fishing.contest.race": "Race",

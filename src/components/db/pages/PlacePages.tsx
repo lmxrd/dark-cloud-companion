@@ -35,6 +35,7 @@ import {
   Row,
 } from "../kit";
 import { SectionRef } from "../sources";
+import { biteText } from "../fishing/parts";
 import { withBase } from "@/lib/app/base";
 import { num } from "@/lib/app/format";
 
@@ -181,16 +182,7 @@ export function TownPage({
             .filter((h) => h.townId === tw.id)
             .map((h, i) => (
               <Row key={`${f.id}-${i}`} title={<Ref href={dbHref("fish", f.id)}>{f.name}</Ref>}>
-                <Detail>
-                  {[
-                    h.spot,
-                    h.fromHour != null &&
-                      h.toHour != null &&
-                      t("fishing.hours", { from: h.fromHour, to: h.toHour }),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </Detail>
+                <Detail>{[h.spot, biteText(t, f)].filter(Boolean).join(" · ")}</Detail>
               </Row>
             )),
         )}

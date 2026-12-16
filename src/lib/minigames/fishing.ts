@@ -19,8 +19,8 @@ export interface Spot {
   spot?: string;
   /** The chapter it can first be fished in. */
   chapter: number;
-  /** The fish that live there, with their hours (both unset: any time). */
-  fish: { fishId: string; fromHour: number | undefined; toHour: number | undefined }[];
+  /** The fish that live there. */
+  fish: { fishId: string }[];
 }
 
 const sectionChapter = new Map(core.sections.map((s) => [s.id, s.chapterNumber]));
@@ -67,7 +67,7 @@ export const spots: Spot[] = (() => {
         };
         byKey.set(key, s);
       }
-      s.fish.push({ fishId: f.id, fromHour: h.fromHour, toHour: h.toHour });
+      s.fish.push({ fishId: f.id });
     }
   return [...byKey.values()].sort((a, b) => a.chapter - b.chapter);
 })();
@@ -131,6 +131,49 @@ export const bestPerSpot = (fishId: string, upToChapter = 9) => {
   );
 };
 
+// ─── times of day ──────────────────────────────────────────────────────────────────────────────────
+
+/** The game's times of day for bites, each with its hours and the fish's field for it. */
+export const BITE_TIMES = [
+  { id: "morning", from: 6, to: 9, key: "biteMorning" },
+  { id: "day", from: 9, to: 17, key: "biteDay" },
+  { id: "evening", from: 17, to: 21, key: "biteEvening" },
+  { id: "night", from: 21, to: 6, key: "biteNight" },
+] as const;
+
+export interface HourRange {
+  from: number;
+  to: number;
+}
+
+/** The hours of the times of day `keep` picks, neighbours joined (night into morning too). */
+function hourRanges(keep: boolean[]): HourRange[] {
+  const n = BITE_TIMES.length;
+  const start = keep.findIndex((k, i) => k && !keep[(i + n - 1) % n]);
+  if (start < 0) return [];
+  const out: HourRange[] = [];
+  for (let j = 0; j < n; j++) {
+    const i = (start + j) % n;
+    if (!keep[i]) continue;
+    const prev = out.at(-1);
+    if (prev && keep[(i + n - 1) % n] && j > 0) prev.to = BITE_TIMES[i].to;
+    else out.push({ from: BITE_TIMES[i].from, to: BITE_TIMES[i].to });
+  }
+  return out;
+}
+
+/**
+ * When a fish bites, from the game's weights by time of day: `hours` the hours it bites at all,
+ * when that is not every hour, and `best` the hours it bites more than usual, when it has any.
+ */
+export function biteTimes(f: Fish): { hours?: HourRange[]; best?: HourRange[] } {
+  const w = BITE_TIMES.map((x) => f[x.key]);
+  const out: { hours?: HourRange[]; best?: HourRange[] } = {};
+  if (w.some((x) => x === 0)) out.hours = hourRanges(w.map((x) => x > 0));
+  if (w.some((x) => x > 1)) out.best = hourRanges(w.map((x) => x > 1));
+  return out;
+}
+
 // ─── breeding ─────────────────────────────────────────────────────────────────────────────────────
 
 /** What two fish can produce in the Breeding Tank, whichever order they are given in. */
@@ -161,6 +204,29 @@ export const offspringOf = (fishId: string) =>
     }));
 
 // ─── racing ───────────────────────────────────────────────────────────────────────────────────────
+
+/** The stats a race uses, each with the fish's multiplier for it. */
+export const RACE_STATS = [
+  { id: "boost", key: "raceBoost" },
+  { id: "endurance", key: "raceEndurance" },
+  { id: "tenacity", key: "raceTenacity" },
+  { id: "stamina", key: "raceStamina" },
+  { id: "strength", key: "raceStrength" },
+] as const;
+
+/** A species' race multipliers that differ from 1, strongest first. */
+export const raceEdges = (f: Fish) =>
+  RACE_STATS.map((s) => ({ stat: s.id, multiplier: f[s.key] }))
+    .filter((x) => x.multiplier !== 1)
+    .sort((a, b) => b.multiplier - a.multiplier);
+
+/** The most a stat can be, and the most a fish's stats can add up to. */
+export const STAT_CAP = 100;
+export const STATS_TOTAL_CAP = 400;
+
+/** A young fish's stat from its parents' values: the higher plus a seventh of the lower, rounded down. */
+export const youngStat = (x: number, y: number) =>
+  Math.min(STAT_CAP, Math.max(x, y) + Math.floor(Math.min(x, y) / 7));
 
 /** The aquarium stats a bait can change, in the game's order. */
 export const RACING_STATS = [

@@ -2059,20 +2059,52 @@ export const fish = sqliteTable(
     itemId: text()
       .unique()
       .references(() => items.id),
-    /**
-     * FP a catch earns per centimeter of its length, as measured (FP comes out close to length times
-     * this, give or take a few points; sources in .local/import-notes.md); NULL while not measured.
-     */
-    fpPerCentimeter: real(),
+    /** FP a catch on the Bait Rod earns per centimeter of its length (the Lure Rod earns twice that). */
+    fpPerCentimeter: real().notNull(),
+    /** Grams it weighs per centimeter of its length. */
+    gramsPerCentimeter: integer().notNull(),
+    /** The length, in centimeters, a catch is spread around (on a short cast). */
+    medianLength: integer().notNull(),
+    /** The length, in centimeters, a third of the spread above `medianLength` (on a short cast). */
+    typicalMaxLength: integer().notNull(),
+    /** How readily it bites in the morning (6:00 to 9:00): 1 as usual, 0 never, 1.5 more. */
+    biteMorning: real().notNull(),
+    /** How readily it bites in the day (9:00 to 17:00). */
+    biteDay: real().notNull(),
+    /** How readily it bites in the evening (17:00 to 21:00). */
+    biteEvening: real().notNull(),
+    /** How readily it bites at night (21:00 to 6:00). */
+    biteNight: real().notNull(),
+    /** What its Boost is multiplied by in a Finny Frenzy race. */
+    raceBoost: real().notNull(),
+    /** What its Endurance is multiplied by in a race. */
+    raceEndurance: real().notNull(),
+    /** What its Tenacity is multiplied by in a race. */
+    raceTenacity: real().notNull(),
+    /** What its Stamina is multiplied by in a race. */
+    raceStamina: real().notNull(),
+    /** What its Strength is multiplied by in a race. */
+    raceStrength: real().notNull(),
   },
   (t) => [
     slugCheck("fish_id", t.id),
     oneOf("fish_reject_in", t.rejectIn, WATER_TYPES),
     check("fish_fp_per_centimeter", sql`${t.fpPerCentimeter} > 0`),
+    inRange("fish_grams_per_centimeter", t.gramsPerCentimeter, 1),
+    inRange("fish_median_length", t.medianLength, 1),
+    check("fish_typical_max_length", sql`${t.typicalMaxLength} > ${t.medianLength}`),
+    check(
+      "fish_bite",
+      sql`${t.biteMorning} BETWEEN 0 AND 2 AND ${t.biteDay} BETWEEN 0 AND 2 AND ${t.biteEvening} BETWEEN 0 AND 2 AND ${t.biteNight} BETWEEN 0 AND 2`,
+    ),
+    check(
+      "fish_race",
+      sql`${t.raceBoost} BETWEEN 0.5 AND 1.5 AND ${t.raceEndurance} BETWEEN 0.5 AND 1.5 AND ${t.raceTenacity} BETWEEN 0.5 AND 1.5 AND ${t.raceStamina} BETWEEN 0.5 AND 1.5 AND ${t.raceStrength} BETWEEN 0.5 AND 1.5`,
+    ),
   ],
 );
 
-/** Where and when each fish can be caught: a floor, a whole dungeon or a town, and the hours. */
+/** Where each fish can be caught: a floor, a whole dungeon or a town (when: `fish.bite*`). */
 export const fishHabitats = sqliteTable(
   "fish_habitats",
   {
@@ -2090,20 +2122,11 @@ export const fishHabitats = sqliteTable(
     townId: text().references(() => towns.id),
     /** The exact spot, when it matters ("King Mardan's pond", "the hot springs pond"). */
     spot: text(),
-    /** First in-game hour it bites; NULL for any time. */
-    fromHour: integer(),
-    /** Hour it stops biting (may be lower than `fromHour` for overnight, 18 to 6). */
-    toHour: integer(),
   },
-  (t) => [
-    exactlyOne("fish_habitats_place", t.sectionId, t.dungeonId, t.townId),
-    together("fish_habitats_hours", t.fromHour, t.toHour),
-    inRange("fish_habitats_from_hour", t.fromHour, 0, 23),
-    inRange("fish_habitats_to_hour", t.toHour, 0, 23),
-  ],
+  (t) => [exactlyOne("fish_habitats_place", t.sectionId, t.dungeonId, t.townId)],
 );
 
-/** Which two fish breed into which (in the Breeding Tank); a pair can have several outcomes. */
+/** Which two fish breed into which (in the Breeding Tank); one young species for each pair. */
 export const fishBreeding = sqliteTable(
   "fish_breeding",
   {
@@ -2149,7 +2172,7 @@ export const fishingTackle = sqliteTable(
   ],
 );
 
-/** Which fish a bait or lure attracts. */
+/** Which fish a bait or lure attracts (the game's own table). */
 export const fishingTackleFish = sqliteTable(
   "fishing_tackle_fish",
   {

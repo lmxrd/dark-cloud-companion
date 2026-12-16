@@ -489,6 +489,11 @@ export const enDb = {
   "db.tackle": "Tackle",
   "db.bredFromPairs": "Bred from",
   "db.fpPerCm": "FP per cm",
+  "db.gramsPerCm": "Grams per cm",
+  "db.length": "Length",
+  "db.lengthValue": "{median} cm, rarely over {max}",
+  "db.lengthNote":
+    "Lengths are spread around the first figure; a longer cast makes them up to a fifth longer.",
   "db.whereItBites": "Where it bites",
   "db.fishingGoals": "Fishing goals where it lives",
   "db.bredFrom": "Bred from",

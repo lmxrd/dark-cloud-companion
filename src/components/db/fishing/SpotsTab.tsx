@@ -93,7 +93,7 @@ export function SpotsTab({ needle }: { needle: string }) {
                       <span className="font-semibold">
                         <FishRef id={x.fishId} />
                       </span>
-                      <Hours spot={s} fishId={x.fishId} />
+                      <Hours fishId={x.fishId} />
                       <Detail>
                         {f.rejectIn ? (
                           t("fishing.anyBait")
