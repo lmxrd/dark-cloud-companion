@@ -1,87 +1,66 @@
-// Veniccio: a town by the sea the player rebuilds by Georama, most of it the Georama area. The railway
-// along the east with the train station by it in the north-east, the ocean along the west, the Cave of
-// Ancient Murals in the south and the way north to Ocean's Roar Cave. Laid out our own way: only what
-// the player can't move is drawn.
-import { ellipse, leadsTo, named, path, rect, type TownMap } from "./shapes";
+// Veniccio: a town on the sea the player rebuilds by Georama, the Georama area out in the ocean. A
+// small beach in the south-east, the railway crossing it from the south to the east at an angle with
+// the train station by it, a jetty from the beach to the Georama area and the way along the shore to
+// Ocean's Roar Cave. Laid out our own way: only what the player can't move is drawn.
+import { colored, leadsTo, named, path, rect, turn, type TownMap } from "./shapes";
 
 export const veniccio: TownMap = {
-  width: 540,
-  height: 820,
+  width: 720,
+  height: 600,
   shapes: [
-    rect("water", 0, 0, 540, 820, 0),
+    rect("water", 0, 0, 720, 600, 0),
+    // The beach.
     path("ground", [
-      [510, 0],
-      [510, 820],
-      [160, 820],
-      [120, 640],
-      [140, 420],
-      [110, 200],
-      [140, 0],
+      [380, 600],
+      [720, 600],
+      [720, 300],
+      [650, 318],
+      [580, 384],
+      [520, 470],
+      [440, 540],
     ]),
     leadsTo(
       { map: "veniccio/georama", door: "entrance" },
-      named("Georama area", rect("ground", 180, 210, 240, 360, 24)),
+      named("Georama area", colored("teal", rect("water", 50, 50, 440, 370, 28))),
+    ),
+    // The jetty from the beach to the Georama area.
+    path(
+      "ground",
+      [
+        [560, 470],
+        [480, 410],
+      ],
+      22,
     ),
     // The railway and the station.
     path(
       "thing",
       [
-        [500, 0],
-        [500, 820],
+        [560, 600],
+        [720, 440],
       ],
       6,
     ),
-    named("Train station", rect("building", 376, 89, 100, 42, 4)),
-    path(
-      "ground",
-      [
-        [420, 131],
-        [390, 220],
-      ],
-      22,
-    ),
-    // The Cave of Ancient Murals.
-    named("Cave of Ancient Murals", rect("building", 260, 630, 120, 150, 30)),
-    ellipse("water", 320, 748, 36, 16),
-    path(
-      "ground",
-      [
-        [320, 570],
-        [320, 630],
-      ],
-      18,
-    ),
-    // The way to the cave by the sea.
-    path(
-      "ground",
-      [
-        [240, 210],
-        [210, 0],
-      ],
-      26,
-    ),
+    named("Train station", turn(-45, rect("building", 555, 500, 100, 34, 4))),
   ],
   labels: [
-    { text: "To Ocean's Roar Cave", x: 236, y: 30, anchor: "start" },
-    { text: "Ocean", x: 60, y: 410 },
+    { text: "To Ocean's Roar Cave", x: 690, y: 345, anchor: "end" },
+    { text: "Ocean", x: 270, y: 510 },
   ],
   doors: [
-    { id: "station", at: [420, 180], name: "Train station", to: { map: "world" } },
+    { id: "station", at: [575, 470], name: "Train station", to: { map: "world" } },
     {
       id: "georama",
-      at: [388, 222],
+      at: [484, 413],
       name: "Georama area",
       to: { map: "veniccio/georama", door: "entrance" },
     },
     {
       id: "oceans-roar-cave",
-      at: [213, 24],
+      at: [704, 330],
       name: "Ocean's Roar Cave",
       to: { map: "veniccio/oceans-roar-cave", door: "entrance" },
     },
   ],
-  pins: [
-    { kind: "fishing", id: "Ocean", at: [100, 520] },
-    { kind: "fishing", id: "Cave of Ancient Murals", at: [356, 748] },
-  ],
+  pins: [{ kind: "fishing", id: "Ocean", at: [470, 560] }],
 };
