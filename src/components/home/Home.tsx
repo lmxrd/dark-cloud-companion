@@ -172,7 +172,7 @@ function HomeInner() {
               </Button>
             </span>
           </div>
-          <ol className="bg-card grid rounded-lg border-2 md:grid-cols-2">
+          <ol className="bg-card grid grid-cols-1 rounded-lg border-2 md:grid-cols-2">
             {setup.map((s, i) => (
               <li
                 key={s.key}
@@ -209,7 +209,7 @@ function HomeInner() {
           </ol>
         </section>
       )}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* Where the playthrough is: the chapter as rows, and the way back into it. */}
         <section aria-labelledby="home-now" className="flex flex-col gap-2">
           <div className="flex h-6 items-baseline justify-between gap-2">
