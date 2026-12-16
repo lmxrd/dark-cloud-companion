@@ -3,8 +3,8 @@
 // things (people, photos, fishing spots, shops) as icons that name them and link to their pages.
 // A map of several floors shows one at a time, chosen on the card at its bottom left (the editor's,
 // the top floor highest), or all of them in their real places, the front one solid and the others
-// faded.
-import { useState } from "react";
+// faded. Once in the browser it can be moved and zoomed (`usePanZoom`).
+import { useEffect, useState } from "react";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
@@ -30,6 +30,7 @@ import {
   mapUnit,
 } from "@/components/maps/MapLayers";
 import { LevelPicker } from "@/components/maps/editor-levels";
+import { usePanZoom, ZoomButtons } from "@/components/maps/pan-zoom";
 import { PickupMark, ThingMark } from "./pin-marks";
 
 /** A pin: numbered (with a warning when it can be missed), or with no number a mark on the spot. */
@@ -117,7 +118,12 @@ export function TownMapView({
   };
   const own = useFloors(map, initialFloor);
   const { view, front, show, toFront } = given ?? own;
-  const u = mapUnit(map.width);
+  // Moved and zoomed once in the browser; marks and names keep their size on the screen.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const moves = mounted && selector;
+  const pan = usePanZoom(map.width, map.height, moves);
+  const u = mapUnit(map.width) / pan.zoom;
   const levelled = hasLevels(map);
   const look = (level?: string) => (levelled ? levelLook(level, view, front) : "solid");
   const shapes = levelled
@@ -139,10 +145,16 @@ export function TownMapView({
 
   const svg = (
     <svg
-      viewBox={`0 0 ${map.width} ${map.height}`}
+      ref={pan.ref}
+      viewBox={`${pan.view.x} ${pan.view.y} ${pan.view.w} ${pan.view.h}`}
       role="img"
       aria-label={label}
-      className={cn("bg-card w-full rounded-lg border-2", className)}
+      className={cn(
+        "bg-card w-full rounded-lg border-2 select-none",
+        moves && (pan.zoom > 1 ? "touch-none" : "touch-pan-y"),
+        className,
+      )}
+      {...(moves ? pan.handlers : {})}
     >
       {shapes.map(({ thing, index, look: l }) => {
         // A shape that leads to a map goes there; one that stands for a thing with a page links to it.
@@ -250,7 +262,14 @@ export function TownMapView({
       )}
     </svg>
   );
-  if (!levelled) return svg;
+  const zoom = moves && <ZoomButtons pan={pan} />;
+  if (!levelled)
+    return (
+      <div className="relative">
+        {svg}
+        {zoom}
+      </div>
+    );
   const levelName = map.levels!.find((l) => l.id === view)?.name ?? t("town.allFloors");
   return selector ? (
     <div className="relative">
@@ -264,6 +283,7 @@ export function TownMapView({
         onShow={show}
         onFront={toFront}
       />
+      {zoom}
     </div>
   ) : (
     <div className="flex flex-col gap-1.5">

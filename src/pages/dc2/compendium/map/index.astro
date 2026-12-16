@@ -19,6 +19,7 @@ const shapeLinks = Object.fromEntries([
 <Layout title={t("seo.title.map")} description={t("seo.map")}>
   <PageHeader title={t("nav.map")} description={t("db.intro.map")} />
   <TownMapView
+    client:load
     map={world.map}
     pins={[]}
     shapeLinks={shapeLinks}
