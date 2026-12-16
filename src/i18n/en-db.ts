@@ -601,6 +601,7 @@ export const enDb = {
   "map.zoomIn": "Zoom in",
   "map.zoomOut": "Zoom out",
   "map.zoomReset": "Show the whole map",
+  "map.openPage": "Open its page",
   "map.townAbout": "Its pickups are numbered as on its page, where they can be ticked.",
   "map.townPage": "{town} in Places",
   "map.georamaOf": "{town}: Georama area",
