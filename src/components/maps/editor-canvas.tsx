@@ -43,6 +43,7 @@ import {
   gridPath,
   lookOf,
   scaleShape,
+  shapePaint,
   snapped,
   type CanvasProps,
   type ListName,
@@ -388,7 +389,7 @@ export function MapCanvas(props: CanvasProps) {
                       key={`s${i}`}
                       nodeRef={ref(`shapes:${i}`)}
                       shape={s}
-                      paint={colors.kinds[s.kind]}
+                      paint={shapePaint(colors, s)}
                       faded={faded}
                       draggable={listen}
                       onPick={() => props.onSelect({ list: "shapes", i })}

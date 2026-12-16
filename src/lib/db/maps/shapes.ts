@@ -6,6 +6,7 @@
 import type { MapDrawing, MapPin } from "@/lib/maps/shapes";
 
 export {
+  colored,
   ellipse,
   leadsTo,
   linked,
@@ -19,6 +20,7 @@ export {
   type MapDoor,
   type MapLevel,
   type MapRef,
+  type MapColor,
   type MapShape,
   type ShapeKind,
 } from "@/lib/maps/shapes";

@@ -14,7 +14,7 @@ import {
   turnedHandles,
   turnShape,
 } from "./edit";
-import { constName, fileName, mapSource } from "./export";
+import { constName, fileName, mapSource, shapeSource } from "./export";
 import { commit, history, redo, undo } from "./history";
 import {
   addLevel,
@@ -146,6 +146,22 @@ describe("editing shapes", () => {
       w: 30,
       h: 30,
     });
+  });
+
+  it("keeps a shape's colour when saved, read and exported", () => {
+    const red = helpers.colored("red", ellipse("building", 5, 5, 3, 3));
+    const m = MapData.parse({ width: 10, height: 10, shapes: [red], labels: [], pins: [] });
+    expect(m.shapes[0]).toEqual(red);
+    expect(shapeSource(red)).toBe('colored("red", ellipse("building", 5, 5, 3, 3))');
+    expect(() =>
+      MapData.parse({
+        width: 10,
+        height: 10,
+        shapes: [{ ...red, color: "mauve" }],
+        labels: [],
+        pins: [],
+      }),
+    ).toThrow();
   });
 
   it("reads a circle saved before as a round ellipse", () => {

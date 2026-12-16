@@ -31,13 +31,16 @@ import { setPathWidth } from "@/lib/maps/edit";
 import { withLevel } from "@/lib/maps/levels";
 import {
   DEFAULT_PATH_WIDTH,
+  MAP_COLORS,
   SHAPE_KINDS,
   type LabelAnchor,
+  type MapColor,
   type MapDrawing,
   type MapRef,
   type ShapeKind,
 } from "@/lib/maps/shapes";
 import { Button } from "@/components/ui/button";
+import { SHAPE_COLOR, SHAPE_FILL } from "./MapLayers";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -320,6 +323,56 @@ export function KindButtons({
           </Button>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * A shape's colour: its kind's (the first, crossed out) or one of the palette's, each a swatch drawn
+ * in the tint the map gives it.
+ */
+export function ColorButtons({
+  value,
+  kind,
+  onChange,
+  label,
+}: {
+  value: MapColor | undefined;
+  kind: ShapeKind;
+  onChange: (c: MapColor | undefined) => void;
+  label: string;
+}) {
+  const t = useTranslations();
+  const swatch = (c: MapColor | undefined) => {
+    const name = c ? t(`mapEditor.color.${c}`) : t("mapEditor.colorOfKind");
+    return (
+      <Button
+        key={c ?? "-"}
+        role="radio"
+        aria-checked={value === c}
+        size="icon-sm"
+        variant={value === c ? "secondary" : "ghost"}
+        aria-label={name}
+        title={name}
+        onClick={() => onChange(c)}
+      >
+        <svg viewBox="0 0 20 20" className="size-5" aria-hidden>
+          <circle
+            cx={10}
+            cy={10}
+            r={8}
+            strokeWidth={1.5}
+            className={c ? SHAPE_COLOR[c] : SHAPE_FILL[kind]}
+          />
+          {!c && <path d="M4.5 15.5l11-11" strokeWidth={1.5} className="stroke-muted-foreground" />}
+        </svg>
+      </Button>
+    );
+  };
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-0.5">
+      {swatch(undefined)}
+      {MAP_COLORS.map(swatch)}
     </div>
   );
 }
@@ -762,6 +815,19 @@ export function SelectionTools(p: {
         label={t("mapEditor.kind")}
         value={spec.kind}
         onChange={(k) => set({ ...spec, kind: k })}
+      />,
+    ]);
+    fields.push([
+      t("mapEditor.color"),
+      <ColorButtons
+        key="color"
+        label={t("mapEditor.color")}
+        value={spec.color}
+        kind={spec.kind}
+        onChange={(c) => {
+          const { color: _, ...rest } = spec;
+          set(c ? { ...rest, color: c } : rest);
+        }}
       />,
     ]);
     fields.push([

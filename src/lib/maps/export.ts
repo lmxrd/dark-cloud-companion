@@ -48,7 +48,8 @@ export function shapeSource(s: MapShape): string {
   const turned = a ? `turn(${num(a)}, ${plainSource(s)})` : plainSource(s);
   const link = s.link ? `linked(${linkSource(s.link)}, ${turned})` : turned;
   const to = s.to ? `leadsTo(${refSource(s.to)}, ${link})` : link;
-  return s.name ? `named(${str(s.name)}, ${to})` : to;
+  const color = s.color ? `colored(${str(s.color)}, ${to})` : to;
+  return s.name ? `named(${str(s.name)}, ${color})` : color;
 }
 
 const refSource = (r: MapRef) =>
@@ -136,6 +137,7 @@ export function mapSource(map: MapDrawing, o: ExportOptions): string {
       ...(map.shapes.some((s) => s.link) ? ["linked"] : []),
       ...(map.shapes.some((s) => s.name) ? ["named"] : []),
       ...(map.shapes.some((s) => s.to) ? ["leadsTo"] : []),
+      ...(map.shapes.some((s) => s.color) ? ["colored"] : []),
     ]),
   ].sort();
   const type = o.withoutPins ? `Omit<${o.type}, "pins">` : o.type;

@@ -1,6 +1,6 @@
 // Luna Lab: a round walkway round the Central Lab, a round lab out on a bridge at each corner, and a
 // bridge south to the Time Gate's round platform, the five bridges alike.
-import { ellipse, path, type TownMap } from "./shapes";
+import { colored, ellipse, path, type TownMap } from "./shapes";
 
 export const lunaLab: TownMap = {
   width: 460,
@@ -46,10 +46,10 @@ export const lunaLab: TownMap = {
       ],
       32,
     ),
-    ellipse("building", 66, 80, 46, 46),
-    ellipse("building", 394, 80, 46, 46),
-    ellipse("building", 66, 408, 46, 46),
-    ellipse("building", 394, 408, 46, 46),
+    colored("blue", ellipse("building", 66, 80, 46, 46)),
+    colored("purple", ellipse("building", 394, 80, 46, 46)),
+    colored("green", ellipse("building", 66, 408, 46, 46)),
+    colored("red", ellipse("building", 394, 408, 46, 46)),
     // The walkway round the Central Lab.
     ellipse("ground", 230, 244, 118, 118, [60, 60]),
     ellipse("building", 230, 244, 60, 60),

@@ -17,6 +17,22 @@
  * landmark, a tree, a stall: anything that is something, which may link to the thing it is).
  */
 export const SHAPE_KINDS = ["ground", "water", "building", "thing"] as const;
+
+/**
+ * The colours a shape may be given over its kind's: names, not values, so that each is drawn in a
+ * tint that suits the page's theme.
+ */
+export const MAP_COLORS = [
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "teal",
+  "blue",
+  "purple",
+  "pink",
+] as const;
+export type MapColor = (typeof MAP_COLORS)[number];
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
 
 /**
@@ -65,6 +81,8 @@ export type RectShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** A colour over its kind's. */
+  color?: MapColor;
   /** The map it leads to: a building to its inside, a town to its map. */
   to?: MapRef;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
@@ -84,6 +102,8 @@ export type EllipseShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** A colour over its kind's. */
+  color?: MapColor;
   /** The map it leads to: a building to its inside, a town to its map. */
   to?: MapRef;
   /** Degrees turned clockwise round its middle (`shapeCenter`). */
@@ -119,6 +139,8 @@ export type PathShape = {
   link?: ShapeLink;
   /** A name written on its middle, as a label that goes with it. */
   name?: string;
+  /** A colour over its kind's. */
+  color?: MapColor;
   /** The map it leads to: a building to its inside, a town to its map. */
   to?: MapRef;
   points: PathPoint[];
@@ -246,6 +268,11 @@ export function turn<S extends TurnableShape>(degrees: number, shape: S): S {
 /** A shape with a name written on it (a map file writes `named("Max's house", rect(…))`). */
 export function named<S extends MapShape>(name: string, shape: S): S {
   return { ...shape, name };
+}
+
+/** A shape in a colour of its own (a map file writes `colored("red", ellipse(…))`). */
+export function colored<S extends MapShape>(color: MapColor, shape: S): S {
+  return { ...shape, color };
 }
 
 /** The names on a map's shapes, as labels on their middles. */

@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { shapeBounds, snapPoint } from "@/lib/maps/edit";
 import { levelLook, type LevelLook } from "@/lib/maps/levels";
 import {
+  MAP_COLORS,
   pathNode,
   pathPoint,
   SHAPE_KINDS,
+  type MapColor,
   type MapDrawing,
   type MapShape,
   type Point,
@@ -14,7 +16,7 @@ import {
   type ShapeLink,
   type ShapeType,
 } from "@/lib/maps/shapes";
-import { SHAPE_FILL } from "./MapLayers";
+import { SHAPE_COLOR, SHAPE_FILL } from "./MapLayers";
 
 export type Tool = "select" | "hand" | `draw-${ShapeType}` | "pin" | "label" | "door";
 export type ListName = "shapes" | "pins" | "labels" | "doors";
@@ -125,6 +127,8 @@ export function scaleShape(s: MapShape, sx: number, sy: number): MapShape {
 export type Paint = { fill: string; stroke: string };
 export type MapColors = {
   kinds: Record<ShapeKind, Paint>;
+  /** The shapes' own colours. */
+  tints: Record<MapColor, Paint>;
   label: Paint;
   frame: string;
   grid: string;
@@ -147,13 +151,21 @@ function readColors(): MapColors {
     ShapeKind,
     Paint
   >;
+  const tints = Object.fromEntries(MAP_COLORS.map((c) => [c, paint(SHAPE_COLOR[c])])) as Record<
+    MapColor,
+    Paint
+  >;
   const label = paint("fill-muted-foreground stroke-card");
   const frame = paint("stroke-muted-foreground").stroke;
   const grid = paint("stroke-border").stroke;
   const pick = paint("stroke-primary").stroke;
   svg.remove();
-  return { kinds, label, frame, grid, pick };
+  return { kinds, tints, label, frame, grid, pick };
 }
+
+/** The colours a shape is drawn in: its own, or its kind's. */
+export const shapePaint = (colors: MapColors, s: MapShape) =>
+  s.color ? colors.tints[s.color] : colors.kinds[s.kind];
 
 /** The page's colours, read again when the theme changes. */
 export function useMapColors() {

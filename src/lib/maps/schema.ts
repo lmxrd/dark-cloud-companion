@@ -1,7 +1,13 @@
 // A map as a schema, for maps that are stored or imported (a player's maps, content files): the same
 // shape as `MapDrawing` (shapes.ts, stamps.ts), checked, with limits on how much one map may hold.
 import * as z from "zod/mini";
-import { OLD_SHAPE_KINDS, SHAPE_KINDS, type MapDrawing, type ShapeKind } from "./shapes";
+import {
+  MAP_COLORS,
+  OLD_SHAPE_KINDS,
+  SHAPE_KINDS,
+  type MapDrawing,
+  type ShapeKind,
+} from "./shapes";
 import { fromOldShape } from "./old-shapes";
 import { STAMP_NAMES, stampShapes, type StampName } from "./stamps";
 
@@ -26,6 +32,9 @@ const Link = z.optional(
 /** A name written on a shape. */
 const Name = z.optional(z.string().check(z.minLength(1), z.maxLength(100)));
 
+/** A colour over a shape's kind's. */
+const Color = z.optional(z.enum(MAP_COLORS));
+
 /** The map a door or a shape leads to. */
 const Id = z.string().check(z.minLength(1), z.maxLength(100));
 const To = z.optional(z.object({ map: Id, door: z.optional(Id), atlas: z.optional(z.boolean()) }));
@@ -48,6 +57,7 @@ const ShapeNow = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    color: Color,
     to: To,
     rotate: Turn,
     x: N,
@@ -62,6 +72,7 @@ const ShapeNow = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    color: Color,
     to: To,
     rotate: Turn,
     cx: N,
@@ -77,6 +88,7 @@ const ShapeNow = z.discriminatedUnion("type", [
     level: Level,
     link: Link,
     name: Name,
+    color: Color,
     to: To,
     points: z.array(PathPointData).check(z.minLength(2), z.maxLength(1000)),
     w: z.optional(z.number().check(z.positive(), z.maximum(10_000))),
