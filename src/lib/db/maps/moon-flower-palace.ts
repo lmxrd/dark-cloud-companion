@@ -32,12 +32,16 @@ export const moonFlowerPalace: TownMap = {
       rect("building", 238, 316, 24, 16, 3),
     ]),
     ...onLevel("balcony", [
+      // Round the hall's wall from one side to the other, and round the stairs inside.
       path("ground", [
-        [45, 230],
-        [45, 185, 0, 0, 0, -70.7],
-        [190, 57, 80.1, 0],
-        [335, 185, 0, -70.7, 0, 0],
-        [335, 230],
+        [27.7, 230],
+        [27.7, 141.5],
+        [71.2, 66.2],
+        [146.5, 22.7],
+        [233.5, 22.7],
+        [308.8, 66.2],
+        [352.3, 141.5],
+        [352.3, 230],
         [277, 230],
         [277, 185, 0, 0, 0, -38.7],
         [190, 115, -48.1, 0],
@@ -45,20 +49,20 @@ export const moonFlowerPalace: TownMap = {
         [103, 230],
       ]),
       rect("thing", 162, 125, 56, 62, 4),
-      rect("thing", 162, 45, 56, 14, 3),
+      rect("thing", 162, 16, 56, 14, 3),
     ]),
   ],
   labels: [
     { text: "Entrance", x: 190, y: 360, level: "ground" },
     { text: "Stairs up", x: 185, y: 238, level: "ground" },
-    { text: "To the dungeon", x: 190, y: 31, level: "balcony" },
+    { text: "To the dungeon", x: 190, y: 46, level: "balcony" },
     { text: "Stairs down", x: 190, y: 203, level: "balcony" },
   ],
   // Out of the entrance to the train station: where the world map arrives, and the way back to it.
   doors: [
     {
       id: "moon-flower-palace",
-      at: [190, 50],
+      at: [190, 23],
       level: "balcony",
       name: "To the dungeon",
       to: { map: "moon-flower-palace/dungeon", door: "entrance" },
