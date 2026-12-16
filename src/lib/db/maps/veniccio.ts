@@ -1,9 +1,9 @@
 // Veniccio: a town on the sea the player rebuilds by Georama, the Georama area out in the ocean. The
 // land along the east: a beach on the shore, the railway crossing the south-east corner at an angle
-// with the train station by it, a small mountain between the station and the beach with a cave through
-// it and a staircase down to the beach, a jetty from the beach to the Georama area and Ocean's Roar
-// Cave up the shore in the north-east. Laid out our own way: only what the player can't move is drawn.
-import { colored, leadsTo, named, path, rect, turn, type TownMap } from "./shapes";
+// with the train station by it and stairs from it up to the beach, a small mountain with a cave opening
+// onto the beach, a bridge from the beach to the Georama area and Ocean's Roar Cave up the shore in the
+// north-east. Laid out our own way: only what the player can't move is drawn.
+import { colored, ellipse, leadsTo, named, path, rect, turn, type TownMap } from "./shapes";
 
 const SHORE: [number, number][] = [
   [610, 0],
@@ -38,14 +38,24 @@ export const veniccio: TownMap = {
       { map: "veniccio/georama", door: "entrance" },
       named("Georama area", colored("teal", rect("water", 50, 50, 420, 360, 28))),
     ),
-    // The jetty from the beach to the Georama area.
+    // The bridge from the beach to the Georama area.
     path(
       "ground",
       [
-        [520, 424],
-        [462, 402],
+        [540, 388],
+        [466, 350],
       ],
-      22,
+      18,
+    ),
+    // The stairs from the station up to the beach.
+    path(
+      "ground",
+      [
+        [588, 506],
+        [551, 489],
+        [522, 452],
+      ],
+      12,
     ),
     // The small mountain, the cave through it and the staircase down to the beach.
     path("thing", [
@@ -57,21 +67,14 @@ export const veniccio: TownMap = {
       [598, 428],
       [574, 368],
     ]),
+    named("Cave", ellipse("ground", 636, 322, 52, 56)),
     path(
       "ground",
       [
-        [640, 470],
-        [588, 372],
+        [590, 318],
+        [566, 318],
       ],
-      16,
-    ),
-    path(
-      "ground",
-      [
-        [588, 372],
-        [560, 362],
-      ],
-      12,
+      18,
     ),
     // The railway and the station.
     path(
@@ -94,16 +97,16 @@ export const veniccio: TownMap = {
     ]),
   ],
   labels: [
-    { text: "Cave", x: 676, y: 330 },
-    { text: "Stairs", x: 556, y: 350, anchor: "end" },
+    { text: "Bridge", x: 500, y: 344 },
+    { text: "Stairs", x: 534, y: 522 },
     { text: "Ocean's Roar Cave", x: 656, y: 108 },
     { text: "Ocean", x: 260, y: 510 },
   ],
   doors: [
-    { id: "station", at: [640, 470], name: "Train station", to: { map: "world" } },
+    { id: "station", at: [594, 506], name: "Train station", to: { map: "world" } },
     {
       id: "georama",
-      at: [466, 404],
+      at: [470, 352],
       name: "Georama area",
       to: { map: "veniccio/georama", door: "entrance" },
     },
