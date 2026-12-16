@@ -1,6 +1,6 @@
 // Veniccio: a town on the sea the player rebuilds by Georama, the Georama area out in the ocean. The
 // land along the east and the south, a beach on its shore: the railway crossing the south-east corner
-// at an angle with the train station by it and stairs from it up to the beach, the Cave of Pau opening
+// at an angle with the train station by it and stairs from it up to the beach, Pau's Cave opening
 // onto the beach, a bridge from the beach to the Georama area, a small cave on the south beach and
 // Ocean's Roar Cave up the beach in the north. Laid out our own way: only what the player can't move
 // is drawn.
@@ -62,8 +62,8 @@ export const veniccio: TownMap = {
       ],
       12,
     ),
-    // The Cave of Pau, opening onto the beach.
-    named("Cave of Pau", ellipse("ground", 636, 322, 52, 56)),
+    // Pau's Cave, opening onto the beach.
+    named("Pau's Cave", ellipse("ground", 636, 322, 52, 56)),
     path(
       "ground",
       [
@@ -107,5 +107,8 @@ export const veniccio: TownMap = {
       to: { map: "veniccio/oceans-roar-cave", door: "entrance" },
     },
   ],
-  pins: [{ kind: "fishing", id: "Ocean", at: [330, 552] }],
+  pins: [
+    { kind: "fishing", id: "Ocean", at: [330, 552] },
+    { kind: "photo", id: "a-surviving-soldier", at: [236, 582] },
+  ],
 };
