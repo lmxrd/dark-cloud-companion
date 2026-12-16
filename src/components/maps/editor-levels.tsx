@@ -1,7 +1,7 @@
 // The map's levels on the canvas: a card at its bottom left with the top level highest, where a level
 // is shown, added and moved up or down; folded, a slim column of the levels' numbers. Without the
-// editing callbacks it only shows a level (a map's page), and doesn't fold.
-import { useState } from "react";
+// editing callbacks it only shows a level (a map's page), folded or not as last chosen there.
+import { useEffect, useState } from "react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -18,8 +18,9 @@ import { Input } from "@/components/ui/input";
 import { ALL_LEVELS } from "@/lib/maps/levels";
 import type { MapLevel } from "@/lib/maps/shapes";
 
-/** Whether the levels are folded, kept between visits. */
+/** Whether the levels are folded, kept between visits: in the editor, and on a map's page. */
 const FOLDED_KEY = "gw:map-editor:levels-folded";
+const VIEW_FOLDED_KEY = "gw:map:levels-folded";
 
 const CARD =
   "bg-card absolute bottom-3 left-3 z-10 rounded-xl border-2 shadow-[4px_4px_0_rgb(0_0_0/0.3)]";
@@ -61,10 +62,16 @@ export function LevelPicker({
   const t = useTranslations();
   /** Whether the levels can be changed here (the editor), or only shown (a map's page). */
   const editable = !!(onAdd && onMove && onRename && onRemove && inUse);
-  const [folded, setFolded] = useState(() => editable && localStorage.getItem(FOLDED_KEY) === "1");
+  const key = editable ? FOLDED_KEY : VIEW_FOLDED_KEY;
+  // The editor renders in the browser only; a map's page on the server too, so it reads the choice
+  // once it is in the browser, and its first render is the server's.
+  const [folded, setFolded] = useState(() => editable && localStorage.getItem(key) === "1");
+  useEffect(() => {
+    if (!editable && localStorage.getItem(key) === "1") setFolded(true);
+  }, [editable, key]);
   const fold = (f: boolean) => {
     setFolded(f);
-    localStorage.setItem(FOLDED_KEY, f ? "1" : "0");
+    localStorage.setItem(key, f ? "1" : "0");
   };
   // The top level first, as a building's floors are.
   const top = [...levels.entries()].reverse();
@@ -156,7 +163,7 @@ export function LevelPicker({
         <span className="text-muted-foreground text-xs font-semibold">
           {t("mapEditor.levelsTitle")}
         </span>
-        {editable ? (
+        {
           <button
             type="button"
             aria-label={t("mapEditor.levelsFold")}
@@ -166,9 +173,7 @@ export function LevelPicker({
           >
             <ChevronLeftIcon className="size-4" />
           </button>
-        ) : (
-          <span className="h-7" />
-        )}
+        }
       </div>
       {editable && levels.length > 0 && addButton("above")}
       {top.map(([i, l]) =>
