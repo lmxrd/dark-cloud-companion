@@ -1,7 +1,7 @@
 // Jurak Mall on two levels, one over the other, turned so that the Jurak lies in the east, as it does in
 // Sindain: the lower area, the ground, a clearing with the Time Gate in the west, the mushroom
 // area round its west side and the Restored Jurak at its east end, Woody Tailor's on it; over it the
-// upper area, walkways out to Jurak Arms, Mushroom Burgers and the Golden Eggs.
+// upper area on the Jurak, walkways out to Jurak Arms, Mushroom Burgers and the Golden Eggs.
 import { ellipse, onLevel, path, rect, type TownMap } from "./shapes";
 
 export const jurakMall: TownMap = {
@@ -13,49 +13,51 @@ export const jurakMall: TownMap = {
   ],
   shapes: [
     ...onLevel("upper", [
+      // The walkway along the Jurak's west side, the ladder down to the clearing at its north end.
       path(
         "ground",
         [
-          [240, 40],
-          [250, 270],
-        ],
-        22,
-      ),
-      path(
-        "ground",
-        [
-          [330, 105],
-          [245, 105],
-        ],
-        18,
-      ),
-      path(
-        "ground",
-        [
-          [330, 180],
-          [160, 180],
+          [412, 90],
+          [412, 276],
         ],
         16,
       ),
       path(
         "ground",
         [
-          [345, 255],
-          [250, 255],
+          [412, 98],
+          [372, 72],
         ],
-        18,
+        16,
+      ),
+      // Out to Jurak Arms, Mushroom Burgers (its ladder down to the west) and the Golden Eggs.
+      path(
+        "ground",
+        [
+          [412, 108],
+          [442, 108],
+        ],
+        14,
       ),
       path(
         "ground",
         [
-          [235, 90],
-          [150, 45],
+          [372, 168],
+          [442, 168],
         ],
-        18,
+        14,
       ),
-      rect("building", 328, 78, 42, 54, 6),
-      rect("building", 330, 150, 48, 62, 6),
-      ellipse("thing", 358, 255, 18, 18),
+      path(
+        "ground",
+        [
+          [412, 266],
+          [452, 266],
+        ],
+        14,
+      ),
+      rect("building", 440, 86, 46, 44, 6),
+      rect("building", 440, 140, 46, 56, 6),
+      ellipse("thing", 466, 266, 15, 15),
     ]),
     ...onLevel("lower", [
       ellipse("ground", 220, 168, 205, 145),
@@ -102,9 +104,9 @@ export const jurakMall: TownMap = {
     ]),
   ],
   labels: [
-    { text: "Jurak Arms", x: 378, y: 105, anchor: "start", level: "upper" },
-    { text: "Mushroom Burgers", x: 386, y: 181, anchor: "start", level: "upper" },
-    { text: "Golden Eggs", x: 334, y: 259, anchor: "end", level: "upper" },
+    { text: "Jurak Arms", x: 400, y: 112, anchor: "end", level: "upper" },
+    { text: "Mushroom Burgers", x: 400, y: 196, anchor: "end", level: "upper" },
+    { text: "Golden Eggs", x: 400, y: 270, anchor: "end", level: "upper" },
     { text: "Restored Jurak", x: 443, y: 98, level: "lower" },
     { text: "Woody Tailor", x: 455, y: 268, level: "lower" },
     { text: "Time Gate", x: 86, y: 190, level: "lower" },
@@ -133,8 +135,8 @@ export const jurakMall: TownMap = {
     { kind: "pickup", id: 13, at: [218, 62], level: "lower" },
     { kind: "pickup", id: 63, at: [217, 255], level: "lower" },
     { kind: "pickup", id: 64, at: [445, 220], level: "lower" },
-    { kind: "pickup", id: 65, at: [348, 105], level: "upper" },
-    { kind: "pickup", id: 66, at: [358, 255], level: "upper" },
+    { kind: "pickup", id: 65, at: [463, 108], level: "upper" },
+    { kind: "pickup", id: 66, at: [466, 266], level: "upper" },
     { kind: "pickup", id: 67, at: [445, 195], level: "lower" },
     { kind: "pickup", id: 68, at: [468, 232], level: "lower" },
   ],
