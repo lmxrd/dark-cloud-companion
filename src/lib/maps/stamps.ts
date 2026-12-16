@@ -5,17 +5,24 @@
  * in its place (`stampShapes`, by `MapData`), and a thing is drawn as a shape of its own.
  */
 import { moveShape, turnShape } from "./edit";
+import { fromOldShape, oldBand, oldPolygon, oldRing } from "./old-shapes";
 import {
-  band,
   circle,
   ellipse,
-  poly,
-  polygon,
+  path,
+  pathNode,
+  pathPoint,
   rect,
-  ring,
   type MapShape,
   type Point,
 } from "./shapes";
+
+const poly = (kind: MapShape["kind"], points: Point[]) => path(kind, points);
+
+// The stamps were drawn with the shapes of their day, made today's.
+const band = (...a: Parameters<typeof oldBand>) => fromOldShape(oldBand(...a));
+const polygon = (...a: Parameters<typeof oldPolygon>) => fromOldShape(oldPolygon(...a));
+const ring = (...a: Parameters<typeof oldRing>) => fromOldShape(oldRing(...a));
 
 /** What a stamp stands for: a thing by its kind and its id. */
 export type StampLink = { kind: string; id: string | number };
@@ -148,26 +155,28 @@ function scaled(s: MapShape, k: number): MapShape {
     case "rect":
       return { ...s, x: m(s.x), y: m(s.y), w: m(s.w), h: m(s.h), r: m(s.r) };
     case "circle":
-    case "polygon":
-      return { ...s, cx: m(s.cx), cy: m(s.cy), r: m(s.r) };
+      return { ...s, cx: m(s.cx), cy: m(s.cy), r: m(s.r), ...(s.h ? { h: m(s.h) } : {}) };
     case "ellipse":
-      return { ...s, cx: m(s.cx), cy: m(s.cy), rx: m(s.rx), ry: m(s.ry) };
-    case "ring":
-      return { ...s, cx: m(s.cx), cy: m(s.cy), rx: m(s.rx), ry: m(s.ry), hx: m(s.hx), hy: m(s.hy) };
-    case "arch":
       return {
         ...s,
         cx: m(s.cx),
         cy: m(s.cy),
         rx: m(s.rx),
         ry: m(s.ry),
-        w: m(s.w),
-        legs: m(s.legs),
+        ...(s.hx !== undefined ? { hx: m(s.hx) } : {}),
+        ...(s.hy !== undefined ? { hy: m(s.hy) } : {}),
       };
-    case "band":
-      return { ...s, x1: m(s.x1), y1: m(s.y1), x2: m(s.x2), y2: m(s.y2), w: m(s.w) };
-    case "poly":
-      return { ...s, points: s.points.map(([x, y]) => [m(x), m(y)]) };
+    case "path": {
+      const h = (q: Point | null): Point | null => (q ? [m(q[0]), m(q[1])] : null);
+      return {
+        ...s,
+        points: s.points.map((p) => {
+          const n = pathNode(p);
+          return pathPoint({ at: [m(n.at[0]), m(n.at[1])], in: h(n.in), out: h(n.out) });
+        }),
+        ...(s.w === undefined ? {} : { w: m(s.w) }),
+      };
+    }
   }
 }
 

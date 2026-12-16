@@ -2,13 +2,13 @@
 // Georama area. The train station in the south, the hot springs and the geyser in the east, the Time
 // Gate to Gundorada Workshop in the west and the way north up Mount Gundor. Laid out our own way: only
 // what the player can't move is drawn.
-import { band, circle, leadsTo, named, poly, rect, type TownMap } from "./shapes";
+import { circle, leadsTo, named, path, rect, type TownMap } from "./shapes";
 
 export const heimRada: TownMap = {
   width: 820,
   height: 540,
   shapes: [
-    poly("ground", [
+    path("ground", [
       [80, 70],
       [320, 30],
       [520, 30],
@@ -24,15 +24,43 @@ export const heimRada: TownMap = {
       named("Georama area", rect("ground", 220, 130, 340, 250, 24)),
     ),
     // The railway and the station.
-    band("thing", 0, 510, 820, 510, 6),
+    path(
+      "thing",
+      [
+        [0, 510],
+        [820, 510],
+      ],
+      6,
+    ),
     named("Train station", rect("building", 340, 440, 110, 42, 4)),
-    band("ground", 395, 440, 395, 380, 22),
+    path(
+      "ground",
+      [
+        [395, 440],
+        [395, 380],
+      ],
+      22,
+    ),
     // The hot springs and the geyser.
     named("Hot springs", circle("water", 670, 250, 56)),
     circle("thing", 690, 390, 16),
-    band("ground", 560, 250, 614, 250, 18),
+    path(
+      "ground",
+      [
+        [560, 250],
+        [614, 250],
+      ],
+      18,
+    ),
     // The way up the mountain.
-    band("ground", 390, 130, 400, 0, 26),
+    path(
+      "ground",
+      [
+        [390, 130],
+        [400, 0],
+      ],
+      26,
+    ),
   ],
   labels: [
     { text: "Geyser", x: 690, y: 426 },

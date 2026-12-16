@@ -6,7 +6,7 @@
 // Sorrow south-west, the Stardust Pond south-east. The Camellia Trees may go anywhere they fit: here
 // either side of the palace door. The parts placed one by one are things' shapes linked to their
 // pages.
-import { band, circle, linked, rect, type MapShape, type TownMap } from "./shapes";
+import { circle, linked, path, rect, type MapShape, type TownMap } from "./shapes";
 
 const part = (id: string) => ({ kind: "georama", id });
 
@@ -25,8 +25,22 @@ export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
     ...columns,
     rect("ground", 262, 212, 116, 100, 6),
     // The Petal Streams and the stairs on them.
-    band("water", 130, 34, 130, 410, 16),
-    band("water", 510, 34, 510, 410, 16),
+    path(
+      "water",
+      [
+        [130, 34],
+        [130, 410],
+      ],
+      16,
+    ),
+    path(
+      "water",
+      [
+        [510, 34],
+        [510, 410],
+      ],
+      16,
+    ),
     rect("thing", 98, 244, 64, 36, 4),
     rect("thing", 478, 244, 64, 36, 4),
     rect("thing", 482, 70, 56, 52, 6),

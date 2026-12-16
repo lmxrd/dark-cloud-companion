@@ -2,6 +2,7 @@
 // shape as `MapDrawing` (shapes.ts, stamps.ts), checked, with limits on how much one map may hold.
 import * as z from "zod/mini";
 import { OLD_SHAPE_KINDS, SHAPE_KINDS, type MapDrawing, type ShapeKind } from "./shapes";
+import { fromOldShape } from "./old-shapes";
 import { STAMP_NAMES, stampShapes, type StampName } from "./stamps";
 
 const N = z.number().check(z.refine(Number.isFinite));
@@ -32,7 +33,15 @@ const To = z.optional(z.object({ map: Id, door: z.optional(Id), atlas: z.optiona
 /** Degrees a shape is turned round its middle. */
 const Turn = z.optional(N);
 
-export const MapShapeData = z.discriminatedUnion("type", [
+/** A path's point: a corner, a smooth point, or one with two handles of its own (`PathPoint`). */
+const PathPointData = z.union([
+  z.tuple([N, N]),
+  z.tuple([N, N, N, N]),
+  z.tuple([N, N, N, N, N, N]),
+]);
+
+/** Today's shapes. */
+const ShapeNow = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("rect"),
     kind: Kind,
@@ -57,19 +66,7 @@ export const MapShapeData = z.discriminatedUnion("type", [
     cx: N,
     cy: N,
     r: N,
-  }),
-  z.object({
-    type: z.literal("polygon"),
-    kind: Kind,
-    level: Level,
-    link: Link,
-    name: Name,
-    to: To,
-    rotate: Turn,
-    cx: N,
-    cy: N,
-    r: N,
-    n: z.number().check(z.int(), z.minimum(3), z.maximum(64)),
+    h: z.optional(N),
   }),
   z.object({
     type: z.literal("ellipse"),
@@ -83,6 +80,35 @@ export const MapShapeData = z.discriminatedUnion("type", [
     cy: N,
     rx: N,
     ry: N,
+    hx: z.optional(N),
+    hy: z.optional(N),
+  }),
+  z.object({
+    type: z.literal("path"),
+    kind: Kind,
+    level: Level,
+    link: Link,
+    name: Name,
+    to: To,
+    points: z.array(PathPointData).check(z.minLength(2), z.maxLength(1000)),
+    w: z.optional(z.number().check(z.positive(), z.maximum(10_000))),
+  }),
+]);
+
+/** The shapes maps had before there were four, read as today's (`fromOldShape`). */
+const OldShapeData = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("polygon"),
+    kind: Kind,
+    level: Level,
+    link: Link,
+    name: Name,
+    to: To,
+    rotate: Turn,
+    cx: N,
+    cy: N,
+    r: N,
+    n: z.number().check(z.int(), z.minimum(3), z.maximum(64)),
   }),
   z.object({
     type: z.literal("ring"),
@@ -136,6 +162,14 @@ export const MapShapeData = z.discriminatedUnion("type", [
     to: To,
     points: z.array(Point).check(z.minLength(3), z.maxLength(500)),
   }),
+]);
+
+export const MapShapeData = z.union([
+  ShapeNow,
+  z.pipe(
+    OldShapeData,
+    z.transform((s): z.output<typeof ShapeNow> => fromOldShape(s)),
+  ),
 ]);
 export type MapShapeData = z.infer<typeof MapShapeData>;
 

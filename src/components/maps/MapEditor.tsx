@@ -118,11 +118,7 @@ const KEYS: Record<string, Tool> = {
   r: "draw-rect",
   c: "draw-circle",
   e: "draw-ellipse",
-  o: "draw-polygon",
-  i: "draw-ring",
-  a: "draw-arch",
-  b: "draw-band",
-  g: "draw-poly",
+  p: "draw-path",
   t: "label",
   d: "door",
 };

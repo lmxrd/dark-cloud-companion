@@ -1,30 +1,152 @@
 // Starlight Temple: four platforms in a diamond round a middle walkway, a building or the Time Gate
 // out from each, and the Moon Crystal's level, drawn on its own at the side.
-import { band, circle, polygon, rect, type TownMap } from "./shapes";
+import { circle, path, rect, type TownMap } from "./shapes";
 
 export const starlightTemple: TownMap = {
   width: 820,
   height: 540,
   shapes: [
     // The Moon Crystal's level.
-    band("ground", 105, 170, 105, 118, 40),
-    polygon("ground", 105, 260, 95),
+    path(
+      "ground",
+      [
+        [105, 170],
+        [105, 118],
+      ],
+      40,
+    ),
+    path("ground", [
+      [192.8, 296.4],
+      [141.4, 347.8],
+      [68.6, 347.8],
+      [17.2, 296.4],
+      [17.2, 223.6],
+      [68.6, 172.2],
+      [141.4, 172.2],
+      [192.8, 223.6],
+    ]),
     circle("thing", 105, 260, 26),
     // Walkways first, so that the floors sit on them.
-    band("ground", 500, 140, 370, 260, 20),
-    band("ground", 500, 140, 630, 260, 20),
-    band("ground", 500, 380, 370, 260, 20),
-    band("ground", 500, 380, 630, 260, 20),
-    band("ground", 400, 260, 600, 260, 18),
-    band("ground", 500, 170, 500, 350, 18),
-    band("ground", 500, 70, 500, 112, 22),
-    band("ground", 340, 260, 308, 260, 22),
-    band("ground", 660, 260, 692, 260, 22),
-    band("ground", 500, 408, 500, 442, 22),
-    polygon("ground", 500, 140, 30),
-    polygon("ground", 370, 260, 30),
-    polygon("ground", 630, 260, 30),
-    polygon("ground", 500, 380, 30),
+    path(
+      "ground",
+      [
+        [500, 140],
+        [370, 260],
+      ],
+      20,
+    ),
+    path(
+      "ground",
+      [
+        [500, 140],
+        [630, 260],
+      ],
+      20,
+    ),
+    path(
+      "ground",
+      [
+        [500, 380],
+        [370, 260],
+      ],
+      20,
+    ),
+    path(
+      "ground",
+      [
+        [500, 380],
+        [630, 260],
+      ],
+      20,
+    ),
+    path(
+      "ground",
+      [
+        [400, 260],
+        [600, 260],
+      ],
+      18,
+    ),
+    path(
+      "ground",
+      [
+        [500, 170],
+        [500, 350],
+      ],
+      18,
+    ),
+    path(
+      "ground",
+      [
+        [500, 70],
+        [500, 112],
+      ],
+      22,
+    ),
+    path(
+      "ground",
+      [
+        [340, 260],
+        [308, 260],
+      ],
+      22,
+    ),
+    path(
+      "ground",
+      [
+        [660, 260],
+        [692, 260],
+      ],
+      22,
+    ),
+    path(
+      "ground",
+      [
+        [500, 408],
+        [500, 442],
+      ],
+      22,
+    ),
+    path("ground", [
+      [527.7, 151.5],
+      [511.5, 167.7],
+      [488.5, 167.7],
+      [472.3, 151.5],
+      [472.3, 128.5],
+      [488.5, 112.3],
+      [511.5, 112.3],
+      [527.7, 128.5],
+    ]),
+    path("ground", [
+      [397.7, 271.5],
+      [381.5, 287.7],
+      [358.5, 287.7],
+      [342.3, 271.5],
+      [342.3, 248.5],
+      [358.5, 232.3],
+      [381.5, 232.3],
+      [397.7, 248.5],
+    ]),
+    path("ground", [
+      [657.7, 271.5],
+      [641.5, 287.7],
+      [618.5, 287.7],
+      [602.3, 271.5],
+      [602.3, 248.5],
+      [618.5, 232.3],
+      [641.5, 232.3],
+      [657.7, 248.5],
+    ]),
+    path("ground", [
+      [527.7, 391.5],
+      [511.5, 407.7],
+      [488.5, 407.7],
+      [472.3, 391.5],
+      [472.3, 368.5],
+      [488.5, 352.3],
+      [511.5, 352.3],
+      [527.7, 368.5],
+    ]),
     rect("ground", 480, 210, 40, 100, 8),
     rect("building", 440, 14, 120, 56),
     rect("building", 216, 215, 92, 90),

@@ -4,8 +4,8 @@
  * the helpers and the map's type come from, and what each pin is called, are given.
  */
 import {
-  DEFAULT_POLYGON_SIDES,
   DEFAULT_RECT_RADIUS,
+  type PathPoint,
   type MapDrawing,
   type MapDoor,
   type MapLabel,
@@ -63,37 +63,38 @@ function doorSource(d: MapDoor): string {
 const linkSource = (l: { kind: string; id: string | number }) =>
   `{ kind: ${str(l.kind)}, id: ${typeof l.id === "number" ? l.id : str(l.id)} }`;
 
+const pointSource = (p: PathPoint) => `[${nums(...p)}]`;
+
 function plainSource(s: MapShape): string {
   const k = str(s.kind);
   switch (s.type) {
     case "rect":
       return `rect(${k}, ${nums(s.x, s.y, s.w, s.h)}${s.r === DEFAULT_RECT_RADIUS ? "" : `, ${num(s.r)}`})`;
     case "circle":
-      return `circle(${k}, ${nums(s.cx, s.cy, s.r)})`;
-    case "polygon":
-      return `polygon(${k}, ${nums(s.cx, s.cy, s.r)}${s.n === DEFAULT_POLYGON_SIDES ? "" : `, ${s.n}`})`;
+      return `circle(${k}, ${nums(s.cx, s.cy, s.r)}${s.h ? `, ${num(s.h)}` : ""})`;
     case "ellipse":
-      return `ellipse(${k}, ${nums(s.cx, s.cy, s.rx, s.ry)})`;
-    case "ring":
-      return `ring(${k}, ${nums(s.cx, s.cy)}, [${nums(s.rx, s.ry)}], [${nums(s.hx, s.hy)}])`;
-    case "arch":
-      return `arch(${k}, ${nums(s.cx, s.cy)}, [${nums(s.rx, s.ry)}], ${nums(s.w, s.legs)})`;
-    case "band":
-      return `band(${k}, ${nums(s.x1, s.y1, s.x2, s.y2, s.w)})`;
-    case "poly":
-      return `poly(${k}, [${s.points.map(([x, y]) => `[${nums(x, y)}]`).join(", ")}])`;
+      return `ellipse(${k}, ${nums(s.cx, s.cy, s.rx, s.ry)}${
+        s.hx && s.hy ? `, [${nums(s.hx, s.hy)}]` : ""
+      })`;
+    case "path":
+      return `path(${k}, [${s.points.map(pointSource).join(", ")}]${s.w === undefined ? "" : `, ${num(s.w)}`})`;
   }
 }
 
-/** A long polygon's points a line each, as the formatter would write them. */
+/** A long path's points a line each, as the formatter would write them, in what wraps the shape. */
 function shapeLines(s: MapShape, indent: string): string[] {
   const one = `${indent}${shapeSource(s)},`;
-  if (one.length <= 100 || s.type !== "poly") return [one];
-  // A polygon of any points keeps no turn of its own: its points are turned.
+  if (one.length <= 100 || s.type !== "path") return [one];
+  // Whatever wraps the path (a name, a link, where it leads), opened before it and closed after.
+  const plain = plainSource(s);
+  const whole = shapeSource(s);
+  const at = whole.indexOf(plain);
+  const [open, close] = [whole.slice(0, at), whole.slice(at + plain.length)];
+  const width = s.w === undefined ? "" : `, ${num(s.w)}`;
   return [
-    `${indent}poly(${str(s.kind)}, [`,
-    ...s.points.map(([x, y]) => `${indent}  [${nums(x, y)}],`),
-    `${indent}]),`,
+    `${indent}${open}path(${str(s.kind)}, [`,
+    ...s.points.map((p) => `${indent}  ${pointSource(p)},`),
+    `${indent}]${width})${close},`,
   ];
 }
 

@@ -2,7 +2,7 @@
 // the way round, with the Time Gate at its foot and G-Weapons and G-Tools at its head; the 2nd and 3rd
 // floors are arches over it that end where it does, G-Parts on the 2nd and the Operations Room on the
 // 3rd.
-import { arch, circle, onLevel, rect, ring, type TownMap } from "./shapes";
+import { circle, ellipse, onLevel, path, rect, type TownMap } from "./shapes";
 
 export const gundoradaWorkshop: TownMap = {
   width: 390,
@@ -14,17 +14,39 @@ export const gundoradaWorkshop: TownMap = {
   ],
   shapes: [
     ...onLevel("1f", [
-      ring("ground", 192, 215, [185, 192], [122, 132]),
+      ellipse("ground", 192, 215, 185, 192, [122, 132]),
       rect("building", 72, 22, 62, 34, 4),
       rect("building", 250, 22, 62, 34, 4),
       circle("thing", 192, 402, 11),
     ]),
     ...onLevel("2f", [
-      arch("ground", 192, 257, [188, 150], 58, 150),
+      path("ground", [
+        [4, 407],
+        [4, 257, 0, 0, 0, -82.8],
+        [192, 107, 103.8, 0],
+        [380, 257, 0, -82.8, 0, 0],
+        [380, 407],
+        [322, 407],
+        [322, 257, 0, 0, 0, -50.8],
+        [192, 165, -71.8, 0],
+        [62, 257, 0, -50.8, 0, 0],
+        [62, 407],
+      ]),
       rect("building", 257, 111, 62, 34, 4),
     ]),
     ...onLevel("3f", [
-      arch("ground", 192, 257, [188, 150], 58, 150),
+      path("ground", [
+        [4, 407],
+        [4, 257, 0, 0, 0, -82.8],
+        [192, 107, 103.8, 0],
+        [380, 257, 0, -82.8, 0, 0],
+        [380, 407],
+        [322, 407],
+        [322, 257, 0, 0, 0, -50.8],
+        [192, 165, -71.8, 0],
+        [62, 257, 0, -50.8, 0, 0],
+        [62, 407],
+      ]),
       rect("building", 161, 104, 62, 34, 4),
     ]),
   ],

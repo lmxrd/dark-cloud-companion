@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { shapeBounds, snapPoint } from "@/lib/maps/edit";
 import { levelLook, type LevelLook } from "@/lib/maps/levels";
 import {
+  pathNode,
+  pathPoint,
   SHAPE_KINDS,
   type MapDrawing,
   type MapShape,
@@ -95,26 +97,34 @@ export function scaleShape(s: MapShape, sx: number, sy: number): MapShape {
     case "rect":
       return { ...s, x: X(s.x), y: Y(s.y), w: X(s.w), h: Y(s.h) };
     case "circle":
-    case "polygon":
-      return { ...s, cx: X(s.cx), cy: Y(s.cy), r: r1(s.r * sa) };
+      return {
+        ...s,
+        cx: X(s.cx),
+        cy: Y(s.cy),
+        r: r1(s.r * sa),
+        ...(s.h ? { h: r1(s.h * sa) } : {}),
+      };
     case "ellipse":
-      return { ...s, cx: X(s.cx), cy: Y(s.cy), rx: X(s.rx), ry: Y(s.ry) };
-    case "ring":
-      return { ...s, cx: X(s.cx), cy: Y(s.cy), rx: X(s.rx), ry: Y(s.ry), hx: X(s.hx), hy: Y(s.hy) };
-    case "arch":
       return {
         ...s,
         cx: X(s.cx),
         cy: Y(s.cy),
         rx: X(s.rx),
         ry: Y(s.ry),
-        w: r1(s.w * sa),
-        legs: Y(s.legs),
+        ...(s.hx !== undefined ? { hx: X(s.hx) } : {}),
+        ...(s.hy !== undefined ? { hy: Y(s.hy) } : {}),
       };
-    case "band":
-      return { ...s, x1: X(s.x1), y1: Y(s.y1), x2: X(s.x2), y2: Y(s.y2), w: r1(s.w * sa) };
-    case "poly":
-      return { ...s, points: s.points.map(([x, y]): Point => [X(x), Y(y)]) };
+    case "path": {
+      const h = (q: Point | null): Point | null => (q ? [X(q[0]), Y(q[1])] : null);
+      return {
+        ...s,
+        points: s.points.map((p) => {
+          const n = pathNode(p);
+          return pathPoint({ at: [X(n.at[0]), Y(n.at[1])], in: h(n.in), out: h(n.out) });
+        }),
+        ...(s.w !== undefined ? { w: r1(s.w * sa) } : {}),
+      };
+    }
   }
 }
 

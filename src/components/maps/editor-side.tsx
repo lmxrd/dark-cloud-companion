@@ -6,21 +6,17 @@ import {
   BoxIcon,
   BringToFrontIcon,
   ChevronDownIcon,
-  CircleDotIcon,
   CopyPlusIcon,
   CircleIcon,
   CopyIcon,
   DoorOpenIcon,
   DownloadIcon,
   EggIcon,
+  PenToolIcon,
   HandIcon,
-  HexagonIcon,
   HouseIcon,
   LandPlotIcon,
-  MinusIcon,
   MousePointer2Icon,
-  PentagonIcon,
-  RainbowIcon,
   SendToBackIcon,
   SquareIcon,
   Trash2Icon,
@@ -32,9 +28,10 @@ import {
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { fileName, mapSource, type ExportOptions } from "@/lib/maps/export";
-import { setField } from "@/lib/maps/edit";
+import { setPathWidth } from "@/lib/maps/edit";
 import { withLevel } from "@/lib/maps/levels";
 import {
+  DEFAULT_PATH_WIDTH,
   SHAPE_KINDS,
   type LabelAnchor,
   type MapDrawing,
@@ -201,11 +198,7 @@ export const TOOL_BUTTONS: { id: string; tool: string; icon: LucideIcon }[] = [
   { id: "draw-rect", tool: "rect", icon: SquareIcon },
   { id: "draw-circle", tool: "circle", icon: CircleIcon },
   { id: "draw-ellipse", tool: "ellipse", icon: EggIcon },
-  { id: "draw-polygon", tool: "polygon", icon: HexagonIcon },
-  { id: "draw-ring", tool: "ring", icon: CircleDotIcon },
-  { id: "draw-arch", tool: "arch", icon: RainbowIcon },
-  { id: "draw-band", tool: "band", icon: MinusIcon },
-  { id: "draw-poly", tool: "poly", icon: PentagonIcon },
+  { id: "draw-path", tool: "path", icon: PenToolIcon },
   { id: "label", tool: "label", icon: TypeIcon },
   { id: "door", tool: "door", icon: DoorOpenIcon },
 ];
@@ -827,18 +820,32 @@ export function SelectionTools(p: {
         }}
       />,
     ]);
-    // A polygon's sides have no handle on the canvas.
-    if (spec.type === "polygon")
+    // A path is a line of a width, or closed: an area.
+    if (spec.type === "path") {
       fields.push([
-        t("mapEditor.sides"),
-        <NumInput
-          key="sides"
-          min={3}
-          value={spec.n}
-          onChange={(n) => set(setField(spec, "n", n))}
-          className="w-24"
-        />,
+        t("mapEditor.pathAs"),
+        select(
+          t("mapEditor.pathAs"),
+          spec.w === undefined ? "closed" : "line",
+          [
+            ["line", t("mapEditor.pathLine")],
+            ["closed", t("mapEditor.pathClosed")],
+          ],
+          (v) => set(setPathWidth(spec, v === "line" ? DEFAULT_PATH_WIDTH : undefined)),
+        ),
       ]);
+      if (spec.w !== undefined)
+        fields.push([
+          t("mapEditor.pathWidth"),
+          <NumInput
+            key="width"
+            min={1}
+            value={spec.w}
+            onChange={(n) => set(setPathWidth(spec, Math.max(1, n)))}
+            className="w-24"
+          />,
+        ]);
+    }
   } else if (sel.list === "labels") {
     const l = map.labels[sel.i]!;
     title = t("mapEditor.tool.label");

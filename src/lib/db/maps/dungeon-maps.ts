@@ -5,10 +5,10 @@
 import type { Section } from "@/lib/gamedata/types";
 import { ENTRANCE } from "./ids";
 import {
-  band,
   circle,
   linked,
   named,
+  path,
   rect,
   type MapLabel,
   type MapShape,
@@ -51,9 +51,16 @@ export function dungeonMap(dungeon: string, area: string, floors: Section[]): To
       return { f, x: X0 + col * DX, y: Y0 + r * DY };
     }),
   );
-  const ways: MapShape[] = spots
-    .slice(1)
-    .map((s, i) => band("ground", spots[i]!.x, spots[i]!.y, s.x, s.y, 10));
+  const ways: MapShape[] = spots.slice(1).map((s, i) =>
+    path(
+      "ground",
+      [
+        [spots[i]!.x, spots[i]!.y],
+        [s.x, s.y],
+      ],
+      10,
+    ),
+  );
   const stops: MapShape[] = spots.map(({ f, x, y }, i) =>
     named(
       String(i + 1),
@@ -80,7 +87,14 @@ export function dungeonMap(dungeon: string, area: string, floors: Section[]): To
     width: X0 + (PER_ROW - 1) * DX + 70,
     height: Y0 + (rows.length - 1) * DY + 60,
     shapes: [
-      band("ground", 96, Y0, X0, Y0, 14),
+      path(
+        "ground",
+        [
+          [96, Y0],
+          [X0, Y0],
+        ],
+        14,
+      ),
       named("Entrance", rect("building", 16, Y0 - 26, 80, 52, 6)),
       ...ways,
       ...stops,

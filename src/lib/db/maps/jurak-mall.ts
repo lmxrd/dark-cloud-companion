@@ -2,7 +2,7 @@
 // Sindain: the lower area, the ground, a clearing with the Time Gate in the north-west, the mushroom
 // area round its west side and the Restored Jurak at its east end, Woody Tailor's on it; over it the
 // upper area, walkways out to Jurak Arms, Mushroom Burgers and the Golden Eggs.
-import { band, circle, ellipse, onLevel, poly, rect, type TownMap } from "./shapes";
+import { circle, ellipse, onLevel, path, rect, type TownMap } from "./shapes";
 
 export const jurakMall: TownMap = {
   width: 520,
@@ -13,11 +13,46 @@ export const jurakMall: TownMap = {
   ],
   shapes: [
     ...onLevel("upper", [
-      band("ground", 240, 40, 250, 270, 22),
-      band("ground", 330, 105, 245, 105, 18),
-      band("ground", 330, 180, 160, 180, 16),
-      band("ground", 345, 255, 250, 255, 18),
-      band("ground", 235, 90, 150, 45, 18),
+      path(
+        "ground",
+        [
+          [240, 40],
+          [250, 270],
+        ],
+        22,
+      ),
+      path(
+        "ground",
+        [
+          [330, 105],
+          [245, 105],
+        ],
+        18,
+      ),
+      path(
+        "ground",
+        [
+          [330, 180],
+          [160, 180],
+        ],
+        16,
+      ),
+      path(
+        "ground",
+        [
+          [345, 255],
+          [250, 255],
+        ],
+        18,
+      ),
+      path(
+        "ground",
+        [
+          [235, 90],
+          [150, 45],
+        ],
+        18,
+      ),
       rect("building", 328, 78, 42, 54, 6),
       rect("building", 330, 150, 48, 62, 6),
       circle("thing", 358, 255, 18),
@@ -25,7 +60,7 @@ export const jurakMall: TownMap = {
     ...onLevel("lower", [
       ellipse("ground", 220, 168, 205, 145),
       // The mushroom area, round the west side.
-      poly("ground", [
+      path("ground", [
         [175, 60],
         [184, 103],
         [134, 130],
@@ -46,9 +81,23 @@ export const jurakMall: TownMap = {
       ]),
       // The Restored Jurak at the east end, with Woody Tailor's on it.
       rect("thing", 389, 79, 109, 210, 20),
-      band("ground", 500, 170, 410, 170, 18),
+      path(
+        "ground",
+        [
+          [500, 170],
+          [410, 170],
+        ],
+        18,
+      ),
       rect("building", 430, 175, 50, 75, 6),
-      band("ground", 295, 90, 410, 130, 18),
+      path(
+        "ground",
+        [
+          [295, 90],
+          [410, 130],
+        ],
+        18,
+      ),
       circle("thing", 125, 77, 10),
     ]),
   ],

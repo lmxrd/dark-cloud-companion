@@ -2,14 +2,14 @@
 // station in the north-west, the ocean along the south, the Cave of Ancient Murals in the east, the
 // Time Gate to Luna Lab in the north and the way west to Ocean's Roar Cave. Laid out our own way: only
 // what the player can't move is drawn.
-import { band, ellipse, leadsTo, named, poly, rect, type TownMap } from "./shapes";
+import { ellipse, leadsTo, named, path, rect, type TownMap } from "./shapes";
 
 export const veniccio: TownMap = {
   width: 820,
   height: 540,
   shapes: [
     rect("water", 0, 0, 820, 540, 0),
-    poly("ground", [
+    path("ground", [
       [0, 30],
       [820, 30],
       [820, 380],
@@ -23,15 +23,43 @@ export const veniccio: TownMap = {
       named("Georama area", rect("ground", 210, 120, 360, 240, 24)),
     ),
     // The railway and the station.
-    band("thing", 0, 40, 820, 40, 6),
+    path(
+      "thing",
+      [
+        [0, 40],
+        [820, 40],
+      ],
+      6,
+    ),
     named("Train station", rect("building", 60, 60, 100, 42, 4)),
-    band("ground", 110, 102, 220, 150, 22),
+    path(
+      "ground",
+      [
+        [110, 102],
+        [220, 150],
+      ],
+      22,
+    ),
     // The Cave of Ancient Murals.
     named("Cave of Ancient Murals", rect("building", 630, 160, 150, 120, 30)),
     ellipse("water", 705, 240, 44, 22),
-    band("ground", 570, 220, 630, 220, 18),
+    path(
+      "ground",
+      [
+        [570, 220],
+        [630, 220],
+      ],
+      18,
+    ),
     // The way to the cave by the sea.
-    band("ground", 210, 300, 0, 330, 26),
+    path(
+      "ground",
+      [
+        [210, 300],
+        [0, 330],
+      ],
+      26,
+    ),
   ],
   labels: [
     { text: "To Ocean's Roar Cave", x: 16, y: 300, anchor: "start" },

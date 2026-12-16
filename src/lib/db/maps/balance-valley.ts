@@ -1,13 +1,13 @@
 // Balance Valley: a valley the player rebuilds by Georama, most of it the Georama area. The train
 // station and its pond in the south-west, the Time Gate to Starlight Temple in the north and the way
 // east to Starlight Canyon. Laid out our own way: only what the player can't move is drawn.
-import { band, ellipse, leadsTo, named, poly, rect, type TownMap } from "./shapes";
+import { ellipse, leadsTo, named, path, rect, type TownMap } from "./shapes";
 
 export const balanceValley: TownMap = {
   width: 820,
   height: 540,
   shapes: [
-    poly("ground", [
+    path("ground", [
       [60, 90],
       [360, 50],
       [700, 80],
@@ -22,12 +22,33 @@ export const balanceValley: TownMap = {
       named("Georama area", rect("ground", 220, 130, 380, 250, 24)),
     ),
     // The railway, the station and its pond.
-    band("thing", 0, 450, 820, 520, 6),
+    path(
+      "thing",
+      [
+        [0, 450],
+        [820, 520],
+      ],
+      6,
+    ),
     named("Train station", rect("building", 70, 400, 100, 42, 4)),
     ellipse("water", 100, 330, 54, 30),
-    band("ground", 170, 412, 240, 372, 22),
+    path(
+      "ground",
+      [
+        [170, 412],
+        [240, 372],
+      ],
+      22,
+    ),
     // The way to the canyon.
-    band("ground", 600, 260, 820, 250, 26),
+    path(
+      "ground",
+      [
+        [600, 260],
+        [820, 250],
+      ],
+      26,
+    ),
   ],
   labels: [{ text: "To Starlight Canyon", x: 800, y: 228, anchor: "end" }],
   doors: [

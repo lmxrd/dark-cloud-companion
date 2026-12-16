@@ -1,22 +1,75 @@
 // Luna Lab: an octagonal walkway round the Central Lab, a lab out on a bridge at each corner, and a
 // long bridge south to the Time Gate's round platform.
-import { band, circle, polygon, rect, type TownMap } from "./shapes";
+import { circle, path, rect, type TownMap } from "./shapes";
 
 export const lunaLab: TownMap = {
   width: 420,
   height: 560,
   shapes: [
-    band("ground", 195, 185, 75, 65, 30),
-    band("ground", 195, 185, 320, 60, 30),
-    band("ground", 195, 185, 70, 320, 30),
-    band("ground", 195, 185, 325, 320, 30),
-    band("ground", 210, 300, 210, 450, 26),
+    path(
+      "ground",
+      [
+        [195, 185],
+        [75, 65],
+      ],
+      30,
+    ),
+    path(
+      "ground",
+      [
+        [195, 185],
+        [320, 60],
+      ],
+      30,
+    ),
+    path(
+      "ground",
+      [
+        [195, 185],
+        [70, 320],
+      ],
+      30,
+    ),
+    path(
+      "ground",
+      [
+        [195, 185],
+        [325, 320],
+      ],
+      30,
+    ),
+    path(
+      "ground",
+      [
+        [210, 300],
+        [210, 450],
+      ],
+      26,
+    ),
     rect("building", 30, 20, 85, 85, 8),
     rect("building", 280, 15, 85, 85, 8),
     rect("building", 15, 285, 90, 85, 8),
     rect("building", 285, 280, 90, 90, 8),
-    polygon("ground", 195, 185, 132),
-    polygon("building", 195, 185, 72),
+    path("ground", [
+      [317, 235.5],
+      [245.5, 307],
+      [144.5, 307],
+      [73, 235.5],
+      [73, 134.5],
+      [144.5, 63],
+      [245.5, 63],
+      [317, 134.5],
+    ]),
+    path("building", [
+      [261.5, 212.6],
+      [222.6, 251.5],
+      [167.4, 251.5],
+      [128.5, 212.6],
+      [128.5, 157.4],
+      [167.4, 118.5],
+      [222.6, 118.5],
+      [261.5, 157.4],
+    ]),
     circle("ground", 232, 495, 55),
     circle("thing", 228, 492, 11),
   ],

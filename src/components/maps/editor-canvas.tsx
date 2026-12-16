@@ -7,6 +7,7 @@ import {
   Group,
   Image as KImage,
   Layer,
+  Line,
   Path,
   Rect,
   Stage,
@@ -16,15 +17,26 @@ import {
 import type Konva from "konva";
 import { cn } from "cn";
 import { useTranslations } from "@/i18n";
-import type { MapDrawing, MapLabel, MapPin, MapShape, Point } from "@/lib/maps/shapes";
-import { shapeCenter, shapeNameLabels, shapePath, shapeTurn } from "@/lib/maps/shapes";
+import type { MapDrawing, MapLabel, MapPin, MapShape, PathPoint, Point } from "@/lib/maps/shapes";
+import {
+  DEFAULT_PATH_WIDTH,
+  pathNode,
+  shapeCenter,
+  shapeNameLabels,
+  shapePath,
+  shapeTurn,
+} from "@/lib/maps/shapes";
 import {
   dragTurnedHandle,
+  isCurveHandle,
   moveShape,
+  penDrag,
   shapeBounds,
   shapeFromDrag,
+  togglePointCurve,
   turnedHandles,
   turnShape,
+  type DragShapeType,
 } from "@/lib/maps/edit";
 import { DoorMark, mapUnit } from "./MapLayers";
 import {
@@ -43,12 +55,15 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 type View = { k: number; x: number; y: number };
 
 export function MapCanvas(props: CanvasProps) {
+  const t = useTranslations();
   const { map, view, front, tool, selected, colors, reference, grid } = props;
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const [vp, setVp] = useState<View>({ k: 1, x: 0, y: 0 });
   const [drawing, setDrawing] = useState<{ from: Point; to: Point } | null>(null);
+  /** A path being drawn with the pen: its points so far, whether the last is being dragged, the pointer. */
+  const [pen, setPen] = useState<{ points: PathPoint[]; down: boolean; at: Point } | null>(null);
   const [space, setSpace] = useState(false);
   const [refImage, setRefImage] = useState<HTMLImageElement | null>(null);
   const shapeTr = useRef<Konva.Transformer>(null);
@@ -175,6 +190,54 @@ export function MapCanvas(props: CanvasProps) {
   const live = tool === "select" && !panning;
   const shapeSel = selected?.list === "shapes" ? map.shapes[selected.i] : undefined;
   const drawType = tool.startsWith("draw-") ? (tool.slice(5) as MapShape["type"]) : null;
+  const dragType = drawType && drawType !== "path" ? (drawType as DragShapeType) : null;
+  /** How near a point a click lands on it, in map units. */
+  const near = 8 / vp.k;
+  const close = (a: Point, b: PathPoint | undefined) =>
+    !!b && Math.hypot(a[0] - b[0], a[1] - b[1]) <= near;
+
+  /** The path drawn with the pen added to the map, closed or as a line, and picked. */
+  const finishPen = (closed: boolean) => {
+    const points = pen?.points ?? [];
+    setPen(null);
+    if (points.length < (closed ? 3 : 2)) return;
+    const link = props.drawFor;
+    const spec: MapShape = {
+      type: "path",
+      kind: link ? "thing" : props.kind,
+      points,
+      ...(closed ? {} : { w: DEFAULT_PATH_WIDTH }),
+      ...(props.level ? { level: props.level } : {}),
+      ...(link ? { link } : {}),
+    };
+    props.onChange({ ...map, shapes: [...map.shapes, spec] }, "draw");
+    props.onSelect({ list: "shapes", i: map.shapes.length });
+    props.onTool("select");
+  };
+  // The pen's keys, ahead of the editor's own: Enter or Escape ends the line, Backspace takes back
+  // the last point.
+  const penKeys = useRef<(e: KeyboardEvent) => void>(() => {});
+  penKeys.current = (e) => {
+    if (!pen || (e.target as HTMLElement).closest("input, textarea, select")) return;
+    if (e.key === "Enter" || e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      finishPen(false);
+    } else if (e.key === "Backspace" || e.key === "Delete") {
+      e.preventDefault();
+      e.stopPropagation();
+      setPen(pen.points.length > 1 ? { ...pen, points: pen.points.slice(0, -1) } : null);
+    }
+  };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => penKeys.current(e);
+    window.addEventListener("keydown", k, { capture: true });
+    return () => window.removeEventListener("keydown", k, { capture: true });
+  }, []);
+  // Another tool leaves a path not yet ended.
+  useEffect(() => {
+    if (drawType !== "path") setPen(null);
+  }, [drawType]);
   const order = [undefined, ...(map.levels ?? []).map((l) => l.id)];
   const editLabel = props.editing === null ? undefined : map.labels[props.editing];
 
@@ -212,6 +275,15 @@ export function MapCanvas(props: CanvasProps) {
         }}
         onMouseDown={(e) => {
           if (panning) return;
+          if (drawType === "path") {
+            const at = scenePoint();
+            const pts = pen?.points ?? [];
+            // On the first point, the path closes; on the last, it ends as a line.
+            if (pts.length >= 3 && close(at, pts[0])) return finishPen(true);
+            if (pts.length >= 2 && close(at, pts.at(-1))) return finishPen(false);
+            setPen({ points: [...pts, at], down: true, at });
+            return;
+          }
           if (drawType) {
             const at = scenePoint();
             setDrawing({ from: at, to: at });
@@ -227,13 +299,18 @@ export function MapCanvas(props: CanvasProps) {
         }}
         onMouseMove={() => {
           if (drawing) setDrawing({ ...drawing, to: scenePoint() });
+          if (pen) {
+            const at = scenePoint();
+            setPen({ ...pen, at, points: pen.down ? penDrag(pen.points, at) : pen.points });
+          }
         }}
         onMouseUp={() => {
-          if (!drawing || !drawType) return;
+          if (pen?.down) setPen({ ...pen, down: false });
+          if (!drawing || !dragType) return;
           // A shape drawn for a thing is that thing's: a thing's shape linked to it.
           const link = props.drawFor;
           const spec: MapShape = {
-            ...shapeFromDrag(drawType, link ? "thing" : props.kind, drawing.from, scenePoint()),
+            ...shapeFromDrag(dragType, link ? "thing" : props.kind, drawing.from, scenePoint()),
             ...(props.level ? { level: props.level } : {}),
             ...(link ? { link } : {}),
           };
@@ -366,10 +443,33 @@ export function MapCanvas(props: CanvasProps) {
             ref={shapeTr}
             // A circle looks the same turned.
             rotateEnabled={shapeSel?.type !== "circle"}
+            // A path is changed by its points, not sized by its box.
+            resizeEnabled={shapeSel?.type !== "path"}
             rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
             borderStroke={colors.pick}
             anchorStroke={colors.pick}
           />
+          {/* A path's curve handles: a line from each point to the end of its handle. */}
+          {shapeSel?.type === "path" &&
+            live &&
+            lookOf(map, shapeSel.level, view, front) === "solid" &&
+            shapeSel.points.flatMap((p, k) => {
+              const n = pathNode(p);
+              return (["in", "out"] as const).flatMap((side) => {
+                const h = n[side];
+                return h
+                  ? [
+                      <Line
+                        key={`${side}${k}`}
+                        points={[n.at[0], n.at[1], n.at[0] + h[0], n.at[1] + h[1]]}
+                        stroke="#3b82f6"
+                        strokeWidth={1 / vp.k}
+                        listening={false}
+                      />,
+                    ]
+                  : [];
+              });
+            })}
           {/* Our handles on the picked shape. */}
           {shapeSel &&
             live &&
@@ -379,10 +479,15 @@ export function MapCanvas(props: CanvasProps) {
                 key={hd.id}
                 x={hd.at[0]}
                 y={hd.at[1]}
-                radius={5 / vp.k}
-                fill="#fff"
+                radius={(isCurveHandle(hd.id) ? 3.5 : 5) / vp.k}
+                fill={isCurveHandle(hd.id) ? "#3b82f6" : "#fff"}
                 stroke="#3b82f6"
                 strokeWidth={1.5 / vp.k}
+                // Double-clicked, a path's point turns from a corner to a curve, or back.
+                onDblClick={() => {
+                  if (hd.id[0] === "p" && shapeSel.type === "path")
+                    set("shapes", selected!.i, togglePointCurve(shapeSel, Number(hd.id.slice(1))));
+                }}
                 draggable
                 onDragMove={(e) => {
                   // A turned shape's handles don't snap: the grid is square to the map, not to it.
@@ -394,9 +499,19 @@ export function MapCanvas(props: CanvasProps) {
                 }}
               />
             ))}
-          {drawing && drawType && (
+          {pen && (
+            <PenPreview
+              points={pen.points}
+              at={pen.down ? null : pen.at}
+              k={vp.k}
+              closing={pen.points.length >= 3 && close(pen.at, pen.points[0])}
+              paint={colors.kinds[props.kind]}
+              pick={colors.pick}
+            />
+          )}
+          {drawing && dragType && (
             <Path
-              data={shapePath(shapeFromDrag(drawType, props.kind, drawing.from, drawing.to))}
+              data={shapePath(shapeFromDrag(dragType, props.kind, drawing.from, drawing.to))}
               fill={colors.kinds[props.kind].fill}
               stroke={colors.kinds[props.kind].stroke}
               strokeWidth={1.5}
@@ -407,6 +522,15 @@ export function MapCanvas(props: CanvasProps) {
           )}
         </Layer>
       </Stage>
+      {drawType === "path" && (
+        // In the middle of the room the cards over the canvas leave, along its top.
+        <p
+          className="bg-card text-muted-foreground pointer-events-none absolute z-10 w-max max-w-sm -translate-x-1/2 rounded-lg border-2 px-3 py-1.5 text-center text-xs"
+          style={{ left: left + (size.w - left - right) / 2, top: top + 12 }}
+        >
+          {t("mapEditor.penHint")}
+        </p>
+      )}
       {editLabel && (
         <LabelInput
           key={props.editing}
@@ -503,7 +627,62 @@ function ShapeNode({
   );
 }
 
-/** A label read from its anchor: Konva's text is placed by its corner, so it is offset by its size. */
+/**
+ * A path while the pen draws it: the line so far and on to the pointer, its points and the handles of
+ * the last, the first point ringed when a click there would close it.
+ */
+function PenPreview({
+  points,
+  at,
+  k,
+  closing,
+  paint,
+  pick,
+}: {
+  points: PathPoint[];
+  at: Point | null;
+  k: number;
+  closing: boolean;
+  paint: { fill: string; stroke: string };
+  pick: string;
+}) {
+  const shown: PathPoint[] = at ? [...points, at] : points;
+  const last = points.at(-1) ? pathNode(points.at(-1)!) : null;
+  return (
+    <Group listening={false}>
+      {shown.length >= 2 && (
+        <Path
+          data={shapePath({ type: "path", kind: "ground", points: shown, w: 1 / k })}
+          fill={pick}
+        />
+      )}
+      {last?.out && (
+        <Line
+          points={[
+            last.at[0] - last.out[0],
+            last.at[1] - last.out[1],
+            last.at[0] + last.out[0],
+            last.at[1] + last.out[1],
+          ]}
+          stroke={pick}
+          strokeWidth={1 / k}
+        />
+      )}
+      {points.map((p, i) => (
+        <Circle
+          key={i}
+          x={p[0]}
+          y={p[1]}
+          radius={(i === 0 && closing ? 7 : 4) / k}
+          fill={i === 0 && closing ? paint.fill : "#fff"}
+          stroke={pick}
+          strokeWidth={1.5 / k}
+        />
+      ))}
+    </Group>
+  );
+}
+
 /** A label's text typed on the canvas, over the label: Enter or leaving it keeps it, Escape doesn't. */
 function LabelInput({
   label,

@@ -6,18 +6,15 @@
 import type { MapDrawing, MapPin } from "@/lib/maps/shapes";
 
 export {
-  arch,
-  band,
   circle,
   ellipse,
   leadsTo,
   linked,
   named,
   onLevel,
-  poly,
-  polygon,
+  path,
   rect,
-  ring,
+  regular,
   turn,
   type MapLabel,
   type MapDoor,

@@ -1,7 +1,7 @@
 // Moon Flower Palace's foyer: the round hall, with the entrance at its foot and the staircase in the
 // middle, and the balcony over it, which runs round from the top of the stairs to the door to the
 // dungeon.
-import { arch, onLevel, polygon, rect, type TownMap } from "./shapes";
+import { onLevel, path, rect, type TownMap } from "./shapes";
 
 export const moonFlowerPalace: TownMap = {
   width: 400,
@@ -12,14 +12,38 @@ export const moonFlowerPalace: TownMap = {
   ],
   shapes: [
     ...onLevel("ground", [
-      polygon("ground", 190, 185, 168, 12),
+      path("ground", [
+        [352.3, 228.5],
+        [308.8, 303.8],
+        [233.5, 347.3],
+        [146.5, 347.3],
+        [71.2, 303.8],
+        [27.7, 228.5],
+        [27.7, 141.5],
+        [71.2, 66.2],
+        [146.5, 22.7],
+        [233.5, 22.7],
+        [308.8, 66.2],
+        [352.3, 141.5],
+      ]),
       rect("thing", 152, 88, 66, 130, 4),
       rect("thing", 160, 332, 60, 14, 3),
       rect("building", 118, 316, 24, 16, 3),
       rect("building", 238, 316, 24, 16, 3),
     ]),
     ...onLevel("balcony", [
-      arch("ground", 190, 185, [145, 128], 58, 45),
+      path("ground", [
+        [45, 230],
+        [45, 185, 0, 0, 0, -70.7],
+        [190, 57, 80.1, 0],
+        [335, 185, 0, -70.7, 0, 0],
+        [335, 230],
+        [277, 230],
+        [277, 185, 0, 0, 0, -38.7],
+        [190, 115, -48.1, 0],
+        [103, 185, 0, -38.7, 0, 0],
+        [103, 230],
+      ]),
       rect("thing", 162, 125, 56, 62, 4),
       rect("thing", 162, 45, 56, 14, 3),
     ]),

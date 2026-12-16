@@ -8,14 +8,12 @@
 // (`time-gate`), each leading back here; a dungeon leads to its map, at its entrance; every town and
 // dungeon links to its page.
 import {
-  band,
   circle,
   leadsTo,
   linked,
-  poly,
-  polygon,
+  path,
+  regular,
   rect,
-  turn,
   type MapLabel,
   type MapShape,
   type TownMap,
@@ -68,7 +66,14 @@ function way([x1, y1]: Point, [x2, y2]: Point, w: number): MapShape {
   const d = Math.hypot(x2 - x1, y2 - y1);
   const [ux, uy] = [(x2 - x1) / d, (y2 - y1) / d];
   const r = (n: number) => Math.round(n);
-  return band("building", r(x1 + ux * R), r(y1 + uy * R), r(x2 - ux * R), r(y2 - uy * R), w);
+  return path(
+    "building",
+    [
+      [r(x1 + ux * R), r(y1 + uy * R)],
+      [r(x2 - ux * R), r(y2 - uy * R)],
+    ],
+    w,
+  );
 }
 
 export const world: TownMap = {
@@ -77,7 +82,7 @@ export const world: TownMap = {
   shapes: [
     // The sea, and the land the places lie on.
     rect("water", 0, 0, 820, 540, 0),
-    poly("ground", [
+    path("ground", [
       [90, 50],
       [300, 30],
       [520, 60],
@@ -98,12 +103,12 @@ export const world: TownMap = {
         { kind: "dungeon", id },
         leadsTo(
           { map: dungeonMapId(id, from), door: ENTRANCE },
-          turn(45, polygon("thing", p[0], p[1], 13, 4)),
+          regular("thing", p[0], p[1], 13, 4, 45),
         ),
       ),
     ),
     ...PRESENT.map(([id, , p]) => leading(id, circle("thing", p[0], p[1], R))),
-    ...FUTURE.map(([id, , p]) => leading(id, polygon("thing", p[0], p[1], R + 2, 6))),
+    ...FUTURE.map(([id, , p]) => leading(id, regular("thing", p[0], p[1], R + 2, 6))),
   ],
   labels: [
     // Kazarov's name above it, clear of its roads.

@@ -4,11 +4,13 @@ import {
   dragTurnedHandle,
   insertPoint,
   moveShape,
+  penDrag,
   removePoint,
   shapeBounds,
   shapeFromDrag,
   shapeHandles,
   snappedMove,
+  togglePointCurve,
   turnedHandles,
   turnShape,
 } from "./edit";
@@ -31,21 +33,41 @@ import { SHAPE_TYPES, shapePath, type MapDrawing, type MapShape, type Point } fr
 import { MapData } from "./schema";
 
 const helpers = shapeHelpers;
-const { arch, band, circle, ellipse, poly, polygon, rect, ring } = helpers;
+const { circle, ellipse, path, rect } = helpers;
 const all: MapShape[] = [
   rect("ground", 10, 20, 100, 50),
   rect("building", 10, 20, 100, 50, 2),
   circle("water", 50, 50, 20),
-  polygon("thing", 60, 60, 30),
-  polygon("thing", 60, 60, 30, 6),
+  circle("ground", 50, 50, 20, 8),
   ellipse("thing", 80, 40, 30, 20),
-  ring("ground", 100, 100, [60, 40], [30, 20]),
-  arch("ground", 100, 100, [60, 40], 12, 30),
-  band("ground", 0, 0, 100, 50, 18),
-  poly("water", [
+  ellipse("ground", 100, 100, 60, 40, [30, 20]),
+  path(
+    "ground",
+    [
+      [0, 0],
+      [100, 50],
+    ],
+    18,
+  ),
+  path("water", [
     [0, 0],
     [10.5, 0],
     [10, 10],
+  ]),
+  path(
+    "water",
+    [
+      [0, 0],
+      [50, 20, 10, 5],
+      [100, 0, -5, 5, 5, 10],
+    ],
+    12,
+  ),
+  path("thing", [
+    [0, 0],
+    [40, 0, 0, 10],
+    [40, 40],
+    [0, 40, 0, 0, 0, -10],
   ]),
 ];
 
@@ -84,22 +106,127 @@ describe("editing shapes", () => {
   });
 
   it("draws every kind of shape by a drag or a click", () => {
-    for (const t of SHAPE_TYPES) {
+    for (const t of ["rect", "circle", "ellipse"] as const) {
       expect(shapeFromDrag(t, "ground", [10, 10], [60, 40]).type).toBe(t);
       expect(shapePath(shapeFromDrag(t, "ground", [10, 10], [10, 10]))).not.toBe("");
     }
   });
 
-  it("adds and removes a polygon's points, keeping three", () => {
-    const p = poly("ground", [
+  it("adds and removes a path's points, a closed one keeping three and a line two", () => {
+    const p = path("ground", [
       [0, 0],
       [10, 0],
       [10, 10],
     ]);
     const q = insertPoint(p, 0);
-    expect(q.type === "poly" && q.points[1]).toEqual([5, 0]);
+    expect(q.type === "path" && q.points[1]).toEqual([5, 0]);
     expect(removePoint(q, 1)).toEqual(p);
     expect(removePoint(p, 0)).toBe(p);
+    const line = path(
+      "ground",
+      [
+        [0, 0],
+        [10, 0],
+      ],
+      4,
+    );
+    expect(removePoint(line, 0)).toBe(line);
+    // A line has no piece after its last point to put one in.
+    expect(insertPoint(line, 1)).toBe(line);
+  });
+
+  it("draws a path with the pen: a press let go where it began a corner, a drag a curve", () => {
+    expect(
+      penDrag(
+        [
+          [0, 0],
+          [10, 10],
+        ],
+        [11, 10],
+      ),
+    ).toEqual([
+      [0, 0],
+      [10, 10],
+    ]);
+    expect(
+      penDrag(
+        [
+          [0, 0],
+          [10, 10],
+        ],
+        [20, 10],
+      ),
+    ).toEqual([
+      [0, 0],
+      [10, 10, 10, 0],
+    ]);
+  });
+
+  it("turns a path's point from a corner to a curve along its neighbours, and back", () => {
+    const p = path(
+      "ground",
+      [
+        [0, 0],
+        [30, 30],
+        [60, 0],
+      ],
+      4,
+    );
+    const curved = togglePointCurve(p, 1);
+    expect(curved.type === "path" && curved.points[1]).toEqual([30, 30, 10, 0]);
+    expect(togglePointCurve(curved, 1)).toEqual(p);
+  });
+
+  it("drags a smooth point's handle with its other one opposite, and a corner's alone", () => {
+    const p = path(
+      "ground",
+      [
+        [0, 0],
+        [50, 0, 10, 0],
+        [100, 0, 0, 5, 5, 0],
+      ],
+      4,
+    );
+    const a = dragHandle(p, "o1", [50, 20]);
+    expect(a.type === "path" && a.points[1]).toEqual([50, 0, 0, 20]);
+    const b = dragHandle(p, "i2", [100, -10]);
+    expect(b.type === "path" && b.points[2]).toEqual([100, 0, 0, -10, 5, 0]);
+  });
+
+  it("makes a ring by dragging an ellipse's hole out from its centre, keeping its proportions", () => {
+    const e = ellipse("ground", 0, 0, 60, 40);
+    expect(dragHandle(e, "hole", [-30, 0])).toMatchObject({ hx: 30, hy: 20 });
+    expect(
+      dragHandle(ellipse("ground", 0, 0, 60, 40, [30, 20]), "hole", [1, 0]),
+    ).not.toHaveProperty("hx");
+    expect(dragHandle(circle("ground", 0, 0, 20), "hole", [-8, 0])).toMatchObject({ h: 8 });
+  });
+
+  it("draws a line as wide as it says, square at its ends", () => {
+    const b = shapeBounds(
+      path(
+        "ground",
+        [
+          [0, 0],
+          [100, 0],
+        ],
+        10,
+      ),
+    );
+    expect([b.x, b.y, b.w, b.h]).toEqual([0, -5, 100, 10]);
+    // A corner is mitred: the outline's outer corner reaches out the full half width on both sides.
+    const c = shapeBounds(
+      path(
+        "ground",
+        [
+          [0, 0],
+          [100, 0],
+          [100, 100],
+        ],
+        10,
+      ),
+    );
+    expect([c.x, c.y, c.w, c.h].map((n) => Math.round(n))).toEqual([0, -5, 105, 105]);
   });
 });
 
@@ -126,7 +253,7 @@ describe("writing a map as a module", () => {
       pinComment: (p) => `pin ${p.id}`,
     });
     expect(source).toContain(
-      'import { arch, band, circle, ellipse, poly, polygon, rect, ring, type Drawing } from "./shapes";',
+      'import { circle, ellipse, path, rect, type Drawing } from "./shapes";',
     );
     expect(source).toContain('rect("ground", 10, 20, 100, 50),');
     expect(source).toContain('{ kind: "thing", id: 4, at: [10, 10] }, // pin 4');
@@ -144,7 +271,17 @@ describe("writing a map as a module", () => {
       ],
       shapes: [
         rect("ground", 0, 0, 10, 10),
-        ...helpers.onLevel("1f", [circle("ground", 5, 5, 5), band("ground", 0, 0, 9, 9, 2)]),
+        ...helpers.onLevel("1f", [
+          circle("ground", 5, 5, 5),
+          path(
+            "ground",
+            [
+              [0, 0],
+              [9, 9],
+            ],
+            2,
+          ),
+        ]),
         ...helpers.onLevel("2f", [rect("ground", 1, 1, 8, 8)]),
         ...helpers.onLevel("1f", [ellipse("water", 5, 5, 3, 2)]),
       ],
@@ -155,7 +292,7 @@ describe("writing a map as a module", () => {
     expect(source).toContain('    { id: "1f", name: "1st floor" },');
     expect(source).toContain('    ...onLevel("2f", [\n      rect("ground", 1, 1, 8, 8),\n    ]),');
     expect(source).toContain('{ text: "Up", x: 5, y: 5, level: "2f" }');
-    expect(source).toContain("onLevel, rect");
+    expect(source).toContain("onLevel, path, rect");
     expect(run(source)).toEqual(levelled);
   });
 
@@ -390,12 +527,24 @@ describe("turned shapes", () => {
     expect([b.x, b.y, b.w, b.h].map(Math.round)).toEqual([40, -40, 20, 100]);
   });
 
-  it("turn a band's and a polygon's points, and keep a turn of their own otherwise", () => {
-    expect(turnShape(band("ground", 0, 0, 100, 0, 10), 90)).toMatchObject({
-      x1: 50,
-      y1: -50,
-      x2: 50,
-      y2: 50,
+  it("turn a path's points and handles, and keep a turn of their own otherwise", () => {
+    expect(
+      turnShape(
+        path(
+          "ground",
+          [
+            [0, 0],
+            [100, 0, 10, 0],
+          ],
+          10,
+        ),
+        90,
+      ),
+    ).toMatchObject({
+      points: [
+        [50, -50],
+        [50, 50, 0, 10],
+      ],
     });
     expect(turnShape(turnShape(rect("ground", 0, 0, 10, 10), 300), 90)).toMatchObject({
       rotate: 30,
@@ -467,5 +616,88 @@ describe("shape kinds", () => {
       "thing",
       "building",
     ]);
+  });
+});
+
+describe("the shapes there were before the four", () => {
+  it("are read as today's: a ring an ellipse with a hole, a band a line, the others closed paths", () => {
+    const parsed = MapData.parse({
+      width: 400,
+      height: 400,
+      shapes: [
+        {
+          type: "ring",
+          kind: "ground",
+          cx: 100,
+          cy: 100,
+          rx: 60,
+          ry: 40,
+          hx: 30,
+          hy: 20,
+          rotate: 10,
+        },
+        { type: "band", kind: "water", x1: 0, y1: 0, x2: 100, y2: 50, w: 18, level: "1f" },
+        { type: "polygon", kind: "thing", cx: 60, cy: 60, r: 30, n: 4 },
+        { type: "arch", kind: "ground", cx: 100, cy: 100, rx: 60, ry: 40, w: 12, legs: 30 },
+        {
+          type: "poly",
+          kind: "water",
+          name: "Pond",
+          points: [
+            [0, 0],
+            [10, 0],
+            [10, 10],
+          ],
+        },
+      ],
+      labels: [],
+      pins: [],
+    });
+    const [ring, band, polygon, arch, poly] = parsed.shapes;
+    expect(ring).toEqual({
+      type: "ellipse",
+      kind: "ground",
+      rotate: 10,
+      cx: 100,
+      cy: 100,
+      rx: 60,
+      ry: 40,
+      hx: 30,
+      hy: 20,
+    });
+    expect(band).toEqual({
+      type: "path",
+      kind: "water",
+      level: "1f",
+      points: [
+        [0, 0],
+        [100, 50],
+      ],
+      w: 18,
+    });
+    expect(polygon).toMatchObject({
+      type: "path",
+      points: [
+        [81.2, 81.2],
+        [38.8, 81.2],
+        [38.8, 38.8],
+        [81.2, 38.8],
+      ],
+    });
+    expect(polygon).not.toHaveProperty("w");
+    // An arch: its legs and its two curves, the curves' points smooth.
+    expect(arch?.type === "path" && arch.points).toHaveLength(10);
+    const b = shapeBounds(arch!);
+    expect([b.x, b.y, b.w, b.h].map(Math.round)).toEqual([40, 60, 120, 70]);
+    expect(poly).toEqual({
+      type: "path",
+      kind: "water",
+      name: "Pond",
+      points: [
+        [0, 0],
+        [10, 0],
+        [10, 10],
+      ],
+    });
   });
 });

@@ -2,7 +2,7 @@
 // from it and leading on through its Time Gate to its future town's. Only what the player can't move
 // is drawn: the rest is the player's to build.
 import { ENTRANCE, GEORAMA, TIME_GATE } from "./ids";
-import { band, circle, named, rect, type MapDoor, type TownMap } from "./shapes";
+import { circle, named, path, rect, type MapDoor, type TownMap } from "./shapes";
 
 const doors = (
   town: string,
@@ -21,8 +21,22 @@ function plainArea(town: string, future: string): TownMap {
     height: 540,
     shapes: [
       rect("ground", 110, 90, 600, 370, 32),
-      band("ground", 410, 460, 410, 540, 26),
-      band("ground", 410, 90, 410, 62, 18),
+      path(
+        "ground",
+        [
+          [410, 460],
+          [410, 540],
+        ],
+        26,
+      ),
+      path(
+        "ground",
+        [
+          [410, 90],
+          [410, 62],
+        ],
+        18,
+      ),
       circle("ground", 410, 46, 24),
       circle("thing", 410, 46, 11),
     ],
@@ -42,11 +56,39 @@ const sindain: TownMap = {
   height: 540,
   shapes: [
     rect("ground", 110, 90, 600, 370, 32),
-    band("ground", 60, 275, 110, 275, 26),
+    path(
+      "ground",
+      [
+        [60, 275],
+        [110, 275],
+      ],
+      26,
+    ),
     // The river.
-    band("water", 710, 180, 540, 180, 18),
-    band("water", 540, 180, 540, 340, 18),
-    band("water", 540, 340, 710, 372, 18),
+    path(
+      "water",
+      [
+        [710, 180],
+        [540, 180],
+      ],
+      18,
+    ),
+    path(
+      "water",
+      [
+        [540, 180],
+        [540, 340],
+      ],
+      18,
+    ),
+    path(
+      "water",
+      [
+        [540, 340],
+        [710, 372],
+      ],
+      18,
+    ),
     circle("water", 540, 180, 9),
     circle("water", 540, 340, 9),
     named("Withered Jurak", circle("thing", 630, 262, 48)),

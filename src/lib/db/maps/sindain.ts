@@ -2,13 +2,13 @@
 // station a path leads south-east to the Rainbow Butterfly Wood and another north-east into the
 // village, the round Georama area, a local map of its own (`GEORAMA_AREAS`) with the Withered Jurak and
 // the Time Gate. Laid out our own way.
-import { band, circle, leadsTo, named, poly, rect, type TownMap } from "./shapes";
+import { circle, leadsTo, named, path, rect, type TownMap } from "./shapes";
 
 export const sindain: TownMap = {
   width: 820,
   height: 540,
   shapes: [
-    poly("ground", [
+    path("ground", [
       [40, 20],
       [520, 10],
       [790, 60],
@@ -18,15 +18,43 @@ export const sindain: TownMap = {
       [40, 520],
     ]),
     // The railway, the station and the square before it.
-    band("thing", 70, 0, 70, 540, 6),
+    path(
+      "thing",
+      [
+        [70, 0],
+        [70, 540],
+      ],
+      6,
+    ),
     named("Train station", rect("building", 82, 374, 100, 52, 4)),
     circle("ground", 250, 400, 24),
-    band("ground", 182, 400, 230, 400, 20),
+    path(
+      "ground",
+      [
+        [182, 400],
+        [230, 400],
+      ],
+      20,
+    ),
     // The way into the village, north-east, and the village itself.
-    band("ground", 268, 388, 470, 296, 22),
+    path(
+      "ground",
+      [
+        [268, 388],
+        [470, 296],
+      ],
+      22,
+    ),
     leadsTo({ map: "sindain/georama", door: "entrance" }, circle("ground", 580, 190, 150)),
     // The way to the wood, south-east.
-    band("ground", 266, 418, 390, 530, 22),
+    path(
+      "ground",
+      [
+        [266, 418],
+        [390, 530],
+      ],
+      22,
+    ),
   ],
   labels: [
     { text: "Sindain (Georama area)", x: 580, y: 194 },

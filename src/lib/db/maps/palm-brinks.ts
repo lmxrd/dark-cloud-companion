@@ -3,19 +3,7 @@
 // the lake in the north-east, the church and Max's house in the south-east. Under the street, the
 // Underground Channel. Drawn after the player's own layout in the map editor; the world map arrives
 // at the train station, which leads back to it.
-import {
-  arch,
-  band,
-  circle,
-  ellipse,
-  named,
-  onLevel,
-  poly,
-  polygon,
-  rect,
-  ring,
-  type TownMap,
-} from "./shapes";
+import { circle, ellipse, named, onLevel, path, rect, type TownMap } from "./shapes";
 
 export const palmBrinks: TownMap = {
   width: 820,
@@ -27,7 +15,7 @@ export const palmBrinks: TownMap = {
   ground: "ground",
   shapes: [
     ...onLevel("ground", [
-      poly("water", [
+      path("water", [
         [402, 228],
         [426, 228],
         [430, 300],
@@ -39,23 +27,86 @@ export const palmBrinks: TownMap = {
         [402, 380],
         [396, 300],
       ]),
-      ring("ground", 671, 143, [86, 86], [62, 62]),
+      ellipse("ground", 671, 143, 86, 86, [62, 62]),
       circle("water", 671, 143, 62),
       ellipse("ground", 94, 262, 80, 64),
       ellipse("ground", 94, 454, 80, 62),
-      band("ground", 150, 430, 216, 360, 24),
-      band("ground", 154, 290, 216, 350, 24),
-      band("ground", 204, 358, 528, 358, 24),
-      band("ground", 288, 358, 288, 300, 18),
-      band("ground", 516, 358, 540, 150, 20),
-      band("ground", 546, 168, 590, 166, 18),
-      band("ground", 516, 358, 552, 454, 20),
-      band("ground", 548, 454, 636, 454, 20),
+      path(
+        "ground",
+        [
+          [150, 430],
+          [216, 360],
+        ],
+        24,
+      ),
+      path(
+        "ground",
+        [
+          [154, 290],
+          [216, 350],
+        ],
+        24,
+      ),
+      path(
+        "ground",
+        [
+          [204, 358],
+          [528, 358],
+        ],
+        24,
+      ),
+      path(
+        "ground",
+        [
+          [288, 358],
+          [288, 300],
+        ],
+        18,
+      ),
+      path(
+        "ground",
+        [
+          [516, 358],
+          [540, 150],
+        ],
+        20,
+      ),
+      path(
+        "ground",
+        [
+          [546, 168],
+          [590, 166],
+        ],
+        18,
+      ),
+      path(
+        "ground",
+        [
+          [516, 358],
+          [552, 454],
+        ],
+        20,
+      ),
+      path(
+        "ground",
+        [
+          [548, 454],
+          [636, 454],
+        ],
+        20,
+      ),
       circle("ground", 216, 356, 22),
       circle("ground", 516, 358, 20),
       rect("ground", 268, 280, 40, 28),
       rect("ground", 628, 404, 150, 104, 10),
-      band("thing", 0, 190, 200, 190, 6),
+      path(
+        "thing",
+        [
+          [0, 190],
+          [200, 190],
+        ],
+        6,
+      ),
       named("Train station", rect("building", 12, 196, 84, 30, 4)),
       rect("building", 116, 200, 56, 32, 4),
       rect("building", 4, 292, 44, 42, 4),
@@ -67,24 +118,74 @@ export const palmBrinks: TownMap = {
       rect("building", 306, 374, 38, 28, 3),
       rect("building", 390, 344, 48, 28, 3),
       ellipse("building", 540, 112, 44, 24),
-      arch("thing", 540, 128, [16, 14], 6, 8),
-      polygon("thing", 598, 166, 9, 4),
+      path("thing", [
+        [524, 136],
+        [524, 128, 0, 0, 0, -7.7],
+        [540, 114, 8.8, 0],
+        [556, 128, 0, -7.7, 0, 0],
+        [556, 136],
+        [550, 136],
+        [550, 128, 0, 0, 0, -4.4],
+        [540, 120, -5.5, 0],
+        [530, 128, 0, -4.4, 0, 0],
+        [530, 136],
+      ]),
+      path("thing", [
+        [604.4, 172.4],
+        [591.6, 172.4],
+        [591.6, 159.6],
+        [604.4, 159.6],
+      ]),
       rect("building", 612, 84, 50, 34, 4),
-      band("building", 716, 164, 690, 150, 8),
+      path(
+        "building",
+        [
+          [716, 164],
+          [690, 150],
+        ],
+        8,
+      ),
       rect("building", 556, 330, 48, 44, 4),
-      polygon("thing", 580, 322, 8, 3),
+      path("thing", [
+        [584, 328.9],
+        [572, 322],
+        [584, 315.1],
+      ]),
       rect("building", 476, 402, 40, 30, 4),
       rect("building", 562, 394, 40, 30, 4),
       rect("building", 660, 418, 104, 60),
     ]),
     ...onLevel("channel", [
       ellipse("ground", 280, 268, 46, 38),
-      band("ground", 312, 262, 394, 262, 22),
-      band("water", 300, 284, 394, 284, 8),
+      path(
+        "ground",
+        [
+          [312, 262],
+          [394, 262],
+        ],
+        22,
+      ),
+      path(
+        "water",
+        [
+          [300, 284],
+          [394, 284],
+        ],
+        8,
+      ),
       circle("thing", 398, 264, 13),
     ]),
     ...onLevel("ground", [
-      polygon("ground", 228, 96, 40),
+      path("ground", [
+        [265, 111.3],
+        [243.3, 133],
+        [212.7, 133],
+        [191, 111.3],
+        [191, 80.7],
+        [212.7, 59],
+        [243.3, 59],
+        [265, 80.7],
+      ]),
       circle("thing", 190, 250, 15),
       circle("thing", 196, 470, 15),
       circle("thing", 180, 300, 15),
@@ -125,22 +226,99 @@ export const palmBrinks: TownMap = {
       circle("building", 446, 340, 4.8),
       circle("thing", 446, 340, 2.4),
       rect("thing", 278.2, 279.4, 19.6, 25.2, 1.4),
-      band("ground", 278.2, 284.4, 297.8, 284.4, 1.4),
-      band("ground", 278.2, 289.5, 297.8, 289.5, 1.4),
-      band("ground", 278.2, 294.5, 297.8, 294.5, 1.4),
-      band("ground", 278.2, 299.6, 297.8, 299.6, 1.4),
+      path(
+        "ground",
+        [
+          [278.2, 284.4],
+          [297.8, 284.4],
+        ],
+        1.4,
+      ),
+      path(
+        "ground",
+        [
+          [278.2, 289.5],
+          [297.8, 289.5],
+        ],
+        1.4,
+      ),
+      path(
+        "ground",
+        [
+          [278.2, 294.5],
+          [297.8, 294.5],
+        ],
+        1.4,
+      ),
+      path(
+        "ground",
+        [
+          [278.2, 299.6],
+          [297.8, 299.6],
+        ],
+        1.4,
+      ),
     ]),
     ...onLevel("channel", [
       rect("thing", 246.8, 269.6, 22.4, 28.8, 1.6),
-      band("ground", 246.8, 275.4, 269.2, 275.4, 1.6),
-      band("ground", 246.8, 281.1, 269.2, 281.1, 1.6),
-      band("ground", 246.8, 286.9, 269.2, 286.9, 1.6),
-      band("ground", 246.8, 292.6, 269.2, 292.6, 1.6),
+      path(
+        "ground",
+        [
+          [246.8, 275.4],
+          [269.2, 275.4],
+        ],
+        1.6,
+      ),
+      path(
+        "ground",
+        [
+          [246.8, 281.1],
+          [269.2, 281.1],
+        ],
+        1.6,
+      ),
+      path(
+        "ground",
+        [
+          [246.8, 286.9],
+          [269.2, 286.9],
+        ],
+        1.6,
+      ),
+      path(
+        "ground",
+        [
+          [246.8, 292.6],
+          [269.2, 292.6],
+        ],
+        1.6,
+      ),
     ]),
     ...onLevel("ground", [
-      polygon("thing", 512, 108, 10, 6),
-      polygon("thing", 568, 104, 8, 6),
-      band("building", 683, 404, 723, 404, 4),
+      path("thing", [
+        [520.7, 113],
+        [512, 118],
+        [503.3, 113],
+        [503.3, 103],
+        [512, 98],
+        [520.7, 103],
+      ]),
+      path("thing", [
+        [574.9, 108],
+        [568, 112],
+        [561.1, 108],
+        [561.1, 100],
+        [568, 96],
+        [574.9, 100],
+      ]),
+      path(
+        "building",
+        [
+          [683, 404],
+          [723, 404],
+        ],
+        4,
+      ),
     ]),
   ],
   labels: [
