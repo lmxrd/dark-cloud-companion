@@ -5,7 +5,7 @@ import Layout from "@/layouts/Layout.astro";
 import PageAbout from "@/components/seo/PageAbout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { MapsPage } from "@/components/tools/maps/MapsPage";
-import { mapPlaces, mapPresets } from "@/lib/db/maps/editor-data";
+import { mapPlaces } from "@/lib/db/maps/editor-data";
 import { useTranslations } from "@/i18n";
 
 const t = useTranslations();
@@ -13,6 +13,6 @@ const t = useTranslations();
 
 <Layout title={t("seo.title.maps")} description={t("seo.maps")}>
   <PageHeader title={t("nav.maps")} description={t("maps.intro")} />
-  <MapsPage client:only="react" places={mapPlaces()} presets={mapPresets(t("town.layout"))} />
+  <MapsPage client:only="react" places={mapPlaces()} />
   <PageAbout heading={t("about.maps.heading")} paragraphs={[t("about.maps.p1")]} links={[{ label: t("about.links.places"), href: "/compendium/places" }]} />
 </Layout>

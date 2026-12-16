@@ -73,16 +73,9 @@ export type EditorPlace = {
   name: string;
   /** The section it is listed under, if places are listed in sections. */
   group?: string;
+  /** Whether it has Georama parts, so that a map of its Georama layout can be drawn. */
+  georama?: boolean;
 };
-/** A map to start from. */
-export type EditorPreset = {
-  id: string;
-  name: string;
-  place: string;
-  map: MapDrawing;
-  withoutPins?: boolean;
-};
-
 export type MapEditorProps = {
   /** The map to start from; the editor reports each change to it with `onChange`. */
   map: MapDrawing;

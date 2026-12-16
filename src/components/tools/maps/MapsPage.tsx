@@ -1,5 +1,5 @@
 // Maps: the maps the player has drawn, each opening at its own address to be drawn on, with New map
-// (its town, what it shows, an empty map or one the app has drawn) and Import (a content file).
+// (a town, a town's Georama layout or a blank map) and Import (a content file).
 import { useEffect, useState } from "react";
 import {
   CopyPlusIcon,
@@ -24,12 +24,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useContentTransfer } from "@/components/ContentTransfer";
-import type { EditorPlace, EditorPreset } from "@/components/maps/MapEditor";
+import { EMPTY_MAP, type EditorPlace } from "@/components/maps/MapEditor";
 import { Modal, NewMapForm } from "@/components/maps/editor-side";
 import { MapPreview } from "./MapPreview";
 import { exportMap, moveOldDraft } from "./maps";
 
-export function MapsPage({ places, presets }: { places: EditorPlace[]; presets: EditorPreset[] }) {
+export function MapsPage({ places }: { places: EditorPlace[] }) {
   const t = useTranslations();
   const ready = useReady();
   const profile = useProfile();
@@ -60,14 +60,13 @@ export function MapsPage({ places, presets }: { places: EditorPlace[]; presets: 
       <Modal open={creating} onClose={() => setCreating(false)} title={t("maps.new")}>
         <NewMapForm
           places={places}
-          presets={presets}
-          onCreate={({ map, place, withoutPins, name }) =>
+          onCreate={({ place, withoutPins, name }) =>
             open(
               createMap({
                 name,
-                place,
+                ...(place ? { place } : {}),
                 kind: withoutPins ? "georama" : "town",
-                map,
+                map: structuredClone(EMPTY_MAP),
               }),
             )
           }
@@ -78,7 +77,7 @@ export function MapsPage({ places, presets }: { places: EditorPlace[]; presets: 
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {profile.maps.map((m) => (
-            <MapCard key={m.id} map={m} placeName={placeName(m.place)} />
+            <MapCard key={m.id} map={m} placeName={m.place && placeName(m.place)} />
           ))}
         </ul>
       )}
@@ -86,7 +85,7 @@ export function MapsPage({ places, presets }: { places: EditorPlace[]; presets: 
   );
 }
 
-function MapCard({ map: m, placeName }: { map: DrawnMap; placeName: string }) {
+function MapCard({ map: m, placeName }: { map: DrawnMap; placeName?: string }) {
   const t = useTranslations();
   return (
     <li className="bg-card shadow-sticker relative flex flex-col overflow-hidden rounded-lg border-2">
@@ -95,7 +94,9 @@ function MapCard({ map: m, placeName }: { map: DrawnMap; placeName: string }) {
         <span className="flex flex-col gap-0.5 p-3 pr-12">
           <span className="font-heading truncate font-extrabold tracking-tight">{m.name}</span>
           <span className="text-muted-foreground truncate text-xs">
-            {placeName} · {t(`mapEditor.mapKind.${m.kind}`)}
+            {placeName
+              ? `${placeName} · ${t(`mapEditor.mapKind.${m.kind}`)}`
+              : t("maps.drawnFreely")}
           </span>
         </span>
       </a>

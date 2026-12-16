@@ -100,7 +100,13 @@ export function MapEditPage({
         <p className="text-sm">{t("maps.notFound")}</p>
       </div>
     );
-  const place = places.find((p) => p.id === drawn.place);
+  const place = drawn.place ? places.find((p) => p.id === drawn.place) : undefined;
+  // The things its pins and shapes may stand for: its town's, or every town's for a map drawn freely.
+  const townNames = Object.fromEntries(places.map((p) => [p.id, p.name]));
+  const pinChoices = drawn.place ? (choices[drawn.place] ?? []) : everyTown(choices, townNames);
+  const shapeChoiceList = drawn.place
+    ? (shapeChoices[drawn.place] ?? [])
+    : everyTown(shapeChoices, townNames);
   // A door or a shape may lead to another of the player's maps, or to one of the app's.
   const targets: MapTarget[] = [
     ...profile.maps
@@ -135,7 +141,9 @@ export function MapEditPage({
           className="font-heading h-9 w-auto min-w-48 flex-1 text-lg font-extrabold tracking-tight sm:max-w-md"
         />
         <span className="text-muted-foreground text-sm">
-          {place?.name ?? drawn.place} · {t(`mapEditor.mapKind.${drawn.kind}`)}
+          {drawn.place
+            ? `${place?.name ?? drawn.place} · ${t(`mapEditor.mapKind.${drawn.kind}`)}`
+            : t("maps.drawnFreely")}
         </span>
         <Button
           size="sm"
@@ -202,7 +210,7 @@ export function MapEditPage({
           className="max-h-[80vh]"
           // Its pickups numbered as the town's are.
           pins={drawn.map.pins.flatMap((p) => {
-            const c = (choices[drawn.place] ?? []).find((x) => x.kind === p.kind && x.id === p.id);
+            const c = pinChoices.find((x) => x.kind === p.kind && x.id === p.id);
             return p.kind === "pickup" && c?.n !== undefined
               ? [{ n: c.n, x: p.at[0], y: p.at[1], level: p.level, name: c.name }]
               : [];
@@ -220,8 +228,8 @@ export function MapEditPage({
           key={drawn.id}
           drawn={drawn}
           place={place}
-          choices={choices[drawn.place] ?? []}
-          shapeChoices={shapeChoices[drawn.place] ?? []}
+          choices={pinChoices}
+          shapeChoices={shapeChoiceList}
           targets={targets}
           onChange={(map) => {
             pending.current = map;
@@ -231,5 +239,26 @@ export function MapEditPage({
         />
       )}
     </div>
+  );
+}
+
+/**
+ * Every town's things, for a map of no town: each named after its town too, without the numbers its
+ * town gives them, and listed once.
+ */
+function everyTown<T extends PinChoice | ShapeChoice>(
+  byTown: Record<string, T[]>,
+  townNames: Record<string, string>,
+): T[] {
+  const seen = new Set<string>();
+  return Object.entries(byTown).flatMap(([town, list]) =>
+    list.flatMap((c) => {
+      const key = `${c.kind}:${c.id}`;
+      if (seen.has(key)) return [];
+      seen.add(key);
+      const named = { ...c, name: `${townNames[town] ?? town}: ${c.name}` };
+      delete (named as PinChoice).n;
+      return [named];
+    }),
   );
 }

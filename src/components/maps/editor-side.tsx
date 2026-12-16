@@ -50,13 +50,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  EMPTY_MAP,
-  type EditorPlace,
-  type EditorPreset,
-  type MapEditorProps,
-  type PinChoice,
-} from "./MapEditor";
+import type { EditorPlace, MapEditorProps, PinChoice } from "./MapEditor";
 import {
   entry,
   nextDoorId,
@@ -431,81 +425,67 @@ export function Modal({
   );
 }
 
-/** What a new map is: of which place, a map of its things or its Georama layout, and from what. */
+/**
+ * What a new map is of: a town and its things, a town's Georama layout (listed after the town, for a
+ * town with Georama parts) or nothing, a blank map drawn freely. It starts empty; a map of one's own is
+ * copied with Duplicate.
+ */
 export function NewMapForm(p: {
   places: EditorPlace[];
-  presets: EditorPreset[];
-  onCreate: (m: { map: MapDrawing; place: string; withoutPins: boolean; name: string }) => void;
+  onCreate: (m: { place?: string; withoutPins: boolean; name: string }) => void;
 }) {
   const t = useTranslations();
-  const [place, setPlace] = useState(p.places[0]?.id ?? "");
-  const [withoutPins, setWithoutPins] = useState(false);
-  const [from, setFrom] = useState("");
-  const starts = p.presets.filter((x) => x.place === place && !!x.withoutPins === withoutPins);
-  const start = starts.find((x) => x.id === from);
-  const placeName = p.places.find((x) => x.id === place)?.name ?? place;
+  // `town:<id>`, `georama:<id>` or "" for a blank map.
+  const [choice, setChoice] = useState(p.places[0] ? `town:${p.places[0].id}` : "");
+  const options = p.places.flatMap((x) => [
+    { value: `town:${x.id}`, name: x.name, group: x.group },
+    ...(x.georama
+      ? [
+          {
+            value: `georama:${x.id}`,
+            name: `${x.name}: ${t("mapEditor.mapKind.georama")}`,
+            group: x.group,
+          },
+        ]
+      : []),
+  ]);
   return (
     <form
       className="flex w-80 max-w-full flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        p.onCreate({
-          map: structuredClone(start?.map ?? EMPTY_MAP),
-          place,
-          withoutPins,
-          name: withoutPins ? `${placeName} · ${t("mapEditor.mapKind.georama")}` : placeName,
-        });
+        const [kind, place] = choice.split(":");
+        p.onCreate(
+          place
+            ? {
+                place,
+                withoutPins: kind === "georama",
+                name: options.find((x) => x.value === choice)?.name ?? place,
+              }
+            : { withoutPins: false, name: t("mapEditor.new") },
+        );
       }}
     >
       <Field label={t("mapEditor.place")}>
-        <NativeSelect
-          value={place}
-          onChange={(e) => {
-            setPlace(e.currentTarget.value);
-            setFrom("");
-          }}
-        >
+        <NativeSelect value={choice} onChange={(e) => setChoice(e.currentTarget.value)}>
+          <option value="">{t("mapEditor.blank")}</option>
           <GroupedOptions
-            items={p.places}
+            items={options}
             group={(x) => x.group}
-            value={(x) => x.id}
+            value={(x) => x.value}
             label={(x) => x.name}
           />
         </NativeSelect>
       </Field>
-      <fieldset className="flex flex-col gap-1">
-        <legend className="text-muted-foreground mb-1 text-xs">{t("mapEditor.mapKind")}</legend>
-        {([false, true] as const).map((w) => (
-          <label key={String(w)} className="flex items-start gap-2 text-sm">
-            <input
-              type="radio"
-              name="map-kind"
-              checked={withoutPins === w}
-              onChange={() => {
-                setWithoutPins(w);
-                setFrom("");
-              }}
-              className="accent-primary mt-1"
-            />
-            <span>
-              {t(w ? "mapEditor.mapKind.georama" : "mapEditor.mapKind.town")}
-              <span className="text-muted-foreground block text-xs">
-                {t(w ? "mapEditor.mapKind.georamaAbout" : "mapEditor.mapKind.townAbout")}
-              </span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      <Field label={t("mapEditor.load")}>
-        <NativeSelect value={from} onChange={(e) => setFrom(e.currentTarget.value)}>
-          <option value="">{t("mapEditor.blank")}</option>
-          {starts.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </Field>
+      <p className="text-muted-foreground text-xs">
+        {t(
+          !choice
+            ? "mapEditor.blankAbout"
+            : choice.startsWith("georama:")
+              ? "mapEditor.mapKind.georamaAbout"
+              : "mapEditor.mapKind.townAbout",
+        )}
+      </p>
       <Button type="submit" className="self-end">
         {t("mapEditor.create")}
       </Button>

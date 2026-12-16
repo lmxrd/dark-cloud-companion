@@ -140,8 +140,8 @@ export const DrawnMap = z.object({
   id: Id,
   name: Title,
   kind: MapKind,
-  /** What it is a map of, by its database id: a town, for both kinds so far. */
-  place: z.string().check(z.minLength(1), z.maxLength(100)),
+  /** What it is a map of, by its database id: a town, for both kinds so far; none for a map drawn freely. */
+  place: z.optional(z.string().check(z.minLength(1), z.maxLength(100))),
   map: MapData,
 });
 export type DrawnMap = z.infer<typeof DrawnMap>;
