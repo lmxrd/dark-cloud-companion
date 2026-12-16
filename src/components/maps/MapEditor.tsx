@@ -64,16 +64,16 @@ export type PinChoice = {
   /** Its number, where things of its kind are numbered on the map. */
   n?: number;
   missable?: boolean;
-  /** Its town, on a map of no town, which lists every town's things. */
-  town?: string;
+  /** The towns that have it, on a map of no town, which lists every town's things. */
+  towns?: string[];
 };
 /** A thing drawn as a shape of its own (a Georama part), not pinned. */
 export type ShapeChoice = {
   kind: string;
   id: string | number;
   name: string;
-  /** Its town, on a map of no town. */
-  town?: string;
+  /** The towns that have it, on a map of no town. */
+  towns?: string[];
 };
 /** A place maps are drawn of. */
 export type EditorPlace = {

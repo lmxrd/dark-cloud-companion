@@ -243,22 +243,26 @@ export function MapEditPage({
 }
 
 /**
- * Every town's things, for a map of no town: each with its town, to filter them by, without the numbers
- * its town gives them, and listed once.
+ * Every town's things, for a map of no town: each listed once, with every town that has it (a Georama
+ * part many towns have, a shop's keeper met in two), to filter them by, and without the numbers its
+ * town gives it.
  */
 function everyTown<T extends PinChoice | ShapeChoice>(
   byTown: Record<string, T[]>,
   townNames: Record<string, string>,
 ): T[] {
-  const seen = new Set<string>();
-  return Object.entries(byTown).flatMap(([town, list]) =>
-    list.flatMap((c) => {
+  const byKey = new Map<string, T>();
+  for (const [town, list] of Object.entries(byTown))
+    for (const c of list) {
       const key = `${c.kind}:${c.id}`;
-      if (seen.has(key)) return [];
-      seen.add(key);
-      const named = { ...c, town: townNames[town] ?? town };
-      delete (named as PinChoice).n;
-      return [named];
-    }),
-  );
+      const name = townNames[town] ?? town;
+      const had = byKey.get(key);
+      if (had) had.towns = [...(had.towns ?? []), name];
+      else {
+        const one = { ...c, towns: [name] };
+        delete (one as PinChoice).n;
+        byKey.set(key, one);
+      }
+    }
+  return [...byKey.values()];
 }

@@ -625,15 +625,16 @@ export function ThingsPanel(p: {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   // On a map of no town, every town's things, filtered by town.
-  const towns = [
-    ...new Set([...p.choices, ...p.shapeChoices].flatMap((c) => (c.town ? [c.town] : []))),
-  ];
+  const towns = [...new Set([...p.choices, ...p.shapeChoices].flatMap((c) => c.towns ?? []))];
   const [town, setTown] = useState("");
   /** Whether a thing is among those searched for, and of the town chosen. */
-  const ofTown = (c: { town?: string }) => !town || c.town === town;
+  const ofTown = (c: { towns?: string[] }) => !town || !!c.towns?.includes(town);
   const found = (name: string) => !q || name.toLowerCase().includes(q);
   const choices = p.choices.filter(ofTown);
-  const shapeChoices = p.shapeChoices.filter(ofTown);
+  // Every town's Georama parts by name, as one town's are.
+  const shapeChoices = p.shapeChoices
+    .filter(ofTown)
+    .sort((a, b) => (towns.length ? a.name.localeCompare(b.name) : 0));
   const pins = new Map(p.map.pins.map((x, i) => [keyOf(x.kind, x.id), i]));
   // The things drawn as shapes, by the first shape linked to each.
   const drawn = new Map<string, number>();
