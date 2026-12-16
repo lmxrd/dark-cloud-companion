@@ -185,21 +185,24 @@ const balanceValley: TownMap = {
 };
 
 /**
- * Veniccio's: the Georama is built out in the ocean, west of the beach. A broad pier joins them, with
- * the Time Gate at its south end by the beach; the way back to the town is along the beach.
+ * Veniccio's: the Georama is built out in the ocean, west of the beach, which bends west to the south.
+ * A broad pier runs out from the beach, with the Time Gate at its south end; the way back to the town is
+ * along the beach.
  */
 const veniccio: TownMap = {
   width: 820,
   height: 540,
   shapes: [
     rect("water", 0, 0, 820, 540, 0),
-    colored("teal", rect("water", 110, 90, 600, 370, 32)),
     colored(
       "yellow",
       path("ground", [
         [758, 0],
         [763, 212],
-        [772, 540],
+        [765, 305],
+        [752, 390, 6, -28, -8, 30],
+        [733, 456],
+        [707, 540],
         [820, 540],
         [820, 0],
       ]),
