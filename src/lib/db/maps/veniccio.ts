@@ -1,8 +1,8 @@
 // Veniccio: a town on the sea the player rebuilds by Georama, the Georama area out in the ocean. The
-// land along the east: a beach on the shore, the railway crossing the south-east corner at an angle
-// with the train station by it and stairs from it up to the beach, a small mountain with a cave opening
-// onto the beach, a bridge from the beach to the Georama area and Ocean's Roar Cave up the shore in the
-// north-east. Laid out our own way: only what the player can't move is drawn.
+// land along the east and the south, a beach on its shore: the railway crossing the south-east corner
+// at an angle with the train station by it and stairs from it up to the beach, the Cave of Pau opening
+// onto the beach, a bridge from the beach to the Georama area and Ocean's Roar Cave on the beach in the
+// south. Laid out our own way: only what the player can't move is drawn.
 import { colored, ellipse, leadsTo, named, path, rect, turn, type TownMap } from "./shapes";
 
 const SHORE: [number, number][] = [
@@ -15,9 +15,20 @@ const SHORE: [number, number][] = [
   [526, 389],
   [487, 444],
   [452, 498],
-  [412, 558],
-  [376, 600],
+  [432, 506],
+  [387, 527],
+  [348, 538],
+  [263, 548],
+  [233, 543],
+  [199, 543],
+  [179, 554],
+  [129, 555],
+  [84, 580],
+  [60, 600],
 ];
+
+/** The beach along the shore, a little inland of it: east of it on the east side, south of it on the south. */
+const BEACH: [number, number][] = SHORE.map(([x, y]) => (y <= 498 ? [x + 20, y] : [x, y + 18]));
 
 export const veniccio: TownMap = {
   width: 720,
@@ -26,14 +37,7 @@ export const veniccio: TownMap = {
     rect("water", 0, 0, 720, 600, 0),
     path("ground", [...SHORE, [720, 600], [720, 0]]),
     // The beach along the shore.
-    colored(
-      "yellow",
-      path(
-        "ground",
-        SHORE.map(([x, y]) => [x + 20, y] as [number, number]),
-        34,
-      ),
-    ),
+    colored("yellow", path("ground", BEACH, 34)),
     leadsTo(
       { map: "veniccio/georama", door: "entrance" },
       named("Georama area", colored("teal", rect("water", 50, 50, 420, 360, 28))),
@@ -57,17 +61,8 @@ export const veniccio: TownMap = {
       ],
       12,
     ),
-    // The small mountain, the cave through it and the staircase down to the beach.
-    path("thing", [
-      [590, 280],
-      [665, 252],
-      [712, 292],
-      [710, 382],
-      [662, 434],
-      [598, 428],
-      [574, 368],
-    ]),
-    named("Cave", ellipse("ground", 636, 322, 52, 56)),
+    // The Cave of Pau, opening onto the beach.
+    named("Cave of Pau", ellipse("ground", 636, 322, 52, 56)),
     path(
       "ground",
       [
@@ -86,21 +81,12 @@ export const veniccio: TownMap = {
       6,
     ),
     named("Train station", turn(-45, rect("building", 555, 500, 100, 34, 4))),
-    // Ocean's Roar Cave.
-    path("building", [
-      [633, 35],
-      [665, 38],
-      [680, 50],
-      [670, 87],
-      [655, 88],
-      [635, 80],
-    ]),
   ],
   labels: [
     { text: "Bridge", x: 500, y: 344 },
     { text: "Stairs", x: 534, y: 522 },
-    { text: "Ocean's Roar Cave", x: 656, y: 108 },
-    { text: "Ocean", x: 260, y: 510 },
+    { text: "Ocean's Roar Cave", x: 278, y: 586, anchor: "start" },
+    { text: "Ocean", x: 260, y: 470 },
   ],
   doors: [
     { id: "station", at: [594, 506], name: "Train station", to: { map: "world" } },
@@ -112,10 +98,10 @@ export const veniccio: TownMap = {
     },
     {
       id: "oceans-roar-cave",
-      at: [656, 60],
+      at: [258, 582],
       name: "Ocean's Roar Cave",
       to: { map: "veniccio/oceans-roar-cave", door: "entrance" },
     },
   ],
-  pins: [{ kind: "fishing", id: "Ocean", at: [440, 556] }],
+  pins: [{ kind: "fishing", id: "Ocean", at: [330, 552] }],
 };
