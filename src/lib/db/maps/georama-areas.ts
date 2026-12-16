@@ -158,10 +158,17 @@ const balanceValley: TownMap = {
   labels: [
     { text: "Time Gate", x: 374, y: 50, anchor: "end" },
     { text: "Lin's house", x: 212, y: 518, anchor: "start" },
+    { text: "To the train", x: 54, y: 459, anchor: "start" },
     { text: "To the dungeon", x: 790, y: 448, anchor: "end" },
   ],
   doors: [
     ...doors("balance-valley", "starlight-temple", [410, 501], [410, 46]),
+    {
+      id: "train",
+      at: [28, 455],
+      name: "To the train",
+      to: { map: "balance-valley", door: "station" },
+    },
     {
       id: "starlight-canyon",
       at: [770, 416],
