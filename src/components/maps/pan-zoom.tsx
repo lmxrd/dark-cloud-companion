@@ -1,6 +1,6 @@
 // Moving and zooming a map drawn as an SVG: the part of it shown is its view box, dragged with one
 // finger or the mouse, zoomed with two fingers, a trackpad's pinch or Ctrl and the wheel, or the
-// buttons at its bottom right. The map may be moved a little past its edges, so that what lies under
+// buttons in a row at its bottom right. The map may be moved a little past its edges, so that what lies under
 // the cards over it can be seen; a drag never counts as a click on what it started on.
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { Maximize, Minus, Plus } from "lucide-react";
@@ -156,7 +156,7 @@ export function ZoomButtons({ pan }: { pan: PanZoom }) {
   return (
     <nav
       aria-label={t("map.zoom")}
-      className="bg-card absolute right-3 bottom-3 z-10 flex flex-col items-center gap-px rounded-lg border-2 p-0.5 shadow-[4px_4px_0_rgb(0_0_0/0.3)]"
+      className="bg-card absolute right-3 bottom-3 z-10 flex items-center gap-px rounded-lg border-2 p-0.5 shadow-[4px_4px_0_rgb(0_0_0/0.3)]"
     >
       <button
         type="button"

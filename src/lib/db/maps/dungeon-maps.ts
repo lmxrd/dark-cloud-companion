@@ -1,7 +1,8 @@
 // A dungeon's map: its entrance and its floors in play order, a floor to a spot linked to its page.
 // Floors are made anew on every visit, so they are drawn as a path of stops, not as their layouts: a
 // row for each chapter the dungeon is played in (and more when one is full), each starting under
-// where the one above ended, a boss fight a square.
+// where the one above ended, a boss fight a square with the room it is fought in over it, where
+// known. A dungeon left by a way of its own at its end (`EXITS`) ends in its exit.
 import type { Section } from "@/lib/gamedata/types";
 import type { Point } from "@/lib/maps/shapes";
 import { ENTRANCE } from "./ids";
@@ -21,6 +22,8 @@ const X0 = 170;
 const DX = 80;
 const Y0 = 90;
 const DY = 90;
+/** The dungeons left by a way of their own once their last fight is won. */
+const EXITS = new Set(["underground-channel"]);
 
 /** The map of a dungeon entered from `area` (its door there named after the dungeon), its floors in play order. */
 export function dungeonMap(dungeon: string, area: string, floors: Section[]): TownMap {
@@ -52,8 +55,21 @@ export function dungeonMap(dungeon: string, area: string, floors: Section[]): To
       return { f, x: X0 + col * DX, y: Y0 + r * DY };
     }),
   );
-  // One way from the entrance through every floor in turn.
-  const way = path("ground", [[96, Y0], ...spots.map(({ x, y }): Point => [x, y])], 10);
+  // The exit, past the last floor in the way its row runs.
+  const last = spots.at(-1)!;
+  const exit = EXITS.has(dungeon)
+    ? { x: last.x + (leftward.at(-1) ? -100 : 100), y: last.y }
+    : undefined;
+  // One way from the entrance through every floor in turn, and on to the exit.
+  const way = path(
+    "ground",
+    [
+      [96, Y0],
+      ...spots.map(({ x, y }): Point => [x, y]),
+      ...(exit ? [[exit.x, exit.y] as Point] : []),
+    ],
+    10,
+  );
   const stops: MapShape[] = spots.map(({ f, x, y }, i) =>
     named(
       String(i + 1),
@@ -78,11 +94,21 @@ export function dungeonMap(dungeon: string, area: string, floors: Section[]): To
         ]
       : [],
   );
+  // The room each boss fight is fought in, over its square.
+  const rooms: MapLabel[] = spots.flatMap(({ f, x, y }) =>
+    f.type === "boss" && f.room ? [{ text: f.room, x, y: y - 30 }] : [],
+  );
   return {
-    width: X0 + (PER_ROW - 1) * DX + 70,
-    height: Y0 + (rows.length - 1) * DY + 60,
-    shapes: [named("Entrance", rect("building", 16, Y0 - 26, 80, 52, 6)), way, ...stops],
-    labels,
+    width: Math.max(X0 + (PER_ROW - 1) * DX + 70, exit ? exit.x + 60 : 0),
+    // Room under the last row for the zoom buttons.
+    height: Y0 + (rows.length - 1) * DY + 75,
+    shapes: [
+      named("Entrance", rect("building", 16, Y0 - 26, 80, 52, 6)),
+      way,
+      ...stops,
+      ...(exit ? [named("Exit", rect("building", exit.x - 40, exit.y - 26, 80, 52, 6))] : []),
+    ],
+    labels: [...labels, ...rooms],
     doors: [{ id: ENTRANCE, at: [120, Y0], name: "Way out", to: { map: area, door: dungeon } }],
     pins: [],
   };
