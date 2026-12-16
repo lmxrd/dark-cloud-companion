@@ -1,198 +1,193 @@
-// Starlight Temple: four platforms in a diamond round a middle one, walkways joining them, a building or the Time Gate
-// out from each, and the Moon Crystal's level, drawn on its own at the side.
-import { colored, ellipse, path, rect, regular, type TownMap } from "./shapes";
+// Starlight Temple: four platforms in a diamond round a middle one, walkways joining them, a building
+// or the Time Gate out from each; the Moon Crystal's floor above the middle, up a stair from the
+// walkway to Star Items.
+import { colored, ellipse, onLevel, path, rect, regular, type TownMap } from "./shapes";
 
 export const starlightTemple: TownMap = {
-  width: 820,
+  width: 620,
   height: 540,
+  levels: [
+    { id: "temple", name: "Temple" },
+    { id: "moon", name: "Moon Crystal" },
+  ],
   shapes: [
-    // The Moon Crystal's level.
-    path(
-      "ground",
-      [
-        [105, 170],
-        [105, 118],
-      ],
-      40,
-    ),
-    path("ground", [
-      [192.8, 296.4],
-      [141.4, 347.8],
-      [68.6, 347.8],
-      [17.2, 296.4],
-      [17.2, 223.6],
-      [68.6, 172.2],
-      [141.4, 172.2],
-      [192.8, 223.6],
+    ...onLevel("temple", [
+      // Walkways first, so that the floors sit on them.
+      path(
+        "ground",
+        [
+          [300, 140],
+          [170, 260],
+        ],
+        20,
+      ),
+      path(
+        "ground",
+        [
+          [300, 140],
+          [430, 260],
+        ],
+        20,
+      ),
+      path(
+        "ground",
+        [
+          [300, 380],
+          [170, 260],
+        ],
+        20,
+      ),
+      path(
+        "ground",
+        [
+          [300, 380],
+          [430, 260],
+        ],
+        20,
+      ),
+      path(
+        "ground",
+        [
+          [200, 260],
+          [400, 260],
+        ],
+        18,
+      ),
+      path(
+        "ground",
+        [
+          [300, 170],
+          [300, 350],
+        ],
+        18,
+      ),
+      path(
+        "ground",
+        [
+          [300, 70],
+          [300, 112],
+        ],
+        22,
+      ),
+      path(
+        "ground",
+        [
+          [140, 260],
+          [108, 260],
+        ],
+        22,
+      ),
+      path(
+        "ground",
+        [
+          [460, 260],
+          [492, 260],
+        ],
+        22,
+      ),
+      path(
+        "ground",
+        [
+          [300, 408],
+          [300, 442],
+        ],
+        22,
+      ),
+      path("ground", [
+        [327.7, 151.5],
+        [311.5, 167.7],
+        [288.5, 167.7],
+        [272.3, 151.5],
+        [272.3, 128.5],
+        [288.5, 112.3],
+        [311.5, 112.3],
+        [327.7, 128.5],
+      ]),
+      path("ground", [
+        [197.7, 271.5],
+        [181.5, 287.7],
+        [158.5, 287.7],
+        [142.3, 271.5],
+        [142.3, 248.5],
+        [158.5, 232.3],
+        [181.5, 232.3],
+        [197.7, 248.5],
+      ]),
+      path("ground", [
+        [457.7, 271.5],
+        [441.5, 287.7],
+        [418.5, 287.7],
+        [402.3, 271.5],
+        [402.3, 248.5],
+        [418.5, 232.3],
+        [441.5, 232.3],
+        [457.7, 248.5],
+      ]),
+      path("ground", [
+        [327.7, 391.5],
+        [311.5, 407.7],
+        [288.5, 407.7],
+        [272.3, 391.5],
+        [272.3, 368.5],
+        [288.5, 352.3],
+        [311.5, 352.3],
+        [327.7, 368.5],
+      ]),
+      // The middle platform, where the walkways cross.
+      regular("ground", 300, 260, 30, 8, 22.5),
+      rect("building", 240, 14, 120, 56),
+      rect("building", 16, 215, 92, 90),
+      rect("building", 492, 215, 92, 90),
+      rect("ground", 230, 440, 140, 74),
+      rect("thing", 278, 468, 44, 18, 4),
     ]),
-    colored("blue", ellipse("thing", 105, 260, 26, 26)),
-    // Walkways first, so that the floors sit on them.
-    path(
-      "ground",
-      [
-        [500, 140],
-        [370, 260],
-      ],
-      20,
-    ),
-    path(
-      "ground",
-      [
-        [500, 140],
-        [630, 260],
-      ],
-      20,
-    ),
-    path(
-      "ground",
-      [
-        [500, 380],
-        [370, 260],
-      ],
-      20,
-    ),
-    path(
-      "ground",
-      [
-        [500, 380],
-        [630, 260],
-      ],
-      20,
-    ),
-    path(
-      "ground",
-      [
-        [400, 260],
-        [600, 260],
-      ],
-      18,
-    ),
-    path(
-      "ground",
-      [
-        [500, 170],
-        [500, 350],
-      ],
-      18,
-    ),
-    path(
-      "ground",
-      [
-        [500, 70],
-        [500, 112],
-      ],
-      22,
-    ),
-    path(
-      "ground",
-      [
-        [340, 260],
-        [308, 260],
-      ],
-      22,
-    ),
-    path(
-      "ground",
-      [
-        [660, 260],
-        [692, 260],
-      ],
-      22,
-    ),
-    path(
-      "ground",
-      [
-        [500, 408],
-        [500, 442],
-      ],
-      22,
-    ),
-    path("ground", [
-      [527.7, 151.5],
-      [511.5, 167.7],
-      [488.5, 167.7],
-      [472.3, 151.5],
-      [472.3, 128.5],
-      [488.5, 112.3],
-      [511.5, 112.3],
-      [527.7, 128.5],
+    // The Moon Crystal's floor, over the middle, and its stairs down onto the walkway to Star Items,
+    // over the walkway below.
+    ...onLevel("moon", [
+      rect("ground", 285, 176, 30, 36, 2),
+      regular("ground", 300, 260, 62, 8, 22.5),
+      colored("blue", ellipse("thing", 300, 260, 16, 16)),
     ]),
-    path("ground", [
-      [397.7, 271.5],
-      [381.5, 287.7],
-      [358.5, 287.7],
-      [342.3, 271.5],
-      [342.3, 248.5],
-      [358.5, 232.3],
-      [381.5, 232.3],
-      [397.7, 248.5],
-    ]),
-    path("ground", [
-      [657.7, 271.5],
-      [641.5, 287.7],
-      [618.5, 287.7],
-      [602.3, 271.5],
-      [602.3, 248.5],
-      [618.5, 232.3],
-      [641.5, 232.3],
-      [657.7, 248.5],
-    ]),
-    path("ground", [
-      [527.7, 391.5],
-      [511.5, 407.7],
-      [488.5, 407.7],
-      [472.3, 391.5],
-      [472.3, 368.5],
-      [488.5, 352.3],
-      [511.5, 352.3],
-      [527.7, 368.5],
-    ]),
-    // The middle platform, where the walkways cross.
-    regular("ground", 500, 260, 30, 8, 22.5),
-    rect("building", 440, 14, 120, 56),
-    rect("building", 216, 215, 92, 90),
-    rect("building", 692, 215, 92, 90),
-    rect("ground", 430, 440, 140, 74),
-    rect("thing", 478, 468, 44, 18, 4),
   ],
   labels: [
-    { text: "Star Items", x: 568, y: 42, anchor: "start" },
-    { text: "Starlight Weapons", x: 216, y: 324, anchor: "start" },
-    { text: "Lao Chao's Bistro", x: 784, y: 324, anchor: "end" },
-    { text: "Time Gate", x: 500, y: 530 },
-    { text: "Moon Crystal", x: 105, y: 384 },
+    { text: "Star Items", x: 368, y: 42, anchor: "start", level: "temple" },
+    { text: "Starlight Weapons", x: 16, y: 324, anchor: "start", level: "temple" },
+    { text: "Lao Chao's Bistro", x: 584, y: 324, anchor: "end", level: "temple" },
+    { text: "Time Gate", x: 300, y: 530, level: "temple" },
+    { text: "Moon Crystal", x: 372, y: 210, anchor: "start", level: "moon" },
   ],
   // The Time Gate: where the world map arrives, and the way back to the present.
   doors: [
     {
       id: "time-gate",
-      at: [500, 477],
+      at: [300, 477],
+      level: "temple",
       name: "Time Gate",
       to: { map: "balance-valley/georama", door: "time-gate" },
     },
   ],
   pins: [
-    { kind: "pickup", id: 14, at: [500, 240] },
-    { kind: "pickup", id: 15, at: [500, 282] },
-    { kind: "pickup", id: 16, at: [500, 425] },
-    { kind: "pickup", id: 17, at: [324, 260] },
-    { kind: "pickup", id: 18, at: [676, 260] },
-    { kind: "pickup", id: 19, at: [500, 92] },
-    { kind: "pickup", id: 20, at: [548, 500] },
-    { kind: "pickup", id: 21, at: [500, 58] },
-    { kind: "pickup", id: 22, at: [452, 456] },
-    { kind: "pickup", id: 23, at: [240, 286] },
-    { kind: "pickup", id: 24, at: [452, 498] },
-    { kind: "pickup", id: 25, at: [740, 238] },
-    { kind: "pickup", id: 26, at: [740, 266] },
-    { kind: "pickup", id: 27, at: [762, 290] },
-    { kind: "pickup", id: 28, at: [105, 196] },
-    { kind: "pickup", id: 29, at: [42, 226] },
-    { kind: "pickup", id: 69, at: [500, 30] },
-    { kind: "pickup", id: 70, at: [105, 322] },
-    { kind: "pickup", id: 71, at: [530, 30] },
-    { kind: "pickup", id: 72, at: [286, 232] },
-    { kind: "pickup", id: 73, at: [470, 30] },
-    { kind: "pickup", id: 74, at: [162, 300] },
+    { kind: "pickup", id: 14, at: [300, 240], level: "temple" },
+    { kind: "pickup", id: 15, at: [300, 282], level: "temple" },
+    { kind: "pickup", id: 16, at: [300, 425], level: "temple" },
+    { kind: "pickup", id: 17, at: [124, 260], level: "temple" },
+    { kind: "pickup", id: 18, at: [476, 260], level: "temple" },
+    { kind: "pickup", id: 19, at: [300, 92], level: "temple" },
+    { kind: "pickup", id: 20, at: [348, 500], level: "temple" },
+    { kind: "pickup", id: 21, at: [300, 58], level: "temple" },
+    { kind: "pickup", id: 22, at: [252, 456], level: "temple" },
+    { kind: "pickup", id: 23, at: [40, 286], level: "temple" },
+    { kind: "pickup", id: 24, at: [252, 498], level: "temple" },
+    { kind: "pickup", id: 25, at: [540, 238], level: "temple" },
+    { kind: "pickup", id: 26, at: [540, 266], level: "temple" },
+    { kind: "pickup", id: 27, at: [562, 290], level: "temple" },
+    { kind: "pickup", id: 69, at: [300, 30], level: "temple" },
+    { kind: "pickup", id: 71, at: [330, 30], level: "temple" },
+    { kind: "pickup", id: 72, at: [86, 232], level: "temple" },
+    { kind: "pickup", id: 73, at: [270, 30], level: "temple" },
+    { kind: "pickup", id: 28, at: [300, 220], level: "moon" },
+    { kind: "pickup", id: 29, at: [261, 239], level: "moon" },
+    { kind: "pickup", id: 70, at: [300, 298], level: "moon" },
+    { kind: "pickup", id: 74, at: [335, 285], level: "moon" },
   ],
 };
