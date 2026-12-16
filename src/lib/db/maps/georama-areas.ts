@@ -87,10 +87,104 @@ const sindain: TownMap = {
   pins: [{ kind: "fishing", id: "Withered Jurak pond", at: [615, 300] }],
 };
 
+/**
+ * Balance Valley's: the Georama is built on four platforms, the Time Gate north of them. Walls run
+ * along the south: a way west under them, the field before the way in with Lin's house on it, and the
+ * way to Starlight Canyon going off east.
+ */
+const balanceValley: TownMap = {
+  width: 820,
+  height: 540,
+  shapes: [
+    rect("ground", 0, 0, 820, 540),
+    named("Platform 1", rect("ground", 116, 57, 237, 130, 48)),
+    named("Platform 2", rect("ground", 476, 40, 259, 148, 48)),
+    named("Platform 3", rect("ground", 113, 254, 212, 147, 48)),
+    named(
+      "Platform 4",
+      path("ground", [
+        [420, 256],
+        [696, 254],
+        [688, 286],
+        [611, 342],
+        [543, 375],
+        [464, 375],
+        [413, 348],
+        [395, 300],
+      ]),
+    ),
+    // The walls along the south.
+    path(
+      "building",
+      [
+        [0, 441],
+        [74, 441],
+        [74, 421],
+        [113, 427],
+        [266, 444],
+        [413, 444],
+        [413, 472],
+        [500, 450],
+        [502, 410],
+        [526, 403],
+        [554, 407],
+        [559, 428],
+        [631, 399],
+        [633, 376],
+        [656, 359],
+        [679, 356],
+        [710, 339],
+      ],
+      6,
+    ),
+    path(
+      "building",
+      [
+        [0, 468],
+        [79, 472],
+        [99, 540],
+      ],
+      6,
+    ),
+    path(
+      "building",
+      [
+        [417, 540],
+        [418, 503],
+        [509, 484],
+        [549, 500],
+        [568, 489],
+        [565, 458],
+        [642, 424],
+        [681, 540],
+      ],
+      6,
+    ),
+    rect("building", 147, 488, 55, 52, 4),
+    ellipse("ground", 410, 46, 24, 24),
+    ellipse("thing", 410, 46, 11, 11),
+  ],
+  labels: [
+    { text: "Time Gate", x: 374, y: 50, anchor: "end" },
+    { text: "Lin's house", x: 212, y: 518, anchor: "start" },
+    { text: "To the dungeon", x: 790, y: 448, anchor: "end" },
+  ],
+  doors: [
+    ...doors("balance-valley", "starlight-temple", [410, 501], [410, 46]),
+    {
+      id: "starlight-canyon",
+      at: [770, 416],
+      name: "Starlight Canyon",
+      to: { map: "balance-valley/starlight-canyon", door: "entrance" },
+    },
+  ],
+  pins: [],
+};
+
 /** The Georama areas by town id. */
 export const GEORAMA_AREAS: Partial<Record<string, TownMap>> = {
   sindain,
-  "balance-valley": plainArea("balance-valley", "starlight-temple"),
+  "balance-valley": balanceValley,
   veniccio: plainArea("veniccio", "luna-lab"),
   "heim-rada": plainArea("heim-rada", "gundorada-workshop"),
 };
