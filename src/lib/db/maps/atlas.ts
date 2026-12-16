@@ -5,6 +5,7 @@
 // of these by id (`ids.ts`).
 import { getTranslations } from "@/i18n";
 import { core } from "@/lib/gamedata";
+import { floorDetail } from "@/lib/db/data";
 import type { MapRef } from "@/lib/maps/shapes";
 import { dungeonMap } from "./dungeon-maps";
 import { GEORAMA_AREAS } from "./georama-areas";
@@ -66,7 +67,18 @@ const dungeons: AtlasMap[] = core.dungeons.flatMap((d) => {
       name: d.id === area ? t("map.dungeonOf", { place: d.name }) : d.name,
       parent: area,
       dungeon: d.id,
-      map: dungeonMap(d.id, area, floors),
+      map: dungeonMap(
+        d,
+        area,
+        floors,
+        floors.flatMap((f) =>
+          (floorDetail[f.id]?.exits ?? []).map((e) => ({
+            from: f.id,
+            to: e.toSectionId,
+            type: e.type,
+          })),
+        ),
+      ),
     },
   ];
 });

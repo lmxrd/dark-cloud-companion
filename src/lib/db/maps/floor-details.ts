@@ -10,11 +10,11 @@ import { dbHref, sectionHref } from "@/lib/db/routes";
 
 const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-/** Each floor's details, numbered as the map numbers them, in play order. */
+/** Each floor's details, numbered as the game numbers them. */
 export function floorDetails(floors: Section[]): Record<string, MapDetail> {
   const t = useTranslations();
   return Object.fromEntries(
-    floors.map((s, i): [string, MapDetail] => {
+    floors.map((s): [string, MapDetail] => {
       const d = floorDetail[s.id];
       // An enemy once, however many areas of the floor it is in.
       const enemies = new Map<string, number>();
@@ -23,7 +23,7 @@ export function floorDetails(floors: Section[]): Record<string, MapDetail> {
       return [
         `floor:${s.id}`,
         {
-          title: `${i + 1}. ${s.title}`,
+          title: `${s.floorNumber}. ${s.title}`,
           href: sectionHref(s),
           kinds: [
             t("reference.chapterShort", { n: s.chapterNumber }),

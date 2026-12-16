@@ -1,12 +1,15 @@
-// A dungeon's map: its entrance and its floors in play order, a floor to a spot linked to its page.
-// Floors are made anew on every visit, so they are drawn as a path of stops, not as their layouts: a
-// row for each chapter the dungeon is played in (and more when one is full), each starting under
-// where the one above ended, a boss fight a square with the room it is fought in over it, where
-// known. A dungeon left by a way of its own at its end (`EXITS`) ends in its exit.
-import type { Section } from "@/lib/gamedata/types";
-import type { Point } from "@/lib/maps/shapes";
+// A dungeon's map: its floors where the game's overview of the dungeon puts them, on a grid (each
+// floor's cell, `sections.mapX`/`mapY`), joined as their exits lead, numbered as the game numbers them,
+// a floor to a spot linked to its page. Floors are made anew on every visit, so they are drawn as stops,
+// not as their layouts: a boss fight a square, with the room it is fought in beside it where known; the
+// way a Sun, Moon or Star exit takes marked on it; the entrance where the overview has it, joined to
+// the first floor, and the exit after the last floor of a dungeon left by a way of its own (the
+// Underground Channel). Each chapter's name is beside the first floor played in it.
+import type { Dungeon, Section } from "@/lib/gamedata/types";
+import type { EXIT_TYPES } from "@/db/schema";
 import { ENTRANCE } from "./ids";
 import {
+  colored,
   ellipse,
   linked,
   named,
@@ -17,99 +20,172 @@ import {
   type TownMap,
 } from "./shapes";
 
-const PER_ROW = 8;
-const X0 = 170;
-const DX = 80;
-const Y0 = 90;
-const DY = 90;
-/** The dungeons left by a way of their own once their last fight is won. */
-const EXITS = new Set(["underground-channel"]);
+const CELL = 100;
+const MARGIN = 70;
+/** Room under the map for the zoom buttons. */
+const BOTTOM = 40;
 
-/** The map of a dungeon entered from `area` (its door there named after the dungeon), its floors in play order. */
-export function dungeonMap(dungeon: string, area: string, floors: Section[]): TownMap {
-  // Rows: a new one for each chapter, and when one is full.
-  const rows: Section[][] = [];
-  for (const f of floors) {
-    const row = rows.at(-1);
-    if (row && row.length < PER_ROW && row[0]!.chapterNumber === f.chapterNumber) row.push(f);
-    else rows.push([f]);
-  }
-  // Each row starts under the floor the row above ended on (as near as it fits), running towards
-  // the side with more room.
-  const starts: { col: number; left: boolean }[] = [];
-  let end = 0;
-  for (const [r, row] of rows.entries()) {
-    const left = r > 0 && end >= PER_ROW / 2;
-    const col = left
-      ? Math.max(end, row.length - 1)
-      : r > 0
-        ? Math.min(end, PER_ROW - row.length)
-        : 0;
-    starts.push({ col, left });
-    end = left ? col - (row.length - 1) : col + row.length - 1;
-  }
-  const leftward = starts.map((x) => x.left);
-  const spots = rows.flatMap((row, r) =>
-    row.map((f, i) => {
-      const col = starts[r]!.left ? starts[r]!.col - i : starts[r]!.col + i;
-      return { f, x: X0 + col * DX, y: Y0 + r * DY };
-    }),
+/** A floor's exit: the floor it leads to, and which exit it is. */
+export type Exit = { from: string; to: string; type: (typeof EXIT_TYPES)[number] };
+
+/** The colour and name of the way each exit other than the normal one takes. */
+const WAYS = {
+  sun: { color: "orange", name: "Sun" },
+  moon: { color: "blue", name: "Moon" },
+  star: { color: "yellow", name: "Star" },
+} as const;
+
+/** The map of a dungeon entered from `area` (its door there named after the dungeon). */
+export function dungeonMap(
+  dungeon: Pick<Dungeon, "id" | "entranceX" | "entranceY" | "exitX" | "exitY">,
+  area: string,
+  /** Its floors and boss fights, in play order. */
+  floors: Section[],
+  /** The exits between them. */
+  exits: Exit[],
+): TownMap {
+  const at = (c: number) => MARGIN + c * CELL;
+  const cell = new Map(floors.map((f) => [f.id, { x: f.mapX ?? 0, y: f.mapY ?? 0 }]));
+  const entrance = { x: dungeon.entranceX, y: dungeon.entranceY };
+  const exit =
+    dungeon.exitX != null && dungeon.exitY != null
+      ? { x: dungeon.exitX, y: dungeon.exitY }
+      : undefined;
+  const ids = new Set(floors.map((f) => f.id));
+  const links = exits.filter((e) => ids.has(e.from) && ids.has(e.to));
+  // The entrance leads to the floors no other floor leads to; the exit follows the last floor.
+  const entered = new Set(links.map((e) => e.to));
+  type Cell = { x: number; y: number };
+  const ways: [Cell, Cell][] = [
+    ...floors
+      .filter((f) => !entered.has(f.id))
+      .map((f): [Cell, Cell] => [entrance, cell.get(f.id)!]),
+    ...links.map((e): [Cell, Cell] => [cell.get(e.from)!, cell.get(e.to)!]),
+    ...(exit && floors.length ? [[cell.get(floors.at(-1)!.id)!, exit] as [Cell, Cell]] : []),
+  ];
+
+  // What is in each cell and which sides of it a way leaves by, so that names go where they fit.
+  const key = (x: number, y: number) => `${x},${y}`;
+  const taken = new Set([
+    ...[...cell.values()].map((c) => key(c.x, c.y)),
+    key(entrance.x, entrance.y),
+    ...(exit ? [key(exit.x, exit.y)] : []),
+  ]);
+  const sides = new Set(
+    ways.flatMap(([a, b]) => [
+      `${key(a.x, a.y)}>${Math.sign(b.x - a.x)},${Math.sign(b.y - a.y)}`,
+      `${key(b.x, b.y)}>${Math.sign(a.x - b.x)},${Math.sign(a.y - b.y)}`,
+    ]),
   );
-  // The exit, past the last floor in the way its row runs.
-  const last = spots.at(-1)!;
-  const exit = EXITS.has(dungeon)
-    ? { x: last.x + (leftward.at(-1) ? -100 : 100), y: last.y }
-    : undefined;
-  // One way from the entrance through every floor in turn, and on to the exit.
-  const way = path(
-    "ground",
-    [
-      [96, Y0],
-      ...spots.map(({ x, y }): Point => [x, y]),
-      ...(exit ? [[exit.x, exit.y] as Point] : []),
-    ],
-    10,
+  const all = [...cell.values(), entrance, ...(exit ? [exit] : [])];
+  const last = Math.max(...all.map((c) => c.x));
+  const used = new Set<string>();
+  /** A name beside a floor: over it, under it, right or left of it, where nothing is in the way. */
+  const beside = (c: Cell, text: string): MapLabel[] => {
+    for (const [dx, dy] of [
+      [0, -1],
+      [0, 1],
+      [1, 0],
+      [-1, 0],
+    ] as const) {
+      const side = `${key(c.x, c.y)}>${dx},${dy}`;
+      if (used.has(side) || sides.has(side) || taken.has(key(c.x + dx, c.y + dy))) continue;
+      used.add(side);
+      // Over or under a floor at the map's left or right edge, flush with that side of the floor.
+      const edge = dx ? 0 : c.x === 0 ? -1 : c.x === last ? 1 : 0;
+      const anchor = dx > 0 || edge < 0 ? "start" : dx < 0 || edge > 0 ? "end" : undefined;
+      return [
+        {
+          text,
+          x: at(c.x) + dx * 28 + edge * 24,
+          y: at(c.y) + dy * 32,
+          ...(anchor ? { anchor } : {}),
+        },
+      ];
+    }
+    return [];
+  };
+
+  const roads: MapShape[] = ways.map(([a, b]) =>
+    path(
+      "ground",
+      [
+        [at(a.x), at(a.y)],
+        [at(b.x), at(b.y)],
+      ],
+      10,
+    ),
   );
-  const stops: MapShape[] = spots.map(({ f, x, y }, i) =>
-    named(
-      String(i + 1),
+  // The way a Sun, Moon or Star exit takes, a mark in its colour halfway along it.
+  const marks = links.flatMap((e) => {
+    if (e.type === "normal") return [];
+    const a = cell.get(e.from)!;
+    const b = cell.get(e.to)!;
+    const x = (at(a.x) + at(b.x)) / 2;
+    const y = (at(a.y) + at(b.y)) / 2;
+    const way = WAYS[e.type];
+    return [
+      {
+        shape: colored(way.color, ellipse("thing", x, y, 8, 8)),
+        label: {
+          text: way.name,
+          x: a.y === b.y ? x : x + 14,
+          y: a.y === b.y ? y + 22 : y,
+          ...(a.y === b.y ? {} : { anchor: "start" as const }),
+        },
+      },
+    ];
+  });
+  const stops: MapShape[] = floors.map((f) => {
+    const c = cell.get(f.id)!;
+    const x = at(c.x);
+    const y = at(c.y);
+    return named(
+      String(f.floorNumber ?? ""),
       linked(
         { kind: "floor", id: f.id },
         f.type === "boss"
           ? rect("building", x - 20, y - 20, 40, 40, 4)
           : ellipse("thing", x, y, 20, 20),
       ),
+    );
+  });
+  const box = (c: Cell, name: string) =>
+    named(name, rect("building", at(c.x) - 38, at(c.y) - 24, 76, 48, 6));
+  // A chapter's name beside the first floor played in it, and each boss fight's room beside it.
+  const labels: MapLabel[] = [
+    ...floors.flatMap((f, i) =>
+      i === 0 || floors[i - 1]!.chapterNumber !== f.chapterNumber
+        ? beside(cell.get(f.id)!, `Chapter ${f.chapterNumber}`)
+        : [],
     ),
-  );
-  // A chapter's name at the start of its first row.
-  const labels: MapLabel[] = rows.flatMap((row, r) =>
-    r === 0 || rows[r - 1]![0]!.chapterNumber !== row[0]!.chapterNumber
-      ? [
-          {
-            text: `Chapter ${row[0]!.chapterNumber}`,
-            x: X0 + starts[r]!.col * DX + (leftward[r] ? 20 : -20),
-            y: Y0 + r * DY - 32,
-            anchor: leftward[r] ? ("end" as const) : ("start" as const),
-          },
-        ]
-      : [],
-  );
-  // The room each boss fight is fought in, over its square.
-  const rooms: MapLabel[] = spots.flatMap(({ f, x, y }) =>
-    f.type === "boss" && f.room ? [{ text: f.room, x, y: y - 30 }] : [],
-  );
+    ...floors.flatMap((f) => (f.type === "boss" && f.room ? beside(cell.get(f.id)!, f.room) : [])),
+    ...marks.map((m) => m.label),
+  ];
+  // The door out, on the entrance's side towards the first floor.
+  const first = floors.find((f) => !entered.has(f.id));
+  const toward = first ? cell.get(first.id)! : { x: entrance.x + 1, y: entrance.y };
+  const dx = Math.sign(toward.x - entrance.x);
+  const dy = Math.sign(toward.y - entrance.y);
   return {
-    width: Math.max(X0 + (PER_ROW - 1) * DX + 70, exit ? exit.x + 60 : 0),
-    // Room under the last row for the zoom buttons.
-    height: Y0 + (rows.length - 1) * DY + 75,
+    width: 2 * MARGIN + last * CELL,
+    height: 2 * MARGIN + Math.max(...all.map((c) => c.y)) * CELL + BOTTOM,
     shapes: [
-      named("Entrance", rect("building", 16, Y0 - 26, 80, 52, 6)),
-      way,
+      ...roads,
+      ...marks.map((m) => m.shape),
+      box(entrance, "Entrance"),
       ...stops,
-      ...(exit ? [named("Exit", rect("building", exit.x - 40, exit.y - 26, 80, 52, 6))] : []),
+      ...(exit ? [box(exit, "Exit")] : []),
     ],
-    labels: [...labels, ...rooms],
-    doors: [{ id: ENTRANCE, at: [120, Y0], name: "Way out", to: { map: area, door: dungeon } }],
+    labels,
+    doors: [
+      {
+        id: ENTRANCE,
+        at: [at(entrance.x) + dx * 60, at(entrance.y) + dy * 46],
+        name: "Way out",
+        to: { map: area, door: dungeon.id },
+      },
+    ],
     pins: [],
   };
 }

@@ -33,12 +33,12 @@ const pins = atlas.map.pins.flatMap((p) => {
     : [];
 });
 const places = town ? townMapPins(town, atlas.map) : [];
-// A dungeon's floors link to their pages, numbered in play order.
+// A dungeon's floors link to their pages, numbered as the game numbers them.
 const floors = atlas.dungeon ? core.sections.filter((s) => s.dungeonId === atlas.dungeon) : [];
 const shapeLinks = {
   ...(town ? townShapeLinks(town, atlas.map) : {}),
   ...Object.fromEntries(
-    floors.map((f, i) => [`floor:${f.id}`, { name: `${i + 1}. ${f.title}`, href: sectionHref(f) }]),
+    floors.map((f) => [`floor:${f.id}`, { name: `${f.floorNumber}. ${f.title}`, href: sectionHref(f) }]),
   ),
 };
 // Pressing a floor opens a card of it.
