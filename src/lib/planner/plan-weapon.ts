@@ -91,6 +91,12 @@ export const PlanWeaponOptions = z.object({
    */
   coinsFrom: z.optional(WorkChapter),
   /**
+   * Donny is recruited late, so Woody Tailor's Dark and Indestructible Coins, sold only until he is
+   * recruited, may be bought, to chapter 4 (`LATE_RECRUIT_CHAPTER`). Default false: he is taken to be
+   * recruited as soon as he can be, and the plan never buys them.
+   */
+  recruitLate: z.optional(z.boolean()),
+  /**
    * The rules and defaults (`VARIANT_RULES`). Default `balanced`: follows the story. `gilda-max`:
    * the least ABS with any gilda, everything in chapter 8 (outside the story: its ABS is ground),
    * where every item and coin is on sale.
@@ -132,6 +138,7 @@ const MUST_BE: Record<string, string> = {
   endStats: "whole numbers from 0",
   floor: "a share from 0 to 1",
   coinsFrom: "a chapter from 2 to 8",
+  recruitLate: "true or false",
   variant: `a variant (${VARIANTS.join(", ")})`,
   items: `item sets (${ITEM_SETS.join(", ")}), at least one`,
   startGilda: "a whole number of gilda",
@@ -263,6 +270,7 @@ export interface ResolvedOptions {
   endStats: Stats;
   floor: number;
   coinsFrom?: number;
+  recruitLate?: true;
   variant: Variant;
   maxLevel: number;
   items: ItemSet[];
@@ -378,6 +386,7 @@ export function resolveOptions(given: PlanWeaponOptions): ResolvedOptions {
     endStats,
     floor,
     ...(coinsFrom !== undefined ? { coinsFrom } : {}),
+    ...(o.recruitLate ? { recruitLate: true as const } : {}),
     variant,
     maxLevel,
     items,
@@ -474,6 +483,7 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     // The schedule over several chapters only: a plan of one has no chapter to end strong for.
     ...(rules.schedule && r.toChapter > r.fromChapter ? { schedule: true } : {}),
     ...(r.coinsFrom !== undefined ? { coinsFrom: r.coinsFrom } : {}),
+    ...(r.recruitLate ? { recruitLate: true } : {}),
     ...(r.startGilda ? { startGilda: r.startGilda } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, total) } : {}),
     ...(r.start ? { start: r.start } : {}),

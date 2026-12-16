@@ -725,6 +725,9 @@ export const en = {
   "planner.fromChapter": "Start in",
   "planner.fromChapter.start": "The beginning",
   "planner.fromChapterShort": "from chapter {n}",
+  "planner.recruitLate": "Recruit Donny late",
+  "planner.recruitLateHint":
+    "Woody Tailor in Jurak Mall sells Dark and Indestructible Coins only until Donny is recruited. With this on, the plan may buy them up to chapter 4, and you recruit Donny after that. Off, the plan never buys them.",
   "planner.items": "Items to synth",
   "planner.items.everyday": "Everyday items",
   "planner.items.everydayHint":

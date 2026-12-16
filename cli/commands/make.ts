@@ -202,6 +202,11 @@ export const make = defineCommand({
       description:
         "The first chapter an ability's coin may be bought in (default: the planner decides)",
     },
+    "recruit-late": {
+      type: "boolean",
+      description:
+        "Donny is recruited late: buy Woody Tailor's Dark and Indestructible Coins up to chapter 4 (default: never)",
+    },
     variant: { type: "string", description: `${VARIANTS.join(" or ")} (default balanced)` },
     items: {
       type: "string",
@@ -272,6 +277,7 @@ export const make = defineCommand({
       ...(flags["coins-from"] !== undefined
         ? { coinsFrom: count("coins-from", flags["coins-from"]) }
         : {}),
+      ...(flags["recruit-late"] ? { recruitLate: true } : {}),
       ...(variant ? { variant } : {}),
       ...(items ? { items: items as ItemSet[] } : {}),
       ...(flags["start-gilda"] !== undefined
@@ -301,7 +307,7 @@ export const make = defineCommand({
     const title = `${targetName} (${flags.builtin ? kindName : "custom"})`;
     if (resolved.routes) stdout(`Searching ${resolved.routes.length} routes`);
     mkdirSync(flags.out, { recursive: true });
-    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== resolveOptions(base).floor ? `-floor-${Math.round(resolved.floor * 100)}` : ""}${resolved.coinsFrom !== base.coinsFrom ? `-coins-${resolved.coinsFrom}` : ""}${resolved.spBonus !== resolveOptions(base).spBonus ? `-sp-${resolved.spBonus}` : ""}`;
+    const name = `${target}${flags.builtin ? "-builtin" : ""}${kind !== "balanced" ? `-${kind}` : ""}${later ? `-from-${resolved.fromChapter}-${resolved.route[0]}` : ""}${resolved.floor !== resolveOptions(base).floor ? `-floor-${Math.round(resolved.floor * 100)}` : ""}${resolved.coinsFrom !== base.coinsFrom ? `-coins-${resolved.coinsFrom}` : ""}${resolved.recruitLate ? "-recruit-late" : ""}${resolved.spBonus !== resolveOptions(base).spBonus ? `-sp-${resolved.spBonus}` : ""}`;
 
     const bar = progressBar();
     const began = Date.now();

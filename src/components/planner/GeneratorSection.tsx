@@ -142,6 +142,7 @@ export function GeneratorSection() {
       : freshState(getWeapon(defaultStart(initialTarget))),
   );
   const [support, setSupport] = useState(saved0 ? saved0.start.spBonus === 1 : true);
+  const [recruitLate, setRecruitLate] = useState(saved0?.recruitLate ?? false);
   const [maxChapter, setMaxChapter] = useState(
     () => saved0?.maxChapter ?? defaultChapter(initialTarget),
   );
@@ -170,6 +171,7 @@ export function GeneratorSection() {
       ...(fromChapter > 1 ? { fromChapter } : {}),
       ...(gildaMax ? { variant } : {}),
       ...(sameSets(itemSets, defaultItems(variant)) ? {} : { itemSets }),
+      ...(recruitLate ? { recruitLate } : {}),
       customStart,
       endStats,
       start: startPart,
@@ -182,6 +184,7 @@ export function GeneratorSection() {
     variant,
     gildaMax,
     itemSets,
+    recruitLate,
     customStart,
     endStats,
     start,
@@ -286,6 +289,8 @@ export function GeneratorSection() {
       // The variant's rules, as the built-in plans: Gilda max in chapter 8, every route tried;
       // Balanced following the story.
       ...(gildaMax ? { variant } : {}),
+      // Donny's coins are sold to chapter 4 at the latest: Gilda max, in chapter 8, never buys them.
+      ...(recruitLate && !gildaMax ? { recruitLate } : {}),
       fromChapter: Math.max(2, startIn),
       toChapter: chapter,
     };
@@ -475,6 +480,21 @@ export function GeneratorSection() {
                 </Label>
               ))}
             </fieldset>
+            {!gildaMax && (
+              <Label className="flex items-start gap-2 text-sm">
+                <Checkbox
+                  className="mt-0.5"
+                  checked={recruitLate}
+                  onCheckedChange={(on) => setRecruitLate(on === true)}
+                />
+                <span className="flex flex-col gap-0.5">
+                  {t("planner.recruitLate")}
+                  <span className="text-muted-foreground text-xs font-normal">
+                    {t("planner.recruitLateHint")}
+                  </span>
+                </span>
+              </Label>
+            )}
           </section>
         </div>
       </div>

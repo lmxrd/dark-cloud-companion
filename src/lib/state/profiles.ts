@@ -42,6 +42,8 @@ const PlannerInputsShape = z.object({
   solveTime: z.optional(z.enum(["quick", "thorough", "best", "excellent"])),
   /** No longer asked (the old planner's switch between the story and a free build): kept so saved data reads. */
   story: z.optional(z.boolean()),
+  /** Donny is recruited late, so his coins may be bought, to chapter 4 (the planner's `recruitLate`; missing: no). */
+  recruitLate: z.optional(z.boolean()),
   /** Following the story, the chapter the plan starts in (not set: from the beginning). */
   fromChapter: z.optional(z.int().check(z.minimum(1), z.maximum(8))),
   /** Where the abilities come from: side weapons' spheres first, or whichever is cheaper (see the planner's AbilitySource). */

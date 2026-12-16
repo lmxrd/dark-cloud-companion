@@ -52,7 +52,12 @@ interface AbilityNeeds {
   /** Side weapons carrying it, earliest first. */
   carriers: AbilityCarrier[];
   /** Its coin: when a shop sells it (and for how much), and when Spheda gives it if earlier. */
-  coin?: { name: string; shop?: { chapter: number; price: number }; spheda?: number };
+  coin?: {
+    name: string;
+    /** `untilRecruit`: sold only until this ally is recruited (`soldIn`). */
+    shop?: { chapter: number; price: number; untilRecruit?: string };
+    spheda?: number;
+  };
 }
 
 export interface Needs {
@@ -76,7 +81,11 @@ function coinNeeds(ability: AbilityId, coin: NonNullable<ReturnType<typeof coinF
   const first = coinChapter(ability);
   const shop =
     coin.fromChapter !== undefined && coin.price !== undefined
-      ? { chapter: coin.fromChapter, price: coin.price }
+      ? {
+          chapter: coin.fromChapter,
+          price: coin.price,
+          ...(coin.untilRecruit ? { untilRecruit: coin.untilRecruit } : {}),
+        }
       : undefined;
   const spheda = first !== undefined && (!shop || first < shop.chapter) ? first : undefined;
   return {

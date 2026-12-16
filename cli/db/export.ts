@@ -714,7 +714,7 @@ export function buildGameData(db: DatabaseSync) {
         .map((i) => ({ weaponId: i.weaponId!, recipes: i.recipes, items: i.items })),
     },
     core: { sections: core.sections.map((x) => pick(x, ["id", "chapterNumber", "abs", "gilda"])) },
-    names: pick(names, ["items", "enemies", "shops", "sections"]),
+    names: pick(names, ["items", "enemies", "shops", "sections", "npcs"]),
   };
   planner.names.items = Object.fromEntries(
     planner.items.items.map((i) => [i.id, names.items[i.id] ?? i.name]),

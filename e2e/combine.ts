@@ -38,6 +38,43 @@ export async function findPair(
   throw new Error("no pair of Balanced plans shows it");
 }
 
+/**
+ * The first set of Balanced plans (in the plans' order) for which `ok` holds, of two plans, else of
+ * three, else of four: for a behaviour no pair shows once the plans are made again (no pair makes a
+ * side weapon ahead since the plans buy no Dark or Indestructible Coins).
+ */
+export async function findSet(
+  ok: (fit: (buffer: number, ahead?: boolean) => CombinedPlan, set: Guide[]) => boolean,
+): Promise<{ set: Guide[]; fit: (buffer: number, ahead?: boolean) => CombinedPlan }> {
+  const { planVariant, weaponGuides } = (await tsImport(
+    "../src/lib/plans/builtin.ts",
+    import.meta.url,
+  )) as typeof Builtin;
+  const { combinePlans } = (await tsImport(
+    "../src/lib/plans/combine/combined.ts",
+    import.meta.url,
+  )) as typeof Combined;
+  const balanced = weaponGuides.filter((g) => planVariant(g.id) === "balanced");
+  const pick = (size: number, from: number, chosen: Guide[]): ReturnType<typeof found> => {
+    if (chosen.length === size) return found(chosen);
+    for (let i = from; i < balanced.length; i++) {
+      const got = pick(size, i + 1, [...chosen, balanced[i]]);
+      if (got) return got;
+    }
+    return undefined;
+  };
+  const found = (set: Guide[]) => {
+    const fit = (buffer: number, ahead = true) =>
+      combinePlans(set, { buffer, ...(ahead ? AHEAD : {}) });
+    return ok(fit, set) ? { set, fit } : undefined;
+  };
+  for (const size of [2, 3, 4]) {
+    const got = pick(size, 0, []);
+    if (got) return got;
+  }
+  throw new Error("no set of two to four Balanced plans shows it");
+}
+
 /** The plan's steps placed in chapter `n`. */
 export const stepsIn = (c: CombinedPlan, n: number) =>
   c.chapters.find((ch) => ch.chapter === n)?.steps ?? [];

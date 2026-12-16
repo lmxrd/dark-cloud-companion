@@ -6,7 +6,7 @@
     {
       "id": "flamingo-c2a5b8",
       "title": "Flamingo — Gilda max",
-      "description": "Gilda max · maxed stats · from Turkey · done after Mr. Big Shot Shadow (chapter 8) · 3,968 ABS · 467,910 gilda",
+      "description": "Gilda max · maxed stats · from Turkey · done after Mr. Big Shot Shadow (chapter 8) · 7,568 ABS · 487,700 gilda",
       "target": "flamingo",
       "variant": "gilda-max",
       "start": {
@@ -36,7 +36,7 @@
       },
       "steps": [
         {
-          "id": "turkey+6",
+          "id": "turkey+7",
           "title": "Turkey",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -44,31 +44,11 @@
             "kind": "build",
             "stage": {
               "weaponId": "turkey",
-              "levelTo": 6,
+              "levelTo": 7,
               "synths": [
                 {
                   "kind": "item",
-                  "name": "Experience Coin",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
                   "name": "Wealth Coin",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Absorption Coin",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Dark Coin",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Indestructible Coin",
                   "count": 1
                 },
                 {
@@ -78,12 +58,22 @@
                 },
                 {
                   "kind": "item",
-                  "name": "Bandit Coin",
+                  "name": "Time Coin",
                   "count": 1
                 },
                 {
                   "kind": "item",
-                  "name": "Time Coin",
+                  "name": "Experience Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Absorption Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Bandit Coin",
                   "count": 1
                 },
                 {
@@ -91,12 +81,12 @@
                   "recipe": {
                     "acquire": {
                       "kind": "invent",
-                      "chapter": 3,
-                      "gilda": 400
+                      "chapter": 4,
+                      "gilda": 1320
                     },
                     "stages": [
                       {
-                        "weaponId": "smash-wrench",
+                        "weaponId": "cubic-hammer",
                         "levelTo": 5,
                         "synths": [
                           {
@@ -107,22 +97,12 @@
                           {
                             "kind": "item",
                             "name": "Emerald",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Diamond",
-                            "count": 6
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Garnet",
                             "count": 2
                           },
                           {
                             "kind": "item",
-                            "name": "Topaz",
-                            "count": 1
+                            "name": "Diamond",
+                            "count": 9
                           },
                           {
                             "kind": "item",
@@ -131,13 +111,13 @@
                           },
                           {
                             "kind": "item",
-                            "name": "Amethyst",
+                            "name": "Garnet",
                             "count": 1
                           },
                           {
                             "kind": "item",
-                            "name": "Aquamarine",
-                            "count": 1
+                            "name": "Amethyst",
+                            "count": 2
                           }
                         ]
                       }
@@ -150,7 +130,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 246,534 gilda more than the story pays by this point."
+              "text": "Farm about 324,454 gilda more than the story pays by this point."
             }
           ]
         },
@@ -176,14 +156,47 @@
               "levelTo": 5,
               "synths": [
                 {
-                  "kind": "item",
-                  "name": "Diamond",
-                  "count": 5
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 5,
+                      "gilda": 1890
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "soul-breaker",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Diamond",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Amethyst",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Aquamarine",
+                            "count": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
                 },
                 {
                   "kind": "item",
                   "name": "Sticky Clay",
-                  "count": 21
+                  "count": 20
                 }
               ]
             }
@@ -191,7 +204,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 150,420 gilda more than the story pays by this point."
+              "text": "Farm about 92,290 gilda more than the story pays by this point."
             }
           ]
         }

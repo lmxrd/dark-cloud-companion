@@ -6,20 +6,20 @@
     {
       "id": "last-resort-db69ad",
       "title": "Last Resort — Gilda max",
-      "description": "Gilda max · maxed stats · from Classic Gun · done after Mr. Big Shot Shadow (chapter 8) · 9,077 ABS · 1,498,960 gilda",
+      "description": "Gilda max · maxed stats · from Trumpet Gun · done after Mr. Big Shot Shadow (chapter 8) · 9,650 ABS · 1,518,200 gilda",
       "target": "last-resort",
       "variant": "gilda-max",
       "start": {
-        "weaponId": "classic-gun",
+        "weaponId": "trumpet-gun",
         "level": 0,
         "abs": 0,
         "stats": {
-          "at": 7,
+          "at": 15,
           "du": 0,
           "fl": 0,
           "ch": 0,
           "li": 0,
-          "cy": 0,
+          "cy": 12,
           "sm": 0,
           "ex": 0,
           "be": 0,
@@ -29,22 +29,21 @@
         "abilities": [],
         "spBonus": 1,
         "acquire": {
-          "kind": "shop",
-          "shop": "Milane's Weapon Shop",
-          "price": 150,
-          "chapter": 1
+          "kind": "invent",
+          "chapter": 2,
+          "gilda": 260
         }
       },
       "steps": [
         {
-          "id": "classic-gun+6",
-          "title": "Classic Gun",
+          "id": "trumpet-gun+6",
+          "title": "Trumpet Gun",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "build",
             "stage": {
-              "weaponId": "classic-gun",
+              "weaponId": "trumpet-gun",
               "levelTo": 6,
               "synths": [
                 {
@@ -63,9 +62,57 @@
                   "count": 1
                 },
                 {
-                  "kind": "item",
-                  "name": "Indestructible Coin",
-                  "count": 1
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 4,
+                      "gilda": 1320
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "cubic-hammer",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 4
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Diamond",
+                            "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Topaz",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Turquoise",
+                            "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Amethyst",
+                            "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Antidote Drink",
+                            "count": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
                 },
                 {
                   "kind": "item",
@@ -81,50 +128,6 @@
                   "kind": "item",
                   "name": "Time Coin",
                   "count": 1
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "Julia's Ringware",
-                      "price": 200,
-                      "chapter": 2
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "magic-brassard",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Sapphire",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Diamond",
-                            "count": 5
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Garnet",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Turquoise",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 1
-                          }
-                        ]
-                      }
-                    ]
-                  }
                 }
               ]
             }
@@ -132,33 +135,9 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 154,904 gilda more than the story pays by this point."
+              "text": "Farm about 184,664 gilda more than the story pays by this point."
             }
           ]
-        },
-        {
-          "id": "to-trumpet-gun",
-          "title": "Classic Gun → Trumpet Gun",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "buildUp",
-            "weaponId": "trumpet-gun"
-          }
-        },
-        {
-          "id": "trumpet-gun+5",
-          "title": "Trumpet Gun",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "build",
-            "stage": {
-              "weaponId": "trumpet-gun",
-              "levelTo": 5,
-              "synths": []
-            }
-          }
         },
         {
           "id": "to-bell-trigger",
@@ -171,7 +150,7 @@
           }
         },
         {
-          "id": "bell-trigger+3",
+          "id": "bell-trigger+4",
           "title": "Bell Trigger",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -179,55 +158,10 @@
             "kind": "build",
             "stage": {
               "weaponId": "bell-trigger",
-              "levelTo": 3,
-              "synths": [
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "invent",
-                      "chapter": 4,
-                      "gilda": 90
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "turkey",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Diamond",
-                            "count": 7
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Garnet",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Turquoise",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Amethyst",
-                            "count": 1
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                }
-              ]
+              "levelTo": 4,
+              "synths": []
             }
-          },
-          "notes": [
-            {
-              "id": "notes",
-              "text": "Farm about 240,090 gilda more than the story pays by this point."
-            }
-          ]
+          }
         },
         {
           "id": "to-magic-gun",
@@ -254,24 +188,40 @@
                   "kind": "sphere",
                   "recipe": {
                     "acquire": {
-                      "kind": "invent",
-                      "chapter": 4,
-                      "gilda": 90
+                      "kind": "shop",
+                      "shop": "Jurak Arms",
+                      "price": 700,
+                      "chapter": 4
                     },
                     "stages": [
                       {
-                        "weaponId": "turkey",
+                        "weaponId": "frozen-tuna",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
                             "name": "Diamond",
-                            "count": 5
+                            "count": 4
                           },
                           {
                             "kind": "item",
                             "name": "Sapphire",
+                            "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Turquoise",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
                             "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Amethyst",
+                            "count": 2
                           }
                         ]
                       }
@@ -284,7 +234,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 160,090 gilda more than the story pays by this point."
+              "text": "Farm about 200,700 gilda more than the story pays by this point."
             }
           ]
         },
@@ -456,48 +406,18 @@
               "synths": [
                 {
                   "kind": "item",
-                  "name": "Forest Dew",
-                  "count": 3
-                },
-                {
-                  "kind": "item",
-                  "name": "Glass Material",
-                  "count": 2
-                },
-                {
-                  "kind": "item",
-                  "name": "Power Crystal",
-                  "count": 5
-                },
-                {
-                  "kind": "item",
                   "name": "Amethyst",
+                  "count": 9
+                },
+                {
+                  "kind": "item",
+                  "name": "Diamond",
                   "count": 10
                 },
                 {
                   "kind": "item",
-                  "name": "Garnet",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Peridot",
-                  "count": 5
-                },
-                {
-                  "kind": "item",
-                  "name": "Topaz",
-                  "count": 3
-                },
-                {
-                  "kind": "item",
-                  "name": "Turquoise",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
                   "name": "Sticky Clay",
-                  "count": 32
+                  "count": 35
                 }
               ]
             }
@@ -505,7 +425,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 201,740 gilda more than the story pays by this point."
+              "text": "Farm about 390,700 gilda more than the story pays by this point."
             }
           ]
         }

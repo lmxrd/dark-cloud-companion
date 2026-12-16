@@ -556,11 +556,21 @@ describe("side weapons made ahead", () => {
     c.chapters.flatMap((ch) =>
       ch.steps.filter((s) => s.step.prepare).map((s) => ({ ...s, chapter: ch.chapter })),
     );
-  // The first sets of two and of three plans that make a side weapon ahead on 30% grinding.
+  // The first sets that make a side weapon ahead on 30% grinding: of the fewest plans that show it
+  // (two, or three when no two do, as with the plans made again without Donny's coins), and of one
+  // plan more.
   const makes = (set: Guide[]) => combinePlans(set, { buffer: 0.3, makeAhead: true });
+  const shows = (size: number) => {
+    try {
+      return findSet(size, makes, (c) => made(c).length > 0).set;
+    } catch {
+      return undefined;
+    }
+  };
+  const fewest = [2, 3, 4].find((n) => shows(n))!;
   const sets = {
-    two: findSet(2, makes, (c) => made(c).length > 0).set,
-    three: findSet(3, makes, (c) => made(c).length > 0).set,
+    small: shows(fewest)!,
+    larger: findSet(fewest + 1, makes, (c) => made(c).length > 0).set,
   };
   const chapterOf = (c: CombinedPlan, g: Guide, id: string) =>
     c.chapters.find((ch) => ch.steps.some((s) => s.guide === g && s.step.id === id))!.chapter;
@@ -663,7 +673,7 @@ describe("side weapons made ahead", () => {
   });
 
   test("a prepared side weapon without its prepare step, or the other way round, is an error", () => {
-    const c = combinePlans(sets.two, { buffer: 0.3, makeAhead: true });
+    const c = combinePlans(sets.small, { buffer: 0.3, makeAhead: true });
     const [prep] = made(c);
     const g = fitted(c, prep.guide);
     const errors = (x: Guide) => {
@@ -693,7 +703,7 @@ describe("side weapons made ahead", () => {
 
   test("saved and fitted again, the plans are where they were; one already made stays made", () => {
     const opts = { buffer: 0.3, makeAhead: true };
-    const c = combinePlans(sets.two, opts);
+    const c = combinePlans(sets.small, opts);
     const copies = placedPlans(c);
     for (const { guide } of copies) expect(Guide.safeParse(guide).success).toBe(true);
     const where = (x: CombinedPlan, g: Guide) =>
@@ -712,7 +722,7 @@ describe("side weapons made ahead", () => {
     );
     expect(made(back)).toEqual([]);
     expect(back.chapters.map((ch) => [ch.spentAbs, ch.spentGilda])).toEqual(
-      combinePlans(sets.two, { buffer: 0.3 }).chapters.map((ch) => [ch.spentAbs, ch.spentGilda]),
+      combinePlans(sets.small, { buffer: 0.3 }).chapters.map((ch) => [ch.spentAbs, ch.spentGilda]),
     );
     // Ticked, it was bought and levelled: it stays a step of its own, in its chapter.
     const [prep] = made(c);
@@ -824,22 +834,20 @@ describe("a collection that fits its plans", () => {
 describe("coins float", () => {
   test("a coin a plan leaves for a later chapter goes on the weapon once the story has paid for it", () => {
     let earlier = 0;
+    // The built-in plans buy no coin before chapter 8 (Dark and Indestructible Coins, the only ones
+    // sold earlier, only until Donny is recruited); a plan made to recruit him late may. So each
+    // Balanced plan is given a Dark Coin, as such a plan could leave it for a later chapter: in its
+    // first work step from chapter 4 (chapter 2 leaves no gilda over) where the weapon lacks Dark.
+    const coin = { kind: "item" as const, name: "Dark Coin", count: 1 };
     for (const g of weaponGuides.filter((g) => planVariant(g.id) === "balanced")) {
-      // The plan with its first coin moved to its next work step in a later chapter.
-      const i = g.steps.findIndex((s) => s.build?.synths.some(isCoin));
-      if (i < 0) continue;
-      const coin = g.steps[i].build!.synths.find(isCoin)!;
-      if (coin.kind !== "item") continue;
+      const d = deriveBuild(g);
       const j = g.steps.findIndex(
-        (x, n) => n > i && !!x.build && Number(x.chapterId) > Number(g.steps[i].chapterId),
+        (x) =>
+          !!x.build && Number(x.chapterId) >= 4 && !d.steps.get(x.id)?.abilities.includes("dark"),
       );
       if (j < 0) continue;
       const steps = g.steps.map((x, n) =>
-        n === i
-          ? { ...x, build: { ...x.build!, synths: x.build!.synths.filter((y) => y !== coin) } }
-          : n === j
-            ? { ...x, build: { ...x.build!, synths: [...x.build!.synths, coin] } }
-            : x,
+        n === j ? { ...x, build: { ...x.build!, synths: [...x.build!.synths, coin] } } : x,
       );
       const late: Guide = { ...g, steps };
       if (deriveBuild(late).errors.length) continue;

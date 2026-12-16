@@ -5,7 +5,7 @@ import { stagesToGuide } from "@/lib/planner/to-guide/from-stages";
 import type { Guide } from "@/lib/guide/types";
 import { names } from "@/lib/gamedata/planner";
 import { num } from "@/lib/app/format";
-import { getWeapon } from "@/lib/planner/inputs/sources";
+import { getWeapon, shopItems, synthSourceByName } from "@/lib/planner/inputs/sources";
 import { simulatePlan } from "@/lib/planner/simulate";
 import { placeResult } from "@/lib/planner/story/timeline";
 import { freshState } from "@/lib/weapons/mechanics";
@@ -76,7 +76,34 @@ export function resultToGuide(r: BuildResult, info: GuideInfo): Guide {
   const split = guideOf(r, info, { splitEarly: budget });
   const ok =
     !problems(deriveBuild(split)) && withinStory(split, r) && loadRises(guideLoad(split), first);
-  return ok ? split : guideOf(r, info, {});
+  return withRecruitNotes(ok ? split : guideOf(r, info, {}));
+}
+
+/**
+ * A note on each step that synths an item sold only until an ally is recruited (Dark and
+ * Indestructible Coins, until Donny; bought only by a plan that recruits him late, `recruitLate`):
+ * to buy it before recruiting them.
+ */
+function withRecruitNotes(guide: Guide): Guide {
+  return {
+    ...guide,
+    steps: guide.steps.map((step) => {
+      const lines = [
+        ...new Set(
+          (step.build?.synths ?? []).flatMap((u) => {
+            const ally =
+              u.kind === "item" ? synthSourceByName.get(u.name)?.untilRecruit : undefined;
+            if (!ally || u.kind !== "item") return [];
+            const name = names.npcs[ally] ?? ally;
+            const shops = shopItems.get(u.name)?.shops.join(" and ") ?? "The shop";
+            return [`Buy the ${u.name} before recruiting ${name}: ${shops} stops selling it then.`];
+          }),
+        ),
+      ];
+      if (!lines.length) return step;
+      return { ...step, notes: [step.notes, ...lines].filter(Boolean).join("\n\n") };
+    }),
+  };
 }
 
 function guideOf(
