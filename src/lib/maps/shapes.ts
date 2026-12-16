@@ -5,10 +5,10 @@
  *
  * A shape is kept as what it is and its measures (a rectangle's corner, size and rounding), so that
  * the map editor can change it; its outline is worked out when it is drawn (`shapePath`). There are
- * four: a rectangle, a circle and an ellipse (either with a hole in its middle, a ring), and a path of
- * any points, straight or curved between them, a line of a width or a closed area. A rectangle and an
- * ellipse can be turned round their middles (`rotate`); a path is turned by its points, and a circle
- * looks the same either way. The helpers (`rect`, `circle`, …) make them, so that a map file reads as
+ * three: a rectangle, an ellipse (a circle when its radii are equal; with a hole in its middle, a
+ * ring), and a path of any points, straight or curved between them, a line of a width or a closed
+ * area. A rectangle and an ellipse can be turned round their middles (`rotate`); a path is turned by
+ * its points. The helpers (`rect`, `circle`, …) make them, so that a map file reads as
  * a list of shapes; maps saved with the shapes there were before are read as these (`old-shapes.ts`).
  */
 
@@ -75,23 +75,6 @@ export type RectShape = {
   h: number;
   r: number;
 };
-/** A circle; with `h`, a ring: a circle of that radius cut out of its middle. */
-export type CircleShape = {
-  type: "circle";
-  kind: ShapeKind;
-  level?: string;
-  /** The thing it stands for (a thing's shape). */
-  link?: ShapeLink;
-  /** A name written on its middle, as a label that goes with it. */
-  name?: string;
-  /** The map it leads to: a building to its inside, a town to its map. */
-  to?: MapRef;
-  cx: number;
-  cy: number;
-  r: number;
-  /** The radius of the hole in its middle, if it has one. */
-  h?: number;
-};
 /** An ellipse; with `hx` and `hy`, a ring: an ellipse of those radii cut out of its middle. */
 export type EllipseShape = {
   type: "ellipse";
@@ -143,14 +126,9 @@ export type PathShape = {
   w?: number;
 };
 
-export type MapShape = RectShape | CircleShape | EllipseShape | PathShape;
+export type MapShape = RectShape | EllipseShape | PathShape;
 export type ShapeType = MapShape["type"];
-export const SHAPE_TYPES = [
-  "rect",
-  "circle",
-  "ellipse",
-  "path",
-] as const satisfies readonly ShapeType[];
+export const SHAPE_TYPES = ["rect", "ellipse", "path"] as const satisfies readonly ShapeType[];
 
 export type LabelAnchor = "start" | "middle" | "end";
 export type MapLabel = {
@@ -205,16 +183,6 @@ export function rect(
   r = DEFAULT_RECT_RADIUS,
 ): RectShape {
   return { type: "rect", kind, x, y, w, h, r };
-}
-
-export function circle(
-  kind: ShapeKind,
-  cx: number,
-  cy: number,
-  r: number,
-  h?: number,
-): CircleShape {
-  return { type: "circle", kind, cx, cy, r, ...(h ? { h } : {}) };
 }
 
 /** An ellipse; with `hole`, the radii of a hole in its middle (a floor round a hall or a void). */
@@ -469,7 +437,7 @@ const ellipsePath = (cx: number, cy: number, a: number, b: number) =>
 const through = (pts: Point[]) =>
   pts.length ? `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}z` : "";
 
-/** The point a shape turns round: a rectangle's middle, a circle's or an ellipse's centre, a path's
+/** The point a shape turns round: a rectangle's middle, an ellipse's centre, a path's
  * middle (by the box round its points). */
 export function shapeCenter(s: MapShape): Point {
   switch (s.type) {
@@ -534,11 +502,6 @@ export function shapePath(s: MapShape): string {
         `v${f(-(h - 2 * r))}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)}z`
       );
     }
-    case "circle":
-      return (
-        ellipsePath(s.cx, s.cy, Math.abs(s.r), Math.abs(s.r)) +
-        (s.h ? ellipsePath(s.cx, s.cy, Math.abs(s.h), Math.abs(s.h)) : "")
-      );
     case "ellipse":
       return (
         ellipsePath(s.cx, s.cy, Math.abs(s.rx), Math.abs(s.ry)) +

@@ -1,12 +1,11 @@
 /**
- * The shapes maps had before there were four (a regular polygon, a ring, an arch, a band and a polygon
- * of any points), and each made one of today's: a ring an ellipse with a hole, a band a line, the
- * others closed paths. Maps saved with them (a player's, content files, stamps) are read with these.
+ * The shapes maps had before there were three (a circle, a regular polygon, a ring, an arch, a band and
+ * a polygon of any points), and each made one of today's: a circle an ellipse of equal radii, a ring
+ * an ellipse with a hole, a band a line, the others closed paths. Maps saved with them (a player's, content files, stamps) are read with these.
  */
 import {
   pathPoint,
   turnPoint,
-  type CircleShape,
   type EllipseShape,
   type MapRef,
   type PathShape,
@@ -25,6 +24,8 @@ export type OldPolygon = Common & {
   r: number;
   n: number;
 };
+/** A circle, with a hole of radius `h` in its middle if it has one. */
+export type OldCircle = Common & { type: "circle"; cx: number; cy: number; r: number; h?: number };
 /** An ellipse with an ellipse cut out of its middle. */
 export type OldRing = Common & {
   type: "ring";
@@ -58,7 +59,7 @@ export type OldBand = Common & {
 };
 /** A polygon of any points. */
 export type OldPoly = Common & { type: "poly"; points: Point[] };
-export type OldShape = OldPolygon | OldRing | OldArch | OldBand | OldPoly;
+export type OldShape = OldCircle | OldPolygon | OldRing | OldArch | OldBand | OldPoly;
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -77,9 +78,19 @@ function common(s: OldShape): Common {
 const QUARTER = 0.5523;
 
 /** An old shape as today's. */
-export function fromOldShape(s: OldShape): PathShape | EllipseShape | CircleShape {
+export function fromOldShape(s: OldShape): PathShape | EllipseShape {
   const c = common(s);
   switch (s.type) {
+    case "circle":
+      return {
+        type: "ellipse",
+        ...c,
+        cx: s.cx,
+        cy: s.cy,
+        rx: s.r,
+        ry: s.r,
+        ...(s.h ? { hx: s.h, hy: s.h } : {}),
+      };
     case "ring": {
       const turned = s.rotate ? { rotate: s.rotate } : {};
       return {
@@ -164,6 +175,13 @@ export function fromOldShape(s: OldShape): PathShape | EllipseShape | CircleShap
 
 // The old helpers, for the stamps maps were once saved with.
 
+export const oldCircle = (kind: ShapeKind, cx: number, cy: number, r: number): OldCircle => ({
+  type: "circle",
+  kind,
+  cx,
+  cy,
+  r,
+});
 export const oldPolygon = (
   kind: ShapeKind,
   cx: number,

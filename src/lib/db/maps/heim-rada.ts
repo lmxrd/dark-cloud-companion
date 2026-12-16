@@ -2,7 +2,7 @@
 // Georama area. The train station in the south, the hot springs and the geyser in the east, the Time
 // Gate to Gundorada Workshop in the west and the way north up Mount Gundor. Laid out our own way: only
 // what the player can't move is drawn.
-import { circle, leadsTo, named, path, rect, type TownMap } from "./shapes";
+import { ellipse, leadsTo, named, path, rect, type TownMap } from "./shapes";
 
 export const heimRada: TownMap = {
   width: 820,
@@ -42,8 +42,8 @@ export const heimRada: TownMap = {
       22,
     ),
     // The hot springs and the geyser.
-    named("Hot springs", circle("water", 670, 250, 56)),
-    circle("thing", 690, 390, 16),
+    named("Hot springs", ellipse("water", 670, 250, 56, 56)),
+    ellipse("thing", 690, 390, 16, 16),
     path(
       "ground",
       [

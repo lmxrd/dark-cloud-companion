@@ -96,14 +96,6 @@ export function scaleShape(s: MapShape, sx: number, sy: number): MapShape {
   switch (s.type) {
     case "rect":
       return { ...s, x: X(s.x), y: Y(s.y), w: X(s.w), h: Y(s.h) };
-    case "circle":
-      return {
-        ...s,
-        cx: X(s.cx),
-        cy: Y(s.cy),
-        r: r1(s.r * sa),
-        ...(s.h ? { h: r1(s.h * sa) } : {}),
-      };
     case "ellipse":
       return {
         ...s,

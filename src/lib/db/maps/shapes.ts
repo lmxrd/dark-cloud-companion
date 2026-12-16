@@ -6,7 +6,6 @@
 import type { MapDrawing, MapPin } from "@/lib/maps/shapes";
 
 export {
-  circle,
   ellipse,
   leadsTo,
   linked,

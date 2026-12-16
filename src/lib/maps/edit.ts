@@ -41,7 +41,7 @@ function widthAt(s: PathShape): Point {
 }
 
 /**
- * The handles of a shape: a rectangle's corners and sides; a circle's or an ellipse's edge, and the
+ * The handles of a shape: a rectangle's corners and sides; an ellipse's edge, and the
  * edge of the hole in its middle (at its centre while it has none: dragged out, it makes a ring); a
  * path's points (`p<i>`), the ends of their curve handles (`i<i>`, `o<i>`) and a line's width.
  */
@@ -61,11 +61,6 @@ export function shapeHandles(s: MapShape): Handle[] {
         { id: "w", at: [x0, ym] },
       ];
     }
-    case "circle":
-      return [
-        { id: "r", at: [s.cx + s.r, s.cy] },
-        { id: "hole", at: [s.cx - (s.h ?? 0), s.cy] },
-      ];
     case "ellipse":
       return [
         { id: "rx", at: [s.cx + s.rx, s.cy] },
@@ -114,13 +109,6 @@ export function dragHandle(s: MapShape, id: string, [px, py]: Point): MapShape {
         w: Math.abs(x1 - x0),
         h: Math.abs(y1 - y0),
       };
-    }
-    case "circle": {
-      const d = r1(dist([s.cx, s.cy], [px, py]));
-      if (id === "r") return { ...s, r: Math.max(1, d) };
-      // The hole: none while the handle is near the centre, never as big as the circle.
-      const { h: _, ...rest } = s;
-      return d < 3 ? rest : { ...rest, h: Math.min(d, r1(s.r - 1)) };
     }
     case "ellipse": {
       if (id === "rx" || id === "ry")
@@ -255,7 +243,8 @@ export function turnShape(s: MapShape, degrees: number, c: Point = shapeCenter(s
       }),
     };
   }
-  if (s.type === "circle") {
+  // A round ellipse looks the same turned: it is only moved.
+  if (s.type === "ellipse" && s.rx === s.ry && s.hx === s.hy && !s.rotate) {
     const [cx, cy] = t([s.cx, s.cy]);
     return { ...s, cx, cy };
   }
@@ -294,15 +283,10 @@ export function shapeBounds(s: MapShape): { x: number; y: number; w: number; h: 
         ]
       : s.type === "path"
         ? pathOutline(s)
-        : s.type === "circle"
-          ? [
-              [s.cx - s.r, s.cy - s.r],
-              [s.cx + s.r, s.cy + s.r],
-            ]
-          : [
-              [s.cx - s.rx, s.cy - s.ry],
-              [s.cx + s.rx, s.cy + s.ry],
-            ];
+        : [
+            [s.cx - s.rx, s.cy - s.ry],
+            [s.cx + s.rx, s.cy + s.ry],
+          ];
   if (!pts.length) return { x: 0, y: 0, w: 0, h: 0 };
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
@@ -315,29 +299,34 @@ export function shapeBounds(s: MapShape): { x: number; y: number; w: number; h: 
 const CLICK_SIZE = 40;
 
 /** The shapes drawn by dragging; a path is drawn point by point (`penPath`). */
-export type DragShapeType = "rect" | "circle" | "ellipse";
+export type DragShapeType = "rect" | "ellipse";
 
-/** A new shape drawn by dragging from `a` to `b` (from a corner, or from the centre out). */
-export function shapeFromDrag(type: DragShapeType, kind: ShapeKind, a: Point, b: Point): MapShape {
+/**
+ * A new shape drawn by dragging from `a` to `b` (a rectangle from a corner, an ellipse from its centre
+ * out); `even` keeps it square or round (Shift held).
+ */
+export function shapeFromDrag(
+  type: DragShapeType,
+  kind: ShapeKind,
+  a: Point,
+  b: Point,
+  even = false,
+): MapShape {
   const click = dist(a, b) < 4;
-  const [dx, dy] = click
-    ? [CLICK_SIZE, CLICK_SIZE]
-    : [Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])];
-  const radius = click ? CLICK_SIZE : r1(dist(a, b));
+  let [dx, dy] = click ? [CLICK_SIZE, CLICK_SIZE] : [Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])];
+  if (even) dx = dy = Math.max(dx, dy);
   const [cx, cy] = a;
   switch (type) {
     case "rect":
       return {
         type,
         kind,
-        x: click ? a[0] : Math.min(a[0], b[0]),
-        y: click ? a[1] : Math.min(a[1], b[1]),
+        x: click || b[0] >= a[0] ? a[0] : a[0] - dx,
+        y: click || b[1] >= a[1] ? a[1] : a[1] - dy,
         w: click ? 2 * CLICK_SIZE : dx,
         h: click ? 2 * CLICK_SIZE : dy,
         r: DEFAULT_RECT_RADIUS,
       };
-    case "circle":
-      return { type, kind, cx, cy, r: radius };
     case "ellipse":
       return { type, kind, cx, cy, rx: r1(dx), ry: r1(dy) };
   }
@@ -360,8 +349,6 @@ export function shapeFields(s: MapShape): string[] {
   switch (s.type) {
     case "rect":
       return ["x", "y", "w", "h", "r"];
-    case "circle":
-      return ["cx", "cy", "r"];
     case "ellipse":
       return ["cx", "cy", "rx", "ry"];
     case "path":

@@ -5,17 +5,8 @@
  * in its place (`stampShapes`, by `MapData`), and a thing is drawn as a shape of its own.
  */
 import { moveShape, turnShape } from "./edit";
-import { fromOldShape, oldBand, oldPolygon, oldRing } from "./old-shapes";
-import {
-  circle,
-  ellipse,
-  path,
-  pathNode,
-  pathPoint,
-  rect,
-  type MapShape,
-  type Point,
-} from "./shapes";
+import { fromOldShape, oldBand, oldCircle, oldPolygon, oldRing } from "./old-shapes";
+import { ellipse, path, pathNode, pathPoint, rect, type MapShape, type Point } from "./shapes";
 
 const poly = (kind: MapShape["kind"], points: Point[]) => path(kind, points);
 
@@ -23,6 +14,7 @@ const poly = (kind: MapShape["kind"], points: Point[]) => path(kind, points);
 const band = (...a: Parameters<typeof oldBand>) => fromOldShape(oldBand(...a));
 const polygon = (...a: Parameters<typeof oldPolygon>) => fromOldShape(oldPolygon(...a));
 const ring = (...a: Parameters<typeof oldRing>) => fromOldShape(oldRing(...a));
+const circle = (...a: Parameters<typeof oldCircle>) => fromOldShape(oldCircle(...a));
 
 /** What a stamp stands for: a thing by its kind and its id. */
 export type StampLink = { kind: string; id: string | number };
@@ -154,8 +146,6 @@ function scaled(s: MapShape, k: number): MapShape {
   switch (s.type) {
     case "rect":
       return { ...s, x: m(s.x), y: m(s.y), w: m(s.w), h: m(s.h), r: m(s.r) };
-    case "circle":
-      return { ...s, cx: m(s.cx), cy: m(s.cy), r: m(s.r), ...(s.h ? { h: m(s.h) } : {}) };
     case "ellipse":
       return {
         ...s,

@@ -1,6 +1,6 @@
 // Starlight Temple: four platforms in a diamond round a middle walkway, a building or the Time Gate
 // out from each, and the Moon Crystal's level, drawn on its own at the side.
-import { circle, path, rect, type TownMap } from "./shapes";
+import { ellipse, path, rect, type TownMap } from "./shapes";
 
 export const starlightTemple: TownMap = {
   width: 820,
@@ -25,7 +25,7 @@ export const starlightTemple: TownMap = {
       [141.4, 172.2],
       [192.8, 223.6],
     ]),
-    circle("thing", 105, 260, 26),
+    ellipse("thing", 105, 260, 26, 26),
     // Walkways first, so that the floors sit on them.
     path(
       "ground",

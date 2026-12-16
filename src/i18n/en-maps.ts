@@ -29,8 +29,9 @@ export const enMaps = {
   "mapEditor.tool.select": "Select and move (V)",
   "mapEditor.tool.hand": "Move the view (H, or hold Space)",
   "mapEditor.tool.rect": "Rectangle",
-  "mapEditor.tool.circle": "Circle",
   "mapEditor.tool.ellipse": "Ellipse",
+  "mapEditor.even.rect": "hold Shift for a square",
+  "mapEditor.even.ellipse": "hold Shift for a circle",
   "mapEditor.tool.path": "Path",
   "mapEditor.penHint":
     "Click for a corner, drag for a curve. Click the first point to close the path, or press Enter to end it as a line; Backspace takes back a point. Double-click a point later to make it a corner or a curve.",

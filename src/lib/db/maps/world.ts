@@ -8,7 +8,7 @@
 // (`time-gate`), each leading back here; a dungeon leads to its map, at its entrance; every town and
 // dungeon links to its page.
 import {
-  circle,
+  ellipse,
   leadsTo,
   linked,
   path,
@@ -107,7 +107,7 @@ export const world: TownMap = {
         ),
       ),
     ),
-    ...PRESENT.map(([id, , p]) => leading(id, circle("thing", p[0], p[1], R))),
+    ...PRESENT.map(([id, , p]) => leading(id, ellipse("thing", p[0], p[1], R, R))),
     ...FUTURE.map(([id, , p]) => leading(id, regular("thing", p[0], p[1], R + 2, 6))),
   ],
   labels: [

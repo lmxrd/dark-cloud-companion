@@ -1,7 +1,7 @@
 // Kazarov Stonehenge: a circle of standing stones with the four altars (earth, fire, water and wind)
 // round its middle; the train station in the south and the way on to the Moon Flower Palace in the
 // east. Laid out our own way.
-import { circle, ellipse, named, path, regular, rect, type MapShape, type TownMap } from "./shapes";
+import { ellipse, named, path, regular, rect, type MapShape, type TownMap } from "./shapes";
 
 /** The standing stones round the circle. */
 const stones: MapShape[] = Array.from({ length: 12 }, (_, i) => {
@@ -31,11 +31,11 @@ export const kazarovStonehenge: TownMap = {
   width: 820,
   height: 540,
   shapes: [
-    circle("ground", 410, 250, 190),
+    ellipse("ground", 410, 250, 190, 190),
     ellipse("ground", 410, 250, 160, 160, [140, 140]),
     ...stones,
     ...altars,
-    named("Stonehenge", circle("thing", 410, 250, 24)),
+    named("Stonehenge", ellipse("thing", 410, 250, 24, 24)),
     // The railway and the station, and the way on.
     path(
       "thing",

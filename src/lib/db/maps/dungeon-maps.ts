@@ -5,7 +5,7 @@
 import type { Section } from "@/lib/gamedata/types";
 import { ENTRANCE } from "./ids";
 import {
-  circle,
+  ellipse,
   linked,
   named,
   path,
@@ -66,7 +66,9 @@ export function dungeonMap(dungeon: string, area: string, floors: Section[]): To
       String(i + 1),
       linked(
         { kind: "floor", id: f.id },
-        f.type === "boss" ? rect("building", x - 20, y - 20, 40, 40, 4) : circle("thing", x, y, 20),
+        f.type === "boss"
+          ? rect("building", x - 20, y - 20, 40, 40, 4)
+          : ellipse("thing", x, y, 20, 20),
       ),
     ),
   );

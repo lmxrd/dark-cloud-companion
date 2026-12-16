@@ -70,8 +70,6 @@ function plainSource(s: MapShape): string {
   switch (s.type) {
     case "rect":
       return `rect(${k}, ${nums(s.x, s.y, s.w, s.h)}${s.r === DEFAULT_RECT_RADIUS ? "" : `, ${num(s.r)}`})`;
-    case "circle":
-      return `circle(${k}, ${nums(s.cx, s.cy, s.r)}${s.h ? `, ${num(s.h)}` : ""})`;
     case "ellipse":
       return `ellipse(${k}, ${nums(s.cx, s.cy, s.rx, s.ry)}${
         s.hx && s.hy ? `, [${nums(s.hx, s.hy)}]` : ""

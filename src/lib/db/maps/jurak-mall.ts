@@ -2,7 +2,7 @@
 // Sindain: the lower area, the ground, a clearing with the Time Gate in the north-west, the mushroom
 // area round its west side and the Restored Jurak at its east end, Woody Tailor's on it; over it the
 // upper area, walkways out to Jurak Arms, Mushroom Burgers and the Golden Eggs.
-import { circle, ellipse, onLevel, path, rect, type TownMap } from "./shapes";
+import { ellipse, onLevel, path, rect, type TownMap } from "./shapes";
 
 export const jurakMall: TownMap = {
   width: 520,
@@ -55,7 +55,7 @@ export const jurakMall: TownMap = {
       ),
       rect("building", 328, 78, 42, 54, 6),
       rect("building", 330, 150, 48, 62, 6),
-      circle("thing", 358, 255, 18),
+      ellipse("thing", 358, 255, 18, 18),
     ]),
     ...onLevel("lower", [
       ellipse("ground", 220, 168, 205, 145),
@@ -98,7 +98,7 @@ export const jurakMall: TownMap = {
         ],
         18,
       ),
-      circle("thing", 125, 77, 10),
+      ellipse("thing", 125, 77, 10, 10),
     ]),
   ],
   labels: [

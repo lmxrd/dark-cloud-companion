@@ -57,18 +57,6 @@ const ShapeNow = z.discriminatedUnion("type", [
     r: N,
   }),
   z.object({
-    type: z.literal("circle"),
-    kind: Kind,
-    level: Level,
-    link: Link,
-    name: Name,
-    to: To,
-    cx: N,
-    cy: N,
-    r: N,
-    h: z.optional(N),
-  }),
-  z.object({
     type: z.literal("ellipse"),
     kind: Kind,
     level: Level,
@@ -95,8 +83,20 @@ const ShapeNow = z.discriminatedUnion("type", [
   }),
 ]);
 
-/** The shapes maps had before there were four, read as today's (`fromOldShape`). */
+/** The shapes maps had before there were three, read as today's (`fromOldShape`). */
 const OldShapeData = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("circle"),
+    kind: Kind,
+    level: Level,
+    link: Link,
+    name: Name,
+    to: To,
+    cx: N,
+    cy: N,
+    r: N,
+    h: z.optional(N),
+  }),
   z.object({
     type: z.literal("polygon"),
     kind: Kind,

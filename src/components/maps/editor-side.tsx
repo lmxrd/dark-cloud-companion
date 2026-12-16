@@ -7,7 +7,6 @@ import {
   BringToFrontIcon,
   ChevronDownIcon,
   CopyPlusIcon,
-  CircleIcon,
   CopyIcon,
   DoorOpenIcon,
   DownloadIcon,
@@ -196,7 +195,6 @@ export const TOOL_BUTTONS: { id: string; tool: string; icon: LucideIcon }[] = [
   { id: "select", tool: "select", icon: MousePointer2Icon },
   { id: "hand", tool: "hand", icon: HandIcon },
   { id: "draw-rect", tool: "rect", icon: SquareIcon },
-  { id: "draw-circle", tool: "circle", icon: CircleIcon },
   { id: "draw-ellipse", tool: "ellipse", icon: EggIcon },
   { id: "draw-path", tool: "path", icon: PenToolIcon },
   { id: "label", tool: "label", icon: TypeIcon },
@@ -224,8 +222,13 @@ export function ToolButtons({ tool, onTool }: { tool: string; onTool: (id: Tool)
     setLast(current);
     localStorage.setItem(LAST_SHAPE_KEY, current.id);
   }
-  const label = (b: (typeof TOOL_BUTTONS)[number]) =>
-    t(`mapEditor.tool.${b.tool}` as "mapEditor.tool.rect");
+  const label = (b: (typeof TOOL_BUTTONS)[number]) => {
+    const name = t(`mapEditor.tool.${b.tool}` as "mapEditor.tool.rect");
+    // How to keep a shape square or round, in its button's name.
+    return b.tool === "rect" || b.tool === "ellipse"
+      ? `${name}: ${t(`mapEditor.even.${b.tool}`)}`
+      : name;
+  };
   const plain = (b: (typeof TOOL_BUTTONS)[number]) => (
     <Button
       key={b.id}

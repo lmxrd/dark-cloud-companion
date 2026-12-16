@@ -61,7 +61,7 @@ export function MapCanvas(props: CanvasProps) {
   const stage = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const [vp, setVp] = useState<View>({ k: 1, x: 0, y: 0 });
-  const [drawing, setDrawing] = useState<{ from: Point; to: Point } | null>(null);
+  const [drawing, setDrawing] = useState<{ from: Point; to: Point; even: boolean } | null>(null);
   /** A path being drawn with the pen: its points so far, whether the last is being dragged, the pointer. */
   const [pen, setPen] = useState<{ points: PathPoint[]; down: boolean; at: Point } | null>(null);
   const [space, setSpace] = useState(false);
@@ -286,7 +286,7 @@ export function MapCanvas(props: CanvasProps) {
           }
           if (drawType) {
             const at = scenePoint();
-            setDrawing({ from: at, to: at });
+            setDrawing({ from: at, to: at, even: e.evt.shiftKey });
             return;
           }
           if (tool === "pin" || tool === "label" || tool === "door") {
@@ -297,20 +297,26 @@ export function MapCanvas(props: CanvasProps) {
           }
           if (e.target === stage.current) props.onSelect(null);
         }}
-        onMouseMove={() => {
-          if (drawing) setDrawing({ ...drawing, to: scenePoint() });
+        onMouseMove={(e) => {
+          if (drawing) setDrawing({ ...drawing, to: scenePoint(), even: e.evt.shiftKey });
           if (pen) {
             const at = scenePoint();
             setPen({ ...pen, at, points: pen.down ? penDrag(pen.points, at) : pen.points });
           }
         }}
-        onMouseUp={() => {
+        onMouseUp={(e) => {
           if (pen?.down) setPen({ ...pen, down: false });
           if (!drawing || !dragType) return;
           // A shape drawn for a thing is that thing's: a thing's shape linked to it.
           const link = props.drawFor;
           const spec: MapShape = {
-            ...shapeFromDrag(dragType, link ? "thing" : props.kind, drawing.from, scenePoint()),
+            ...shapeFromDrag(
+              dragType,
+              link ? "thing" : props.kind,
+              drawing.from,
+              scenePoint(),
+              e.evt.shiftKey,
+            ),
             ...(props.level ? { level: props.level } : {}),
             ...(link ? { link } : {}),
           };
@@ -441,8 +447,10 @@ export function MapCanvas(props: CanvasProps) {
           })}
           <Transformer
             ref={shapeTr}
-            // A circle looks the same turned.
-            rotateEnabled={shapeSel?.type !== "circle"}
+            // A round ellipse looks the same turned.
+            rotateEnabled={
+              !(shapeSel?.type === "ellipse" && shapeSel.rx === shapeSel.ry && !shapeSel.hx)
+            }
             // A path is changed by its points, not sized by its box.
             resizeEnabled={shapeSel?.type !== "path"}
             rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
@@ -511,7 +519,9 @@ export function MapCanvas(props: CanvasProps) {
           )}
           {drawing && dragType && (
             <Path
-              data={shapePath(shapeFromDrag(dragType, props.kind, drawing.from, drawing.to))}
+              data={shapePath(
+                shapeFromDrag(dragType, props.kind, drawing.from, drawing.to, drawing.even),
+              )}
               fill={colors.kinds[props.kind].fill}
               stroke={colors.kinds[props.kind].stroke}
               strokeWidth={1.5}

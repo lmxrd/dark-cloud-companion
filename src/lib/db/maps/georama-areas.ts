@@ -2,7 +2,7 @@
 // from it and leading on through its Time Gate to its future town's. Only what the player can't move
 // is drawn: the rest is the player's to build.
 import { ENTRANCE, GEORAMA, TIME_GATE } from "./ids";
-import { circle, named, path, rect, type MapDoor, type TownMap } from "./shapes";
+import { ellipse, named, path, rect, type MapDoor, type TownMap } from "./shapes";
 
 const doors = (
   town: string,
@@ -37,8 +37,8 @@ function plainArea(town: string, future: string): TownMap {
         ],
         18,
       ),
-      circle("ground", 410, 46, 24),
-      circle("thing", 410, 46, 11),
+      ellipse("ground", 410, 46, 24, 24),
+      ellipse("thing", 410, 46, 11, 11),
     ],
     labels: [{ text: "Time Gate", x: 446, y: 50, anchor: "start" }],
     doors: doors(town, future, [410, 500], [410, 46]),
@@ -89,11 +89,11 @@ const sindain: TownMap = {
       ],
       18,
     ),
-    circle("water", 540, 180, 9),
-    circle("water", 540, 340, 9),
-    named("Withered Jurak", circle("thing", 630, 262, 48)),
-    circle("ground", 620, 128, 24),
-    circle("thing", 620, 128, 11),
+    ellipse("water", 540, 180, 9, 9),
+    ellipse("water", 540, 340, 9, 9),
+    named("Withered Jurak", ellipse("thing", 630, 262, 48, 48)),
+    ellipse("ground", 620, 128, 24, 24),
+    ellipse("thing", 620, 128, 11, 11),
   ],
   labels: [{ text: "Time Gate", x: 652, y: 132, anchor: "start" }],
   doors: doors("sindain", "jurak-mall", [80, 275], [620, 128]),

@@ -311,7 +311,7 @@ describe("drawn maps", () => {
       name: "Inside",
       map: {
         ...drawn().map,
-        shapes: [{ type: "circle", kind: "thing", cx: 5, cy: 5, r: 2, to: { map: "m1" } }],
+        shapes: [{ type: "ellipse", kind: "thing", cx: 5, cy: 5, rx: 2, ry: 2, to: { map: "m1" } }],
         doors: [{ id: "d1", at: [3, 4], to: { map: "world", atlas: true } }],
       },
     });

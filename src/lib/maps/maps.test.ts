@@ -33,12 +33,12 @@ import { SHAPE_TYPES, shapePath, type MapDrawing, type MapShape, type Point } fr
 import { MapData } from "./schema";
 
 const helpers = shapeHelpers;
-const { circle, ellipse, path, rect } = helpers;
+const { ellipse, path, rect } = helpers;
 const all: MapShape[] = [
   rect("ground", 10, 20, 100, 50),
   rect("building", 10, 20, 100, 50, 2),
-  circle("water", 50, 50, 20),
-  circle("ground", 50, 50, 20, 8),
+  ellipse("water", 50, 50, 20, 20),
+  ellipse("ground", 50, 50, 20, 20, [8, 8]),
   ellipse("thing", 80, 40, 30, 20),
   ellipse("ground", 100, 100, 60, 40, [30, 20]),
   path(
@@ -100,13 +100,13 @@ describe("editing shapes", () => {
   });
 
   it("moves a shape so that its anchor lands on the grid", () => {
-    const c = circle("water", 13, 17, 5);
+    const c = ellipse("water", 13, 17, 5, 5);
     const [dx, dy] = snappedMove(c, [21, 2], 10);
-    expect(moveShape(c, dx, dy)).toMatchObject({ cx: 30, cy: 20, r: 5 });
+    expect(moveShape(c, dx, dy)).toMatchObject({ cx: 30, cy: 20, rx: 5, ry: 5 });
   });
 
   it("draws every kind of shape by a drag or a click", () => {
-    for (const t of ["rect", "circle", "ellipse"] as const) {
+    for (const t of ["rect", "ellipse"] as const) {
       expect(shapeFromDrag(t, "ground", [10, 10], [60, 40]).type).toBe(t);
       expect(shapePath(shapeFromDrag(t, "ground", [10, 10], [10, 10]))).not.toBe("");
     }
@@ -133,6 +133,30 @@ describe("editing shapes", () => {
     expect(removePoint(line, 0)).toBe(line);
     // A line has no piece after its last point to put one in.
     expect(insertPoint(line, 1)).toBe(line);
+  });
+
+  it("keeps a shape drawn with Shift held square or round", () => {
+    expect(shapeFromDrag("ellipse", "ground", [0, 0], [30, 10], true)).toMatchObject({
+      rx: 30,
+      ry: 30,
+    });
+    expect(shapeFromDrag("rect", "ground", [50, 50], [40, 20], true)).toMatchObject({
+      x: 20,
+      y: 20,
+      w: 30,
+      h: 30,
+    });
+  });
+
+  it("reads a circle saved before as a round ellipse", () => {
+    const m = MapData.parse({
+      width: 10,
+      height: 10,
+      shapes: [{ type: "circle", kind: "water", cx: 5, cy: 5, r: 3 }],
+      labels: [],
+      pins: [],
+    });
+    expect(m.shapes[0]).toEqual({ type: "ellipse", kind: "water", cx: 5, cy: 5, rx: 3, ry: 3 });
   });
 
   it("draws a path with the pen: a press let go where it began a corner, a drag a curve", () => {
@@ -199,7 +223,10 @@ describe("editing shapes", () => {
     expect(
       dragHandle(ellipse("ground", 0, 0, 60, 40, [30, 20]), "hole", [1, 0]),
     ).not.toHaveProperty("hx");
-    expect(dragHandle(circle("ground", 0, 0, 20), "hole", [-8, 0])).toMatchObject({ h: 8 });
+    expect(dragHandle(ellipse("ground", 0, 0, 20, 20), "hole", [-8, 0])).toMatchObject({
+      hx: 8,
+      hy: 8,
+    });
   });
 
   it("draws a line as wide as it says, square at its ends", () => {
@@ -252,9 +279,7 @@ describe("writing a map as a module", () => {
       type: "Drawing",
       pinComment: (p) => `pin ${p.id}`,
     });
-    expect(source).toContain(
-      'import { circle, ellipse, path, rect, type Drawing } from "./shapes";',
-    );
+    expect(source).toContain('import { ellipse, path, rect, type Drawing } from "./shapes";');
     expect(source).toContain('rect("ground", 10, 20, 100, 50),');
     expect(source).toContain('{ kind: "thing", id: 4, at: [10, 10] }, // pin 4');
     const back = run(source);
@@ -272,7 +297,7 @@ describe("writing a map as a module", () => {
       shapes: [
         rect("ground", 0, 0, 10, 10),
         ...helpers.onLevel("1f", [
-          circle("ground", 5, 5, 5),
+          ellipse("ground", 5, 5, 5, 5),
           path(
             "ground",
             [
@@ -304,7 +329,7 @@ describe("writing a map as a module", () => {
         helpers.leadsTo({ map: "max-house", door: "front" }, rect("building", 10, 10, 30, 20)),
         helpers.named(
           "Gate",
-          helpers.leadsTo({ map: "world", atlas: true }, circle("thing", 80, 80, 5)),
+          helpers.leadsTo({ map: "world", atlas: true }, ellipse("thing", 80, 80, 5, 5)),
         ),
       ],
       labels: [],
@@ -416,11 +441,11 @@ describe("stamps", () => {
     expect(map).not.toHaveProperty("stamps");
     expect(map.shapes.map((x) => [x.type, x.kind])).toEqual([
       ["rect", "ground"],
-      ["circle", "thing"],
-      ["circle", "thing"],
-      ["circle", "thing"],
+      ["ellipse", "thing"],
+      ["ellipse", "thing"],
+      ["ellipse", "thing"],
     ]);
-    expect(map.shapes[1]).toMatchObject({ cx: 50, cy: 50, r: 15 });
+    expect(map.shapes[1]).toMatchObject({ cx: 50, cy: 50, rx: 15, ry: 15 });
   });
 });
 

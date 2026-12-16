@@ -116,7 +116,6 @@ const KEYS: Record<string, Tool> = {
   v: "select",
   h: "hand",
   r: "draw-rect",
-  c: "draw-circle",
   e: "draw-ellipse",
   p: "draw-path",
   t: "label",
