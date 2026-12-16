@@ -185,6 +185,7 @@ export const starlightTemple: TownMap = {
     { kind: "pickup", id: 71, at: [330, 30], level: "temple" },
     { kind: "pickup", id: 72, at: [86, 232], level: "temple" },
     { kind: "pickup", id: 73, at: [270, 30], level: "temple" },
+    { kind: "photo", id: "moon-crystal", at: [300, 260], level: "moon" },
     { kind: "pickup", id: 28, at: [300, 206], level: "moon" },
     { kind: "pickup", id: 29, at: [247, 232], level: "moon" },
     { kind: "pickup", id: 70, at: [300, 311], level: "moon" },
