@@ -107,7 +107,7 @@ export function LevelPicker({
     return (
       <nav
         aria-label={t("mapEditor.levelsTitle")}
-        className={cn(CARD, "flex w-12 flex-col items-center gap-0.5 p-0.5")}
+        className={cn(CARD, "flex w-auto flex-col items-center gap-px rounded-lg p-0.5")}
       >
         {top.map(([, l]) => (
           <button
@@ -118,7 +118,7 @@ export function LevelPicker({
             title={state(l.id) === "front" ? `${l.name} · ${t("mapEditor.levelFront")}` : l.name}
             onClick={() => onShow(l.id)}
             className={cn(
-              "size-10 rounded-lg text-sm font-bold",
+              "size-7 rounded-md text-[11px] font-bold",
               state(l.id) === "on" ? ON : "hover:bg-muted",
               state(l.id) === "front" && "ring-primary ring-2 ring-inset",
             )}
@@ -134,22 +134,22 @@ export function LevelPicker({
             title={t("mapEditor.allLevels")}
             onClick={() => onShow(ALL_LEVELS)}
             className={cn(
-              "flex size-10 items-center justify-center rounded-lg",
+              "flex size-7 items-center justify-center rounded-md",
               all ? ON : "hover:bg-muted",
             )}
           >
-            <LayersIcon className="size-4" />
+            <LayersIcon className="size-3.5" />
           </button>
         )}
-        {levels.length > 0 && <div className="bg-border/40 my-0.5 h-0.5 w-7" />}
+        {levels.length > 0 && <div className="bg-border/40 h-px w-5" />}
         <button
           type="button"
           aria-label={t("mapEditor.levelsUnfold")}
           title={t("mapEditor.levelsUnfold")}
           onClick={() => fold(false)}
-          className="text-muted-foreground hover:bg-muted flex size-10 items-center justify-center rounded-lg"
+          className="text-muted-foreground hover:bg-muted flex size-7 items-center justify-center rounded-md"
         >
-          <ChevronRightIcon className="size-4" />
+          <ChevronRightIcon className="size-3.5" />
         </button>
       </nav>
     );
