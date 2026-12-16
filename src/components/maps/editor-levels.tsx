@@ -1,6 +1,6 @@
 // The map's levels on the canvas: a card at its bottom left with the top level highest, where a level
 // is shown, added and moved up or down; folded, a slim column of the levels' numbers. Without the
-// editing callbacks it only shows a level (a map's page), folded or not as last chosen there.
+// editing callbacks it only shows a level (a map's page), folded at first and then as last chosen there.
 import { useEffect, useState } from "react";
 import {
   ArrowDownIcon,
@@ -65,9 +65,10 @@ export function LevelPicker({
   const key = editable ? FOLDED_KEY : VIEW_FOLDED_KEY;
   // The editor renders in the browser only; a map's page on the server too, so it reads the choice
   // once it is in the browser, and its first render is the server's.
-  const [folded, setFolded] = useState(() => editable && localStorage.getItem(key) === "1");
+  // On a map's page it starts folded, unless unfolded there before.
+  const [folded, setFolded] = useState(() => (editable ? localStorage.getItem(key) === "1" : true));
   useEffect(() => {
-    if (!editable && localStorage.getItem(key) === "1") setFolded(true);
+    if (!editable && localStorage.getItem(key) === "0") setFolded(false);
   }, [editable, key]);
   const fold = (f: boolean) => {
     setFolded(f);
