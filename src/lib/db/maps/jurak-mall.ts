@@ -1,5 +1,5 @@
 // Jurak Mall on two levels, one over the other, turned so that the Jurak lies in the east, as it does in
-// Sindain: the lower area, the ground, a clearing with the Time Gate in the north-west, the mushroom
+// Sindain: the lower area, the ground, a clearing with the Time Gate in the west, the mushroom
 // area round its west side and the Restored Jurak at its east end, Woody Tailor's on it; over it the
 // upper area, walkways out to Jurak Arms, Mushroom Burgers and the Golden Eggs.
 import { ellipse, onLevel, path, rect, type TownMap } from "./shapes";
@@ -98,7 +98,7 @@ export const jurakMall: TownMap = {
         ],
         18,
       ),
-      ellipse("thing", 125, 77, 10, 10),
+      ellipse("thing", 86, 165, 10, 10),
     ]),
   ],
   labels: [
@@ -107,31 +107,31 @@ export const jurakMall: TownMap = {
     { text: "Golden Eggs", x: 334, y: 259, anchor: "end", level: "upper" },
     { text: "Restored Jurak", x: 443, y: 98, level: "lower" },
     { text: "Woody Tailor", x: 455, y: 268, level: "lower" },
-    { text: "Time Gate", x: 125, y: 102, level: "lower" },
-    { text: "Mushroom area", x: 118, y: 220, level: "lower" },
+    { text: "Time Gate", x: 86, y: 190, level: "lower" },
+    { text: "Mushroom area", x: 128, y: 232, level: "lower" },
   ],
   // The Time Gate: where the world map arrives, and the way back to the present.
   doors: [
     {
       id: "time-gate",
-      at: [125, 77],
+      at: [86, 165],
       level: "lower",
       name: "Time Gate",
       to: { map: "sindain/georama", door: "time-gate" },
     },
   ],
   pins: [
-    { kind: "pickup", id: 4, at: [265, 225], level: "lower" },
-    { kind: "pickup", id: 5, at: [158, 85], level: "lower" },
-    { kind: "pickup", id: 6, at: [202, 253], level: "lower" },
-    { kind: "pickup", id: 7, at: [380, 128], level: "lower" },
-    { kind: "pickup", id: 8, at: [295, 272], level: "lower" },
-    { kind: "pickup", id: 9, at: [320, 272], level: "lower" },
-    { kind: "pickup", id: 10, at: [140, 148], level: "lower" },
-    { kind: "pickup", id: 11, at: [410, 235], level: "lower" },
-    { kind: "pickup", id: 12, at: [255, 65], level: "lower" },
-    { kind: "pickup", id: 13, at: [450, 150], level: "lower" },
-    { kind: "pickup", id: 63, at: [268, 280], level: "lower" },
+    { kind: "pickup", id: 4, at: [209, 211], level: "lower" },
+    { kind: "pickup", id: 5, at: [172, 245], level: "lower" },
+    { kind: "pickup", id: 6, at: [407, 147], level: "lower" },
+    { kind: "pickup", id: 7, at: [381, 146], level: "lower" },
+    { kind: "pickup", id: 8, at: [238, 261], level: "lower" },
+    { kind: "pickup", id: 9, at: [259, 260], level: "lower" },
+    { kind: "pickup", id: 10, at: [71, 140], level: "lower" },
+    { kind: "pickup", id: 11, at: [391, 220], level: "lower" },
+    { kind: "pickup", id: 12, at: [124, 82], level: "lower" },
+    { kind: "pickup", id: 13, at: [218, 62], level: "lower" },
+    { kind: "pickup", id: 63, at: [217, 255], level: "lower" },
     { kind: "pickup", id: 64, at: [445, 220], level: "lower" },
     { kind: "pickup", id: 65, at: [348, 105], level: "upper" },
     { kind: "pickup", id: 66, at: [358, 255], level: "upper" },
