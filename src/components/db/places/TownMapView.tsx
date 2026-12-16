@@ -111,8 +111,9 @@ export function TownMapView({
    */
   mapLinks?: Record<string, string>;
   /**
-   * Details of the linked shapes, by `kind:id` (a dungeon's floors): once in the browser, pressing one
-   * opens a card of them, with its page a button on it, rather than going to its page.
+   * Details of the linked shapes and the pins, by `kind:id` (a dungeon's floors, a town's photos,
+   * people, fishing spots and shops): once in the browser, pressing one opens a card of them, with its
+   * page a button on it, rather than going to its page.
    */
   details?: Record<string, MapDetail>;
   /** The map links are whole addresses, with the deployment's base (else paths from the game's home). */
@@ -133,7 +134,7 @@ export function TownMapView({
   const box = useRef<HTMLDivElement>(null);
   const [card, setCard] = useState<{ key: string; x: number; y: number; width: number }>();
   const closeCard = useCallback(() => setCard(undefined), []);
-  /** The card of a linked shape, opened under the shape pressed. */
+  /** The card of a linked shape or a pin, opened under what was pressed. */
   const openCard = (key: string, e: React.MouseEvent<Element>) => {
     if (!moves || !details[key] || !box.current) return;
     e.preventDefault();
@@ -241,6 +242,7 @@ export function TownMapView({
         <a
           key={`${p.kind}-${i}`}
           href={withBase(p.href)}
+          onClick={(e) => openCard(`${p.kind}:${p.id}`, e)}
           aria-label={p.name}
           className={cn(
             "focus-visible:outline-none [&:focus-visible>g]:opacity-80",

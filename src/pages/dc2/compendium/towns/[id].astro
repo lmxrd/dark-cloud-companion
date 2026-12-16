@@ -10,6 +10,7 @@ import { TownMapView } from "@/components/db/places/TownMapView";
 import { GEORAMA_LAYOUTS } from "@/lib/db/maps/town-maps";
 import { atlasHref, atlasMap } from "@/lib/db/maps/atlas";
 import { withBase } from "@/lib/app/base";
+import { placeDetails } from "@/lib/db/maps/place-details";
 
 export function getStaticPaths() {
   return core.towns.map((t) => ({ params: { id: t.id }, props: { town: t } }));
@@ -23,6 +24,8 @@ const pickups = townPickups(town.id);
 const layout = GEORAMA_LAYOUTS[town.id];
 const map = townMap(town.id);
 const places = townMapPins(town.id);
+// Pressing a pin opens a card of it.
+const details = placeDetails(town.id, places);
 const shapeLinks = { ...townShapeLinks(town.id, map), ...townShapeLinks(town.id, layout) };
 const tracked = [...(georama ? ["georama" as const] : []), ...(pickups.length ? ["pickups" as const] : [])];
 ---
@@ -54,10 +57,10 @@ const tracked = [...(georama ? ["georama" as const] : []), ...(pickups.length ? 
         </p>
       )
     }
-    {pickups.length > 0 && <TownPickups client:load pickups={pickups} map={map} places={places} shapeLinks={shapeLinks} town={town.name} />}
+    {pickups.length > 0 && <TownPickups client:load pickups={pickups} map={map} places={places} shapeLinks={shapeLinks} details={details} town={town.name} />}
     {
       !pickups.length && map && (
-        <TownMapView client:load map={map} pins={[]} places={places} shapeLinks={shapeLinks} label={t("town.mapOf", { town: town.name })} className="max-h-[75vh]" />
+        <TownMapView client:load map={map} pins={[]} places={places} shapeLinks={shapeLinks} details={details} label={t("town.mapOf", { town: town.name })} className="max-h-[75vh]" />
       )
     }
   </TownPage>

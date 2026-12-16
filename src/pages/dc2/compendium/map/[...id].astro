@@ -8,6 +8,7 @@ import { core } from "@/lib/db/data";
 import { dbHref, sectionHref } from "@/lib/db/routes";
 import { townMapPins, townPinThings, townShapeLinks } from "@/lib/db/places";
 import { floorDetails } from "@/lib/db/maps/floor-details";
+import { placeDetails } from "@/lib/db/maps/place-details";
 import { ATLAS, WORLD, atlasHref, atlasLinks, atlasTrail, type AtlasMap } from "@/lib/db/maps/atlas";
 
 // An area's map and its local maps (`sindain`, `sindain/georama`, `sindain/rainbow-butterfly-wood`).
@@ -41,8 +42,8 @@ const shapeLinks = {
     floors.map((f) => [`floor:${f.id}`, { name: `${f.floorNumber}. ${f.title}`, href: sectionHref(f) }]),
   ),
 };
-// Pressing a floor opens a card of it.
-const details = floorDetails(floors);
+// Pressing a floor or a pin opens a card of it.
+const details = { ...floorDetails(floors), ...(town ? placeDetails(town, places) : {}) };
 const about =
   atlas.kind === "dungeon" ? t("map.dungeonAbout") : atlas.kind === "georama" ? t("map.georamaAbout") : town ? t("map.townAbout") : undefined;
 const page = town

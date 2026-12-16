@@ -1,6 +1,7 @@
-// The card a map opens over a shape that stands for a thing with details (a dungeon's floor): what it
-// is, its facts, its chips and its rows (a floor's enemies), with a button to its page at its top
-// right. It is worked out where the page is built, so the map needs none of the game data.
+// The card a map opens over a shape or a pin that stands for a thing with details (a dungeon's floor, a
+// town's photo, person, fishing spot or shop): what it is, its facts, its chips and its rows (a floor's
+// enemies), with a button to its page at its top right. It is worked out where the page is built, so
+// the map needs none of the game data.
 import { useEffect, useRef } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { useTranslations } from "@/i18n";
@@ -110,7 +111,7 @@ export function DetailCard({
                     {r.name}
                   </a>
                 ) : (
-                  <span className="truncate">{r.name}</span>
+                  <span>{r.name}</span>
                 )}
                 {r.aside && <span className="text-muted-foreground shrink-0">{r.aside}</span>}
               </li>

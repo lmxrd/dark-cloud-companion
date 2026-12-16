@@ -236,7 +236,13 @@ export function townPinThings(townId: string): PinThing[] {
 }
 
 /** A pin of a town's map that is not a pickup's (those go with the pickups), named and linked. */
-export type PlacePin = Link & { kind: Exclude<PinKind, "pickup">; at: Point; level?: string };
+export type PlacePin = Link & {
+  kind: Exclude<PinKind, "pickup">;
+  /** What it is the pin of, by its id (a fishing spot's name). */
+  id: string | number;
+  at: Point;
+  level?: string;
+};
 
 /** The pins of a town's map but its pickups'. */
 export function townMapPins(
@@ -252,6 +258,7 @@ export function townMapPins(
       ? [
           {
             kind: pin.kind,
+            id: pin.id,
             at: pin.at,
             name: thing.name,
             href: thing.href,

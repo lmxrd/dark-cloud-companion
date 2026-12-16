@@ -8,6 +8,7 @@ import { setChecked } from "@/lib/state/store";
 import type { Link, PlacePin, TownPickup } from "@/lib/db/places";
 import type { TownMap } from "@/lib/db/maps/shapes";
 import { TownMapView, useFloors } from "./TownMapView";
+import type { MapDetail } from "./detail-card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Gate } from "@/components/Gate";
 import { Chip, Ref } from "../kit";
@@ -17,6 +18,7 @@ export function TownPickups({
   map,
   places,
   shapeLinks,
+  details,
   town,
 }: {
   pickups: TownPickup[];
@@ -24,6 +26,8 @@ export function TownPickups({
   /** The map's other pins: people, photos, fishing spots, shops. */
   places?: PlacePin[];
   shapeLinks?: Record<string, Link>;
+  /** The cards its pins open, by `kind:id`. */
+  details?: Record<string, MapDetail>;
   town: string;
 }) {
   const t = useTranslations();
@@ -60,6 +64,7 @@ export function TownPickups({
           map={map}
           places={places}
           shapeLinks={shapeLinks}
+          details={details}
           floors={floors}
           label={t("town.map", { town })}
           className="max-h-[75vh]"
