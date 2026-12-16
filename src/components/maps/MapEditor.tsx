@@ -397,6 +397,7 @@ export function MapEditor(props: MapEditorProps) {
             view={view}
             front={front}
             onShow={showLevel}
+            onFront={setFront}
             ground={groundLevel(map)}
             mark={(id) => levelMark(levelNumber(map, id))}
             onAdd={(where) => {

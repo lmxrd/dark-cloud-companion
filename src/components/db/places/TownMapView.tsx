@@ -50,6 +50,8 @@ export type FloorState = {
   view: LevelView;
   front?: string;
   show: (view: LevelView) => void;
+  /** A floor brought to the front while all are shown. */
+  toFront: (id: string) => void;
 };
 
 /** The floor shown on a map: one, or all of them with the last one chosen in front. */
@@ -67,6 +69,7 @@ export function useFloors(
       setView(v);
       if (v !== ALL_LEVELS) setFront(v);
     },
+    toFront: setFront,
   };
 }
 
@@ -113,7 +116,7 @@ export function TownMapView({
     return page && page + (r.door ? `#door-${r.door}` : "");
   };
   const own = useFloors(map, initialFloor);
-  const { view, front, show } = given ?? own;
+  const { view, front, show, toFront } = given ?? own;
   const u = mapUnit(map.width);
   const levelled = hasLevels(map);
   const look = (level?: string) => (levelled ? levelLook(level, view, front) : "solid");
@@ -259,6 +262,7 @@ export function TownMapView({
         ground={groundLevel(map)}
         mark={(id) => levelMark(levelNumber(map, id))}
         onShow={show}
+        onFront={toFront}
       />
     </div>
   ) : (

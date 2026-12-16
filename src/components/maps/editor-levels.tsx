@@ -34,6 +34,7 @@ export function LevelPicker({
   ground,
   mark,
   onShow,
+  onFront,
   onAdd,
   onMove,
   onRename,
@@ -49,6 +50,8 @@ export function LevelPicker({
   /** A level's number from the ground as shown: "G", "+1", "−1". */
   mark: (id: string) => string;
   onShow: (id: string) => void;
+  /** The level brought to the front while all are shown. */
+  onFront: (id: string) => void;
   /** A level added above the top one or below the lowest (the first one is the ground). */
   onAdd?: (where: "above" | "below") => void;
   /** Level `i` moved up (1) or down (-1). */
@@ -101,8 +104,14 @@ export function LevelPicker({
       )}
     </button>
   );
-  /** Shown alone, or in front when all are shown. */
-  const state = (id: string) => (view === id ? "on" : all && front === id ? "front" : "off");
+  /** The level picked: the one shown, or the one in front while all are shown. */
+  const picked = (id: string) => (all ? front === id : view === id);
+  /** A level picked: shown alone, or brought to the front while all are shown. */
+  const pick = (id: string) => (all ? onFront(id) : onShow(id));
+  /** All levels shown, or only the one in front. */
+  const toggleAll = () => onShow(all ? front : ALL_LEVELS);
+  /** The all-levels toggle while it is on: a tint, so that it doesn't read as a picked level. */
+  const ALL_ON = "bg-primary/20 text-primary";
 
   if (folded)
     return (
@@ -114,14 +123,13 @@ export function LevelPicker({
           <button
             key={l.id}
             type="button"
-            aria-pressed={view === l.id}
+            aria-pressed={picked(l.id)}
             aria-label={l.name}
-            title={state(l.id) === "front" ? `${l.name} · ${t("mapEditor.levelFront")}` : l.name}
-            onClick={() => onShow(l.id)}
+            title={all && picked(l.id) ? `${l.name} · ${t("mapEditor.levelFront")}` : l.name}
+            onClick={() => pick(l.id)}
             className={cn(
               "size-7 rounded-md text-[11px] font-bold",
-              state(l.id) === "on" ? ON : "hover:bg-muted",
-              state(l.id) === "front" && "ring-primary ring-2 ring-inset",
+              picked(l.id) ? ON : "hover:bg-muted",
             )}
           >
             {mark(l.id)}
@@ -133,10 +141,10 @@ export function LevelPicker({
             aria-pressed={all}
             aria-label={t("mapEditor.allLevels")}
             title={t("mapEditor.allLevels")}
-            onClick={() => onShow(ALL_LEVELS)}
+            onClick={toggleAll}
             className={cn(
               "flex size-7 items-center justify-center rounded-md",
-              all ? ON : "hover:bg-muted",
+              all ? ALL_ON : "text-muted-foreground hover:bg-muted",
             )}
           >
             <LayersIcon className="size-3.5" />
@@ -229,15 +237,14 @@ export function LevelPicker({
             key={l.id}
             className={cn(
               "group flex items-center rounded-lg",
-              state(l.id) === "on" ? ON : "hover:bg-muted",
-              state(l.id) === "front" && "ring-primary ring-2 ring-inset",
+              picked(l.id) ? ON : "hover:bg-muted",
             )}
           >
             <button
               type="button"
-              aria-pressed={view === l.id}
-              title={state(l.id) === "front" ? `${l.name} · ${t("mapEditor.levelFront")}` : l.name}
-              onClick={() => onShow(l.id)}
+              aria-pressed={picked(l.id)}
+              title={all && picked(l.id) ? `${l.name} · ${t("mapEditor.levelFront")}` : l.name}
+              onClick={() => pick(l.id)}
               onDoubleClick={editable ? () => setEditing(l.id) : undefined}
               className={cn(ROW, "min-w-0 flex-1")}
             >
@@ -283,8 +290,8 @@ export function LevelPicker({
           <button
             type="button"
             aria-pressed={all}
-            onClick={() => onShow(ALL_LEVELS)}
-            className={cn(ROW, all ? ON : "hover:bg-muted")}
+            onClick={toggleAll}
+            className={cn(ROW, all ? ALL_ON : "hover:bg-muted")}
           >
             <LayersIcon className="size-4" />
             {t("mapEditor.allLevels")}

@@ -144,9 +144,9 @@ export const starlightTemple: TownMap = {
     // The Moon Crystal's floor, over the middle, and its stairs down onto the walkway to Star Items,
     // over the walkway below.
     ...onLevel("moon", [
-      rect("ground", 285, 176, 30, 36, 2),
-      regular("ground", 300, 260, 62, 8, 22.5),
-      colored("blue", ellipse("thing", 300, 260, 16, 16)),
+      rect("ground", 285, 166, 30, 24, 2),
+      regular("ground", 300, 260, 84, 8, 22.5),
+      colored("blue", ellipse("thing", 300, 260, 20, 20)),
     ]),
   ],
   labels: [
@@ -154,7 +154,7 @@ export const starlightTemple: TownMap = {
     { text: "Starlight Weapons", x: 16, y: 324, anchor: "start", level: "temple" },
     { text: "Lao Chao's Bistro", x: 584, y: 324, anchor: "end", level: "temple" },
     { text: "Time Gate", x: 300, y: 530, level: "temple" },
-    { text: "Moon Crystal", x: 372, y: 210, anchor: "start", level: "moon" },
+    { text: "Moon Crystal", x: 392, y: 200, anchor: "start", level: "moon" },
   ],
   // The Time Gate: where the world map arrives, and the way back to the present.
   doors: [
@@ -185,9 +185,9 @@ export const starlightTemple: TownMap = {
     { kind: "pickup", id: 71, at: [330, 30], level: "temple" },
     { kind: "pickup", id: 72, at: [86, 232], level: "temple" },
     { kind: "pickup", id: 73, at: [270, 30], level: "temple" },
-    { kind: "pickup", id: 28, at: [300, 220], level: "moon" },
-    { kind: "pickup", id: 29, at: [261, 239], level: "moon" },
-    { kind: "pickup", id: 70, at: [300, 298], level: "moon" },
-    { kind: "pickup", id: 74, at: [335, 285], level: "moon" },
+    { kind: "pickup", id: 28, at: [300, 206], level: "moon" },
+    { kind: "pickup", id: 29, at: [247, 232], level: "moon" },
+    { kind: "pickup", id: 70, at: [300, 311], level: "moon" },
+    { kind: "pickup", id: 74, at: [347, 294], level: "moon" },
   ],
 };
