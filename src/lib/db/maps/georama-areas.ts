@@ -64,25 +64,25 @@ const sindain: TownMap = {
       ],
       26,
     ),
-    // The river, one line: in at the east edge, round the Withered Jurak's west side, out east again.
+    // The river, one line: in at the east edge, along the Withered Jurak's north, west and south
+    // sides, out east again; the Jurak against the area's east edge inside it.
     path(
       "water",
       [
-        [710, 182],
-        [552, 186, -14, 14],
-        [538, 262, 0, 30],
-        [556, 336, 16, 14],
-        [710, 372],
+        [710, 180],
+        [615, 180],
+        [615, 370],
+        [710, 374],
       ],
       18,
     ),
-    named("Withered Jurak", ellipse("thing", 630, 262, 48, 48)),
+    named("Withered Jurak", rect("thing", 655, 222, 55, 104, 4)),
     ellipse("ground", 620, 128, 24, 24),
     ellipse("thing", 620, 128, 11, 11),
   ],
   labels: [{ text: "Time Gate", x: 652, y: 132, anchor: "start" }],
   doors: doors("sindain", "jurak-mall", [80, 275], [620, 128]),
-  pins: [{ kind: "fishing", id: "Withered Jurak pond", at: [540, 300] }],
+  pins: [{ kind: "fishing", id: "Withered Jurak pond", at: [615, 300] }],
 };
 
 /** The Georama areas by town id. */
