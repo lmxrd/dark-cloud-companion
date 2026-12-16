@@ -96,6 +96,8 @@ export const enMaps = {
   "mapEditor.undo": "Undo (⌘Z)",
   "mapEditor.redo": "Redo (⇧⌘Z)",
   "mapEditor.place": "A map of",
+  "mapEditor.town": "Town",
+  "mapEditor.allTowns": "All towns",
   "mapEditor.new": "New map",
   "mapEditor.create": "Make the map",
   "mapEditor.blank": "A blank map, no town",

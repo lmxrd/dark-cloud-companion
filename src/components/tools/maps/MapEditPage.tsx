@@ -243,8 +243,8 @@ export function MapEditPage({
 }
 
 /**
- * Every town's things, for a map of no town: each named after its town too, without the numbers its
- * town gives them, and listed once.
+ * Every town's things, for a map of no town: each with its town, to filter them by, without the numbers
+ * its town gives them, and listed once.
  */
 function everyTown<T extends PinChoice | ShapeChoice>(
   byTown: Record<string, T[]>,
@@ -256,7 +256,7 @@ function everyTown<T extends PinChoice | ShapeChoice>(
       const key = `${c.kind}:${c.id}`;
       if (seen.has(key)) return [];
       seen.add(key);
-      const named = { ...c, name: `${townNames[town] ?? town}: ${c.name}` };
+      const named = { ...c, town: townNames[town] ?? town };
       delete (named as PinChoice).n;
       return [named];
     }),

@@ -624,8 +624,16 @@ export function ThingsPanel(p: {
   const part = parts.some((x) => x.id === partChosen) ? partChosen : (parts[0]?.id ?? "");
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  /** Whether a name is among those searched for. */
+  // On a map of no town, every town's things, filtered by town.
+  const towns = [
+    ...new Set([...p.choices, ...p.shapeChoices].flatMap((c) => (c.town ? [c.town] : []))),
+  ];
+  const [town, setTown] = useState("");
+  /** Whether a thing is among those searched for, and of the town chosen. */
+  const ofTown = (c: { town?: string }) => !town || c.town === town;
   const found = (name: string) => !q || name.toLowerCase().includes(q);
+  const choices = p.choices.filter(ofTown);
+  const shapeChoices = p.shapeChoices.filter(ofTown);
   const pins = new Map(p.map.pins.map((x, i) => [keyOf(x.kind, x.id), i]));
   // The things drawn as shapes, by the first shape linked to each.
   const drawn = new Map<string, number>();
@@ -633,7 +641,7 @@ export function ThingsPanel(p: {
     const k = x.link && keyOf(x.link.kind, x.link.id);
     if (k && !drawn.has(k)) drawn.set(k, i);
   });
-  const ofKind = p.choices.filter((c) => c.kind === pinKind);
+  const ofKind = choices.filter((c) => c.kind === pinKind);
   const shown = ofKind.filter((c) => found(choiceLabel(c)));
   const armedKey = p.armed.pin
     ? keyOf(p.armed.pin.kind, p.armed.pin.id)
@@ -669,6 +677,20 @@ export function ThingsPanel(p: {
         aria-label={t("mapEditor.search")}
         onChange={(e) => setQuery(e.currentTarget.value)}
       />
+      {towns.length > 0 && (
+        <NativeSelect
+          aria-label={t("mapEditor.town")}
+          value={town}
+          onChange={(e) => setTown(e.currentTarget.value)}
+        >
+          <option value="">{t("mapEditor.allTowns")}</option>
+          {towns.map((x) => (
+            <option key={x} value={x}>
+              {x}
+            </option>
+          ))}
+        </NativeSelect>
+      )}
       {parts.length > 1 && (
         <div role="tablist" className="bg-muted flex gap-1 rounded-lg p-1">
           {parts.map((x) => (
@@ -694,7 +716,7 @@ export function ThingsPanel(p: {
             <NativeSelect value={pinKind} onChange={(e) => setPinKind(e.currentTarget.value)}>
               {p.pinKinds.map((k) => (
                 <option key={k.kind} value={k.kind}>
-                  {k.label} ({p.choices.filter((c) => c.kind === k.kind).length})
+                  {k.label} ({choices.filter((c) => c.kind === k.kind).length})
                 </option>
               ))}
             </NativeSelect>
@@ -727,7 +749,7 @@ export function ThingsPanel(p: {
       )}
       {p.shapeKinds.map((sk) => {
         if (part !== sk.kind) return null;
-        const list = p.shapeChoices.filter((c) => c.kind === sk.kind);
+        const list = shapeChoices.filter((c) => c.kind === sk.kind);
         const listed = list.filter((c) => found(c.name));
         return (
           <Section key={sk.kind} about={t("mapEditor.shapesLinkedAbout")}>
