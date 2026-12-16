@@ -33,29 +33,29 @@ function plainArea(town: string, future: string): TownMap {
 }
 
 /**
- * Sindain's: round, entered on its west side. A river comes in at its north-east edge, runs west, turns
- * south past the Withered Jurak's west side and leaves by the south-east; the Time Gate stands inside
- * it, in the north-east.
+ * Sindain's: entered on its west side. A river comes in at its east edge, runs west, turns south past
+ * the Withered Jurak's west side and goes back out by the east edge; the Time Gate stands inside it, in
+ * the north-east.
  */
 const sindain: TownMap = {
   width: 820,
   height: 540,
   shapes: [
-    circle("ground", 430, 280, 230),
-    band("ground", 150, 294, 206, 294, 24),
+    rect("ground", 110, 90, 600, 370, 32),
+    band("ground", 60, 275, 110, 275, 26),
     // The river.
-    band("water", 648, 206, 528, 204, 18),
-    band("water", 528, 204, 517, 325, 18),
-    band("water", 517, 325, 700, 356, 18),
-    circle("water", 528, 204, 9),
-    circle("water", 517, 325, 9),
-    named("Withered Jurak", circle("thing", 594, 266, 44)),
-    circle("ground", 577, 150, 24),
-    circle("thing", 577, 150, 11),
+    band("water", 710, 180, 540, 180, 18),
+    band("water", 540, 180, 540, 340, 18),
+    band("water", 540, 340, 710, 372, 18),
+    circle("water", 540, 180, 9),
+    circle("water", 540, 340, 9),
+    named("Withered Jurak", circle("thing", 630, 262, 48)),
+    circle("ground", 620, 128, 24),
+    circle("thing", 620, 128, 11),
   ],
-  labels: [{ text: "Time Gate", x: 609, y: 154, anchor: "start" }],
-  doors: doors("sindain", "jurak-mall", [176, 294], [577, 150]),
-  pins: [{ kind: "fishing", id: "Withered Jurak pond", at: [519, 300] }],
+  labels: [{ text: "Time Gate", x: 652, y: 132, anchor: "start" }],
+  doors: doors("sindain", "jurak-mall", [80, 275], [620, 128]),
+  pins: [{ kind: "fishing", id: "Withered Jurak pond", at: [540, 300] }],
 };
 
 /** The Georama areas by town id. */
