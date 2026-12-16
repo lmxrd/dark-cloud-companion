@@ -2065,7 +2065,11 @@ export const fish = sqliteTable(
     gramsPerCentimeter: integer().notNull(),
     /** The length, in centimeters, a catch is spread around (on a short cast). */
     medianLength: integer().notNull(),
-    /** The length, in centimeters, a third of the spread above `medianLength` (on a short cast). */
+    /**
+     * The length, in centimeters, where catches thin out (on a short cast): lengths are spread around
+     * `medianLength` with a third of the gap between the two as their usual spread, and none is longer
+     * than twice this less the median, or shorter than half the median.
+     */
     typicalMaxLength: integer().notNull(),
     /** How readily it bites in the morning (6:00 to 9:00): 1 as usual, 0 never, 1.5 more. */
     biteMorning: real().notNull(),
