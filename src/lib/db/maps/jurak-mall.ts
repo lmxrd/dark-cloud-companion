@@ -1,8 +1,7 @@
 // Jurak Mall on two levels, one over the other, turned so that the Jurak lies in the east, as it does in
-// Sindain: the lower area, the ground, a clearing with the Time Gate in the west, the mushroom
-// area round its west side and the Restored Jurak at its east end, Woody Tailor's on it; over it the
+// Sindain: the lower area, the ground, a clearing with the Time Gate in the west, mushrooms round its edge and the Restored Jurak at its east end, Woody Tailor's on it; over it the
 // upper area on the Jurak, walkways out to Jurak Arms, Mushroom Burgers and the Golden Eggs.
-import { ellipse, onLevel, path, rect, type TownMap } from "./shapes";
+import { colored, ellipse, onLevel, path, rect, type TownMap } from "./shapes";
 
 export const jurakMall: TownMap = {
   width: 520,
@@ -25,8 +24,8 @@ export const jurakMall: TownMap = {
       path(
         "ground",
         [
-          [412, 98],
-          [372, 72],
+          [412, 96],
+          [270, 88],
         ],
         16,
       ),
@@ -51,66 +50,67 @@ export const jurakMall: TownMap = {
         "ground",
         [
           [412, 266],
-          [452, 266],
+          [360, 266],
         ],
         14,
       ),
       rect("building", 440, 86, 46, 44, 6),
       rect("building", 440, 140, 46, 56, 6),
-      ellipse("thing", 466, 266, 15, 15),
+      ellipse("thing", 346, 266, 15, 15),
     ]),
     ...onLevel("lower", [
       ellipse("ground", 220, 168, 205, 145),
-      // The mushroom area, round the west side.
-      path("ground", [
-        [175, 60],
-        [184, 103],
-        [134, 130],
-        [128, 152],
-        [121, 177],
-        [128, 201],
-        [181, 203],
-        [181, 255],
-        [147, 255],
-        [128, 239],
-        [98, 227],
-        [74, 205],
-        [94, 180],
-        [92, 148],
-        [87, 126],
-        [64, 102],
-        [94, 99],
-      ]),
+      // Mushrooms round the clearing's edge.
+      colored("purple", ellipse("thing", 204, 298, 4, 4)),
+      colored("purple", ellipse("thing", 193, 288, 4, 4)),
+      colored("purple", ellipse("thing", 175, 295, 4, 4)),
+      colored("purple", ellipse("thing", 148, 288, 4, 4)),
+      colored("purple", ellipse("thing", 142, 277, 4, 4)),
+      colored("purple", ellipse("thing", 122, 279, 4, 4)),
+      colored("purple", ellipse("thing", 119, 267, 4, 4)),
+      colored("purple", ellipse("thing", 99, 266, 4, 4)),
+      colored("purple", ellipse("thing", 79, 252, 4, 4)),
+      colored("purple", ellipse("thing", 81, 240, 4, 4)),
+      colored("purple", ellipse("thing", 62, 235, 4, 4)),
+      colored("purple", ellipse("thing", 67, 223, 4, 4)),
+      colored("purple", ellipse("thing", 49, 217, 4, 4)),
+      colored("purple", ellipse("thing", 40, 197, 4, 4)),
+      colored("purple", ellipse("thing", 50, 187, 4, 4)),
+      colored("purple", ellipse("thing", 36, 177, 4, 4)),
+      colored("purple", ellipse("thing", 48, 168, 4, 4)),
+      colored("purple", ellipse("thing", 36, 157, 4, 4)),
+      colored("purple", ellipse("thing", 41, 136, 4, 4)),
+      colored("purple", ellipse("thing", 56, 130, 4, 4)),
+      colored("purple", ellipse("thing", 50, 117, 4, 4)),
+      colored("purple", ellipse("thing", 67, 113, 4, 4)),
+      colored("purple", ellipse("thing", 64, 99, 4, 4)),
+      colored("purple", ellipse("thing", 81, 82, 4, 4)),
+      colored("purple", ellipse("thing", 98, 82, 4, 4)),
+      colored("purple", ellipse("thing", 101, 68, 4, 4)),
+      colored("purple", ellipse("thing", 125, 56, 4, 4)),
+      colored("purple", ellipse("thing", 151, 47, 4, 4)),
+      colored("purple", ellipse("thing", 167, 52, 4, 4)),
+      colored("purple", ellipse("thing", 178, 41, 4, 4)),
+      colored("purple", ellipse("thing", 193, 48, 4, 4)),
+      colored("purple", ellipse("thing", 207, 38, 4, 4)),
+      colored("purple", ellipse("thing", 236, 38, 4, 4)),
+      colored("purple", ellipse("thing", 247, 48, 4, 4)),
+      colored("purple", ellipse("thing", 265, 41, 4, 4)),
+      colored("purple", ellipse("thing", 273, 52, 4, 4)),
+      colored("purple", ellipse("thing", 292, 48, 4, 4)),
       // The Restored Jurak at the east end, with Woody Tailor's on it.
       rect("thing", 389, 79, 109, 210, 20),
-      path(
-        "ground",
-        [
-          [500, 170],
-          [410, 170],
-        ],
-        18,
-      ),
       rect("building", 430, 175, 50, 75, 6),
-      path(
-        "ground",
-        [
-          [295, 90],
-          [410, 130],
-        ],
-        18,
-      ),
       ellipse("thing", 86, 165, 10, 10),
     ]),
   ],
   labels: [
     { text: "Jurak Arms", x: 400, y: 112, anchor: "end", level: "upper" },
     { text: "Mushroom Burgers", x: 400, y: 196, anchor: "end", level: "upper" },
-    { text: "Golden Eggs", x: 400, y: 270, anchor: "end", level: "upper" },
+    { text: "Golden Eggs", x: 346, y: 296, level: "upper" },
     { text: "Restored Jurak", x: 443, y: 98, level: "lower" },
     { text: "Woody Tailor", x: 455, y: 268, level: "lower" },
     { text: "Time Gate", x: 86, y: 190, level: "lower" },
-    { text: "Mushroom area", x: 128, y: 232, level: "lower" },
   ],
   // The Time Gate: where the world map arrives, and the way back to the present.
   doors: [
@@ -136,7 +136,7 @@ export const jurakMall: TownMap = {
     { kind: "pickup", id: 63, at: [217, 255], level: "lower" },
     { kind: "pickup", id: 64, at: [445, 220], level: "lower" },
     { kind: "pickup", id: 65, at: [463, 108], level: "upper" },
-    { kind: "pickup", id: 66, at: [466, 266], level: "upper" },
+    { kind: "pickup", id: 66, at: [346, 266], level: "upper" },
     { kind: "pickup", id: 67, at: [445, 195], level: "lower" },
     { kind: "pickup", id: 68, at: [468, 232], level: "lower" },
   ],
