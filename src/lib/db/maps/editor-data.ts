@@ -74,6 +74,6 @@ export const mapAtlas = (
   ATLAS.map((m) => ({
     id: m.id,
     href: atlasHref(m.id),
-    name: m.id === WORLD ? worldName : (core.towns.find((x) => x.id === m.town)?.name ?? m.id),
+    name: m.id === WORLD ? worldName : m.name,
     doors: (m.map.doors ?? []).map((d) => ({ id: d.id, ...(d.name ? { name: d.name } : {}) })),
   }));

@@ -239,8 +239,10 @@ export function townPinThings(townId: string): PinThing[] {
 export type PlacePin = Link & { kind: Exclude<PinKind, "pickup">; at: Point; level?: string };
 
 /** The pins of a town's map but its pickups'. */
-export function townMapPins(townId: string): PlacePin[] {
-  const map = TOWN_MAPS[townId];
+export function townMapPins(
+  townId: string,
+  map: Pick<TownMap, "pins"> | undefined = TOWN_MAPS[townId],
+): PlacePin[] {
   if (!map) return [];
   const things = townPinThings(townId);
   return map.pins.flatMap((pin) => {

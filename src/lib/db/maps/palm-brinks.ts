@@ -160,6 +160,20 @@ export const palmBrinks: TownMap = {
   ],
   // The train station: where the world map arrives, and the way back to it.
   doors: [
+    {
+      id: "zelmite-mine",
+      at: [540, 132],
+      level: "ground",
+      name: "Zelmite Mine",
+      to: { map: "palm-brinks/zelmite-mine", door: "entrance" },
+    },
+    {
+      id: "underground-channel",
+      at: [398, 264],
+      level: "channel",
+      name: "Underground Channel",
+      to: { map: "palm-brinks/underground-channel", door: "entrance" },
+    },
     { id: "station", at: [54, 240], level: "ground", name: "Train station", to: { map: "world" } },
   ],
   pins: [

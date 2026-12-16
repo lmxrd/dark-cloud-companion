@@ -5,7 +5,7 @@
 // reaches them; each future town lies beside the present town whose Time Gate leads to it, and each
 // dungeon beside the place it is reached from. A town with a map of its own leads to it, a town of
 // the present always to its train station (its door `station`) and a future town to its Time Gate
-// (`time-gate`), each leading back here; every town and
+// (`time-gate`), each leading back here; a dungeon leads to its map, at its entrance; every town and
 // dungeon links to its page.
 import {
   band,
@@ -21,6 +21,7 @@ import {
   type TownMap,
 } from "./shapes";
 import type { Point } from "@/lib/maps/shapes";
+import { ENTRANCE, STATION, TIME_GATE, dungeonMapId } from "./ids";
 import { TOWN_MAPS } from "./town-maps";
 
 /** The places of the present, in the order the story reaches them, where they lie. */
@@ -54,10 +55,7 @@ const DUNGEONS: [id: string, name: string, at: Point, from: string][] = [
 const MAPPED = new Set(Object.keys(TOWN_MAPS));
 const R = 18;
 
-/** The door a town of the present is entered by from the world: always its train station. */
-export const STATION = "station";
-/** The door a future town is entered by from the world: always its Time Gate. */
-export const TIME_GATE = "time-gate";
+export { STATION, TIME_GATE };
 const PRESENT_IDS = new Set(PRESENT.map(([id]) => id));
 const leading = (id: string, s: MapShape) =>
   linked(
@@ -95,8 +93,14 @@ export const world: TownMap = {
     ...PRESENT.slice(1).map(([, , p], i) => way(PRESENT[i]![2], p, 8)),
     ...FUTURE.map(([, , p, from]) => way(at(from), p, 4)),
     ...DUNGEONS.map(([, , p, from]) => way(at(from), p, 3)),
-    ...DUNGEONS.map(([id, , p]) =>
-      linked({ kind: "dungeon", id }, turn(45, polygon("thing", p[0], p[1], 13, 4))),
+    ...DUNGEONS.map(([id, , p, from]) =>
+      linked(
+        { kind: "dungeon", id },
+        leadsTo(
+          { map: dungeonMapId(id, from), door: ENTRANCE },
+          turn(45, polygon("thing", p[0], p[1], 13, 4)),
+        ),
+      ),
     ),
     ...PRESENT.map(([id, , p]) => leading(id, circle("thing", p[0], p[1], R))),
     ...FUTURE.map(([id, , p]) => leading(id, polygon("thing", p[0], p[1], R + 2, 6))),

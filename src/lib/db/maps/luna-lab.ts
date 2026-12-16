@@ -34,7 +34,7 @@ export const lunaLab: TownMap = {
       id: "time-gate",
       at: [228, 492],
       name: "Time Gate",
-      to: { map: "veniccio", door: "time-gate" },
+      to: { map: "veniccio/georama", door: "time-gate" },
     },
   ],
   pins: [

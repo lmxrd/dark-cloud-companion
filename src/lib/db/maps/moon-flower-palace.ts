@@ -33,6 +33,13 @@ export const moonFlowerPalace: TownMap = {
   // Out of the entrance to the train station: where the world map arrives, and the way back to it.
   doors: [
     {
+      id: "moon-flower-palace",
+      at: [190, 50],
+      level: "balcony",
+      name: "To the dungeon",
+      to: { map: "moon-flower-palace/dungeon", door: "entrance" },
+    },
+    {
       id: "station",
       at: [190, 339],
       level: "ground",

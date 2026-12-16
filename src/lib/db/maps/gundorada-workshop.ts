@@ -42,7 +42,7 @@ export const gundoradaWorkshop: TownMap = {
       at: [192, 402],
       level: "1f",
       name: "Time Gate",
-      to: { map: "heim-rada", door: "time-gate" },
+      to: { map: "heim-rada/georama", door: "time-gate" },
     },
   ],
   pins: [

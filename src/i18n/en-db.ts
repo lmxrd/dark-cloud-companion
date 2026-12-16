@@ -599,6 +599,11 @@ export const enDb = {
   "map.worldMap": "Map of the world",
   "map.townAbout": "Its pickups are numbered as on its page, where they can be ticked.",
   "map.townPage": "{town} in Places",
+  "map.georamaOf": "{town}: Georama area",
+  "map.dungeonOf": "{place}: dungeon",
+  "map.georamaAbout": "Only what can't be moved is drawn: the rest is yours to build.",
+  "map.dungeonAbout":
+    "Its floors in the order they are played, a row for each chapter; each opens its page. Floors are made anew on every visit, so their layouts aren't drawn.",
   "db.intro.abilities":
     "What each ability does, the weapons with it and the coins that pass it on.",
   "db.intro.weapons":

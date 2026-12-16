@@ -1,9 +1,8 @@
-// Sindain: the railway runs north along the west side, with the train station on it. From the station
-// a path leads south-east to the Rainbow Butterfly Wood and another north-east into the village, the
-// round Georama area the player builds on, with water in it, the Withered Jurak on its east side and
-// the Time Gate to Jurak Mall on its north-east edge. Laid out our own way: only what the player can't
-// move is drawn.
-import { band, circle, ellipse, named, poly, rect, type TownMap } from "./shapes";
+// Sindain's area: the railway runs north along the west side, with the train station on it. From the
+// station a path leads south-east to the Rainbow Butterfly Wood and another north-east into the
+// village, the round Georama area, a local map of its own (`GEORAMA_AREAS`) with the Withered Jurak and
+// the Time Gate. Laid out our own way.
+import { band, circle, leadsTo, named, poly, rect, type TownMap } from "./shapes";
 
 export const sindain: TownMap = {
   width: 820,
@@ -23,31 +22,29 @@ export const sindain: TownMap = {
     named("Train station", rect("building", 82, 374, 100, 52, 4)),
     circle("ground", 250, 400, 24),
     band("ground", 182, 400, 230, 400, 20),
-    // The way into the village, north-east.
+    // The way into the village, north-east, and the village itself.
     band("ground", 268, 388, 470, 296, 22),
+    leadsTo({ map: "sindain/georama", door: "entrance" }, circle("ground", 580, 190, 150)),
     // The way to the wood, south-east.
     band("ground", 266, 418, 390, 530, 22),
-    // The Georama area, round, with water and the Withered Jurak.
-    circle("ground", 580, 190, 150),
-    ellipse("water", 555, 270, 62, 26),
-    named("Withered Jurak", circle("thing", 670, 205, 38)),
-    // The Time Gate on its north-east edge.
-    band("ground", 670, 100, 696, 74, 18),
-    circle("ground", 708, 62, 24),
-    circle("thing", 708, 62, 11),
   ],
   labels: [
-    { text: "Georama area", x: 560, y: 120 },
-    { text: "Time Gate", x: 738, y: 66, anchor: "start" },
+    { text: "Sindain (Georama area)", x: 580, y: 194 },
     { text: "To the Rainbow Butterfly Wood", x: 412, y: 512, anchor: "start" },
   ],
   doors: [
     { id: "station", at: [208, 400], name: "Train station", to: { map: "world" } },
     {
-      id: "time-gate",
-      at: [708, 62],
-      name: "Time Gate",
-      to: { map: "jurak-mall", door: "time-gate" },
+      id: "georama",
+      at: [456, 302],
+      name: "Sindain (Georama area)",
+      to: { map: "sindain/georama", door: "entrance" },
+    },
+    {
+      id: "rainbow-butterfly-wood",
+      at: [372, 508],
+      name: "Rainbow Butterfly Wood",
+      to: { map: "sindain/rainbow-butterfly-wood", door: "entrance" },
     },
   ],
   pins: [],

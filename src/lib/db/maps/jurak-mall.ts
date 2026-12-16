@@ -37,7 +37,7 @@ export const jurakMall: TownMap = {
       id: "time-gate",
       at: [490, 370],
       name: "Time Gate",
-      to: { map: "sindain", door: "time-gate" },
+      to: { map: "sindain/georama", door: "time-gate" },
     },
   ],
   pins: [

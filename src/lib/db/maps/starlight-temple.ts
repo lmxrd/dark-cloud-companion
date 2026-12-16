@@ -45,7 +45,7 @@ export const starlightTemple: TownMap = {
       id: "time-gate",
       at: [500, 477],
       name: "Time Gate",
-      to: { map: "balance-valley", door: "time-gate" },
+      to: { map: "balance-valley/georama", door: "time-gate" },
     },
   ],
   pins: [
