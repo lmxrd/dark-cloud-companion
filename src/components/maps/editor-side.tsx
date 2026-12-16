@@ -70,13 +70,14 @@ export function Section({
   children,
   about,
 }: {
-  title: string;
+  /** Left out where a tab names it. */
+  title?: string;
   children: ReactNode;
   about?: string;
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="font-heading text-sm font-extrabold tracking-tight">{title}</h3>
+      {title && <h3 className="font-heading text-sm font-extrabold tracking-tight">{title}</h3>}
       {about && <p className="text-muted-foreground text-xs">{about}</p>}
       {children}
     </section>
@@ -614,6 +615,13 @@ export function ThingsPanel(p: {
 }) {
   const t = useTranslations();
   const [pinKind, setPinKind] = useState(p.pinKinds[0]?.kind ?? "");
+  // The panel's parts as tabs of their own: the pins, then each kind of thing drawn as a shape.
+  const parts = [
+    ...(p.withPins ? [{ id: "pins", label: t("mapEditor.pins") }] : []),
+    ...p.shapeKinds.map((k) => ({ id: k.kind, label: k.label })),
+  ];
+  const [partChosen, setPart] = useState(parts[0]?.id ?? "");
+  const part = parts.some((x) => x.id === partChosen) ? partChosen : (parts[0]?.id ?? "");
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   /** Whether a name is among those searched for. */
@@ -661,8 +669,27 @@ export function ThingsPanel(p: {
         aria-label={t("mapEditor.search")}
         onChange={(e) => setQuery(e.currentTarget.value)}
       />
-      {p.withPins && (
-        <Section title={t("mapEditor.pins")} about={t("mapEditor.pinsAbout")}>
+      {parts.length > 1 && (
+        <div role="tablist" className="bg-muted flex gap-1 rounded-lg p-1">
+          {parts.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              role="tab"
+              aria-selected={part === x.id}
+              onClick={() => setPart(x.id)}
+              className={cn(
+                "flex-1 rounded-md px-2 py-1 text-xs font-bold",
+                part === x.id ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {x.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {p.withPins && part === "pins" && (
+        <Section about={t("mapEditor.pinsAbout")}>
           <div className="flex items-center gap-2">
             <NativeSelect value={pinKind} onChange={(e) => setPinKind(e.currentTarget.value)}>
               {p.pinKinds.map((k) => (
@@ -699,10 +726,11 @@ export function ThingsPanel(p: {
         </Section>
       )}
       {p.shapeKinds.map((sk) => {
+        if (part !== sk.kind) return null;
         const list = p.shapeChoices.filter((c) => c.kind === sk.kind);
         const listed = list.filter((c) => found(c.name));
         return (
-          <Section key={sk.kind} title={sk.label} about={t("mapEditor.shapesLinkedAbout")}>
+          <Section key={sk.kind} about={t("mapEditor.shapesLinkedAbout")}>
             <span className="text-muted-foreground text-xs">
               {t("mapEditor.drawn", {
                 done: list.filter((c) => drawn.has(keyOf(c.kind, c.id))).length,
