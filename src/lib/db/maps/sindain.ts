@@ -1,8 +1,8 @@
-// Sindain's area: the railway runs north along the west side, with the train station on it. From the
-// square before the station a path leads north-east into the village, the Georama area, a local map of
-// its own (`GEORAMA_AREAS`) with the Withered Jurak and the Time Gate, and another south-east to the
-// Rainbow Butterfly Wood. Laid out our own way.
-import { ellipse, path, rect, named, type TownMap } from "./shapes";
+// Sindain's area: an open field, the railway running north along its west side with the train standing
+// on it. From the train the village, the Georama area, a local map of its own (`GEORAMA_AREAS`) with
+// the Withered Jurak and the Time Gate, lies north-east, and the way to the Rainbow Butterfly Wood
+// south-east. Laid out our own way.
+import { named, path, rect, type TownMap } from "./shapes";
 
 export const sindain: TownMap = {
   width: 720,
@@ -16,7 +16,7 @@ export const sindain: TownMap = {
       [600, 404],
       [30, 396],
     ]),
-    // The railway, the station and the square before it.
+    // The railway and the train on it.
     path(
       "thing",
       [
@@ -25,50 +25,23 @@ export const sindain: TownMap = {
       ],
       6,
     ),
-    named("Train station", rect("building", 72, 184, 100, 52, 4)),
-    ellipse("ground", 240, 210, 24, 24),
-    path(
-      "ground",
-      [
-        [172, 210],
-        [220, 210],
-      ],
-      20,
-    ),
-    // The way into the village, north-east.
-    path(
-      "ground",
-      [
-        [258, 196],
-        [430, 96],
-      ],
-      22,
-    ),
-    // The way to the wood, south-east.
-    path(
-      "ground",
-      [
-        [258, 224],
-        [430, 324],
-      ],
-      22,
-    ),
+    named("Train", rect("building", 34, 98, 52, 224, 8)),
   ],
   labels: [
-    { text: "To Sindain (Georama area)", x: 446, y: 90, anchor: "start" },
-    { text: "To the Rainbow Butterfly Wood", x: 446, y: 336, anchor: "start" },
+    { text: "To Sindain", x: 336, y: 120, anchor: "end" },
+    { text: "To Dungeon", x: 336, y: 300, anchor: "end" },
   ],
   doors: [
-    { id: "station", at: [198, 210], name: "Train station", to: { map: "world" } },
+    { id: "station", at: [104, 210], name: "Train station", to: { map: "world" } },
     {
       id: "georama",
-      at: [416, 104],
+      at: [356, 116],
       name: "Sindain (Georama area)",
       to: { map: "sindain/georama", door: "entrance" },
     },
     {
       id: "rainbow-butterfly-wood",
-      at: [416, 316],
+      at: [356, 296],
       name: "Rainbow Butterfly Wood",
       to: { map: "sindain/rainbow-butterfly-wood", door: "entrance" },
     },
