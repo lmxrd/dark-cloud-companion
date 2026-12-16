@@ -1,76 +1,74 @@
 // Sindain's area: the railway runs north along the west side, with the train station on it. From the
-// station a path leads south-east to the Rainbow Butterfly Wood and another north-east into the
-// village, the round Georama area, a local map of its own (`GEORAMA_AREAS`) with the Withered Jurak and
-// the Time Gate. Laid out our own way.
-import { ellipse, leadsTo, named, path, rect, type TownMap } from "./shapes";
+// square before the station a path leads north-east into the village, the Georama area, a local map of
+// its own (`GEORAMA_AREAS`) with the Withered Jurak and the Time Gate, and another south-east to the
+// Rainbow Butterfly Wood. Laid out our own way.
+import { ellipse, path, rect, named, type TownMap } from "./shapes";
 
 export const sindain: TownMap = {
-  width: 820,
-  height: 540,
+  width: 720,
+  height: 420,
   shapes: [
     path("ground", [
-      [40, 20],
-      [520, 10],
-      [790, 60],
-      [800, 330],
-      [640, 470],
-      [440, 530],
-      [40, 520],
+      [30, 24],
+      [600, 16],
+      [700, 110],
+      [700, 310],
+      [600, 404],
+      [30, 396],
     ]),
     // The railway, the station and the square before it.
     path(
       "thing",
       [
-        [70, 0],
-        [70, 540],
+        [60, 0],
+        [60, 420],
       ],
       6,
     ),
-    named("Train station", rect("building", 82, 374, 100, 52, 4)),
-    ellipse("ground", 250, 400, 24, 24),
+    named("Train station", rect("building", 72, 184, 100, 52, 4)),
+    ellipse("ground", 240, 210, 24, 24),
     path(
       "ground",
       [
-        [182, 400],
-        [230, 400],
+        [172, 210],
+        [220, 210],
       ],
       20,
     ),
-    // The way into the village, north-east, and the village itself.
+    // The way into the village, north-east.
     path(
       "ground",
       [
-        [268, 388],
-        [470, 296],
+        [258, 196],
+        [430, 96],
       ],
       22,
     ),
-    leadsTo({ map: "sindain/georama", door: "entrance" }, ellipse("ground", 580, 190, 150, 150)),
     // The way to the wood, south-east.
     path(
       "ground",
       [
-        [266, 418],
-        [390, 530],
+        [258, 224],
+        [430, 324],
       ],
       22,
     ),
   ],
   labels: [
-    { text: "Sindain (Georama area)", x: 580, y: 194 },
-    { text: "To the Rainbow Butterfly Wood", x: 412, y: 512, anchor: "start" },
+    { text: "To Sindain (Georama area)", x: 446, y: 90, anchor: "start" },
+    { text: "To the Rainbow Butterfly Wood", x: 446, y: 336, anchor: "start" },
   ],
   doors: [
-    { id: "station", at: [208, 400], name: "Train station", to: { map: "world" } },
+    { id: "station", at: [198, 210], name: "Train station", to: { map: "world" } },
     {
       id: "georama",
-      at: [456, 302],
+      at: [416, 104],
       name: "Sindain (Georama area)",
       to: { map: "sindain/georama", door: "entrance" },
     },
     {
       id: "rainbow-butterfly-wood",
-      at: [372, 508],
+      at: [416, 316],
       name: "Rainbow Butterfly Wood",
       to: { map: "sindain/rainbow-butterfly-wood", door: "entrance" },
     },
