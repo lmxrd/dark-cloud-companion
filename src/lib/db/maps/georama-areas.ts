@@ -100,9 +100,9 @@ const balanceValley: TownMap = {
     // Four platforms alike, two by two.
     ...[
       [110, 70],
-      [470, 70],
+      [420, 70],
       [110, 226],
-      [470, 226],
+      [420, 226],
     ].map(([x, y], i) => named(`Platform ${i + 1}`, rect("ground", x!, y!, 230, 126, 44))),
     // The walls along the south.
     path(
