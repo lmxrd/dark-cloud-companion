@@ -30,6 +30,8 @@ export const NOINDEX = [
   `${GAME_PATH}/tools/editor`,
   `${GAME_PATH}/tools/planner/editor`,
   `${GAME_PATH}/guides/edit`,
+  // The page that shows a map of the player's own (/tools/maps/<id>).
+  `${GAME_PATH}/tools/maps/edit`,
   // Combine plans' old addresses, which send the browser on to /tools/collections.
   `${GAME_PATH}/tools/planner/combine`,
   `${GAME_PATH}/guides/combine`,

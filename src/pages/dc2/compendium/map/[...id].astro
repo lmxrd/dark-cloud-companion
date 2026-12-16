@@ -1,0 +1,78 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { TownMapView } from "@/components/db/places/TownMapView";
+import { useTranslations } from "@/i18n";
+import { withBase } from "@/lib/app/base";
+import { core } from "@/lib/db/data";
+import { dbHref, sectionHref } from "@/lib/db/routes";
+import { townMapPins, townPinThings, townShapeLinks } from "@/lib/db/places";
+import { floorDetails } from "@/lib/db/maps/floor-details";
+import { placeDetails } from "@/lib/db/maps/place-details";
+import { ATLAS, WORLD, atlasHref, atlasLinks, atlasTrail, type AtlasMap } from "@/lib/db/maps/atlas";
+
+// An area's map and its local maps (`sindain`, `sindain/georama`, `sindain/rainbow-butterfly-wood`).
+export function getStaticPaths() {
+  return ATLAS.filter((m) => m.id !== WORLD).map((m) => ({ params: { id: m.id }, props: { atlas: m } }));
+}
+
+const t = useTranslations();
+const { atlas } = Astro.props as { atlas: AtlasMap };
+const name = atlas.name;
+// The maps it lies in between the world (the Map page itself) and it.
+const parents = atlasTrail(atlas.id)
+  .slice(1, -1)
+  .map((m) => ({ label: m.name, href: atlasHref(m.id) }));
+const town = atlas.town;
+// Its pickups numbered as on the town's page, and its other things as icons that link to them.
+const things = town ? townPinThings(town) : [];
+const pins = atlas.map.pins.flatMap((p) => {
+  if (p.kind !== "pickup") return [];
+  const thing = things.find((x) => x.kind === "pickup" && x.id === p.id);
+  return thing
+    ? [{ n: thing.n, x: p.at[0], y: p.at[1], level: p.level, name: thing.name, missable: thing.missable }]
+    : [];
+});
+const places = town ? townMapPins(town, atlas.map) : [];
+// A dungeon's floors link to their pages, numbered as the game numbers them.
+const floors = atlas.dungeon ? core.sections.filter((s) => s.dungeonId === atlas.dungeon) : [];
+const shapeLinks = {
+  ...(town ? townShapeLinks(town, atlas.map) : {}),
+  ...Object.fromEntries(
+    floors.map((f) => [`floor:${f.id}`, { name: `${f.floorNumber}. ${f.title}`, href: sectionHref(f) }]),
+  ),
+};
+// Pressing a floor or a pin opens a card of it.
+const details = { ...floorDetails(floors), ...(town ? placeDetails(town, places) : {}) };
+const about =
+  atlas.kind === "dungeon" ? t("map.dungeonAbout") : atlas.kind === "georama" ? t("map.georamaAbout") : town ? t("map.townAbout") : undefined;
+const page = town
+  ? { href: dbHref("town", town), label: t("map.townPage", { town: core.towns.find((x) => x.id === town)?.name ?? town }) }
+  : atlas.dungeon
+    ? { href: dbHref("dungeon", atlas.dungeon), label: t("map.townPage", { town: name }) }
+    : undefined;
+---
+
+<Layout title={t("seo.title.mapOf", { town: name })} description={t("seo.mapOf", { town: name })} page={name} parents={parents}>
+  <PageHeader title={name} description={about} />
+  {
+    page && (
+      <p class="text-sm">
+        <a class="text-primary font-semibold hover:underline" href={withBase(page.href)}>
+          {page.label}
+        </a>
+      </p>
+    )
+  }
+  <TownMapView
+    client:load
+    map={atlas.map}
+    pins={pins}
+    places={places}
+    shapeLinks={shapeLinks}
+    details={details}
+    mapLinks={atlasLinks()}
+    label={t("town.mapOf", { town: name })}
+    className="max-h-[75vh]"
+  />
+</Layout>

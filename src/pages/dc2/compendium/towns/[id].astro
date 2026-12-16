@@ -2,12 +2,15 @@
 import Layout from "@/layouts/Layout.astro";
 import { useTranslations } from "@/i18n";
 import { core } from "@/lib/db/data";
-import { georamaTown, townMap, townPickups } from "@/lib/db/places";
+import { georamaTown, townMap, townMapPins, townPickups, townShapeLinks } from "@/lib/db/places";
 import { TownPage } from "@/components/db/pages/PlacePages";
 import { GeoramaTownView } from "@/components/db/places/GeoramaTownView";
 import { TownPickups } from "@/components/db/places/TownPickups";
 import { TownMapView } from "@/components/db/places/TownMapView";
 import { GEORAMA_LAYOUTS } from "@/lib/db/maps/town-maps";
+import { atlasHref, atlasMap } from "@/lib/db/maps/atlas";
+import { withBase } from "@/lib/app/base";
+import { placeDetails } from "@/lib/db/maps/place-details";
 
 export function getStaticPaths() {
   return core.towns.map((t) => ({ params: { id: t.id }, props: { town: t } }));
@@ -19,6 +22,11 @@ const { town } = Astro.props;
 const georama = georamaTown(town);
 const pickups = townPickups(town.id);
 const layout = GEORAMA_LAYOUTS[town.id];
+const map = townMap(town.id);
+const places = townMapPins(town.id);
+// Pressing a pin opens a card of it.
+const details = placeDetails(town.id, places);
+const shapeLinks = { ...townShapeLinks(town.id, map), ...townShapeLinks(town.id, layout) };
 const tracked = [...(georama ? ["georama" as const] : []), ...(pickups.length ? ["pickups" as const] : [])];
 ---
 
@@ -31,14 +39,29 @@ const tracked = [...(georama ? ["georama" as const] : []), ...(pickups.length ? 
           <h2 class="font-heading text-base font-extrabold tracking-tight">{t("town.layout")}</h2>
           <p class="text-muted-foreground text-sm">{t("town.layoutAbout")}</p>
           <TownMapView
-            map={{ ...layout, pins: {} }}
+            map={layout}
             pins={[]}
+            shapeLinks={shapeLinks}
             label={t("town.layoutMap", { town: town.name })}
             className="max-h-[75vh]"
           />
         </section>
       )
     }
-    {pickups.length > 0 && <TownPickups client:load pickups={pickups} map={townMap(town.id)} town={town.name} />}
+    {
+      atlasMap(town.id) && (
+        <p class="text-sm">
+          <a class="text-primary font-semibold hover:underline" href={withBase(atlasHref(town.id))}>
+            {t("town.onMap")}
+          </a>
+        </p>
+      )
+    }
+    {pickups.length > 0 && <TownPickups client:load pickups={pickups} map={map} places={places} shapeLinks={shapeLinks} details={details} town={town.name} />}
+    {
+      !pickups.length && map && (
+        <TownMapView client:load map={map} pins={[]} places={places} shapeLinks={shapeLinks} details={details} label={t("town.mapOf", { town: town.name })} className="max-h-[75vh]" />
+      )
+    }
   </TownPage>
 </Layout>

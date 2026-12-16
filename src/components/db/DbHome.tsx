@@ -124,6 +124,7 @@ export function DbHome() {
     {
       title: "db.group.world",
       tiles: [
+        { list: "map", meta: t("db.tile.map") },
         {
           list: "places",
           meta: t("db.tile.places", {

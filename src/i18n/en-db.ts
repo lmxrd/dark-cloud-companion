@@ -16,6 +16,8 @@ export const enDb = {
   "seo.title.people": "People: recruits and support skills",
   "seo.title.abilities": "Weapon abilities",
   "seo.title.places": "Towns, dungeons and floors",
+  "seo.title.map": "World map: every town and the way between them",
+  "seo.title.mapOf": "{town} map",
   "seo.title.georama": "Georama parts",
   "seo.title.inventions": "Inventions and photo ideas",
   "seo.title.trophies": "Trophies",
@@ -101,6 +103,10 @@ export const enDb = {
   "seo.abilities":
     "Every weapon ability in Dark Cloud 2 (Dark Chronicle), with the weapons and coins that carry it.",
   "seo.places": "Every town, dungeon and floor in Dark Cloud 2 (Dark Chronicle).",
+  "seo.map":
+    "An interactive map of Dark Cloud 2 (Dark Chronicle): the towns of the present and the future along the story's way, each leading to its own map.",
+  "seo.mapOf":
+    "A map of {town} in Dark Cloud 2 (Dark Chronicle): its pickups, people and shops where they are, on a map linked to the rest of the world.",
   "seo.georama":
     "Every Georama part in Dark Cloud 2 (Dark Chronicle): materials, cost and where it is unlocked.",
   "seo.inventions":
@@ -135,6 +141,7 @@ export const enDb = {
   "db.group.world": "World",
   "db.group.pastimes": "Pastimes",
   "nav.places": "Places",
+  "nav.map": "Map",
   "nav.georama": "Georama",
   "nav.inventions": "Inventions and photos",
   "nav.abilities": "Abilities",
@@ -144,6 +151,7 @@ export const enDb = {
   "db.kind.chapterEvent": "Story",
   "db.tile.items": "{n} items · what they do, every source and use",
   "db.tile.abilities": "{n} abilities · weapons and coins with each",
+  "db.tile.map": "The world and its towns, linked",
   "db.tile.places": "{towns} towns · {dungeons} dungeons · {floors} floors",
   "db.tile.georama": "{n} parts · materials, cost, where to unlock",
   "db.tile.inventions": "{done} / {total} inventions and photos",
@@ -585,6 +593,22 @@ export const enDb = {
     "Every invention and photo by chapter. Ticks are shared with the dashboard.",
   "db.intro.georama": "The parts towns are built from, their materials and where to unlock them.",
   "db.intro.places": "Towns, their dungeons and every floor.",
+  "db.intro.map":
+    "Every place where it lies in the world, joined in the order the story reaches them, each future town beside the town whose Time Gate leads to it and each dungeon beside the place it is reached from. A town with a map of its own leads to it; every town and dungeon links to its page.",
+  "map.world": "The world",
+  "map.worldMap": "Map of the world",
+  "map.zoom": "Zoom",
+  "map.zoomIn": "Zoom in",
+  "map.zoomOut": "Zoom out",
+  "map.zoomReset": "Show the whole map",
+  "map.openPage": "Open its page",
+  "map.townAbout": "Its pickups are numbered as on its page, where they can be ticked.",
+  "map.townPage": "{town} in Places",
+  "map.georamaOf": "{town}: Georama area",
+  "map.dungeonOf": "{place}: dungeon",
+  "map.georamaAbout": "Only what can't be moved is drawn: the rest is yours to build.",
+  "map.dungeonAbout":
+    "Its floors as the game lays them out and numbers them, joined as they lead to each other; press one for its details. Floors are made anew on every visit, so their own layouts aren't drawn.",
   "db.intro.abilities":
     "What each ability does, the weapons with it and the coins that pass it on.",
   "db.intro.weapons":
@@ -671,6 +695,9 @@ export const enDb = {
   "places.search": "Search towns, dungeons and floors",
   "town.pickups": "Pickups",
   "town.map": "Map of {town} with its pickups",
+  "town.mapOf": "Map of {town}",
+  "town.onMap": "See it on the Map",
+  "town.allFloors": "All floors",
   "town.whereIn": "Where in {town}",
   "town.layout": "Georama layout",
   "town.layoutAbout":

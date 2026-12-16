@@ -4,12 +4,15 @@
 // it; a Petal Stream runs down each side, Starlight Stairs where the road crosses them; the Palace
 // Stairs sit on the east stream between the Silver Benches; Flower Beds by the streams, the Hall of
 // Sorrow south-west, the Stardust Pond south-east. The Camellia Trees may go anywhere they fit: here
-// either side of the palace door.
-import { band, circle, rect, type MapShape, type TownMap } from "./shapes";
+// either side of the palace door. The parts placed one by one are things' shapes linked to their
+// pages.
+import { ellipse, linked, path, rect, type MapShape, type TownMap } from "./shapes";
+
+const part = (id: string) => ({ kind: "georama", id });
 
 const columns: MapShape[] = [52, 100, 148, 196, 324, 372, 420, 468].flatMap((y) => [
-  circle("building", 274, y, 8),
-  circle("building", 366, y, 8),
+  ellipse("building", 274, y, 8, 8),
+  ellipse("building", 366, y, 8, 8),
 ]);
 
 export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
@@ -17,35 +20,47 @@ export const moonFlowerPalaceGeorama: Omit<TownMap, "pins"> = {
   height: 600,
   shapes: [
     // The cross road and the Road to Golbad.
-    rect("walkway", 20, 246, 600, 32, 4),
-    rect("walkway", 290, 30, 60, 520, 4),
+    rect("ground", 20, 246, 600, 32, 4),
+    rect("ground", 290, 30, 60, 520, 4),
     ...columns,
-    rect("floor", 262, 212, 116, 100, 6),
-    circle("water", 320, 262, 32),
+    rect("ground", 262, 212, 116, 100, 6),
     // The Petal Streams and the stairs on them.
-    band("water", 130, 34, 130, 410, 16),
-    band("water", 510, 34, 510, 410, 16),
-    rect("landmark", 98, 244, 64, 36, 4),
-    rect("landmark", 478, 244, 64, 36, 4),
-    rect("landmark", 482, 70, 56, 52, 6),
-    rect("building", 448, 80, 20, 34, 4),
-    rect("building", 552, 80, 20, 34, 4),
-    // Flower Beds and Camellia Trees.
-    ...[
-      [58, 80],
-      [168, 80],
-      [58, 150],
-      [168, 150],
-      [428, 316],
-      [552, 316],
-    ].map(([x, y]) => rect("planting", x, y, 34, 34, 4)),
-    circle("planting", 238, 34, 18),
-    circle("planting", 402, 34, 18),
+    path(
+      "water",
+      [
+        [130, 34],
+        [130, 410],
+      ],
+      16,
+    ),
+    path(
+      "water",
+      [
+        [510, 34],
+        [510, 410],
+      ],
+      16,
+    ),
+    rect("thing", 98, 244, 64, 36, 4),
+    rect("thing", 478, 244, 64, 36, 4),
+    rect("thing", 482, 70, 56, 52, 6),
     // The Hall of Sorrow and the Stardust Pond.
     rect("building", 22, 420, 238, 120, 8),
-    circle("water", 512, 472, 66),
-    rect("landmark", 296, 14, 48, 16, 3),
-    rect("landmark", 296, 548, 48, 16, 3),
+    ellipse("water", 512, 472, 66, 66),
+    rect("thing", 296, 14, 48, 16, 3),
+    rect("thing", 296, 548, 48, 16, 3),
+    // The parts placed one by one.
+    linked(part("fountain"), ellipse("water", 320, 262, 24, 24)),
+    ...[458, 562].map((x) => linked(part("silver-bench"), rect("thing", x - 6, 80, 12, 34, 2))),
+    ...[
+      [75, 97],
+      [185, 97],
+      [75, 167],
+      [185, 167],
+      [445, 333],
+      [569, 333],
+    ].map(([x, y]) => linked(part("flower-bed"), rect("thing", x! - 16, y! - 16, 32, 32, 4))),
+    ...[238, 402].map((x) => linked(part("camellia-tree"), ellipse("thing", x, 34, 18, 18))),
   ],
   labels: [
     { text: "Palace door", x: 430, y: 14, anchor: "start" },

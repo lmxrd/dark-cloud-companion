@@ -5,9 +5,10 @@ import { cn } from "cn";
 import { useTranslations } from "@/i18n";
 import { useChecks } from "@/lib/state/use-app-store";
 import { setChecked } from "@/lib/state/store";
-import type { TownPickup } from "@/lib/db/places";
+import type { Link, PlacePin, TownPickup } from "@/lib/db/places";
 import type { TownMap } from "@/lib/db/maps/shapes";
-import { TownMapView } from "./TownMapView";
+import { TownMapView, useFloors } from "./TownMapView";
+import type { MapDetail } from "./detail-card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Gate } from "@/components/Gate";
 import { Chip, Ref } from "../kit";
@@ -15,18 +16,30 @@ import { Chip, Ref } from "../kit";
 export function TownPickups({
   pickups,
   map,
+  places,
+  shapeLinks,
+  details,
   town,
 }: {
   pickups: TownPickup[];
   map?: Omit<TownMap, "pins">;
+  /** The map's other pins: people, photos, fishing spots, shops. */
+  places?: PlacePin[];
+  shapeLinks?: Record<string, Link>;
+  /** The cards its pins open, by `kind:id`. */
+  details?: Record<string, MapDetail>;
   town: string;
 }) {
   const t = useTranslations();
   const checks = useChecks();
   const [hide, setHide] = useState(false);
   const [active, setActive] = useState<number>();
+  const floors = useFloors(map ?? {});
+  /** A pickup picked by its row or its pin: its floor shown, its row in view. */
   const pick = (n: number) => {
     setActive(n);
+    const level = pickups[n - 1]?.level;
+    if (level && floors.view !== level) floors.show(level);
     document
       .getElementById(`pickup-${n}`)
       ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -48,7 +61,11 @@ export function TownPickups({
       </h2>
       {map && (
         <TownMapView
-          map={{ ...map, pins: {} }}
+          map={map}
+          places={places}
+          shapeLinks={shapeLinks}
+          details={details}
+          floors={floors}
           label={t("town.map", { town })}
           className="max-h-[75vh]"
           active={active}
@@ -60,8 +77,10 @@ export function TownPickups({
                     n: i + 1,
                     x: p.pin[0],
                     y: p.pin[1],
+                    level: p.level,
                     done: !!checks[p.tick],
                     missable: p.missable,
+                    name: p.item.name,
                   },
                 ]
               : [],
@@ -78,6 +97,9 @@ export function TownPickups({
               id={`pickup-${i + 1}`}
               onMouseEnter={() => setActive(i + 1)}
               onFocus={() => setActive(i + 1)}
+              onClick={() => {
+                if (p.level && floors.view !== p.level) floors.show(p.level);
+              }}
               className={cn(
                 "flex scroll-mt-24 items-start gap-3 px-3 py-2",
                 on && "opacity-60",

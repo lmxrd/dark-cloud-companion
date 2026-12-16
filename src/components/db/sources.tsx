@@ -7,7 +7,7 @@ import { chapterHref, dbHref, dbListHref, FLOOR_TYPES, sectionHref } from "@/lib
 import { Detail, Ref, Row } from "./kit";
 import { num } from "@/lib/app/format";
 import { TOWN_MAPS } from "@/lib/db/maps/town-maps";
-import type { TownMap } from "@/lib/db/maps/shapes";
+import { pickupPin, type TownMap } from "@/lib/db/maps/shapes";
 import { MapPopover } from "./places/MapPopover";
 
 /** A link to a section: its floor page, or its chapter. */
@@ -66,7 +66,11 @@ export function LinkList({ links, max = 4 }: { links: ReactNode[]; max?: number 
 }
 
 type Pickup = (typeof collectables.pickups)[number];
-type MapLink = { townId: string; map: TownMap; spots: [number, number][] };
+type MapLink = {
+  townId: string;
+  map: TownMap;
+  spots: { at: [number, number]; level?: string }[];
+};
 
 /**
  * The places to link for some pickups, each once: a town with a map with all their spots on it, else
@@ -77,7 +81,8 @@ function pickupLinks(pickups: Pickup[]) {
   for (const p of pickups) {
     const key = p.townId ?? p.sectionId ?? `ch${p.chapterNumber}`;
     const map = p.townId ? TOWN_MAPS[p.townId] : undefined;
-    const spot = map?.pins[p.id];
+    const pin = map && pickupPin(map, p.id);
+    const spot = pin && { at: pin.at, level: pin.level };
     const had = out.get(key);
     if (p.townId && map && spot) {
       if (had && "spots" in had) had.spots.push(spot);

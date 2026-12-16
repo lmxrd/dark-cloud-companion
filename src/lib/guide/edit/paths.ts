@@ -18,3 +18,14 @@ export const CREATE_PLAN_PATH = "/guides/create-plan";
 export const COLLECTIONS_PATH = "/tools/collections";
 /** Compare plans: weapon plans side by side (`?plans=a,b,…`). */
 export const COMPARE_PATH = "/tools/compare";
+/** Maps: the maps the player has drawn, with Create and Import. */
+export const MAPS_PATH = "/tools/maps";
+/** The page that shows a map of the player's own, by the id in its address (`SHELLS`). */
+export const MAP_EDITOR_PATH = "/tools/maps/edit";
+/** A map's own address, where it is drawn. */
+export const mapHref = (id: string) => `${MAPS_PATH}/${encodeURIComponent(id)}`;
+/** The id of the map a page's path names (from the game's home), if it names one. */
+export function mapAt(path: string): string | undefined {
+  const m = /^\/tools\/maps\/([^/]+)\/?$/.exec(path);
+  return m && m[1] !== "edit" ? decodeURIComponent(m[1]) : undefined;
+}

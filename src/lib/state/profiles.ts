@@ -3,7 +3,7 @@
 // from anything else counts as unreadable (see `loadState`).
 import * as z from "zod/mini";
 import { BuildStartShape, orDuBeside } from "../guide/types";
-import { AppId, Collection, Followed, Guide, Plan } from "../content/schemas";
+import { AppId, Collection, DrawnMap, Followed, Guide, Plan } from "../content/schemas";
 import { KEY_PREFIX } from "@/lib/app/names";
 import { AbilityId, Stat, Stats } from "@/lib/weapons/schemas";
 import { ItemSet } from "@/lib/planner/inputs/item-sets";
@@ -185,6 +185,8 @@ export const Profile = z.object({
   plans: z.array(Plan),
   /** Guides and plans followed together. */
   collections: z.array(Collection),
+  /** The maps the player has drawn (none in a profile saved before there were any). */
+  maps: z._default(z.array(DrawnMap), []),
   /**
    * What the player follows, in the order it is listed and shown in, each switched on or off: the
    * story, guides and plans of their own that are in no collection, and collections.
@@ -263,6 +265,7 @@ export function createProfile(name: string, now = Date.now()): Profile {
     guides: [],
     plans: [],
     collections: [],
+    maps: [],
     followed: [{ kind: "story", on: true }],
     dashboard: { view: "chapter", currentChapter: null, hideSetup: false },
     shopping: emptyShopping(),

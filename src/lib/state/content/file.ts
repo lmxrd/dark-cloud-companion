@@ -1,11 +1,13 @@
 // The content file: guides, plans and collections to share (no progress), the only file the app
 // imports and exports besides the profile file, which holds the same lists in each profile. A file
 // of version 3 (guides of the old kind) is migrated when read.
-import { titleWith } from "@/lib/guide/types";
+import { freeTitle } from "@/lib/guide/edit/ops";
+import { withMapIds } from "@/lib/maps/shapes";
 import {
   ContentFile,
   contentFile,
   type Collection,
+  type DrawnMap,
   type Guide,
   type Plan,
 } from "@/lib/content/schemas";
@@ -32,6 +34,7 @@ export function readContentFile(data: unknown): ContentFile | null {
 }
 
 export interface MergeSummary {
+  /** Guides, plans, collections and maps added as they are. */
   added: number;
   copied: number;
   skipped: number;
@@ -45,8 +48,8 @@ const sameContent = (a: unknown, b: unknown) => {
 
 /**
  * Merges a content file into a profile. Same id and same content (of the same kind) is skipped;
- * an id taken by something else of the profile's (a guide, a plan or a collection) is kept as a
- * copy under a fresh id, and its collections point at the copy. An id that is `reserved` (a
+ * an id taken by something else of the profile's (a guide, a plan, a collection or a map) is kept as a
+ * copy under a fresh id and the next free number after its name (" (2)", " (3)", …), and its collections point at the copy. An id that is `reserved` (a
  * built-in plan's) is given a fresh one first. What is added is followed, switched
  * off: a collection's guides and plans with it, the others each on their own.
  */
@@ -63,6 +66,7 @@ export function mergeContent(
     ...p.guides.map((x) => x.id),
     ...p.plans.map((x) => x.id),
     ...p.collections.map((x) => x.id),
+    ...p.maps.map((x) => x.id),
   ]);
   const fresh = (old: string) => {
     let id = makeId(old);
@@ -70,12 +74,16 @@ export function mergeContent(
     taken.add(id);
     return id;
   };
-  const merge = <T extends Guide | Plan>(
+  /** A copy's name: its own with the next number free among `out`'s, " (2)" first. */
+  const numbered = (name: string, names: string[]) => freeTitle(name, names);
+  const merge = <T extends Guide | Plan | DrawnMap>(
     list: T[],
     incoming: T[],
     renamed: Map<string, string>,
+    key: T extends DrawnMap ? "name" : "title",
   ): T[] => {
     const out = [...list];
+    const nameOf = (x: T) => (x as unknown as Record<string, string>)[key]!;
     for (const original of incoming) {
       if (reserved(original.id)) {
         const id = fresh(original.id);
@@ -97,7 +105,7 @@ export function mergeContent(
       } else {
         const id = fresh(x.id);
         renamed.set(original.id, id);
-        out.push({ ...x, id, title: titleWith(x.title, " (imported)") });
+        out.push({ ...x, id, [key]: numbered(nameOf(x), out.map(nameOf)) });
         added.add(id);
         summary.copied++;
       }
@@ -106,8 +114,14 @@ export function mergeContent(
   };
   const guideIds = new Map<string, string>();
   const planIds = new Map<string, string>();
-  const guides = merge(p.guides, file.guides ?? [], guideIds);
-  const plans = merge(p.plans, file.plans ?? [], planIds);
+  const guides = merge(p.guides, file.guides ?? [], guideIds, "title");
+  const plans = merge(p.plans, file.plans ?? [], planIds, "title");
+  // Maps are not followed: they are only listed under Maps. Those added lead to each other by their
+  // ids as added.
+  const mapIds = new Map<string, string>();
+  const maps = merge(p.maps, file.maps ?? [], mapIds, "name").map((m) =>
+    added.has(m.id) && mapIds.size ? { ...m, map: withMapIds(m.map, mapIds) } : m,
+  );
   const collections = [...p.collections];
   const addedCollections: string[] = [];
   for (const c of file.collections ?? []) {
@@ -131,7 +145,14 @@ export function mergeContent(
     collections.push({
       ...moved,
       id,
-      ...(clash ? { name: titleWith(c.name, " (imported)") } : {}),
+      ...(clash
+        ? {
+            name: numbered(
+              c.name,
+              collections.map((x) => x.name),
+            ),
+          }
+        : {}),
     });
     addedCollections.push(id);
     if (clash) summary.copied++;
@@ -152,7 +173,7 @@ export function mergeContent(
       .filter((x) => added.has(x.id) && !held.has(x.id))
       .map((x) => ({ kind: "guide" as const, id: x.id, on: false })),
   ];
-  return { profile: { ...p, guides, plans, collections, followed }, summary };
+  return { profile: { ...p, guides, plans, collections, maps, followed }, summary };
 }
 
 /**

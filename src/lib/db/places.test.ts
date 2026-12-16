@@ -1,7 +1,7 @@
-import { TOWN_MAPS } from "./maps/town-maps";
+import { GEORAMA_LAYOUTS, TOWN_MAPS } from "./maps/town-maps";
 import { describe, expect, it } from "vitest";
 import { core, pickupsInTown } from "./data";
-import { georamaTown, placesByArea, townPickups } from "./places";
+import { georamaTown, placesByArea, townPickups, townPinThings, townShapeThings } from "./places";
 
 const town = (id: string) => core.towns.find((t) => t.id === id)!;
 
@@ -68,17 +68,54 @@ describe("a town's page", () => {
 });
 
 describe("town maps", () => {
-  it("pin every pickup of their town, and nothing else", () => {
+  it("pin every pickup of their town once, and only things of their town, each on a level of the map", () => {
     for (const [town, map] of Object.entries(TOWN_MAPS)) {
       const ids = (pickupsInTown.get(town) ?? []).map((p) => p.id).sort((a, b) => a - b);
+      const pins = map!.pins;
       expect(
-        Object.keys(map!.pins)
-          .map(Number)
+        pins
+          .filter((p) => p.kind === "pickup")
+          .map((p) => Number(p.id))
           .sort((a, b) => a - b),
         town,
       ).toEqual(ids);
-      for (const [x, y] of Object.values(map!.pins)) {
+      const things = townPinThings(town);
+      for (const pin of pins) {
+        expect(
+          things.some((x) => x.kind === pin.kind && x.id === pin.id),
+          `${town}: ${pin.kind} ${pin.id}`,
+        ).toBe(true);
+        // On a map of levels every pin is on one of them; on any other, on none.
+        expect(
+          map!.levels?.length
+            ? map!.levels.some((l) => l.id === pin.level)
+            : pin.level === undefined,
+          `${town}: ${pin.kind} ${pin.id} on ${pin.level}`,
+        ).toBe(true);
+        const [x, y] = pin.at;
         expect(x > 0 && x < map!.width && y > 0 && y < map!.height, town).toBe(true);
+      }
+      expect(new Set(pins.map((p) => `${p.kind}:${p.id}`)).size, town).toBe(pins.length);
+    }
+  });
+
+  it("link shapes only to things of their town", () => {
+    const maps = [...Object.entries(TOWN_MAPS), ...Object.entries(GEORAMA_LAYOUTS)];
+    expect(maps.some(([, m]) => (m?.shapes ?? []).some((s) => s.link))).toBe(true);
+    for (const [town, map] of maps) {
+      const parts = new Set(
+        [...townShapeThings(town), ...townPinThings(town)].map((t) => `${t.kind}:${t.id}`),
+      );
+      for (const s of map?.shapes ?? []) {
+        if (s.link)
+          expect(parts, `${town}: ${s.link.kind}:${s.link.id}`).toContain(
+            `${s.link.kind}:${s.link.id}`,
+          );
+        if (s.level)
+          expect(
+            map?.levels?.map((l) => l.id),
+            town,
+          ).toContain(s.level);
       }
     }
   });

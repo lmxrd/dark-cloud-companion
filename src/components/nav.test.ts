@@ -120,6 +120,7 @@ describe("mainNav", () => {
       "/tools/collections",
       "/tools/shopping",
       "/tools/spheres",
+      "/tools/maps",
     ]);
     for (const path of ["/tools", "/tools/spheres"])
       expect(isSectionActive(tools, path)).toBe(true);

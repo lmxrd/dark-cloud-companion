@@ -10,6 +10,7 @@ import {
   byId,
   collectables,
   core,
+  fishInTown,
   georama,
   geostoneFloorsOf,
   names,
@@ -17,9 +18,11 @@ import {
   photosInTown,
   pickupsInTown,
   shops,
+  shopsInTown,
 } from "./data";
-import { dbHref, sectionHref } from "./routes";
-import type { TownMap } from "./maps/shapes";
+import { dbHref, dbListHref, sectionHref } from "./routes";
+import type { Point } from "@/lib/maps/shapes";
+import { pickupPin, type PinKind, type TownMap } from "./maps/shapes";
 import { TOWN_MAPS } from "./maps/town-maps";
 
 /** A link to a page of the Compendium. */
@@ -139,8 +142,9 @@ export type TownPickup = {
   missable: boolean;
   /** The Georama task of the present town that opens the spot. */
   after?: string;
-  /** Its spot on the town's map. */
+  /** Its spot on the town's map, and the level of the map it is on. */
   pin?: [number, number];
+  level?: string;
 };
 
 /** A town's map without its pins (those go with the pickups), if it has one. */
@@ -153,7 +157,7 @@ export function townMap(townId: string): Omit<TownMap, "pins"> | undefined {
 
 export function townPickups(townId: string): TownPickup[] {
   const tasks = new Map(collectables.georamaTasks.map((x) => [x.id, x.name]));
-  const pins = TOWN_MAPS[townId]?.pins;
+  const map = TOWN_MAPS[townId];
   return (pickupsInTown.get(townId) ?? []).map((p) => ({
     tick: tick.pickup(p.id),
     item: { name: names.items[p.itemId], href: dbHref("item", p.itemId) },
@@ -162,8 +166,144 @@ export function townPickups(townId: string): TownPickup[] {
     ...(p.notes?.length ? { where: p.notes.join(" · ") } : {}),
     missable: !!p.missable,
     ...(p.afterGeoramaTaskId ? { after: tasks.get(p.afterGeoramaTaskId) } : {}),
-    ...(pins?.[p.id] ? { pin: pins[p.id] } : {}),
+    ...pinFields(map && pickupPin(map, p.id)),
   }));
+}
+
+const pinFields = (pin: TownMap["pins"][number] | undefined) =>
+  pin ? { pin: pin.at, ...(pin.level ? { level: pin.level } : {}) } : {};
+
+// ─── the things a town's map can pin ──────────────────────────────────────────────────────────────
+
+/** A thing of a town that its map can pin: a pickup numbered as on the town's page. */
+export type PinThing = Link & {
+  kind: PinKind;
+  id: string | number;
+  n?: number;
+  missable?: boolean;
+};
+
+/** Everything in a town that its map can pin, by kind, in the order the town's page lists them. */
+export function townPinThings(townId: string): PinThing[] {
+  const pickups = (pickupsInTown.get(townId) ?? []).map((p, i): PinThing => ({
+    kind: "pickup",
+    id: p.id,
+    n: i + 1,
+    name:
+      (p.quantity > 1 ? `${p.quantity}× ` : "") +
+      names.items[p.itemId] +
+      (p.notes?.length ? ` (${p.notes.join(" · ")})` : ""),
+    href: dbHref("item", p.itemId),
+    ...(p.missable ? { missable: true } : {}),
+  }));
+  const recruited = new Set(
+    collectables.recruits.filter((r) => r.townId === townId).map((r) => r.npcId),
+  );
+  const people = [
+    ...new Set([...(peopleOfTown.get(townId) ?? []).map((n) => n.id), ...recruited]),
+  ].map((id): PinThing => ({
+    kind: "person",
+    id,
+    name: names.npcs[id] ?? id,
+    href: dbHref("npc", id),
+  }));
+  const photos = (photosInTown.get(townId) ?? []).map((p): PinThing => ({
+    kind: "photo",
+    id: p.id,
+    name: p.name,
+    href: dbHref("photo", p.id),
+  }));
+  const spots = new Map<string, string[]>();
+  for (const f of fishInTown.get(townId) ?? [])
+    for (const h of f.habitats)
+      if (h.townId === townId) {
+        const spot = h.spot ?? "";
+        spots.set(spot, [...(spots.get(spot) ?? []), f.name]);
+      }
+  const fishing = [...spots].map(([spot, fish]): PinThing => ({
+    kind: "fishing",
+    id: spot,
+    name: `${spot || names.towns[townId]}: ${fish.join(", ")}`,
+    href: dbListHref("fishing"),
+  }));
+  const shopsHere = (shopsInTown.get(townId) ?? []).map((s): PinThing => ({
+    kind: "shop",
+    id: s.id,
+    name: s.name,
+    href: dbHref("shop", s.id),
+  }));
+  return [...pickups, ...people, ...photos, ...fishing, ...shopsHere];
+}
+
+/** A pin of a town's map that is not a pickup's (those go with the pickups), named and linked. */
+export type PlacePin = Link & {
+  kind: Exclude<PinKind, "pickup">;
+  /** What it is the pin of, by its id (a fishing spot's name). */
+  id: string | number;
+  at: Point;
+  level?: string;
+};
+
+/** The pins of a town's map but its pickups'. */
+export function townMapPins(
+  townId: string,
+  map: Pick<TownMap, "pins"> | undefined = TOWN_MAPS[townId],
+): PlacePin[] {
+  if (!map) return [];
+  const things = townPinThings(townId);
+  return map.pins.flatMap((pin) => {
+    if (pin.kind === "pickup") return [];
+    const thing = things.find((x) => x.kind === pin.kind && x.id === pin.id);
+    return thing
+      ? [
+          {
+            kind: pin.kind,
+            id: pin.id,
+            at: pin.at,
+            name: thing.name,
+            href: thing.href,
+            ...(pin.level ? { level: pin.level } : {}),
+          },
+        ]
+      : [];
+  });
+}
+
+/** A thing a town's map draws as a shape of its own: one of the Georama parts the town can build. */
+export type ShapeThing = Link & { kind: "georama"; id: string; category?: string | null };
+
+/** The things a town's map draws as shapes of their own, in the database's order. */
+export function townShapeThings(townId: string): ShapeThing[] {
+  return georama.townParts
+    .filter((p) => p.townId === townId)
+    .flatMap((p) => {
+      const part = georama.parts.find((x) => x.id === p.georamaPartId);
+      return part
+        ? [
+            {
+              kind: "georama" as const,
+              id: part.id,
+              name: part.name,
+              category: part.category,
+              href: dbHref("georamaPart", part.id),
+            },
+          ]
+        : [];
+    });
+}
+
+/** The name and page of what each linked shape of a map stands for, by `kind:id`. */
+export function townShapeLinks(
+  townId: string,
+  map?: Pick<TownMap, "shapes">,
+): Record<string, Link> {
+  const things = townShapeThings(townId);
+  return Object.fromEntries(
+    (map?.shapes ?? []).flatMap((s) => {
+      const t = s.link && things.find((x) => x.kind === s.link!.kind && x.id === s.link!.id);
+      return t ? [[`${t.kind}:${t.id}`, { name: t.name, href: t.href }]] : [];
+    }),
+  );
 }
 
 // ─── a Georama town ───────────────────────────────────────────────────────────────────────────────

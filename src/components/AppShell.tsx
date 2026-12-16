@@ -85,6 +85,7 @@ export function AppShell({
   pathname,
   page,
   parents,
+  wide = false,
   children,
 }: {
   pathname: string;
@@ -92,6 +93,8 @@ export function AppShell({
   page?: string;
   /** Crumbs between a database list and the page (a monster form's class). */
   parents?: Crumb[];
+  /** The whole width for the page (an editor), not the reading width. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(true);
@@ -109,7 +112,12 @@ export function AppShell({
         <MovedBanner />
         <AppHeader pathname={pathname} page={page} parents={parents} />
         {/* On phones, leave room for the fixed tab bar and the home indicator below it. */}
-        <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6">
+        <div
+          className={cn(
+            "mx-auto w-full px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6",
+            !wide && "max-w-5xl",
+          )}
+        >
           <StorageBanner />
           {children}
         </div>

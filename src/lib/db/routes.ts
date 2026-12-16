@@ -12,6 +12,7 @@ export const DB_LISTS = [
   "abilities",
   "bestiary",
   "monsters",
+  "map",
   "places",
   "shops",
   "people",

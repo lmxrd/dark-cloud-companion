@@ -1,0 +1,30 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { TownMapView } from "@/components/db/places/TownMapView";
+import { useTranslations } from "@/i18n";
+import { core } from "@/lib/db/data";
+import { dbHref } from "@/lib/db/routes";
+import { atlasLinks, atlasMap, WORLD } from "@/lib/db/maps/atlas";
+
+const t = useTranslations();
+const world = atlasMap(WORLD)!;
+// Every town and dungeon links to its page; a town with a map of its own leads to it.
+const shapeLinks = Object.fromEntries([
+  ...core.towns.map((x) => [`town:${x.id}`, { name: x.name, href: dbHref("town", x.id) }]),
+  ...core.dungeons.map((x) => [`dungeon:${x.id}`, { name: x.name, href: dbHref("dungeon", x.id) }]),
+]);
+---
+
+<Layout title={t("seo.title.map")} description={t("seo.map")}>
+  <PageHeader title={t("nav.map")} description={t("db.intro.map")} />
+  <TownMapView
+    client:load
+    map={world.map}
+    pins={[]}
+    shapeLinks={shapeLinks}
+    mapLinks={atlasLinks()}
+    label={t("map.worldMap")}
+    className="max-h-[75vh]"
+  />
+</Layout>

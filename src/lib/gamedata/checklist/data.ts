@@ -123,14 +123,9 @@ export interface Chapter {
 const POSTGAME_CHAPTER = 8;
 const chapterKey = (n: number) => String(n);
 
-// The floors of each dungeon counted in play order (core.sections is in play order).
-const floorCount = new Map<string, number>();
-const floorOf = (s: (typeof core.sections)[number]): number | undefined => {
-  if (s.type !== "dungeon" || !s.dungeonId) return undefined;
-  const n = (floorCount.get(s.dungeonId) ?? 0) + 1;
-  floorCount.set(s.dungeonId, n);
-  return n;
-};
+// A dungeon floor's number, as the game numbers it.
+const floorOf = (s: (typeof core.sections)[number]): number | undefined =>
+  s.type === "dungeon" && s.floorNumber ? s.floorNumber : undefined;
 
 export const sections: Section[] = core.sections.map((s) => {
   const floor = floorOf(s);

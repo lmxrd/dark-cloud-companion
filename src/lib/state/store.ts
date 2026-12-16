@@ -3,7 +3,7 @@ import { mergeContent, renameIds, type ContentFile, type MergeSummary } from "./
 import { adoptPlans, foreignGuideIds } from "../guide/compat/adopt";
 import { freeTitle, newGuideId } from "../guide/edit/ops";
 import { MAIN_GUIDE_ID, type Guide as View } from "../guide/types";
-import type { Collection, Followed, Plan } from "../content/schemas";
+import type { Collection, DrawnMap, Followed, Plan } from "../content/schemas";
 import { isWorkStep, viewToPlan } from "../content/plan-view";
 import { viewToGuide } from "../content/guide-view";
 import { followedOf, ownRows, ownViews } from "../content/own";
@@ -844,4 +844,56 @@ export function applyProfileImport(
       ? importProfiles(s, imp.file)
       : importProfilesAsCopies(s, imp.file, () => createProfile("").id, copyName),
   );
+}
+
+// ---------- drawn maps ----------
+
+const newMapId = () => `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+/** A new map of the active profile's, listed first; returns its id. */
+export function createMap(m: Omit<DrawnMap, "id">): string {
+  const id = newMapId();
+  updateProfile((p) => ({
+    ...p,
+    maps: [
+      {
+        ...m,
+        id,
+        name: freeTitle(
+          m.name,
+          p.maps.map((x) => x.name),
+        ),
+      },
+      ...p.maps,
+    ],
+  }));
+  return id;
+}
+
+/** One of the profile's maps changed (its name or its drawing). */
+export function updateMap(id: string, patch: Partial<Pick<DrawnMap, "name" | "map">>) {
+  updateProfile((p) => ({
+    ...p,
+    maps: p.maps.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+  }));
+}
+
+/** A copy of one of the profile's maps, listed after it; returns its id. */
+export function duplicateMap(id: string): string | undefined {
+  const m = $profile.get().maps.find((x) => x.id === id);
+  if (!m) return undefined;
+  const copy = newMapId();
+  updateProfile((p) => {
+    const at = p.maps.findIndex((x) => x.id === id);
+    const name = freeTitle(
+      m.name,
+      p.maps.map((x) => x.name),
+    );
+    return { ...p, maps: p.maps.toSpliced(at + 1, 0, { ...structuredClone(m), id: copy, name }) };
+  });
+  return copy;
+}
+
+export function deleteMap(id: string) {
+  updateProfile((p) => ({ ...p, maps: p.maps.filter((m) => m.id !== id) }));
 }

@@ -106,7 +106,11 @@ export function TownPage({
             title={<Ref href={dbHref("dungeon", d.id)}>{d.name}</Ref>}
             aside={t("reference.chapterShort", { n: d.chapterNumber ?? "?" })}
           >
-            <Detail>{t("db.floorsN", { n: (sectionsOfDungeon.get(d.id) ?? []).length })}</Detail>
+            <Detail>
+              {t("db.floorsN", {
+                n: (sectionsOfDungeon.get(d.id) ?? []).filter((s) => s.type === "dungeon").length,
+              })}
+            </Detail>
           </Row>
         ))}
       />
@@ -239,7 +243,7 @@ export function DungeonPage({ dungeon: d }: { dungeon: Dungeon }) {
         ].filter(Boolean)}
         title={d.name}
         facts={[
-          { label: t("db.floors"), value: sections.length },
+          { label: t("db.floors"), value: sections.filter((s) => s.type === "dungeon").length },
           { label: t("db.abs"), value: num(total("abs")) },
           { label: t("db.gilda"), value: num(total("gilda")) },
         ]}
