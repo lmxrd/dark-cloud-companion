@@ -12,45 +12,32 @@ export const jurakMall: TownMap = {
   ],
   shapes: [
     ...onLevel("upper", [
-      // The walkway along the Jurak's west side, the ladder down to the clearing at its north end.
+      // South from near its west end, curving round to the Golden Eggs.
       path(
         "ground",
         [
-          [412, 90],
-          [412, 276],
+          [281, 88],
+          [280, 190, 0, 40],
+          [334, 266, -30, 0, 0, 0],
         ],
         16,
       ),
+      // From the ladder down at its west end, east to Jurak Arms.
       path(
         "ground",
         [
-          [412, 96],
-          [270, 88],
+          [215, 84],
+          [282, 88],
+          [440, 108],
         ],
         16,
       ),
-      // Out to Jurak Arms, Mushroom Burgers (its ladder down to the west) and the Golden Eggs.
+      // Mushroom Burgers, up its own ladder from the ground.
       path(
         "ground",
         [
-          [412, 108],
-          [442, 108],
-        ],
-        14,
-      ),
-      path(
-        "ground",
-        [
-          [372, 168],
+          [398, 168],
           [442, 168],
-        ],
-        14,
-      ),
-      path(
-        "ground",
-        [
-          [412, 266],
-          [360, 266],
         ],
         14,
       ),
@@ -105,8 +92,8 @@ export const jurakMall: TownMap = {
     ]),
   ],
   labels: [
-    { text: "Jurak Arms", x: 400, y: 112, anchor: "end", level: "upper" },
-    { text: "Mushroom Burgers", x: 400, y: 196, anchor: "end", level: "upper" },
+    { text: "Jurak Arms", x: 432, y: 86, anchor: "end", level: "upper" },
+    { text: "Mushroom Burgers", x: 392, y: 172, anchor: "end", level: "upper" },
     { text: "Golden Eggs", x: 346, y: 296, level: "upper" },
     { text: "Restored Jurak", x: 443, y: 98, level: "lower" },
     { text: "Woody Tailor", x: 455, y: 268, level: "lower" },
