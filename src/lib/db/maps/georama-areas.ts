@@ -97,22 +97,13 @@ const balanceValley: TownMap = {
   height: 540,
   shapes: [
     rect("ground", 0, 0, 820, 540),
-    named("Platform 1", rect("ground", 116, 57, 237, 130, 48)),
-    named("Platform 2", rect("ground", 476, 40, 259, 148, 48)),
-    named("Platform 3", rect("ground", 113, 254, 212, 147, 48)),
-    named(
-      "Platform 4",
-      path("ground", [
-        [420, 256],
-        [696, 254],
-        [688, 286],
-        [611, 342],
-        [543, 375],
-        [464, 375],
-        [413, 348],
-        [395, 300],
-      ]),
-    ),
+    // Four platforms alike, two by two.
+    ...[
+      [110, 70],
+      [470, 70],
+      [110, 226],
+      [470, 226],
+    ].map(([x, y], i) => named(`Platform ${i + 1}`, rect("ground", x!, y!, 230, 126, 44))),
     // The walls along the south.
     path(
       "building",
