@@ -1,7 +1,16 @@
-// Kazarov Stonehenge: a circle of standing stones with the four altars (earth, fire, water and wind)
-// round its middle; the train station in the south and the way on to the Moon Flower Palace in the
-// east. Laid out our own way.
-import { ellipse, named, path, regular, rect, type MapShape, type TownMap } from "./shapes";
+// Kazarov Stonehenge: a circle of standing stones with the four altars (wind, earth, fire and water)
+// inside the stones, each in its element's colour; the train station in the south. Laid out our own
+// way.
+import {
+  colored,
+  ellipse,
+  named,
+  path,
+  regular,
+  rect,
+  type MapShape,
+  type TownMap,
+} from "./shapes";
 
 /** The standing stones round the circle. */
 const stones: MapShape[] = Array.from({ length: 12 }, (_, i) => {
@@ -15,16 +24,23 @@ const stones: MapShape[] = Array.from({ length: 12 }, (_, i) => {
     3,
   );
 });
-/** The four altars round the middle. */
-const altars: MapShape[] = [0, 1, 2, 3].map((i) => {
-  const a = (i / 4) * 2 * Math.PI + Math.PI / 4;
-  return regular(
-    "thing",
-    Math.round(410 + 70 * Math.cos(a)),
-    Math.round(250 + 70 * Math.sin(a)),
-    14,
-    4,
-  );
+/** The four altars round the middle, each in its element's colour, and their names inside them. */
+const ALTARS = [
+  { name: "Wind", color: "green" },
+  { name: "Earth", color: "orange" },
+  { name: "Fire", color: "red" },
+  { name: "Water", color: "blue" },
+] as const;
+const at = (i: number, r: number): [number, number] => {
+  const a = (i / 4) * 2 * Math.PI - (3 * Math.PI) / 4;
+  return [Math.round(410 + r * Math.cos(a)), Math.round(250 + r * Math.sin(a))];
+};
+const altars: MapShape[] = ALTARS.map(({ color }, i) =>
+  colored(color, regular("thing", ...at(i, 112), 14, 4)),
+);
+const altarNames = ALTARS.map(({ name }, i) => {
+  const [x, y] = at(i, 74);
+  return { text: name, x, y: y + 4 };
 });
 
 export const kazarovStonehenge: TownMap = {
@@ -54,19 +70,8 @@ export const kazarovStonehenge: TownMap = {
       ],
       22,
     ),
-    path(
-      "ground",
-      [
-        [600, 250],
-        [820, 250],
-      ],
-      26,
-    ),
   ],
-  labels: [
-    { text: "The four altars", x: 410, y: 160 },
-    { text: "To the Moon Flower Palace", x: 800, y: 228, anchor: "end" },
-  ],
+  labels: [...altarNames],
   doors: [{ id: "station", at: [410, 430], name: "Train station", to: { map: "world" } }],
   pins: [],
 };
