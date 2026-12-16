@@ -92,7 +92,7 @@ export const moonFlowerPalace: TownMap = {
     { kind: "pickup", id: 107, at: [152, 87], level: "balcony" },
     { kind: "pickup", id: 108, at: [232, 202], level: "ground" },
     { kind: "pickup", id: 109, at: [138, 202], level: "ground" },
-    { kind: "pickup", id: 110, at: [138, 110], level: "ground" },
-    { kind: "pickup", id: 111, at: [232, 110], level: "ground" },
+    { kind: "pickup", id: 110, at: [138, 150], level: "ground" },
+    { kind: "pickup", id: 111, at: [232, 150], level: "ground" },
   ],
 };
