@@ -119,6 +119,33 @@ const RULES: Rule[] = [
           WHERE b.tier < a.tier`,
     describe: (r) => `${r.fromId} builds up into ${r.toId}, which is in a lower tier`,
   },
+  {
+    name: "dungeon floor off its floor map",
+    sql: `SELECT id FROM sections WHERE dungeon_id IS NOT NULL
+            AND (floor_number IS NULL OR map_x IS NULL OR map_y IS NULL)`,
+    describe: (r) => `${r.id} is a floor of a dungeon without its number and cell on its floor map`,
+  },
+  {
+    name: "floors sharing a number or a cell",
+    sql: `SELECT a.id AS a, b.id AS b FROM sections a JOIN sections b
+            ON b.dungeon_id = a.dungeon_id AND b.id > a.id
+          WHERE b.floor_number = a.floor_number OR (b.map_x = a.map_x AND b.map_y = a.map_y)`,
+    describe: (r) => `${r.a} and ${r.b} have one number or one cell on their dungeon's floor map`,
+  },
+  {
+    name: "entrance or exit on a floor",
+    sql: `SELECT d.id, s.id AS floor FROM dungeons d JOIN sections s ON s.dungeon_id = d.id
+          WHERE (s.map_x = d.entrance_x AND s.map_y = d.entrance_y) OR (s.map_x = d.exit_x AND s.map_y = d.exit_y)`,
+    describe: (r) => `${r.id}'s entrance or exit is in the cell of ${r.floor}`,
+  },
+  {
+    name: "exit across the floor map",
+    sql: `SELECT e.from_section_id AS a, e.to_section_id AS b FROM section_exits e
+          JOIN sections a ON a.id = e.from_section_id JOIN sections b ON b.id = e.to_section_id
+          WHERE a.dungeon_id IS NOT b.dungeon_id OR (a.map_x <> b.map_x AND a.map_y <> b.map_y)`,
+    describe: (r) =>
+      `${r.a} leads to ${r.b}, which is in another dungeon or neither in its row nor its column`,
+  },
 ];
 
 /** Every problem in the database, as readable lines; empty when all is well. */

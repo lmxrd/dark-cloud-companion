@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "6ee8e61f-edf1-4f3b-8f38-f8f20bedfac5",
+  "id": "9ccbe15c-3b1d-46c2-b10c-5c3d713ccdeb",
   "prevId": "88e3407b-715f-4807-8235-edae23af0c7a",
   "tables": {
     "abilities": {
@@ -188,6 +188,34 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "entrance_x": {
+          "name": "entrance_x",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entrance_y": {
+          "name": "entrance_y",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "exit_x": {
+          "name": "exit_x",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "exit_y": {
+          "name": "exit_y",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -223,6 +251,10 @@
         "dungeons_id": {
           "name": "dungeons_id",
           "value": "\"dungeons\".\"id\" GLOB '[a-z0-9]*' AND \"dungeons\".\"id\" NOT GLOB '*[^a-z0-9-]*'"
+        },
+        "dungeons_exit": {
+          "name": "dungeons_exit",
+          "value": "(\"dungeons\".\"exit_x\" IS NULL) = (\"dungeons\".\"exit_y\" IS NULL)"
         }
       }
     },
@@ -5437,6 +5469,27 @@
           "notNull": false,
           "autoincrement": false
         },
+        "floor_number": {
+          "name": "floor_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "map_x": {
+          "name": "map_x",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "map_y": {
+          "name": "map_y",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "type": {
           "name": "type",
           "type": "text",
@@ -5573,6 +5626,22 @@
         "sections_dungeon_floor_only": {
           "name": "sections_dungeon_floor_only",
           "value": "\"sections\".\"dungeon_id\" IS NOT NULL OR (\"sections\".\"medal_time_attack_seconds\" IS NULL AND \"sections\".\"medal_clear_goal\" IS NULL AND \"sections\".\"medal_fishing_centimeters\" IS NULL AND \"sections\".\"has_geostone\" = 0)"
+        },
+        "sections_floor_map": {
+          "name": "sections_floor_map",
+          "value": "\"sections\".\"dungeon_id\" IS NOT NULL OR (\"sections\".\"floor_number\" IS NULL AND \"sections\".\"map_x\" IS NULL AND \"sections\".\"map_y\" IS NULL)"
+        },
+        "sections_floor_number": {
+          "name": "sections_floor_number",
+          "value": "\"sections\".\"floor_number\" >= 1"
+        },
+        "sections_map_x": {
+          "name": "sections_map_x",
+          "value": "\"sections\".\"map_x\" >= 0"
+        },
+        "sections_map_y": {
+          "name": "sections_map_y",
+          "value": "\"sections\".\"map_y\" >= 0"
         }
       }
     },

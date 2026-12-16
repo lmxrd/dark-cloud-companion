@@ -183,8 +183,19 @@ export const dungeons = sqliteTable(
     townId: text().references(() => towns.id),
     /** Story order: the order the dungeons open in. */
     position: integer().notNull(),
+    /** Its entrance's cell on its floor map, counted from the left (see `sections.mapX`). */
+    entranceX: integer().notNull(),
+    /** Its entrance's cell on its floor map, counted from the top. */
+    entranceY: integer().notNull(),
+    /** The cell of its exit, the way out after its last floor, where it has one (Underground Channel). */
+    exitX: integer(),
+    /** The cell of its exit, counted from the top. */
+    exitY: integer(),
   },
-  (t) => [slugCheck("dungeons_id", t.id)],
+  (t) => [
+    slugCheck("dungeons_id", t.id),
+    check("dungeons_exit", sql`(${t.exitX} IS NULL) = (${t.exitY} IS NULL)`),
+  ],
 );
 
 /**
@@ -231,6 +242,18 @@ export const sections = sqliteTable(
     title: text().notNull(),
     /** The room a boss fight is fought in ("Channel Pump Room"), where known. */
     room: text(),
+    /**
+     * Its number in its dungeon, as the game numbers its floors (rest floors and boss rooms
+     * included); not always the play order, since a dungeon's paths are numbered one after another.
+     */
+    floorNumber: integer(),
+    /**
+     * Its cell on its dungeon's floor map, the game's overview of a dungeon's floors on a grid,
+     * counted from the left; its exits (`sectionExits`) join it to floors in its row or column.
+     */
+    mapX: integer(),
+    /** Its cell on its dungeon's floor map, counted from the top. */
+    mapY: integer(),
     /** What kind of part of the chapter it is. */
     type: text({ enum: SECTION_TYPES }).notNull(),
     /** Whether it can be skipped (optional bosses such as the Dark Genie). */
@@ -263,6 +286,13 @@ export const sections = sqliteTable(
       "sections_dungeon_floor_only",
       sql`${t.dungeonId} IS NOT NULL OR (${t.medalTimeAttackSeconds} IS NULL AND ${t.medalClearGoal} IS NULL AND ${t.medalFishingCentimeters} IS NULL AND ${t.hasGeostone} = 0)`,
     ),
+    check(
+      "sections_floor_map",
+      sql`${t.dungeonId} IS NOT NULL OR (${t.floorNumber} IS NULL AND ${t.mapX} IS NULL AND ${t.mapY} IS NULL)`,
+    ),
+    inRange("sections_floor_number", t.floorNumber, 1),
+    inRange("sections_map_x", t.mapX, 0),
+    inRange("sections_map_y", t.mapY, 0),
   ],
 );
 
