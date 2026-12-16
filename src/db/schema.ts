@@ -223,12 +223,14 @@ export const sections = sqliteTable(
     chapterNumber: integer()
       .notNull()
       .references(() => chapters.number),
-    /** The dungeon it is a floor of; NULL for points in the story. */
+    /** The dungeon it is a floor of, or a boss fight is fought in; NULL for points in the story. */
     dungeonId: text().references(() => dungeons.id),
     /** Play order within the chapter. */
     position: integer().notNull(),
     /** Name of the floor or event. */
     title: text().notNull(),
+    /** The room a boss fight is fought in ("Channel Pump Room"), where known. */
+    room: text(),
     /** What kind of part of the chapter it is. */
     type: text({ enum: SECTION_TYPES }).notNull(),
     /** Whether it can be skipped (optional bosses such as the Dark Genie). */
