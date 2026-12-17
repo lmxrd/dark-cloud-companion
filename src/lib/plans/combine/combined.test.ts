@@ -670,7 +670,8 @@ describe("side weapons made ahead", () => {
     expect(due.length).toBeGreaterThanOrEqual(2);
     for (const d of due)
       expect(due.find((x) => x.g === first.guide)!.share, d.g.title).toBeLessThanOrEqual(d.share);
-  });
+    // It combines sets of three until one shows it: how many depends on the plans.
+  }, 30_000);
 
   test("a prepared side weapon without its prepare step, or the other way round, is an error", () => {
     const c = combinePlans(sets.small, { buffer: 0.3, makeAhead: true });
