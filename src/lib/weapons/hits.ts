@@ -146,14 +146,19 @@ export function floorEnemiesIn(enemies: readonly Enemy[], sectionId: string): Me
   return out;
 }
 
-/** The first floor of `chapter`'s dungeons with enemies on it (its section id); none: undefined. */
+/**
+ * The first floor of `chapter`'s dungeons with enemies on it (its section id); none: undefined.
+ * A story section's fight (the opening's) is no floor.
+ */
 export function firstFloorIn(
-  sections: readonly Pick<Section, "id" | "chapterNumber">[],
+  sections: readonly Pick<Section, "id" | "chapterNumber" | "type">[],
   enemies: readonly Enemy[],
   chapter: number,
 ): string | undefined {
-  return sections.find((s) => s.chapterNumber === chapter && floorEnemiesIn(enemies, s.id).length)
-    ?.id;
+  return sections.find(
+    (s) =>
+      s.chapterNumber === chapter && s.type !== "story" && floorEnemiesIn(enemies, s.id).length,
+  )?.id;
 }
 
 /**
@@ -164,7 +169,7 @@ export function firstFloorIn(
 export type AttackGoals = Record<string, Partial<Record<DamageKind, Record<string, number>>>>;
 
 export function firstFloorGoals(
-  sections: readonly Pick<Section, "id" | "chapterNumber">[],
+  sections: readonly Pick<Section, "id" | "chapterNumber" | "type">[],
   enemies: readonly Enemy[],
   comboLengths: readonly number[],
 ): AttackGoals {

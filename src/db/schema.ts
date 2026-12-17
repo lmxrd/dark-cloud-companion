@@ -911,6 +911,38 @@ export const recruitRequirements = sqliteTable(
   ],
 );
 
+/** When a recruit gives the player something: on being asked to join, or on joining. */
+export const RECRUIT_GIFT_MOMENTS = ["asked", "joined"] as const;
+
+/**
+ * What a recruit gives the player along the way: Gerald's Trumpet Gun and Milane's Gladius when
+ * asked (to be built up and shown back), Adel's Green Overalls on joining.
+ */
+export const recruitGifts = sqliteTable(
+  "recruit_gifts",
+  {
+    /** Integer id: a gift has no name of its own. */
+    id: integer().primaryKey(),
+    /** The recruit. */
+    npcId: text()
+      .notNull()
+      .references(() => recruits.npcId),
+    /** When it is given. */
+    moment: text({ enum: RECRUIT_GIFT_MOMENTS }).notNull(),
+    /** The item given, or */
+    itemId: text().references(() => items.id),
+    /** the weapon given. */
+    weaponId: text().references(() => weapons.id),
+    /** How many. */
+    quantity: integer().notNull().default(1),
+  },
+  (t) => [
+    oneOf("recruit_gifts_moment", t.moment, RECRUIT_GIFT_MOMENTS),
+    exactlyOne("recruit_gifts_one_thing", t.itemId, t.weaponId),
+    inRange("recruit_gifts_quantity", t.quantity, 1),
+  ],
+);
+
 /**
  * A recruit's support skills (in battle or in town) and their skill-point cost. Some make items
  * (Erik: 3 Improved Bombs), some help one weapon type (Cedric: wrenches).
@@ -1944,9 +1976,9 @@ export const monsterForms = sqliteTable(
       .references(() => monsterClasses.id),
     /** Name as the game shows it (Darkling has two "Spider Lady" forms). */
     name: text().notNull(),
-    /** Attack at level 99. */
+    /** Attack at level 99: three times its Attack at level 1 (the game's rule). */
     attack: integer().notNull(),
-    /** Defense at level 99. */
+    /** Defense at level 99, reached at level 90: its Defense at level 1 plus 30. */
     defense: integer().notNull(),
   },
   (t) => [slugCheck("monster_forms_id", t.id)],

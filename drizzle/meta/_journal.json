@@ -71,6 +71,13 @@
       "when": 1797490104506,
       "tag": "0009_handy_spot",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797494081813,
+      "tag": "0010_spicy_blue_marvel",
+      "breakpoints": true
     }
   ]
 }
