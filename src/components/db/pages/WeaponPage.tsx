@@ -6,7 +6,7 @@ import { STAT_KEYS } from "@/lib/weapons/schemas";
 import type { Weapon } from "@/lib/gamedata/types";
 import { names, trophiesFor, weapons, withChests } from "@/lib/db/data";
 import { dbHref } from "@/lib/db/routes";
-import { shownBaseStats, weaponById, weaponData } from "@/lib/planner/inputs/sources";
+import { weaponById, weaponData } from "@/lib/planner/inputs/sources";
 import { finalWeaponIds } from "@/lib/planner/inputs/graph";
 import { weaponGuides } from "@/lib/plans/builtin";
 import { familyOf } from "@/lib/weapons/map";
@@ -43,7 +43,7 @@ export function WeaponPage({
   const statRows = STAT_KEYS.map((k) => ({
     key: k,
     label: t(`stat.${k}` as const),
-    base: shownBaseStats(pw)[k],
+    base: pw.startStats[k],
     max: pw.maxStats[k],
   }));
   const scale = Math.max(1, ...statRows.map((r) => r.max));
@@ -110,7 +110,17 @@ export function WeaponPage({
             </Chip>
           )}
         </Chips>
-        {pw.attackVariesByTime && <Detail>{t("weapons.attackVaries")}</Detail>}
+        {w.attackByTime?.map((r) => (
+          <Detail key={r.fromHour}>
+            {t("weapons.attackByTime", {
+              from: r.fromHour,
+              to: r.toHour,
+              percent: r.percent,
+              at: Math.floor((pw.startStats.at * r.percent) / 100),
+              max: Math.floor((pw.maxStats.at * r.percent) / 100),
+            })}
+          </Detail>
+        ))}
       </Hero>
 
       <DetailBlock title={t("weapons.statsTitle")}>

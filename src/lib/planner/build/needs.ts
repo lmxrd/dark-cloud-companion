@@ -112,8 +112,8 @@ export function routeNeeds(
     const next = route[i + 1];
     const leaves = next ? buildUpRequirements(getWeapon(next)) : goal;
     // Built up into with exactly the requirement met, a weapon holds its base stats (the
-    // requirement is the base less 10%, which the build-up adds back); the first starts at them.
-    const arrives = { ...w.baseStats };
+    // requirement is the base less 10%, which the build-up adds back); the first starts as bought.
+    const arrives = { ...(i === 0 ? w.startStats : w.baseStats) };
     const from =
       i === 0
         ? Math.max(startChapter, weaponDates().get(id)?.chapter ?? startChapter)

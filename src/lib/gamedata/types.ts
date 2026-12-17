@@ -190,6 +190,8 @@ export type Weapon = Select<typeof db.weapons> & {
   buildsInto: string[];
   /** Enemies to defeat with it before it can be built up. */
   killRequirements: string[];
+  /** When its Attack counts for more or less (Lamb's Sword), in the game's hours. */
+  attackByTime?: Omit<Select<typeof db.weaponAttackByTime>, "weaponId">[];
   sources: Sources;
 };
 export type Ability = Select<typeof db.abilities>;
@@ -315,7 +317,7 @@ export interface PlannerData {
   weapons: {
     weapons: (Omit<
       Weapon,
-      "description" | "sources" | "gameId" | "nameJa" | "baseWhp" | "sellPrice"
+      "description" | "sources" | "gameId" | "nameJa" | "baseWhp" | "sellPrice" | "attackByTime"
     > & {
       sources: Pick<Sources, "shops">;
     })[];

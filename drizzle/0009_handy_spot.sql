@@ -32,6 +32,18 @@ CREATE TABLE `throwable_drops` (
 	CONSTRAINT "throwable_drops_chance" CHECK("throwable_drops"."chance_percent" > 0 AND "throwable_drops"."chance_percent" <= 100)
 );
 --> statement-breakpoint
+CREATE TABLE `weapon_attack_by_time` (
+	`weapon_id` text NOT NULL,
+	`from_hour` integer NOT NULL,
+	`to_hour` integer NOT NULL,
+	`percent` integer NOT NULL,
+	PRIMARY KEY(`weapon_id`, `from_hour`),
+	FOREIGN KEY (`weapon_id`) REFERENCES `weapons`(`id`) ON UPDATE no action ON DELETE no action,
+	CONSTRAINT "weapon_attack_by_time_from_hour" CHECK("weapon_attack_by_time"."from_hour" BETWEEN 0 AND 23),
+	CONSTRAINT "weapon_attack_by_time_to_hour" CHECK("weapon_attack_by_time"."to_hour" BETWEEN 0 AND 23),
+	CONSTRAINT "weapon_attack_by_time_percent" CHECK("weapon_attack_by_time"."percent" >= 0)
+);
+--> statement-breakpoint
 PRAGMA foreign_keys=OFF;--> statement-breakpoint
 CREATE TABLE `__new_fish_habitats` (
 	`id` integer PRIMARY KEY NOT NULL,
@@ -210,4 +222,5 @@ ALTER TABLE `sections` ADD `name_ja` text;--> statement-breakpoint
 ALTER TABLE `weapons` ADD `game_id` integer;--> statement-breakpoint
 ALTER TABLE `weapons` ADD `name_ja` text;--> statement-breakpoint
 ALTER TABLE `weapons` ADD `base_whp` integer;--> statement-breakpoint
+ALTER TABLE `weapons` DROP COLUMN `attack_varies_by_time`;--> statement-breakpoint
 PRAGMA foreign_keys=ON;

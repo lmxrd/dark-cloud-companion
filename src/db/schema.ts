@@ -1609,8 +1609,6 @@ export const weapons = sqliteTable(
     combo: text(),
     /** The in-game item description. */
     description: text(),
-    /** Whether its attack changes with the time of day (Lamb's Sword). */
-    attackVariesByTime: bool().notNull().default(false),
     /** ABS needed to reach +1 (the "B" in the ABS formulas); some guns use halves, hence real. */
     baseAbs: real().notNull(),
     /** Synthesis points gained per level: 3 low, 4 mid, 6 high tier. */
@@ -1618,8 +1616,8 @@ export const weapons = sqliteTable(
     /** Synthesis points it starts with. */
     baseSynthPoints: integer().notNull(),
     /**
-     * Starting stat: Durability, kept apart from the other starting stats: the planner takes every
-     * weapon to start at 0. NULL where it isn't known.
+     * Starting stat: Durability, kept apart from the other starting stats: build-up works from a
+     * base Durability of 0 (it asks for none and adds none). NULL where it isn't known (taken as 0).
      */
     startingDurability: integer(),
     /** Its WHP (weapon hit points, the gauge that fills as it fights) when new. */
@@ -1767,6 +1765,32 @@ export const weaponKillRequirements = sqliteTable(
       .references(() => enemies.id),
   },
   (t) => [primaryKey({ columns: [t.weaponId, t.enemyId] })],
+);
+
+/**
+ * A weapon whose Attack counts for more or less by the time of day (Lamb's Sword): from `fromHour`
+ * up to `toHour` on the game's clock (past midnight when it is the smaller), it hits with `percent`
+ * of its Attack. Build-ups still go by the Attack itself.
+ */
+export const weaponAttackByTime = sqliteTable(
+  "weapon_attack_by_time",
+  {
+    weaponId: text()
+      .notNull()
+      .references(() => weapons.id),
+    /** The hour it starts, 0 to 23. */
+    fromHour: integer().notNull(),
+    /** The hour it ends (not included), 0 to 23. */
+    toHour: integer().notNull(),
+    /** The share of its Attack it hits with then, in percent. */
+    percent: integer().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.weaponId, t.fromHour] }),
+    inRange("weapon_attack_by_time_from_hour", t.fromHour, 0, 23),
+    inRange("weapon_attack_by_time_to_hour", t.toHour, 0, 23),
+    inRange("weapon_attack_by_time_percent", t.percent, 0),
+  ],
 );
 
 /**

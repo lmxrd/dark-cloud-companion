@@ -1357,7 +1357,8 @@ export const en = {
   "weapons.spPerLevel": "SP per level",
   "weapons.combo": "Combo",
   "weapons.gunType": "Gun type",
-  "weapons.attackVaries": "Attack changes with the time of day.",
+  "weapons.attackByTime":
+    "From {from}:00 to {to}:00 it hits with {percent}% of its Attack: {at} new, {max} at most. Build-ups go by the Attack itself.",
   "planner.step.levelOnly": "Level {weapon} to +{to}",
   "planner.step.cost": "This step costs {abs} ABS and {gilda} gilda",
   "guides.title": "Guides",

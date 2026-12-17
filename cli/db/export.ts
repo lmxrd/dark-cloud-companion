@@ -40,7 +40,6 @@ const BOOLEANS = new Set([
   "missable",
   "only_chance",
   "ghost",
-  "attack_varies_by_time",
 ]);
 /** Columns stored as JSON text. */
 const JSON_COLUMNS = new Set(["notes"]);
@@ -460,12 +459,19 @@ export function buildGameData(db: DatabaseSync) {
     rowsOf(db, "SELECT * FROM weapon_kill_requirements ORDER BY enemy_id"),
     "weaponId",
   );
+  const byTime = groupBy(
+    rowsOf(db, "SELECT * FROM weapon_attack_by_time ORDER BY weapon_id, from_hour"),
+    "weaponId",
+  );
   const weapons: Weapons = {
     weapons: rowsOf(db, "SELECT * FROM weapons ORDER BY character, type, id").map((w) => ({
       ...w,
       abilities: (abilitiesOf.get(w.id) ?? []).map((a) => a.abilityId as string),
       buildsInto: (buildUps.get(w.id) ?? []).map((b) => b.targetId as string),
       killRequirements: (kills.get(w.id) ?? []).map((k) => k.enemyId as string),
+      ...(byTime.has(w.id)
+        ? { attackByTime: byTime.get(w.id)!.map((r) => without(r, "weaponId")) }
+        : {}),
       sources: src(`weapon:${w.id}`),
     })) as never,
     abilities: rowsOf(db, "SELECT * FROM abilities ORDER BY id") as never,
@@ -678,6 +684,7 @@ export function buildGameData(db: DatabaseSync) {
           "nameJa",
           "baseWhp",
           "sellPrice",
+          "attackByTime",
         ) as object),
         sources: shopsOnly(w.sources),
       })) as never,

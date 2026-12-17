@@ -42,7 +42,6 @@ const weaponList: Weapon[] = weaponsFile.weapons.map((w) => ({
     ? { gunType: GUN_TYPES[w.subType as keyof typeof GUN_TYPES] }
     : {}),
   ...(w.combo ? { combo: w.combo } : {}),
-  ...(w.attackVariesByTime ? { attackVariesByTime: true } : {}),
   baseAbs: w.baseAbs,
   tier: w.tier,
   spPerLevel: w.synthPointsPerLevel,
@@ -51,23 +50,10 @@ const weaponList: Weapon[] = weaponsFile.weapons.map((w) => ({
   // The simulator matches kills by enemy name.
   requiresKills: w.killRequirements.map((e) => names.enemies[e] ?? e),
   baseStats: statsOf(w, "base"),
+  startStats: { ...statsOf(w, "base"), du: w.startingDurability ?? 0 },
   baseSp: w.baseSynthPoints,
   maxStats: statsOf(w, "max"),
 }));
-
-const startingDurability = new Map(
-  weaponsFile.weapons.flatMap((w) =>
-    w.startingDurability != null ? [[w.id, w.startingDurability] as const] : [],
-  ),
-);
-/**
- * A weapon's stats as it comes when bought or found, for showing: the planner takes Durability to
- * start at 0 on every weapon, but a weapon comes with some.
- */
-export const shownBaseStats = (w: Weapon): Weapon["baseStats"] => ({
-  ...w.baseStats,
-  du: startingDurability.get(w.id) ?? w.baseStats.du,
-});
 
 /** Every weapon, in the planner's shape, plus where kill-requirement enemies first appear. */
 export const weaponData = {
