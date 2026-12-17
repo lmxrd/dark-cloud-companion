@@ -84,6 +84,7 @@ export function WeaponPage({
           { label: t("weapons.spPerLevel"), value: w.synthPointsPerLevel },
           w.combo && { label: t("weapons.combo"), value: w.combo },
           { label: t("weapons.durability"), value: `≤ ${w.maxDurability}` },
+          w.baseWhp != null && { label: t("db.whp"), value: w.baseWhp },
         ]}
         actions={actions}
       >

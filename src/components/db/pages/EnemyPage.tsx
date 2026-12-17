@@ -15,6 +15,12 @@ const EFFECTIVENESS = [
   ["effectivenessGrenade", "grenade"],
   ["effectivenessMagic", "magic"],
   ["effectivenessRidepod", "ridepod"],
+  ["effectivenessRidepodSword", "ridepodSword"],
+  ["effectivenessRidepodRanged", "ridepodRanged"],
+  ["effectivenessTransform", "transform"],
+  ["effectivenessThrown", "thrown"],
+  ["effectivenessStone", "stone"],
+  ["effectivenessFruit", "fruit"],
   ["effectivenessFlame", "fl"],
   ["effectivenessChill", "ch"],
   ["effectivenessLightning", "li"],
@@ -34,6 +40,47 @@ const damageLabel = (t: ReturnType<typeof useTranslations>, key: DamageKey) =>
     : t(`bestiary.damage.${key as Exclude<DamageKey, StatDamage>}` as const);
 
 const fmt = (n: number | null | undefined) => (n == null ? "?" : num(n));
+
+/** What statuses take on it, how many hits stun it, whether it can be lifted, how fast it rages. */
+function Statuses({ enemy: e }: { enemy: Enemy }) {
+  const t = useTranslations();
+  const flags = [
+    ["poisonable", "poison"],
+    ["stoppable", "stop"],
+    ["petrifiable", "petrify"],
+    ["gooable", "goo"],
+  ] as const;
+  const known = flags.filter(([k]) => e[k] != null);
+  const facts = [
+    ...known.map(([k, key]) => (
+      <Chip key={k} tone={e[k] ? "good" : "bad"}>
+        {t(`db.takes.${key}` as const)} {e[k] ? "✓" : "✗"}
+      </Chip>
+    )),
+    e.hitsToStun != null && (
+      <Chip key="stun" tone="dashed">
+        {t("db.hitsToStun", { n: e.hitsToStun })}
+      </Chip>
+    ),
+    e.liftable != null && (
+      <Chip key="lift" tone="dashed">
+        {t(e.liftable ? "db.liftable" : "db.notLiftable")}
+      </Chip>
+    ),
+    e.rage != null && (
+      <Chip key="rage" tone="dashed">
+        {t("db.rage", { n: e.rage })}
+      </Chip>
+    ),
+  ].filter(Boolean);
+  if (!facts.length) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      <Detail>{t("db.statuses")}</Detail>
+      <Chips>{facts}</Chips>
+    </div>
+  );
+}
 
 /** An enemy: stats, what hurts it, which build-ups need it killed, drops and where it is. */
 export function EnemyPage({ enemy: e }: { enemy: Enemy }) {
@@ -82,6 +129,7 @@ export function EnemyPage({ enemy: e }: { enemy: Enemy }) {
             </Chips>
           </div>
         )}
+        <Statuses enemy={e} />
         {e.photoId && (
           <Detail>
             {t("db.photo")}: <Ref href={dbHref("photo", e.photoId)}>{names.photos[e.photoId]}</Ref>

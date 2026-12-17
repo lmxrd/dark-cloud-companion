@@ -133,6 +133,14 @@ export function MonsterClassPage({ cls, actions }: { cls: MonsterClass; actions?
           ))}
       />
       <DetailSection
+        title={t("db.badgeTitles")}
+        rows={monsters.titles
+          .filter((r) => r.classId === cls.id)
+          .map((r) => (
+            <Row key={r.level} title={r.title} aside={t("db.fromLevelN", { n: r.level })} />
+          ))}
+      />
+      <DetailSection
         title={t("monsters.forms")}
         rows={forms.map((f) => (
           <Row

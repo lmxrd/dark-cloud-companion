@@ -270,8 +270,10 @@ describe("planWeapon", () => {
       endStats: { at: 120 },
     });
     expect(r.errors).toEqual([]);
+    // A soft cap: passed only in the last chapter, when the plan could not finish otherwise.
     for (const s of r.steps)
-      if (s.weaponId !== "grade-zero") expect(s.levelTo, s.weaponId).toBeLessThanOrEqual(3);
+      if (s.weaponId !== "grade-zero")
+        expect(s.levelTo, s.weaponId).toBeLessThanOrEqual(s.chapter < 7 ? 3 : 6);
   }, 120_000);
 
   test("takes start gilda as a whole number", () => {

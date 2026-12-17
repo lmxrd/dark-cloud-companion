@@ -1,7 +1,7 @@
 // Towns, dungeons and floors.
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
-import type { Dungeon, Section, Town } from "@/lib/gamedata/types";
+import type { Dungeon, FloorDetail, Section, Town } from "@/lib/gamedata/types";
 import {
   byId,
   collectables,
@@ -294,6 +294,12 @@ export function DungeonPage({ dungeon: d }: { dungeon: Dungeon }) {
 }
 
 /** A floor or boss fight: medals, enemies, Spheda prizes, materials, geostone, exits and more. */
+/** A floor's chest entries, each with its share of the draw in whole percent (at least 1). */
+function chestRows(chest: FloorDetail["chest"]) {
+  const total = chest.reduce((n, c) => n + c.weight, 0);
+  return chest.map((c) => ({ ...c, share: Math.max(1, Math.round((c.weight / total) * 100)) }));
+}
+
 export function FloorPage({ section: s }: { section: Section }) {
   const t = useTranslations();
   const d = floorDetail[s.id];
@@ -400,6 +406,20 @@ export function FloorPage({ section: s }: { section: Section }) {
             </Row>
           );
         })}
+      />
+      <DetailSection
+        title={t("db.chests")}
+        meta={t("db.chestsMeta")}
+        limit={12}
+        rows={chestRows(d?.chest ?? []).map((c) => (
+          <Row
+            key={`${c.itemId ?? c.weaponId}-${c.quantity}`}
+            title={<Ref href={productHref(c)}>{productName(c)}</Ref>}
+            aside={`${c.share}%`}
+          >
+            {c.quantity > 1 && <Detail>×{c.quantity}</Detail>}
+          </Row>
+        ))}
       />
       <DetailSection
         title={t("db.sphedaPrizes")}

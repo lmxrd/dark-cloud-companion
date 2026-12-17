@@ -126,6 +126,8 @@ export interface FloorDetail {
   exits: { toSectionId: string; type: (typeof db.EXIT_TYPES)[number] }[];
   /** Derived: ABS and gilda of all enemies outside / inside the Star Key area. */
   totals: { abs: number; gilda: number; starAreaAbs?: number; starAreaGilda?: number };
+  /** What its chests can hold, heaviest first. */
+  chest: Omit<Select<typeof db.sectionChestItems>, "id" | "sectionId">[];
 }
 /** Floors and fights of one chapter, by section id. */
 export type ChapterDetail = Record<string, FloorDetail>;
@@ -259,6 +261,7 @@ export interface Monsters {
   forms: MonsterForm[];
   unlocks: Select<typeof db.monsterClassUnlocks>[];
   levelRewards: Select<typeof db.monsterClassLevelRewards>[];
+  titles: Select<typeof db.monsterTitles>[];
 }
 
 // ─── fishing.json ────────────────────────────────────────────────────────────────────────────────
@@ -288,6 +291,8 @@ export type Npc = Select<typeof db.npcs> & {
   skills: Omit<Select<typeof db.npcSkills>, "npcId">[];
 };
 export interface Misc {
+  /** What breaking things in dungeons gives, by story stage (the stage's start first). */
+  throwableDrops: Omit<Select<typeof db.throwableDrops>, "id">[];
   trophies: Trophy[];
   npcs: Npc[];
 }
@@ -301,7 +306,12 @@ type PlannerSources = Pick<Sources, "shops"> & {
 };
 export interface PlannerData {
   weapons: {
-    weapons: (Omit<Weapon, "description" | "sources"> & { sources: Pick<Sources, "shops"> })[];
+    weapons: (Omit<
+      Weapon,
+      "description" | "sources" | "gameId" | "nameJa" | "baseWhp" | "sellPrice"
+    > & {
+      sources: Pick<Sources, "shops">;
+    })[];
     killEnemyChapters: Weapons["killEnemyChapters"];
     killEnemySections: Weapons["killEnemySections"];
   };
@@ -312,6 +322,9 @@ export interface PlannerData {
       | "description"
       | "effects"
       | "sources"
+      | "gameId"
+      | "nameJa"
+      | "sellPrice"
       | "equipCharacter"
       | "equipSlot"
       | "powerupCharacter"

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a322ad85-ab77-49ac-ad5e-b7f164455aaa",
+  "id": "5a2d4d8b-7dcb-4df8-b273-4da2c96cf746",
   "prevId": "9ccbe15c-3b1d-46c2-b10c-5c3d713ccdeb",
   "tables": {
     "abilities": {
@@ -19,6 +19,27 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "game_id": {
+          "name": "game_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name_ja": {
+          "name": "name_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "game_flag": {
+          "name": "game_flag",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "description": {
@@ -275,6 +296,20 @@
           "notNull": true,
           "autoincrement": false
         },
+        "game_id": {
+          "name": "game_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name_ja": {
+          "name": "name_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "variant_of_id": {
           "name": "variant_of_id",
           "type": "text",
@@ -457,6 +492,97 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "effectiveness_transform": {
+          "name": "effectiveness_transform",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "effectiveness_ridepod_sword": {
+          "name": "effectiveness_ridepod_sword",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "effectiveness_ridepod_ranged": {
+          "name": "effectiveness_ridepod_ranged",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "effectiveness_thrown": {
+          "name": "effectiveness_thrown",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "effectiveness_stone": {
+          "name": "effectiveness_stone",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "effectiveness_fruit": {
+          "name": "effectiveness_fruit",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "rage": {
+          "name": "rage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "poisonable": {
+          "name": "poisonable",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "stoppable": {
+          "name": "stoppable",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "petrifiable": {
+          "name": "petrifiable",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "gooable": {
+          "name": "gooable",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "hits_to_stun": {
+          "name": "hits_to_stun",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "liftable": {
+          "name": "liftable",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -531,6 +657,14 @@
         "enemies_gilda": {
           "name": "enemies_gilda",
           "value": "\"enemies\".\"gilda\" >= 0"
+        },
+        "enemies_rage": {
+          "name": "enemies_rage",
+          "value": "\"enemies\".\"rage\" >= 0"
+        },
+        "enemies_hits_to_stun": {
+          "name": "enemies_hits_to_stun",
+          "value": "\"enemies\".\"hits_to_stun\" >= 1"
         }
       }
     },
@@ -620,6 +754,20 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "game_id": {
+          "name": "game_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name_ja": {
+          "name": "name_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "reject_in": {
@@ -1085,6 +1233,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "item_id": {
@@ -2767,6 +2922,20 @@
           "notNull": true,
           "autoincrement": false
         },
+        "game_id": {
+          "name": "game_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name_ja": {
+          "name": "name_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "type": {
           "name": "type",
           "type": "text",
@@ -2956,7 +3125,7 @@
         },
         "items_type": {
           "name": "items_type",
-          "value": "\"items\".\"type\" IN ('material', 'functional', 'clothing', 'coin', 'badge', 'fishing', 'ridepod-accessory', 'synth-only')"
+          "value": "\"items\".\"type\" IN ('material', 'functional', 'clothing', 'coin', 'badge', 'fishing', 'ridepod-accessory', 'synth-only', 'key')"
         },
         "items_equip_character": {
           "name": "items_equip_character",
@@ -3499,6 +3668,57 @@
         }
       }
     },
+    "monster_titles": {
+      "name": "monster_titles",
+      "columns": {
+        "class_id": {
+          "name": "class_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "level": {
+          "name": "level",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "monster_titles_class_id_monster_classes_id_fk": {
+          "name": "monster_titles_class_id_monster_classes_id_fk",
+          "tableFrom": "monster_titles",
+          "tableTo": "monster_classes",
+          "columnsFrom": ["class_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "monster_titles_class_id_level_pk": {
+          "columns": ["class_id", "level"],
+          "name": "monster_titles_class_id_level_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "monster_titles_level": {
+          "name": "monster_titles_level",
+          "value": "\"monster_titles\".\"level\" BETWEEN 1 AND 99"
+        }
+      }
+    },
     "npc_housing_requirements": {
       "name": "npc_housing_requirements",
       "columns": {
@@ -3822,6 +4042,20 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "game_id": {
+          "name": "game_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name_ja": {
+          "name": "name_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "type": {
@@ -5043,6 +5277,100 @@
         }
       }
     },
+    "section_chest_items": {
+      "name": "section_chest_items",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "section_id": {
+          "name": "section_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "weapon_id": {
+          "name": "weapon_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "weight": {
+          "name": "weight",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "section_chest_items_section_id_sections_id_fk": {
+          "name": "section_chest_items_section_id_sections_id_fk",
+          "tableFrom": "section_chest_items",
+          "tableTo": "sections",
+          "columnsFrom": ["section_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "section_chest_items_item_id_items_id_fk": {
+          "name": "section_chest_items_item_id_items_id_fk",
+          "tableFrom": "section_chest_items",
+          "tableTo": "items",
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "section_chest_items_weapon_id_weapons_id_fk": {
+          "name": "section_chest_items_weapon_id_weapons_id_fk",
+          "tableFrom": "section_chest_items",
+          "tableTo": "weapons",
+          "columnsFrom": ["weapon_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "section_chest_items_thing": {
+          "name": "section_chest_items_thing",
+          "value": "(\"section_chest_items\".\"item_id\" IS NOT NULL) + (\"section_chest_items\".\"weapon_id\" IS NOT NULL) = 1"
+        },
+        "section_chest_items_quantity": {
+          "name": "section_chest_items_quantity",
+          "value": "\"section_chest_items\".\"quantity\" >= 1"
+        },
+        "section_chest_items_weight": {
+          "name": "section_chest_items_weight",
+          "value": "\"section_chest_items\".\"weight\" >= 1"
+        }
+      }
+    },
     "section_enemies": {
       "name": "section_enemies",
       "columns": {
@@ -5531,6 +5859,20 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "game_id": {
+          "name": "game_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name_ja": {
+          "name": "name_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "title": {
@@ -6312,6 +6654,68 @@
         }
       }
     },
+    "throwable_drops": {
+      "name": "throwable_drops",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "from_section_id": {
+          "name": "from_section_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "chance_percent": {
+          "name": "chance_percent",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "throwable_drops_from_section_id_sections_id_fk": {
+          "name": "throwable_drops_from_section_id_sections_id_fk",
+          "tableFrom": "throwable_drops",
+          "tableTo": "sections",
+          "columnsFrom": ["from_section_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "throwable_drops_item_id_items_id_fk": {
+          "name": "throwable_drops_item_id_items_id_fk",
+          "tableFrom": "throwable_drops",
+          "tableTo": "items",
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "throwable_drops_chance": {
+          "name": "throwable_drops_chance",
+          "value": "\"throwable_drops\".\"chance_percent\" > 0 AND \"throwable_drops\".\"chance_percent\" <= 100"
+        }
+      }
+    },
     "towns": {
       "name": "towns",
       "columns": {
@@ -6782,6 +7186,20 @@
           "notNull": true,
           "autoincrement": false
         },
+        "game_id": {
+          "name": "game_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name_ja": {
+          "name": "name_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "character": {
           "name": "character",
           "type": "text",
@@ -6855,6 +7273,13 @@
         },
         "starting_durability": {
           "name": "starting_durability",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "base_whp": {
+          "name": "base_whp",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,

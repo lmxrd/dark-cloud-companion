@@ -14,6 +14,7 @@ import {
   names,
   recruitsNeeding,
   ridepodPartAsItem,
+  throwableDropsOf,
 } from "@/lib/db/data";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
 import { itemAvailability } from "@/lib/planner/inputs/sources";
@@ -221,6 +222,26 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
         )}
       </Hero>
       <DetailSection title={t("db.whereToGet")} rows={sourceRows(t, sources)} />
+      <DetailSection
+        title={t("db.fromBreaking")}
+        rows={(throwableDropsOf.get(i.id) ?? [])
+          .filter((d, n, all) => n === 0 || all[n - 1].chancePercent !== d.chancePercent)
+          .map((d) => (
+            <Row
+              key={d.fromSectionId ?? "start"}
+              title={
+                d.fromSectionId ? (
+                  <>
+                    {t("db.fromSection")} <SectionRef id={d.fromSectionId} />
+                  </>
+                ) : (
+                  t("db.fromStart")
+                )
+              }
+              aside={`${Math.round(d.chancePercent * 10) / 10}%`}
+            />
+          ))}
+      />
       <DetailSection
         title={t("db.sphedaPrizes")}
         rows={(i.sources.sphedaPrizes ?? []).map((p) => (

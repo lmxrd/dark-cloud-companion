@@ -8,10 +8,14 @@ import type { BadgeProgress } from "@/lib/state/profiles";
 
 export const MAX_MONSTER_LEVEL = 99;
 
-/** ABS a badge needs to go from level L to L + 1: (L − 1) × 100, at least 100. */
-export const monsterAbsForNextLevel = (level: number) => Math.max(100, (level - 1) * 100);
+/**
+ * ABS a badge needs to go from level L to L + 1: (L − 1) × 100, at least 100, up to level 51; from
+ * there 125 more each level (5,125 from 52 to 53).
+ */
+export const monsterAbsForNextLevel = (level: number) =>
+  level <= 51 ? Math.max(100, (level - 1) * 100) : 5000 + (level - 51) * 125;
 
-/** ABS from level `from` to level `to` (475,400 from 1 to 99). */
+/** ABS from level `from` to level `to` (503,600 from 1 to 99). */
 export function monsterAbsBetween(from: number, to: number): number {
   let sum = 0;
   for (let l = Math.max(1, from); l < Math.min(to, MAX_MONSTER_LEVEL); l++)

@@ -11,9 +11,10 @@ import {
 } from "./monsters";
 
 describe("monster badge levels", () => {
-  it("costs (L − 1) × 100 ABS a level, at least 100, and 475,400 from 1 to 99", () => {
+  it("costs (L − 1) × 100 ABS a level to 51, 125 more a level after, and 503,600 from 1 to 99", () => {
     expect([1, 2, 3, 4].map(monsterAbsForNextLevel)).toEqual([100, 100, 200, 300]);
-    expect(monsterAbsBetween(1, 99)).toBe(475_400);
+    expect([50, 51, 52, 98].map(monsterAbsForNextLevel)).toEqual([4900, 5000, 5125, 10_875]);
+    expect(monsterAbsBetween(1, 99)).toBe(503_600);
     expect(monsterAbsBetween(25, 26)).toBe(2_400);
     expect(monsterAbsBetween(30, 26)).toBe(0);
   });

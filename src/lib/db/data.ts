@@ -136,6 +136,9 @@ export const enemiesOfClass = group(enemies, (e) => [e.classId]);
 export const shopsInTown = group(shops.shops, (s) => [s.townId]);
 export const shopsKeptBy = group(shops.shops, (s) => [s.npcId]);
 export const shopsAfterRecruiting = group(shops.shops, (s) => [s.afterRecruitNpcId]);
+/** What breaking boxes, pots and rocks gives of each item, by the stage of the story it holds from. */
+export const throwableDropsOf = group(misc.throwableDrops, (d) => [d.itemId]);
+
 export const peopleOfTown = group(misc.npcs, (n) => [n.homeTownId]);
 export const dungeonsOfTown = group(core.dungeons, (d) => [d.townId]);
 export const sectionsOfDungeon = group(core.sections, (s) => [s.dungeonId]);

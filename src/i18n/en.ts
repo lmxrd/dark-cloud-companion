@@ -350,6 +350,12 @@ export const en = {
   "bestiary.damage.grenade": "Grenade",
   "bestiary.damage.magic": "Magic",
   "bestiary.damage.ridepod": "Ridepod",
+  "bestiary.damage.ridepodSword": "Ridepod sword",
+  "bestiary.damage.ridepodRanged": "Ridepod gun",
+  "bestiary.damage.transform": "Transformed Monica",
+  "bestiary.damage.thrown": "Thrown items",
+  "bestiary.damage.stone": "Stones",
+  "bestiary.damage.fruit": "Thrown fruit",
   "bestiary.abs": "{n} ABS",
   "bestiary.drop.drop": "drop",
   "bestiary.drop.rare-drop": "rare drop",
@@ -903,7 +909,7 @@ export const en = {
   "monsters.ready": "Ready: {forms}",
   "monsters.toGo": "{abs} ABS to level {level}",
   "monsters.curve":
-    "A badge needs (level − 1) × 100 ABS for its next level, at least 100: 475,400 ABS from 1 to 99. All forms of a badge share its level. Attack and Defense are each form's at level 99, as one guide lists them.",
+    "A badge needs (level − 1) × 100 ABS for its next level, at least 100, up to level 51, and 125 more each level after: 503,600 ABS from 1 to 99. All forms of a badge share its level. Attack and Defense are each form's at level 99.",
   "monsters.howToGet": "How to get the badge",
   "monsters.unlock.giftCapsule":
     "put {n}× {item} in a Gift Capsule, throw it at a {enemy} and defeat it",
