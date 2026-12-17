@@ -3,11 +3,12 @@ import Layout from "@/layouts/Layout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { DbHome } from "@/components/db/DbHome";
 import { useTranslations } from "@/i18n";
+import { misc } from "@/lib/gamedata/misc";
 
 const t = useTranslations();
 ---
 
 <Layout title={t("seo.title.db")} description={t("seo.db")}>
   <PageHeader title={t("db.title")} description={t("db.intro")} />
-  <DbHome client:load />
+  <DbHome client:load breakableItems={new Set(misc.throwableDrops.map((d) => d.itemId)).size} />
 </Layout>

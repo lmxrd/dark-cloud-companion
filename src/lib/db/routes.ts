@@ -8,6 +8,7 @@
 export const DB_LISTS = [
   "weapons",
   "items",
+  "breakables",
   "ridepod",
   "abilities",
   "bestiary",
@@ -25,7 +26,10 @@ export const DB_LISTS = [
 export type DbList = (typeof DB_LISTS)[number];
 
 /** List pages that belong under another: shown there in the menu and the breadcrumbs (abilities are the weapons'). */
-export const DB_PARENT: Partial<Record<DbList, DbList>> = { abilities: "weapons" };
+export const DB_PARENT: Partial<Record<DbList, DbList>> = {
+  abilities: "weapons",
+  breakables: "items",
+};
 
 /** The list pages the menu shows: those with no parent. */
 export const NAV_LISTS = DB_LISTS.filter((l) => !DB_PARENT[l]);

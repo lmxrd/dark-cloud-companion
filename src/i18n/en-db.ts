@@ -15,6 +15,7 @@ export const enDb = {
   "seo.title.shops": "Shops and what they sell",
   "seo.title.people": "People: recruits and support skills",
   "seo.title.abilities": "Weapon abilities",
+  "seo.title.breakables": "Breaking boxes, pots and rocks: drop chances",
   "seo.title.places": "Towns, dungeons and floors",
   "seo.title.map": "World map: every town and the way between them",
   "seo.title.mapOf": "{town} map",
@@ -100,6 +101,8 @@ export const enDb = {
     "Every shop and seller in Dark Cloud 2 (Dark Chronicle): what they sell and for how much.",
   "seo.people":
     "The people of Dark Cloud 2 (Dark Chronicle): support skills, how to recruit them and their trophies.",
+  "seo.breakables":
+    "What breaking boxes, pots and rocks in Dark Cloud 2 (Dark Chronicle) dungeons gives, and how likely each item is at each point of the story.",
   "seo.abilities":
     "Every weapon ability in Dark Cloud 2 (Dark Chronicle), with the weapons and coins that carry it.",
   "seo.places": "Every town, dungeon and floor in Dark Cloud 2 (Dark Chronicle).",
@@ -145,12 +148,15 @@ export const enDb = {
   "nav.georama": "Georama",
   "nav.inventions": "Inventions and photos",
   "nav.abilities": "Abilities",
+  "nav.breakables": "Breakables",
+  "db.allBreakables": "Every breakable drop",
   "nav.trophies": "Trophies",
 
   // Home tiles
   "db.kind.chapterEvent": "Story",
   "db.tile.items": "{n} items · what they do, every source and use",
   "db.tile.abilities": "{n} abilities · weapons and coins with each",
+  "db.tile.breakables": "{n} items · the chance of each from boxes, pots and rocks",
   "db.tile.map": "The world and its towns, linked",
   "db.tile.places": "{towns} towns · {dungeons} dungeons · {floors} floors",
   "db.tile.georama": "{n} parts · materials, cost, where to unlock",
@@ -635,6 +641,12 @@ export const enDb = {
   "map.georamaAbout": "Only what can't be moved is drawn: the rest is yours to build.",
   "map.dungeonAbout":
     "Its floors as the game lays them out and numbers them, joined as they lead to each other; press one for its details. Floors are made anew on every visit, so their own layouts aren't drawn.",
+  "db.intro.breakables":
+    "Breaking a box, pot or rock in a dungeon can give an item. The game draws it from one of three tables, which change twice during the story.",
+  "breakables.howTo":
+    "Each column is one table, in use from the point it names until the next. The last row is the chance of getting nothing.",
+  "breakables.item": "Item",
+  "breakables.nothing": "Nothing",
   "db.intro.abilities":
     "What each ability does, the weapons with it and the coins that pass it on.",
   "db.intro.weapons":

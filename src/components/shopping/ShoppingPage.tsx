@@ -32,7 +32,7 @@ import { useShopping } from "./useShopping";
 import { num } from "@/lib/app/format";
 import { withBase } from "@/lib/app/base";
 import type { Finds as FindsData, ItemFinds } from "@/lib/db/finds";
-import { dbHref } from "@/lib/db/routes";
+import { dbHref, dbListHref } from "@/lib/db/routes";
 
 /** Where the list's items can be found instead of bought, by name (worked out at build time). */
 const Finds = createContext<FindsData>({ items: {}, dungeons: {} });
@@ -70,7 +70,11 @@ function FoundLine({ found }: { found: ItemFinds }) {
         </>
       )}
       {found.chests.length > 0 && found.breakable !== undefined && " · "}
-      {found.breakable !== undefined && t("shopping.breakables", { n: percent(found.breakable) })}
+      {found.breakable !== undefined && (
+        <a className={link} href={withBase(dbListHref("breakables"))}>
+          {t("shopping.breakables", { n: percent(found.breakable) })}
+        </a>
+      )}
     </p>
   );
 }
