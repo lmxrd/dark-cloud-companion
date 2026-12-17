@@ -2,6 +2,7 @@
 // form, gains a level from ABS like a weapon does (its own curve, below), and at levels 26, 51 and 76
 // can evolve into a next form; where there are two, the choice is for good. All its forms share the
 // level. Every evolution gives a Monster Drop, the last one gemstones too (`levelRewards`).
+import type { Translate } from "@/i18n";
 import { collectables, type MonsterForm } from "@/lib/gamedata";
 import { monsters } from "@/lib/gamedata/monsters";
 import type { BadgeProgress } from "@/lib/state/profiles";
@@ -25,6 +26,27 @@ export function monsterAbsBetween(from: number, to: number): number {
 
 const formById = new Map(monsters.forms.map((f) => [f.id, f]));
 export const monsterForm = (id: string) => formById.get(id);
+
+/**
+ * A form's Attack and Defense at level 1, from the level 99 values the data keeps: by the game's
+ * rule Attack ends at three times its first value, and Defense 30 above its first (from level
+ * 90). How they grow between isn't known.
+ */
+export const formFirstStats = (f: Pick<MonsterForm, "attack" | "defense">) => ({
+  attack: Math.round(f.attack / 3),
+  defense: f.defense - 30,
+});
+
+/** "Atk 7–21 · Def 3–33": a form's stats from level 1 to the most they reach. */
+export const formStatsText = (t: Translate, f: Pick<MonsterForm, "attack" | "defense">) => {
+  const first = formFirstStats(f);
+  return t("monsters.stats", {
+    atk1: first.attack,
+    atk: f.attack,
+    def1: first.defense,
+    def: f.defense,
+  });
+};
 const evolvedInto = new Set(monsters.forms.flatMap((f) => f.evolvesInto.map((e) => e.toId)));
 
 /** The form a class's badge starts as. */

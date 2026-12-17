@@ -18,6 +18,7 @@ import { num } from "@/lib/app/format";
 import {
   badgeState,
   badgeTitle,
+  formStatsText,
   gemstonesOf,
   levelRewards,
   MAX_MONSTER_LEVEL,
@@ -478,9 +479,7 @@ function FormCard({
         <Ref href={monsterFormHref(form.classId, form.id)}>{form.name}</Ref>
         <span className="sr-only">: {t(`monsters.status.${status}` as const)}</span>
       </span>
-      <span className="text-muted-foreground font-mono text-[11px]">
-        {t("monsters.stats", { atk: form.attack, def: form.defense })}
-      </span>
+      <span className="text-muted-foreground font-mono text-[11px]">{formStatsText(t, form)}</span>
       {note && <span className="text-muted-foreground text-[11px]">{t(note)}</span>}
       {children}
     </div>

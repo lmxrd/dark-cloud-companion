@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
 import type { MonsterClass, MonsterForm } from "@/lib/gamedata/types";
 import { byId, enemiesOfClass, evolvesFrom, monsters, names } from "@/lib/db/data";
+import { formFirstStats, formStatsText } from "@/lib/minigames/monsters";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
 import { cn } from "cn";
 import {
@@ -147,7 +148,7 @@ export function MonsterClassPage({ cls, actions }: { cls: MonsterClass; actions?
             key={f.id}
             tag={t("db.stageN", { n: stageOf(f.id).stage })}
             title={<FormRef classId={cls.id} id={f.id} name={f.name} />}
-            aside={t("monsters.stats", { atk: f.attack, def: f.defense })}
+            aside={formStatsText(t, f)}
           >
             {f.evolvesInto.length > 0 && (
               <Detail>
@@ -207,8 +208,17 @@ export function MonsterFormPage({ form: f }: { form: MonsterForm }) {
             label: t("db.stage"),
             value: t("db.stageLevel", { n: stageOf(f.id).stage, level: stageOf(f.id).level }),
           },
-          { label: t("stat.at"), value: f.attack },
-          { label: t("db.defense"), value: f.defense },
+          {
+            label: t("stat.at"),
+            value: t("monsters.attackRange", { first: formFirstStats(f).attack, last: f.attack }),
+          },
+          {
+            label: t("db.defense"),
+            value: t("monsters.defenseRange", {
+              first: formFirstStats(f).defense,
+              last: f.defense,
+            }),
+          },
         ]}
       />
       <DetailBlock title={t("db.evolution")}>
@@ -250,7 +260,7 @@ export function MonsterFormPage({ form: f }: { form: MonsterForm }) {
             key={x.id}
             tag={t("db.stageN", { n: stageOf(x.id).stage })}
             title={<Ref href={monsterFormHref(x.classId, x.id)}>{x.name}</Ref>}
-            aside={t("monsters.stats", { atk: x.attack, def: x.defense })}
+            aside={formStatsText(t, x)}
           />
         ))}
         limit={6}
