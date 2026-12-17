@@ -2,6 +2,7 @@ import { useTranslations } from "@/i18n";
 import { fishing } from "@/lib/gamedata/fishing";
 import { productHref } from "@/lib/db/routes";
 import { Detail, Empty, matches, nameOf, Ref, Row, Section } from "../kit";
+import { WeightCards } from "./WeightCard";
 
 /** The two contests in Palm Brinks: when they run, their classes and prizes. */
 export function ContestsTab({ needle }: { needle: string }) {
@@ -20,10 +21,11 @@ export function ContestsTab({ needle }: { needle: string }) {
     </span>
   );
   const shown = fishing.contests.filter((c) => matches(needle, c.name));
-  if (!shown.length) return <Empty>{t("reference.noMatch")}</Empty>;
   return (
     <>
-      <Detail>{t("fishing.prizeOrder")}</Detail>
+      <WeightCards needle={needle} />
+      {!shown.length && <Empty>{t("reference.noMatch")}</Empty>}
+      {shown.length > 0 && <Detail>{t("fishing.prizeOrder")}</Detail>}
       {shown.map((c) => {
         const classes = c.classes.length ? c.classes : [{ id: 0, name: "", position: 0 }];
         return (

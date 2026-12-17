@@ -336,3 +336,26 @@ export const goalsForFish = (fishId: string) =>
   fishingGoals.filter((g) =>
     g.kind === "medal" ? g.fish.includes(fishId) : "fishId" in g && g.fishId === fishId,
   );
+
+/** A catch's weight in grams: its length times its species' grams per centimeter. */
+export const fishWeight = (f: Pick<Fish, "gramsPerCentimeter">, cm: number) =>
+  f.gramsPerCentimeter * cm;
+
+/**
+ * The lengths a species is caught at (on a short cast), in centimeters: none shorter than half its
+ * median or longer than twice its typical max less the median.
+ */
+export const lengthRange = (f: Pick<Fish, "medianLength" | "typicalMaxLength">) => ({
+  min: Math.ceil(f.medianLength / 2),
+  median: f.medianLength,
+  typicalMax: f.typicalMaxLength,
+  max: 2 * f.typicalMaxLength - f.medianLength,
+});
+
+/** Every species, heaviest typical big catch first (for the weigh-in). */
+export const heaviestFish = () =>
+  [...fishing.fish].sort(
+    (a, b) =>
+      fishWeight(b, b.typicalMaxLength) - fishWeight(a, a.typicalMaxLength) ||
+      a.name.localeCompare(b.name),
+  );

@@ -10,36 +10,10 @@ import {
 } from "@/lib/minigames/fishing";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Chip, Chips, Detail, Empty, matches, nameOf, Row, Section } from "../kit";
-import { FishRef, ItemRef, raceText } from "./parts";
+import { FishRef, FishSelect, ItemRef, raceText } from "./parts";
 
 const FISH_IDS = fishing.fish.map((f) => f.id);
 const fishById = new Map(fishing.fish.map((f) => [f.id, f]));
-const byName = [...fishing.fish].sort((a, b) => a.name.localeCompare(b.name));
-
-function FishSelect({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (id: string) => void;
-}) {
-  return (
-    <NativeSelect
-      className="w-40"
-      aria-label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      {byName.map((f) => (
-        <option key={f.id} value={f.id}>
-          {f.name}
-        </option>
-      ))}
-    </NativeSelect>
-  );
-}
 
 /** A breeding calculator, the baits that train a fish for racing, and every pair by its outcome. */
 export function BreedingTab({ needle }: { needle: string }) {

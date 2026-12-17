@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { fishing } from "@/lib/gamedata/fishing";
 import {
+  fishWeight,
+  heaviestFish,
+  lengthRange,
   baitMatches,
   baitsForStat,
   bestPerSpot,
@@ -130,4 +133,12 @@ test("the game's breeding table: one young species for each pair, same species b
   for (const f of fishing.fish) expect(breedingOutcomes(f.id, f.id)).toEqual([f.id]);
   const n = fishing.fish.length;
   expect(fishing.breeding).toHaveLength((n * (n + 1)) / 2);
+});
+
+test("a catch weighs its length times its grams per centimeter; Kaji is heaviest", () => {
+  const kaji = fishing.fish.find((f) => f.id === "kaji")!;
+  expect(fishWeight(kaji, 145)).toBe(8700);
+  expect(lengthRange(kaji)).toEqual({ min: 40, median: 80, typicalMax: 145, max: 210 });
+  expect(heaviestFish()[0].id).toBe("kaji");
+  expect(heaviestFish()).toHaveLength(fishing.fish.length);
 });
