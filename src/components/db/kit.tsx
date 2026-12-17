@@ -324,6 +324,7 @@ export function Hero({
   kinds,
   title,
   nameJa,
+  gameId,
   description,
   facts,
   children,
@@ -333,12 +334,15 @@ export function Hero({
   title: ReactNode;
   /** Its name in the Japanese release, under the title. */
   nameJa?: string | null;
+  /** The game's own number for it, for players who read the game's files or use cheat codes. */
+  gameId?: number | null;
   description?: ReactNode;
   facts?: ({ label: ReactNode; value: ReactNode } | false | null | undefined | "" | 0)[];
   /** Chips or other content under the facts. */
   children?: ReactNode;
   actions?: ReactNode;
 }) {
+  const t = useTranslations();
   const shown = (facts ?? []).filter((f): f is { label: ReactNode; value: ReactNode } => !!f);
   const shownKinds = (kinds ?? []).filter(Boolean);
   return (
@@ -360,6 +364,9 @@ export function Hero({
           <p lang="ja" className="text-muted-foreground text-sm">
             {nameJa}
           </p>
+        )}
+        {gameId != null && (
+          <p className="text-muted-foreground font-mono text-xs">{t("db.gameId", { n: gameId })}</p>
         )}
         {description && <p className="text-muted-foreground text-sm">{description}</p>}
       </div>

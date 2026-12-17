@@ -77,6 +77,7 @@ export function WeaponPage({
           t(`weapon.type.${w.type}` as const),
           isFinal && `★ ${t("weapons.final")}`,
         ].filter(Boolean)}
+        gameId={w.gameId}
         title={w.name}
         nameJa={w.nameJa}
         description={w.description}

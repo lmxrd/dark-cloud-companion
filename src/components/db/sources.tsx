@@ -327,6 +327,17 @@ export function sourceRows(t: ReturnType<typeof useTranslations>, s: Sources): R
       </Row>,
     );
   }
+  for (const g of s.recruitGifts ?? [])
+    rows.push(
+      <Row
+        key={`gift-${g.npcId}`}
+        tag={t("db.src.recruit")}
+        title={<Ref href={dbHref("npc", g.npcId)}>{names.npcs[g.npcId]}</Ref>}
+        aside={g.quantity > 1 && `×${g.quantity}`}
+      >
+        <Detail>{t(`db.gift.${g.moment}` as const)}</Detail>
+      </Row>,
+    );
   if (s.startingEquipment?.length)
     rows.push(
       <Row key="start" tag={t("db.src.start")} title={t("db.startingEquipment")}>

@@ -337,6 +337,7 @@ export function FloorPage({ section: s }: { section: Section }) {
           t(`section.kind.${s.type}` as const),
           s.optional && t("db.optional"),
         ].filter(Boolean)}
+        gameId={s.gameId}
         title={s.title}
         nameJa={s.nameJa}
         facts={[

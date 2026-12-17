@@ -187,6 +187,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
           i.equipCharacter && t(`db.owner.${i.equipCharacter}` as const),
           i.equipSlot && t(`db.slot.${i.equipSlot}` as const),
         ].filter(Boolean)}
+        gameId={i.gameId}
         title={i.name}
         description={i.description}
         facts={[
