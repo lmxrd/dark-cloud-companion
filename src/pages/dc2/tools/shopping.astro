@@ -4,12 +4,13 @@ import PageAbout from "@/components/seo/PageAbout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { ShoppingPage } from "@/components/shopping/ShoppingPage";
 import { useTranslations } from "@/i18n";
+import { itemFinds } from "@/lib/db/finds";
 
 const t = useTranslations();
 ---
 
 <Layout title={t("shopping.title")} description={t("seo.shopping")}>
   <PageHeader title={t("shopping.title")} />
-  <ShoppingPage client:only="react" />
+  <ShoppingPage client:only="react" finds={itemFinds()} />
   <PageAbout heading={t("about.shopping.heading")} paragraphs={[t("about.shopping.p1")]} links={[{ label: t("about.links.db"), href: "/compendium" }]} />
 </Layout>

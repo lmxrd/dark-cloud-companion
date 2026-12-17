@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { monsters } from "@/lib/gamedata/monsters";
 import {
   badgePath,
   badgeState,
   badgeTitle,
   firstForm,
+  formFirstStats,
   gemstonesOf,
   monsterAbsBetween,
   monsterAbsForNextLevel,
@@ -81,5 +83,16 @@ describe("badge titles", () => {
       expect(badgeTitle(c.id, 1), c.id).toBeTruthy();
       expect(badgeTitle(c.id, 99), c.id).toBeTruthy();
     }
+  });
+});
+
+describe("monster form stats", () => {
+  it("keeps level 99 values that follow the game's rule: Attack three times level 1's, Defense 30 more", () => {
+    for (const f of monsters.forms) {
+      expect(f.attack % 3, f.id).toBe(0);
+      expect(formFirstStats(f).defense, f.id).toBeGreaterThan(0);
+    }
+    const froggy = monsters.forms.find((f) => f.id === "froggy")!;
+    expect(formFirstStats(froggy)).toEqual({ attack: 7, defense: 3 });
   });
 });

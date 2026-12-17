@@ -1,0 +1,13 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { BreakablesPage } from "@/components/db/pages/BreakablesPage";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations();
+---
+
+<Layout title={t("seo.title.breakables")} description={t("seo.breakables")}>
+  <PageHeader title={t("nav.breakables")} description={t("db.intro.breakables")} />
+  <BreakablesPage />
+</Layout>

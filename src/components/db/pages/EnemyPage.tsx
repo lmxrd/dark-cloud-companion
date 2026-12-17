@@ -108,6 +108,7 @@ export function EnemyPage({ enemy: e }: { enemy: Enemy }) {
           ),
           e.variantLabel,
         ].filter(Boolean)}
+        gameId={e.gameId}
         title={e.name}
         nameJa={e.nameJa}
         facts={[

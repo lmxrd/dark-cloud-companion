@@ -17,7 +17,7 @@ import {
   throwableDropsOf,
   withChests,
 } from "@/lib/db/data";
-import { dbHref, monsterFormHref } from "@/lib/db/routes";
+import { dbHref, dbListHref, monsterFormHref } from "@/lib/db/routes";
 import { itemAvailability } from "@/lib/planner/inputs/sources";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { LinkList, SectionRef, sourceRows } from "../sources";
@@ -187,6 +187,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
           i.equipCharacter && t(`db.owner.${i.equipCharacter}` as const),
           i.equipSlot && t(`db.slot.${i.equipSlot}` as const),
         ].filter(Boolean)}
+        gameId={i.gameId}
         title={i.name}
         description={i.description}
         facts={[
@@ -230,6 +231,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
       <DetailSection title={t("db.whereToGet")} rows={sourceRows(t, sources)} />
       <DetailSection
         title={t("db.fromBreaking")}
+        meta={<Ref href={dbListHref("breakables")}>{t("db.allBreakables")}</Ref>}
         rows={(throwableDropsOf.get(i.id) ?? [])
           .filter((d, n, all) => n === 0 || all[n - 1].chancePercent !== d.chancePercent)
           .map((d) => (

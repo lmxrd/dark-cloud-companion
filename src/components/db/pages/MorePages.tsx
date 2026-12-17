@@ -325,6 +325,24 @@ export function PersonPage({ npc: n, actions }: { npc: Npc; actions?: ReactNode 
             ...r.requirements.map((q, i) => (
               <Row key={i} tag={t("db.needs")} title={requirementText(t, q)} />
             )),
+            ...r.gifts.map((g) => (
+              <Row
+                key={`gift-${g.itemId ?? g.weaponId}`}
+                tag={t("db.gives")}
+                title={
+                  g.itemId ? (
+                    <Ref href={dbHref("item", g.itemId)}>{names.items[g.itemId]}</Ref>
+                  ) : (
+                    g.weaponId && (
+                      <Ref href={dbHref("weapon", g.weaponId)}>{names.weapons[g.weaponId]}</Ref>
+                    )
+                  )
+                }
+                aside={g.quantity > 1 && `×${g.quantity}`}
+              >
+                <Detail>{t(`db.gift.${g.moment}` as const)}</Detail>
+              </Row>
+            )),
           ]}
         />
       )}
@@ -387,6 +405,7 @@ export function FishPage({ fish: f }: { fish: Fish }) {
     <DetailPage>
       <Hero
         kinds={[t("db.kind.fish")]}
+        gameId={f.gameId}
         title={f.name}
         nameJa={f.nameJa}
         facts={[
@@ -628,6 +647,7 @@ export function PhotoPage({ photo: p, actions }: { photo: Photo; actions?: React
           p.onlyChance && t("db.onlyChance"),
           p.ghost && t("db.ghost"),
         ].filter(Boolean)}
+        gameId={p.gameId}
         title={p.name}
         nameJa={p.nameJa}
         description={p.description}
@@ -808,6 +828,7 @@ export function AbilityPage({ ability: a }: { ability: Ability }) {
     <DetailPage>
       <Hero
         kinds={[t("db.kind.ability")]}
+        gameId={a.gameId}
         title={a.name}
         description={a.description}
         facts={[{ label: t("nav.weapons"), value: weapons.length }]}

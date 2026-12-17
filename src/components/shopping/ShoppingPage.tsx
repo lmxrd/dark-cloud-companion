@@ -1,6 +1,6 @@
 import { stepItems, stepNeedsItems } from "@/lib/guide/build-items";
 import { useOwnViews } from "@/lib/state/use-own";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { MinusIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,54 @@ import {
 import { cn } from "cn";
 import { useShopping } from "./useShopping";
 import { num } from "@/lib/app/format";
+import { withBase } from "@/lib/app/base";
+import type { Finds as FindsData, ItemFinds } from "@/lib/db/finds";
+import { dbHref, dbListHref } from "@/lib/db/routes";
+
+/** Where the list's items can be found instead of bought, by name (worked out at build time). */
+const Finds = createContext<FindsData>({ items: {}, dungeons: {} });
+const percent = (n: number) => (n < 1 ? "<1" : String(Math.round(n)));
+const SHOWN_CHESTS = 3;
+
+/** "In chests: Sindain (up to 12%), … · From breaking boxes, pots and rocks: up to 8%". */
+function FoundLine({ found }: { found: ItemFinds }) {
+  const t = useTranslations();
+  const { dungeons } = useContext(Finds);
+  const link = "decoration-secondary underline decoration-2 underline-offset-2";
+  const more = found.chests.length - SHOWN_CHESTS;
+  return (
+    <p className="text-muted-foreground text-xs">
+      {found.chests.length > 0 && (
+        <>
+          {t("shopping.inChests")}{" "}
+          {found.chests.slice(0, SHOWN_CHESTS).map(([d, best], i) => (
+            <span key={d}>
+              {i > 0 && ", "}
+              <a className={link} href={dungeons[d]?.href}>
+                {dungeons[d]?.name ?? d}
+              </a>{" "}
+              ({t("shopping.upTo", { n: percent(best) })})
+            </span>
+          ))}
+          {more > 0 && (
+            <>
+              {", "}
+              <a className={link} href={withBase(dbHref("item", found.id))}>
+                {t("shopping.moreChests", { n: more })}
+              </a>
+            </>
+          )}
+        </>
+      )}
+      {found.chests.length > 0 && found.breakable !== undefined && " · "}
+      {found.breakable !== undefined && (
+        <a className={link} href={withBase(dbListHref("breakables"))}>
+          {t("shopping.breakables", { n: percent(found.breakable) })}
+        </a>
+      )}
+    </p>
+  );
+}
 
 type Kind = ShoppingGoal["kind"];
 type Filter = "all" | Kind;
@@ -399,6 +447,7 @@ function LineRow({
       else delete have[line.name];
       return { ...s, have };
     });
+  const found = useContext(Finds).items[line.name];
   const shops = line.info.kind === "buyable" ? line.info.shops : [];
   // Under a shop: the other shops that sell it. Elsewhere (A–Z, later chapters): every shop.
   const others = shop ? shops.filter((s) => s !== shop) : shops;
@@ -446,6 +495,7 @@ function LineRow({
             {shop ? t("shopping.alsoAt", { shops: others.join(", ") }) : others.join(", ")}
           </p>
         )}
+        {found && !done && <FoundLine found={found} />}
         {line.inventable && (
           <button
             type="button"
@@ -515,7 +565,7 @@ function Group({
   );
 }
 
-export function ShoppingPage() {
+export function ShoppingPage({ finds = { items: {}, dungeons: {} } }: { finds?: FindsData }) {
   const t = useTranslations();
   const { shopping, list, chapter, findGuide } = useShopping();
   const own = useOwnViews();
@@ -605,167 +655,169 @@ export function ShoppingPage() {
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted-foreground max-w-prose text-sm">
-          {t("shopping.intro")}{" "}
-          <Badge variant="outline">{t("shopping.chapter", { n: chapter })}</Badge>
-        </p>
-        <div className="flex items-center gap-2">
-          <Button type="button" size="sm" variant="outline" disabled={!used} onClick={onClear}>
-            <Trash2Icon data-icon="inline-start" />
-            {t("shopping.clear")}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            className="lg:hidden"
-            onClick={() => {
-              setTab("goals");
-              setTimeout(() => searchRef.current?.focus(), 0);
-            }}
-          >
-            <PlusIcon data-icon="inline-start" />
-            {t("shopping.addShort")}
-          </Button>
+    <Finds value={finds}>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-muted-foreground max-w-prose text-sm">
+            {t("shopping.intro")}{" "}
+            <Badge variant="outline">{t("shopping.chapter", { n: chapter })}</Badge>
+          </p>
+          <div className="flex items-center gap-2">
+            <Button type="button" size="sm" variant="outline" disabled={!used} onClick={onClear}>
+              <Trash2Icon data-icon="inline-start" />
+              {t("shopping.clear")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="lg:hidden"
+              onClick={() => {
+                setTab("goals");
+                setTimeout(() => searchRef.current?.focus(), 0);
+              }}
+            >
+              <PlusIcon data-icon="inline-start" />
+              {t("shopping.addShort")}
+            </Button>
+          </div>
         </div>
-      </div>
-      <div
-        role="tablist"
-        className="border-border bg-card flex overflow-hidden rounded-lg border-2 lg:hidden"
-      >
-        {tabButton("buy", t("shopping.toBuy"), list.left)}
-        {tabButton("goals", t("shopping.making"), shopping.goals.length)}
-      </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className={cn("flex min-w-0 flex-col gap-4", tab !== "goals" && "max-lg:hidden")}>
-          <AddPanel own={own} searchRef={searchRef} />
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle className="flex flex-wrap items-center justify-between gap-2">
-                <span>
-                  {t("shopping.making")}{" "}
-                  <span className="text-muted-foreground font-mono text-xs">
-                    ({shopping.goals.length})
-                  </span>
-                </span>
-                <span className="text-muted-foreground text-xs font-normal">
-                  {t("shopping.makingHint")}
-                </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {shopping.goals.length ? (
-                <ul className="flex flex-col gap-2" aria-label={t("shopping.making")}>
-                  {shopping.goals.map((g) => (
-                    <GoalCard
-                      key={g.id}
-                      goal={g}
-                      missing={missing.has(g.id)}
-                      findGuide={findGuide}
-                      onMade={onMade}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-muted-foreground text-sm">{t("shopping.noGoals")}</p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-        <div className={cn("min-w-0", tab !== "buy" && "max-lg:hidden")}>
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle>{t("shopping.toBuy")}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <dl className="border-border bg-accent text-accent-foreground grid grid-cols-3 overflow-hidden rounded-lg border-2">
-                {[
-                  [t("shopping.toSpend"), t("shopping.gilda", { n: num(list.total) })],
-                  [t("shopping.linesLeft"), String(list.left)],
-                  [t("shopping.stops"), String(list.stops.filter((s) => s.open).length)],
-                ].map(([k, v], i) => (
-                  <div
-                    key={k}
-                    className={cn("flex flex-col px-3 py-2", i > 0 && "border-border border-l-2")}
-                  >
-                    <dt className="text-[11px] font-bold tracking-wide uppercase opacity-75">
-                      {k}
-                    </dt>
-                    <dd
-                      className="font-mono text-base font-semibold tabular-nums sm:text-xl"
-                      data-testid={`shopping-${i}`}
-                    >
-                      {v}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div
-                  className="border-border bg-card inline-flex overflow-hidden rounded-lg border-2"
-                  role="group"
-                  aria-label={t("shopping.groupBy")}
-                >
-                  {(["stops", "az"] as const).map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      aria-pressed={shopping.group === g}
-                      onClick={() => updateShopping((s) => ({ ...s, group: g }))}
-                      className="aria-pressed:bg-foreground aria-pressed:text-background px-3 py-1 text-sm font-semibold"
-                    >
-                      {t(`shopping.group.${g}` as const)}
-                    </button>
-                  ))}
-                </div>
-                {shopping.invent.length > 0 && (
-                  <p className="text-muted-foreground text-xs">
-                    {t("shopping.inventing")}{" "}
-                    {shopping.invent.map((n, i) => (
-                      <span key={n}>
-                        {i > 0 && ", "}
-                        {n}{" "}
-                        <button
-                          type="button"
-                          className="decoration-secondary font-semibold underline decoration-2 underline-offset-2"
-                          onClick={() =>
-                            updateShopping((s) => ({
-                              ...s,
-                              invent: s.invent.filter((x) => x !== n),
-                            }))
-                          }
-                        >
-                          {t("shopping.buyInstead")}
-                        </button>
-                      </span>
-                    ))}
-                  </p>
-                )}
-              </div>
-              <div>{body}</div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-      {undo && (
         <div
-          role="status"
-          className="bg-foreground text-background fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 z-50 flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium shadow-lg"
+          role="tablist"
+          className="border-border bg-card flex overflow-hidden rounded-lg border-2 lg:hidden"
         >
-          <span className="truncate">{undo.msg}</span>
-          <button
-            type="button"
-            className="font-bold underline underline-offset-2"
-            onClick={() => {
-              undo.run();
-              setUndo(null);
-            }}
-          >
-            {t("shopping.undo")}
-          </button>
+          {tabButton("buy", t("shopping.toBuy"), list.left)}
+          {tabButton("goals", t("shopping.making"), shopping.goals.length)}
         </div>
-      )}
-    </div>
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className={cn("flex min-w-0 flex-col gap-4", tab !== "goals" && "max-lg:hidden")}>
+            <AddPanel own={own} searchRef={searchRef} />
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    {t("shopping.making")}{" "}
+                    <span className="text-muted-foreground font-mono text-xs">
+                      ({shopping.goals.length})
+                    </span>
+                  </span>
+                  <span className="text-muted-foreground text-xs font-normal">
+                    {t("shopping.makingHint")}
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {shopping.goals.length ? (
+                  <ul className="flex flex-col gap-2" aria-label={t("shopping.making")}>
+                    {shopping.goals.map((g) => (
+                      <GoalCard
+                        key={g.id}
+                        goal={g}
+                        missing={missing.has(g.id)}
+                        findGuide={findGuide}
+                        onMade={onMade}
+                      />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground text-sm">{t("shopping.noGoals")}</p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+          <div className={cn("min-w-0", tab !== "buy" && "max-lg:hidden")}>
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle>{t("shopping.toBuy")}</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                <dl className="border-border bg-accent text-accent-foreground grid grid-cols-3 overflow-hidden rounded-lg border-2">
+                  {[
+                    [t("shopping.toSpend"), t("shopping.gilda", { n: num(list.total) })],
+                    [t("shopping.linesLeft"), String(list.left)],
+                    [t("shopping.stops"), String(list.stops.filter((s) => s.open).length)],
+                  ].map(([k, v], i) => (
+                    <div
+                      key={k}
+                      className={cn("flex flex-col px-3 py-2", i > 0 && "border-border border-l-2")}
+                    >
+                      <dt className="text-[11px] font-bold tracking-wide uppercase opacity-75">
+                        {k}
+                      </dt>
+                      <dd
+                        className="font-mono text-base font-semibold tabular-nums sm:text-xl"
+                        data-testid={`shopping-${i}`}
+                      >
+                        {v}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div
+                    className="border-border bg-card inline-flex overflow-hidden rounded-lg border-2"
+                    role="group"
+                    aria-label={t("shopping.groupBy")}
+                  >
+                    {(["stops", "az"] as const).map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        aria-pressed={shopping.group === g}
+                        onClick={() => updateShopping((s) => ({ ...s, group: g }))}
+                        className="aria-pressed:bg-foreground aria-pressed:text-background px-3 py-1 text-sm font-semibold"
+                      >
+                        {t(`shopping.group.${g}` as const)}
+                      </button>
+                    ))}
+                  </div>
+                  {shopping.invent.length > 0 && (
+                    <p className="text-muted-foreground text-xs">
+                      {t("shopping.inventing")}{" "}
+                      {shopping.invent.map((n, i) => (
+                        <span key={n}>
+                          {i > 0 && ", "}
+                          {n}{" "}
+                          <button
+                            type="button"
+                            className="decoration-secondary font-semibold underline decoration-2 underline-offset-2"
+                            onClick={() =>
+                              updateShopping((s) => ({
+                                ...s,
+                                invent: s.invent.filter((x) => x !== n),
+                              }))
+                            }
+                          >
+                            {t("shopping.buyInstead")}
+                          </button>
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                </div>
+                <div>{body}</div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+        {undo && (
+          <div
+            role="status"
+            className="bg-foreground text-background fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 z-50 flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium shadow-lg"
+          >
+            <span className="truncate">{undo.msg}</span>
+            <button
+              type="button"
+              className="font-bold underline underline-offset-2"
+              onClick={() => {
+                undo.run();
+                setUndo(null);
+              }}
+            >
+              {t("shopping.undo")}
+            </button>
+          </div>
+        )}
+      </div>
+    </Finds>
   );
 }

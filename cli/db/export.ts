@@ -260,6 +260,8 @@ function buildSources(db: DatabaseSync): Map<string, Sources> {
     add(productKey(r), "photoLevels", r.level as number);
   for (const r of rowsOf(db, "SELECT * FROM starting_equipment ORDER BY id"))
     add(productKey(r), "startingEquipment", r.owner as never);
+  for (const r of rowsOf(db, "SELECT * FROM recruit_gifts ORDER BY id"))
+    add(productKey(r), "recruitGifts", without(r, "id", "itemId", "weaponId") as never);
   for (const r of rowsOf(
     db,
     "SELECT weapon_id AS from_id, target_id AS weapon_id FROM weapon_build_ups",
@@ -350,6 +352,7 @@ export function buildGameData(db: DatabaseSync) {
     rowsOf(db, "SELECT * FROM recruit_requirements ORDER BY id"),
     "npcId",
   );
+  const gifts = groupBy(rowsOf(db, "SELECT * FROM recruit_gifts ORDER BY id"), "npcId");
   const goals = groupBy(rowsOf(db, "SELECT * FROM georama_goals ORDER BY id"), "taskId");
   const goalSections = georamaGoalSections(db);
   const collectables: Collectables = {
@@ -373,6 +376,7 @@ export function buildGameData(db: DatabaseSync) {
     recruits: rowsOf(db, "SELECT * FROM recruits ORDER BY chapter_number, npc_id").map((r) => ({
       ...r,
       requirements: (requirements.get(r.npcId) ?? []).map((q) => without(q, "id", "npcId")),
+      gifts: (gifts.get(r.npcId) ?? []).map((g) => without(g, "id", "npcId")),
     })) as never,
     georamaTasks: rowsOf(db, "SELECT * FROM georama_tasks ORDER BY town_id, position").map((t) => ({
       ...t,

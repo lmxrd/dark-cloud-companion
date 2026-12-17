@@ -65,7 +65,8 @@ function useIndex(): Hit[] {
 type Tile = { list: DbList; meta: string; progress?: Progress };
 
 /** The database home: a search across everything, and the lists grouped by what you're after. */
-export function DbHome() {
+/** `breakableItems`: how many items breaking things can give (counted at build time). */
+export function DbHome({ breakableItems }: { breakableItems: number }) {
   const t = useTranslations();
   // (No ticks on the server and while hydrating: `useChecks` sees to that.)
   const shown = useChecks();
@@ -104,6 +105,10 @@ export function DbHome() {
           }),
         },
         { list: "abilities", meta: t("db.tile.abilities", { n: n(names.abilities) }) },
+        {
+          list: "breakables",
+          meta: t("db.tile.breakables", { n: breakableItems }),
+        },
       ],
     },
     {

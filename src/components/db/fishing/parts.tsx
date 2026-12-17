@@ -13,6 +13,8 @@ import {
   type Spot,
 } from "@/lib/minigames/fishing";
 import type { Fish } from "@/lib/gamedata/types";
+import { fishing } from "@/lib/gamedata/fishing";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Chip, Chips, nameOf, Ref } from "../kit";
 
 const sectionById = new Map(core.sections.map((s) => [s.id, s]));
@@ -132,5 +134,33 @@ export function MatchLine({ match, showSpot }: { match: BaitMatch; showSpot?: bo
       </span>
       <Hours fishId={fishId} />
     </span>
+  );
+}
+
+const byName = [...fishing.fish].sort((a, b) => a.name.localeCompare(b.name));
+
+/** A dropdown of every fish, A–Z. */
+export function FishSelect({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <NativeSelect
+      className="w-40"
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {byName.map((f) => (
+        <option key={f.id} value={f.id}>
+          {f.name}
+        </option>
+      ))}
+    </NativeSelect>
   );
 }
