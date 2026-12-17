@@ -562,6 +562,10 @@ export const en = {
   "shopping.empty":
     "Your list is empty. Add something you want to make and its materials appear here.",
   "shopping.alsoAt": "also at {shops}",
+  "shopping.inChests": "In chests:",
+  "shopping.upTo": "up to {n}%",
+  "shopping.moreChests": "{n} more",
+  "shopping.breakables": "From breaking boxes, pots and rocks: up to {n}%",
   "shopping.for": "for",
   "shopping.via": "{goal} via {via}",
   "shopping.have": "Have",
