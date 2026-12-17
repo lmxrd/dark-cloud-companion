@@ -6,7 +6,7 @@
     {
       "id": "grade-zero-32f9ed",
       "title": "Grade Zero — Balanced",
-      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Battle Wrench · done after Palace Watchdog (chapter 7) · 31,624 ABS · 34,270 gilda",
+      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Battle Wrench · done after Palace Watchdog (chapter 7) · 27,952 ABS · 28,540 gilda",
       "target": "grade-zero",
       "variant": "balanced",
       "start": {
@@ -15,7 +15,7 @@
         "abs": 0,
         "stats": {
           "at": 8,
-          "du": 0,
+          "du": 10,
           "fl": 2,
           "ch": 0,
           "li": 0,
@@ -37,7 +37,7 @@
       },
       "steps": [
         {
-          "id": "battle-wrench+5",
+          "id": "battle-wrench+3",
           "title": "Battle Wrench",
           "chapterId": "2",
           "sectionId": "this-is-a-geostone",
@@ -45,7 +45,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "battle-wrench",
-              "levelTo": 5,
+              "levelTo": 3,
               "synths": [
                 {
                   "kind": "sphere",
@@ -204,15 +204,15 @@
           }
         },
         {
-          "id": "drill-wrench+6",
+          "id": "drill-wrench+5",
           "title": "Drill Wrench",
           "chapterId": "3",
-          "sectionId": "fire-and-ice-dont-mix",
+          "sectionId": "headlong-dash",
           "work": {
             "kind": "build",
             "stage": {
               "weaponId": "drill-wrench",
-              "levelTo": 6,
+              "levelTo": 5,
               "synths": [
                 {
                   "kind": "sphere",
@@ -256,7 +256,7 @@
           "id": "to-smash-wrench",
           "title": "Drill Wrench → Smash Wrench",
           "chapterId": "3",
-          "sectionId": "fire-and-ice-dont-mix",
+          "sectionId": "headlong-dash",
           "work": {
             "kind": "buildUp",
             "weaponId": "smash-wrench"
@@ -266,7 +266,7 @@
           "id": "smash-wrench+0",
           "title": "Smash Wrench",
           "chapterId": "3",
-          "sectionId": "elephant-army-in-the-valley",
+          "sectionId": "little-dragon-counterattack",
           "work": {
             "kind": "build",
             "stage": {
@@ -277,40 +277,29 @@
                   "kind": "sphere",
                   "recipe": {
                     "acquire": {
-                      "kind": "shop",
-                      "shop": "Milane's Weapon Shop",
-                      "price": 200,
-                      "chapter": 1
+                      "kind": "invent",
+                      "chapter": 3,
+                      "gilda": 400
                     },
                     "stages": [
                       {
-                        "weaponId": "battle-wrench",
-                        "levelTo": 3,
-                        "synths": []
-                      },
-                      {
-                        "weaponId": "true-battle-wrench",
+                        "weaponId": "smash-wrench",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Scrap of Metal",
+                            "name": "Sturdy Cloth",
+                            "count": 17
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Antidote Drink",
                             "count": 9
                           },
                           {
                             "kind": "item",
-                            "name": "Sturdy Cloth",
-                            "count": 10
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Gunpowder",
-                            "count": 8
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Glass Material",
-                            "count": 6
+                            "name": "Unknown Bone",
+                            "count": 1
                           }
                         ]
                       }
@@ -333,23 +322,13 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Sturdy Cloth",
-                            "count": 8
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 11
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
                             "name": "Scrap of Metal",
-                            "count": 1
+                            "count": 16
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Glass Material",
+                            "count": 5
                           }
                         ]
                       }
@@ -411,41 +390,17 @@
                           {
                             "kind": "item",
                             "name": "Scrap of Metal",
-                            "count": 19
+                            "count": 7
                           },
                           {
                             "kind": "item",
                             "name": "Sturdy Cloth",
-                            "count": 8
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "Milane's Weapon Shop",
-                      "price": 250,
-                      "chapter": 1
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "baselard",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Sturdy Cloth",
-                            "count": 9
+                            "count": 16
                           },
                           {
                             "kind": "item",
                             "name": "Antidote Drink",
-                            "count": 12
+                            "count": 4
                           }
                         ]
                       }
@@ -464,11 +419,6 @@
                     "stages": [
                       {
                         "weaponId": "battle-wrench",
-                        "levelTo": 3,
-                        "synths": []
-                      },
-                      {
-                        "weaponId": "true-battle-wrench",
                         "levelTo": 5,
                         "synths": [
                           {
@@ -489,12 +439,36 @@
                           {
                             "kind": "item",
                             "name": "Gunpowder",
-                            "count": 8
-                          },
+                            "count": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Jurak Arms",
+                      "price": 440,
+                      "chapter": 4
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "kitchen-knife",
+                        "levelTo": 5,
+                        "synths": [
                           {
                             "kind": "item",
                             "name": "Glass Material",
-                            "count": 5
+                            "count": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Unknown Bone",
+                            "count": 15
                           }
                         ]
                       }
@@ -502,184 +476,35 @@
                   }
                 }
               ]
+            }
+          }
+        },
+        {
+          "id": "stinger-wrench+2",
+          "title": "Stinger Wrench",
+          "chapterId": "5",
+          "sectionId": "rebuilding-heim-rada",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "stinger-wrench",
+              "levelTo": 2,
+              "synths": []
             }
           }
         },
         {
           "id": "to-poison-wrench",
           "title": "Stinger Wrench → Poison Wrench",
-          "chapterId": "4",
-          "sectionId": "puppet-shingala",
+          "chapterId": "5",
+          "sectionId": "rebuilding-heim-rada",
           "work": {
             "kind": "buildUp",
             "weaponId": "poison-wrench"
           }
         },
         {
-          "id": "poison-wrench+0",
-          "title": "Poison Wrench",
-          "chapterId": "4",
-          "sectionId": "puppet-shingala",
-          "work": {
-            "kind": "build",
-            "stage": {
-              "weaponId": "poison-wrench",
-              "levelTo": 0,
-              "synths": [
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "Milane's Weapon Shop",
-                      "price": 250,
-                      "chapter": 1
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "baselard",
-                        "levelTo": 6,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Bundle of Hay",
-                            "count": 5
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 5
-                          }
-                        ]
-                      },
-                      {
-                        "weaponId": "broad-sword",
-                        "levelTo": 2,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 5
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Bundle of Hay",
-                            "count": 3
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Sturdy Cloth",
-                            "count": 14
-                          }
-                        ]
-                      },
-                      {
-                        "weaponId": "sax",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Glass Material",
-                            "count": 22
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Gunpowder",
-                            "count": 2
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Bundle of Hay",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 1
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "invent",
-                      "chapter": 4,
-                      "gilda": 2550
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "wild-cat",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 27
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "Milane's Weapon Shop",
-                      "price": 200,
-                      "chapter": 1
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "battle-wrench",
-                        "levelTo": 3,
-                        "synths": []
-                      },
-                      {
-                        "weaponId": "true-battle-wrench",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Bundle of Hay",
-                            "count": 9
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Gunpowder",
-                            "count": 8
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Rolling Log",
-                            "count": 7
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 7
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 2
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        },
-        {
-          "id": "poison-wrench+0-2",
+          "id": "poison-wrench+1",
           "title": "Poison Wrench",
           "chapterId": "5",
           "sectionId": "end-of-chapter-5",
@@ -687,7 +512,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "poison-wrench",
-              "levelTo": 0,
+              "levelTo": 1,
               "synths": [
                 {
                   "kind": "sphere",
@@ -704,13 +529,18 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Gunpowder",
-                            "count": 5
+                            "name": "Antidote Drink",
+                            "count": 24
                           },
                           {
                             "kind": "item",
-                            "name": "Glass Material",
-                            "count": 22
+                            "name": "Scrap of Metal",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Bundle of Hay",
+                            "count": 1
                           }
                         ]
                       }
@@ -733,42 +563,13 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Glass Material",
-                            "count": 9
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Rolling Log",
-                            "count": 13
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "G-Weapons",
-                      "price": 950,
-                      "chapter": 5
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "cubic-hammer",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 2
-                          },
-                          {
-                            "kind": "item",
                             "name": "Sturdy Cloth",
-                            "count": 25
+                            "count": 13
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 9
                           }
                         ]
                       }
@@ -829,13 +630,8 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 7
-                          },
-                          {
-                            "kind": "item",
                             "name": "Gunpowder",
-                            "count": 20
+                            "count": 27
                           }
                         ]
                       }
@@ -847,24 +643,24 @@
                   "recipe": {
                     "acquire": {
                       "kind": "shop",
-                      "shop": "Jurak Arms",
-                      "price": 880,
+                      "shop": "G-Weapons",
+                      "price": 950,
                       "chapter": 5
                     },
                     "stages": [
                       {
-                        "weaponId": "antique-sword",
+                        "weaponId": "cubic-hammer",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Glass Material",
-                            "count": 20
+                            "name": "Scrap of Metal",
+                            "count": 23
                           },
                           {
                             "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 7
+                            "name": "Gunpowder",
+                            "count": 4
                           }
                         ]
                       }
@@ -886,7 +682,7 @@
           }
         },
         {
-          "id": "grade-zero+3",
+          "id": "grade-zero+2",
           "title": "Grade Zero",
           "chapterId": "7",
           "sectionId": "palace-watchdog",
@@ -894,8 +690,37 @@
             "kind": "build",
             "stage": {
               "weaponId": "grade-zero",
-              "levelTo": 3,
+              "levelTo": 2,
               "synths": [
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Jurak Arms",
+                      "price": 880,
+                      "chapter": 5
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "antique-sword",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Sturdy Cloth",
+                            "count": 14
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Gunpowder",
+                            "count": 12
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
                 {
                   "kind": "sphere",
                   "recipe": {
@@ -911,8 +736,8 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 30
+                            "name": "Gunpowder",
+                            "count": 37
                           }
                         ]
                       }
@@ -935,7 +760,7 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Sturdy Cloth",
+                            "name": "Glass Material",
                             "count": 16
                           },
                           {
@@ -964,8 +789,13 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Gunpowder",
-                            "count": 8
+                            "name": "Antidote Drink",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 5
                           }
                         ]
                       }
@@ -974,18 +804,18 @@
                 },
                 {
                   "kind": "item",
+                  "name": "Antidote Drink",
+                  "count": 3
+                },
+                {
+                  "kind": "item",
                   "name": "Sturdy Cloth",
-                  "count": 1
+                  "count": 8
                 },
                 {
                   "kind": "item",
                   "name": "Power Crystal",
-                  "count": 33
-                },
-                {
-                  "kind": "item",
-                  "name": "Sticky Clay",
-                  "count": 3
+                  "count": 26
                 }
               ]
             }

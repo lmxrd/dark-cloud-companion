@@ -6,7 +6,7 @@
     {
       "id": "flamingo-bf6a8a",
       "title": "Flamingo — Balanced",
-      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Turkey · done after End of chapter 5 (chapter 5) · 28,064 ABS · 18,400 gilda",
+      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Turkey · done after End of chapter 5 (chapter 5) · 29,384 ABS · 16,720 gilda",
       "target": "flamingo",
       "variant": "balanced",
       "start": {
@@ -15,7 +15,7 @@
         "abs": 0,
         "stats": {
           "at": 25,
-          "du": 0,
+          "du": 25,
           "fl": 10,
           "ch": 0,
           "li": 0,
@@ -142,7 +142,7 @@
           }
         },
         {
-          "id": "flamingo+8",
+          "id": "flamingo+10",
           "title": "Flamingo",
           "chapterId": "4",
           "sectionId": "sea-of-atrocity",
@@ -150,7 +150,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "flamingo",
-              "levelTo": 8,
+              "levelTo": 10,
               "synths": [
                 {
                   "kind": "sphere",
@@ -189,13 +189,14 @@
                   "kind": "sphere",
                   "recipe": {
                     "acquire": {
-                      "kind": "invent",
-                      "chapter": 4,
-                      "gilda": 2550
+                      "kind": "shop",
+                      "shop": "Gerald's Guns",
+                      "price": 560,
+                      "chapter": 4
                     },
                     "stages": [
                       {
-                        "weaponId": "wild-cat",
+                        "weaponId": "magic-gun",
                         "levelTo": 5,
                         "synths": [
                           {
@@ -213,35 +214,19 @@
                   "recipe": {
                     "acquire": {
                       "kind": "shop",
-                      "shop": "Milane's Weapon Shop",
-                      "price": 250,
-                      "chapter": 1
+                      "shop": "Gerald's Guns",
+                      "price": 560,
+                      "chapter": 4
                     },
                     "stages": [
                       {
-                        "weaponId": "baselard",
-                        "levelTo": 6,
+                        "weaponId": "magic-gun",
+                        "levelTo": 5,
                         "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Bundle of Hay",
-                            "count": 5
-                          },
                           {
                             "kind": "item",
                             "name": "Unknown Bone",
-                            "count": 5
-                          }
-                        ]
-                      },
-                      {
-                        "weaponId": "broad-sword",
-                        "levelTo": 2,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 5
+                            "count": 23
                           },
                           {
                             "kind": "item",
@@ -251,23 +236,7 @@
                           {
                             "kind": "item",
                             "name": "Sturdy Cloth",
-                            "count": 14
-                          }
-                        ]
-                      },
-                      {
-                        "weaponId": "sax",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 12
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Sturdy Cloth",
-                            "count": 14
+                            "count": 1
                           }
                         ]
                       }
@@ -277,24 +246,19 @@
                 {
                   "kind": "item",
                   "name": "Unknown Bone",
-                  "count": 7
+                  "count": 30
                 },
                 {
                   "kind": "item",
                   "name": "Sturdy Cloth",
-                  "count": 8
-                },
-                {
-                  "kind": "item",
-                  "name": "Sticky Clay",
-                  "count": 9
+                  "count": 2
                 }
               ]
             }
           }
         },
         {
-          "id": "flamingo+13",
+          "id": "flamingo+15",
           "title": "Flamingo",
           "chapterId": "5",
           "sectionId": "end-of-chapter-5",
@@ -302,7 +266,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "flamingo",
-              "levelTo": 13,
+              "levelTo": 15,
               "synths": [
                 {
                   "kind": "sphere",
@@ -320,11 +284,11 @@
                           {
                             "kind": "item",
                             "name": "Antidote Drink",
-                            "count": 15
+                            "count": 26
                           },
                           {
                             "kind": "item",
-                            "name": "Scrap of Metal",
+                            "name": "Gunpowder",
                             "count": 1
                           }
                         ]
@@ -345,7 +309,18 @@
                       {
                         "weaponId": "pocklekul",
                         "levelTo": 5,
-                        "synths": []
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Sturdy Cloth",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 1
+                          }
+                        ]
                       }
                     ]
                   }

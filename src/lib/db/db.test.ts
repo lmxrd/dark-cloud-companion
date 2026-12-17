@@ -116,7 +116,10 @@ describe("plan views data", () => {
     if (!g) throw new Error("no built-in weapon guide");
     const d = deriveBuild(g);
     const work = g.steps.filter((s) => s.build).map((s) => d.steps.get(s.id)!);
-    expect(work[0].start).toMatchObject({ level: 0, stats: { du: 0 } });
+    const { getWeapon } = await import("@/lib/planner/inputs/sources");
+    // The first weapon starts with the Durability it comes with.
+    const first = getWeapon(g.steps.find((s) => s.build)!.build!.weaponId);
+    expect(work[0].start).toMatchObject({ level: 0, stats: { du: first.startStats.du } });
     for (const s of work) {
       expect(s.start).toBeDefined();
       expect(s.stats.du).toBeGreaterThanOrEqual(s.start!.stats.du);

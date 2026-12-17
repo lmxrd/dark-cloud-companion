@@ -15,7 +15,7 @@
         "abs": 0,
         "stats": {
           "at": 14,
-          "du": 0,
+          "du": 15,
           "fl": 10,
           "ch": 0,
           "li": 0,
@@ -435,7 +435,7 @@
           "id": "moon-armlet+6",
           "title": "Moon Armlet",
           "chapterId": "4",
-          "sectionId": "wandering-zappy",
+          "sectionId": "puppet-shingala",
           "work": {
             "kind": "build",
             "stage": {

@@ -6,7 +6,7 @@
     {
       "id": "love-c201b6",
       "title": "Love — Balanced",
-      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Magic Brassard · done after Final Trump Card (chapter 7) · 58,072 ABS · 43,560 gilda",
+      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Magic Brassard · done after Final Trump Card (chapter 7) · 57,016 ABS · 43,580 gilda",
       "target": "love",
       "variant": "balanced",
       "start": {
@@ -15,7 +15,7 @@
         "abs": 0,
         "stats": {
           "at": 14,
-          "du": 0,
+          "du": 15,
           "fl": 10,
           "ch": 0,
           "li": 0,
@@ -195,7 +195,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Grind about 522 ABS more than the story gives by this point. Farm about 76 gilda more than the story pays by this point."
+              "text": "Grind about 522 ABS more than the story gives by this point. Farm about 86 gilda more than the story pays by this point."
             }
           ]
         },
@@ -725,7 +725,7 @@
           }
         },
         {
-          "id": "sun-armlet+6",
+          "id": "sun-armlet+5",
           "title": "Sun Armlet",
           "chapterId": "6",
           "sectionId": "looking-for-the-wind-gem",
@@ -733,7 +733,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "sun-armlet",
-              "levelTo": 6,
+              "levelTo": 5,
               "synths": [
                 {
                   "kind": "sphere",
@@ -896,13 +896,8 @@
                           },
                           {
                             "kind": "item",
-                            "name": "Glass Material",
-                            "count": 2
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Gunpowder",
-                            "count": 1
+                            "name": "Sturdy Cloth",
+                            "count": 3
                           }
                         ]
                       }
@@ -948,13 +943,8 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Unknown Bone",
-                            "count": 16
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Bundle of Hay",
-                            "count": 11
+                            "name": "Antidote Drink",
+                            "count": 27
                           }
                         ]
                       }
@@ -977,13 +967,18 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 19
+                            "name": "Unknown Bone",
+                            "count": 16
                           },
                           {
                             "kind": "item",
                             "name": "Gunpowder",
-                            "count": 8
+                            "count": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Glass Material",
+                            "count": 2
                           }
                         ]
                       }
@@ -998,7 +993,7 @@
                 {
                   "kind": "item",
                   "name": "Unknown Bone",
-                  "count": 10
+                  "count": 3
                 },
                 {
                   "kind": "item",

@@ -6,7 +6,7 @@
     {
       "id": "flamingo-c2a5b8",
       "title": "Flamingo — Gilda max",
-      "description": "Gilda max · maxed stats · from Turkey · done after Mr. Big Shot Shadow (chapter 8) · 7,568 ABS · 487,700 gilda",
+      "description": "Gilda max · maxed stats · from Turkey · done after Mr. Big Shot Shadow (chapter 8) · 6,448 ABS · 487,400 gilda",
       "target": "flamingo",
       "variant": "gilda-max",
       "start": {
@@ -15,7 +15,7 @@
         "abs": 0,
         "stats": {
           "at": 25,
-          "du": 0,
+          "du": 25,
           "fl": 10,
           "ch": 0,
           "li": 0,
@@ -130,7 +130,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 324,454 gilda more than the story pays by this point."
+              "text": "Farm about 323,206 gilda more than the story pays by this point."
             }
           ]
         },
@@ -145,7 +145,7 @@
           }
         },
         {
-          "id": "flamingo+5",
+          "id": "flamingo+1",
           "title": "Flamingo",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -153,7 +153,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "flamingo",
-              "levelTo": 5,
+              "levelTo": 1,
               "synths": [
                 {
                   "kind": "sphere",
@@ -196,7 +196,7 @@
                 {
                   "kind": "item",
                   "name": "Sticky Clay",
-                  "count": 20
+                  "count": 5
                 }
               ]
             }
@@ -204,7 +204,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 92,290 gilda more than the story pays by this point."
+              "text": "Farm about 91,990 gilda more than the story pays by this point."
             }
           ]
         }

@@ -6,7 +6,7 @@
     {
       "id": "sigma-bazooka-3a2e5d",
       "title": "Sigma Bazooka — Gilda max",
-      "description": "Gilda max · maxed stats · from Dark Viper · done after Mr. Big Shot Shadow (chapter 8) · 10,702 ABS · 1,388,870 gilda",
+      "description": "Gilda max · maxed stats · from Dark Viper · done after Mr. Big Shot Shadow (chapter 8) · 7,260 ABS · 1,258,150 gilda",
       "target": "sigma-bazooka",
       "variant": "gilda-max",
       "start": {
@@ -15,7 +15,7 @@
         "abs": 0,
         "stats": {
           "at": 44,
-          "du": 0,
+          "du": 42,
           "fl": 45,
           "ch": 0,
           "li": 0,
@@ -38,7 +38,7 @@
       },
       "steps": [
         {
-          "id": "dark-viper+5",
+          "id": "dark-viper+4",
           "title": "Dark Viper",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -46,7 +46,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "dark-viper",
-              "levelTo": 5,
+              "levelTo": 4,
               "synths": [
                 {
                   "kind": "item",
@@ -56,6 +56,21 @@
                 {
                   "kind": "item",
                   "name": "Wealth Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Poison Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Bandit Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Time Coin",
                   "count": 1
                 },
                 {
@@ -105,21 +120,6 @@
                       }
                     ]
                   }
-                },
-                {
-                  "kind": "item",
-                  "name": "Poison Coin",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Bandit Coin",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Time Coin",
-                  "count": 1
                 }
               ]
             }
@@ -127,7 +127,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 505,204 gilda more than the story pays by this point."
+              "text": "Farm about 503,956 gilda more than the story pays by this point."
             }
           ]
         },
@@ -142,7 +142,7 @@
           }
         },
         {
-          "id": "twin-buster+4",
+          "id": "twin-buster+2",
           "title": "Twin Buster",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -150,7 +150,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "twin-buster",
-              "levelTo": 4,
+              "levelTo": 2,
               "synths": [
                 {
                   "kind": "sphere",
@@ -216,7 +216,7 @@
           }
         },
         {
-          "id": "sigma-bazooka+3",
+          "id": "sigma-bazooka+1",
           "title": "Sigma Bazooka",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -224,27 +224,42 @@
             "kind": "build",
             "stage": {
               "weaponId": "sigma-bazooka",
-              "levelTo": 3,
+              "levelTo": 1,
               "synths": [
                 {
                   "kind": "item",
                   "name": "Amethyst",
-                  "count": 9
+                  "count": 11
                 },
                 {
                   "kind": "item",
                   "name": "Garnet",
+                  "count": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Peridot",
+                  "count": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Topaz",
+                  "count": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Turquoise",
                   "count": 1
                 },
                 {
                   "kind": "item",
                   "name": "Diamond",
-                  "count": 10
+                  "count": 2
                 },
                 {
                   "kind": "item",
                   "name": "Sticky Clay",
-                  "count": 41
+                  "count": 5
                 }
               ]
             }
@@ -252,7 +267,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 400,820 gilda more than the story pays by this point."
+              "text": "Farm about 270,100 gilda more than the story pays by this point."
             }
           ]
         }
