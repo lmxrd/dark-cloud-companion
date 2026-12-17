@@ -193,9 +193,11 @@ function ItemListRow({ row: r, gives }: { row: ItemRow; gives?: StatKey }) {
               {r.chapter ? t("items.fromChapter", { n: r.chapter }) : t("items.foundOnly")}
             </span>
           )}
-          <span className="mt-1">
-            <AddToListButton name={r.name} goal={{ kind: "item", name: r.name }} />
-          </span>
+          {r.tab !== "key" && (
+            <span className="mt-1">
+              <AddToListButton name={r.name} goal={{ kind: "item", name: r.name }} />
+            </span>
+          )}
         </>
       }
     >

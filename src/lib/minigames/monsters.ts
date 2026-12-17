@@ -99,6 +99,10 @@ export const levelRewards = (classId: string, level: number) =>
   monsters.levelRewards.filter((r) => r.classId === classId && r.level === level);
 
 /** The levels a class evolves at, in order (26, 51, 76). */
+/** The title a class's badge shows at a level: the last one it has reached. */
+export const badgeTitle = (classId: string, level: number): string | undefined =>
+  monsters.titles.findLast((x) => x.classId === classId && x.level <= level)?.title;
+
 export const rewardLevels = (classId: string) =>
   [...new Set(monsters.levelRewards.filter((r) => r.classId === classId).map((r) => r.level))].sort(
     (a, b) => a - b,

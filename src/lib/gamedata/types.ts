@@ -152,6 +152,11 @@ export interface Sources {
   drops?: { enemyId: string; method?: (typeof db.DROP_METHODS)[number] }[];
   pickups?: number[];
   dungeons?: string[];
+  /**
+   * Floors whose chests can hold it; derived: its chance per chest there, in percent. Not in the
+   * exported files (the browser never needs it): the database pages add it, `withChests`.
+   */
+  chests?: { sectionId: string; quantity: number; percent: number }[];
   sphedaPrizes?: {
     sectionId: string;
     tier: (typeof db.SPHEDA_PRIZE_TIERS)[number];
@@ -168,6 +173,8 @@ export interface Sources {
     classId?: number;
     place: number;
     prizeSet: (typeof db.PRIZE_SETS)[number];
+    /** Its number in the placing's list, where the order is known. */
+    position?: number;
     quantity: number;
   }[];
   monsterRewards?: { classId: string; level: number; quantity: number }[];

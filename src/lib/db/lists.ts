@@ -20,6 +20,7 @@ import {
   misc,
   shops,
   weapons,
+  withChests,
 } from "./data";
 
 const min = (xs: (number | undefined | null)[]) => {
@@ -59,6 +60,7 @@ export function firstChapter(s: Sources): number | undefined {
     ...(s.sectionRewards ?? []).map((p) => chapterOf(p.sectionId)),
     ...(s.drops ?? []).map((d) => enemyFirstChapter.get(d.enemyId)),
     ...(s.dungeons ?? []).map((d) => byId.dungeon.get(d)?.chapterNumber),
+    ...(s.chests ?? []).map((c) => chapterOf(c.sectionId)),
     ...(s.contestPrizes ?? []).map((p) => byId.contest.get(p.contestId)?.fromChapterNumber),
     ...(s.monsterRewards ?? []).map((p) => byId.monsterClass.get(p.classId)?.chapterNumber),
     ...((s.startingEquipment ?? []).length ? [1] : []),
@@ -86,7 +88,7 @@ function sourceKinds(s: Sources): SourceKind[] {
     ["invention", s.inventions],
     ["drop", s.drops],
     ["pickup", s.pickups],
-    ["chest", s.dungeons],
+    ["chest", [...(s.dungeons ?? []), ...(s.chests ?? [])]],
     ["spheda", s.sphedaPrizes],
     ["reward", s.sectionRewards],
     ["georama", s.georamaRewards],
@@ -137,14 +139,17 @@ const itemTab = (type: string | undefined): ItemRow["tab"] =>
           ? "coins"
           : type === "synth-only"
             ? "synth"
-            : "other";
+            : type === "key"
+              ? "key"
+              : "other";
 
 export function itemRows(t: Translate): ItemRow[] {
   return items.items.map((i) => {
     const s = statsOf(i, "synth");
     const gains: ItemRow["gains"] = {};
     for (const k of STAT_KEYS) if (s[k]) gains[k] = s[k];
-    const shop = cheapest(i.sources);
+    const sources = withChests("item", i.id, i.sources);
+    const shop = cheapest(sources);
     return {
       id: i.id,
       name: i.name,
@@ -155,8 +160,8 @@ export function itemRows(t: Translate): ItemRow[] {
       effects: i.effects.map((e) => effectText(t, e)),
       price: shop?.price,
       priceChapter: shop?.chapter,
-      chapter: firstChapter(i.sources),
-      sources: sourceKinds(i.sources),
+      chapter: firstChapter(sources),
+      sources: sourceKinds(sources),
     };
   });
 }

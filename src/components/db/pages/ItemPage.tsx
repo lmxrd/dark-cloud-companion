@@ -15,6 +15,7 @@ import {
   recruitsNeeding,
   ridepodPartAsItem,
   throwableDropsOf,
+  withChests,
 } from "@/lib/db/data";
 import { dbHref, monsterFormHref } from "@/lib/db/routes";
 import { itemAvailability } from "@/lib/planner/inputs/sources";
@@ -29,7 +30,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
   const t = useTranslations();
   const shop = itemAvailability(i.name);
   const gains = statGains(i, "synth");
-  const sources = { ...i.sources, sphedaPrizes: undefined };
+  const sources = { ...withChests("item", i.id, i.sources), sphedaPrizes: undefined };
   const fish = fishAsItem.get(i.id);
   const part = ridepodPartAsItem.get(i.id);
   const attracts = fishWithTackle.get(i.id) ?? [];
@@ -179,6 +180,7 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
   return (
     <DetailPage>
       <Hero
+        nameJa={i.nameJa}
         kinds={[
           i.type && t(`db.itemType.${i.type}` as const),
           i.synthCategory && t("db.synthCategory", { c: i.synthCategory }),
@@ -199,6 +201,10 @@ export function ItemPage({ item: i, actions }: { item: Item; actions?: ReactNode
             value: t("reference.chapterShort", { n: shop.fromChapter }),
           },
           i.maxStack != null && { label: t("db.maxStack"), value: i.maxStack },
+          i.sellPrice != null && {
+            label: t("db.sellsFor"),
+            value: t("items.gilda", { n: num(i.sellPrice) }),
+          },
           i.powerupStat && {
             label: t("db.powerUp"),
             value: `${t(`db.powerup.${i.powerupStat}` as const)} +${i.powerupAmount ?? 1}`,

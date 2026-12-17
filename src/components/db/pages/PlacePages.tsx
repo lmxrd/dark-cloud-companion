@@ -338,6 +338,7 @@ export function FloorPage({ section: s }: { section: Section }) {
           s.optional && t("db.optional"),
         ].filter(Boolean)}
         title={s.title}
+        nameJa={s.nameJa}
         facts={[
           d && d.totals.abs > 0 && { label: t("db.abs"), value: num(d.totals.abs) },
           d && d.totals.gilda > 0 && { label: t("db.gilda"), value: num(d.totals.gilda) },

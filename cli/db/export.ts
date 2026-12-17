@@ -604,7 +604,10 @@ export function buildGameData(db: DatabaseSync) {
     "contestId",
   );
   const prizes = groupBy(
-    rowsOf(db, "SELECT * FROM fishing_contest_prizes ORDER BY contest_id, class_id, place, id"),
+    rowsOf(
+      db,
+      "SELECT * FROM fishing_contest_prizes ORDER BY contest_id, class_id, place, position, id",
+    ),
     "contestId",
   );
   const fishing: Fishing = {

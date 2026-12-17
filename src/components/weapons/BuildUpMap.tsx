@@ -5,6 +5,7 @@ import { withBase } from "@/lib/app/base";
 import { dbHref } from "@/lib/db/routes";
 import { finalWeaponIds } from "@/lib/planner/inputs/graph";
 import { STAT_KEYS, type StatKey, type Weapon } from "@/lib/weapons/schemas";
+import { shownBaseStats } from "@/lib/planner/inputs/sources";
 import { familyOf, layoutMap } from "@/lib/weapons/map";
 
 /** The stats on cards, in the stats' order: At, Du, Fl, Ch, Li, Cy, Sm, Ex, Be, Sc. */
@@ -62,7 +63,7 @@ export function StatPairs({
   );
 }
 
-const base = (w: Weapon, k: CardStat) => w.baseStats[k];
+const base = (w: Weapon, k: CardStat) => shownBaseStats(w)[k];
 const max = (w: Weapon, k: CardStat) => w.maxStats[k];
 
 /** One weapon on the map: name, abilities and every stat as base/max. */

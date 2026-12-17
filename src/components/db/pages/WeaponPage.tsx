@@ -1,11 +1,12 @@
 import { guidePath } from "@/lib/app/base";
+import { num } from "@/lib/app/format";
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
 import { STAT_KEYS } from "@/lib/weapons/schemas";
 import type { Weapon } from "@/lib/gamedata/types";
-import { names, trophiesFor, weapons } from "@/lib/db/data";
+import { names, trophiesFor, weapons, withChests } from "@/lib/db/data";
 import { dbHref } from "@/lib/db/routes";
-import { weaponById, weaponData } from "@/lib/planner/inputs/sources";
+import { shownBaseStats, weaponById, weaponData } from "@/lib/planner/inputs/sources";
 import { finalWeaponIds } from "@/lib/planner/inputs/graph";
 import { weaponGuides } from "@/lib/plans/builtin";
 import { familyOf } from "@/lib/weapons/map";
@@ -38,11 +39,11 @@ export function WeaponPage({
   const t = useTranslations();
   const pw = weaponById.get(w.id)!;
   const isFinal = finalWeaponIds.includes(w.id);
-  // Each stat's base and maximum, Durability after Attack (it starts at 0 on every weapon).
+  // Each stat's base and maximum, Durability after Attack, as the weapon comes when bought or found.
   const statRows = STAT_KEYS.map((k) => ({
     key: k,
     label: t(`stat.${k}` as const),
-    base: pw.baseStats[k],
+    base: shownBaseStats(pw)[k],
     max: pw.maxStats[k],
   }));
   const scale = Math.max(1, ...statRows.map((r) => r.max));
@@ -77,6 +78,7 @@ export function WeaponPage({
           isFinal && `★ ${t("weapons.final")}`,
         ].filter(Boolean)}
         title={w.name}
+        nameJa={w.nameJa}
         description={w.description}
         facts={[
           { label: t("db.tier"), value: w.tier },
@@ -85,6 +87,10 @@ export function WeaponPage({
           w.combo && { label: t("weapons.combo"), value: w.combo },
           { label: t("weapons.durability"), value: `≤ ${w.maxDurability}` },
           w.baseWhp != null && { label: t("db.whp"), value: w.baseWhp },
+          w.sellPrice != null && {
+            label: t("db.sellsFor"),
+            value: t("items.gilda", { n: num(w.sellPrice) }),
+          },
         ]}
         actions={actions}
       >
@@ -158,7 +164,7 @@ export function WeaponPage({
 
       <DetailSection
         title={t("db.whereToGet")}
-        rows={sourceRows(t, { ...w.sources, buildUpFrom: undefined })}
+        rows={sourceRows(t, { ...withChests("weapon", w.id, w.sources), buildUpFrom: undefined })}
       />
 
       {absRange && <DetailBlock title={t("db.absTitle")}>{absRange}</DetailBlock>}

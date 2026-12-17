@@ -323,6 +323,7 @@ export const Empty = ({ children }: { children: ReactNode }) => (
 export function Hero({
   kinds,
   title,
+  nameJa,
   description,
   facts,
   children,
@@ -330,6 +331,8 @@ export function Hero({
 }: {
   kinds?: ReactNode[];
   title: ReactNode;
+  /** Its name in the Japanese release, under the title. */
+  nameJa?: string | null;
   description?: ReactNode;
   facts?: ({ label: ReactNode; value: ReactNode } | false | null | undefined | "" | 0)[];
   /** Chips or other content under the facts. */
@@ -353,6 +356,11 @@ export function Hero({
         <h1 className="font-heading text-2xl font-extrabold tracking-tight text-balance md:text-3xl">
           {title}
         </h1>
+        {nameJa && (
+          <p lang="ja" className="text-muted-foreground text-sm">
+            {nameJa}
+          </p>
+        )}
         {description && <p className="text-muted-foreground text-sm">{description}</p>}
       </div>
       {shown.length > 0 && (

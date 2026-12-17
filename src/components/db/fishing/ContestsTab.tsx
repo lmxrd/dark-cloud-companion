@@ -11,7 +11,11 @@ export function ContestsTab({ needle }: { needle: string }) {
       {i > 0 && ", "}
       {p.quantity > 1 ? `${p.quantity}× ` : ""}
       <Ref href={productHref(p)}>
-        {p.weaponId ? nameOf("weapons", p.weaponId) : nameOf("items", p.itemId)}
+        {p.weaponId
+          ? nameOf("weapons", p.weaponId)
+          : p.ridepodPartId
+            ? nameOf("ridepodParts", p.ridepodPartId)
+            : nameOf("items", p.itemId)}
       </Ref>
     </span>
   );
@@ -19,6 +23,7 @@ export function ContestsTab({ needle }: { needle: string }) {
   if (!shown.length) return <Empty>{t("reference.noMatch")}</Empty>;
   return (
     <>
+      <Detail>{t("fishing.prizeOrder")}</Detail>
       {shown.map((c) => {
         const classes = c.classes.length ? c.classes : [{ id: 0, name: "", position: 0 }];
         return (
@@ -41,6 +46,23 @@ export function ContestsTab({ needle }: { needle: string }) {
                 <Row key={cl.id} title={cl.name || t(`fishing.contest.${c.type}` as const)}>
                   {places.map((place) => {
                     const at = prizes.filter((p) => p.place === place);
+                    if (at.every((p) => p.position != null))
+                      return (
+                        <Detail key={place}>
+                          <span className="text-foreground font-semibold">
+                            {t("fishing.place", { n: place })}
+                          </span>{" "}
+                          {at
+                            .slice()
+                            .sort((a, b) => a.position! - b.position!)
+                            .map((p, i) => (
+                              <span key={i}>
+                                {i > 0 && " · "}
+                                {t("fishing.prizeN", { n: p.position! })} {prize(p, 0)}
+                              </span>
+                            ))}
+                        </Detail>
+                      );
                     const first = at.filter((p) => p.prizeSet === "first-win");
                     const pool = at.filter((p) => p.prizeSet === "pool");
                     return (
@@ -56,7 +78,8 @@ export function ContestsTab({ needle }: { needle: string }) {
                         {first.length > 0 && pool.length > 0 && " · "}
                         {pool.length > 0 && (
                           <>
-                            {t("fishing.pool")} {pool.map(prize)}
+                            {first.length ? t("fishing.pool") : t("fishing.oneOf")}{" "}
+                            {pool.map(prize)}
                           </>
                         )}
                       </Detail>

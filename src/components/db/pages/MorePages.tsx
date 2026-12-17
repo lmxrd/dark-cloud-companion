@@ -306,6 +306,13 @@ export function PersonPage({ npc: n, actions }: { npc: Npc; actions?: ReactNode 
             aside={s.skillPointCost != null && t("people.skillSp", { n: s.skillPointCost })}
           >
             {s.description && <Detail>{s.description}</Detail>}
+            {s.itemId && (
+              <Detail>
+                {t("people.skillUses")}{" "}
+                <Ref href={dbHref("item", s.itemId)}>{names.items[s.itemId]}</Ref>
+                {(s.quantity ?? 1) > 1 && ` ×${s.quantity}`}
+              </Detail>
+            )}
           </Row>
         ))}
       />
@@ -381,6 +388,7 @@ export function FishPage({ fish: f }: { fish: Fish }) {
       <Hero
         kinds={[t("db.kind.fish")]}
         title={f.name}
+        nameJa={f.nameJa}
         facts={[
           { label: t("db.places"), value: f.habitats.length },
           { label: t("db.tackle"), value: f.tackle.length },
@@ -613,11 +621,15 @@ export function PhotoPage({ photo: p, actions }: { photo: Photo; actions?: React
         kinds={[
           t(`db.photoType.${p.type}` as const),
           p.chapterNumber && t("reference.chapterShort", { n: p.chapterNumber }),
-          p.missable && t("db.missable"),
+          p.missable &&
+            (p.untilChapterNumber
+              ? `${t("db.missable")}, ${t("db.untilChapter", { n: p.untilChapterNumber })}`
+              : t("db.missable")),
           p.onlyChance && t("db.onlyChance"),
           p.ghost && t("db.ghost"),
         ].filter(Boolean)}
         title={p.name}
+        nameJa={p.nameJa}
         description={p.description}
         facts={[
           { label: t("db.points"), value: p.points },

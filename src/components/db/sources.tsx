@@ -194,7 +194,35 @@ export function sourceRows(t: ReturnType<typeof useTranslations>, s: Sources): R
         </Detail>
       </Row>,
     );
-  for (const d of s.dungeons ?? [])
+  // Chests: a row per dungeon, its floors that hold it and the best chance per chest.
+  const chestDungeons = new Map<string, NonNullable<Sources["chests"]>>();
+  for (const c of s.chests ?? []) {
+    const d = byId.section.get(c.sectionId)?.dungeonId ?? "";
+    chestDungeons.set(d, [...(chestDungeons.get(d) ?? []), c]);
+  }
+  for (const [d, cs] of chestDungeons) {
+    const best = Math.max(...cs.map((c) => c.percent));
+    const qty = [...new Set(cs.map((c) => c.quantity))].sort((a, b) => a - b);
+    rows.push(
+      <Row
+        key={`chests-${d}`}
+        tag={t("db.src.chest")}
+        title={<Ref href={dbHref("dungeon", d)}>{names.dungeons[d]}</Ref>}
+        aside={qty.some((q) => q > 1) && `×${qty.join("/")}`}
+      >
+        <Detail>
+          {t("db.chestFloors", { n: cs.length, best: best < 1 ? "<1" : Math.round(best) })}
+          {": "}
+          <LinkList
+            links={cs.map((c) => (
+              <SectionRef id={c.sectionId} />
+            ))}
+          />
+        </Detail>
+      </Row>,
+    );
+  }
+  for (const d of (s.dungeons ?? []).filter((d) => !chestDungeons.has(d)))
     rows.push(
       <Row
         key={`dungeon-${d}`}
@@ -261,8 +289,11 @@ export function sourceRows(t: ReturnType<typeof useTranslations>, s: Sources): R
         <Detail>
           {[
             cls?.name,
-            t("fishing.place", { n: p.place }),
-            p.prizeSet === "first-win" ? t("fishing.firstWin") : t("fishing.pool"),
+            p.position != null
+              ? t("fishing.placePrize", { place: p.place, n: p.position })
+              : `${t("fishing.place", { n: p.place })} ${
+                  p.prizeSet === "first-win" ? t("fishing.firstWin") : t("fishing.pool")
+                }`,
           ]
             .filter(Boolean)
             .join(" · ")}

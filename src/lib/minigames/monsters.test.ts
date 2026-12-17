@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   badgePath,
   badgeState,
+  badgeTitle,
   firstForm,
   gemstonesOf,
   monsterAbsBetween,
@@ -71,5 +72,14 @@ describe("badge paths", () => {
       itemId: "ruby",
       quantity: 5,
     });
+  });
+});
+
+describe("badge titles", () => {
+  it("are the last title the badge's level has reached, one per class from level 1", () => {
+    for (const c of monsterClasses) {
+      expect(badgeTitle(c.id, 1), c.id).toBeTruthy();
+      expect(badgeTitle(c.id, 99), c.id).toBeTruthy();
+    }
   });
 });

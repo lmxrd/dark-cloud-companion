@@ -109,6 +109,7 @@ export function EnemyPage({ enemy: e }: { enemy: Enemy }) {
           e.variantLabel,
         ].filter(Boolean)}
         title={e.name}
+        nameJa={e.nameJa}
         facts={[
           { label: t("db.hp"), value: fmt(e.hp) },
           { label: t("stat.at"), value: fmt(e.attack) },

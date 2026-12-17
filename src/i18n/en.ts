@@ -334,6 +334,11 @@ export const en = {
   "fishing.firstWin": "first win",
   "fishing.pairs": "{n} pairs",
   "fishing.pool": "otherwise one of",
+  "fishing.oneOf": "one of",
+  "fishing.prizeN": "prize {n}:",
+  "fishing.placePrize": "place {place}, prize {n}",
+  "fishing.prizeOrder":
+    "Where a placing's prizes are numbered, a win gives the one at the number of prizes you have won in that class so far: after one prize, 1st place gives its prize 2 and 2nd place its prize 2.",
   "bestiary.title": "Bestiary",
   "bestiary.intro": "Every enemy: tap one for its weaknesses, drops and where it appears.",
   "bestiary.search": "Search enemies, drops, places…",
@@ -376,6 +381,7 @@ export const en = {
   "people.intro":
     "Who lives where, their support skills, how to recruit them, and the trophy list.",
   "people.search": "Search people, skills, trophies…",
+  "people.skillUses": "Uses",
   "people.skillSp": "{n} SP",
   "people.req.pay": "pay {n} gilda",
   "people.req.spheda": "win {n} Spheda games",

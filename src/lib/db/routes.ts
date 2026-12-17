@@ -90,5 +90,14 @@ export const productHref = (p: {
         : dbHref("ridepodCore", p.ridepodCoreId ?? "");
 
 /** The Items list's tabs (here, not in lists.ts, so the list island needn't import the database). */
-export const ITEM_TABS = ["all", "synth", "usable", "gear", "materials", "coins", "other"] as const;
+export const ITEM_TABS = [
+  "all",
+  "synth",
+  "usable",
+  "gear",
+  "materials",
+  "coins",
+  "key",
+  "other",
+] as const;
 export type ItemTab = (typeof ITEM_TABS)[number];
