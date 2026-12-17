@@ -6,46 +6,47 @@
     {
       "id": "dark-cloud-fb71d0",
       "title": "Dark Cloud — Gilda max",
-      "description": "Gilda max · maxed stats · from Kitchen Knife · done after Mr. Big Shot Shadow (chapter 8) · 10,848 ABS · 1,748,790 gilda",
+      "description": "Gilda max · maxed stats · from Wise Owl Sword · done after Mr. Big Shot Shadow (chapter 8) · 8,288 ABS · 1,873,460 gilda",
       "target": "dark-cloud",
       "variant": "gilda-max",
       "start": {
-        "weaponId": "kitchen-knife",
+        "weaponId": "wise-owl-sword",
         "level": 0,
         "abs": 0,
         "stats": {
-          "at": 32,
-          "du": 0,
-          "fl": 0,
-          "ch": 5,
-          "li": 15,
+          "at": 30,
+          "du": 31,
+          "fl": 15,
+          "ch": 0,
+          "li": 0,
           "cy": 0,
           "sm": 0,
-          "ex": 0,
-          "be": 0,
-          "sc": 30
+          "ex": 15,
+          "be": 25,
+          "sc": 15
         },
         "sp": 2,
-        "abilities": [],
+        "abilities": [
+          "poverty"
+        ],
         "spBonus": 1,
         "acquire": {
-          "kind": "shop",
-          "shop": "Jurak Arms",
-          "price": 440,
-          "chapter": 4
+          "kind": "invent",
+          "chapter": 3,
+          "gilda": 1200
         }
       },
       "steps": [
         {
-          "id": "kitchen-knife+5",
-          "title": "Kitchen Knife",
+          "id": "wise-owl-sword+4",
+          "title": "Wise Owl Sword",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "build",
             "stage": {
-              "weaponId": "kitchen-knife",
-              "levelTo": 5,
+              "weaponId": "wise-owl-sword",
+              "levelTo": 4,
               "synths": [
                 {
                   "kind": "item",
@@ -63,54 +64,6 @@
                   "count": 1
                 },
                 {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "invent",
-                      "chapter": 4,
-                      "gilda": 1320
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "cubic-hammer",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Turquoise",
-                            "count": 3
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Opal",
-                            "count": 4
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Diamond",
-                            "count": 5
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Emerald",
-                            "count": 5
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Sapphire",
-                            "count": 5
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Aquamarine",
-                            "count": 2
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
                   "kind": "item",
                   "name": "Poison Coin",
                   "count": 1
@@ -124,38 +77,7 @@
                   "kind": "item",
                   "name": "Time Coin",
                   "count": 1
-                }
-              ]
-            }
-          },
-          "notes": [
-            {
-              "id": "notes",
-              "text": "Farm about 314,804 gilda more than the story pays by this point."
-            }
-          ]
-        },
-        {
-          "id": "to-serpent-slicer",
-          "title": "Kitchen Knife → Serpent Slicer",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "buildUp",
-            "weaponId": "serpent-slicer"
-          }
-        },
-        {
-          "id": "serpent-slicer+3",
-          "title": "Serpent Slicer",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "build",
-            "stage": {
-              "weaponId": "serpent-slicer",
-              "levelTo": 3,
-              "synths": [
+                },
                 {
                   "kind": "sphere",
                   "recipe": {
@@ -171,18 +93,18 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Amethyst",
+                            "name": "Sapphire",
                             "count": 3
                           },
                           {
                             "kind": "item",
-                            "name": "Pearl",
-                            "count": 1
+                            "name": "Diamond",
+                            "count": 4
                           },
                           {
                             "kind": "item",
-                            "name": "Diamond",
-                            "count": 7
+                            "name": "Turquoise",
+                            "count": 1
                           },
                           {
                             "kind": "item",
@@ -191,18 +113,102 @@
                           },
                           {
                             "kind": "item",
-                            "name": "Garnet",
-                            "count": 2
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Ruby",
-                            "count": 1
+                            "name": "Amethyst",
+                            "count": 7
                           },
                           {
                             "kind": "item",
                             "name": "Aquamarine",
+                            "count": 8
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "item",
+                  "name": "Wealth Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Wind Crystal",
+                  "count": 1
+                }
+              ]
+            }
+          },
+          "notes": [
+            {
+              "id": "notes",
+              "text": "Farm about 329,536 gilda more than the story pays by this point."
+            }
+          ]
+        },
+        {
+          "id": "to-lambs-sword",
+          "title": "Wise Owl Sword → Lamb's Sword",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "buildUp",
+            "weaponId": "lambs-sword"
+          }
+        },
+        {
+          "id": "lambs-sword+2",
+          "title": "Lamb's Sword",
+          "chapterId": "8",
+          "sectionId": "mr-big-shot-shadow",
+          "work": {
+            "kind": "build",
+            "stage": {
+              "weaponId": "lambs-sword",
+              "levelTo": 2,
+              "synths": [
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "invent",
+                      "chapter": 4,
+                      "gilda": 1320
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "cubic-hammer",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Turquoise",
+                            "count": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Opal",
+                            "count": 4
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Diamond",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Garnet",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sapphire",
                             "count": 3
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 6
                           }
                         ]
                       }
@@ -215,37 +221,13 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 351,890 gilda more than the story pays by this point."
+              "text": "Farm about 371,320 gilda more than the story pays by this point."
             }
           ]
         },
         {
-          "id": "to-tsukikage",
-          "title": "Serpent Slicer → Tsukikage",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "buildUp",
-            "weaponId": "tsukikage"
-          }
-        },
-        {
-          "id": "tsukikage+3",
-          "title": "Tsukikage",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "build",
-            "stage": {
-              "weaponId": "tsukikage",
-              "levelTo": 3,
-              "synths": []
-            }
-          }
-        },
-        {
           "id": "to-ama-no-murakumo",
-          "title": "Tsukikage → Ama no Murakumo",
+          "title": "Lamb's Sword → Ama no Murakumo",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
@@ -254,7 +236,7 @@
           }
         },
         {
-          "id": "ama-no-murakumo+3",
+          "id": "ama-no-murakumo+2",
           "title": "Ama no Murakumo",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -262,7 +244,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "ama-no-murakumo",
-              "levelTo": 3,
+              "levelTo": 2,
               "synths": [
                 {
                   "kind": "sphere",
@@ -279,23 +261,23 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Diamond",
-                            "count": 6
-                          },
-                          {
-                            "kind": "item",
                             "name": "Sapphire",
-                            "count": 2
+                            "count": 1
                           },
                           {
                             "kind": "item",
-                            "name": "Emerald",
+                            "name": "Diamond",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Garnet",
                             "count": 2
                           },
                           {
                             "kind": "item",
                             "name": "Aquamarine",
-                            "count": 3
+                            "count": 2
                           }
                         ]
                       }
@@ -308,7 +290,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 250,400 gilda more than the story pays by this point."
+              "text": "Farm about 200,400 gilda more than the story pays by this point."
             }
           ]
         },
@@ -323,7 +305,7 @@
           }
         },
         {
-          "id": "dark-cloud+2",
+          "id": "dark-cloud+1",
           "title": "Dark Cloud",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -331,47 +313,12 @@
             "kind": "build",
             "stage": {
               "weaponId": "dark-cloud",
-              "levelTo": 2,
+              "levelTo": 1,
               "synths": [
                 {
                   "kind": "item",
-                  "name": "Amethyst",
-                  "count": 2
-                },
-                {
-                  "kind": "item",
-                  "name": "Emerald",
-                  "count": 4
-                },
-                {
-                  "kind": "item",
-                  "name": "Opal",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Pearl",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Topaz",
-                  "count": 4
-                },
-                {
-                  "kind": "item",
-                  "name": "Turquoise",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
                   "name": "Diamond",
-                  "count": 21
-                },
-                {
-                  "kind": "item",
-                  "name": "Sticky Clay",
-                  "count": 37
+                  "count": 30
                 }
               ]
             }
@@ -379,7 +326,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 760,740 gilda more than the story pays by this point."
+              "text": "Farm about 900,000 gilda more than the story pays by this point."
             }
           ]
         }

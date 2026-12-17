@@ -6,17 +6,17 @@
     {
       "id": "love-eb327c",
       "title": "Love — Gilda max",
-      "description": "Gilda max · maxed stats · from Crystal Brassard · done after Mr. Big Shot Shadow (chapter 8) · 12,976 ABS · 1,834,550 gilda",
+      "description": "Gilda max · maxed stats · from Platinum Brassard · done after Mr. Big Shot Shadow (chapter 8) · 10,320 ABS · 1,633,580 gilda",
       "target": "love",
       "variant": "gilda-max",
       "start": {
-        "weaponId": "crystal-brassard",
+        "weaponId": "platinum-brassard",
         "level": 0,
         "abs": 0,
         "stats": {
-          "at": 35,
-          "du": 0,
-          "fl": 31,
+          "at": 55,
+          "du": 42,
+          "fl": 60,
           "ch": 0,
           "li": 0,
           "cy": 0,
@@ -26,114 +26,27 @@
           "sc": 0
         },
         "sp": 2,
-        "abilities": [],
+        "abilities": [
+          "wealth"
+        ],
         "spBonus": 1,
         "acquire": {
           "kind": "shop",
-          "shop": "Julia's Ringware",
-          "price": 740,
-          "chapter": 4
+          "shop": "G-Weapons",
+          "price": 900,
+          "chapter": 5
         }
       },
       "steps": [
         {
-          "id": "crystal-brassard+5",
-          "title": "Crystal Brassard",
+          "id": "platinum-brassard+4",
+          "title": "Platinum Brassard",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "build",
             "stage": {
-              "weaponId": "crystal-brassard",
-              "levelTo": 5,
-              "synths": [
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "invent",
-                      "chapter": 4,
-                      "gilda": 1320
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "cubic-hammer",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Garnet",
-                            "count": 4
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Sapphire",
-                            "count": 6
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Diamond",
-                            "count": 6
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Turquoise",
-                            "count": 7
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Amethyst",
-                            "count": 4
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "item",
-                  "name": "Poison Coin",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Bandit Coin",
-                  "count": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Time Coin",
-                  "count": 1
-                }
-              ]
-            }
-          },
-          "notes": [
-            {
-              "id": "notes",
-              "text": "Farm about 338,604 gilda more than the story pays by this point."
-            }
-          ]
-        },
-        {
-          "id": "to-pocklekul",
-          "title": "Crystal Brassard → Pocklekul",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "buildUp",
-            "weaponId": "pocklekul"
-          }
-        },
-        {
-          "id": "pocklekul+4",
-          "title": "Pocklekul",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "build",
-            "stage": {
-              "weaponId": "pocklekul",
+              "weaponId": "platinum-brassard",
               "levelTo": 4,
               "synths": [
                 {
@@ -156,13 +69,87 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Emerald",
-                            "count": 5
+                            "name": "Opal",
+                            "count": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Amethyst",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Pearl",
+                            "count": 4
                           },
                           {
                             "kind": "item",
                             "name": "Diamond",
-                            "count": 9
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Garnet",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Topaz",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Aquamarine",
+                            "count": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "item",
+                  "name": "Poison Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Bandit Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Time Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Jurak Arms",
+                      "price": 700,
+                      "chapter": 4
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "frozen-tuna",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Opal",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Diamond",
+                            "count": 6
                           },
                           {
                             "kind": "item",
@@ -171,13 +158,18 @@
                           },
                           {
                             "kind": "item",
-                            "name": "Amethyst",
-                            "count": 4
+                            "name": "Turquoise",
+                            "count": 2
                           },
                           {
                             "kind": "item",
-                            "name": "Aquamarine",
+                            "name": "Sapphire",
                             "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 1
                           }
                         ]
                       }
@@ -190,53 +182,53 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 403,890 gilda more than the story pays by this point."
+              "text": "Farm about 510,786 gilda more than the story pays by this point."
             }
           ]
         },
         {
-          "id": "to-athenas-armlet",
-          "title": "Pocklekul → Athena's Armlet",
+          "id": "to-destruction-brassard",
+          "title": "Platinum Brassard → Destruction Brassard",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "buildUp",
-            "weaponId": "athenas-armlet"
+            "weaponId": "destruction-brassard"
           }
         },
         {
-          "id": "athenas-armlet+4",
-          "title": "Athena's Armlet",
+          "id": "destruction-brassard+3",
+          "title": "Destruction Brassard",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "build",
             "stage": {
-              "weaponId": "athenas-armlet",
-              "levelTo": 4,
+              "weaponId": "destruction-brassard",
+              "levelTo": 3,
               "synths": []
             }
           }
         },
         {
-          "id": "to-sun-armlet",
-          "title": "Athena's Armlet → Sun Armlet",
+          "id": "to-satan-brassard",
+          "title": "Destruction Brassard → Satan Brassard",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "buildUp",
-            "weaponId": "sun-armlet"
+            "weaponId": "satan-brassard"
           }
         },
         {
-          "id": "sun-armlet+3",
-          "title": "Sun Armlet",
+          "id": "satan-brassard+3",
+          "title": "Satan Brassard",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "build",
             "stage": {
-              "weaponId": "sun-armlet",
+              "weaponId": "satan-brassard",
               "levelTo": 3,
               "synths": [
                 {
@@ -244,24 +236,14 @@
                   "recipe": {
                     "acquire": {
                       "kind": "invent",
-                      "chapter": 3,
-                      "gilda": 400
+                      "chapter": 4,
+                      "gilda": 390
                     },
                     "stages": [
                       {
-                        "weaponId": "smash-wrench",
+                        "weaponId": "flamingo",
                         "levelTo": 5,
                         "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Topaz",
-                            "count": 4
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Sapphire",
-                            "count": 1
-                          },
                           {
                             "kind": "item",
                             "name": "Emerald",
@@ -269,7 +251,7 @@
                           },
                           {
                             "kind": "item",
-                            "name": "Turquoise",
+                            "name": "Pearl",
                             "count": 1
                           },
                           {
@@ -279,6 +261,16 @@
                           },
                           {
                             "kind": "item",
+                            "name": "Topaz",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Garnet",
+                            "count": 2
+                          },
+                          {
+                            "kind": "item",
                             "name": "Amethyst",
                             "count": 3
                           }
@@ -293,29 +285,29 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 240,400 gilda more than the story pays by this point."
+              "text": "Farm about 230,390 gilda more than the story pays by this point."
             }
           ]
         },
         {
-          "id": "to-angel-shooter",
-          "title": "Sun Armlet → Angel Shooter",
+          "id": "to-mobius-bangle",
+          "title": "Satan Brassard → Mobius Bangle",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "buildUp",
-            "weaponId": "angel-shooter"
+            "weaponId": "mobius-bangle"
           }
         },
         {
-          "id": "angel-shooter+3",
-          "title": "Angel Shooter",
+          "id": "mobius-bangle+3",
+          "title": "Mobius Bangle",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "build",
             "stage": {
-              "weaponId": "angel-shooter",
+              "weaponId": "mobius-bangle",
               "levelTo": 3,
               "synths": []
             }
@@ -323,7 +315,7 @@
         },
         {
           "id": "to-love",
-          "title": "Angel Shooter → Love",
+          "title": "Mobius Bangle → Love",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
@@ -332,7 +324,7 @@
           }
         },
         {
-          "id": "love+2",
+          "id": "love+1",
           "title": "Love",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -340,11 +332,16 @@
             "kind": "build",
             "stage": {
               "weaponId": "love",
-              "levelTo": 2,
+              "levelTo": 1,
               "synths": [
                 {
                   "kind": "item",
                   "name": "Absorption Coin",
+                  "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Power Crystal",
                   "count": 1
                 },
                 {
@@ -354,13 +351,13 @@
                 },
                 {
                   "kind": "item",
-                  "name": "Diamond",
-                  "count": 18
+                  "name": "Topaz",
+                  "count": 4
                 },
                 {
                   "kind": "item",
-                  "name": "Sticky Clay",
-                  "count": 35
+                  "name": "Diamond",
+                  "count": 18
                 },
                 {
                   "kind": "item",
@@ -373,7 +370,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 780,700 gilda more than the story pays by this point."
+              "text": "Farm about 820,200 gilda more than the story pays by this point."
             }
           ]
         }

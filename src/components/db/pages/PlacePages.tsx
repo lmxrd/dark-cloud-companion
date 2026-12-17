@@ -1,7 +1,7 @@
 // Towns, dungeons and floors.
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
-import type { Dungeon, Section, Town } from "@/lib/gamedata/types";
+import type { Dungeon, FloorDetail, Section, Town } from "@/lib/gamedata/types";
 import {
   byId,
   collectables,
@@ -35,6 +35,7 @@ import {
   Row,
 } from "../kit";
 import { SectionRef } from "../sources";
+import { biteText } from "../fishing/parts";
 import { withBase } from "@/lib/app/base";
 import { num } from "@/lib/app/format";
 
@@ -181,16 +182,7 @@ export function TownPage({
             .filter((h) => h.townId === tw.id)
             .map((h, i) => (
               <Row key={`${f.id}-${i}`} title={<Ref href={dbHref("fish", f.id)}>{f.name}</Ref>}>
-                <Detail>
-                  {[
-                    h.spot,
-                    h.fromHour != null &&
-                      h.toHour != null &&
-                      t("fishing.hours", { from: h.fromHour, to: h.toHour }),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </Detail>
+                <Detail>{[h.spot, biteText(t, f)].filter(Boolean).join(" · ")}</Detail>
               </Row>
             )),
         )}
@@ -302,6 +294,12 @@ export function DungeonPage({ dungeon: d }: { dungeon: Dungeon }) {
 }
 
 /** A floor or boss fight: medals, enemies, Spheda prizes, materials, geostone, exits and more. */
+/** A floor's chest entries, each with its share of the draw in whole percent (at least 1). */
+function chestRows(chest: FloorDetail["chest"]) {
+  const total = chest.reduce((n, c) => n + c.weight, 0);
+  return chest.map((c) => ({ ...c, share: Math.max(1, Math.round((c.weight / total) * 100)) }));
+}
+
 export function FloorPage({ section: s }: { section: Section }) {
   const t = useTranslations();
   const d = floorDetail[s.id];
@@ -340,6 +338,7 @@ export function FloorPage({ section: s }: { section: Section }) {
           s.optional && t("db.optional"),
         ].filter(Boolean)}
         title={s.title}
+        nameJa={s.nameJa}
         facts={[
           d && d.totals.abs > 0 && { label: t("db.abs"), value: num(d.totals.abs) },
           d && d.totals.gilda > 0 && { label: t("db.gilda"), value: num(d.totals.gilda) },
@@ -408,6 +407,20 @@ export function FloorPage({ section: s }: { section: Section }) {
             </Row>
           );
         })}
+      />
+      <DetailSection
+        title={t("db.chests")}
+        meta={t("db.chestsMeta")}
+        limit={12}
+        rows={chestRows(d?.chest ?? []).map((c) => (
+          <Row
+            key={`${c.itemId ?? c.weaponId}-${c.quantity}`}
+            title={<Ref href={productHref(c)}>{productName(c)}</Ref>}
+            aside={`${c.share}%`}
+          >
+            {c.quantity > 1 && <Detail>×{c.quantity}</Detail>}
+          </Row>
+        ))}
       />
       <DetailSection
         title={t("db.sphedaPrizes")}

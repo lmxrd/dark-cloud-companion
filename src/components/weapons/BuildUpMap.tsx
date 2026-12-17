@@ -62,7 +62,7 @@ export function StatPairs({
   );
 }
 
-const base = (w: Weapon, k: CardStat) => w.baseStats[k];
+const base = (w: Weapon, k: CardStat) => w.startStats[k];
 const max = (w: Weapon, k: CardStat) => w.maxStats[k];
 
 /** One weapon on the map: name, abilities and every stat as base/max. */

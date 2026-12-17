@@ -16,6 +16,10 @@ const { item } = Astro.props;
 
 <Layout title={t("seo.title.item", { name: item.name })} description={itemDescription(item)} page={item.name}>
   <ItemPage item={item}>
-    <AddToListButton slot="actions" client:load size="sm" goal={{ kind: "item", name: item.name }} />
+    {
+      item.type !== "key" && (
+        <AddToListButton slot="actions" client:load size="sm" goal={{ kind: "item", name: item.name }} />
+      )
+    }
   </ItemPage>
 </Layout>

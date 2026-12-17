@@ -42,7 +42,6 @@ const weaponList: Weapon[] = weaponsFile.weapons.map((w) => ({
     ? { gunType: GUN_TYPES[w.subType as keyof typeof GUN_TYPES] }
     : {}),
   ...(w.combo ? { combo: w.combo } : {}),
-  ...(w.attackVariesByTime ? { attackVariesByTime: true } : {}),
   baseAbs: w.baseAbs,
   tier: w.tier,
   spPerLevel: w.synthPointsPerLevel,
@@ -51,6 +50,7 @@ const weaponList: Weapon[] = weaponsFile.weapons.map((w) => ({
   // The simulator matches kills by enemy name.
   requiresKills: w.killRequirements.map((e) => names.enemies[e] ?? e),
   baseStats: statsOf(w, "base"),
+  startStats: { ...statsOf(w, "base"), du: w.startingDurability ?? 0 },
   baseSp: w.baseSynthPoints,
   maxStats: statsOf(w, "max"),
 }));

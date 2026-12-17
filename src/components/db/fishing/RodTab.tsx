@@ -1,5 +1,5 @@
 import { useTranslations } from "@/i18n";
-import { rodAdvice, rodStats, statsOf } from "@/lib/minigames/fishing-rods";
+import { rodAdvice, rodEffects, rodStats, statsOf } from "@/lib/minigames/fishing-rods";
 import { ROD_KINDS, type RodKind } from "@/lib/state/profiles";
 import { setRodStats } from "@/lib/state/store";
 import { useProfile } from "@/lib/state/use-app-store";
@@ -39,7 +39,6 @@ export function RodTab({ needle }: { needle: string }) {
               }
             >
               {s.description && <Detail>{s.description}</Detail>}
-              {s.id === "grip" && <Detail>{t("fishing.rods.grip")}</Detail>}
             </Row>
           ))}
         </Section>
@@ -58,6 +57,8 @@ function RodCard({ rod }: { rod: RodKind }) {
   const set = (id: string, value: number, max: number) =>
     setRodStats(rod, { ...stats, [id]: Math.max(0, Math.min(max, Math.round(value))) });
   const nextName = rodStats.find((s) => s.id === advice.next)?.name;
+  const fx = rodEffects(stats);
+  const pct = (x: number) => Math.round(x * 100);
   return (
     <Section
       title={t(`fishing.rods.${rod}` as const)}
@@ -110,6 +111,13 @@ function RodCard({ rod }: { rod: RodKind }) {
           </li>
         );
       })}
+      <li className="flex flex-wrap gap-1.5 px-3 py-2 text-xs">
+        <Chip>{t("fishing.rods.effects.size", { n: fx.size.toFixed(2) })}</Chip>
+        <Chip>{t("fishing.rods.effects.grip", { n: pct(fx.grip) })}</Chip>
+        <Chip>{t("fishing.rods.effects.pull", { n: pct(fx.pull) })}</Chip>
+        <Chip>{t("fishing.rods.effects.empty", { n: pct(fx.emptyCasts) })}</Chip>
+        {rod === "bait" && <Chip>{t("fishing.rods.effects.bait", { n: pct(fx.baitLoss) })}</Chip>}
+      </li>
       <li className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
         {advice.next ? (
           <>

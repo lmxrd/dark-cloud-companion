@@ -1,7 +1,8 @@
-// The fishing rods: their stats (from the game data) and a suggested order to raise them in, as
-// stages of targets. The order is this app's recommendation, not a game fact: Resilience first so
-// the line stops snapping, then the Bait Rod's Luck above Resilience above Strength, and the Lure
-// Rod's Luck and Strength level (its Resilience starts at 3); Grip is tried, Flight left alone.
+// The fishing rods: their stats (from the game data), what the stats do (the game's formulas, read
+// from its code by a decompilation; sources in .local/import-notes.md) and a suggested order to
+// raise them in, as stages of targets. The order is this app's recommendation, not a game fact:
+// Resilience and Strength first so fish stay on the line, then Flight for longer casts and so
+// bigger fish (FP grows with length), then Grip, which makes those three count in full, and Luck.
 import { fishing } from "@/lib/gamedata/fishing";
 import type { RodKind, RodStats } from "@/lib/state/profiles";
 
@@ -19,59 +20,97 @@ export const statsOf = (rod: RodKind, saved: RodStats | undefined): RodStats => 
   ...saved,
 });
 
+// ─── what the stats do ────────────────────────────────────────────────────────────────────────────
+
+/** The share of Flight, Strength and Resilience that counts at a Grip: 80% at 0, 100% at 100. */
+export const gripShare = (grip: number) => 0.8 + grip / 500;
+
+/** The stats as they count: Flight, Strength and Resilience times the Grip's share. */
+export const effectiveStats = (stats: RodStats) => {
+  const share = gripShare(stats.grip ?? 0);
+  return {
+    flight: (stats.flight ?? 0) * share,
+    strength: (stats.strength ?? 0) * share,
+    resilience: (stats.resilience ?? 0) * share,
+  };
+};
+
+/** The longest cast, in the game's units, at an effective Flight. */
+export const castDistance = (flight: number) => 280 + 1.2 * flight;
+
+/** What a catch's length is multiplied by for a cast this far: 0.8 at 160 units, 1.2 at 400. */
+export const sizeMultiplier = (distance: number) => 0.8 + (0.4 * (distance - 160)) / 240;
+
+/** The share of a fish's pull that reaches the line at an effective Resilience. */
+export const pullShare = (resilience: number) => 1 / (1 + Math.max(0, resilience - 10) / 45);
+
+/** How likely a cast is to stay empty compared with a new rod's: 1 at Luck 0, 0.5 at 100. */
+export const emptyCastWeight = (luck: number) => 1 - luck / 200;
+
+/** The share of baits lost when a fish gets away, at a Luck: 30% at 0, 15% at 100. */
+export const baitLoss = (luck: number) => Math.max(0, 0.3 - (3 * luck) / 2000);
+
+/** What a rod's stats do, as the game works them out. */
+export function rodEffects(stats: RodStats) {
+  const eff = effectiveStats(stats);
+  const distance = castDistance(eff.flight);
+  return {
+    grip: gripShare(stats.grip ?? 0),
+    distance,
+    size: sizeMultiplier(distance),
+    strength: eff.strength,
+    pull: pullShare(eff.resilience),
+    emptyCasts: emptyCastWeight(stats.luck ?? 0),
+    baitLoss: baitLoss(stats.luck ?? 0),
+  };
+}
+
+// ─── the suggested order ──────────────────────────────────────────────────────────────────────────
+
 /** A stage of the plan: the targets to reach, the first one the most important. */
 export interface RodStage {
   targets: [stat: string, value: number][];
 }
 
-export const ROD_PLANS: Record<RodKind, RodStage[]> = {
-  bait: [
-    {
-      targets: [
-        ["resilience", 10],
-        ["luck", 6],
-        ["strength", 6],
-      ],
-    },
-    {
-      targets: [
-        ["luck", 30],
-        ["resilience", 25],
-        ["strength", 20],
-      ],
-    },
-    { targets: [["grip", 15]] },
-    {
-      targets: [
-        ["luck", 99],
-        ["resilience", 60],
-        ["strength", 45],
-      ],
-    },
-  ],
-  lure: [
-    {
-      targets: [
-        ["resilience", 10],
-        ["luck", 7],
-      ],
-    },
-    {
-      targets: [
-        ["luck", 30],
-        ["strength", 30],
-        ["resilience", 25],
-      ],
-    },
-    {
-      targets: [
-        ["luck", 99],
-        ["strength", 99],
-        ["resilience", 60],
-      ],
-    },
-  ],
-};
+/** The same stages for both rods: the Lure Rod's catches earn twice the FP, so it gets there sooner. */
+const STAGES: RodStage[] = [
+  {
+    targets: [
+      ["resilience", 20],
+      ["strength", 15],
+    ],
+  },
+  {
+    targets: [
+      ["flight", 50],
+      ["luck", 15],
+    ],
+  },
+  {
+    targets: [
+      ["grip", 50],
+      ["flight", 75],
+      ["resilience", 40],
+      ["strength", 30],
+    ],
+  },
+  {
+    targets: [
+      ["flight", 99],
+      ["grip", 99],
+      ["luck", 50],
+    ],
+  },
+  {
+    targets: [
+      ["resilience", 99],
+      ["strength", 99],
+      ["luck", 99],
+    ],
+  },
+];
+
+export const ROD_PLANS: Record<RodKind, RodStage[]> = { bait: STAGES, lure: STAGES };
 
 const fpPerPoint = new Map(rodStats.map((s) => [s.id, s.fpPerPoint]));
 

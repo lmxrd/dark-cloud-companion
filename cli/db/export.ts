@@ -40,7 +40,6 @@ const BOOLEANS = new Set([
   "missable",
   "only_chance",
   "ghost",
-  "attack_varies_by_time",
 ]);
 /** Columns stored as JSON text. */
 const JSON_COLUMNS = new Set(["notes"]);
@@ -408,6 +407,7 @@ export function buildGameData(db: DatabaseSync) {
   const geostoneParts = byTable("section_geostone_parts", "section_id, georama_part_id");
   const spheda = byTable("section_spheda_prizes", "section_id, id");
   const rewards = byTable("section_rewards", "section_id, id");
+  const chests = byTable("section_chest_items", "section_id, weight DESC, id");
   const exits = groupBy(
     rowsOf(db, "SELECT * FROM section_exits ORDER BY from_section_id, type"),
     "fromSectionId",
@@ -440,6 +440,7 @@ export function buildGameData(db: DatabaseSync) {
         type: r.type,
       })) as never,
       totals,
+      chest: (chests.get(s.id) ?? []).map((r) => without(r, "id", "sectionId")) as never,
     };
     const chapter = chapterDetails.get(s.chapterNumber) ?? {};
     chapter[s.id] = detail;
@@ -458,12 +459,19 @@ export function buildGameData(db: DatabaseSync) {
     rowsOf(db, "SELECT * FROM weapon_kill_requirements ORDER BY enemy_id"),
     "weaponId",
   );
+  const byTime = groupBy(
+    rowsOf(db, "SELECT * FROM weapon_attack_by_time ORDER BY weapon_id, from_hour"),
+    "weaponId",
+  );
   const weapons: Weapons = {
     weapons: rowsOf(db, "SELECT * FROM weapons ORDER BY character, type, id").map((w) => ({
       ...w,
       abilities: (abilitiesOf.get(w.id) ?? []).map((a) => a.abilityId as string),
       buildsInto: (buildUps.get(w.id) ?? []).map((b) => b.targetId as string),
       killRequirements: (kills.get(w.id) ?? []).map((k) => k.enemyId as string),
+      ...(byTime.has(w.id)
+        ? { attackByTime: byTime.get(w.id)!.map((r) => without(r, "weaponId")) }
+        : {}),
       sources: src(`weapon:${w.id}`),
     })) as never,
     abilities: rowsOf(db, "SELECT * FROM abilities ORDER BY id") as never,
@@ -586,6 +594,7 @@ export function buildGameData(db: DatabaseSync) {
       db,
       "SELECT * FROM monster_class_level_rewards ORDER BY class_id, level",
     ) as never,
+    titles: rowsOf(db, "SELECT * FROM monster_titles ORDER BY class_id, level") as never,
   };
 
   const habitats = groupBy(
@@ -601,7 +610,10 @@ export function buildGameData(db: DatabaseSync) {
     "contestId",
   );
   const prizes = groupBy(
-    rowsOf(db, "SELECT * FROM fishing_contest_prizes ORDER BY contest_id, class_id, place, id"),
+    rowsOf(
+      db,
+      "SELECT * FROM fishing_contest_prizes ORDER BY contest_id, class_id, place, position, id",
+    ),
     "contestId",
   );
   const fishing: Fishing = {
@@ -632,6 +644,10 @@ export function buildGameData(db: DatabaseSync) {
   );
   const skills = groupBy(rowsOf(db, "SELECT * FROM npc_skills ORDER BY npc_id, id"), "npcId");
   const misc: Misc = {
+    throwableDrops: rowsOf(
+      db,
+      "SELECT t.* FROM throwable_drops t LEFT JOIN sections s ON s.id = t.from_section_id ORDER BY s.chapter_number, s.position, t.chance_percent DESC, t.item_id",
+    ).map((r) => without(r, "id")) as never,
     trophies: rowsOf(db, "SELECT * FROM trophies ORDER BY position").map((t) => {
       const ws = (trophyWeapons.get(t.id) ?? []).map((w) => w.weaponId as string);
       return ws.length ? { ...t, weapons: ws } : t;
@@ -660,7 +676,16 @@ export function buildGameData(db: DatabaseSync) {
   const planner: PlannerData = {
     weapons: {
       weapons: weapons.weapons.map((w) => ({
-        ...(without(w as never, "description", "sources") as object),
+        ...(without(
+          w as never,
+          "description",
+          "sources",
+          "gameId",
+          "nameJa",
+          "baseWhp",
+          "sellPrice",
+          "attackByTime",
+        ) as object),
         sources: shopsOnly(w.sources),
       })) as never,
       killEnemyChapters: weapons.killEnemyChapters,
@@ -678,6 +703,9 @@ export function buildGameData(db: DatabaseSync) {
             "description",
             "effects",
             "sources",
+            "gameId",
+            "nameJa",
+            "sellPrice",
             "equipCharacter",
             "equipSlot",
             "powerupCharacter",

@@ -321,12 +321,20 @@ const badgeItems: ChecklistItem[] = collectables.monsterClasses.map((c) => ({
 }));
 
 // Of what is filed under a dungeon floor or boss fight, this is there for the taking during it: a
-// scoop of one of its enemies, a photo that can be lost or has no town (it is in the dungeon), and
-// a monster badge (earned from an enemy there). The rest comes once the floor is cleared.
+// scoop of one of its enemies, a photo that can be lost in the dungeon (missable, with no town and no
+// Georama task to bring it back) or has no town (it is in the dungeon), and a monster badge (earned
+// from an enemy there). The rest comes once the floor is cleared: a town's photo that is lost later
+// (one of a future town, gone when chapter 8 starts) is taken in the town.
 const floorIds = new Set(sections.filter((s) => s.kind !== "story").map((s) => s.id));
 const duringFloor = new Set([
   ...collectables.photos
-    .filter((p) => p.enemyId || p.missable || p.onlyChance || (p.type === "idea" && !p.townId))
+    .filter(
+      (p) =>
+        p.enemyId ||
+        (p.missable && !p.townId && !p.afterGeoramaTaskId) ||
+        p.onlyChance ||
+        (p.type === "idea" && !p.townId),
+    )
     .map((p) => tick.photo(p.id)),
   ...collectables.monsterClasses.map((c) => tick.badge(c.id)),
 ]);

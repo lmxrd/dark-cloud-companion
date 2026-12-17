@@ -6,7 +6,7 @@
     {
       "id": "sigma-bazooka-f01a50",
       "title": "Sigma Bazooka — Balanced",
-      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Classic Gun · done after Crush the Undead (chapter 7) · 37,332 ABS · 32,480 gilda",
+      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Classic Gun · done after Crush the Undead (chapter 7) · 36,020 ABS · 33,170 gilda",
       "target": "sigma-bazooka",
       "variant": "balanced",
       "start": {
@@ -15,7 +15,7 @@
         "abs": 0,
         "stats": {
           "at": 7,
-          "du": 0,
+          "du": 10,
           "fl": 0,
           "ch": 0,
           "li": 0,
@@ -245,7 +245,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Grind about 447 ABS more than the story gives by this point. Farm about 336 gilda more than the story pays by this point."
+              "text": "Grind about 447 ABS more than the story gives by this point. Farm about 346 gilda more than the story pays by this point."
             }
           ]
         },
@@ -440,7 +440,7 @@
           }
         },
         {
-          "id": "dark-viper+1",
+          "id": "dark-viper+0",
           "title": "Dark Viper",
           "chapterId": "4",
           "sectionId": "bat-den",
@@ -448,7 +448,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "dark-viper",
-              "levelTo": 1,
+              "levelTo": 0,
               "synths": [
                 {
                   "kind": "sphere",
@@ -483,24 +483,73 @@
                   "recipe": {
                     "acquire": {
                       "kind": "shop",
-                      "shop": "Gerald's Guns",
-                      "price": 560,
-                      "chapter": 4
+                      "shop": "Milane's Weapon Shop",
+                      "price": 200,
+                      "chapter": 1
                     },
                     "stages": [
                       {
-                        "weaponId": "magic-gun",
+                        "weaponId": "battle-wrench",
+                        "levelTo": 3,
+                        "synths": []
+                      },
+                      {
+                        "weaponId": "true-battle-wrench",
+                        "levelTo": 5,
+                        "synths": [
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
+                            "count": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Gunpowder",
+                            "count": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Glass Material",
+                            "count": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Bundle of Hay",
+                            "count": 7
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "Milane's Weapon Shop",
+                      "price": 250,
+                      "chapter": 1
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "baselard",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
                             "name": "Unknown Bone",
-                            "count": 15
+                            "count": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sturdy Cloth",
+                            "count": 6
                           },
                           {
                             "kind": "item",
                             "name": "Scrap of Metal",
-                            "count": 12
+                            "count": 5
                           }
                         ]
                       }
@@ -512,7 +561,7 @@
           }
         },
         {
-          "id": "dark-viper+1-2",
+          "id": "dark-viper+2",
           "title": "Dark Viper",
           "chapterId": "5",
           "sectionId": "end-of-chapter-5",
@@ -520,7 +569,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "dark-viper",
-              "levelTo": 1,
+              "levelTo": 2,
               "synths": [
                 {
                   "kind": "sphere",
@@ -538,12 +587,12 @@
                           {
                             "kind": "item",
                             "name": "Scrap of Metal",
-                            "count": 17
+                            "count": 15
                           },
                           {
                             "kind": "item",
                             "name": "Gunpowder",
-                            "count": 10
+                            "count": 12
                           }
                         ]
                       }
@@ -567,12 +616,17 @@
                           {
                             "kind": "item",
                             "name": "Gunpowder",
-                            "count": 11
+                            "count": 1
                           },
                           {
                             "kind": "item",
                             "name": "Glass Material",
-                            "count": 11
+                            "count": 15
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Rolling Log",
+                            "count": 6
                           }
                         ]
                       }
@@ -594,13 +648,8 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Glass Material",
-                            "count": 13
-                          },
-                          {
-                            "kind": "item",
                             "name": "Sturdy Cloth",
-                            "count": 14
+                            "count": 27
                           }
                         ]
                       }
@@ -730,8 +779,8 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Antidote Drink",
-                            "count": 30
+                            "name": "Scrap of Metal",
+                            "count": 37
                           }
                         ]
                       }
@@ -754,32 +803,18 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Sturdy Cloth",
+                            "name": "Bundle of Hay",
                             "count": 17
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "shop",
-                      "shop": "G-Weapons",
-                      "price": 1100,
-                      "chapter": 6
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "claymore",
-                        "levelTo": 5,
-                        "synths": [
+                          },
                           {
                             "kind": "item",
-                            "name": "Bundle of Hay",
-                            "count": 24
+                            "name": "Scrap of Metal",
+                            "count": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Gunpowder",
+                            "count": 1
                           }
                         ]
                       }
@@ -802,7 +837,7 @@
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Scrap of Metal",
+                            "name": "Antidote Drink",
                             "count": 27
                           }
                         ]
@@ -815,29 +850,43 @@
                   "recipe": {
                     "acquire": {
                       "kind": "shop",
-                      "shop": "Starlight Weapons",
-                      "price": 1800,
-                      "chapter": 6
+                      "shop": "G-Weapons",
+                      "price": 960,
+                      "chapter": 5
                     },
                     "stages": [
                       {
-                        "weaponId": "moon-armlet",
+                        "weaponId": "choora",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 16
-                          },
+                            "name": "Sturdy Cloth",
+                            "count": 27
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "sphere",
+                  "recipe": {
+                    "acquire": {
+                      "kind": "shop",
+                      "shop": "G-Weapons",
+                      "price": 960,
+                      "chapter": 5
+                    },
+                    "stages": [
+                      {
+                        "weaponId": "choora",
+                        "levelTo": 5,
+                        "synths": [
                           {
                             "kind": "item",
                             "name": "Glass Material",
                             "count": 5
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Gunpowder",
-                            "count": 1
                           }
                         ]
                       }
@@ -852,22 +901,17 @@
                 {
                   "kind": "item",
                   "name": "Antidote Drink",
-                  "count": 6
+                  "count": 5
                 },
                 {
                   "kind": "item",
-                  "name": "Sturdy Cloth",
-                  "count": 8
+                  "name": "Glass Material",
+                  "count": 3
                 },
                 {
                   "kind": "item",
                   "name": "Power Crystal",
-                  "count": 16
-                },
-                {
-                  "kind": "item",
-                  "name": "Sticky Clay",
-                  "count": 8
+                  "count": 24
                 }
               ]
             }

@@ -41,7 +41,7 @@ const sorter = (sort: Sort, level: "base" | "max") => (a: Weapon, b: Weapon) => 
   if (sort === "sp") return a.spPerLevel - b.spPerLevel || byName(a, b);
   // Durability starts at 0 on every weapon: its maximum is what tells weapons apart.
   if (sort === "du") return a.maxStats.du - b.maxStats.du || byName(a, b);
-  const stats = level === "base" ? (w: Weapon) => w.baseStats : (w: Weapon) => w.maxStats;
+  const stats = level === "base" ? (w: Weapon) => w.startStats : (w: Weapon) => w.maxStats;
   return stats(a)[sort] - stats(b)[sort] || byName(a, b);
 };
 
@@ -298,7 +298,7 @@ function WeaponTable({
   onSort: (s: Sort) => void;
 }) {
   const t = useTranslations();
-  const stats = (w: Weapon) => (level === "base" ? w.baseStats : w.maxStats);
+  const stats = (w: Weapon) => (level === "base" ? w.startStats : w.maxStats);
   const cols: { key: Sort; label: string; value: (w: Weapon) => number; best?: false }[] = [
     { key: "tier", label: t("db.tier"), value: (w) => w.tier ?? 0, best: false },
     // Durability after Attack, as in the game; every weapon starts at 0.

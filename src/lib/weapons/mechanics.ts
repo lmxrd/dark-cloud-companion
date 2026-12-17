@@ -38,7 +38,7 @@ export function freshState(w: Weapon): WeaponState {
     weaponId: w.id,
     level: 0,
     abs: 0,
-    stats: { ...w.baseStats },
+    stats: { ...w.startStats },
     sp: w.baseSp,
     abilities: [...w.abilities],
   };
@@ -179,7 +179,8 @@ export function canBuildUp(
 }
 
 /**
- * Build up: each stat gets +10% of the target's base (durability none: its base is 0), level
+ * Build up: each stat gets +10% of the target's base (durability none: its build-up base is 0,
+ * and the weapon keeps the Durability it had), level
  * resets, abilities merge with cancellation.
  */
 export function buildUp(state: WeaponState, target: Weapon): WeaponState {

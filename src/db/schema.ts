@@ -238,6 +238,10 @@ export const sections = sqliteTable(
     dungeonId: text().references(() => dungeons.id),
     /** Play order within the chapter. */
     position: integer().notNull(),
+    /** The game's own number for it (its index in the game's data), where known. */
+    gameId: integer(),
+    /** Its title in the Japanese release, where known. */
+    nameJa: text(),
     /** Name of the floor or event. */
     title: text().notNull(),
     /** The room a boss fight is fought in ("Channel Pump Room"), where known. */
@@ -463,6 +467,35 @@ export const sectionRewards = sqliteTable(
 // ─── Enemies ──────────────────────────────────────────────────────────────────────────────────────
 
 /** `mimic`: the treasure-chest enemies (Mimic, King Mimic and their "2" versions). */
+/**
+ * What a floor's chests can hold: each item or weapon with how many come in a chest and its weight in
+ * the floor's draw (its chance is its weight over the floor's total, as far as is known).
+ */
+export const sectionChestItems = sqliteTable(
+  "section_chest_items",
+  {
+    /** Integer id: an entry has no name of its own. */
+    id: integer().primaryKey(),
+    /** The floor. */
+    sectionId: text()
+      .notNull()
+      .references(() => sections.id),
+    /** The item, for an item. */
+    itemId: text().references(() => items.id),
+    /** The weapon, for a weapon. */
+    weaponId: text().references(() => weapons.id),
+    /** How many a chest gives. */
+    quantity: integer().notNull().default(1),
+    /** Its weight in the floor's draw. */
+    weight: integer().notNull(),
+  },
+  (t) => [
+    exactlyOne("section_chest_items_thing", t.itemId, t.weaponId),
+    inRange("section_chest_items_quantity", t.quantity, 1),
+    inRange("section_chest_items_weight", t.weight, 1),
+  ],
+);
+
 export const ENEMY_TYPES = ["normal", "sub-boss", "boss", "mimic"] as const;
 
 /**
@@ -476,6 +509,10 @@ export const enemies = sqliteTable(
     id: text().primaryKey(),
     /** Name as the game shows it; versions of one enemy share it. */
     name: text().notNull(),
+    /** The game's own number for it (its index in the game's data), where known. */
+    gameId: integer(),
+    /** Its name in the Japanese release, where known. */
+    nameJa: text(),
     /** For an extra version (another dungeon, a second fight): the main version. NULL for most. */
     variantOfId: text().references((): AnySQLiteColumn => enemies.id),
     /** What sets this version apart ("second battle"); set exactly when `variantOfId` is. */
@@ -528,6 +565,32 @@ export const enemies = sqliteTable(
     effectivenessBeast: integer(),
     /** Effectiveness of Scale, as a percentage. */
     effectivenessScale: integer(),
+    /** Damage taken from Monica's monster transformations, as a percentage. */
+    effectivenessTransform: integer(),
+    /** Damage taken from the Ridepod's sword arms, as a percentage (`effectivenessRidepod`: its punches). */
+    effectivenessRidepodSword: integer(),
+    /** Damage taken from the Ridepod's guns and other ranged arms, as a percentage. */
+    effectivenessRidepodRanged: integer(),
+    /** Damage taken from thrown items (bombs and the like), as a percentage. */
+    effectivenessThrown: integer(),
+    /** Damage taken from elemental stones, as a percentage. */
+    effectivenessStone: integer(),
+    /** Damage taken from thrown fruit, as a percentage. */
+    effectivenessFruit: integer(),
+    /** How readily it attacks: the game's rage value. */
+    rage: integer(),
+    /** Whether it can be poisoned (0 = immune). */
+    poisonable: integer({ mode: "boolean" }),
+    /** Whether it can be stopped. */
+    stoppable: integer({ mode: "boolean" }),
+    /** Whether it can be petrified. */
+    petrifiable: integer({ mode: "boolean" }),
+    /** Whether it can be gooed. */
+    gooable: integer({ mode: "boolean" }),
+    /** Hits in a row that stun it. */
+    hitsToStun: integer(),
+    /** Whether Max can lift and throw it. */
+    liftable: integer({ mode: "boolean" }),
   },
   (t) => [
     slugCheck("enemies_id", t.id),
@@ -540,6 +603,8 @@ export const enemies = sqliteTable(
     inRange("enemies_defense", t.defense, 0),
     inRange("enemies_abs", t.abs, 0),
     inRange("enemies_gilda", t.gilda, 0),
+    inRange("enemies_rage", t.rage, 0),
+    inRange("enemies_hits_to_stun", t.hitsToStun, 1),
   ],
 );
 
@@ -609,6 +674,10 @@ export const photos = sqliteTable(
     id: text().primaryKey(),
     /** Name as the game shows it. */
     name: text().notNull().unique(),
+    /** The game's own number for it (its index in the game's data), where known. */
+    gameId: integer(),
+    /** Its name in the Japanese release, where known. */
+    nameJa: text(),
     /** Idea or scoop. */
     type: text({ enum: PHOTO_TYPES }).notNull(),
     /** Album points it is worth (ideas 2, scoops 5). */
@@ -1156,6 +1225,7 @@ export const ITEM_TYPES = [
   "fishing",
   "ridepod-accessory",
   "synth-only",
+  "key",
 ] as const;
 export const SYNTH_CATEGORIES = [
   "attack",
@@ -1175,7 +1245,7 @@ export const EQUIP_SLOTS = ["clothes", "hat", "hair-ornament", "shoes"] as const
 
 /**
  * Every item: materials, consumables, clothing, coins, badges, baits and lures, Ridepod accessories
- * (the Voice Unit). Ridepod parts and fish have their own tables but link to an item here for what
+ * (the Voice Unit), and key items the story gives and takes (type `key`). Ridepod parts and fish have their own tables but link to an item here for what
  * spectrumizing them gives (type `synth-only`). What a usable item does is in `itemEffects`; where it
  * is sold and for how much is in `shopStock`.
  */
@@ -1186,6 +1256,10 @@ export const items = sqliteTable(
     id: text().primaryKey(),
     /** Name as the game shows it. */
     name: text().notNull().unique(),
+    /** The game's own number for it (its index in the game's data), where known. */
+    gameId: integer(),
+    /** Its name in the Japanese release, where known. */
+    nameJa: text(),
     /** What kind of item it is. */
     type: text({ enum: ITEM_TYPES }),
     /** The game's description of it ("Restores 30 HP", "Lets you take pictures"). */
@@ -1372,6 +1446,29 @@ const availability = () =>
 export const CURRENCIES = ["gilda", "medals", "abs"] as const;
 
 /**
+ * What breaking a box, pot or rock in a dungeon can give, and the chance of each, as the story goes on
+ * (the game's table changes when Linda and when Monica join).
+ */
+export const throwableDrops = sqliteTable(
+  "throwable_drops",
+  {
+    /** Integer id: an entry has no name of its own. */
+    id: integer().primaryKey(),
+    /** From which section this chance holds; NULL from the start of the game. */
+    fromSectionId: text().references(() => sections.id),
+    /** The item. */
+    itemId: text()
+      .notNull()
+      .references(() => items.id),
+    /** The chance of it, as a percentage of breaks. */
+    chancePercent: real().notNull(),
+  },
+  (t) => [
+    check("throwable_drops_chance", sql`${t.chancePercent} > 0 AND ${t.chancePercent} <= 100`),
+  ],
+);
+
+/**
  * Places to buy things: a shop in a town or future area, or a recruited NPC who sells without a
  * shop of their own (no town). What it sells is in `shopStock`.
  */
@@ -1492,6 +1589,10 @@ export const weapons = sqliteTable(
     id: text().primaryKey(),
     /** Name as the game shows it. */
     name: text().notNull().unique(),
+    /** The game's own number for it (its index in the game's data), where known. */
+    gameId: integer(),
+    /** Its name in the Japanese release, where known. */
+    nameJa: text(),
     /** Who wields it. */
     character: text({ enum: CHARACTERS }).notNull(),
     /** Weapon type. */
@@ -1508,8 +1609,6 @@ export const weapons = sqliteTable(
     combo: text(),
     /** The in-game item description. */
     description: text(),
-    /** Whether its attack changes with the time of day (Lamb's Sword). */
-    attackVariesByTime: bool().notNull().default(false),
     /** ABS needed to reach +1 (the "B" in the ABS formulas); some guns use halves, hence real. */
     baseAbs: real().notNull(),
     /** Synthesis points gained per level: 3 low, 4 mid, 6 high tier. */
@@ -1517,11 +1616,12 @@ export const weapons = sqliteTable(
     /** Synthesis points it starts with. */
     baseSynthPoints: integer().notNull(),
     /**
-     * Starting stat: Durability, kept apart from the other starting stats: the planner takes every
-     * weapon to start at 0. NULL where it isn't known, which is most weapons that are found or built
-     * up rather than bought or given.
+     * Starting stat: Durability, kept apart from the other starting stats: build-up works from a
+     * base Durability of 0 (it asks for none and adds none). NULL where it isn't known (taken as 0).
      */
     startingDurability: integer(),
+    /** Its WHP (weapon hit points, the gauge that fills as it fights) when new. */
+    baseWhp: integer(),
     /** Maximum durability. */
     maxDurability: integer().notNull(),
     /** Starting stat: Attack. */
@@ -1599,6 +1699,12 @@ export const abilities = sqliteTable(
     id: text().primaryKey(),
     /** Name as the game shows it. */
     name: text().notNull().unique(),
+    /** The game's own number for it (its index in the game's data), where known. */
+    gameId: integer(),
+    /** Its name in the Japanese release, where known. */
+    nameJa: text(),
+    /** The bit the game sets for it in a weapon's abilities (Wealth 1, ABS Up 2048). */
+    gameFlag: integer(),
     /** What it does. */
     description: text(),
     /** The ability that cancels it out, if any (Wealth: Poverty). */
@@ -1662,8 +1768,34 @@ export const weaponKillRequirements = sqliteTable(
 );
 
 /**
- * Weapons found somewhere in a dungeon: in chests or as random loot, per the weapon guide's
- * "Dungeon Weapons" list. The source doesn't say which floor or enemy.
+ * A weapon whose Attack counts for more or less by the time of day (Lamb's Sword): from `fromHour`
+ * up to `toHour` on the game's clock (past midnight when it is the smaller), it hits with `percent`
+ * of its Attack. Build-ups still go by the Attack itself.
+ */
+export const weaponAttackByTime = sqliteTable(
+  "weapon_attack_by_time",
+  {
+    weaponId: text()
+      .notNull()
+      .references(() => weapons.id),
+    /** The hour it starts, 0 to 23. */
+    fromHour: integer().notNull(),
+    /** The hour it ends (not included), 0 to 23. */
+    toHour: integer().notNull(),
+    /** The share of its Attack it hits with then, in percent. */
+    percent: integer().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.weaponId, t.fromHour] }),
+    inRange("weapon_attack_by_time_from_hour", t.fromHour, 0, 23),
+    inRange("weapon_attack_by_time_to_hour", t.toHour, 0, 23),
+    inRange("weapon_attack_by_time_percent", t.percent, 0),
+  ],
+);
+
+/**
+ * Weapons found somewhere in a dungeon: in chests or as random loot. The floors whose chests hold
+ * one are in `section_chest_items`; the others' floor or enemy isn't known.
  */
 export const dungeonWeapons = sqliteTable(
   "dungeon_weapons",
@@ -1818,6 +1950,25 @@ export const monsterForms = sqliteTable(
     defense: integer().notNull(),
   },
   (t) => [slugCheck("monster_forms_id", t.id)],
+);
+
+/** The title a class's badge shows from a level ("Novice" and so on), every few levels. */
+export const monsterTitles = sqliteTable(
+  "monster_titles",
+  {
+    /** The class. */
+    classId: text()
+      .notNull()
+      .references(() => monsterClasses.id),
+    /** The level the title is shown from. */
+    level: integer().notNull(),
+    /** The title as the game shows it. */
+    title: text().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.classId, t.level] }),
+    inRange("monster_titles_level", t.level, 1, 99),
+  ],
 );
 
 /** Which form evolves into which, from what level, and what it takes. */
@@ -2053,26 +2204,66 @@ export const fish = sqliteTable(
     id: text().primaryKey(),
     /** Name as the game shows it. */
     name: text().notNull().unique(),
+    /** The game's own number for it (its index in the game's data), where known. */
+    gameId: integer(),
+    /** Its name in the Japanese release, where known. */
+    nameJa: text(),
     /** The water where it can bite whatever the bait (Gummy: fresh, Bon: ocean); NULL for most. */
     rejectIn: text({ enum: WATER_TYPES }),
     /** The item row with what spectrumizing it gives, for fish that can be spectrumized. */
     itemId: text()
       .unique()
       .references(() => items.id),
+    /** FP a catch on the Bait Rod earns per centimeter of its length (the Lure Rod earns twice that). */
+    fpPerCentimeter: real().notNull(),
+    /** Grams it weighs per centimeter of its length. */
+    gramsPerCentimeter: integer().notNull(),
+    /** The length, in centimeters, a catch is spread around (on a short cast). */
+    medianLength: integer().notNull(),
     /**
-     * FP a catch earns per centimeter of its length, as measured (FP comes out close to length times
-     * this, give or take a few points; sources in .local/import-notes.md); NULL while not measured.
+     * The length, in centimeters, where catches thin out (on a short cast): lengths are spread around
+     * `medianLength` with a third of the gap between the two as their usual spread, and none is longer
+     * than twice this less the median, or shorter than half the median.
      */
-    fpPerCentimeter: real(),
+    typicalMaxLength: integer().notNull(),
+    /** How readily it bites in the morning (6:00 to 9:00): 1 as usual, 0 never, 1.5 more. */
+    biteMorning: real().notNull(),
+    /** How readily it bites in the day (9:00 to 17:00). */
+    biteDay: real().notNull(),
+    /** How readily it bites in the evening (17:00 to 21:00). */
+    biteEvening: real().notNull(),
+    /** How readily it bites at night (21:00 to 6:00). */
+    biteNight: real().notNull(),
+    /** What its Boost is multiplied by in a Finny Frenzy race. */
+    raceBoost: real().notNull(),
+    /** What its Endurance is multiplied by in a race. */
+    raceEndurance: real().notNull(),
+    /** What its Tenacity is multiplied by in a race. */
+    raceTenacity: real().notNull(),
+    /** What its Stamina is multiplied by in a race. */
+    raceStamina: real().notNull(),
+    /** What its Strength is multiplied by in a race. */
+    raceStrength: real().notNull(),
   },
   (t) => [
     slugCheck("fish_id", t.id),
     oneOf("fish_reject_in", t.rejectIn, WATER_TYPES),
     check("fish_fp_per_centimeter", sql`${t.fpPerCentimeter} > 0`),
+    inRange("fish_grams_per_centimeter", t.gramsPerCentimeter, 1),
+    inRange("fish_median_length", t.medianLength, 1),
+    check("fish_typical_max_length", sql`${t.typicalMaxLength} > ${t.medianLength}`),
+    check(
+      "fish_bite",
+      sql`${t.biteMorning} BETWEEN 0 AND 2 AND ${t.biteDay} BETWEEN 0 AND 2 AND ${t.biteEvening} BETWEEN 0 AND 2 AND ${t.biteNight} BETWEEN 0 AND 2`,
+    ),
+    check(
+      "fish_race",
+      sql`${t.raceBoost} BETWEEN 0.5 AND 1.5 AND ${t.raceEndurance} BETWEEN 0.5 AND 1.5 AND ${t.raceTenacity} BETWEEN 0.5 AND 1.5 AND ${t.raceStamina} BETWEEN 0.5 AND 1.5 AND ${t.raceStrength} BETWEEN 0.5 AND 1.5`,
+    ),
   ],
 );
 
-/** Where and when each fish can be caught: a floor, a whole dungeon or a town, and the hours. */
+/** Where each fish can be caught: a floor, a whole dungeon or a town (when: `fish.bite*`). */
 export const fishHabitats = sqliteTable(
   "fish_habitats",
   {
@@ -2090,20 +2281,11 @@ export const fishHabitats = sqliteTable(
     townId: text().references(() => towns.id),
     /** The exact spot, when it matters ("King Mardan's pond", "the hot springs pond"). */
     spot: text(),
-    /** First in-game hour it bites; NULL for any time. */
-    fromHour: integer(),
-    /** Hour it stops biting (may be lower than `fromHour` for overnight, 18 to 6). */
-    toHour: integer(),
   },
-  (t) => [
-    exactlyOne("fish_habitats_place", t.sectionId, t.dungeonId, t.townId),
-    together("fish_habitats_hours", t.fromHour, t.toHour),
-    inRange("fish_habitats_from_hour", t.fromHour, 0, 23),
-    inRange("fish_habitats_to_hour", t.toHour, 0, 23),
-  ],
+  (t) => [exactlyOne("fish_habitats_place", t.sectionId, t.dungeonId, t.townId)],
 );
 
-/** Which two fish breed into which (in the Breeding Tank); a pair can have several outcomes. */
+/** Which two fish breed into which (in the Breeding Tank); one young species for each pair. */
 export const fishBreeding = sqliteTable(
   "fish_breeding",
   {
@@ -2149,7 +2331,7 @@ export const fishingTackle = sqliteTable(
   ],
 );
 
-/** Which fish a bait or lure attracts. */
+/** Which fish a bait or lure attracts (the game's own table). */
 export const fishingTackleFish = sqliteTable(
   "fishing_tackle_fish",
   {
@@ -2285,7 +2467,7 @@ export const PRIZE_SETS = ["first-win", "pool"] as const;
 
 /**
  * What a contest (or one of its classes) gives for a placing: a fixed prize the first time you win
- * it, then one prize from a pool each time after.
+ * it, then one of the pool each time after, in the order of `position` where it is known.
  */
 export const fishingContestPrizes = sqliteTable(
   "fishing_contest_prizes",
@@ -2302,6 +2484,8 @@ export const fishingContestPrizes = sqliteTable(
     place: integer().notNull(),
     /** Whether it is the first-win prize or one of the pool. */
     prizeSet: text({ enum: PRIZE_SETS }).notNull(),
+    /** The order the game gives the prizes of a placing in, one per win from 1; NULL when not known. */
+    position: integer(),
     ...reward(),
   },
   (t) => [

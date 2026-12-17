@@ -8,10 +8,14 @@ import type { BadgeProgress } from "@/lib/state/profiles";
 
 export const MAX_MONSTER_LEVEL = 99;
 
-/** ABS a badge needs to go from level L to L + 1: (L − 1) × 100, at least 100. */
-export const monsterAbsForNextLevel = (level: number) => Math.max(100, (level - 1) * 100);
+/**
+ * ABS a badge needs to go from level L to L + 1: (L − 1) × 100, at least 100, up to level 51; from
+ * there 125 more each level (5,125 from 52 to 53).
+ */
+export const monsterAbsForNextLevel = (level: number) =>
+  level <= 51 ? Math.max(100, (level - 1) * 100) : 5000 + (level - 51) * 125;
 
-/** ABS from level `from` to level `to` (475,400 from 1 to 99). */
+/** ABS from level `from` to level `to` (503,600 from 1 to 99). */
 export function monsterAbsBetween(from: number, to: number): number {
   let sum = 0;
   for (let l = Math.max(1, from); l < Math.min(to, MAX_MONSTER_LEVEL); l++)
@@ -95,6 +99,10 @@ export const levelRewards = (classId: string, level: number) =>
   monsters.levelRewards.filter((r) => r.classId === classId && r.level === level);
 
 /** The levels a class evolves at, in order (26, 51, 76). */
+/** The title a class's badge shows at a level: the last one it has reached. */
+export const badgeTitle = (classId: string, level: number): string | undefined =>
+  monsters.titles.findLast((x) => x.classId === classId && x.level <= level)?.title;
+
 export const rewardLevels = (classId: string) =>
   [...new Set(monsters.levelRewards.filter((r) => r.classId === classId).map((r) => r.level))].sort(
     (a, b) => a - b,

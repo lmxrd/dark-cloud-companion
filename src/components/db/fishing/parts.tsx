@@ -1,10 +1,18 @@
-// Pieces the fishing page's tabs and the fish pages share: links to fish and spots, a spot's hours,
-// and a bait match (the baits that bring a fish at a spot, and what else bites on them there).
+// Pieces the fishing page's tabs and the fish pages share: links to fish and spots, when a fish
+// bites, how it races, and a bait match (the baits that bring a fish at a spot, and what else bites on them there).
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n";
 import { core } from "@/lib/gamedata";
 import { dbHref, sectionHref } from "@/lib/db/routes";
-import type { BaitMatch, Spot } from "@/lib/minigames/fishing";
+import {
+  biteTimes,
+  fishOf,
+  raceEdges,
+  type BaitMatch,
+  type HourRange,
+  type Spot,
+} from "@/lib/minigames/fishing";
+import type { Fish } from "@/lib/gamedata/types";
 import { Chip, Chips, nameOf, Ref } from "../kit";
 
 const sectionById = new Map(core.sections.map((s) => [s.id, s]));
@@ -55,12 +63,44 @@ export function SpotRef({ spot }: { spot: Spot }) {
   return <Ref href={href}>{spotName(spot)}</Ref>;
 }
 
-/** A fish's hours at a spot, when it bites at certain hours only. */
-export function Hours({ spot, fishId }: { spot: Spot; fishId: string }) {
+type T = ReturnType<typeof useTranslations>;
+
+const hoursText = (t: T, ranges: HourRange[]) =>
+  ranges.map((r) => t("fishing.hours", { from: r.from, to: r.to })).join(", ");
+
+/** When a fish bites ("Bites 6:00–21:00 · best 9:00–17:00"); empty when any time is alike. */
+export function biteText(t: T, f: Fish): string {
+  const { hours, best } = biteTimes(f);
+  return [
+    hours && t("fishing.bites", { hours: hoursText(t, hours) }),
+    best && t("fishing.bitesBest", { hours: hoursText(t, best) }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** How a species races: the stats its multipliers raise or lower. */
+export function raceText(t: T, f: Fish): string {
+  const edges = raceEdges(f);
+  if (!edges.length) return t("fishing.race.even");
+  return t("fishing.race.edges", {
+    list: edges
+      .map((e) =>
+        t("fishing.race.edge", {
+          stat: t(`fishing.stat.${e.stat}` as const),
+          n: e.multiplier.toFixed(2),
+        }),
+      )
+      .join(", "),
+  });
+}
+
+/** When a fish bites, when that isn't any time alike. */
+export function Hours({ fishId }: { fishId: string }) {
   const t = useTranslations();
-  const f = spot.fish.find((x) => x.fishId === fishId);
-  if (f?.fromHour == null || f.toHour == null) return null;
-  return <Chip tone="dashed">{t("fishing.hours", { from: f.fromHour, to: f.toHour })}</Chip>;
+  const f = fishOf(fishId);
+  const text = f && biteText(t, f);
+  return text ? <Chip tone="dashed">{text}</Chip> : null;
 }
 
 /** The baits of a match and what else can bite on them, for a fish whose match it is. */
@@ -90,7 +130,7 @@ export function MatchLine({ match, showSpot }: { match: BaitMatch; showSpot?: bo
           t("fishing.match.alone", { fish: nameOf("fish", fishId) })
         )}
       </span>
-      <Hours spot={match.spot} fishId={fishId} />
+      <Hours fishId={fishId} />
     </span>
   );
 }

@@ -10,9 +10,10 @@ import {
 } from "@/lib/minigames/fishing";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Chip, Chips, Detail, Empty, matches, nameOf, Row, Section } from "../kit";
-import { FishRef, ItemRef } from "./parts";
+import { FishRef, ItemRef, raceText } from "./parts";
 
 const FISH_IDS = fishing.fish.map((f) => f.id);
+const fishById = new Map(fishing.fish.map((f) => [f.id, f]));
 const byName = [...fishing.fish].sort((a, b) => a.name.localeCompare(b.name));
 
 function FishSelect({
@@ -75,19 +76,25 @@ export function BreedingTab({ needle }: { needle: string }) {
               <FishSelect label={t("fishing.breed.second")} value={b} onChange={setB} />
             </span>
             {outcomes.length ? (
-              <span className="text-sm">
-                {t("fishing.breed.gives")}{" "}
-                <Chips>
-                  {outcomes.map((id) => (
-                    <Chip key={id} tone="accent">
-                      <FishRef id={id} />
-                    </Chip>
-                  ))}
-                </Chips>
-              </span>
+              <>
+                <span className="text-sm">
+                  {t("fishing.breed.gives")}{" "}
+                  <Chips>
+                    {outcomes.map((id) => (
+                      <Chip key={id} tone="accent">
+                        <FishRef id={id} />
+                      </Chip>
+                    ))}
+                  </Chips>
+                </span>
+                {outcomes.map((id) => (
+                  <Detail key={id}>{raceText(t, fishById.get(id)!)}</Detail>
+                ))}
+              </>
             ) : (
               <Detail>{t("fishing.breed.nothing")}</Detail>
             )}
+            <Detail>{t("fishing.breed.stats")}</Detail>
           </li>
         </Section>
         <Section title={t("fishing.race.trainer")}>

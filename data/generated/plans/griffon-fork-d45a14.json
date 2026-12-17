@@ -6,7 +6,7 @@
     {
       "id": "griffon-fork-d45a14",
       "title": "Griffon Fork — Gilda max",
-      "description": "Gilda max · maxed stats · from Kitchen Knife · done after Mr. Big Shot Shadow (chapter 8) · 9,840 ABS · 1,507,260 gilda",
+      "description": "Gilda max · maxed stats · from Kitchen Knife · done after Mr. Big Shot Shadow (chapter 8) · 8,848 ABS · 1,288,590 gilda",
       "target": "griffon-fork",
       "variant": "gilda-max",
       "start": {
@@ -15,7 +15,7 @@
         "abs": 0,
         "stats": {
           "at": 32,
-          "du": 0,
+          "du": 33,
           "fl": 0,
           "ch": 5,
           "li": 15,
@@ -37,7 +37,7 @@
       },
       "steps": [
         {
-          "id": "kitchen-knife+5",
+          "id": "kitchen-knife+4",
           "title": "Kitchen Knife",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -45,7 +45,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "kitchen-knife",
-              "levelTo": 5,
+              "levelTo": 4,
               "synths": [
                 {
                   "kind": "item",
@@ -131,7 +131,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 314,804 gilda more than the story pays by this point."
+              "text": "Farm about 313,556 gilda more than the story pays by this point."
             }
           ]
         },
@@ -221,7 +221,7 @@
           }
         },
         {
-          "id": "sargatanas+3",
+          "id": "sargatanas+2",
           "title": "Sargatanas",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -229,7 +229,7 @@
             "kind": "build",
             "stage": {
               "weaponId": "sargatanas",
-              "levelTo": 3,
+              "levelTo": 2,
               "synths": [
                 {
                   "kind": "sphere",
@@ -300,12 +300,12 @@
                   "recipe": {
                     "acquire": {
                       "kind": "invent",
-                      "chapter": 4,
-                      "gilda": 90
+                      "chapter": 3,
+                      "gilda": 400
                     },
                     "stages": [
                       {
-                        "weaponId": "turkey",
+                        "weaponId": "smash-wrench",
                         "levelTo": 5,
                         "synths": [
                           {
@@ -315,13 +315,13 @@
                           },
                           {
                             "kind": "item",
-                            "name": "Peridot",
-                            "count": 2
+                            "name": "Diamond",
+                            "count": 4
                           },
                           {
                             "kind": "item",
-                            "name": "Diamond",
-                            "count": 5
+                            "name": "Emerald",
+                            "count": 1
                           },
                           {
                             "kind": "item",
@@ -330,7 +330,12 @@
                           },
                           {
                             "kind": "item",
-                            "name": "Amethyst",
+                            "name": "Aquamarine",
+                            "count": 1
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
                             "count": 1
                           }
                         ]
@@ -344,7 +349,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 200,090 gilda more than the story pays by this point."
+              "text": "Farm about 160,410 gilda more than the story pays by this point."
             }
           ]
         },
@@ -359,7 +364,7 @@
           }
         },
         {
-          "id": "griffon-fork+1",
+          "id": "griffon-fork+0",
           "title": "Griffon Fork",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -367,17 +372,37 @@
             "kind": "build",
             "stage": {
               "weaponId": "griffon-fork",
-              "levelTo": 1,
+              "levelTo": 0,
               "synths": [
                 {
                   "kind": "item",
-                  "name": "Amethyst",
+                  "name": "Glass Material",
                   "count": 9
                 },
                 {
                   "kind": "item",
-                  "name": "Peridot",
+                  "name": "Chill Crystal",
+                  "count": 9
+                },
+                {
+                  "kind": "item",
+                  "name": "Power Crystal",
                   "count": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Amethyst",
+                  "count": 11
+                },
+                {
+                  "kind": "item",
+                  "name": "Peridot",
+                  "count": 5
+                },
+                {
+                  "kind": "item",
+                  "name": "Ruby",
+                  "count": 2
                 },
                 {
                   "kind": "item",
@@ -386,13 +411,8 @@
                 },
                 {
                   "kind": "item",
-                  "name": "Diamond",
-                  "count": 9
-                },
-                {
-                  "kind": "item",
-                  "name": "Sticky Clay",
-                  "count": 36
+                  "name": "Turquoise",
+                  "count": 1
                 }
               ]
             }
@@ -400,7 +420,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 410,720 gilda more than the story pays by this point."
+              "text": "Farm about 231,730 gilda more than the story pays by this point."
             }
           ]
         }

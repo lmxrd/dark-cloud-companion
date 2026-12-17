@@ -47,8 +47,6 @@ export const Weapon = z.object({
   combo: z.optional(z.string()),
   /** In-game item description (from the walkthrough's weapon list). */
   description: z.optional(z.string()),
-  /** Attack changes with time of day (Lamb's Sword). */
-  attackVariesByTime: z.optional(z.boolean()),
   /** ABS needed to reach +1 (B in the ABS formulas). May be .5 for some guns. */
   baseAbs: z.number(),
   /** Tier 1–9: the column on the build-up charts (game data; custom weapons have none). */
@@ -60,7 +58,13 @@ export const Weapon = z.object({
   buildsUpTo: z.array(z.string()),
   /** Enemy types that must have been killed before building up *to* this weapon. */
   requiresKills: z.array(z.string()),
+  /**
+   * The base stats build-up works from (requirement and bonus). Its Durability is 0: build-up
+   * neither asks for Durability nor adds any.
+   */
   baseStats: Stats,
+  /** Its stats when bought or found: the base stats with the Durability it comes with. */
+  startStats: Stats,
   baseSp: z.int(),
   /** The highest stats, durability included. */
   maxStats: Stats,

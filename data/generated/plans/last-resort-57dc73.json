@@ -6,7 +6,7 @@
     {
       "id": "last-resort-57dc73",
       "title": "Last Resort — Balanced",
-      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Classic Gun · done after Card Warriors Gather (chapter 7) · 37,726 ABS · 33,230 gilda",
+      "description": "Balanced · maxed stats · each chapter ends on a weapon strong enough for the next chapter's first floor, the rest spread by each chapter's ABS pay · from Classic Gun · done after Card Warriors Gather (chapter 7) · 37,737 ABS · 33,210 gilda",
       "target": "last-resort",
       "variant": "balanced",
       "start": {
@@ -15,7 +15,7 @@
         "abs": 0,
         "stats": {
           "at": 7,
-          "du": 0,
+          "du": 10,
           "fl": 0,
           "ch": 0,
           "li": 0,
@@ -245,7 +245,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Grind about 447 ABS more than the story gives by this point. Farm about 336 gilda more than the story pays by this point."
+              "text": "Grind about 447 ABS more than the story gives by this point. Farm about 346 gilda more than the story pays by this point."
             }
           ]
         },
@@ -1008,11 +1008,6 @@
                   "kind": "item",
                   "name": "Power Crystal",
                   "count": 17
-                },
-                {
-                  "kind": "item",
-                  "name": "Sticky Clay",
-                  "count": 1
                 }
               ]
             }

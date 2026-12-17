@@ -6,55 +6,57 @@
     {
       "id": "five-star-armlet-e043b8",
       "title": "Five-Star Armlet — Gilda max",
-      "description": "Gilda max · maxed stats · from Magic Brassard · done after Mr. Big Shot Shadow (chapter 8) · 13,568 ABS · 2,050,090 gilda",
+      "description": "Gilda max · maxed stats · from Pocklekul · done after Mr. Big Shot Shadow (chapter 8) · 10,032 ABS · 1,963,880 gilda",
       "target": "five-star-armlet",
       "variant": "gilda-max",
       "start": {
-        "weaponId": "magic-brassard",
+        "weaponId": "pocklekul",
         "level": 0,
         "abs": 0,
         "stats": {
-          "at": 14,
-          "du": 0,
-          "fl": 10,
-          "ch": 0,
+          "at": 55,
+          "du": 42,
+          "fl": 0,
+          "ch": 60,
           "li": 0,
-          "cy": 0,
+          "cy": 60,
           "sm": 0,
-          "ex": 0,
+          "ex": 35,
           "be": 0,
           "sc": 0
         },
-        "sp": 1,
-        "abilities": [],
+        "sp": 2,
+        "abilities": [
+          "wealth"
+        ],
         "spBonus": 1,
         "acquire": {
           "kind": "shop",
           "shop": "Julia's Ringware",
-          "price": 200,
-          "chapter": 2
+          "price": 860,
+          "chapter": 5
         }
       },
       "steps": [
         {
-          "id": "magic-brassard+6",
-          "title": "Magic Brassard",
+          "id": "pocklekul+5",
+          "title": "Pocklekul",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
           "work": {
             "kind": "build",
             "stage": {
-              "weaponId": "magic-brassard",
-              "levelTo": 6,
+              "weaponId": "pocklekul",
+              "levelTo": 5,
               "synths": [
                 {
                   "kind": "item",
-                  "name": "Absorption Coin",
+                  "name": "Poison Coin",
                   "count": 1
                 },
                 {
                   "kind": "item",
-                  "name": "Poison Coin",
+                  "name": "Bandit Coin",
                   "count": 1
                 },
                 {
@@ -63,111 +65,13 @@
                   "count": 1
                 },
                 {
-                  "kind": "sphere",
-                  "recipe": {
-                    "acquire": {
-                      "kind": "invent",
-                      "chapter": 4,
-                      "gilda": 1320
-                    },
-                    "stages": [
-                      {
-                        "weaponId": "cubic-hammer",
-                        "levelTo": 5,
-                        "synths": [
-                          {
-                            "kind": "item",
-                            "name": "Sapphire",
-                            "count": 2
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Diamond",
-                            "count": 6
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Emerald",
-                            "count": 2
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Turquoise",
-                            "count": 3
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Pearl",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Scrap of Metal",
-                            "count": 1
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          "notes": [
-            {
-              "id": "notes",
-              "text": "Farm about 211,074 gilda more than the story pays by this point."
-            }
-          ]
-        },
-        {
-          "id": "to-bandit-brassard",
-          "title": "Magic Brassard → Bandit Brassard",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "buildUp",
-            "weaponId": "bandit-brassard"
-          }
-        },
-        {
-          "id": "bandit-brassard+4",
-          "title": "Bandit Brassard",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "build",
-            "stage": {
-              "weaponId": "bandit-brassard",
-              "levelTo": 4,
-              "synths": []
-            }
-          }
-        },
-        {
-          "id": "to-thorn-armlet",
-          "title": "Bandit Brassard → Thorn Armlet",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "buildUp",
-            "weaponId": "thorn-armlet"
-          }
-        },
-        {
-          "id": "thorn-armlet+5",
-          "title": "Thorn Armlet",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "build",
-            "stage": {
-              "weaponId": "thorn-armlet",
-              "levelTo": 5,
-              "synths": [
+                  "kind": "item",
+                  "name": "Experience Coin",
+                  "count": 1
+                },
                 {
                   "kind": "item",
-                  "name": "Wealth Coin",
+                  "name": "Absorption Coin",
                   "count": 1
                 },
                 {
@@ -186,27 +90,27 @@
                           {
                             "kind": "item",
                             "name": "Garnet",
-                            "count": 3
+                            "count": 5
                           },
                           {
                             "kind": "item",
                             "name": "Diamond",
-                            "count": 6
+                            "count": 7
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
+                            "count": 4
                           },
                           {
                             "kind": "item",
                             "name": "Ruby",
-                            "count": 1
+                            "count": 3
                           },
                           {
                             "kind": "item",
                             "name": "Amethyst",
-                            "count": 2
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Aquamarine",
-                            "count": 5
+                            "count": 8
                           }
                         ]
                       }
@@ -219,33 +123,9 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 296,390 gilda more than the story pays by this point."
+              "text": "Farm about 380,046 gilda more than the story pays by this point."
             }
           ]
-        },
-        {
-          "id": "to-pocklekul",
-          "title": "Thorn Armlet → Pocklekul",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "buildUp",
-            "weaponId": "pocklekul"
-          }
-        },
-        {
-          "id": "pocklekul+3",
-          "title": "Pocklekul",
-          "chapterId": "8",
-          "sectionId": "mr-big-shot-shadow",
-          "work": {
-            "kind": "build",
-            "stage": {
-              "weaponId": "pocklekul",
-              "levelTo": 3,
-              "synths": []
-            }
-          }
         },
         {
           "id": "to-moon-armlet",
@@ -258,7 +138,7 @@
           }
         },
         {
-          "id": "moon-armlet+3",
+          "id": "moon-armlet+4",
           "title": "Moon Armlet",
           "chapterId": "8",
           "sectionId": "mr-big-shot-shadow",
@@ -266,60 +146,49 @@
             "kind": "build",
             "stage": {
               "weaponId": "moon-armlet",
-              "levelTo": 3,
+              "levelTo": 4,
               "synths": [
                 {
                   "kind": "sphere",
                   "recipe": {
                     "acquire": {
-                      "kind": "shop",
-                      "shop": "G-Weapons",
-                      "price": 960,
-                      "chapter": 5
+                      "kind": "invent",
+                      "chapter": 4,
+                      "gilda": 1320
                     },
                     "stages": [
                       {
-                        "weaponId": "choora",
+                        "weaponId": "cubic-hammer",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
                             "name": "Ruby",
-                            "count": 5
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Garnet",
-                            "count": 1
+                            "count": 3
                           },
                           {
                             "kind": "item",
                             "name": "Diamond",
-                            "count": 7
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Emerald",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Turquoise",
-                            "count": 1
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Pearl",
                             "count": 5
                           },
                           {
                             "kind": "item",
-                            "name": "Amethyst",
+                            "name": "Turquoise",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald",
                             "count": 2
                           },
                           {
                             "kind": "item",
-                            "name": "Aquamarine",
+                            "name": "Amethyst",
+                            "count": 5
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Scrap of Metal",
                             "count": 1
                           }
                         ]
@@ -333,7 +202,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 370,960 gilda more than the story pays by this point."
+              "text": "Farm about 301,330 gilda more than the story pays by this point."
             }
           ]
         },
@@ -362,28 +231,29 @@
                   "kind": "sphere",
                   "recipe": {
                     "acquire": {
-                      "kind": "invent",
-                      "chapter": 4,
-                      "gilda": 90
+                      "kind": "shop",
+                      "shop": "Milane's Weapon Shop",
+                      "price": 300,
+                      "chapter": 2
                     },
                     "stages": [
                       {
-                        "weaponId": "turkey",
+                        "weaponId": "turtle-shell-hammer",
                         "levelTo": 5,
                         "synths": [
                           {
                             "kind": "item",
                             "name": "Emerald",
-                            "count": 1
+                            "count": 2
                           },
                           {
                             "kind": "item",
                             "name": "Diamond",
-                            "count": 7
+                            "count": 5
                           },
                           {
                             "kind": "item",
-                            "name": "Aquamarine",
+                            "name": "Topaz",
                             "count": 1
                           },
                           {
@@ -402,7 +272,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 240,090 gilda more than the story pays by this point."
+              "text": "Farm about 190,300 gilda more than the story pays by this point."
             }
           ]
         },
@@ -430,12 +300,12 @@
                 {
                   "kind": "item",
                   "name": "Amethyst",
-                  "count": 21
+                  "count": 19
                 },
                 {
                   "kind": "item",
                   "name": "Peridot",
-                  "count": 6
+                  "count": 1
                 },
                 {
                   "kind": "item",
@@ -444,18 +314,8 @@
                 },
                 {
                   "kind": "item",
-                  "name": "Topaz",
-                  "count": 4
-                },
-                {
-                  "kind": "item",
                   "name": "Diamond",
-                  "count": 18
-                },
-                {
-                  "kind": "item",
-                  "name": "Sticky Clay",
-                  "count": 31
+                  "count": 27
                 }
               ]
             }
@@ -463,7 +323,7 @@
           "notes": [
             {
               "id": "notes",
-              "text": "Farm about 860,620 gilda more than the story pays by this point."
+              "text": "Farm about 1,020,000 gilda more than the story pays by this point."
             }
           ]
         }

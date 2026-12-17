@@ -38,7 +38,7 @@ import { dbHref, productHref } from "@/lib/db/routes";
 import { Chip, Chips, DetailPage, DetailSection, Detail, Hero, Ref, Row } from "../kit";
 import { LinkList, SectionRef, sourceRows, WhenRow } from "../sources";
 import { STAT_BY_NAME, STAT_NAMES } from "../stats";
-import { MatchLine } from "../fishing/parts";
+import { biteText, MatchLine, raceText } from "../fishing/parts";
 import { bestPerSpot, goalsForFish, spotKey } from "@/lib/minigames/fishing";
 import { requirementText } from "../text";
 import { num } from "@/lib/app/format";
@@ -306,6 +306,13 @@ export function PersonPage({ npc: n, actions }: { npc: Npc; actions?: ReactNode 
             aside={s.skillPointCost != null && t("people.skillSp", { n: s.skillPointCost })}
           >
             {s.description && <Detail>{s.description}</Detail>}
+            {s.itemId && (
+              <Detail>
+                {t("people.skillUses")}{" "}
+                <Ref href={dbHref("item", s.itemId)}>{names.items[s.itemId]}</Ref>
+                {(s.quantity ?? 1) > 1 && ` ×${s.quantity}`}
+              </Detail>
+            )}
           </Row>
         ))}
       />
@@ -381,13 +388,16 @@ export function FishPage({ fish: f }: { fish: Fish }) {
       <Hero
         kinds={[t("db.kind.fish")]}
         title={f.name}
+        nameJa={f.nameJa}
         facts={[
           { label: t("db.places"), value: f.habitats.length },
           { label: t("db.tackle"), value: f.tackle.length },
           { label: t("db.bredFromPairs"), value: asChild.length },
-          f.fpPerCentimeter !== undefined && {
-            label: t("db.fpPerCm"),
-            value: f.fpPerCentimeter.toFixed(1),
+          { label: t("db.fpPerCm"), value: f.fpPerCentimeter.toFixed(1) },
+          { label: t("db.gramsPerCm"), value: f.gramsPerCentimeter },
+          {
+            label: t("db.length"),
+            value: t("db.lengthValue", { median: f.medianLength, max: f.typicalMaxLength }),
           },
         ]}
       >
@@ -405,6 +415,9 @@ export function FishPage({ fish: f }: { fish: Fish }) {
             {t("fishing.rejects", { water: t(`fishing.water.${f.rejectIn}` as const) })}
           </Detail>
         )}
+        {biteText(t, f) && <Detail>{biteText(t, f)}</Detail>}
+        <Detail>{raceText(t, f)}</Detail>
+        <Detail>{t("db.lengthNote")}</Detail>
       </Hero>
       <DetailSection
         title={t("db.whereItBites")}
@@ -424,9 +437,6 @@ export function FishPage({ fish: f }: { fish: Fish }) {
             <Detail>
               {[
                 h.spot,
-                h.fromHour != null &&
-                  h.toHour != null &&
-                  t("fishing.hours", { from: h.fromHour, to: h.toHour }),
                 h.sectionId &&
                   t("reference.chapterShort", {
                     n: byId.section.get(h.sectionId)?.chapterNumber ?? "?",
@@ -611,11 +621,15 @@ export function PhotoPage({ photo: p, actions }: { photo: Photo; actions?: React
         kinds={[
           t(`db.photoType.${p.type}` as const),
           p.chapterNumber && t("reference.chapterShort", { n: p.chapterNumber }),
-          p.missable && t("db.missable"),
+          p.missable &&
+            (p.untilChapterNumber
+              ? `${t("db.missable")}, ${t("db.untilChapter", { n: p.untilChapterNumber })}`
+              : t("db.missable")),
           p.onlyChance && t("db.onlyChance"),
           p.ghost && t("db.ghost"),
         ].filter(Boolean)}
         title={p.name}
+        nameJa={p.nameJa}
         description={p.description}
         facts={[
           { label: t("db.points"), value: p.points },

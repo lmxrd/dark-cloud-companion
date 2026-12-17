@@ -13,7 +13,7 @@ import { monsters } from "@/lib/gamedata/monsters";
 import { fishing } from "@/lib/gamedata/fishing";
 import { misc } from "@/lib/gamedata/misc";
 import enemiesJson from "@/gamedata/enemies.json";
-import type { ChapterDetail, Enemies, FloorDetail, Section } from "@/lib/gamedata/types";
+import type { ChapterDetail, Enemies, FloorDetail, Section, Sources } from "@/lib/gamedata/types";
 import { FLOOR_TYPES } from "./routes";
 
 export {
@@ -136,6 +136,9 @@ export const enemiesOfClass = group(enemies, (e) => [e.classId]);
 export const shopsInTown = group(shops.shops, (s) => [s.townId]);
 export const shopsKeptBy = group(shops.shops, (s) => [s.npcId]);
 export const shopsAfterRecruiting = group(shops.shops, (s) => [s.afterRecruitNpcId]);
+/** What breaking boxes, pots and rocks gives of each item, by the stage of the story it holds from. */
+export const throwableDropsOf = group(misc.throwableDrops, (d) => [d.itemId]);
+
 export const peopleOfTown = group(misc.npcs, (n) => [n.homeTownId]);
 export const dungeonsOfTown = group(core.dungeons, (d) => [d.townId]);
 export const sectionsOfDungeon = group(core.sections, (s) => [s.dungeonId]);
@@ -156,6 +159,31 @@ export const trophiesFor = {
 /** Floors whose geostone unlocks a Georama part, and floors where a material is found. */
 export const geostoneFloorsOf = new Map<string, string[]>();
 export const materialFloorsOf = new Map<string, string[]>();
+/** Each item's and weapon's floors with chests that can hold it, by `item:<id>` / `weapon:<id>`. */
+const chestsOf = new Map<string, NonNullable<Sources["chests"]>>();
+for (const s of [...byId.section.values()].sort(
+  (a, b) => a.chapterNumber - b.chapterNumber || a.position - b.position,
+)) {
+  const chest = floorDetail[s.id]?.chest ?? [];
+  const total = chest.reduce((n, c) => n + c.weight, 0);
+  for (const c of chest) {
+    const key = c.itemId ? `item:${c.itemId}` : `weapon:${c.weaponId}`;
+    const list = chestsOf.get(key) ?? [];
+    list.push({
+      sectionId: s.id,
+      quantity: c.quantity,
+      percent: Math.round((c.weight / total) * 1000) / 10,
+    });
+    chestsOf.set(key, list);
+  }
+}
+
+/** An item's or weapon's sources with the floors whose chests hold it. */
+export const withChests = (kind: "item" | "weapon", id: string, sources: Sources): Sources => {
+  const chests = chestsOf.get(`${kind}:${id}`);
+  return chests ? { ...sources, chests } : sources;
+};
+
 for (const [sectionId, d] of Object.entries(floorDetail)) {
   for (const p of d.geostoneParts)
     geostoneFloorsOf.set(p, [...(geostoneFloorsOf.get(p) ?? []), sectionId]);

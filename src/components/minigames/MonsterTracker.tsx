@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { num } from "@/lib/app/format";
 import {
   badgeState,
+  badgeTitle,
   gemstonesOf,
   levelRewards,
   MAX_MONSTER_LEVEL,
@@ -268,6 +269,9 @@ function OwnedBadge({
           />
         </label>
         <p className="text-sm" aria-live="polite">
+          {badgeTitle(classId, state.level) && (
+            <span className="font-semibold">“{badgeTitle(classId, state.level)}” · </span>
+          )}
           {state.mastered
             ? t("monsters.isMastered")
             : state.absToNext === 0

@@ -64,6 +64,13 @@
       "when": 1797426668851,
       "tag": "0008_spicy_carnage",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797490104506,
+      "tag": "0009_handy_spot",
+      "breakpoints": true
     }
   ]
 }
