@@ -12,6 +12,7 @@ export function ToolsHub({ compact = false }: { compact?: boolean }) {
     { href: COLLECTIONS_PATH, title: t("nav.collections"), meta: t("tools.combine") },
     { href: "/tools/shopping", title: t("nav.shopping"), meta: t("tools.shopping") },
     { href: "/tools/spheres", title: t("nav.spheres"), meta: t("tools.spheres") },
+    { href: "/tools/grind", title: t("nav.grind"), meta: t("tools.grind") },
     { href: MAPS_PATH, title: t("nav.maps"), meta: t("tools.maps") },
   ];
   return (

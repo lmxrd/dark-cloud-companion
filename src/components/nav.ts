@@ -26,7 +26,7 @@ export type NavItem = {
 };
 
 /** The Tools pages, under /tools/. */
-const TOOL_PAGES = ["compare", "collections", "shopping", "spheres", "maps"] as const;
+const TOOL_PAGES = ["compare", "collections", "shopping", "spheres", "grind", "maps"] as const;
 /** Pages under /guides/ for making a guide or plan (Guides' New menu), named in the breadcrumb;
  * /guides/edit, the editor of one the player has, is named Edit. */
 const GUIDE_PAGES = ["generate", "create-plan", "create-guide"] as const;

@@ -120,6 +120,7 @@ describe("mainNav", () => {
       "/tools/collections",
       "/tools/shopping",
       "/tools/spheres",
+      "/tools/grind",
       "/tools/maps",
     ]);
     for (const path of ["/tools", "/tools/spheres"])

@@ -1,0 +1,14 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { GrindFinder } from "@/components/tools/GrindFinder";
+import { useTranslations } from "@/i18n";
+import { grindData } from "@/lib/db/grind";
+
+const t = useTranslations();
+---
+
+<Layout title={t("seo.title.grind")} description={t("seo.grind")}>
+  <PageHeader title={t("grind.title")} description={t("grind.intro")} />
+  <GrindFinder client:load data={grindData()} />
+</Layout>

@@ -53,6 +53,8 @@ export const en = {
     "Shopping list for Dark Cloud 2 (Dark Chronicle): add inventions, Georama parts, build steps or items and see what to buy at each shop.",
   "seo.spheres":
     "Synth sphere calculator for Dark Cloud 2 (Dark Chronicle): what a spectrumized weapon or a filled sphere passes on.",
+  "seo.grind":
+    "Where to grind ABS or gilda in Dark Cloud 2 (Dark Chronicle): pick your weapon, its stats and your chapter, and see the floors where it earns the most for each combo.",
   "seo.help":
     "How to use Georama Workshop: following guides, starting weapon plans, generating plans, the compendium and your data.",
   "seo.planTitle": "{weapon} build guide ({kind})",
@@ -84,6 +86,7 @@ export const en = {
   "seo.title.maps": "Draw your own town maps",
   "seo.title.mapEditor": "Map editor",
   "seo.title.spheres": "Synth sphere calculator",
+  "seo.title.grind": "Best floors to grind ABS and gilda",
   "seo.homeH1": "Dark Cloud 2 (Dark Chronicle) companion",
   // What a page is for, at its foot (components/seo/PageAbout.astro).
   "about.home.heading": "About this Dark Cloud 2 companion",
@@ -812,16 +815,43 @@ export const en = {
   "nav.spheda": "Spheda",
   "nav.tools": "Tools",
   "nav.spheres": "Synth sphere calculator",
+  "nav.grind": "Where to grind",
   "nav.maps": "Maps",
   "nav.map": "Map",
   "tools.title": "Tools",
   "tools.intro":
-    "Plan weapon builds, compare plans, make collections, write your own guides, make a shopping list and work out synth spheres.",
+    "Plan weapon builds, compare plans, make collections, write your own guides, make a shopping list, work out synth spheres and find where to grind.",
   "tools.compare": "Set weapon plans side by side, chapter by chapter",
   "tools.combine": "Follow guides and weapon plans together, fitted to the story or as written",
   "tools.spheres": "See what a side weapon's synth sphere passes on",
+  "tools.grind": "The floors where your weapon earns the most ABS or gilda",
   "tools.shopping": "Everything to buy for your inventions, Georama and builds, by shop",
   "sphere.title": "Synth sphere calculator",
+  "grind.title": "Where to grind",
+  "grind.intro":
+    "Pick your weapon, its stats and the chapter you're in, and see the three floors open by then where it earns the most ABS or gilda for each combo it swings.",
+  "grind.inputs": "Your weapon",
+  "grind.weapon": "Weapon",
+  "grind.statOf": "{stat} of your weapon",
+  "grind.chapter": "Chapter you're in",
+  "grind.reward": "Grind for",
+  "grind.abs": "ABS",
+  "grind.gilda": "Gilda",
+  "grind.combos": "An enemy counts as beaten within",
+  "grind.combosN": "{n} full combo(s)",
+  "grind.results": "Best floors",
+  "grind.none":
+    "This weapon beats no enemy within {n} full combo(s) on any floor open by then. Raise its Attack or allow more combos.",
+  "grind.how":
+    "Each floor is scored by the ABS (or gilda) for each full combo swung at the enemies this weapon beats, times the share of the floor's ABS those enemies give: enemies that need another weapon or character take their ABS with them, so floors full of them rank lower. Each enemy takes a combo at least. Plain hits only (no charged attacks, criticals or abilities), Star Key areas and bosses left out.",
+  "grind.floorName": "{dungeon} {n}",
+  "grind.perVisit": "{unit} a visit",
+  "grind.perCombo": "{unit} a combo",
+  "grind.kept": "Of the floor's {unit}",
+  "grind.avgCombos": "Combos an enemy",
+  "grind.enemy": "Enemy",
+  "grind.hits": "Hits",
+  "grind.notBeaten": "needs another weapon",
   "sphere.intro":
     "Pick a side weapon, level it, add items or stats, and see what its synth sphere passes on.",
   "sphere.weapon": "Side weapon",
@@ -1304,6 +1334,9 @@ export const en = {
   "help.lookup.trackersLabel": "Trackers",
   "help.lookup.spheres":
     "under Tools shows what a side weapon passes on when it is turned into a sphere.",
+  "help.lookup.grindLabel": "Where to grind",
+  "help.lookup.grind":
+    "under Tools takes your weapon, its stats and your chapter, and names the floors where it earns the most ABS or gilda for each combo, without enemies that call for another weapon.",
   "help.lookup.link": "Open the Compendium",
   "help.data.title": "Your data",
   "help.data.storedLabel": "Where it is kept",

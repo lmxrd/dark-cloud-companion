@@ -213,6 +213,20 @@ test("the synth sphere calculator shows what a filled sphere passes on", async (
   await expect(page.getByText("Costs 5 SP on the receiving weapon")).toBeVisible();
 });
 
+test("where to grind names the best floors open for a weapon", async ({ page }) => {
+  await go(page, "/tools/grind");
+  // A new profile is in chapter 1: Battle Wrench as bought, in the Underground Channel.
+  const best = page.getByRole("region", { name: "Best floors" }).getByRole("listitem");
+  await expect(best).toHaveCount(3);
+  await expect(best.first()).toContainText("Underground Channel 1");
+  // In chapter 3 at its most Attack (20), chapter 2's floors still suit it best.
+  await page.getByLabel("Chapter you're in").selectOption("3");
+  await page.getByLabel("Attack of your weapon").fill("20");
+  await expect(best.first()).toContainText("Rainbow Butterfly Wood");
+  await page.getByRole("button", { name: "Gilda" }).click();
+  await expect(best.first()).toContainText("Gilda a visit");
+});
+
 test("the weapon map shows a type's tree and lights up a weapon's family", async ({ page }) => {
   await go(page, "/compendium/weapons/build-up-chart?type=sword");
   const map = page.getByRole("group", { name: "Monica · Swords" });
