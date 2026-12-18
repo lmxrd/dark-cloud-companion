@@ -53,6 +53,8 @@ export function GrindFinder({ data }: { data: GrindData }) {
     [data, chapter],
   );
   const reached = chapterFloors.find((f) => f.id === reachedId)?.position;
+  /** Whether the chapter's floors are in more than one dungeon (chapter 6): then each is named. */
+  const severalDungeons = new Set(chapterFloors.map((f) => f.dungeon)).size > 1;
 
   const best = useMemo(
     () =>
@@ -120,7 +122,9 @@ export function GrindFinder({ data }: { data: GrindData }) {
               <option value="">{t("grind.wholeChapter")}</option>
               {chapterFloors.map((f) => (
                 <option key={f.id} value={f.id}>
-                  {floorName(t, f)} · {f.title}
+                  {severalDungeons || !f.floorNumber
+                    ? `${floorName(t, f)} · ${f.title}`
+                    : t("grind.floorInChapter", { n: f.floorNumber, title: f.title })}
                 </option>
               ))}
             </NativeSelect>

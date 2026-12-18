@@ -847,6 +847,7 @@ export const en = {
   "grind.how":
     "Each floor is scored by the ABS (or gilda) for each full combo swung at the enemies this weapon beats, times the share of the floor's ABS those enemies give: enemies that need another weapon or character take their ABS with them, so floors full of them rank lower. Each enemy takes a combo at least. Plain hits only (no charged attacks, criticals or abilities), Star Key areas and bosses left out.",
   "grind.floorName": "{dungeon} {n}",
+  "grind.floorInChapter": "{n}. {title}",
   "grind.perVisit": "{unit} a visit",
   "grind.perCombo": "{unit} a combo",
   "grind.kept": "Of the floor's {unit}",
