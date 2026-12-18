@@ -14,8 +14,10 @@ export interface GrindFloor {
   floorNumber?: number;
   dungeon: string;
   chapter: number;
-  /** The chapter of the section after which it can no longer be played, if any. */
-  closedAfter?: number;
+  /** Its play order within its chapter. */
+  position: number;
+  /** The section after which it can no longer be played, if any: its chapter and play order. */
+  closedAfter?: { chapter: number; position: number };
   enemies: { enemy: number; count: number }[];
 }
 
@@ -33,6 +35,11 @@ export interface GrindOptions {
   stats: Stats;
   /** The chapter the player is in: floors of it and earlier chapters are open. */
   chapter: number;
+  /**
+   * The play order (`position`) of the furthest floor of `chapter` the player has reached: the
+   * chapter's later floors are not open yet. None: the whole chapter.
+   */
+  reached?: number;
   /** Full combos an enemy may take at most for the weapon to count as beating it. */
   combos?: number;
   reward?: Reward;
@@ -68,9 +75,18 @@ export interface FloorScore {
   enemies: EnemyResult[];
 }
 
-/** Whether `floor` can be played in `chapter`. */
-export const floorOpen = (floor: GrindFloor, chapter: number): boolean =>
-  floor.chapter <= chapter && (floor.closedAfter === undefined || floor.closedAfter >= chapter);
+/**
+ * Whether `floor` can be played in `chapter`, once the player has reached the floor of it at play
+ * order `reached` (none: anywhere in the chapter, a floor closed later in it still open).
+ */
+export function floorOpen(floor: GrindFloor, chapter: number, reached?: number): boolean {
+  const passed = (at: { chapter: number; position: number }) =>
+    at.chapter < chapter ||
+    (at.chapter === chapter && reached !== undefined && at.position < reached);
+  if (floor.chapter > chapter) return false;
+  if (floor.chapter === chapter && reached !== undefined && floor.position > reached) return false;
+  return !floor.closedAfter || !passed(floor.closedAfter);
+}
 
 /** How a weapon fares on one floor. */
 export function scoreFloor(
@@ -122,7 +138,7 @@ export function scoreFloor(
  */
 export function bestFloors(data: GrindData, options: GrindOptions): FloorScore[] {
   return data.floors
-    .filter((f) => floorOpen(f, options.chapter))
+    .filter((f) => floorOpen(f, options.chapter, options.reached))
     .map((f) => scoreFloor(data, f, options))
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score || b.kept - a.kept || a.floor.chapter - b.floor.chapter)

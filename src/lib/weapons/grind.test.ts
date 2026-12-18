@@ -8,12 +8,19 @@ import type { Stats } from "./schemas";
 const plain: Stats = { at: 0, du: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
 const enemy = (name: string, hp: number, abs: number, gilda = 0): GrindEnemy =>
   ({ name, hp, defense: 0, abs, gilda }) as GrindEnemy;
-const floor = (id: string, chapter: number, enemies: [number, number][], closedAfter?: number) => ({
+const floor = (
+  id: string,
+  chapter: number,
+  enemies: [number, number][],
+  closedAfter?: number,
+  position = 1,
+) => ({
   id,
   title: id,
   dungeon: "D",
   chapter,
-  ...(closedAfter ? { closedAfter } : {}),
+  position,
+  ...(closedAfter ? { closedAfter: { chapter: closedAfter, position: 5 } } : {}),
   enemies: enemies.map(([enemy, count]) => ({ enemy, count })),
 });
 
@@ -53,6 +60,19 @@ describe("Where to grind", () => {
     expect(floorOpen(data.floors[3]!, 2)).toBe(false);
     expect(floorOpen(data.floors[4]!, 2)).toBe(false);
     expect(floorOpen(data.floors[4]!, 1)).toBe(true);
+  });
+
+  it("leaves out the chapter's floors past the one reached, and those closed before it", () => {
+    const later = floor("later-in-2", 2, [[0, 1]], undefined, 8);
+    const closing = floor("closing-in-2", 2, [[0, 1]], 2, 3);
+    expect(floorOpen(later, 2)).toBe(true);
+    expect(floorOpen(later, 2, 4)).toBe(false);
+    expect(floorOpen(later, 2, 8)).toBe(true);
+    // Closed after the section at play order 5 of chapter 2.
+    expect(floorOpen(closing, 2)).toBe(true);
+    expect(floorOpen(closing, 2, 5)).toBe(true);
+    expect(floorOpen(closing, 2, 6)).toBe(false);
+    expect(floorOpen(closing, 3)).toBe(false);
   });
 
   it("ranks by gilda when asked", () => {

@@ -5,7 +5,7 @@
  */
 import type { GrindData, GrindEnemy } from "@/lib/weapons/grind";
 import { DAMAGE_KINDS } from "@/lib/weapons/hits";
-import { byId, chapterOf, enemies, floors } from "./data";
+import { byId, enemies, floors } from "./data";
 
 /** The fields of an enemy the damage formula reads. */
 const FIELDS = [
@@ -51,13 +51,17 @@ export function grindData(): GrindData {
         for (const x of e.sections)
           if (x.sectionId === s.id && !x.starArea) met.set(e.id, (met.get(e.id) ?? 0) + x.count);
       }
-      const closedAfter = s.closedAfterSectionId ? chapterOf(s.closedAfterSectionId) : undefined;
+      const closing = s.closedAfterSectionId ? byId.section.get(s.closedAfterSectionId) : undefined;
+      const closedAfter = closing
+        ? { chapter: closing.chapterNumber, position: closing.position }
+        : undefined;
       return {
         id: s.id,
         title: s.title,
         ...(s.floorNumber ? { floorNumber: s.floorNumber } : {}),
         dungeon: dungeonName(s.dungeonId),
         chapter: s.chapterNumber,
+        position: s.position,
         ...(closedAfter !== undefined ? { closedAfter } : {}),
         enemies: [...met].map(([id, count]) => ({ enemy: at(id), count })),
       };

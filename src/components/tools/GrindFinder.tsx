@@ -6,7 +6,7 @@ import { Segmented } from "@/components/planner/Segmented";
 import { StatGrid } from "@/components/planner/StatRows";
 import { WeaponSelect } from "@/components/planner/WeaponSelect";
 import { useActiveGuides } from "@/components/tracking/useActiveGuides";
-import { useTranslations } from "@/i18n";
+import { useTranslations, type Translate } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { num } from "@/lib/app/format";
 import { dbHref } from "@/lib/db/routes";
@@ -14,7 +14,13 @@ import { chapterById, chapterLabel, chapters } from "@/lib/gamedata/checklist/da
 import { firstIncompleteChapter } from "@/lib/guide/view/dashboard";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import { comboHits, weaponDamageKind } from "@/lib/weapons/goals";
-import { bestFloors, type FloorScore, type GrindData, type Reward } from "@/lib/weapons/grind";
+import {
+  bestFloors,
+  type FloorScore,
+  type GrindData,
+  type GrindFloor,
+  type Reward,
+} from "@/lib/weapons/grind";
 import { COMBOS, MOST_HITS } from "@/lib/weapons/hits";
 import type { Stats } from "@/lib/weapons/schemas";
 
@@ -32,6 +38,8 @@ export function GrindFinder({ data }: { data: GrindData }) {
   const [stats, setStats] = useState<Stats>(() => getWeapon("battle-wrench").baseStats);
   /** The chapter picked here; until then the profile's current chapter, as Tracking picks it. */
   const [picked, setPicked] = useState<number | null>(null);
+  /** The furthest floor of the chapter reached (its id); "" for the whole chapter. */
+  const [reachedId, setReachedId] = useState("");
   const [reward, setReward] = useState<Reward>("abs");
   const [combos, setCombos] = useState<number>(COMBOS);
 
@@ -40,6 +48,11 @@ export function GrindFinder({ data }: { data: GrindData }) {
   );
   const chapter = picked ?? current?.number ?? 1;
   const weapon = getWeapon(weaponId);
+  const chapterFloors = useMemo(
+    () => data.floors.filter((f) => f.chapter === chapter).sort((a, b) => a.position - b.position),
+    [data, chapter],
+  );
+  const reached = chapterFloors.find((f) => f.id === reachedId)?.position;
 
   const best = useMemo(
     () =>
@@ -48,10 +61,11 @@ export function GrindFinder({ data }: { data: GrindData }) {
         comboHits: comboHits(weaponId),
         stats,
         chapter,
+        reached,
         combos,
         reward,
       }),
-    [data, weaponId, stats, chapter, combos, reward],
+    [data, weaponId, stats, chapter, reached, combos, reward],
   );
 
   return (
@@ -83,7 +97,10 @@ export function GrindFinder({ data }: { data: GrindData }) {
           <NativeSelect
             className="w-full"
             value={String(chapter)}
-            onChange={(e) => setPicked(Number(e.target.value))}
+            onChange={(e) => {
+              setPicked(Number(e.target.value));
+              setReachedId("");
+            }}
           >
             {chapters.map((c) => (
               <option key={c.id} value={c.number}>
@@ -92,6 +109,23 @@ export function GrindFinder({ data }: { data: GrindData }) {
             ))}
           </NativeSelect>
         </Label>
+        {chapterFloors.length > 0 && (
+          <Label className="flex flex-col items-start gap-1">
+            {t("grind.reached")}
+            <NativeSelect
+              className="w-full"
+              value={reachedId}
+              onChange={(e) => setReachedId(e.target.value)}
+            >
+              <option value="">{t("grind.wholeChapter")}</option>
+              {chapterFloors.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {floorName(t, f)} · {f.title}
+                </option>
+              ))}
+            </NativeSelect>
+          </Label>
+        )}
         <Segmented
           label={t("grind.reward")}
           value={reward}
@@ -152,9 +186,7 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
             href={withBase(dbHref("floor", floor.id))}
             className="font-heading truncate text-lg font-extrabold tracking-tight underline-offset-2 hover:underline"
           >
-            {floor.floorNumber
-              ? t("grind.floorName", { dungeon: floor.dungeon, n: floor.floorNumber })
-              : floor.title}
+            {floorName(t, floor)}
           </a>
           <span className="text-muted-foreground text-xs">
             {floor.floorNumber ? `${floor.title} · ` : ""}
@@ -197,6 +229,10 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
     </li>
   );
 }
+
+/** A floor as the game numbers it in its dungeon ("Starlight Canyon 7"), or its title. */
+const floorName = (t: Translate, f: GrindFloor) =>
+  f.floorNumber ? t("grind.floorName", { dungeon: f.dungeon, n: f.floorNumber }) : f.title;
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
