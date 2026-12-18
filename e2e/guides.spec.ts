@@ -227,6 +227,10 @@ test.describe("guides, planner and editor", () => {
     await expect(
       steps.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Ch. 2" }) }),
     ).toContainText(/ to \+\d+[\s\S]*Attack \d+ at \+\d+ after it/);
+    // Each work step leads to Where to grind with the weapon as it is after it.
+    await expect(
+      steps.getByRole("link", { name: /^Where to grind with / }).first(),
+    ).toHaveAttribute("href", /\/tools\/grind\?w=[\w-]+&s=[\d.]+&floor=/);
     // Any other plan can be the reference, and plans come and go with the picker.
     await glance.getByRole("button", { name: "Compare the others with this one" }).click();
     await expect(glance.getByRole("columnheader").nth(1)).toContainText("Gilda max · reference");
