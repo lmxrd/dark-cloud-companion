@@ -37,9 +37,9 @@ import {
 import { SectionRef } from "../sources";
 import { biteText } from "../fishing/parts";
 import { withBase } from "@/lib/app/base";
-import { num } from "@/lib/app/format";
+import { clock, num } from "@/lib/app/format";
 
-const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const time = clock;
 
 /**
  * A town: dungeons, shops, people, fishing spots, pickups and its Georama. `children`, after the

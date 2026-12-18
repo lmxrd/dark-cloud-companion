@@ -20,7 +20,7 @@ import { WeaponSelect } from "@/components/planner/WeaponSelect";
 import { useActiveGuides } from "@/components/tracking/useActiveGuides";
 import { useTranslations, type Translate } from "@/i18n";
 import { withBase } from "@/lib/app/base";
-import { num } from "@/lib/app/format";
+import { clock, num } from "@/lib/app/format";
 import { dbHref } from "@/lib/db/routes";
 import { chapterById, chapterLabel, chapters } from "@/lib/gamedata/checklist/data";
 import { firstIncompleteChapter } from "@/lib/guide/view/dashboard";
@@ -182,6 +182,7 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
         <Fact
           label={t("grind.visitTime")}
           value={t("grind.minutes", { n: Math.round(score.minutes ?? 0) })}
+          hint={floor.medalSeconds && t("grind.medalTime", { time: clock(floor.medalSeconds) })}
         />
         <Fact
           label={t("grind.kept", { unit })}
@@ -301,11 +302,12 @@ function ProgressPicker({
 }
 
 /** A floor as the game numbers it in its dungeon ("Starlight Canyon 7"), or its title. */
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ label, value, hint }: { label: string; value: string; hint?: string | 0 }) {
   return (
     <div className="flex flex-col">
       <dt className="text-muted-foreground text-xs">{label}</dt>
       <dd className="font-heading text-lg font-extrabold tabular-nums">{value}</dd>
+      {hint ? <dd className="text-muted-foreground text-xs">{hint}</dd> : null}
     </div>
   );
 }

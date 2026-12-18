@@ -852,6 +852,7 @@ export const en = {
   "grind.perMinute": "{unit} a minute",
   "grind.visitTime": "A visit takes about",
   "grind.minutes": "{n} min",
+  "grind.medalTime": "twice the medal time, {time}",
   "grind.kept": "Of the floor's {unit}",
   "grind.enemy": "Enemy",
   "grind.hits": "Hits",
