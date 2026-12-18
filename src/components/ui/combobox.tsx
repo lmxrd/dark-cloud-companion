@@ -56,11 +56,12 @@ function ComboboxList(props: ComboboxPrimitive.List.Props) {
   return <ComboboxPrimitive.List data-slot="combobox-list" {...props} />;
 }
 
+/** A group of items, indented under its label. */
 function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
   return (
     <ComboboxPrimitive.Group
       data-slot="combobox-group"
-      className={cn("pb-1", className)}
+      className={cn("pb-1 *:data-[slot=combobox-item]:pl-4", className)}
       {...props}
     />
   );

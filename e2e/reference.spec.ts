@@ -219,10 +219,10 @@ test("where to grind names the best floors open for a weapon", async ({ page }) 
   const best = page.getByRole("region", { name: "Best floors" }).getByRole("listitem");
   await expect(best).toHaveCount(3);
   await expect(best.first()).toContainText("Underground Channel 1");
-  // In chapter 3 at its most Attack (20), chapter 2's floors still suit it best.
+  // At the end of chapter 3 at its most Attack (20), chapter 2's floors still suit it best.
   const reached = page.getByLabel("Furthest floor you've reached");
-  await reached.fill("sage of");
-  await page.getByRole("option", { name: "3. The Sage of the Stars: any floor" }).click();
+  await reached.fill("lighthouse");
+  await page.getByRole("option", { name: "18. Lighthouse Appears" }).click();
   await page.getByLabel("Attack of your weapon").fill("20");
   await expect(best.first()).toContainText("Rainbow Butterfly Wood");
   // A floor is found by its name, under its chapter.

@@ -48,7 +48,10 @@ export function GrindFinder({ data }: { data: GrindData }) {
   const { profile, checks, guides } = useActiveGuides();
   const [weaponId, setWeaponId] = useState("battle-wrench");
   const [stats, setStats] = useState<Stats>(() => getWeapon("battle-wrench").baseStats);
-  /** How far the player is, picked here; until then the profile's current chapter, as Tracking picks it. */
+  /**
+   * The furthest floor reached, picked here; until then the last floor of the profile's current
+   * chapter (as Tracking picks it), or of the last chapter before it with floors.
+   */
   const [picked, setPicked] = useState<Spot | null>(null);
   const [reward, setReward] = useState<Reward>("abs");
   const [combos, setCombos] = useState<number>(COMBOS);
@@ -58,7 +61,9 @@ export function GrindFinder({ data }: { data: GrindData }) {
   );
   const groups = useMemo(() => progressGroups(data, t), [data, t]);
   const spot =
-    picked ?? groups.flatMap((g) => g.items).find((x) => x.chapter === (current?.number ?? 1))!;
+    picked ??
+    groups.flatMap((g) => g.items).findLast((x) => x.chapter <= (current?.number ?? 1)) ??
+    groups[0]!.items[0]!;
   const { chapter, position: reached } = spot;
   const weapon = getWeapon(weaponId);
 
@@ -205,35 +210,27 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
   );
 }
 
-/** A point of the story to pick: the whole of a chapter, or the furthest floor of it reached. */
+/** A floor to pick as the furthest reached. */
 interface Spot {
   value: string;
   label: string;
   chapter: number;
-  /** The floor's play order; none for the whole chapter. */
-  position?: number;
+  /** The floor's play order in its chapter. */
+  position: number;
 }
 
-/**
- * Every floor, grouped by chapter, each group led by the whole chapter: for searching by a floor's
- * name.
- */
+/** Every floor, grouped by chapter (chapters with none left out): for searching by its name. */
 function progressGroups(data: GrindData, t: Translate): { value: string; items: Spot[] }[] {
-  return chapters.map((c) => {
-    const floors = data.floors
-      .filter((f) => f.chapter === c.number)
-      .sort((a, b) => a.position - b.position);
-    // A chapter's dungeon goes without saying, unless it has floors in several (chapter 6).
-    const several = new Set(floors.map((f) => f.dungeon)).size > 1;
-    return {
-      value: chapterLabel(c),
-      items: [
-        {
-          value: `chapter:${c.number}`,
-          label: t("grind.wholeChapter", { chapter: chapterLabel(c) }),
-          chapter: c.number,
-        },
-        ...floors.map((f) => {
+  return chapters
+    .map((c) => {
+      const floors = data.floors
+        .filter((f) => f.chapter === c.number)
+        .sort((a, b) => a.position - b.position);
+      // A chapter's dungeon goes without saying, unless it has floors in several (chapter 6).
+      const several = new Set(floors.map((f) => f.dungeon)).size > 1;
+      return {
+        value: chapterLabel(c),
+        items: floors.map((f) => {
           const name = f.floorNumber
             ? t("grind.floorInChapter", { n: f.floorNumber, title: f.title })
             : f.title;
@@ -244,9 +241,9 @@ function progressGroups(data: GrindData, t: Translate): { value: string; items: 
             position: f.position,
           };
         }),
-      ],
-    };
-  });
+      };
+    })
+    .filter((g) => g.items.length);
 }
 
 /** How far the player is: one field to search every floor by name, grouped by chapter. */
