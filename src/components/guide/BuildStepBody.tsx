@@ -4,7 +4,11 @@ import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { Step } from "@/lib/guide/types";
 import { chapterById, sectionById } from "@/lib/gamedata/checklist/data";
-import { stepMoment, type Moment } from "@/lib/guide/view/moment";
+import { floorReached, stepMoment, type Moment } from "@/lib/guide/view/moment";
+import { grindHref } from "@/lib/weapons/grind-link";
+import { withBase } from "@/lib/app/base";
+import { buttonVariants } from "@/components/ui/button";
+import { PickaxeIcon } from "lucide-react";
 import {
   getWeapon,
   itemAvailability,
@@ -274,6 +278,7 @@ export function BuildStepBody({
     return (
       after && (
         <StatsPanel
+          step={step}
           when="synth"
           weapon={weapon}
           sp={after.sp}
@@ -376,6 +381,7 @@ export function BuildStepBody({
       stats={
         derived && (
           <StatsPanel
+            step={step}
             when="stage"
             weapon={weapon}
             level={derived.level}
@@ -560,6 +566,7 @@ const STATS_TEXT = {
  * abilities, in an accordion: after a stage, after one synth, or at a build-up.
  */
 function StatsPanel({
+  step,
   when,
   weapon,
   level,
@@ -571,6 +578,8 @@ function StatsPanel({
   carried = {},
   passed = [],
 }: {
+  /** The step it belongs to: where in the story the weapon is, for Where to grind. */
+  step: Step;
   when: keyof typeof STATS_TEXT;
   weapon: ReturnType<typeof getWeapon>;
   /** After a stage: the weapon's level then (it leads the folded line on the timeline). */
@@ -696,10 +705,27 @@ function StatsPanel({
   );
   // After one synth it is one look among several, folded away; a stage's or a build-up's is the
   // step's own and always shown (but on the timeline, where every look is folded).
+  // Where to grind with the weapon as it is here, from the step's place in the story.
+  const grind = (
+    <a
+      href={withBase(grindHref(weapon.id, stats, floorReached(step)))}
+      aria-label={t("grind.fromStats", { weapon: weapon.name })}
+      title={t("grind.fromStats", { weapon: weapon.name })}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "icon-xs" }),
+        "text-muted-foreground shrink-0",
+      )}
+    >
+      <PickaxeIcon aria-hidden />
+    </a>
+  );
   if (when !== "synth" && !compact)
     return (
       <section>
-        <h4 className="text-muted-foreground py-1 text-xs">{t(STATS_TEXT[when].summary)}</h4>
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-muted-foreground py-1 text-xs">{t(STATS_TEXT[when].summary)}</h4>
+          {grind}
+        </div>
         {body}
       </section>
     );
@@ -721,16 +747,21 @@ function StatsPanel({
       {` · ${t("planner.step.spLeftShort", { n: sp })}`}
     </span>
   );
+  // The button sits beside the folded line, outside it, so that pressing it never folds or
+  // unfolds the stats.
   return (
-    <details>
-      <summary
-        className="text-muted-foreground cursor-pointer py-1 text-xs"
-        title={line ? t(STATS_TEXT[when].summary) : undefined}
-      >
-        {line || t(STATS_TEXT[when].summary)}
-      </summary>
-      {body}
-    </details>
+    <div className="relative">
+      <details>
+        <summary
+          className="text-muted-foreground cursor-pointer py-1 pr-8 text-xs"
+          title={line ? t(STATS_TEXT[when].summary) : undefined}
+        >
+          {line || t(STATS_TEXT[when].summary)}
+        </summary>
+        {body}
+      </details>
+      <div className="absolute top-0 right-0">{grind}</div>
+    </div>
   );
 }
 
@@ -898,6 +929,7 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
         derived &&
         from && (
           <StatsPanel
+            step={step}
             when="buildUp"
             weapon={from}
             sp={derived.sp}

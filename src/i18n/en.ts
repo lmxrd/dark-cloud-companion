@@ -856,6 +856,7 @@ export const en = {
   "grind.enemy": "Enemy",
   "grind.hits": "Hits",
   "grind.notBeaten": "needs another weapon",
+  "grind.fromStats": "Where to grind with {weapon} as it is here",
   "sphere.intro":
     "Pick a side weapon, level it, add items or stats, and see what its synth sphere passes on.",
   "sphere.weapon": "Side weapon",

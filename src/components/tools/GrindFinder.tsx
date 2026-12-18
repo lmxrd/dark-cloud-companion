@@ -1,4 +1,5 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
+import { Gate } from "@/components/Gate";
 import { cn } from "cn";
 import {
   Combobox,
@@ -23,7 +24,9 @@ import { num } from "@/lib/app/format";
 import { dbHref } from "@/lib/db/routes";
 import { chapterById, chapterLabel, chapters } from "@/lib/gamedata/checklist/data";
 import { firstIncompleteChapter } from "@/lib/guide/view/dashboard";
-import { getWeapon } from "@/lib/planner/inputs/sources";
+import { getWeapon, weaponById } from "@/lib/planner/inputs/sources";
+import { setQuery, useQueryChoice, useQueryParam } from "@/lib/app/url";
+import { parseStats, statsParam } from "@/lib/weapons/grind-link";
 import { comboHits, weaponDamageKind } from "@/lib/weapons/goals";
 import {
   bestFloors,
@@ -33,39 +36,42 @@ import {
   type Reward,
 } from "@/lib/weapons/grind";
 import { COMBOS, MOST_HITS } from "@/lib/weapons/hits";
-import type { Stats } from "@/lib/weapons/schemas";
 
-const COMBO_CHOICES = [1, 2, 3, 4, 5] as const;
+const COMBO_CHOICES = ["1", "2", "3", "4", "5"] as const;
+const DEFAULT_WEAPON = "battle-wrench";
 
 /**
- * Where to grind: a weapon, its stats and how far the player is (a chapter, or the furthest floor
- * of it reached), and the (up to) three open
+ * Where to grind: a weapon, its stats and the furthest floor reached, and the (up to) three open
  * floors where it earns the most ABS or gilda for its combos (`bestFloors`). The floors and their
- * enemies come from the page, worked out at build time (`lib/db/grind.ts`).
+ * enemies come from the page, worked out at build time (`lib/db/grind.ts`); what is set is in the
+ * address (`lib/weapons/grind-link.ts`).
  */
 export function GrindFinder({ data }: { data: GrindData }) {
   const t = useTranslations();
   const { profile, checks, guides } = useActiveGuides();
-  const [weaponId, setWeaponId] = useState("battle-wrench");
-  const [stats, setStats] = useState<Stats>(() => getWeapon("battle-wrench").baseStats);
-  /**
-   * The furthest floor reached, picked here; until then the last floor of the profile's current
-   * chapter (as Tracking picks it), or of the last chapter before it with floors.
-   */
-  const [picked, setPicked] = useState<Spot | null>(null);
-  const [reward, setReward] = useState<Reward>("abs");
-  const [combos, setCombos] = useState<number>(COMBOS);
+  // Everything set here is in the address (`grindHref`), so that a weapon's stats anywhere in the
+  // app can open the tool set to them.
+  const w = useQueryParam("w");
+  const weaponId = weaponById.has(w) ? w : DEFAULT_WEAPON;
+  const weapon = getWeapon(weaponId);
+  const stats = parseStats(useQueryParam("s"), weapon.maxStats) ?? weapon.baseStats;
+  const floorId = useQueryParam("floor");
+  const [reward, setReward] = useQueryChoice<Reward>("for", ["abs", "gilda"], "abs");
+  const [combosText, setCombos] = useQueryChoice("combos", COMBO_CHOICES, String(COMBOS));
+  const combos = Number(combosText);
 
   const current = chapterById.get(
     profile.dashboard.currentChapter ?? firstIncompleteChapter(guides, checks),
   );
   const groups = useMemo(() => progressGroups(data, t), [data, t]);
+  // The furthest floor reached, as set; else the last floor of the profile's current chapter (as
+  // Tracking picks it), or of the last chapter before it with floors.
+  const spots = groups.flatMap((g) => g.items);
   const spot =
-    picked ??
-    groups.flatMap((g) => g.items).findLast((x) => x.chapter <= (current?.number ?? 1)) ??
-    groups[0]!.items[0]!;
+    spots.find((x) => x.value === floorId) ??
+    spots.findLast((x) => x.chapter <= (current?.number ?? 1)) ??
+    spots[0]!;
   const { chapter, position: reached } = spot;
-  const weapon = getWeapon(weaponId);
 
   const best = useMemo(
     () =>
@@ -82,7 +88,7 @@ export function GrindFinder({ data }: { data: GrindData }) {
   );
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+    <Gate on={["url", "state"]} className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <section
         className="bg-card flex flex-col gap-3 rounded-lg border-2 p-4"
         aria-label={t("grind.inputs")}
@@ -93,19 +99,25 @@ export function GrindFinder({ data }: { data: GrindData }) {
           <WeaponSelect
             className="w-full"
             value={weaponId}
-            onChange={(id) => {
-              setWeaponId(id);
-              setStats(getWeapon(id).baseStats);
-            }}
+            onChange={(id) => setQuery({ w: id === DEFAULT_WEAPON ? null : id, s: null })}
           />
         </Label>
         <StatGrid
           stats={stats}
           max={weapon.maxStats}
-          onChange={setStats}
+          onChange={(next) =>
+            setQuery(
+              { w: weaponId === DEFAULT_WEAPON ? null : weaponId, s: statsParam(next) },
+              { replace: true },
+            )
+          }
           ariaLabel={(_, label) => t("grind.statOf", { stat: label })}
         />
-        <ProgressPicker groups={groups} value={spot} onChange={setPicked} />
+        <ProgressPicker
+          groups={groups}
+          value={spot}
+          onChange={(x) => setQuery({ floor: x.value }, { replace: true })}
+        />
         <Segmented
           label={t("grind.reward")}
           value={reward}
@@ -119,8 +131,8 @@ export function GrindFinder({ data }: { data: GrindData }) {
           {t("grind.combos")}
           <NativeSelect
             className="w-full"
-            value={String(combos)}
-            onChange={(e) => setCombos(Number(e.target.value))}
+            value={combosText}
+            onChange={(e) => setCombos(e.target.value as (typeof COMBO_CHOICES)[number])}
           >
             {COMBO_CHOICES.map((n) => (
               <option key={n} value={n}>
@@ -146,7 +158,7 @@ export function GrindFinder({ data }: { data: GrindData }) {
         )}
         <p className="text-muted-foreground text-xs">{t("grind.how")}</p>
       </section>
-    </div>
+    </Gate>
   );
 }
 

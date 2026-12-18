@@ -1,6 +1,12 @@
 // When a plan's step is done, as every view words it: after the beginning of its chapter, after a
 // floor, a boss fight or a story beat, or before the end of its chapter.
-import { sectionById, sectionsOf, type Section } from "@/lib/gamedata/checklist/data";
+import {
+  chapterById,
+  chapters,
+  sectionById,
+  sectionsOf,
+  type Section,
+} from "@/lib/gamedata/checklist/data";
 import type { Step } from "../types";
 
 export type Moment =
@@ -33,4 +39,22 @@ export function stepMoment(step: Pick<Step, "sectionId">): Moment {
   if (!section || opensChapter(section)) return { kind: "begin" };
   if (closesChapter(section)) return { kind: "end" };
   return { kind: section.kind === "dungeon" ? "floor" : section.kind, section };
+}
+
+/**
+ * The furthest dungeon floor played by the time a step is done: its own section if that is a floor,
+ * else the last floor before it in its chapter, else the last floor of an earlier chapter (a step
+ * at a chapter's beginning). None before the first floor.
+ */
+export function floorReached(step: Pick<Step, "chapterId" | "sectionId">): string | undefined {
+  const chapter = step.chapterId ? chapterById.get(step.chapterId) : undefined;
+  if (!chapter) return undefined;
+  const own = sectionsOf(chapter.id);
+  const at = step.sectionId ? own.findIndex((s) => s.id === step.sectionId) : -1;
+  const before = own.slice(0, at + 1).findLast((s) => s.kind === "dungeon");
+  if (before) return before.id;
+  return chapters
+    .filter((c) => c.number < chapter.number)
+    .flatMap((c) => sectionsOf(c.id))
+    .findLast((s) => s.kind === "dungeon")?.id;
 }

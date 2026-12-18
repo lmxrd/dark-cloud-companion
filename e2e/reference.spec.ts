@@ -233,6 +233,23 @@ test("where to grind names the best floors open for a weapon", async ({ page }) 
   await expect(best.first()).toContainText("Gilda a visit");
 });
 
+test("a plan's weapon stats open Where to grind set to them", async ({ page }) => {
+  await go(page, "/guides");
+  await page.getByRole("link", { name: "LEGEND — Balanced" }).click();
+  const grind = page.getByRole("link", { name: /^Where to grind with / }).first();
+  const weapon = (await grind.getAttribute("aria-label"))!.match(/with (.+) as it is here/)![1]!;
+  await grind.click();
+  await expect(page).toHaveURL(/\/tools\/grind\/?\?w=.+&s=[\d.]+&floor=/);
+  // The weapon picked is the step's.
+  const select = page.getByRole("region", { name: "Your weapon" }).locator("select").first();
+  await expect
+    .poll(() => select.evaluate((x: HTMLSelectElement) => x.selectedOptions[0]?.text))
+    .toBe(weapon);
+  await expect(
+    page.getByRole("region", { name: "Best floors" }).getByRole("listitem").first(),
+  ).toBeVisible();
+});
+
 test("the weapon map shows a type's tree and lights up a weapon's family", async ({ page }) => {
   await go(page, "/compendium/weapons/build-up-chart?type=sword");
   const map = page.getByRole("group", { name: "Monica · Swords" });
