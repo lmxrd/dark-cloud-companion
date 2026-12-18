@@ -23,6 +23,17 @@ test.describe("tracking and progress", () => {
     await expect(page.getByRole("checkbox", { name: /Brave Little Linda/ }).first()).toBeChecked();
   });
 
+  test("a weapon build step's stats open Where to grind set to them", async ({ page }) => {
+    const plan = builtinPlan("legend/balanced");
+    await startPlan(page, plan.id);
+    await go(page, `/chapters/${plan.steps[0]!.chapterId}`);
+    await line(page, /LEGEND — Balanced/).click();
+    const grind = page.getByRole("link", { name: /^Where to grind with / }).first();
+    await expect(grind).toHaveAttribute("href", /\/tools\/grind\?w=[\w-]+&s=[\d.]+&floor=/);
+    await grind.click();
+    await expect(page.getByRole("heading", { name: "Where to grind", level: 1 })).toBeVisible();
+  });
+
   test("Hide completed hides a finished weapon build step, not only ticked items", async ({
     page,
   }) => {

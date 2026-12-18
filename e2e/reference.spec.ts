@@ -213,6 +213,45 @@ test("the synth sphere calculator shows what a filled sphere passes on", async (
   await expect(page.getByText("Costs 5 SP on the receiving weapon")).toBeVisible();
 });
 
+test("where to grind names the best floors open for a weapon", async ({ page }) => {
+  await go(page, "/tools/grind");
+  // A new profile is in chapter 1: Battle Wrench as bought, in the Underground Channel.
+  const best = page.getByRole("region", { name: "Best floors" }).getByRole("listitem");
+  await expect(best).toHaveCount(3);
+  // Each named by the floor, with its dungeon under it.
+  await expect(best.first()).toContainText("Underground Channel");
+  await expect(best.first().getByRole("link").first()).not.toContainText("Underground Channel");
+  // At the end of chapter 3 at its most Attack (20), chapter 2's floors still suit it best.
+  const reached = page.getByLabel("Furthest floor you've reached");
+  await reached.fill("lighthouse");
+  await page.getByRole("option", { name: "18. Lighthouse Appears" }).click();
+  await page.getByLabel("Attack of your weapon").fill("20");
+  await expect(best.first()).toContainText("Rainbow Butterfly Wood");
+  // A floor is found by its name, under its chapter.
+  await reached.fill("headlong");
+  await page.getByRole("option", { name: "1. Headlong Dash" }).click();
+  await expect(reached).toHaveValue("1. Headlong Dash");
+  await page.getByRole("button", { name: "Gilda" }).click();
+  await expect(best.first()).toContainText("Gilda a visit");
+});
+
+test("a plan's weapon stats open Where to grind set to them", async ({ page }) => {
+  await go(page, "/guides");
+  await page.getByRole("link", { name: "LEGEND — Balanced" }).click();
+  const grind = page.getByRole("link", { name: /^Where to grind with / }).first();
+  const weapon = (await grind.getAttribute("aria-label"))!.match(/with (.+) as it is here/)![1]!;
+  await grind.click();
+  await expect(page).toHaveURL(/\/tools\/grind\/?\?w=.+&s=[\d.]+&floor=/);
+  // The weapon picked is the step's.
+  const select = page.getByRole("region", { name: "Your weapon" }).locator("select").first();
+  await expect
+    .poll(() => select.evaluate((x: HTMLSelectElement) => x.selectedOptions[0]?.text))
+    .toBe(weapon);
+  await expect(
+    page.getByRole("region", { name: "Best floors" }).getByRole("listitem").first(),
+  ).toBeVisible();
+});
+
 test("the weapon map shows a type's tree and lights up a weapon's family", async ({ page }) => {
   await go(page, "/compendium/weapons/build-up-chart?type=sword");
   const map = page.getByRole("group", { name: "Monica · Swords" });

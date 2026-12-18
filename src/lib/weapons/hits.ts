@@ -22,6 +22,8 @@ export const GOAL_COMBOS = 4;
 type Effectiveness = Extract<keyof Enemy, `effectiveness${string}`>;
 /** The enemy effectiveness that applies to a weapon's attack; "plain" for a weapon with none (100%). */
 export type DamageKind = Effectiveness | "plain";
+/** What the damage formula reads of an enemy: its hit points, defense and effectiveness. */
+export type DamageTarget = Pick<Enemy, "hp" | "defense" | Effectiveness>;
 
 export const DAMAGE_KINDS: readonly DamageKind[] = [
   "effectivenessWrench",
@@ -63,7 +65,7 @@ export const comboHitsOf = (combo: string | null | undefined): number =>
   Number.parseInt(combo ?? "", 10) || 5;
 
 /** The damage of one plain hit with `stats` on `enemy`, from a weapon of damage kind `kind`. */
-export function kindDamage(kind: DamageKind, stats: Stats, enemy: Enemy): number {
+export function kindDamage(kind: DamageKind, stats: Stats, enemy: DamageTarget): number {
   const weaponPct = kind === "plain" ? 100 : Number(enemy[kind] ?? 100);
   const base = Math.ceil(Math.max(0, stats.at - Number(enemy.defense ?? 0)) * (weaponPct / 100));
   let bonus = 1;
@@ -77,7 +79,8 @@ export function kindDamage(kind: DamageKind, stats: Stats, enemy: Enemy): number
 
 export type Met = { enemy: Enemy; count: number }[];
 
-const hitsOn = (kind: DamageKind, stats: Stats, enemy: Enemy): number => {
+/** How many plain hits `enemy` takes from a weapon of damage kind `kind` with `stats` (at most `MOST_HITS`). */
+export const hitsOn = (kind: DamageKind, stats: Stats, enemy: DamageTarget): number => {
   const dmg = kindDamage(kind, stats, enemy);
   return dmg > 0 ? Math.min(MOST_HITS, Math.ceil(Number(enemy.hp ?? 0) / dmg)) : MOST_HITS;
 };
