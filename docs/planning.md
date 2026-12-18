@@ -15,6 +15,29 @@ agrees with.
 A plan is shown as a guide (`resultToGuide`, `guide.ts`): its steps placed on the story, in the
 chapter the planner chose and at the section where what each step uses can first be had.
 
+## Building up, as the game does it
+
+The rules the planner and the simulator follow when a weapon is built up into the next one
+(`buildUp`, `buildUpRequirements` in `src/lib/weapons/mechanics.ts`, from JungleJim's Weapon FAQ and
+checked against its worked example in `mechanics.test.ts`):
+
+- **The bonus.** Each stat gains a tenth of the new weapon's base value for it, rounded down
+  (`buildUpBonus`): Drill Wrench's base Attack of 16 and Smash of 10 add 1 each, so a Battle Wrench
+  at Attack 20, Flame 19, Smash 19 and Beast 19 becomes a Drill Wrench at 21, 19, 20 and 19.
+  Durability gains nothing (its build-up base is 0) and keeps what the weapon had. Every stat is
+  then capped at the new weapon's maximum. The bonus grows with the new weapon's base stats, so it
+  shows most on Attack and on the later weapons.
+- **The requirement.** Each stat must be at least the new weapon's base minus that bonus, so that
+  the bonus lifts it to the new weapon's base or past it. Some build-ups also need certain enemies
+  killed with the weapon (`requiresKills`). The "needs" marks on a plan's stat bars are this
+  requirement.
+- **What carries over.** The stats (with the bonus), the SP left and the abilities, merged with the
+  new weapon's own: an ability cancels its opposite (`OPPOSITES`) rather than both being kept, and
+  one already there doesn't stack. The level goes back to +0, with no ABS stored toward the next.
+
+So a plan's stats after a build-up step include the bonus, and the planner counts on it: a weapon
+is brought only as far as the requirement, not to the new weapon's base.
+
 ## Kinds of plan
 
 The variant is the switch at the top (`VARIANT_RULES`, `variants.ts`): each has its rules and its
