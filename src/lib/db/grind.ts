@@ -1,6 +1,7 @@
 /**
  * The floors and enemies for Where to grind (`lib/weapons/grind.ts`), worked out at build time from
- * the whole database and passed to the page's island as a prop: every dungeon floor with its
+ * the whole database and passed to the page's island as a prop: every dungeon floor (picked as how
+ * far the player is; those without enemies never rank) with its
  * enemies outside the Star Key area (no bosses), and those enemies' damage fields and rewards.
  */
 import type { GrindData, GrindEnemy } from "@/lib/weapons/grind";
@@ -65,7 +66,6 @@ export function grindData(): GrindData {
         ...(closedAfter !== undefined ? { closedAfter } : {}),
         enemies: [...met].map(([id, count]) => ({ enemy: at(id), count })),
       };
-    })
-    .filter((f) => f.enemies.length);
+    });
   return { enemies: out, floors: grindFloors };
 }

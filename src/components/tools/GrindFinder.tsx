@@ -1,5 +1,16 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { cn } from "cn";
+import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Segmented } from "@/components/planner/Segmented";
@@ -27,7 +38,8 @@ import type { Stats } from "@/lib/weapons/schemas";
 const COMBO_CHOICES = [1, 2, 3, 4, 5] as const;
 
 /**
- * Where to grind: a weapon, its stats and the chapter the player is in, and the (up to) three open
+ * Where to grind: a weapon, its stats and how far the player is (a chapter, or the furthest floor
+ * of it reached), and the (up to) three open
  * floors where it earns the most ABS or gilda for its combos (`bestFloors`). The floors and their
  * enemies come from the page, worked out at build time (`lib/db/grind.ts`).
  */
@@ -36,25 +48,19 @@ export function GrindFinder({ data }: { data: GrindData }) {
   const { profile, checks, guides } = useActiveGuides();
   const [weaponId, setWeaponId] = useState("battle-wrench");
   const [stats, setStats] = useState<Stats>(() => getWeapon("battle-wrench").baseStats);
-  /** The chapter picked here; until then the profile's current chapter, as Tracking picks it. */
-  const [picked, setPicked] = useState<number | null>(null);
-  /** The furthest floor of the chapter reached (its id); "" for the whole chapter. */
-  const [reachedId, setReachedId] = useState("");
+  /** How far the player is, picked here; until then the profile's current chapter, as Tracking picks it. */
+  const [picked, setPicked] = useState<Spot | null>(null);
   const [reward, setReward] = useState<Reward>("abs");
   const [combos, setCombos] = useState<number>(COMBOS);
 
   const current = chapterById.get(
     profile.dashboard.currentChapter ?? firstIncompleteChapter(guides, checks),
   );
-  const chapter = picked ?? current?.number ?? 1;
+  const groups = useMemo(() => progressGroups(data, t), [data, t]);
+  const spot =
+    picked ?? groups.flatMap((g) => g.items).find((x) => x.chapter === (current?.number ?? 1))!;
+  const { chapter, position: reached } = spot;
   const weapon = getWeapon(weaponId);
-  const chapterFloors = useMemo(
-    () => data.floors.filter((f) => f.chapter === chapter).sort((a, b) => a.position - b.position),
-    [data, chapter],
-  );
-  const reached = chapterFloors.find((f) => f.id === reachedId)?.position;
-  /** Whether the chapter's floors are in more than one dungeon (chapter 6): then each is named. */
-  const severalDungeons = new Set(chapterFloors.map((f) => f.dungeon)).size > 1;
 
   const best = useMemo(
     () =>
@@ -94,42 +100,7 @@ export function GrindFinder({ data }: { data: GrindData }) {
           onChange={setStats}
           ariaLabel={(_, label) => t("grind.statOf", { stat: label })}
         />
-        <Label className="flex flex-col items-start gap-1">
-          {t("grind.chapter")}
-          <NativeSelect
-            className="w-full"
-            value={String(chapter)}
-            onChange={(e) => {
-              setPicked(Number(e.target.value));
-              setReachedId("");
-            }}
-          >
-            {chapters.map((c) => (
-              <option key={c.id} value={c.number}>
-                {chapterLabel(c)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Label>
-        {chapterFloors.length > 0 && (
-          <Label className="flex flex-col items-start gap-1">
-            {t("grind.reached")}
-            <NativeSelect
-              className="w-full"
-              value={reachedId}
-              onChange={(e) => setReachedId(e.target.value)}
-            >
-              <option value="">{t("grind.wholeChapter")}</option>
-              {chapterFloors.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {severalDungeons || !f.floorNumber
-                    ? `${floorName(t, f)} · ${f.title}`
-                    : t("grind.floorInChapter", { n: f.floorNumber, title: f.title })}
-                </option>
-              ))}
-            </NativeSelect>
-          </Label>
-        )}
+        <ProgressPicker groups={groups} value={spot} onChange={setPicked} />
         <Segmented
           label={t("grind.reward")}
           value={reward}
@@ -231,6 +202,97 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
         </tbody>
       </table>
     </li>
+  );
+}
+
+/** A point of the story to pick: the whole of a chapter, or the furthest floor of it reached. */
+interface Spot {
+  value: string;
+  label: string;
+  chapter: number;
+  /** The floor's play order; none for the whole chapter. */
+  position?: number;
+}
+
+/**
+ * Every floor, grouped by chapter, each group led by the whole chapter: for searching by a floor's
+ * name.
+ */
+function progressGroups(data: GrindData, t: Translate): { value: string; items: Spot[] }[] {
+  return chapters.map((c) => {
+    const floors = data.floors
+      .filter((f) => f.chapter === c.number)
+      .sort((a, b) => a.position - b.position);
+    // A chapter's dungeon goes without saying, unless it has floors in several (chapter 6).
+    const several = new Set(floors.map((f) => f.dungeon)).size > 1;
+    return {
+      value: chapterLabel(c),
+      items: [
+        {
+          value: `chapter:${c.number}`,
+          label: t("grind.wholeChapter", { chapter: chapterLabel(c) }),
+          chapter: c.number,
+        },
+        ...floors.map((f) => {
+          const name = f.floorNumber
+            ? t("grind.floorInChapter", { n: f.floorNumber, title: f.title })
+            : f.title;
+          return {
+            value: f.id,
+            label: several ? t("grind.floorInDungeon", { floor: name, dungeon: f.dungeon }) : name,
+            chapter: c.number,
+            position: f.position,
+          };
+        }),
+      ],
+    };
+  });
+}
+
+/** How far the player is: one field to search every floor by name, grouped by chapter. */
+function ProgressPicker({
+  groups,
+  value,
+  onChange,
+}: {
+  groups: { value: string; items: Spot[] }[];
+  value: Spot;
+  onChange: (spot: Spot) => void;
+}) {
+  const t = useTranslations();
+  const id = useId();
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <label htmlFor={id} className="text-sm font-medium">
+        {t("grind.reached")}
+      </label>
+      <Combobox
+        items={groups}
+        value={value}
+        onValueChange={(v) => v && onChange(v)}
+        itemToStringLabel={(x) => x.label}
+        isItemEqualToValue={(a, b) => a.value === b.value}
+      >
+        <ComboboxInput id={id} placeholder={t("grind.searchFloor")} />
+        <ComboboxContent>
+          <ComboboxEmpty>{t("grind.noFloor")}</ComboboxEmpty>
+          <ComboboxList>
+            {(group: { value: string; items: Spot[] }) => (
+              <ComboboxGroup key={group.value} items={group.items}>
+                <ComboboxGroupLabel>{group.value}</ComboboxGroupLabel>
+                <ComboboxCollection>
+                  {(x: Spot) => (
+                    <ComboboxItem key={x.value} value={x}>
+                      {x.label}
+                    </ComboboxItem>
+                  )}
+                </ComboboxCollection>
+              </ComboboxGroup>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
   );
 }
 

@@ -220,9 +220,15 @@ test("where to grind names the best floors open for a weapon", async ({ page }) 
   await expect(best).toHaveCount(3);
   await expect(best.first()).toContainText("Underground Channel 1");
   // In chapter 3 at its most Attack (20), chapter 2's floors still suit it best.
-  await page.getByLabel("Chapter you're in").selectOption("3");
+  const reached = page.getByLabel("Furthest floor you've reached");
+  await reached.fill("sage of");
+  await page.getByRole("option", { name: "3. The Sage of the Stars: any floor" }).click();
   await page.getByLabel("Attack of your weapon").fill("20");
   await expect(best.first()).toContainText("Rainbow Butterfly Wood");
+  // A floor is found by its name, under its chapter.
+  await reached.fill("headlong");
+  await page.getByRole("option", { name: "1. Headlong Dash" }).click();
+  await expect(reached).toHaveValue("1. Headlong Dash");
   await page.getByRole("button", { name: "Gilda" }).click();
   await expect(best.first()).toContainText("Gilda a visit");
 });
