@@ -218,7 +218,9 @@ test("where to grind names the best floors open for a weapon", async ({ page }) 
   // A new profile is in chapter 1: Battle Wrench as bought, in the Underground Channel.
   const best = page.getByRole("region", { name: "Best floors" }).getByRole("listitem");
   await expect(best).toHaveCount(3);
-  await expect(best.first()).toContainText("Underground Channel 1");
+  // Each named by the floor, with its dungeon under it.
+  await expect(best.first()).toContainText("Underground Channel");
+  await expect(best.first().getByRole("link").first()).not.toContainText("Underground Channel");
   // At the end of chapter 3 at its most Attack (20), chapter 2's floors still suit it best.
   const reached = page.getByLabel("Furthest floor you've reached");
   await reached.fill("lighthouse");

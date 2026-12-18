@@ -32,7 +32,6 @@ import {
   bestFloors,
   type FloorScore,
   type GrindData,
-  type GrindFloor,
   type Reward,
 } from "@/lib/weapons/grind";
 import { COMBOS, MOST_HITS } from "@/lib/weapons/hits";
@@ -166,7 +165,6 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
   const t = useTranslations();
   const { floor } = score;
   const unit = reward === "abs" ? t("grind.abs") : t("grind.gilda");
-  const ch = chapters.find((c) => c.number === floor.chapter);
   return (
     <li className="bg-card shadow-sticker flex flex-col gap-3 rounded-lg border-2 p-4">
       <div className="flex items-baseline gap-3">
@@ -178,12 +176,9 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
             href={withBase(dbHref("floor", floor.id))}
             className="font-heading truncate text-lg font-extrabold tracking-tight underline-offset-2 hover:underline"
           >
-            {floorName(t, floor)}
+            {floor.title}
           </a>
-          <span className="text-muted-foreground text-xs">
-            {floor.floorNumber ? `${floor.title} · ` : ""}
-            {ch ? chapterLabel(ch) : ""}
-          </span>
+          <span className="text-muted-foreground text-xs">{floor.dungeon}</span>
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
@@ -306,9 +301,6 @@ function ProgressPicker({
 }
 
 /** A floor as the game numbers it in its dungeon ("Starlight Canyon 7"), or its title. */
-const floorName = (t: Translate, f: GrindFloor) =>
-  f.floorNumber ? t("grind.floorName", { dungeon: f.dungeon, n: f.floorNumber }) : f.title;
-
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col">
