@@ -4,8 +4,11 @@ import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
 import type { Step } from "@/lib/guide/types";
 import { chapterById, sectionById } from "@/lib/gamedata/checklist/data";
-import { stepMoment, type Moment } from "@/lib/guide/view/moment";
-import { GrindLink } from "@/components/tools/GrindLink";
+import { floorReached, stepMoment, type Moment } from "@/lib/guide/view/moment";
+import { grindHref } from "@/lib/weapons/grind-link";
+import { withBase } from "@/lib/app/base";
+import { buttonVariants } from "@/components/ui/button";
+import { PickaxeIcon } from "lucide-react";
 import {
   getWeapon,
   itemAvailability,
@@ -703,7 +706,19 @@ function StatsPanel({
   // After one synth it is one look among several, folded away; a stage's or a build-up's is the
   // step's own and always shown (but on the timeline, where every look is folded).
   // Where to grind with the weapon as it is here, from the step's place in the story.
-  const grind = <GrindLink step={step} weaponId={weapon.id} stats={stats} />;
+  const grind = (
+    <a
+      href={withBase(grindHref(weapon.id, stats, floorReached(step)))}
+      aria-label={t("grind.fromStats", { weapon: weapon.name })}
+      title={t("grind.fromStats", { weapon: weapon.name })}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "icon-xs" }),
+        "text-muted-foreground shrink-0",
+      )}
+    >
+      <PickaxeIcon aria-hidden />
+    </a>
+  );
   if (when !== "synth" && !compact)
     return (
       <section>

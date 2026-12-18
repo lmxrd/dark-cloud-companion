@@ -1,7 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { ArrowBigUpDashIcon, PackageIcon } from "lucide-react";
 import { Ref } from "@/components/db/kit";
-import { GrindLink } from "@/components/tools/GrindLink";
 import { Named, itemIdByName, momentText } from "@/components/guide/BuildStepBody";
 import { stepMoment } from "@/lib/guide/view/moment";
 import { useTranslations } from "@/i18n";
@@ -173,9 +172,8 @@ function StepLines({ step, derived }: { step: Step; derived: DerivedBuild }) {
         {where}
       </span>
       {d && (
-        <span className="text-muted-foreground flex items-center gap-1 text-xs">
+        <span className="text-muted-foreground text-xs">
           {t("compare.steps.after", { at: d.stats.at, level: d.level })}
-          <GrindLink step={step} weaponId={b.weaponId} stats={d.stats} />
         </span>
       )}
       {(groups.some((g) => g.kind === "sphere") || loose.size > 0) && (
