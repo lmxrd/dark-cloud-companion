@@ -1,4 +1,5 @@
 import { STAT_KEYS, type AbilityId, type Stats } from "@/lib/weapons/schemas";
+import { buildUpBonus } from "@/lib/weapons/mechanics";
 import { recipeItems, stageItems, stepItems } from "@/lib/guide/build-items";
 import { useTranslations, type Translate } from "@/i18n";
 import type { DerivedStep } from "@/lib/guide/derive";
@@ -577,6 +578,7 @@ function StatsPanel({
   before,
   carried = {},
   passed = [],
+  bonus = {},
 }: {
   /** The step it belongs to: where in the story the weapon is, for Where to grind. */
   step: Step;
@@ -596,6 +598,8 @@ function StatsPanel({
   carried?: Partial<Stats>;
   /** Abilities the synth passed on, marked in the list. */
   passed?: string[];
+  /** At a build-up: what building up adds to each stat (`buildUpBonus`). */
+  bonus?: Partial<Stats>;
 }) {
   const t = useTranslations();
   const compact = useCompactSteps();
@@ -614,8 +618,9 @@ function StatsPanel({
             carries: carried[k] ?? 0,
             of: weapon.maxStats[k],
             need: requirements?.[k] ?? 0,
+            adds: bonus[k] ?? 0,
           }))
-          .map(({ key, label, value, from, carries, of, need }) => {
+          .map(({ key, label, value, from, carries, of, need, adds }) => {
             const max = of || 1;
             const share = (n: number) => Math.min(100, (100 * n) / max);
             const pct = (n: number) => `${share(n)}%`;
@@ -671,9 +676,15 @@ function StatsPanel({
                     />
                   )}
                 </span>
-                {need > 0 && (
+                {(need > 0 || adds > 0) && (
                   <span className="text-muted-foreground text-[0.7rem] tabular-nums">
-                    {t("planner.step.needs", { n: need })}
+                    {need > 0 && t("planner.step.needs", { n: need })}
+                    {need > 0 && adds > 0 && " · "}
+                    {adds > 0 && (
+                      <span className="text-gain">
+                        {t("planner.step.buildUpBonus", { n: adds })}
+                      </span>
+                    )}
                   </span>
                 )}
               </div>
@@ -936,6 +947,7 @@ function BuildUpBody({ step, derived }: { step: Step; derived?: DerivedStep }) {
             stats={derived.stats}
             abilities={derived.abilities}
             requirements={derived.requirements}
+            bonus={Object.fromEntries(STAT_KEYS.map((k) => [k, buildUpBonus(target.baseStats[k])]))}
           />
         )
       }

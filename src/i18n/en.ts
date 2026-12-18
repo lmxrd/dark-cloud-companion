@@ -1509,9 +1509,11 @@ export const en = {
   "planner.step.statsSynthLegendNeeds":
     "Stat before this synth, what it passes on (blue) → the stat after it / the weapon's maximum. A stat at its maximum takes no more. Abilities it passes on are blue too. “Needs” (the tick on the bar) is what the next weapon requires.",
   "planner.step.statsBuildUp": "Stats at the build-up",
-  "planner.step.statsBuildUpLegend": "Stat at the build-up / the weapon's maximum.",
+  "planner.step.statsBuildUpLegend":
+    "Stat at the build-up / the weapon's maximum. “On building up” is what the next weapon adds: a tenth of its own base stat.",
   "planner.step.statsBuildUpLegendNeeds":
-    "Stat at the build-up / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires.",
+    "Stat at the build-up / the weapon's maximum. “Needs” (the tick on the bar) is what the next weapon requires; “on building up” is what it adds: a tenth of its own base stat.",
+  "planner.step.buildUpBonus": "+{n} on building up",
   "planner.step.buildUpFrom": "From {weapon} at +{level}",
   "planner.step.acquire": "Get {weapon}",
   "planner.acquire.shop": "buy at {shop} for {price} gilda",
