@@ -54,7 +54,7 @@ export const en = {
   "seo.spheres":
     "Synth sphere calculator for Dark Cloud 2 (Dark Chronicle): what a spectrumized weapon or a filled sphere passes on.",
   "seo.grind":
-    "Where to grind ABS or gilda in Dark Cloud 2 (Dark Chronicle): pick your weapon, its stats and your chapter, and see the floors where it earns the most for each combo.",
+    "Where to grind ABS or gilda in Dark Cloud 2 (Dark Chronicle): pick your weapon, its stats and your chapter, and see the floors where it earns the most a minute.",
   "seo.help":
     "How to use Georama Workshop: following guides, starting weapon plans, generating plans, the compendium and your data.",
   "seo.planTitle": "{weapon} build guide ({kind})",
@@ -829,7 +829,7 @@ export const en = {
   "sphere.title": "Synth sphere calculator",
   "grind.title": "Where to grind",
   "grind.intro":
-    "Pick your weapon, its stats and how far you are in the story, and see the three floors open by then where it earns the most ABS or gilda for each combo it swings.",
+    "Pick your weapon, its stats and how far you are in the story, and see the three floors open by then where it earns the most ABS or gilda a minute.",
   "grind.inputs": "Your weapon",
   "grind.weapon": "Weapon",
   "grind.statOf": "{stat} of your weapon",
@@ -845,13 +845,14 @@ export const en = {
   "grind.none":
     "This weapon beats no enemy within {n} full combo(s) on any floor open by then. Raise its Attack or allow more combos.",
   "grind.how":
-    "Each floor is scored by the ABS (or gilda) for each full combo swung at the enemies this weapon beats, times the share of the floor's ABS those enemies give: enemies that need another weapon or character take their ABS with them, so floors full of them rank lower. Each enemy takes a combo at least. Plain hits only (no charged attacks, criticals or abilities), Star Key areas and bosses left out.",
+    "Each floor is scored by the ABS (or gilda) a minute from the enemies this weapon beats, a visit taken as twice the floor's time-attack medal time, times the share of the floor's ABS those enemies give: enemies that need another weapon or character take their ABS with them, so floors full of them rank lower. Floors with no medal time are left out. Plain hits only (no charged attacks, criticals or abilities), Star Key areas and bosses left out.",
   "grind.floorInChapter": "{n}. {title}",
   "grind.floorInDungeon": "{floor} ({dungeon})",
   "grind.perVisit": "{unit} a visit",
-  "grind.perCombo": "{unit} a combo",
+  "grind.perMinute": "{unit} a minute",
+  "grind.visitTime": "A visit takes about",
+  "grind.minutes": "{n} min",
   "grind.kept": "Of the floor's {unit}",
-  "grind.avgCombos": "Combos an enemy",
   "grind.enemy": "Enemy",
   "grind.hits": "Hits",
   "grind.combosCol": "Combos",
@@ -1341,7 +1342,7 @@ export const en = {
     "under Tools shows what a side weapon passes on when it is turned into a sphere.",
   "help.lookup.grindLabel": "Where to grind",
   "help.lookup.grind":
-    "under Tools takes your weapon, its stats and your chapter, and names the floors where it earns the most ABS or gilda for each combo, without enemies that call for another weapon.",
+    "under Tools takes your weapon, its stats and your chapter, and names the floors where it earns the most ABS or gilda a minute, without enemies that call for another weapon.",
   "help.lookup.link": "Open the Compendium",
   "help.data.title": "Your data",
   "help.data.storedLabel": "Where it is kept",

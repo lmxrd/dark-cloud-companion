@@ -14,17 +14,20 @@ const floor = (
   enemies: [number, number][],
   closedAfter?: number,
   position = 1,
+  medalSeconds: number | undefined = 60,
 ) => ({
   id,
   title: id,
   dungeon: "D",
   chapter,
   position,
+  ...(medalSeconds ? { medalSeconds } : {}),
   ...(closedAfter ? { closedAfter: { chapter: closedAfter, position: 5 } } : {}),
   enemies: enemies.map(([enemy, count]) => ({ enemy, count })),
 });
 
-// Attack 10, a combo of 5 hits, 3 combos: an enemy of up to 150 HP is beaten.
+// Attack 10, a combo of 5 hits, 3 combos: an enemy of up to 150 HP is beaten. A floor's medal
+// time is a minute unless given, so a visit takes two.
 const opts = { kind: "plain" as const, comboHits: 5, stats: { ...plain, at: 10 }, chapter: 2 };
 const data: GrindData = {
   enemies: [enemy("weak", 20, 10, 50), enemy("tough", 1000, 10), enemy("slow", 140, 10, 1)],
@@ -34,7 +37,7 @@ const data: GrindData = {
       [0, 4],
       [1, 4],
     ]),
-    floor("slow", 2, [[2, 4]]),
+    floor("slow", 2, [[2, 4]], undefined, 1, 120),
     floor("later", 3, [[0, 9]]),
     floor("closed", 1, [[0, 9]], 1),
   ],
@@ -46,15 +49,25 @@ describe("Where to grind", () => {
     expect(s.kept).toBe(40);
     expect(s.total).toBe(80);
     expect(s.beatenShare).toBe(0.5);
-    // Each weak enemy takes 2 hits: a combo.
-    expect(s.perCombo).toBe(40 / 4);
+    // A visit of two minutes; each weak enemy takes 2 hits: a combo.
+    expect(s.minutes).toBe(2);
+    expect(s.perMinute).toBe(40 / 2);
     expect(s.combos).toBe(1);
-    expect(s.score).toBe(10 * 0.5);
+    expect(s.score).toBe(20 * 0.5);
     expect(s.enemies.find((e) => e.beaten)).toMatchObject({ hits: 2, combos: 1 });
   });
 
-  it("ranks a floor whose enemies all fall quickly first, one that needs another weapon lower", () => {
+  it("ranks by the reward a minute, a floor that needs another weapon lower", () => {
     expect(bestFloors(data, opts).map((s) => s.floor.id)).toEqual(["easy", "mixed", "slow"]);
+  });
+
+  it("gives a long visit worth as much a minute the same score, and leaves out floors with no medal time", () => {
+    const long = floor("long", 1, [[0, 8]], undefined, 1, 120);
+    const quick = scoreFloor(data, data.floors[0]!, opts);
+    expect(scoreFloor(data, long, opts).score).toBe(quick.score);
+    const untimed = floor("untimed", 1, [[0, 9]], undefined, 1, 0);
+    expect(scoreFloor(data, untimed, opts).score).toBe(0);
+    expect(bestFloors({ ...data, floors: [untimed] }, opts)).toEqual([]);
   });
 
   it("leaves out floors not open yet or closed by then", () => {

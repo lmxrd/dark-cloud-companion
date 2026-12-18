@@ -178,12 +178,15 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
       </div>
       <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
         <Fact label={t("grind.perVisit", { unit })} value={num(score.kept)} />
-        <Fact label={t("grind.perCombo", { unit })} value={num(Math.round(score.perCombo))} />
+        <Fact label={t("grind.perMinute", { unit })} value={num(Math.round(score.perMinute))} />
+        <Fact
+          label={t("grind.visitTime")}
+          value={t("grind.minutes", { n: Math.round(score.minutes ?? 0) })}
+        />
         <Fact
           label={t("grind.kept", { unit })}
           value={`${Math.round(score.total ? (score.kept / score.total) * 100 : 0)}%`}
         />
-        <Fact label={t("grind.avgCombos")} value={score.combos.toFixed(1)} />
       </dl>
       <table className="w-full text-sm tabular-nums">
         <thead className="text-muted-foreground text-xs">

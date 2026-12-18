@@ -64,6 +64,7 @@ export function grindData(): GrindData {
         chapter: s.chapterNumber,
         position: s.position,
         ...(closedAfter !== undefined ? { closedAfter } : {}),
+        ...(s.medalTimeAttackSeconds ? { medalSeconds: s.medalTimeAttackSeconds } : {}),
         enemies: [...met].map(([id, count]) => ({ enemy: at(id), count })),
       };
     });
