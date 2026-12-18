@@ -854,6 +854,7 @@ export const en = {
   "grind.avgCombos": "Combos an enemy",
   "grind.enemy": "Enemy",
   "grind.hits": "Hits",
+  "grind.combosCol": "Combos",
   "grind.notBeaten": "needs another weapon",
   "grind.fromStats": "Where to grind with {weapon} as it is here",
   "sphere.intro":

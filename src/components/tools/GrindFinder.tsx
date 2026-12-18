@@ -28,12 +28,7 @@ import { getWeapon, weaponById } from "@/lib/planner/inputs/sources";
 import { setQuery, useQueryChoice, useQueryParam } from "@/lib/app/url";
 import { parseStats, statsParam } from "@/lib/weapons/grind-link";
 import { comboHits, weaponDamageKind } from "@/lib/weapons/goals";
-import {
-  bestFloors,
-  type FloorScore,
-  type GrindData,
-  type Reward,
-} from "@/lib/weapons/grind";
+import { bestFloors, type FloorScore, type GrindData, type Reward } from "@/lib/weapons/grind";
 import { COMBOS, MOST_HITS } from "@/lib/weapons/hits";
 
 const COMBO_CHOICES = ["1", "2", "3", "4", "5"] as const;
@@ -195,6 +190,7 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
           <tr>
             <th className="text-left font-medium">{t("grind.enemy")}</th>
             <th className="text-right font-medium">{t("grind.hits")}</th>
+            <th className="text-right font-medium">{t("grind.combosCol")}</th>
             <th className="text-right font-medium">{unit}</th>
           </tr>
         </thead>
@@ -208,6 +204,7 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
                 )}
               </td>
               <td className="py-1 text-right">{e.hits >= MOST_HITS ? "—" : e.hits}</td>
+              <td className="py-1 text-right">{e.hits >= MOST_HITS ? "—" : e.combos}</td>
               <td className="py-1 text-right">{num(e.reward)}</td>
             </tr>
           ))}

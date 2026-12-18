@@ -52,6 +52,8 @@ export interface EnemyResult {
   count: number;
   /** Plain hits to defeat one (`MOST_HITS` for one the weapon can't hurt). */
   hits: number;
+  /** Whole combos to defeat one, the last one perhaps cut short (`hits` over the combo's length). */
+  combos: number;
   /** Whether the weapon beats it within the combos allowed. */
   beaten: boolean;
   /** ABS or gilda for defeating one. */
@@ -105,15 +107,16 @@ export function scoreFloor(
     const enemy = data.enemies[i]!;
     const h = enemy.hp ? hitsOn(kind, stats, enemy) : MOST_HITS;
     const beaten = h < MOST_HITS && h <= most;
+    const combos = Math.ceil(h / comboHits);
     const r = enemy[reward];
     total += r * count;
     n += count;
     if (beaten) {
       kept += r * count;
-      swung += Math.ceil(h / comboHits) * count;
+      swung += combos * count;
       beatenN += count;
     }
-    enemies.push({ name: enemy.name, count, hits: h, beaten, reward: r });
+    enemies.push({ name: enemy.name, count, hits: h, combos, beaten, reward: r });
   }
   const perCombo = swung ? kept / swung : 0;
   return {

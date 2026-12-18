@@ -50,6 +50,7 @@ describe("Where to grind", () => {
     expect(s.perCombo).toBe(40 / 4);
     expect(s.combos).toBe(1);
     expect(s.score).toBe(10 * 0.5);
+    expect(s.enemies.find((e) => e.beaten)).toMatchObject({ hits: 2, combos: 1 });
   });
 
   it("ranks a floor whose enemies all fall quickly first, one that needs another weapon lower", () => {
