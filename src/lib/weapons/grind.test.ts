@@ -27,8 +27,15 @@ const floor = (
 });
 
 // Attack 10, a combo of 5 hits, 3 combos: an enemy of up to 150 HP is beaten. A floor's medal
-// time is a minute unless given, so a visit takes two.
-const opts = { kind: "plain" as const, comboHits: 5, stats: { ...plain, at: 10 }, chapter: 2 };
+// time is a minute unless given; a hit takes 7.5 seconds here, so the four weak enemies' 8 hits
+// take another minute.
+const opts = {
+  kind: "plain" as const,
+  comboHits: 5,
+  stats: { ...plain, at: 10 },
+  chapter: 2,
+  secondsPerHit: 7.5,
+};
 const data: GrindData = {
   enemies: [enemy("weak", 20, 10, 50), enemy("tough", 1000, 10), enemy("slow", 140, 10, 1)],
   floors: [
@@ -49,7 +56,9 @@ describe("Where to grind", () => {
     expect(s.kept).toBe(40);
     expect(s.total).toBe(80);
     expect(s.beatenShare).toBe(0.5);
-    // A visit of two minutes; each weak enemy takes 2 hits: a combo.
+    // A visit of two minutes: the medal's minute and the 8 hits on the weak enemies, 2 each (a
+    // combo); the tough ones aren't fought.
+    expect(s.hitSeconds).toBe(60);
     expect(s.minutes).toBe(2);
     expect(s.perMinute).toBe(40 / 2);
     expect(s.combos).toBe(1);
@@ -138,5 +147,18 @@ describe("Where to grind", () => {
     expect(scoreFloor(data, data.floors[2]!, { ...perHit, combos: 13 }).enemies[0]!.beaten).toBe(
       false,
     );
+  });
+
+  it("counts the time tough enemies take", () => {
+    // Four weak enemies (2 hits each) or one slow one (14 hits) for the same 10 ABS each: a minute
+    // of medal time, then 15 or 105 seconds of hits for each.
+    const weak = floor("weak", 1, [[0, 1]]);
+    const slow = floor("slow", 1, [[2, 1]]);
+    expect(scoreFloor(data, weak, opts).minutes).toBe(75 / 60);
+    expect(scoreFloor(data, slow, opts).minutes).toBe(165 / 60);
+    expect(bestFloors({ ...data, floors: [slow, weak] }, opts).map((s) => s.floor.id)).toEqual([
+      "weak",
+      "slow",
+    ]);
   });
 });

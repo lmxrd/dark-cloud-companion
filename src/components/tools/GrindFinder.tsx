@@ -28,7 +28,14 @@ import { getWeapon, weaponById } from "@/lib/planner/inputs/sources";
 import { setQuery, useQueryChoice, useQueryParam } from "@/lib/app/url";
 import { parseStats, statsParam } from "@/lib/weapons/grind-link";
 import { comboHits, hasCombo, weaponDamageKind } from "@/lib/weapons/goals";
-import { bestFloors, type FloorScore, type GrindData, type Reward } from "@/lib/weapons/grind";
+import {
+  bestFloors,
+  SECONDS_PER_COMBO_HIT,
+  SECONDS_PER_SHOT,
+  type FloorScore,
+  type GrindData,
+  type Reward,
+} from "@/lib/weapons/grind";
 import { COMBOS, MOST_HITS } from "@/lib/weapons/hits";
 
 const COMBO_CHOICES = ["1", "2", "3", "4", "5"] as const;
@@ -85,8 +92,9 @@ export function GrindFinder({ data }: { data: GrindData }) {
         reached,
         combos,
         reward,
+        secondsPerHit: combo ? SECONDS_PER_COMBO_HIT : SECONDS_PER_SHOT,
       }),
-    [data, weaponId, perCombo, stats, chapter, reached, combos, reward],
+    [data, weaponId, combo, perCombo, stats, chapter, reached, combos, reward],
   );
 
   return (
@@ -215,7 +223,13 @@ function FloorCard({
         <Fact
           label={t("grind.visitTime")}
           value={t("grind.minutes", { n: Math.round(score.minutes ?? 0) })}
-          hint={floor.medalSeconds && t("grind.medalTime", { time: clock(floor.medalSeconds) })}
+          hint={
+            floor.medalSeconds &&
+            t("grind.medalTime", {
+              time: clock(floor.medalSeconds),
+              hits: clock(Math.round(score.hitSeconds)),
+            })
+          }
         />
         <Fact
           label={t("grind.kept", { unit })}

@@ -848,14 +848,14 @@ export const en = {
   "grind.noneHits":
     "This weapon beats no enemy within {n} hits on any floor open by then. Raise its Attack or allow more hits.",
   "grind.how":
-    "Each floor is scored by the ABS (or gilda) a minute from the enemies this weapon beats, a visit taken as twice the floor's time-attack medal time, times the share of the floor's ABS those enemies give: enemies that need another weapon or character take their ABS with them, so floors full of them rank lower. Floors with no medal time are left out. Plain hits only (no charged attacks, criticals or abilities), Star Key areas and bosses left out.",
+    "Each floor is scored by the ABS (or gilda) a minute from the enemies this weapon beats, a visit taken as the floor's time-attack medal time plus the time this weapon's hits on those enemies take (a second a shot for guns and armbands, half a second a hit of a combo), times the share of the floor's ABS those enemies give: enemies that need another weapon or character take their ABS with them, so floors full of them rank lower. Floors with no medal time are left out. Plain hits only (no charged attacks, criticals or abilities), Star Key areas and bosses left out.",
   "grind.floorInChapter": "{n}. {title}",
   "grind.floorInDungeon": "{floor} ({dungeon})",
   "grind.perVisit": "{unit} a visit",
   "grind.perMinute": "{unit} a minute",
   "grind.visitTime": "A visit takes about",
   "grind.minutes": "{n} min",
-  "grind.medalTime": "twice the medal time, {time}",
+  "grind.medalTime": "the medal time, {time}, and {hits} of hits",
   "grind.kept": "Of the floor's {unit}",
   "grind.enemy": "Enemy",
   "grind.hits": "Hits",
