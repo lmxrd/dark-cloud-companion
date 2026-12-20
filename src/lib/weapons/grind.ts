@@ -38,7 +38,7 @@ export const VISIT_PER_MEDAL = 2;
 
 export interface GrindOptions {
   kind: DamageKind;
-  /** Hits in the weapon's full combo. */
+  /** Hits in the weapon's full combo; 1 for a weapon without combos (guns, armbands), scored per hit. */
   comboHits: number;
   stats: Stats;
   /** The chapter the player is in: floors of it and earlier chapters are open. */
@@ -48,7 +48,10 @@ export interface GrindOptions {
    * chapter's later floors are not open yet. None: the whole chapter.
    */
   reached?: number;
-  /** Full combos an enemy may take at most for the weapon to count as beating it. */
+  /**
+   * Full combos an enemy may take at most for the weapon to count as beating it (hits, with a
+   * `comboHits` of 1).
+   */
   combos?: number;
   reward?: Reward;
   /** How many floors to return. */

@@ -841,9 +841,12 @@ export const en = {
   "grind.gilda": "Gilda",
   "grind.combos": "An enemy counts as beaten within",
   "grind.combosN": "{n} full combo(s)",
+  "grind.hitsN": "{n} hits",
   "grind.results": "Best floors",
   "grind.none":
     "This weapon beats no enemy within {n} full combo(s) on any floor open by then. Raise its Attack or allow more combos.",
+  "grind.noneHits":
+    "This weapon beats no enemy within {n} hits on any floor open by then. Raise its Attack or allow more hits.",
   "grind.how":
     "Each floor is scored by the ABS (or gilda) a minute from the enemies this weapon beats, a visit taken as twice the floor's time-attack medal time, times the share of the floor's ABS those enemies give: enemies that need another weapon or character take their ABS with them, so floors full of them rank lower. Floors with no medal time are left out. Plain hits only (no charged attacks, criticals or abilities), Star Key areas and bosses left out.",
   "grind.floorInChapter": "{n}. {title}",
