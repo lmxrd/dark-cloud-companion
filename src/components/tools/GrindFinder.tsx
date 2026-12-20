@@ -51,7 +51,7 @@ export function GrindFinder({ data }: { data: GrindData }) {
   const w = useQueryParam("w");
   const weaponId = weaponById.has(w) ? w : DEFAULT_WEAPON;
   const weapon = getWeapon(weaponId);
-  const stats = parseStats(useQueryParam("s"), weapon.maxStats) ?? weapon.baseStats;
+  const stats = parseStats(useQueryParam("s"), weapon.maxStats) ?? weapon.startStats;
   const floorId = useQueryParam("floor");
   const [reward, setReward] = useQueryChoice<Reward>("for", ["abs", "gilda"], "abs");
   const [combosText, setCombos] = useQueryChoice("combos", COMBO_CHOICES, String(COMBOS));
