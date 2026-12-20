@@ -34,7 +34,8 @@ import { COMBOS, MOST_HITS } from "@/lib/weapons/hits";
 const COMBO_CHOICES = ["1", "2", "3", "4", "5"] as const;
 /** The hits allowed for a weapon without combos (guns, armbands), which fire single shots. */
 const HIT_CHOICES = ["5", "10", "15", "20", "25", "30"] as const;
-const DEFAULT_HITS = "15";
+/** 5 to 10 hits with a sidearm is about as long as 2 to 3 combos (asked 2026-12-20). */
+const DEFAULT_HITS = "10";
 const DEFAULT_WEAPON = "battle-wrench";
 
 /**
