@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { grindData } from "@/lib/db/grind";
 import { getWeapon } from "@/lib/planner/inputs/sources";
 import { bestFloors, floorOpen, scoreFloor, type GrindData, type GrindEnemy } from "./grind";
-import { comboHits } from "./goals";
+import { comboHits, hasCombo } from "./goals";
 import type { Stats } from "./schemas";
 
 const plain: Stats = { at: 0, du: 0, fl: 0, ch: 0, li: 0, cy: 0, sm: 0, ex: 0, be: 0, sc: 0 };
@@ -118,5 +118,25 @@ describe("Where to grind", () => {
       expect(s.floor.chapter).toBe(1);
       expect(s.kept).toBeGreaterThan(0);
     }
+  });
+
+  it("knows guns and armbands have no combo", () => {
+    expect(hasCombo("battle-wrench")).toBe(true);
+    expect(hasCombo("classic-gun")).toBe(false);
+    expect(hasCombo("magic-brassard")).toBe(false);
+  });
+
+  it("scores a weapon without combos per hit", () => {
+    // 15 hits allowed, one at a time: the same reach as 3 combos of 5, counted in hits.
+    const perHit = { ...opts, comboHits: 1, combos: 15 };
+    expect(bestFloors(data, perHit).map((s) => s.floor.id)).toEqual(
+      bestFloors(data, opts).map((s) => s.floor.id),
+    );
+    // The slow enemy (140 HP at 10 a hit) takes 14 hits, within 15 but not within 13.
+    const slow = scoreFloor(data, data.floors[2]!, perHit);
+    expect(slow.enemies[0]).toMatchObject({ hits: 14, combos: 14, beaten: true });
+    expect(scoreFloor(data, data.floors[2]!, { ...perHit, combos: 13 }).enemies[0]!.beaten).toBe(
+      false,
+    );
   });
 });
