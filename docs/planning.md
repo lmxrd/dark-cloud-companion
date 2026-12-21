@@ -233,6 +233,19 @@ no more ABS), so that a plan fitted on its own is the plan as made.
   chapter 3 on a Smash Wrench, 1.00, for 3.4% more than a Battle Wrench, 0.42; 3%: 0.6% more ABS,
   0.54; 10%: 2.9%, 0.66). 3–8 chains a plan, 10–30 s. A start in chapter 8 finishes there, with any coin on
   sale.
+- **Gilda held at the start** (`startGilda`, the planner page's Start budget, `--start-gilda`): spent
+  on top of what the story pays. Built chapter by chapter, a plan could spend it on early points
+  that cost more ABS later (Sargatanas from chapter 3 on crystals: 19,992 ABS with none, 28,784
+  with 10,000; Island King on crystals from the beginning: 42,736 with none, 44,720 with 20,000),
+  so a plan that spends it is also planned without it and the better kept (`withoutStartGilda`):
+  a plan within the story's gilda fits with more. With it each run takes about twice as long. When
+  the start weapon is chosen, every chain is planned without it, and only those within
+  `START_ALLOWANCE` of the least ABS with it, to choose among. Measured 2026-12-21 on ten plans
+  with 10,000 to 20,000 gilda, against planning every chain with it: three as fast, the others
+  1.5–3.6 times faster (Island King from chapter 6 on crystals, 13 chains: 21.4 s → 6.0 s, the
+  same plan); six the same plan, two cheaper (Island King from chapter 5: 43,056 → 41,208 ABS;
+  from chapter 4: 44,088 → 43,800), Grade Zero from chapter 5 40 ABS dearer for 11,310 gilda less.
+  Plans on everyday items never spend it.
 
 ### Measured and dropped
 

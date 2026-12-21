@@ -472,7 +472,13 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
   let done = 0;
   let total = 0;
   const rules = VARIANT_RULES[r.variant];
-  const build = (route: string[]): BuildOptions => ({
+  // With several routes and gilda held at the start, every route is planned without that gilda
+  // first, and only those in the running (within `START_ALLOWANCE` of the least ABS) are planned
+  // with it, to choose among (`buildPlan` keeps the better of with and without): a plan that
+  // spends it is planned twice, and with it each run takes about twice as long. Measured
+  // (2026-12-21): `docs/planning.md`, "Gilda held at the start".
+  const routeGildaLater = routes.length > 1 && !!r.startGilda && !rules.gildaFree;
+  const build = (route: string[], startGilda = r.startGilda): BuildOptions => ({
     ...rules.solve,
     route,
     wanted: r.abilities,
@@ -484,7 +490,7 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     ...(rules.schedule && r.toChapter > r.fromChapter ? { schedule: true } : {}),
     ...(r.coinsFrom !== undefined ? { coinsFrom: r.coinsFrom } : {}),
     ...(r.recruitLate ? { recruitLate: true } : {}),
-    ...(r.startGilda ? { startGilda: r.startGilda } : {}),
+    ...(startGilda ? { startGilda } : {}),
     ...(options.onProgress ? { onRun: () => options.onProgress!(++done, total) } : {}),
     ...(r.start ? { start: r.start } : {}),
     ...(r.items.length !== 1 || r.items[0] !== "everyday" ? { items: r.items } : {}),
@@ -499,11 +505,16 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
     ...(!r.start && r.fromChapter > 2 ? { startChapter: r.fromChapter } : {}),
     maxLevel: r.maxLevel,
   });
-  total = routes.reduce((n, route) => n + runsPerPlan(build(route)), 0);
+  total = routeGildaLater
+    ? routes.reduce((n, route) => n + runsPerPlan(build(route, 0)), 0)
+    : routes.reduce((n, route) => n + runsPerPlan(build(route)), 0);
   let best: PlanWeaponResult | undefined;
   const made: PlanWeaponResult[] = [];
   for (const route of routes) {
-    const plan: PlanWeaponResult = { ...(await buildPlan(build(route))), options: { ...r, route } };
+    const plan: PlanWeaponResult = {
+      ...(await buildPlan(build(route, routeGildaLater ? 0 : r.startGilda))),
+      options: { ...r, route },
+    };
     made.push(plan);
     if (routes.length > 1)
       log.info("route {route}: {abs} ABS, {gilda} gilda{state}", {
@@ -515,5 +526,19 @@ export async function planWeapon(options: PlanWeaponOptions): Promise<PlanWeapon
       });
     if (!best || better(plan, best)) best = plan;
   }
-  return r.chooseStart ? chosenStart(made, r.fromChapter) : best!;
+  if (!routeGildaLater) return r.chooseStart ? chosenStart(made, r.fromChapter) : best!;
+  const absOf = (p: PlanWeaponResult) => p.spent.reduce((n, x) => n + x.abs, 0);
+  const valid = made.filter((p) => p.finished !== undefined && !p.errors.length);
+  const least = Math.min(...valid.map(absOf));
+  const running = valid.length
+    ? valid.filter((p) => absOf(p) <= least * (1 + START_ALLOWANCE))
+    : [r.chooseStart ? chosenStart(made, r.fromChapter) : best!];
+  total += running.reduce((n, p) => n + runsPerPlan(build(p.options.route)), 0);
+  const withGilda: PlanWeaponResult[] = [];
+  for (const p of running) {
+    const route = p.options.route;
+    withGilda.push({ ...(await buildPlan(build(route))), options: { ...r, route } });
+  }
+  if (r.chooseStart) return chosenStart(withGilda, r.fromChapter);
+  return withGilda.reduce((a, b) => (better(b, a) ? b : a));
 }

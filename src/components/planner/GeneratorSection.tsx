@@ -3,7 +3,9 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { stepNeedsItems } from "@/lib/guide/build-items";
 import { useEffect, useMemo, useState } from "react";
 import { withBase } from "@/lib/app/base";
+import { num } from "@/lib/app/format";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useTranslations } from "@/i18n";
@@ -23,7 +25,8 @@ import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/inputs
 import { Checkbox } from "@/components/ui/checkbox";
 import { ITEM_SETS, type ItemSet } from "@/lib/planner/inputs/candidates";
 import { earliestFinish, type PlanWeaponOptions, type Variant } from "@/lib/planner/plan-weapon";
-import { VARIANT_RULES } from "@/lib/planner/variants";
+import { storyTotals } from "@/lib/planner/story/story";
+import { DEFAULT_ABILITIES, VARIANT_RULES } from "@/lib/planner/variants";
 import { getWeapon, weaponById, weaponData } from "@/lib/planner/inputs/sources";
 import type { PlanProgress, WeaponPlan } from "@/lib/planner/worker/worker";
 import { freshState, type WeaponState } from "@/lib/weapons/mechanics";
@@ -38,6 +41,16 @@ import { StartSpecs } from "./StartSpecs";
 import { WeaponSelect } from "./WeaponSelect";
 import { TargetSpecs } from "./TargetSpecs";
 import { WeaponTypeTabs } from "./WeaponTypeTabs";
+
+/** The start budget's choices: these shares of what the story has paid before the plan starts. */
+const BUDGET_SHARES = [0.25, 0.5, 0.75];
+
+/**
+ * A share of what the story has paid before the chapter the plan starts in, to the hundred below
+ * (none from the beginning or chapter 2, whose pay the plan counts from chapter 1's).
+ */
+const storyBudget = (startIn: number, share: number) =>
+  startIn <= 2 ? 0 : Math.floor((storyTotals.gilda[startIn - 1] * share) / 100) * 100;
 
 function defaultStart(targetId: string): string {
   const anc = [...ancestorsOf(targetId)];
@@ -112,8 +125,13 @@ export function GeneratorSection() {
   const [endStats, setEndStats] = useState<Stats>(() =>
     saved0 && !isZero(saved0.endStats) ? saved0.endStats : { ...getWeapon(initialTarget).maxStats },
   );
-  const [abilities, setAbilities] = useState<AbilityId[]>(saved0?.abilities ?? []);
+  const [abilities, setAbilities] = useState<AbilityId[]>(
+    // As the planner's own default (and the CLI's): the best abilities.
+    saved0?.abilities ?? [...DEFAULT_ABILITIES],
+  );
   const [fromChapter, setFromChapter] = useState(saved0?.fromChapter ?? 1);
+  // Gilda held now, beyond what the story pays (Gilda max has gilda free: not asked there).
+  const [startGilda, setStartGilda] = useState(saved0?.startGilda ?? 0);
   // Following the story (Balanced) or Gilda max, each with its own item sets unless others are
   // ticked.
   const [variant, setVariant] = useState<Variant>(saved0?.variant ?? "balanced");
@@ -169,6 +187,7 @@ export function GeneratorSection() {
       maxChapter,
       abilities,
       ...(fromChapter > 1 ? { fromChapter } : {}),
+      ...(startGilda > 0 ? { startGilda } : {}),
       ...(gildaMax ? { variant } : {}),
       ...(sameSets(itemSets, defaultItems(variant)) ? {} : { itemSets }),
       ...(recruitLate ? { recruitLate } : {}),
@@ -181,6 +200,7 @@ export function GeneratorSection() {
     maxChapter,
     abilities,
     fromChapter,
+    startGilda,
     variant,
     gildaMax,
     itemSets,
@@ -252,6 +272,7 @@ export function GeneratorSection() {
   /** When the plan is: its chapters. */
   const chapterParts = [
     ...(startIn > 1 ? [t("planner.fromChapterShort", { n: startIn })] : []),
+    ...(startGilda > 0 && !gildaMax ? [t("planner.startGildaShort", { n: num(startGilda) })] : []),
     t("planner.finishByShort", { n: chapter }),
   ];
   const goalLabel = STAT_KEYS.every((k) => endStats[k] >= target.maxStats[k])
@@ -278,6 +299,9 @@ export function GeneratorSection() {
             start: {
               weapon: start.weaponId,
               level: start.level,
+              // The SP the weapon holds, as the form shows it: with a level and no SP, the
+              // planner would take it as spent.
+              sp: start.sp,
               stats: start.stats,
               abilities: start.abilities,
             },
@@ -291,6 +315,7 @@ export function GeneratorSection() {
       ...(gildaMax ? { variant } : {}),
       // Donny's coins are sold to chapter 4 at the latest: Gilda max, in chapter 8, never buys them.
       ...(recruitLate && !gildaMax ? { recruitLate } : {}),
+      ...(startGilda > 0 && !gildaMax ? { startGilda } : {}),
       fromChapter: Math.max(2, startIn),
       toChapter: chapter,
     };
@@ -461,6 +486,44 @@ export function GeneratorSection() {
               </div>
               <span className="text-muted-foreground text-xs">{t("planner.chaptersHint")}</span>
             </div>
+            {!gildaMax && (
+              <div className="flex flex-col gap-1.5">
+                <div className="flex flex-wrap items-end gap-2">
+                  <Label className="flex flex-col items-start gap-1">
+                    {t("planner.startGilda")}
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      step={1}
+                      className="w-40"
+                      value={startGilda}
+                      onChange={(e) =>
+                        setStartGilda(Math.max(0, Math.floor(Number(e.target.value) || 0)))
+                      }
+                    />
+                  </Label>
+                  {startIn > 2 &&
+                    BUDGET_SHARES.map((share) => {
+                      const n = storyBudget(startIn, share);
+                      return (
+                        <Button
+                          key={share}
+                          type="button"
+                          variant={n === startGilda ? "default" : "outline"}
+                          size="sm"
+                          aria-label={t("planner.startGilda.set", { n: num(n) })}
+                          aria-pressed={n === startGilda}
+                          onClick={() => setStartGilda(n)}
+                        >
+                          ¤ {num(n)}
+                        </Button>
+                      );
+                    })}
+                </div>
+                <span className="text-muted-foreground text-xs">{t("planner.startGildaHint")}</span>
+              </div>
+            )}
             <fieldset className="flex w-full flex-col gap-2">
               <legend className="mb-1 text-sm font-medium">{t("planner.items")}</legend>
               {ITEM_SETS.map((set) => (

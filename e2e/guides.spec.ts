@@ -574,6 +574,8 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     // Custom end weapon: Smash Wrench with required minimum Flame and the Dark ability.
     await targetSection.getByRole("button", { name: "Min", exact: true }).click();
     await targetSection.getByLabel(/^Flame ≤/).fill("30");
+    // The best abilities are picked to begin with: cleared, Dark alone.
+    await targetSection.getByRole("button", { name: "Clear" }).click();
     await targetSection.getByLabel("Dark", { exact: true }).check();
     // Donny recruited late, so that the plan may buy Woody Tailor's Dark Coin.
     await page.getByRole("checkbox", { name: /Recruit Donny late/ }).check();
@@ -608,6 +610,9 @@ test.describe("custom start and end weapons, one tab per weapon type", () => {
     await go(page, "/guides/generate");
     const target = page.getByRole("region", { name: "Target weapon" });
     const pair = target.getByRole("radiogroup", { name: "Critical / Dark" });
+    // The planner's best abilities to begin with, Dark among them.
+    await expect(pair.getByLabel("Dark", { exact: true })).toBeChecked();
+    await target.getByRole("button", { name: "Clear" }).click();
     await expect(pair.getByLabel("Neither Critical nor Dark")).toBeChecked();
     await pair.getByLabel("Dark", { exact: true }).check();
     await pair.getByLabel("Critical", { exact: true }).check();
