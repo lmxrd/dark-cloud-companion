@@ -40,12 +40,17 @@ describe("the missables still open", () => {
   const guides = [mainWalkthrough];
 
   it("leave out on request those lost only by finishing the story", () => {
-    const all = openMissable(guides, {}, 7);
-    const soon = openMissable(guides, {}, 7, { hideLate: true });
+    const all = openMissable(guides, {}, 6);
+    const soon = openMissable(guides, {}, 6, { hideLate: true });
     expect(all.some((i) => i.lostAtEnd)).toBe(true);
     expect(soon.length).toBeGreaterThan(0);
     expect(soon.every((i) => !i.lostAtEnd)).toBe(true);
     expect(soon.length).toBe(all.filter((i) => !i.lostAtEnd).length);
+  });
+
+  it("show those lost at the end in the story's last chapter, where they are due", () => {
+    const due = openMissable(guides, {}, 7, { hideLate: true });
+    expect(due.filter((i) => i.lostAtEnd).length).toBeGreaterThan(50);
   });
 
   it("leave out those lost in an earlier chapter", () => {

@@ -84,7 +84,7 @@ export function firstIncompleteChapter(guides: Guide[], checks: Record<string, t
  * Missable collectables referenced by the switched-on guides that are still open, up to a chapter
  * number. Only those that can still be had in that chapter (their own, or one up to their
  * `untilChapter`), unless `lost` asks for those already lost too; with `hideLate`, not those lost
- * only by finishing the story (`lostAtEnd`).
+ * only by finishing the story (`lostAtEnd`), before the story's last chapter, where they are due.
  */
 export function openMissable(
   guides: Guide[],
@@ -100,7 +100,8 @@ export function openMissable(
         if (e.kind !== "item" || seen.has(e.ref)) continue;
         seen.add(e.ref);
         const item = checklist.find((i) => i.id === e.ref);
-        if (!item?.missable || checks[item.id] || (hideLate && item.lostAtEnd)) continue;
+        if (!item?.missable || checks[item.id]) continue;
+        if (hideLate && item.lostAtEnd && upToChapterNumber < item.untilChapter!) continue;
         const from = chapterNumber(item.chapterId) ?? 99;
         if (from > upToChapterNumber) continue;
         if (!lost && (item.untilChapter ?? from) < upToChapterNumber) continue;

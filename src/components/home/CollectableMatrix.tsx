@@ -54,7 +54,8 @@ export function CollectableMatrix({
   const current = chapters.findIndex((c) => c.id === currentId);
   const before = new Set(chapters.slice(0, Math.max(current, 0)).map((c) => c.id));
   const missed = new Map<string, Set<string>>();
-  for (const item of openMissable(guides, checks, 99, {
+  // Up to the chapter the player is in: there a missable lost at the end is due.
+  for (const item of openMissable(guides, checks, chapters[current]?.number ?? 99, {
     hideLate: view.hideLateMissables,
     lost: true,
   })) {
