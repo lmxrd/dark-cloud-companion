@@ -28,7 +28,7 @@ function Dot({ cell, lost = 0 }: { cell: Cell | undefined; lost?: number }) {
     <span
       aria-hidden
       className={cn(
-        "inline-block size-3.5 rounded-full border-2",
+        "inline-block size-5 rounded-full border-2",
         gone > 0 ? "border-border" : "border-border/40",
       )}
       style={
