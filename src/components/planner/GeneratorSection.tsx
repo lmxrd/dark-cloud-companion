@@ -25,6 +25,7 @@ import { ancestorsOf, finalWeaponIds, rootWeaponIds } from "@/lib/planner/inputs
 import { Checkbox } from "@/components/ui/checkbox";
 import { ITEM_SETS, type ItemSet } from "@/lib/planner/inputs/candidates";
 import { earliestFinish, type PlanWeaponOptions, type Variant } from "@/lib/planner/plan-weapon";
+import { storyTotals } from "@/lib/planner/story/story";
 import { DEFAULT_ABILITIES, VARIANT_RULES } from "@/lib/planner/variants";
 import { getWeapon, weaponById, weaponData } from "@/lib/planner/inputs/sources";
 import type { PlanProgress, WeaponPlan } from "@/lib/planner/worker/worker";
@@ -40,6 +41,14 @@ import { StartSpecs } from "./StartSpecs";
 import { WeaponSelect } from "./WeaponSelect";
 import { TargetSpecs } from "./TargetSpecs";
 import { WeaponTypeTabs } from "./WeaponTypeTabs";
+
+/**
+ * A start budget from the story: what it has paid before the chapter the plan starts in, less a
+ * tenth for what has gone on other things, to the hundred below (none from the beginning or
+ * chapter 2, whose pay the plan counts from chapter 1's).
+ */
+const storyBudget = (startIn: number) =>
+  startIn <= 2 ? 0 : Math.floor((storyTotals.gilda[startIn - 1] * 0.9) / 100) * 100;
 
 function defaultStart(targetId: string): string {
   const anc = [...ancestorsOf(targetId)];
@@ -477,20 +486,30 @@ export function GeneratorSection() {
             </div>
             {!gildaMax && (
               <div className="flex flex-col gap-1.5">
-                <Label className="flex flex-col items-start gap-1">
-                  {t("planner.startGilda")}
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    step={1}
-                    className="w-40"
-                    value={startGilda}
-                    onChange={(e) =>
-                      setStartGilda(Math.max(0, Math.floor(Number(e.target.value) || 0)))
-                    }
-                  />
-                </Label>
+                <div className="flex flex-wrap items-end gap-2">
+                  <Label className="flex flex-col items-start gap-1">
+                    {t("planner.startGilda")}
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      step={1}
+                      className="w-40"
+                      value={startGilda}
+                      onChange={(e) =>
+                        setStartGilda(Math.max(0, Math.floor(Number(e.target.value) || 0)))
+                      }
+                    />
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setStartGilda(storyBudget(startIn))}
+                  >
+                    {t("planner.startGilda.fromStory", { n: num(storyBudget(startIn)) })}
+                  </Button>
+                </div>
                 <span className="text-muted-foreground text-xs">{t("planner.startGildaHint")}</span>
               </div>
             )}
