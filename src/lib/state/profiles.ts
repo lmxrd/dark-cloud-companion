@@ -46,6 +46,8 @@ const PlannerInputsShape = z.object({
   recruitLate: z.optional(z.boolean()),
   /** Following the story, the chapter the plan starts in (not set: from the beginning). */
   fromChapter: z.optional(z.int().check(z.minimum(1), z.maximum(8))),
+  /** Following the story, gilda held at the start beyond what the story pays (the planner's `startGilda`; missing: none). */
+  startGilda: z.optional(z.int().check(z.minimum(0))),
   /** Where the abilities come from: side weapons' spheres first, or whichever is cheaper (see the planner's AbilitySource). */
   abilitySource: z.optional(z.enum(["spheres", "cheapest"])),
   /** Whether the start weapon is chosen by the planner (the line's first weapon) or set by hand. */
