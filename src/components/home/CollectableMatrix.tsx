@@ -18,7 +18,7 @@ type Cell = { done: number; total: number };
 
 /**
  * How far a cell is: a dot filled as a pie, what is done in the primary colour and the missables
- * lost (`lost`) after it in the accent colour; empty while nothing is either.
+ * lost (`lost`) after it in yellow (`--lost`); empty while nothing is either.
  */
 function Dot({ cell, lost = 0 }: { cell: Cell | undefined; lost?: number }) {
   if (!cell) return <span className="text-muted-foreground/50">–</span>;
@@ -34,7 +34,7 @@ function Dot({ cell, lost = 0 }: { cell: Cell | undefined; lost?: number }) {
       style={
         gone > 0
           ? {
-              background: `conic-gradient(var(--primary) 0 ${done}%, var(--accent) ${done}% ${gone}%, transparent ${gone}% 100%)`,
+              background: `conic-gradient(var(--primary) 0 ${done}%, var(--lost) ${done}% ${gone}%, transparent ${gone}% 100%)`,
             }
           : undefined
       }

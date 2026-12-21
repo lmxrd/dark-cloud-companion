@@ -122,7 +122,7 @@ function ChapterRail({
                 />
                 {gone > 0 && (
                   <span
-                    className="bg-accent absolute inset-y-0"
+                    className="bg-lost absolute inset-y-0"
                     style={{
                       left: `${pct(p)}%`,
                       // At least a sliver, so that one lost thing shows.
