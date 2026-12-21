@@ -340,6 +340,18 @@ export function BuildStepBody({
                     .map((st) => st.weaponId)}
                 />
               )}
+              {compact && !oneLine && (
+                <LineToList
+                  name={sphereText(name(last(g.recipe).weaponId))}
+                  items={[
+                    ...(g.prepared
+                      ? g.itemsHere
+                        ? stageItems(last(g.recipe))
+                        : []
+                      : recipeItems(g.recipe)),
+                  ].map(([n, qty]) => [n, qty * g.count])}
+                />
+              )}
             </p>
             {g.itemsHere && (
               <p>
@@ -432,6 +444,15 @@ export function BuildStepBody({
                     gilda={itemsGilda(items.flatMap((g) => g.at.map((a) => stage.synths[a])))}
                   />
                   :
+                  {compact && !oneLine && (
+                    <LineToList
+                      name={t("planner.step.items", {
+                        weapon: weapon.name,
+                        sp: items.reduce((n, g) => n + g.count, 0),
+                      }).replace(/:$/, "")}
+                      items={items.map((g) => [g.name, g.count])}
+                    />
+                  )}
                 </p>
                 <ul
                   className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
@@ -1012,6 +1033,27 @@ function AllyNote({ weaponIds }: { weaponIds: string[] }) {
         )),
       )}
     </span>
+  );
+}
+
+/**
+ * On the timeline, a cart icon at the end of one synth of a step of several: adds that synth's
+ * materials to the shopping list as plain items (the step's own button adds the whole step).
+ */
+function LineToList({ name, items }: { name: string; items: [string, number][] }) {
+  const t = useTranslations();
+  if (!items.length) return null;
+  return (
+    <>
+      {" "}
+      <AddToListButton
+        iconOnly
+        label={t("shopping.addLineMaterials", { name })}
+        onAdd={() => {
+          for (const [item, qty] of items) addShoppingGoal({ kind: "item", name: item, qty });
+        }}
+      />
+    </>
   );
 }
 

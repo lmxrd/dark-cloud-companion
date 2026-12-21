@@ -604,6 +604,7 @@ export const en = {
   "shopping.addStepItems": "Items to list",
   "shopping.addSphereMaterials": "Sphere materials to list",
   "shopping.addSphereMaterialsAll": "Materials for all of them to list",
+  "shopping.addLineMaterials": "Materials for “{name}” to list",
   "shopping.saveAndAdd": "Save and add to shopping list",
 
   "planner.startSection": "Start weapon",
