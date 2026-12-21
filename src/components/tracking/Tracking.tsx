@@ -34,6 +34,8 @@ import {
   CATEGORY_ORDER,
   chapterCategoryProgress,
   chapterProgressOfGuides,
+  lostByChapter,
+  lostMissables,
   firstIncompleteChapter,
   openMissable,
   type ChapterCategory,
@@ -75,6 +77,11 @@ function ChapterRail({
   onChapter: (id: string) => void;
 }) {
   const t = useTranslations();
+  // Missables lost by the chapter the player is in, a share of their chapter's bar after what is done.
+  const lost = lostByChapter(
+    lostMissables(guides, checks, chapters.find((c) => c.id === currentId)?.number ?? 0),
+    category,
+  );
   return (
     <ul
       aria-label={t("next.chapters")}
@@ -86,12 +93,13 @@ function ChapterRail({
           ? chapterCategoryProgress(guides, c.id, checks).find((x) => x.category === category)
           : chapterProgressOfGuides(guides, c.id, checks);
         const shown = c.id === shownId;
+        const gone = Math.min(lost.get(c.id) ?? 0, p ? p.total - p.done : 0);
         return (
           <li key={c.id}>
             <button
               type="button"
               aria-pressed={shown}
-              aria-label={`${chapterLabel(c)}: ${p ? t("step.progress", { done: p.done, total: p.total }) : "–"}`}
+              aria-label={`${chapterLabel(c)}: ${p ? t("step.progress", { done: p.done, total: p.total }) : "–"}${gone ? `, ${t("dash.lostN", { n: gone })}` : ""}`}
               title={chapterLabel(c)}
               onClick={() => onChapter(c.id)}
               className={cn(
@@ -112,6 +120,16 @@ function ChapterRail({
                   className="bg-primary absolute inset-y-0 left-0"
                   style={{ width: `${pct(p)}%` }}
                 />
+                {gone > 0 && (
+                  <span
+                    className="bg-accent absolute inset-y-0"
+                    style={{
+                      left: `${pct(p)}%`,
+                      // At least a sliver, so that one lost thing shows.
+                      width: `${Math.max(pct({ done: gone, total: p!.total }), 4)}%`,
+                    }}
+                  />
+                )}
               </span>
               <span
                 className={cn(
@@ -124,6 +142,14 @@ function ChapterRail({
                   <span className="bg-secondary size-1.5 rounded-full" aria-hidden />
                 )}
               </span>
+              {gone > 0 && (
+                <span
+                  aria-hidden
+                  className="text-destructive text-[11px] leading-none tabular-nums"
+                >
+                  {t("dash.lostN", { n: gone })}
+                </span>
+              )}
             </button>
           </li>
         );

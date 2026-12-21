@@ -110,6 +110,28 @@ export function openMissable(
   return out;
 }
 
+/**
+ * Missables of the switched-on guides already lost by the chapter the player is in: not ticked, and
+ * their last chapter (their own, or their `untilChapter`) behind it.
+ */
+export function lostMissables(
+  guides: Guide[],
+  checks: Record<string, true>,
+  currentChapterNumber: number,
+) {
+  return openMissable(guides, checks, currentChapterNumber, { lost: true }).filter(
+    (i) => (i.untilChapter ?? chapterNumber(i.chapterId) ?? 99) < currentChapterNumber,
+  );
+}
+
+/** How many missables are lost (`lostMissables`) in each chapter, by chapter id, all or of one category. */
+export function lostByChapter(lost: ChecklistItem[], category?: ChapterCategory | null) {
+  const out = new Map<string, number>();
+  for (const i of lost)
+    if (!category || i.category === category) out.set(i.chapterId, (out.get(i.chapterId) ?? 0) + 1);
+  return out;
+}
+
 /** A chapter filter chip: a collectable category, or the section medals and prizes. */
 export type ChapterCategory = ChecklistItem["category"] | "medal";
 

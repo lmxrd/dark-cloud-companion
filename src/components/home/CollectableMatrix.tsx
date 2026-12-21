@@ -4,28 +4,49 @@ import { HelpPopover } from "@/components/ui/help-popover";
 import { useTranslations } from "@/i18n";
 import { withBase } from "@/lib/app/base";
 import { chapters, chapterLabel } from "@/lib/gamedata/checklist/data";
-import { CATEGORY_ORDER, chapterCategoryProgress, openMissable } from "@/lib/guide/view/dashboard";
+import {
+  CATEGORY_ORDER,
+  chapterCategoryProgress,
+  lostMissables,
+  openMissable,
+} from "@/lib/guide/view/dashboard";
 import type { Guide } from "@/lib/guide/types";
 import { useProfile } from "@/lib/state/use-app-store";
 import { chapterPath } from "@/components/tracking/route";
 
 type Cell = { done: number; total: number };
 
-/** How far a cell is: an empty, half or full dot. */
-function Dot({ cell, missed }: { cell: Cell | undefined; missed?: boolean }) {
+/**
+ * How far a cell is: a dot filled as a pie, what is done in the primary colour and the missables
+ * lost (`lost`) after it in the accent colour; empty while nothing is either.
+ */
+function Dot({
+  cell,
+  missed,
+  lost = 0,
+}: {
+  cell: Cell | undefined;
+  missed?: boolean;
+  lost?: number;
+}) {
   if (!cell) return <span className="text-muted-foreground/50">–</span>;
-  const state = cell.done === 0 ? "empty" : cell.done === cell.total ? "full" : "half";
+  const done = (cell.done / cell.total) * 100;
+  const gone = done + (Math.min(lost, cell.total - cell.done) / cell.total) * 100;
   return (
     <span
       aria-hidden
       className={cn(
         "inline-block size-3.5 rounded-full border-2",
-        state === "full" && "bg-primary border-border",
-        state === "half" &&
-          "border-border bg-[linear-gradient(to_top,var(--primary)_50%,transparent_50%)]",
-        state === "empty" && "border-border/40",
+        gone > 0 ? "border-border" : "border-border/40",
         missed && "border-destructive ring-destructive/40 ring-2",
       )}
+      style={
+        gone > 0
+          ? {
+              background: `conic-gradient(var(--primary) 0 ${done}%, var(--accent) ${done}% ${gone}%, transparent ${gone}% 100%)`,
+            }
+          : undefined
+      }
     />
   );
 }
@@ -63,6 +84,12 @@ export function CollectableMatrix({
     const cats = missed.get(item.chapterId) ?? new Set<string>();
     cats.add(item.category);
     missed.set(item.chapterId, cats);
+  }
+  // What was missed for good: a share of its cell's dot.
+  const lost = new Map<string, number>();
+  for (const item of lostMissables(guides, checks, chapters[current]?.number ?? 0)) {
+    const key = `${item.chapterId}:${item.category}`;
+    lost.set(key, (lost.get(key) ?? 0) + 1);
   }
   const columns = CATEGORY_ORDER.filter((cat) => rows.some((r) => r.cells.has(cat)));
   if (columns.length === 0) return null;
@@ -117,8 +144,9 @@ export function CollectableMatrix({
                 {columns.map((cat) => {
                   const cell = cells.get(cat);
                   const miss = missed.get(c.id)?.has(cat);
+                  const gone = lost.get(`${c.id}:${cat}`) ?? 0;
                   const label = cell
-                    ? `${chapterLabel(c)}, ${t(`dash.cat.${cat}` as const)}: ${cell.done} / ${cell.total}${miss ? ` (${t("dash.missedBefore")})` : ""}`
+                    ? `${chapterLabel(c)}, ${t(`dash.cat.${cat}` as const)}: ${cell.done} / ${cell.total}${gone ? `, ${t("dash.lostN", { n: gone })}` : ""}${miss ? ` (${t("dash.missedBefore")})` : ""}`
                     : undefined;
                   return (
                     <td key={cat} className="p-0">
@@ -129,7 +157,7 @@ export function CollectableMatrix({
                           title={label}
                           className="hover:bg-muted/60 grid min-h-8 place-items-center rounded"
                         >
-                          <Dot cell={cell} missed={miss} />
+                          <Dot cell={cell} missed={miss} lost={gone} />
                         </a>
                       ) : (
                         <Dot cell={cell} />

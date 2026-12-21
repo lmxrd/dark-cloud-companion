@@ -1053,6 +1053,7 @@ export const en = {
   "dash.chapterAbbr": "Ch.",
   "dash.matrixTitle": "Collectables by chapter",
   "dash.missableCount": "{n} missable items still open",
+  "dash.lostN": "{n} lost",
   "dash.missedBefore": "something missable still open",
   "next.chapters": "Chapters",
   "next.timeline": "This chapter, in the story's order",

@@ -6,6 +6,8 @@ import {
   chapterCategoryProgress,
   chapterProgressOfGuides,
   firstIncompleteChapter,
+  lostByChapter,
+  lostMissables,
   openMissable,
 } from "./dashboard";
 import { mainWalkthrough } from "../main";
@@ -63,6 +65,30 @@ describe("the missables still open", () => {
     // One open until a later chapter is still listed there.
     expect(openMissable(guides, {}, 7).some((i) => i.chapterId < "7" && i.untilChapter === 7)).toBe(
       true,
+    );
+  });
+});
+
+describe("the missables lost", () => {
+  const guides = [mainWalkthrough];
+
+  it("are those whose last chapter is behind the player's", () => {
+    const linda = checklist.find((i) => i.name === "Brave Little Linda")!;
+    expect(lostMissables(guides, {}, 1)).not.toContain(linda);
+    expect(lostMissables(guides, {}, 2)).toContain(linda);
+    expect(lostMissables(guides, { [linda.id]: true }, 2)).not.toContain(linda);
+    // Lost only at the end: not before the post-game.
+    expect(lostMissables(guides, {}, 7).some((i) => i.lostAtEnd)).toBe(false);
+    expect(lostMissables(guides, {}, 8).some((i) => i.lostAtEnd)).toBe(true);
+  });
+
+  it("are counted by chapter, all or of one category", () => {
+    const lost = lostMissables(guides, {}, 4);
+    const all = lostByChapter(lost);
+    expect([...all.values()].reduce((a, b) => a + b, 0)).toBe(lost.length);
+    const scoops = lostByChapter(lost, "scoop");
+    expect(scoops.get("1")).toBe(
+      lost.filter((i) => i.chapterId === "1" && i.category === "scoop").length,
     );
   });
 });
