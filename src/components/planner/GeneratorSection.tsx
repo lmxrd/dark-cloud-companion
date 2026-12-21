@@ -278,6 +278,9 @@ export function GeneratorSection() {
             start: {
               weapon: start.weaponId,
               level: start.level,
+              // The SP the weapon holds, as the form shows it: with a level and no SP, the
+              // planner would take it as spent.
+              sp: start.sp,
               stats: start.stats,
               abilities: start.abilities,
             },
