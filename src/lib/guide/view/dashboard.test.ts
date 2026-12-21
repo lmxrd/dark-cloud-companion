@@ -41,11 +41,24 @@ describe("the missables still open", () => {
 
   it("leave out on request those lost only by finishing the story", () => {
     const all = openMissable(guides, {}, 7);
-    const soon = openMissable(guides, {}, 7, true);
+    const soon = openMissable(guides, {}, 7, { hideLate: true });
     expect(all.some((i) => i.lostAtEnd)).toBe(true);
     expect(soon.length).toBeGreaterThan(0);
     expect(soon.every((i) => !i.lostAtEnd)).toBe(true);
     expect(soon.length).toBe(all.filter((i) => !i.lostAtEnd).length);
+  });
+
+  it("leave out those lost in an earlier chapter", () => {
+    const linda = checklist.find((i) => i.name === "Brave Little Linda")!;
+    expect(linda.chapterId).toBe("1");
+    expect(linda.untilChapter).toBeUndefined();
+    expect(openMissable(guides, {}, 1)).toContain(linda);
+    expect(openMissable(guides, {}, 3)).not.toContain(linda);
+    expect(openMissable(guides, {}, 3, { lost: true })).toContain(linda);
+    // One open until a later chapter is still listed there.
+    expect(openMissable(guides, {}, 7).some((i) => i.chapterId < "7" && i.untilChapter === 7)).toBe(
+      true,
+    );
   });
 });
 

@@ -61,6 +61,11 @@ export interface ChecklistItem {
    * these among the missables still open unless asked, `hideLateMissables`).
    */
   lostAtEnd?: true;
+  /**
+   * A missable thing's last chapter, when it stays open past its own: without one it is lost within
+   * its own chapter (a boss's scoop, taken during the fight).
+   */
+  untilChapter?: number;
   /** Only available after the main ending (chapter 8). */
   postgame: boolean;
   /** Ghost scoop (photographed at night). */
@@ -127,9 +132,16 @@ export interface Chapter {
 
 const POSTGAME_CHAPTER = 8;
 
-/** `lostAtEnd` for a missable thing open until the story's last chapter ends. */
+/**
+ * A missable thing's last chapter (`untilChapter`), and `lostAtEnd` when that is the story's last.
+ */
 const lostAtEnd = (x: { missable?: boolean | null; untilChapterNumber?: number | null }) =>
-  x.missable && x.untilChapterNumber === POSTGAME_CHAPTER - 1 ? { lostAtEnd: true as const } : {};
+  x.missable && x.untilChapterNumber
+    ? {
+        untilChapter: x.untilChapterNumber,
+        ...(x.untilChapterNumber === POSTGAME_CHAPTER - 1 ? { lostAtEnd: true as const } : {}),
+      }
+    : {};
 const chapterKey = (n: number) => String(n);
 
 // A dungeon floor's number, as the game numbers it.

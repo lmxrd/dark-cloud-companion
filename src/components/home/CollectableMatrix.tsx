@@ -54,7 +54,10 @@ export function CollectableMatrix({
   const current = chapters.findIndex((c) => c.id === currentId);
   const before = new Set(chapters.slice(0, Math.max(current, 0)).map((c) => c.id));
   const missed = new Map<string, Set<string>>();
-  for (const item of openMissable(guides, checks, 99, view.hideLateMissables)) {
+  for (const item of openMissable(guides, checks, 99, {
+    hideLate: view.hideLateMissables,
+    lost: true,
+  })) {
     if (!before.has(item.chapterId)) continue;
     const cats = missed.get(item.chapterId) ?? new Set<string>();
     cats.add(item.category);
