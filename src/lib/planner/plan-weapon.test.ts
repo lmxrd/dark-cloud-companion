@@ -281,4 +281,23 @@ describe("planWeapon", () => {
     expect(() => resolveOptions({ ...late, startGilda: -1 })).toThrow(PlanOptionsError);
     expect(resolveOptions({ ...late, startGilda: 500 }).startGilda).toBe(500);
   });
+
+  test("never makes a dearer plan for gilda held at the start", async () => {
+    // Planned chapter by chapter, the extra gilda once went on early crystals that cost more ABS
+    // later: Sargatanas from chapter 3, 19,992 ABS with none and 28,784 with 10,000.
+    const options = {
+      target: "sargatanas",
+      fromChapter: 3,
+      toChapter: 5,
+      items: ["crystals" as const],
+    };
+    const abs = (r: Awaited<ReturnType<typeof planWeapon>>) =>
+      r.spent.reduce((n, x) => n + x.abs, 0);
+    const none = await planWeapon(options);
+    const held = await planWeapon({ ...options, startGilda: 10_000 });
+    expect(none.errors).toEqual([]);
+    expect(held.errors).toEqual([]);
+    expect(held.finished).toBe(5);
+    expect(abs(held)).toBeLessThanOrEqual(abs(none));
+  }, 120_000);
 });
