@@ -20,15 +20,7 @@ type Cell = { done: number; total: number };
  * How far a cell is: a dot filled as a pie, what is done in the primary colour and the missables
  * lost (`lost`) after it in the accent colour; empty while nothing is either.
  */
-function Dot({
-  cell,
-  missed,
-  lost = 0,
-}: {
-  cell: Cell | undefined;
-  missed?: boolean;
-  lost?: number;
-}) {
+function Dot({ cell, lost = 0 }: { cell: Cell | undefined; lost?: number }) {
   if (!cell) return <span className="text-muted-foreground/50">–</span>;
   const done = (cell.done / cell.total) * 100;
   const gone = done + (Math.min(lost, cell.total - cell.done) / cell.total) * 100;
@@ -38,7 +30,6 @@ function Dot({
       className={cn(
         "inline-block size-3.5 rounded-full border-2",
         gone > 0 ? "border-border" : "border-border/40",
-        missed && "border-destructive ring-destructive/40 ring-2",
       )}
       style={
         gone > 0
@@ -55,7 +46,7 @@ function Dot({
  * Chapters in rows, collectable categories in columns: what was skipped where. A column's short
  * name opens its full name; a chapter opens it on the Tracking page, and a cell opens the chapter
  * there with only that category shown. A chapter before the one the player is in that still has
- * something missable open is marked, and so are the cells it is in.
+ * something missable open is marked; a cell shows what of it is lost (`Dot`).
  */
 export function CollectableMatrix({
   guides,
@@ -157,7 +148,7 @@ export function CollectableMatrix({
                           title={label}
                           className="hover:bg-muted/60 grid min-h-8 place-items-center rounded"
                         >
-                          <Dot cell={cell} missed={miss} lost={gone} />
+                          <Dot cell={cell} lost={gone} />
                         </a>
                       ) : (
                         <Dot cell={cell} />
