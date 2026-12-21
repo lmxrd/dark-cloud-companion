@@ -1322,7 +1322,41 @@ async function buildWith(
  * levelling and then the plan with its levels looked ahead (one, when the levelling is given).
  */
 export const runsPerPlan = (opts: BuildOptions) =>
-  (opts.levelling ?? "lookahead") === "lookahead" && !opts.levelTargets ? 1 + LOOKAHEAD_PASSES : 1;
+  (opts.levelling ?? "lookahead") === "lookahead" && !opts.levelTargets
+    ? (1 + LOOKAHEAD_PASSES) * (withoutStartGilda(opts) ? 2 : 1)
+    : 1;
+
+/**
+ * Gilda held at the start is also planned without (`buildPlan`): a plan that fits the story's
+ * gilda alone fits with more, but the builder, chapter by chapter, can spend the extra on early
+ * points that cost it more later. Island King on crystals alone from the beginning (2026-12-21):
+ * 42,736 ABS with none, 43,248 with 1,000, 44,616 with 5,000 and 44,720 with 20,000, its score
+ * worse with each (27,184 with none, 28,648 with 20,000).
+ */
+const withoutStartGilda = (opts: BuildOptions) => !!opts.startGilda && !opts.gildaFree;
+
+/** The plan spent some of the gilda held at the start: more by a chapter's end than the story paid. */
+function usedStartGilda(r: BuildResult): boolean {
+  const before = paidBefore(r.start.chapter);
+  let spent = 0;
+  for (let c = r.start.chapter; c < r.spent.length; c++) {
+    spent += r.spent[c].gilda;
+    if (spent > storyTotals.gilda[c] - before.gilda) return true;
+  }
+  return false;
+}
+
+/** A plan that finishes by its chapter first, then the lower `planScore`. */
+function betterPlan(
+  a: BuildResult,
+  b: BuildResult | undefined,
+  opts: BuildOptions & { wanted: readonly AbilityId[] },
+): boolean {
+  if (!b) return true;
+  const okA = a.finished !== undefined && a.finished <= finishByOf(opts);
+  const okB = b.finished !== undefined && b.finished <= finishByOf(opts);
+  return (okA && !okB) || (okA === okB && planScore(a, opts) < planScore(b, opts));
+}
 
 /**
  * `lookahead` passes: each spreads the levels of the plan before it (the `usual` plan's first)
@@ -1337,39 +1371,54 @@ export const runsPerPlan = (opts: BuildOptions) =>
  */
 export const LOOKAHEAD_PASSES = 2;
 
+/** The `usual` plan, then the `lookahead` passes on it; the best of the passes. */
+async function lookaheadPasses(
+  opts: BuildOptions & { wanted: readonly AbilityId[] },
+): Promise<BuildResult & { needs: Needs }> {
+  const first = await buildPlan({ ...opts, levelling: "usual" });
+  let from: BuildResult & { needs: Needs } = first;
+  let best: (BuildResult & { needs: Needs }) | undefined;
+  for (let i = 0; i < LOOKAHEAD_PASSES; i++) {
+    const r = await buildPlan({
+      ...opts,
+      levelling: "lookahead",
+      levelTargets: levelTargets(
+        from,
+        opts.route,
+        opts.spBonus,
+        opts.maxLevel ?? MAX_WAY_LEVEL,
+        opts.start,
+      ),
+    });
+    if (betterPlan(r, best, opts)) best = r;
+    from = r;
+  }
+  return best!;
+}
+
 /**
  * The plan: the smallest share of each chapter's pay (to 1%) with which it finishes by
  * `finishBy`. A plan that cannot finish by then on what the story pays grinds in the last chapter
  * (with all of each chapter's pay before it).
  */
-
 export async function buildPlan(given: BuildOptions): Promise<BuildResult & { needs: Needs }> {
   // The step solve's setup, unless given (`SOLVE_SETUP`, both variants').
   const opts = given.abilitiesFirst === undefined ? { ...SOLVE_SETUP, ...given } : given;
   const levelling = opts.levelling ?? "lookahead";
   if (levelling === "lookahead" && !opts.levelTargets) {
-    const first = await buildPlan({ ...opts, levelling: "usual" });
-    let from: BuildResult & { needs: Needs } = first;
-    let best: (BuildResult & { needs: Needs }) | undefined;
-    for (let i = 0; i < LOOKAHEAD_PASSES; i++) {
-      const r = await buildPlan({
-        ...opts,
-        levelling,
-        levelTargets: levelTargets(
-          from,
-          opts.route,
-          opts.spBonus,
-          opts.maxLevel ?? MAX_WAY_LEVEL,
-          opts.start,
-        ),
-      });
-      const okR = r.finished !== undefined && r.finished <= finishByOf(opts);
-      const okB = best && best.finished !== undefined && best.finished <= finishByOf(opts);
-      if (!best || (okR && !okB) || (okR === !!okB && planScore(r, opts) < planScore(best, opts)))
-        best = r;
-      from = r;
+    const withGilda = await lookaheadPasses(opts);
+    if (!withoutStartGilda(opts)) return withGilda;
+    const { startGilda, ...rest } = opts;
+    if (!usedStartGilda(withGilda)) {
+      // Planned without, it would be the same plan: its runs are counted as done.
+      for (let i = 0; i < runsPerPlan(rest); i++) opts.onRun?.();
+      return withGilda;
     }
-    return best!;
+    const without = await lookaheadPasses(rest);
+    if (!betterPlan(without, withGilda, opts)) return withGilda;
+    // Its gilda beyond the story's, against the story's and the gilda held.
+    const grind = { ...without.grind, gilda: Math.max(0, without.grind.gilda - startGilda!) };
+    return { ...without, grind };
   }
   const r = await buildOne(opts);
   opts.onRun?.();
