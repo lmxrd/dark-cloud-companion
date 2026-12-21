@@ -6,6 +6,7 @@ import { withBase } from "@/lib/app/base";
 import { chapters, chapterLabel } from "@/lib/gamedata/checklist/data";
 import { CATEGORY_ORDER, chapterCategoryProgress, openMissable } from "@/lib/guide/view/dashboard";
 import type { Guide } from "@/lib/guide/types";
+import { useProfile } from "@/lib/state/use-app-store";
 import { chapterPath } from "@/components/tracking/route";
 
 type Cell = { done: number; total: number };
@@ -45,6 +46,7 @@ export function CollectableMatrix({
   currentId: string;
 }) {
   const t = useTranslations();
+  const { view } = useProfile();
   const rows = chapters.map((c) => ({
     chapter: c,
     cells: new Map(chapterCategoryProgress(guides, c.id, checks).map((x) => [x.category, x])),
@@ -52,7 +54,7 @@ export function CollectableMatrix({
   const current = chapters.findIndex((c) => c.id === currentId);
   const before = new Set(chapters.slice(0, Math.max(current, 0)).map((c) => c.id));
   const missed = new Map<string, Set<string>>();
-  for (const item of openMissable(guides, checks, 99)) {
+  for (const item of openMissable(guides, checks, 99, view.hideLateMissables)) {
     if (!before.has(item.chapterId)) continue;
     const cats = missed.get(item.chapterId) ?? new Set<string>();
     cats.add(item.category);

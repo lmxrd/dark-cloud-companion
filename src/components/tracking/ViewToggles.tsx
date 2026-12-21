@@ -16,6 +16,11 @@ export function useViewToggles(set: "all" | "timeline" = "all") {
     const toggles = [
       { key: "hideDone", label: t("view.hideDone") },
       { key: "hideMedalOnly", label: t("view.hideMedalOnly"), hint: t("view.hideMedalOnlyHint") },
+      {
+        key: "hideLateMissables",
+        label: t("view.hideLateMissables"),
+        hint: t("view.hideLateMissablesHint"),
+      },
     ] as const satisfies { key: keyof typeof view; label: string; hint?: string }[];
     const on = (x: { key: keyof typeof view }) => !!view[x.key];
     return { toggles, view, on, activeCount: toggles.filter(on).length };

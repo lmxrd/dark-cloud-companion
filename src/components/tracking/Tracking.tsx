@@ -280,7 +280,9 @@ function TrackingInner({ path }: { path: string }) {
   const endProgress = (category
     ? chapterCategoryProgress(shownGuides, chapterId, checks).find((c) => c.category === category)
     : chapterProgressOfGuides(shownGuides, chapterId, checks)) ?? { done: 0, total: 0 };
-  const missable = shownOnly ? [] : openMissable(guides, checks, chapter.number);
+  const missable = shownOnly
+    ? []
+    : openMissable(guides, checks, chapter.number, profile.view.hideLateMissables);
   // A chapter's page has its own title, as its static page does.
   const heading = asked
     ? t("seo.title.chapter", { n: chapter.number, name: chapter.title })

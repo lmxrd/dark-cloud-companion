@@ -416,6 +416,9 @@ export const en = {
   "view.hideMedalOnly": "Hide floors with only medals",
   "view.hideMedalOnlyHint":
     "Leaves out dungeon floors and boss fights with nothing left to tick but their medals.",
+  "view.hideLateMissables": "Hide missables lost only at the end",
+  "view.hideLateMissablesHint":
+    "Leaves out of the missables still open those you can get until the end of chapter 7.",
   "missable.badge": "Missable",
   "ghost.badge": "Ghost (night)",
   "postgame.badge": "Post-game",

@@ -6,6 +6,7 @@ import {
   chapterCategoryProgress,
   chapterProgressOfGuides,
   firstIncompleteChapter,
+  openMissable,
 } from "./dashboard";
 import { mainWalkthrough } from "../main";
 import { stepTickIds } from "./progress";
@@ -32,6 +33,19 @@ describe("chapterCategoryProgress", () => {
 
   it("is empty without switched-on guides", () => {
     expect(chapterCategoryProgress([], "1", {})).toEqual([]);
+  });
+});
+
+describe("the missables still open", () => {
+  const guides = [mainWalkthrough];
+
+  it("leave out on request those lost only by finishing the story", () => {
+    const all = openMissable(guides, {}, 7);
+    const soon = openMissable(guides, {}, 7, true);
+    expect(all.some((i) => i.lostAtEnd)).toBe(true);
+    expect(soon.length).toBeGreaterThan(0);
+    expect(soon.every((i) => !i.lostAtEnd)).toBe(true);
+    expect(soon.length).toBe(all.filter((i) => !i.lostAtEnd).length);
   });
 });
 
