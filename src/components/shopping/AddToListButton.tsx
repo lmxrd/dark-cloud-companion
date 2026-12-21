@@ -12,6 +12,7 @@ export function AddToListButton({
   onAdd,
   size = "xs",
   name,
+  iconOnly = false,
 }: {
   /** Icon-only button for list rows; the accessible label names the thing. */
   name?: string;
@@ -19,6 +20,8 @@ export function AddToListButton({
   label?: string;
   onAdd?: () => void;
   size?: "xs" | "sm";
+  /** Icon-only button that keeps `label` as its accessible name and tooltip. */
+  iconOnly?: boolean;
 }) {
   const t = useTranslations();
   const [added, setAdded] = useState(false);
@@ -28,11 +31,12 @@ export function AddToListButton({
     return () => clearTimeout(id);
   }, [added]);
   const text = label ?? (name ? t("shopping.addNamed", { name }) : t("shopping.addToList"));
+  const icon = iconOnly || !!name;
   return (
     <Button
       type="button"
-      size={name ? "icon-xs" : size}
-      title={name ? text : undefined}
+      size={icon ? "icon-xs" : size}
+      title={icon ? text : undefined}
       variant="outline"
       aria-label={added ? `${t("shopping.added")}: ${text}` : text}
       onClick={(e) => {
@@ -48,7 +52,7 @@ export function AddToListButton({
       ) : (
         <ShoppingCartIcon data-icon="inline-start" />
       )}
-      {name ? (
+      {icon ? (
         added && (
           <span role="status" className="sr-only">
             {t("shopping.added")}

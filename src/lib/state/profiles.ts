@@ -21,6 +21,11 @@ const ViewSettings = z.object({
   hidePostgame: z.boolean(),
   /** Leave out floors with nothing to tick but their medals (added later: missing reads as off). */
   hideMedalOnly: z._default(z.boolean(), false),
+  /**
+   * Leave out of the missables still open those lost only by finishing the story, open until the end
+   * of chapter 7 (`lostAtEnd`; added later: missing reads as on).
+   */
+  hideLateMissables: z._default(z.boolean(), true),
   /** Show section facts (enemies, totals, medals) inside steps. */
   showFacts: z.boolean(),
 });
@@ -260,6 +265,7 @@ export function createProfile(name: string, now = Date.now()): Profile {
       hideDone: false,
       hidePostgame: false,
       hideMedalOnly: false,
+      hideLateMissables: true,
       showFacts: true,
     },
     guides: [],

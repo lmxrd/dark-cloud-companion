@@ -131,7 +131,9 @@ function HomeInner() {
   // Once every step is done the list folds into one line, until it is opened again.
   const [setupOpen, setSetupOpen] = useState(false);
   const setupFolded = setupDone === setup.length && !setupOpen;
-  const missable = openMissable(guides, checks, chapter.number);
+  const missable = openMissable(guides, checks, chapter.number, {
+    hideLate: profile.view.hideLateMissables,
+  });
   const left = chapterCategoryProgress(guides, currentId, checks).filter((c) => c.done < c.total);
 
   return (

@@ -27,11 +27,22 @@ import { firstIncompleteChapter } from "@/lib/guide/view/dashboard";
 import { getWeapon, weaponById } from "@/lib/planner/inputs/sources";
 import { setQuery, useQueryChoice, useQueryParam } from "@/lib/app/url";
 import { parseStats, statsParam } from "@/lib/weapons/grind-link";
-import { comboHits, weaponDamageKind } from "@/lib/weapons/goals";
-import { bestFloors, type FloorScore, type GrindData, type Reward } from "@/lib/weapons/grind";
+import { comboHits, hasCombo, weaponDamageKind } from "@/lib/weapons/goals";
+import {
+  bestFloors,
+  SECONDS_PER_COMBO_HIT,
+  SECONDS_PER_SHOT,
+  type FloorScore,
+  type GrindData,
+  type Reward,
+} from "@/lib/weapons/grind";
 import { COMBOS, MOST_HITS } from "@/lib/weapons/hits";
 
 const COMBO_CHOICES = ["1", "2", "3", "4", "5"] as const;
+/** The hits allowed for a weapon without combos (guns, armbands), which fire single shots. */
+const HIT_CHOICES = ["5", "10", "15", "20", "25", "30"] as const;
+/** 5 to 10 hits with a sidearm is about as long as 2 to 3 combos (asked 2026-12-20). */
+const DEFAULT_HITS = "10";
 const DEFAULT_WEAPON = "battle-wrench";
 
 /**
@@ -48,11 +59,15 @@ export function GrindFinder({ data }: { data: GrindData }) {
   const w = useQueryParam("w");
   const weaponId = weaponById.has(w) ? w : DEFAULT_WEAPON;
   const weapon = getWeapon(weaponId);
-  const stats = parseStats(useQueryParam("s"), weapon.maxStats) ?? weapon.baseStats;
+  const stats = parseStats(useQueryParam("s"), weapon.maxStats) ?? weapon.startStats;
   const floorId = useQueryParam("floor");
   const [reward, setReward] = useQueryChoice<Reward>("for", ["abs", "gilda"], "abs");
   const [combosText, setCombos] = useQueryChoice("combos", COMBO_CHOICES, String(COMBOS));
-  const combos = Number(combosText);
+  const [hitsText, setHits] = useQueryChoice("hits", HIT_CHOICES, DEFAULT_HITS);
+  // Guns and armbands have no combo: they are scored per hit, the limit a number of hits.
+  const combo = hasCombo(weaponId);
+  const perCombo = combo ? comboHits(weaponId) : 1;
+  const combos = combo ? Number(combosText) : Number(hitsText);
 
   const current = chapterById.get(
     profile.dashboard.currentChapter ?? firstIncompleteChapter(guides, checks),
@@ -71,14 +86,15 @@ export function GrindFinder({ data }: { data: GrindData }) {
     () =>
       bestFloors(data, {
         kind: weaponDamageKind(weaponId),
-        comboHits: comboHits(weaponId),
+        comboHits: perCombo,
         stats,
         chapter,
         reached,
         combos,
         reward,
+        secondsPerHit: combo ? SECONDS_PER_COMBO_HIT : SECONDS_PER_SHOT,
       }),
-    [data, weaponId, stats, chapter, reached, combos, reward],
+    [data, weaponId, combo, perCombo, stats, chapter, reached, combos, reward],
   );
 
   return (
@@ -123,17 +139,31 @@ export function GrindFinder({ data }: { data: GrindData }) {
         />
         <Label className="flex flex-col items-start gap-1">
           {t("grind.combos")}
-          <NativeSelect
-            className="w-full"
-            value={combosText}
-            onChange={(e) => setCombos(e.target.value as (typeof COMBO_CHOICES)[number])}
-          >
-            {COMBO_CHOICES.map((n) => (
-              <option key={n} value={n}>
-                {t("grind.combosN", { n })}
-              </option>
-            ))}
-          </NativeSelect>
+          {combo ? (
+            <NativeSelect
+              className="w-full"
+              value={combosText}
+              onChange={(e) => setCombos(e.target.value as (typeof COMBO_CHOICES)[number])}
+            >
+              {COMBO_CHOICES.map((n) => (
+                <option key={n} value={n}>
+                  {t("grind.combosN", { n })}
+                </option>
+              ))}
+            </NativeSelect>
+          ) : (
+            <NativeSelect
+              className="w-full"
+              value={hitsText}
+              onChange={(e) => setHits(e.target.value as (typeof HIT_CHOICES)[number])}
+            >
+              {HIT_CHOICES.map((n) => (
+                <option key={n} value={n}>
+                  {t("grind.hitsN", { n })}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
         </Label>
       </section>
 
@@ -142,12 +172,12 @@ export function GrindFinder({ data }: { data: GrindData }) {
         {best.length ? (
           <ol className="flex flex-col gap-3">
             {best.map((s, i) => (
-              <FloorCard key={s.floor.id} rank={i + 1} score={s} reward={reward} />
+              <FloorCard key={s.floor.id} rank={i + 1} score={s} reward={reward} combo={combo} />
             ))}
           </ol>
         ) : (
           <p className="text-muted-foreground bg-card rounded-lg border-2 p-4 text-sm">
-            {t("grind.none", { n: combos })}
+            {combo ? t("grind.none", { n: combos }) : t("grind.noneHits", { n: combos })}
           </p>
         )}
         <p className="text-muted-foreground text-xs">{t("grind.how")}</p>
@@ -156,7 +186,18 @@ export function GrindFinder({ data }: { data: GrindData }) {
   );
 }
 
-function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; reward: Reward }) {
+function FloorCard({
+  rank,
+  score,
+  reward,
+  combo,
+}: {
+  rank: number;
+  score: FloorScore;
+  reward: Reward;
+  /** Whether the weapon strikes in combos: without, the Combos column is left out. */
+  combo: boolean;
+}) {
   const t = useTranslations();
   const { floor } = score;
   const unit = reward === "abs" ? t("grind.abs") : t("grind.gilda");
@@ -182,7 +223,13 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
         <Fact
           label={t("grind.visitTime")}
           value={t("grind.minutes", { n: Math.round(score.minutes ?? 0) })}
-          hint={floor.medalSeconds && t("grind.medalTime", { time: clock(floor.medalSeconds) })}
+          hint={
+            floor.medalSeconds &&
+            t("grind.medalTime", {
+              time: clock(floor.medalSeconds),
+              hits: clock(Math.round(score.hitSeconds)),
+            })
+          }
         />
         <Fact
           label={t("grind.kept", { unit })}
@@ -194,7 +241,7 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
           <tr>
             <th className="text-left font-medium">{t("grind.enemy")}</th>
             <th className="text-right font-medium">{t("grind.hits")}</th>
-            <th className="text-right font-medium">{t("grind.combosCol")}</th>
+            {combo && <th className="text-right font-medium">{t("grind.combosCol")}</th>}
             <th className="text-right font-medium">{unit}</th>
           </tr>
         </thead>
@@ -208,7 +255,7 @@ function FloorCard({ rank, score, reward }: { rank: number; score: FloorScore; r
                 )}
               </td>
               <td className="py-1 text-right">{e.hits >= MOST_HITS ? "—" : e.hits}</td>
-              <td className="py-1 text-right">{e.hits >= MOST_HITS ? "—" : e.combos}</td>
+              {combo && <td className="py-1 text-right">{e.hits >= MOST_HITS ? "—" : e.combos}</td>}
               <td className="py-1 text-right">{num(e.reward)}</td>
             </tr>
           ))}

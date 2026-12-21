@@ -56,6 +56,16 @@ export interface ChecklistItem {
   category: ChecklistCategory;
   name: string;
   missable: boolean;
+  /**
+   * Missable only by finishing the story: it stays open until the end of chapter 7 (Tracking hides
+   * these among the missables still open unless asked, `hideLateMissables`).
+   */
+  lostAtEnd?: true;
+  /**
+   * A missable thing's last chapter, when it stays open past its own: without one it is lost within
+   * its own chapter (a boss's scoop, taken during the fight).
+   */
+  untilChapter?: number;
   /** Only available after the main ending (chapter 8). */
   postgame: boolean;
   /** Ghost scoop (photographed at night). */
@@ -121,6 +131,17 @@ export interface Chapter {
 }
 
 const POSTGAME_CHAPTER = 8;
+
+/**
+ * A missable thing's last chapter (`untilChapter`), and `lostAtEnd` when that is the story's last.
+ */
+const lostAtEnd = (x: { missable?: boolean | null; untilChapterNumber?: number | null }) =>
+  x.missable && x.untilChapterNumber
+    ? {
+        untilChapter: x.untilChapterNumber,
+        ...(x.untilChapterNumber === POSTGAME_CHAPTER - 1 ? { lostAtEnd: true as const } : {}),
+      }
+    : {};
 const chapterKey = (n: number) => String(n);
 
 // A dungeon floor's number, as the game numbers it.
@@ -208,6 +229,8 @@ const photoItems: ChecklistItem[] = collectables.photos.map((p) => ({
   page: { kind: "photo", id: p.id },
   ...(p.townId ? { townId: p.townId } : {}),
   missable: !!p.missable,
+  ...lostAtEnd(p),
+
   postgame: p.chapterNumber === POSTGAME_CHAPTER,
   ...(p.ghost ? { ghost: true } : {}),
   ...placed(p),
@@ -221,6 +244,8 @@ const inventionItems: ChecklistItem[] = collectables.inventions.map((i) => ({
   name: i.name,
   page: { kind: "invention", id: i.id },
   missable: !!i.missable,
+  ...lostAtEnd(i),
+
   postgame: i.chapterNumber === POSTGAME_CHAPTER,
   ...placed(i),
   recipe: (i.recipes[0] ?? []).map((id) => ({
@@ -246,6 +271,8 @@ const pickupItems: ChecklistItem[] = collectables.pickups.map((p) => {
     page: { kind: "item", id: p.itemId },
     ...(p.townId ? { townId: p.townId } : {}),
     missable: !!p.missable,
+    ...lostAtEnd(p),
+
     postgame: p.chapterNumber === POSTGAME_CHAPTER,
     ...(at ? { sectionId: at } : {}),
     ...notesOf(p.townId && names.towns[p.townId], p.notes),
@@ -260,6 +287,8 @@ const recruitItems: ChecklistItem[] = collectables.recruits.map((r) => ({
   npcId: r.npcId,
   page: { kind: "npc", id: r.npcId },
   missable: !!r.missable,
+  ...lostAtEnd(r),
+
   postgame: r.chapterNumber === POSTGAME_CHAPTER,
   ...placed(r),
   ...notesOf(r.location, r.notes),
@@ -315,6 +344,8 @@ const badgeItems: ChecklistItem[] = collectables.monsterClasses.map((c) => ({
   name: c.badgeName,
   page: { kind: "monsterClass", id: c.id },
   missable: !!c.missable,
+  ...lostAtEnd(c),
+
   postgame: c.chapterNumber === POSTGAME_CHAPTER,
   ...placed(c),
   ...notesOf(c.notes),

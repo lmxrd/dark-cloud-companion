@@ -416,6 +416,9 @@ export const en = {
   "view.hideMedalOnly": "Hide floors with only medals",
   "view.hideMedalOnlyHint":
     "Leaves out dungeon floors and boss fights with nothing left to tick but their medals.",
+  "view.hideLateMissables": "Hide missables lost only at the end",
+  "view.hideLateMissablesHint":
+    "Leaves out of the missables still open those you can get until the end of chapter 7.",
   "missable.badge": "Missable",
   "ghost.badge": "Ghost (night)",
   "postgame.badge": "Post-game",
@@ -604,6 +607,7 @@ export const en = {
   "shopping.addStepItems": "Items to list",
   "shopping.addSphereMaterials": "Sphere materials to list",
   "shopping.addSphereMaterialsAll": "Materials for all of them to list",
+  "shopping.addLineMaterials": "Materials for “{name}” to list",
   "shopping.saveAndAdd": "Save and add to shopping list",
 
   "planner.startSection": "Start weapon",
@@ -841,18 +845,21 @@ export const en = {
   "grind.gilda": "Gilda",
   "grind.combos": "An enemy counts as beaten within",
   "grind.combosN": "{n} full combo(s)",
+  "grind.hitsN": "{n} hits",
   "grind.results": "Best floors",
   "grind.none":
     "This weapon beats no enemy within {n} full combo(s) on any floor open by then. Raise its Attack or allow more combos.",
+  "grind.noneHits":
+    "This weapon beats no enemy within {n} hits on any floor open by then. Raise its Attack or allow more hits.",
   "grind.how":
-    "Each floor is scored by the ABS (or gilda) a minute from the enemies this weapon beats, a visit taken as twice the floor's time-attack medal time, times the share of the floor's ABS those enemies give: enemies that need another weapon or character take their ABS with them, so floors full of them rank lower. Floors with no medal time are left out. Plain hits only (no charged attacks, criticals or abilities), Star Key areas and bosses left out.",
+    "Each floor is scored by the ABS (or gilda) a minute from the enemies this weapon beats, a visit taken as the floor's time-attack medal time plus the time this weapon's hits on those enemies take (a second a shot for guns and armbands, half a second a hit of a combo), times the share of the floor's ABS those enemies give: enemies that need another weapon or character take their ABS with them, so floors full of them rank lower. Floors with no medal time are left out. Plain hits only (no charged attacks, criticals or abilities), Star Key areas and bosses left out.",
   "grind.floorInChapter": "{n}. {title}",
   "grind.floorInDungeon": "{floor} ({dungeon})",
   "grind.perVisit": "{unit} a visit",
   "grind.perMinute": "{unit} a minute",
   "grind.visitTime": "A visit takes about",
   "grind.minutes": "{n} min",
-  "grind.medalTime": "twice the medal time, {time}",
+  "grind.medalTime": "the medal time, {time}, and {hits} of hits",
   "grind.kept": "Of the floor's {unit}",
   "grind.enemy": "Enemy",
   "grind.hits": "Hits",
@@ -1046,6 +1053,7 @@ export const en = {
   "dash.chapterAbbr": "Ch.",
   "dash.matrixTitle": "Collectables by chapter",
   "dash.missableCount": "{n} missable items still open",
+  "dash.lostN": "{n} lost",
   "dash.missedBefore": "something missable still open",
   "next.chapters": "Chapters",
   "next.timeline": "This chapter, in the story's order",

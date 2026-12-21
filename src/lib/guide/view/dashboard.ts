@@ -80,11 +80,17 @@ export function firstIncompleteChapter(guides: Guide[], checks: Record<string, t
   return guides.length ? MAIN_CHAPTERS[MAIN_CHAPTERS.length - 1].id : MAIN_CHAPTERS[0].id;
 }
 
-/** Missable collectables referenced by the switched-on guides that are still open, up to a chapter number. */
+/**
+ * Missable collectables referenced by the switched-on guides that are still open, up to a chapter
+ * number. Only those that can still be had in that chapter (their own, or one up to their
+ * `untilChapter`), unless `lost` asks for those already lost too; with `hideLate`, not those lost
+ * only by finishing the story (`lostAtEnd`), before the story's last chapter, where they are due.
+ */
 export function openMissable(
   guides: Guide[],
   checks: Record<string, true>,
   upToChapterNumber: number,
+  { hideLate = false, lost = false }: { hideLate?: boolean; lost?: boolean } = {},
 ) {
   const seen = new Set<string>();
   const out: typeof checklist = [];
@@ -95,8 +101,34 @@ export function openMissable(
         seen.add(e.ref);
         const item = checklist.find((i) => i.id === e.ref);
         if (!item?.missable || checks[item.id]) continue;
-        if ((chapterNumber(item.chapterId) ?? 99) <= upToChapterNumber) out.push(item);
+        if (hideLate && item.lostAtEnd && upToChapterNumber < item.untilChapter!) continue;
+        const from = chapterNumber(item.chapterId) ?? 99;
+        if (from > upToChapterNumber) continue;
+        if (!lost && (item.untilChapter ?? from) < upToChapterNumber) continue;
+        out.push(item);
       }
+  return out;
+}
+
+/**
+ * Missables of the switched-on guides already lost by the chapter the player is in: not ticked, and
+ * their last chapter (their own, or their `untilChapter`) behind it.
+ */
+export function lostMissables(
+  guides: Guide[],
+  checks: Record<string, true>,
+  currentChapterNumber: number,
+) {
+  return openMissable(guides, checks, currentChapterNumber, { lost: true }).filter(
+    (i) => (i.untilChapter ?? chapterNumber(i.chapterId) ?? 99) < currentChapterNumber,
+  );
+}
+
+/** How many missables are lost (`lostMissables`) in each chapter, by chapter id, all or of one category. */
+export function lostByChapter(lost: ChecklistItem[], category?: ChapterCategory | null) {
+  const out = new Map<string, number>();
+  for (const i of lost)
+    if (!category || i.category === category) out.set(i.chapterId, (out.get(i.chapterId) ?? 0) + 1);
   return out;
 }
 

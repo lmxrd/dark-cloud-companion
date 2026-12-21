@@ -30,15 +30,17 @@ export interface GrindData {
 
 export type Reward = "abs" | "gilda";
 
-/**
- * A visit to a floor takes about twice its time-attack medal's time: the medal is for a quick run
- * through it, a visit fights its way through.
- */
-export const VISIT_PER_MEDAL = 2;
+// A visit to a floor takes its time-attack medal's time, a quick run through it, plus the time the
+// weapon's hits take on the enemies it beats, so that a floor of tough enemies takes longer.
+
+/** Seconds a hit takes: a shot of a gun or an armband, which fire one at a time. */
+export const SECONDS_PER_SHOT = 1;
+/** Seconds a hit of a combo takes: a combo's hits follow each other quickly. */
+export const SECONDS_PER_COMBO_HIT = 0.5;
 
 export interface GrindOptions {
   kind: DamageKind;
-  /** Hits in the weapon's full combo. */
+  /** Hits in the weapon's full combo; 1 for a weapon without combos (guns, armbands), scored per hit. */
   comboHits: number;
   stats: Stats;
   /** The chapter the player is in: floors of it and earlier chapters are open. */
@@ -48,9 +50,14 @@ export interface GrindOptions {
    * chapter's later floors are not open yet. None: the whole chapter.
    */
   reached?: number;
-  /** Full combos an enemy may take at most for the weapon to count as beating it. */
+  /**
+   * Full combos an enemy may take at most for the weapon to count as beating it (hits, with a
+   * `comboHits` of 1).
+   */
   combos?: number;
   reward?: Reward;
+  /** Seconds a hit takes (`SECONDS_PER_SHOT`, `SECONDS_PER_COMBO_HIT`); a shot's by default. */
+  secondsPerHit?: number;
   /** How many floors to return. */
   limit?: number;
 }
@@ -74,8 +81,10 @@ export interface FloorScore {
   score: number;
   /** ABS or gilda a minute: a visit's, over the time it takes (`minutes`). */
   perMinute: number;
-  /** About how long a visit takes, in minutes (`VISIT_PER_MEDAL` times the medal's time). */
+  /** About how long a visit takes, in minutes: the medal's time and `hitSeconds`. */
   minutes?: number;
+  /** Seconds the hits on the enemies the weapon beats take, `secondsPerHit` each. */
+  hitSeconds: number;
   /** ABS or gilda a visit gives the weapon: the enemies it beats. */
   kept: number;
   /** ABS or gilda of all the floor's enemies. */
@@ -104,12 +113,20 @@ export function floorOpen(floor: GrindFloor, chapter: number, reached?: number):
 export function scoreFloor(
   data: GrindData,
   floor: GrindFloor,
-  { kind, comboHits, stats, combos = COMBOS, reward = "abs" }: GrindOptions,
+  {
+    kind,
+    comboHits,
+    stats,
+    combos = COMBOS,
+    reward = "abs",
+    secondsPerHit = SECONDS_PER_SHOT,
+  }: GrindOptions,
 ): FloorScore {
   const most = combos * comboHits;
   let total = 0;
   let kept = 0;
   let swung = 0;
+  let hits = 0;
   let n = 0;
   let beatenN = 0;
   const enemies: EnemyResult[] = [];
@@ -124,17 +141,20 @@ export function scoreFloor(
     if (beaten) {
       kept += r * count;
       swung += combos * count;
+      hits += h * count;
       beatenN += count;
     }
     enemies.push({ name: enemy.name, count, hits: h, combos, beaten, reward: r });
   }
-  const minutes = floor.medalSeconds ? (VISIT_PER_MEDAL * floor.medalSeconds) / 60 : undefined;
+  const hitSeconds = hits * secondsPerHit;
+  const minutes = floor.medalSeconds ? (floor.medalSeconds + hitSeconds) / 60 : undefined;
   const perMinute = minutes ? kept / minutes : 0;
   return {
     floor,
     score: total ? perMinute * (kept / total) : 0,
     perMinute,
     ...(minutes !== undefined ? { minutes } : {}),
+    hitSeconds,
     kept,
     total,
     beatenShare: n ? beatenN / n : 0,
@@ -145,9 +165,9 @@ export function scoreFloor(
 
 /**
  * The floors open in the chapter where the weapon earns the most for the time, best first: the ABS
- * (or gilda) of the enemies it beats within `combos` full combos a minute of a visit (about
- * `VISIT_PER_MEDAL` times the floor's medal time, so that a floor that gives more a visit is not
- * left as often), times the share of the floor's ABS those enemies hold, so that a floor whose
+ * (or gilda) of the enemies it beats within `combos` full combos a minute of a visit (the floor's
+ * medal time and the time the weapon's hits on those enemies take, so that tough enemies cost the
+ * time they take and a floor that gives more a visit is not left as often), times the share of the floor's ABS those enemies hold, so that a floor whose
  * other enemies call for another weapon (which then takes their ABS) ranks lower. Floors where the
  * weapon beats nothing, and the few with no medal time, are left out.
  */

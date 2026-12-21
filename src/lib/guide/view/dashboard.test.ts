@@ -6,6 +6,9 @@ import {
   chapterCategoryProgress,
   chapterProgressOfGuides,
   firstIncompleteChapter,
+  lostByChapter,
+  lostMissables,
+  openMissable,
 } from "./dashboard";
 import { mainWalkthrough } from "../main";
 import { stepTickIds } from "./progress";
@@ -32,6 +35,61 @@ describe("chapterCategoryProgress", () => {
 
   it("is empty without switched-on guides", () => {
     expect(chapterCategoryProgress([], "1", {})).toEqual([]);
+  });
+});
+
+describe("the missables still open", () => {
+  const guides = [mainWalkthrough];
+
+  it("leave out on request those lost only by finishing the story", () => {
+    const all = openMissable(guides, {}, 6);
+    const soon = openMissable(guides, {}, 6, { hideLate: true });
+    expect(all.some((i) => i.lostAtEnd)).toBe(true);
+    expect(soon.length).toBeGreaterThan(0);
+    expect(soon.every((i) => !i.lostAtEnd)).toBe(true);
+    expect(soon.length).toBe(all.filter((i) => !i.lostAtEnd).length);
+  });
+
+  it("show those lost at the end in the story's last chapter, where they are due", () => {
+    const due = openMissable(guides, {}, 7, { hideLate: true });
+    expect(due.filter((i) => i.lostAtEnd).length).toBeGreaterThan(50);
+  });
+
+  it("leave out those lost in an earlier chapter", () => {
+    const linda = checklist.find((i) => i.name === "Brave Little Linda")!;
+    expect(linda.chapterId).toBe("1");
+    expect(linda.untilChapter).toBeUndefined();
+    expect(openMissable(guides, {}, 1)).toContain(linda);
+    expect(openMissable(guides, {}, 3)).not.toContain(linda);
+    expect(openMissable(guides, {}, 3, { lost: true })).toContain(linda);
+    // One open until a later chapter is still listed there.
+    expect(openMissable(guides, {}, 7).some((i) => i.chapterId < "7" && i.untilChapter === 7)).toBe(
+      true,
+    );
+  });
+});
+
+describe("the missables lost", () => {
+  const guides = [mainWalkthrough];
+
+  it("are those whose last chapter is behind the player's", () => {
+    const linda = checklist.find((i) => i.name === "Brave Little Linda")!;
+    expect(lostMissables(guides, {}, 1)).not.toContain(linda);
+    expect(lostMissables(guides, {}, 2)).toContain(linda);
+    expect(lostMissables(guides, { [linda.id]: true }, 2)).not.toContain(linda);
+    // Lost only at the end: not before the post-game.
+    expect(lostMissables(guides, {}, 7).some((i) => i.lostAtEnd)).toBe(false);
+    expect(lostMissables(guides, {}, 8).some((i) => i.lostAtEnd)).toBe(true);
+  });
+
+  it("are counted by chapter, all or of one category", () => {
+    const lost = lostMissables(guides, {}, 4);
+    const all = lostByChapter(lost);
+    expect([...all.values()].reduce((a, b) => a + b, 0)).toBe(lost.length);
+    const scoops = lostByChapter(lost, "scoop");
+    expect(scoops.get("1")).toBe(
+      lost.filter((i) => i.chapterId === "1" && i.category === "scoop").length,
+    );
   });
 });
 

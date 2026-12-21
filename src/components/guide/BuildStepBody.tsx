@@ -18,7 +18,7 @@ import {
 } from "@/lib/planner/inputs/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { addShoppingGoal, setSynthChecked } from "@/lib/state/store";
-import { synthLines, synthTicks } from "@/lib/guide/synths";
+import { levelTick, partTicks, synthLines, synthTicks } from "@/lib/guide/synths";
 import { stepTickId, type TickOwner } from "@/lib/guide/types";
 import { useChecks } from "@/lib/state/use-app-store";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -253,6 +253,9 @@ export function BuildStepBody({
   const weapon = getWeapon(stage.weaponId);
   const next = derived?.nextWeaponId ? getWeapon(derived.nextWeaponId) : undefined;
   const ticks = tickOwner ? synthTicks(tickOwner, step.id, stage) : [];
+  const levelTickId = tickOwner ? levelTick(tickOwner, step.id, stage) : undefined;
+  // Every part ticked on its own: the step is done when they all are.
+  const parts = tickOwner ? partTicks(tickOwner, step.id, stage) : [];
   // What each line of spheres costs to make (side weapons made ahead were paid for then), and what
   // the levelling costs: the step's ABS less its spheres'.
   const sphereCost = (g: (typeof spheres)[number]) => {
@@ -298,7 +301,7 @@ export function BuildStepBody({
       <SynthTick
         stepTick={stepTickId(tickOwner!, step.id)}
         synthTick={id}
-        synths={ticks}
+        synths={parts}
         label={label}
       >
         {body}
@@ -338,6 +341,18 @@ export function BuildStepBody({
                   weaponIds={g.recipe.stages
                     .filter((st) => st.levelTo > 0)
                     .map((st) => st.weaponId)}
+                />
+              )}
+              {compact && !oneLine && (
+                <LineToList
+                  name={sphereText(name(last(g.recipe).weaponId))}
+                  items={[
+                    ...(g.prepared
+                      ? g.itemsHere
+                        ? stageItems(last(g.recipe))
+                        : []
+                      : recipeItems(g.recipe)),
+                  ].map(([n, qty]) => [n, qty * g.count])}
                 />
               )}
             </p>
@@ -398,16 +413,19 @@ export function BuildStepBody({
       }
     >
       <When step={step} />
-      {stage.levelTo > 0 && (
-        <p>
-          {fill(
-            t("planner.step.levelOnly", { weapon: SLOT, to: stage.levelTo }),
-            weaponLink(stage.weaponId),
-          )}
-          <Cost abs={levelAbs} />
-          <AllyNote weaponIds={[stage.weaponId]} />
-        </p>
-      )}
+      {stage.levelTo > 0 &&
+        tick(
+          levelTickId,
+          t("planner.step.levelOnly", { weapon: weapon.name, to: stage.levelTo }),
+          <p>
+            {fill(
+              t("planner.step.levelOnly", { weapon: SLOT, to: stage.levelTo }),
+              weaponLink(stage.weaponId),
+            )}
+            <Cost abs={levelAbs} />
+            <AllyNote weaponIds={[stage.weaponId]} />
+          </p>,
+        )}
       {lines.map((line, i) => {
         if (line.kind !== "items") return <Fragment key={i}>{sphereLine(line, ticks[i])}</Fragment>;
         const items = line.items;
@@ -432,6 +450,15 @@ export function BuildStepBody({
                     gilda={itemsGilda(items.flatMap((g) => g.at.map((a) => stage.synths[a])))}
                   />
                   :
+                  {compact && !oneLine && (
+                    <LineToList
+                      name={t("planner.step.items", {
+                        weapon: weapon.name,
+                        sp: items.reduce((n, g) => n + g.count, 0),
+                      }).replace(/:$/, "")}
+                      items={items.map((g) => [g.name, g.count])}
+                    />
+                  )}
                 </p>
                 <ul
                   className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 text-xs tabular-nums"
@@ -1012,6 +1039,27 @@ function AllyNote({ weaponIds }: { weaponIds: string[] }) {
         )),
       )}
     </span>
+  );
+}
+
+/**
+ * On the timeline, a cart icon at the end of one synth of a step of several: adds that synth's
+ * materials to the shopping list as plain items (the step's own button adds the whole step).
+ */
+function LineToList({ name, items }: { name: string; items: [string, number][] }) {
+  const t = useTranslations();
+  if (!items.length) return null;
+  return (
+    <>
+      {" "}
+      <AddToListButton
+        iconOnly
+        label={t("shopping.addLineMaterials", { name })}
+        onAdd={() => {
+          for (const [item, qty] of items) addShoppingGoal({ kind: "item", name: item, qty });
+        }}
+      />
+    </>
   );
 }
 
