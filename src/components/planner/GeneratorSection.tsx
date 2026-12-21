@@ -42,13 +42,15 @@ import { WeaponSelect } from "./WeaponSelect";
 import { TargetSpecs } from "./TargetSpecs";
 import { WeaponTypeTabs } from "./WeaponTypeTabs";
 
+/** The start budget's choices: these shares of what the story has paid before the plan starts. */
+const BUDGET_SHARES = [0.25, 0.5, 0.75];
+
 /**
- * A start budget from the story: what it has paid before the chapter the plan starts in, less a
- * tenth for what has gone on other things, to the hundred below (none from the beginning or
- * chapter 2, whose pay the plan counts from chapter 1's).
+ * A share of what the story has paid before the chapter the plan starts in, to the hundred below
+ * (none from the beginning or chapter 2, whose pay the plan counts from chapter 1's).
  */
-const storyBudget = (startIn: number) =>
-  startIn <= 2 ? 0 : Math.floor((storyTotals.gilda[startIn - 1] * 0.9) / 100) * 100;
+const storyBudget = (startIn: number, share: number) =>
+  startIn <= 2 ? 0 : Math.floor((storyTotals.gilda[startIn - 1] * share) / 100) * 100;
 
 function defaultStart(targetId: string): string {
   const anc = [...ancestorsOf(targetId)];
@@ -501,14 +503,23 @@ export function GeneratorSection() {
                       }
                     />
                   </Label>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setStartGilda(storyBudget(startIn))}
-                  >
-                    {t("planner.startGilda.fromStory", { n: num(storyBudget(startIn)) })}
-                  </Button>
+                  {startIn > 2 &&
+                    BUDGET_SHARES.map((share) => {
+                      const n = storyBudget(startIn, share);
+                      return (
+                        <Button
+                          key={share}
+                          type="button"
+                          variant={n === startGilda ? "default" : "outline"}
+                          size="sm"
+                          aria-label={t("planner.startGilda.set", { n: num(n) })}
+                          aria-pressed={n === startGilda}
+                          onClick={() => setStartGilda(n)}
+                        >
+                          ¤ {num(n)}
+                        </Button>
+                      );
+                    })}
                 </div>
                 <span className="text-muted-foreground text-xs">{t("planner.startGildaHint")}</span>
               </div>

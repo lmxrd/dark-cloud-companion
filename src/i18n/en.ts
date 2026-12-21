@@ -763,9 +763,9 @@ export const en = {
   "planner.fromChapter.start": "The beginning",
   "planner.fromChapterShort": "from chapter {n}",
   "planner.startGilda": "Start budget",
-  "planner.startGilda.fromStory": "Estimate: {n}",
+  "planner.startGilda.set": "Start budget of {n} gilda",
   "planner.startGildaHint":
-    "The gilda you have to spend when the plan starts, used as the plan needs it on top of what the story pays from the chapter you start in. Estimate: what the story has paid before that chapter, less 10%.",
+    "The gilda you have to spend when the plan starts, used as the plan needs it on top of what the story pays from the chapter you start in.",
   "planner.startGildaShort": "a start budget of {n} gilda",
   "planner.recruitLate": "Recruit Donny late",
   "planner.recruitLateHint":
