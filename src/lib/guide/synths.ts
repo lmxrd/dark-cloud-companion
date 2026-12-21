@@ -80,8 +80,8 @@ export function synthLines(stage: Stage): SynthLine[] {
  * The synths of a work step that can be ticked one by one: its lines (`synthLines`), in the order
  * the step shows them. Each is keyed by what it is, not where it is, so a tick stays with its synth
  * when a step is edited: `items` for the items synthed straight onto the weapon, or the sphere's
- * side weapon (`-2`, `-3`, … when the step has several lines of it). A step with fewer than two has
- * none: its own tick says it all.
+ * side weapon (`-2`, `-3`, … when the step has several lines of it). The step's levelling is a part
+ * too (`levelTick`). A step of fewer than two parts has none: its own tick says it all.
  */
 export function synthTicks(guide: TickOwner, stepId: string, stage: Stage): string[] {
   const seen = new Map<string, number>();
@@ -92,5 +92,21 @@ export function synthTicks(guide: TickOwner, stepId: string, stage: Stage): stri
     seen.set(key, n);
     return id(n > 1 ? `${key}-${n}` : key);
   });
-  return ticks.length < 2 ? [] : ticks;
+  return ticks.length + (stage.levelTo > 0 ? 1 : 0) < 2 ? [] : ticks;
+}
+
+/**
+ * The tick of a work step's levelling, done before its synths, when the step is ticked in parts:
+ * when it levels its weapon and synths something too (`synthTicks`).
+ */
+export function levelTick(guide: TickOwner, stepId: string, stage: Stage): string | undefined {
+  return stage.levelTo > 0 && synthLines(stage).length > 0
+    ? `${stepTickId(guide, stepId)}:synth-level`
+    : undefined;
+}
+
+/** Every part of a work step that is ticked on its own: its levelling, then its synths. */
+export function partTicks(guide: TickOwner, stepId: string, stage: Stage): string[] {
+  const level = levelTick(guide, stepId, stage);
+  return [...(level ? [level] : []), ...synthTicks(guide, stepId, stage)];
 }

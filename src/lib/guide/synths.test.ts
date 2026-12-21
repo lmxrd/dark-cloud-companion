@@ -4,7 +4,7 @@ import { createProfile, STATE_VERSION } from "@/lib/state/profiles";
 import { $profile, $state, setSynthChecked } from "@/lib/state/store";
 import { weaponGuides } from "../plans/builtin";
 import { deriveBuild } from "./derive";
-import { synthLines, synthTicks } from "./synths";
+import { partTicks, synthLines, synthTicks } from "./synths";
 import { stepTickId } from "./types";
 
 const sphere = (weaponId: string, levelTo = 5): { kind: "sphere"; recipe: Recipe } => ({
@@ -58,6 +58,18 @@ describe("synth ticks of a work step", () => {
     expect(synthTicks({ id: "g" }, "s", stage([{ kind: "item", name: "Gem", count: 1 }]))).toEqual(
       [],
     );
+  });
+});
+
+describe("the levelling of a work step", () => {
+  test("is a part of its own beside its synths", () => {
+    const s = { ...stage([sphere("tbw")]), levelTo: 5 };
+    expect(synthTicks({ id: "g" }, "s", s)).toEqual(["g:g:s:synth-tbw"]);
+    expect(partTicks({ id: "g" }, "s", s)).toEqual(["g:g:s:synth-level", "g:g:s:synth-tbw"]);
+  });
+
+  test("has no tick of its own when the step only levels", () => {
+    expect(partTicks({ id: "g" }, "s", { ...stage([]), levelTo: 5 })).toEqual([]);
   });
 });
 

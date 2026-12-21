@@ -18,7 +18,7 @@ import {
 } from "@/lib/planner/inputs/sources";
 import { simulateRecipe } from "@/lib/planner/simulate";
 import { addShoppingGoal, setSynthChecked } from "@/lib/state/store";
-import { synthLines, synthTicks } from "@/lib/guide/synths";
+import { levelTick, partTicks, synthLines, synthTicks } from "@/lib/guide/synths";
 import { stepTickId, type TickOwner } from "@/lib/guide/types";
 import { useChecks } from "@/lib/state/use-app-store";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -253,6 +253,9 @@ export function BuildStepBody({
   const weapon = getWeapon(stage.weaponId);
   const next = derived?.nextWeaponId ? getWeapon(derived.nextWeaponId) : undefined;
   const ticks = tickOwner ? synthTicks(tickOwner, step.id, stage) : [];
+  const levelTickId = tickOwner ? levelTick(tickOwner, step.id, stage) : undefined;
+  // Every part ticked on its own: the step is done when they all are.
+  const parts = tickOwner ? partTicks(tickOwner, step.id, stage) : [];
   // What each line of spheres costs to make (side weapons made ahead were paid for then), and what
   // the levelling costs: the step's ABS less its spheres'.
   const sphereCost = (g: (typeof spheres)[number]) => {
@@ -298,7 +301,7 @@ export function BuildStepBody({
       <SynthTick
         stepTick={stepTickId(tickOwner!, step.id)}
         synthTick={id}
-        synths={ticks}
+        synths={parts}
         label={label}
       >
         {body}
@@ -410,16 +413,19 @@ export function BuildStepBody({
       }
     >
       <When step={step} />
-      {stage.levelTo > 0 && (
-        <p>
-          {fill(
-            t("planner.step.levelOnly", { weapon: SLOT, to: stage.levelTo }),
-            weaponLink(stage.weaponId),
-          )}
-          <Cost abs={levelAbs} />
-          <AllyNote weaponIds={[stage.weaponId]} />
-        </p>
-      )}
+      {stage.levelTo > 0 &&
+        tick(
+          levelTickId,
+          t("planner.step.levelOnly", { weapon: weapon.name, to: stage.levelTo }),
+          <p>
+            {fill(
+              t("planner.step.levelOnly", { weapon: SLOT, to: stage.levelTo }),
+              weaponLink(stage.weaponId),
+            )}
+            <Cost abs={levelAbs} />
+            <AllyNote weaponIds={[stage.weaponId]} />
+          </p>,
+        )}
       {lines.map((line, i) => {
         if (line.kind !== "items") return <Fragment key={i}>{sphereLine(line, ticks[i])}</Fragment>;
         const items = line.items;
